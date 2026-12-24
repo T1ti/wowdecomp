@@ -132,8 +132,8 @@ LINK_WALL_LIQUID = 0.5  # yd: a floor under a liquid has its walls up to the sur
 LINK_COLLINEAR = 0.1  # yd: flag 2 when both ends of B's edge lie this close to the plane of A's edge, else flag 4
 LINK_REACH = 10.0  # yd: how far apart the boxes of two floors are tried; the rule has no such limit (recorded collinear links reach over 5 yd)
 LINK_GAP = 1.0  # yd: a gap link's part of B's edge lies at most this far in front of A's edge
-LINK_COVER_OFF, LINK_COVER_SIDE = .05, .004  # yd: a gap link is refused when its portal's middle lies in another portal of the floor, less than
-# this off that one's plane and this far past its sides
+LINK_COVER_OFF = .05  # yd: a gap link's portal is covered by one whose edge's plane lies nearer than this to its middle,
+LINK_COVER_SIDE = .01  # yd2: when the middle is inside it, or outside a side by a cross product under this
 LINK_EYE = .33  # yd: the sight line starts this far over the polygon's centre (one foot) and ends in the portal's middle
 
 LINK_ON = 0.01  # yd: a wall corner this close to a clipping plane is on it
@@ -2741,13 +2741,15 @@ def link_floors(polys, tris, order, centres=None, made=None, lone=None, surfaces
     shared = [(a, e, b) for (a, e), b in first.items()]
     pairs, edges = {(a, b) for a, _, b in shared}, {(a, e) for a, e, _ in shared}       # these take no other link; B's edge f may be shared
     walls, tried = {}, []
+
+    def wall(k):
+        if k not in walls:
+            walls[k] = _Wall(polys[k], made is None or made[k], surfaces[k])
+        return walls[k]
     for a, e, b, f, near in found:
         if (a, b) in pairs or (a, e) in edges:
             continue
-        for k in (a, b):
-            if k not in walls:
-                walls[k] = _Wall(polys[k], made is None or made[k], surfaces[k])
-        A, B = walls[a], walls[b]
+        A, B = wall(a), wall(b)
         if A.edges[e] is None or B.edges[f] is None:
             continue
         q = _portal(A, e, B, f, near)
@@ -2761,7 +2763,7 @@ def link_floors(polys, tris, order, centres=None, made=None, lone=None, surfaces
     middle, eye = np.array([_portal_middle(t[6][0]) for t in tried]), np.float32(C + [0, 0, LINK_EYE]).astype(float)
     clear = ~seg.hit(eye[[t[0] for t in tried]], middle) & ~seg.hit(eye[[t[1] for t in tried]], middle)
 
-    for k, t in _edge_links(tried, clear.tolist(), order, lone, [(a, e, polys[a]) for a, e, _ in shared]).items():
+    for k, t in _edge_links(tried, clear.tolist(), order, lone, [(a, e, polys[a]) for a, e, _ in shared], lambda a, e: wall(a).edges[e]).items():
         out[k] = ((4 if t[2] else 2) | (8 if _step_up(walls[k[0]], t[6][0]) else 0), t[3], t[6][0], t[5])
     return out
 
@@ -2774,44 +2776,38 @@ def _portal_middle(q):
     return [_f32(v * k) for v in m]
 
 
-def _edge_links(tried, clear, order, lone, shared):
+def _edge_links(tried, clear, order, lone, shared, plane):
     """The links of every polygon on its own, after its shared edges (a, e, corners): first the collinear ones, then those over a gap; in each pass
     edge by edge, and on an edge the other polygons in order. The first portal in sight links a pair; a gap portal that the polygon's links so far
-    cover (_covered) is skipped. At the end a link without its counterpart is dropped, unless lone: until then it covers like the others."""
+    cover (_covered) is skipped. At the end a link without its counterpart is dropped, unless lone: until then it covers like the others.
+    plane: f(a, e), the upright plane of an edge."""
     links, taken = {}, collections.defaultdict(list)
     for a, e, P in shared:
         p, q, up = P[e], P[(e + 1) % len(P)], [0, 0, LINK_WALL]
-        taken[a].append((e, _portal_frame([p, q, q + up, p + up])))
+        taken[a].append(_portal_frame([p, q, q + up, p + up], plane(a, e)))
     for t, ok in sorted(zip(tried, clear), key=lambda t: (t[0][0], t[0][2], t[0][3], order(t[0][0], t[0][1]), t[0][4], t[0][5])):
         a, b, gap, e, _, _, q = t
-        if ok and (a, b) not in links and not (gap and _covered(_portal_middle(q[0]), e, taken[a])):
+        if ok and (a, b) not in links and not (gap and _covered(_portal_middle(q[0]), taken[a])):
             links[a, b] = t
-            taken[a].append((e, _portal_frame(q[0])))
+            taken[a].append(_portal_frame(q[0], plane(a, e)))
     return {k: t for k, t in links.items() if (k[1], k[0]) in links or lone and lone(*k)}
 
 
-def _portal_frame(R):
-    """A portal for _covered, in float32: its plane (n, d), the axis kept beside z (the normal's smaller one of x and y), and per side its unit normal
-    on those two, inside positive, with a corner."""
-    R = np.asarray(R, np.float32).astype(float)
-    n = np.cross(R[1:-1] - R[0], R[2:] - R[0]).sum(0)
-    n = [_f32(v) for v in n / max(np.linalg.norm(n), 1e-12)]
-    k = 0 if abs(n[0]) < abs(n[1]) else 1
-    P = R[:, [k, 2]]
-    x, z = (np.roll(P, -1, 0) - P).T
-    m = np.sign(((P[:, 0] - P[0, 0]) * z - (P[:, 1] - P[0, 1]) * x).sum()) * np.c_[-z, x]
-    size = np.hypot(x, z)
-    return n, _dot32(n, R[0], 'xyz'), k, np.c_[m, P][size > 1e-9].tolist(), size[size > 1e-9].tolist()
+def _portal_frame(R, plane):
+    """A portal R for _covered: the plane (nx, ny, d) of the edge it belongs to, the axis kept beside z (the normal's smaller one of x and y), and
+    per side a corner and the side's direction on those two, turned so that the cross product is positive inside."""
+    k = 0 if abs(plane[0]) < abs(plane[1]) else 1
+    P = np.asarray(R, np.float32).astype(float)[:, [k, 2]]
+    side = np.roll(P, -1, 0) - P
+    turn = np.sign((np.cross(P - P[0], side)).sum())
+    return plane, k, np.c_[-turn * side[:, 1], turn * side[:, 0], P].tolist()
 
 
-def _covered(m, e, taken):
-    """Point m, a portal's middle, lies in a portal of taken [(edge, frame)], seen along its normal's larger axis, or up to LINK_COVER_SIDE past its
-    sides: in one on the same edge e, or in one whose plane is within LINK_COVER_OFF."""
-    for f, (n, d, k, sides, size) in taken:
-        if (f == e or abs(_f32(_dot32(n, m, 'xyz') - d)) < LINK_COVER_OFF) and all(
-                u * (m[k] - x) + v * (m[2] - z) >= -LINK_COVER_SIDE * w for (u, v, x, z), w in zip(sides, size)):
-            return True
-    return False
+def _covered(m, taken):
+    """Point m, a portal's middle, lies in a portal of taken (frames), or outside by a cross product up to LINK_COVER_SIDE, seen along the larger axis
+    of its edge's plane, and nearer than LINK_COVER_OFF to that plane."""
+    return any(abs(_f32(_f32(_f32(nx * m[0]) + _f32(ny * m[1])) - d)) < LINK_COVER_OFF and
+               all(u * (m[k] - x) + v * (m[2] - z) >= -LINK_COVER_SIDE for u, v, x, z in sides) for (nx, ny, d), k, sides in taken)
 
 
 def _step_up(A, Q):
