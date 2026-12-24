@@ -91,7 +91,7 @@ void WowEditPrepareTerrainOverlays() {
     }
 
     if (!WowEditTerrainPrepare()) {
-        ConsoleWrite("WowEdit: terrain overlays unavailable: a shader could not be built (see above)", ERROR_COLOR);
+        ConsoleWrite("WowEdit: terrain overlays unavailable: a shader could not be loaded (see above)", ERROR_COLOR);
     }
 }
 

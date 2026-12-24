@@ -63,6 +63,23 @@ number of permutations and logs it.
 shader reads, and that the vertices have what the vertex shader reads, as the 3.0.2 client did. The `Shaders` target
 checks the pairs of the effect files.
 
+## The editor's shaders
+
+`WowEdit/Shaders` has the terrain overlays of the world editor: the grid, impassable slopes, area colors, brush and hole
+lines. They are built by the same compiler and loaded by the same engine code, but kept apart from the client's: the
+target is `WowEditShaders`, which building the editor runs, and the files go to `WowEditData/Shaders` beside
+`WowEdit64.exe`. A client never sees them.
+
+To change one, edit it, build `WowEditShaders` and type `reloadShaders` in the editor's console. A project folder with
+the same file wins over `WowEditData`. A new one also needs a line in `s_shaderFiles` (`WowEditShaders.cpp`).
+
+Blizzard's editor worked this way in 8.1: `woweditgrid_internal.bls` and others are normal BLS files, only pixel
+shaders, with the interpolators of the client's terrain vertex shader. Ours are those, rewritten for Shader Model 3, with
+the names their Metal builds keep. That the 3.3.5 editor had them is a guess: no file of that time is known. The vertex
+shader, the hole lines, the capitals in the names and `WowEditData` are ours. Warcraft III: Reforged's editor has no
+shader of its own; it draws such things with textures and the game's shaders. It reloads them with a hotkey, J or
+Ctrl+Alt+S (`WECOMMAND_RELOAD_SHADERS`).
+
 ## Building only the shaders
 
 Without the client or its dependencies:

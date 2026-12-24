@@ -1,39 +1,35 @@
 #ifndef WOWEDIT_SOURCE_WOWEDITSHADERS_H
 #define WOWEDIT_SOURCE_WOWEDITSHADERS_H
 
-// WowEdit: the editor's terrain overlay shaders, as HLSL compiled at run time (port).
+// WowEdit: the editor's terrain overlay shaders (port).
 //
 // Source: the pixel shaders of Blizzard's world editor 8.1.0 (27826), woweditgrid_internal, woweditimpassableslopes_
-// internal, woweditoverlays_internal, woweditpathing_internal and woweditterrainbrush_internal (D3D10/11 bytecode in
-// BLS containers, decompiled to HLSL with guessed names). The "_internal" suffix sets them apart from the client's
-// shipped shaders: they belong to the tool. No 3.3.x build of them survives.
+// internal, woweditoverlays_internal, woweditpathing_internal and woweditterrainbrush_internal. They are BLS files like
+// the client's; the "_internal" suffix sets them apart from what is shipped to players. No 3.3.x build of them survives.
 //
-// Port: grid (all four permutations), impassable slopes and the terrain brush are rewritten for Shader Model 3 (ps_3_0,
-// with a vs_3_0 vertex shader, since D3D9 pairs a 3.0 pixel shader only with a 3.0 vertex shader). Their constants keep
-// the 8.1 register layout (8.1 cb11[n] is c[n] here), so each function can be compared with its 8.1 counterpart line
-// by line. The brush reads a brush texture, which the port generates (a dashed ring, WowEditTerrain.cpp), the 8.1 ones
-// being unknown. The overlays shader is ported with one change: its 256 per-cell colors (8.1 cb12) do not fit in the
-// 224 pixel shader constants of Shader Model 3 and cannot be indexed there, so they come from a 16 x 16 texture; the
-// editor data it showed is unknown, and the port fills it with 3.3.5 terrain data (area IDs). The pathing shader is
-// not ported: it drapes one picture per chunk of a 2 x 2 block (a texture each), a raster seen from above, which suits
-// the later pathing data. 3.3.5's was the server's floor polygons, which the Pathing view draws as geometry instead
-// (App/WowEditPathing.cpp). One shader is the port's own, with no 8.1 counterpart: the hole grid, the Holes tool's lines
-// at the MCNK holes' size (2 x 2 cells), which none of the 8.1 grid frequencies has.
+// Port: the sources are in WowEdit/Shaders, rewritten for Shader Model 3 from the 8.1 bytecode, with the names of its
+// inputs, constants and samplers (kept by the Metal builds of the same shaders). The target WowEditShaders compiles them
+// with blis, as the client's (docs/Shaders.md), into WowEditData\Shaders beside the editor, which mounts WowEditData
+// (App/WowEditAssets.cpp). They load through CGxDevice::ShaderCreate like every other shader, and reloadShaders reads
+// them again.
 //
-// The HLSL uses 8.1's own names for the inputs, constants and samplers, from the Metal builds of the same shaders (see
-// WowEditShaders.cpp); the constants below are named after them.
+// The overlays shader's 256 per-cell colors (8.1 cb12) come from a 16 x 16 texture here, as Shader Model 3 has too few
+// constants; the editor data it showed is unknown, and the port fills it with 3.3.5 terrain data (area IDs). The brush
+// reads a brush texture, which the port generates (a dashed ring, WowEditTerrain.cpp), the 8.1 ones being unknown. The
+// pathing shader is not ported: it drapes one picture per chunk of a 2 x 2 block (a texture each), a raster seen from
+// above, which suits the later pathing data. 3.3.5's was the server's floor polygons, which the Pathing view draws as
+// geometry instead (App/WowEditPathing.cpp). Two are the port's own: the vertex shader (8.1 used the client's terrain
+// one, whose 3.3.5 version does not write the position they need), and the hole grid, the Holes tool's lines at the
+// MCNK holes' size (2 x 2 cells), which none of the 8.1 grid's permutations has.
 //
-// Instead of BLS files, the HLSL text is compiled when first needed with D3DCompile from the system's
-// d3dcompiler_47.dll, and the bytecode goes into ordinary CGxShader objects (CGxShader::m_code, then
-// CGxDevice::IShaderCreate), so binding goes through GxRs_VertexShader / GxRs_PixelShader like every other shader.
-// Direct3D devices only: the OpenGL device takes ARB programs, not D3D bytecode.
+// Direct3D devices only: there is no OpenGL version of the shaders.
 
 #include <cstdint>
 
 class CGxShader;
 
 enum WOWEDITSHADER : uint32_t {
-    WOWEDITSHADER_TERRAIN_VS = 0, // vs_3_0: terrain chunk vertices to clip space, world position, chunk grid coordinates
+    WOWEDITSHADER_TERRAIN_VS = 0, // terrain chunk vertices to clip space, world position, chunk grid coordinates
     WOWEDITSHADER_GRID0 = 1, // 8.1 woweditgrid_internal permutation 0: chunk border band, transparent black
     WOWEDITSHADER_GRID1 = 2, // permutation 1: cell grid with both diagonals, wireframeLineColor
     WOWEDITSHADER_GRID2 = 3, // permutation 2: chunk border band only, chunkLineColor and areaLineColor (map tile) lines
@@ -65,10 +61,9 @@ enum WOWEDITSHADERCONST : uint32_t {
 // True when the device can take the shaders (a Direct3D device; whether the card runs Shader Model 3 shows when a
 // shader is built). reason, when given, receives a short explanation when it cannot.
 bool WowEditShadersSupported(const char** reason);
-// The shader, compiled on first use; nullptr when unsupported or when compilation failed (the console shows why).
+// The shader, loaded on first use; nullptr when unsupported or when loading failed (the console shows why).
 CGxShader* WowEditShaderGet(WOWEDITSHADER shader);
-// For the status command: "ready", "failed" or "not built", and the HLSL entry point.
-const char* WowEditShaderState(WOWEDITSHADER shader);
-const char* WowEditShaderName(WOWEDITSHADER shader);
+// Console command reloadShaders, as the client's: reads every shader in use again, the client's and the editor's.
+void WowEditShadersRegisterCommands();
 
 #endif

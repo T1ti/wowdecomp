@@ -1,6 +1,6 @@
 #include "Engine/Source/Gx/GxShaderReload.h"
 
-#ifdef WOWDECOMP_DEBUG_FEATURES
+#if defined(WOWDECOMP_DEBUG_FEATURES) || defined(WOWDECOMP_TOOL_FEATURES)
 
 #include <cstdio>
 #include <cstdlib>
@@ -78,11 +78,7 @@ uint32_t GxShadersReload(void (*failed)(const char* name)) {
             char* index = strrchr(name, ':');
 
             if (!index) {
-                // The editor's own shaders (WowEditShaders.cpp) have no file: their code has no signature either.
-                if (shader->inputSignature) {
-                    reloaded += ReloadFile(target, name, &shader, 1, failed);
-                }
-
+                reloaded += ReloadFile(target, name, &shader, 1, failed);
                 continue;
             }
 

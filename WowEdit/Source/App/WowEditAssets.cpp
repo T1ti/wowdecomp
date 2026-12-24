@@ -13,6 +13,7 @@
 #include "WowEdit/Source/App/WowEditWorldView.h"
 
 static SArchive* s_projectArchive;
+static SArchive* s_editorArchive; // WowEditData: the editor's own files, its shaders (WowEditShaders.h)
 static HANDLE s_projectWatch = INVALID_HANDLE_VALUE;
 static OVERLAPPED s_watchRequest;
 alignas(FILE_NOTIFY_EXTENDED_INFORMATION) static BYTE s_watchBuffer[32 * 1024];
@@ -253,7 +254,15 @@ static void RestartProjectWatch(DWORD now) {
     s_lastChange = now;
 }
 
+static void OpenEditorArchive() {
+    char path[MAX_PATH];
+    snprintf(path, sizeof(path), "%sWowEditData\\", WowEditGetSettings().m_exePath);
+    // Above the client's archives and below the project folder.
+    SFile::OpenDirectoryArchive(path, INT32_MAX - 1, &s_editorArchive);
+}
+
 void WowEditAssetsInitialize() {
+    OpenEditorArchive();
     WowEditGetProjectPath(s_projectPath, sizeof(s_projectPath));
     s_liveReload = WowEditGetLiveReload();
     if (OpenProjectArchive() && s_liveReload) {
@@ -267,6 +276,10 @@ void WowEditAssetsShutdown() {
     if (s_projectArchive) {
         SFile::CloseArchive(s_projectArchive);
         s_projectArchive = nullptr;
+    }
+    if (s_editorArchive) {
+        SFile::CloseArchive(s_editorArchive);
+        s_editorArchive = nullptr;
     }
     s_projectPath[0] = '\0';
     s_projectPathChanged = false;
