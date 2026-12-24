@@ -185,6 +185,7 @@ WMO_LINK_DROP = True
 TILE_ONE_LIST = True
 WMO_FAN_AFTER = True  # a stage-1 polygon enters fanned from its vertex 0, and the fan merges again on the tile (False, 'pieces': older)
 WMO_FINAL_SNAP32 = True  # the placed fan vertices rounded to float32 stored coordinates, as the M2s'
+FAN_MIN_EDGE = MIN_EDGE  # yd (3D, placed): nor do fan triangles with a shorter side
 WMO_FAN_MIN_AREA = 0.01  # yd2: smaller WMO polygons do not enter a merge, the PM4 polygon floor (0: 32_23 976, 29_19 390)
 TILE_CLIP_FINISH = True  # a triangle the tile border changed gets the writer's finish (finish_polygon) before the merge
 # yd: the merges match corners closer than this on every axis, and every polygon keeps its own corners (_ring_merge). STAGE1_RING_MERGE: the
@@ -2407,13 +2408,20 @@ def _clip_to_tile(P, x, y):
     return np.empty((0, 3)) if S is None else S
 
 
+def _shortest_edge(S):
+    """The shortest 3D edge of a ring placed in float32."""
+    P = np.asarray(S, np.float32).astype(np.float64).tolist()
+    return min(math.dist(a, b) for a, b in zip(P, P[1:] + P[:1]))
+
+
 def _wmo_triangles(x, y, o, objs):
-    """A placement's part of the tile's list (_one_list): its stage-1 polygons fanned, placed and clipped to the tile: [(ring, class, group)]."""
+    """A placement's part of the tile's list (_one_list): its stage-1 polygons fanned, placed and clipped to the tile, without the small ones: [(ring, class, group)]."""
     stage1 = _wmo_stage1(o, objs)
     rows = stage1 and _wmo_fans(o, stage1)
     if not rows:
         return []
-    tris = [(S, row.group) for row in rows for S in [_clip_to_tile(to_stored(row.corners), x, y)] if len(S) >= 3 and area3d(S) >= WMO_FAN_MIN_AREA]
+    tris = [(S, row.group) for row in rows for S in [_clip_to_tile(to_stored(row.corners), x, y)] if len(S) >= 3 and area3d(S) >= WMO_FAN_MIN_AREA
+            and _shortest_edge(to_stored(row.corners)) >= FAN_MIN_EDGE]
     classes = _surface_class(wmo_floor_faces(o['m']['file'])[4], [group for _, group in tris])
     return [(S, int(c), int(group)) for (S, group), c in zip(tris, classes)]
 
@@ -2744,7 +2752,7 @@ def _facing_edges(polys):
         g0, g1 = (np.einsum('ikj,ij->ik', (E[b] - a0)[:, :, :2], out) for E in (E0, E1))
         s0, s1 = (np.einsum('ikj,ij->ik', (E[b] - a0)[:, :, :2], along) for E in (E0, E1))
         beside = (np.maximum(s0, s1) > -.02) & (np.minimum(s0, s1) < ln[ia][:, None] + .02) & (dot < 0)
-        near = (dot < 0) & (np.maximum(abs(g0), abs(g1)) < LINK_COLLINEAR)
+        near = (dot < 0) & (np.maximum(abs(g0), abs(g1)) < LINK_COLLINEAR + .02)         # link_floors measures it in float32
         most = np.zeros_like(near)
         most[np.arange(len(a)), dot.argmin(1)] = True
         gap = beside & most & (np.maximum(g0, g1) > -.02) & (np.minimum(g0, g1) < LINK_GAP + .02)
@@ -2820,6 +2828,8 @@ def link_floors(polys, tris, order, centres=None, made=None, lone=None, surfaces
         A, B = wall(a), wall(b)
         if A.edges[e] is None or B.edges[f] is None:
             continue
+        if near and max(map(abs, _edge_sides([B.P[f], B.P[(f + 1) % len(B.P)]], *A.edges[e], True))) >= LINK_COLLINEAR:
+            continue
         q = _portal(A, e, B, f, near)
         if q is not None:
             tried.append((a, b, not near, e, -_ring_area(q[0]) if near else 0.0, f, q))
@@ -2837,9 +2847,10 @@ def link_floors(polys, tris, order, centres=None, made=None, lone=None, surfaces
 
 
 def _portal_middle(q):
-    """The mean of a portal's corners, summed in float32."""
+    """The mean of a portal's corners as the sight and the cover take it: summed in float32 from the last corner to the first (a link's
+    graph point, portal_point, sums them from the first on)."""
     m = [0.0, 0.0, 0.0]
-    for c in q:
+    for c in reversed(q):
         m = [_f32(m[i] + c[i]) for i in range(3)]
     return [_f32(v / len(q)) for v in m]
 
@@ -2867,7 +2878,7 @@ def _portal_frame(R, plane):
     k = 0 if abs(plane[0]) < abs(plane[1]) else 1
     P = np.asarray(R, np.float32).astype(float)[:, [k, 2]]
     side = np.roll(P, -1, 0) - P
-    turn = np.sign((np.cross(P - P[0], side)).sum())
+    turn = 1.0 if np.cross(P - P[0], side).sum() >= 0 else -1.0            # a portal without width on them holds nothing beside it
     return plane, k, np.c_[-turn * side[:, 1], turn * side[:, 0], P].tolist()
 
 
