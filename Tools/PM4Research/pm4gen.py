@@ -60,15 +60,16 @@ COVER_BAND = 2.0                    # yd over the ground in which an object's tr
 COVER_M2_FROM = 0.1                 # ... an M2's from this height on (a WMO's from the ground)
 WADE_DEPTH = 1.5                    # yd: water is liquid (0x08) where it is deeper
 CONTACT_REACH = 2.0                 # yd between a leaf's square and a polygon's bounding box
-CONTACT_ABOVE = 1.0                 # yd: a contact inside a polygon has the ground 0 to this far over it
+CONTACT_ABOVE = 1.0                 # yd: a contact inside a polygon has the ground at most this far over or under it
 CONTACT_INSIDE = 0.05               # yd: a cell's centre this little outside a polygon is still inside it
 CONTACT_SIDE = 2.0                  # yd along s1 (not s0) from the cell's centre to a contact on an edge
-CONTACT_STEP = 1.5                  # yd in height from the cell's ground to the polygon's plane at the point, up or down
-CONTACT_EYE, CONTACT_AIM = .33, 1.0         # yd over the leaf's ground and over the contact: the line that must be free
-CONTACT_SAME = 0.1                  # yd (xy): contacts this close, in one leaf or two that touch, are one: the shortest way stays
-CONTACT_CLEAR = 2.0                 # yd over a floor: a way this low over it (from the cell's ground to CONTACT_AIM over the point) crosses it
-CONTACT_BELOW = 1.0                 # yd: ... and this little under it
-CONTACT_ACROSS = 0.01               # yd (xy) a way must run over a floor to cross it
+CONTACT_STEP = 1.5                  # yd in height from the cell's ground to the polygon's plane at the point, up or down, and up to the point itself
+CONTACT_AIM = 1.0                   # yd over the contact: the way to it ends here, from the cell's ground
+CONTACT_SAME = 0.1                  # yd (3D): contacts this close, in one leaf or two that touch, are one
+CONTACT_CLEAR = 2.0                 # yd over a floor: a way crosses the floor when it passes between the floor and this high over it
+CONTACT_FLOORS = 3                  # a way over more floors than this makes no contact
+CONTACT_EPS = 0.01                  # yd: the tolerance of the clips (box, water, floor prism)
+CONTACT_NO_WAY = 0.0005             # yd: a way this short has no direction (between 0.00049 and 0.00098)
 CONTACT_CONE = math.cos(math.radians(30))       # a contact of the crossed floor within this angle (xy) makes the way redundant
 # The bake's ground: 13 points of a 5 x 5 lattice over an ADT cell (row, column), each the middle of two of the cell's vertices: a b top left and
 # right, c d bottom, m inner. Three take the top right vertex for another one: (2, 0) is not a c, (3, 1) not c m, (4, 2) not c d.
@@ -1086,15 +1087,15 @@ def contacts(x, y, leaves, polys, mscn, normals_, ds, ground, seen, water=None):
     """MPRL records: for every terrain leaf that is not under an object (no bit 0x10) and every polygon whose bounding box
     comes within CONTACT_REACH yd of the leaf's square, one contact, when it is kept (docs/PM4.md, "Ground contacts: MPRL"). It is made from the
     centre (cell_centre) of the leaf's cell nearest to the polygon's MSCN point in 3D, the cell at its ground:
-      waterline (edge -1): in a liquid leaf, a polygon that goes through the water's surface is met on its line in it: the middle of the
-                          part within CONTACT_REACH yd of the leaf's square;
-      interior (edge -1): the centre is inside (contact_point) and its ground 0 to CONTACT_ABOVE yd over the polygon; stored at the ground;
+      waterline (edge -1): in a liquid leaf, a polygon with a part under the water's surface that reaches it is met on its line in it (_waterline);
+      interior (edge -1): the centre is inside (contact_point) and its ground at most CONTACT_ABOVE yd over or under the polygon;
       edge point:         the foot of the perpendicular on an edge (contact_point), at most CONTACT_SIDE yd away along s1 (along s0 only
-                          CONTACT_REACH limits it), the plane there at most CONTACT_STEP yd over or under the cell's ground, and a straight line
-                          from CONTACT_EYE over the cell to CONTACT_AIM over the point free (seen: the sight() of the objects). Stored at the
-                          plane or at the ground of the cell the point lies in (cell_ground), whichever is higher.
-    All in float32, as the bake has it.
-    Of contacts at one place the shortest stays (_shortest_ways); then those that cross a floor which has a contact in their direction go
+                          CONTACT_REACH limits it), the plane there at most CONTACT_STEP yd over or under the cell's ground, the point itself at
+                          most as much over it. Its way, the straight line from the cell's ground to CONTACT_AIM over the point, must be free
+                          (seen: the sight() of the objects) and cross at most CONTACT_FLOORS other floors.
+    The last two are stored at the plane or at the ground of the cell the point lies in (cell_ground), whichever is higher. All in float32, as the
+    bake has it.
+    Of contacts at one place one stays (_one_per_place); then those that cross a floor which has a contact in their direction go
     (_without_redundant). ground: cell_ground(); water: MH2O heights per cell. Returns a list of dicts in MPRL order (leaf order, then polygon
     index)."""
     if not polys:
@@ -1108,15 +1109,16 @@ def contacts(x, y, leaves, polys, mscn, normals_, ds, ground, seen, water=None):
         a, b = base + [y0 * CELL, x0 * CELL], base + [(y1 + 1) * CELL, (x1 + 1) * CELL]
         C0 = np.array([cell_centre(y, v, y0, y1 - y0 + 1) for v in range(y0, y1 + 1)])
         C1 = np.array([cell_centre(x, u, x0, x1 - x0 + 1) for u in range(x0, x1 + 1)])
+        surface = _water_height(water[y0:y1 + 1:4, x0:x1 + 1:4]) if t & 8 and water is not None else None
         for i in np.flatnonzero(np.all((lo[:, :2] <= b + CONTACT_REACH) & (hi[:, :2] >= a - CONTACT_REACH), 1)):
             m0, m1, mz = map(float, mscn[i])
             cv, cu = np.unravel_index(np.argmin((C0[:, None] - m0) ** 2 + (C1 - m1) ** 2 + (ground[y0:y1 + 1, x0:x1 + 1] - mz) ** 2), (len(C0), len(C1)))
             c0, c1, cv, cu = float(C0[cv]), float(C1[cu]), y0 + cv, x0 + cu
             here = float(ground[cv, cu])
             rec = {'leaf': k, 'type': t, 'surface': int(i), 'edge': -1, 'from': (c0, c1, here), 'rect': (x0, y0, x1, y1)}
-            line = _waterline(polys[i], water[cv, cu], a - CONTACT_REACH, b + CONTACT_REACH) if t & 8 and water is not None else None
+            line = _waterline(polys[i], surface, (y, y0), (x, x0), x1 - x0 + 1) if surface is not None else None
             if line is not None:
-                rec['p'] = (*line, float(water[cv, cu]))
+                rec['p'] = line
                 out.append(rec)
                 continue
             if i not in sides:
@@ -1128,106 +1130,124 @@ def contacts(x, y, leaves, polys, mscn, normals_, ds, ground, seen, water=None):
             nx, ny, nz = map(float, normals_[i])
             z = _f32(-_f32(_f32(_f32(nx * s0) + _f32(ny * s1)) + float(ds[i])) / nz) if abs(nz) > 1e-9 else np.nan
             if e < 0:
-                if not 0 <= here - z <= CONTACT_ABOVE:
+                if not abs(here - z) <= CONTACT_ABOVE:
                     continue
-                rec['p'] = (s0, s1, here)
+                rec['p'] = (s0, s1, max(z, here))
             else:
-                if not (abs(z - here) <= CONTACT_STEP and abs(s1 - c1) <= CONTACT_SIDE):
-                    continue
                 v, u = (min(max(int((q - at * TILE) // CELL), 0), CELLS - 1) for q, at in ((s0, y), (s1, x)))
                 rec['edge'], rec['p'] = e, (s0, s1, max(z, ground[v, u]))
+                if not (abs(z - here) <= CONTACT_STEP and rec['p'][2] - here <= CONTACT_STEP and abs(s1 - c1) <= CONTACT_SIDE):
+                    continue
             out.append(rec)
     if not out:
         return out
     a, b = np.array([r['from'] for r in out]), np.array([r['p'] for r in out])
     keep = np.array([r['edge'] < 0 for r in out])
     edge = np.flatnonzero(~keep)
-    keep[edge] = ~seen.hit(a[edge] + [0, 0, CONTACT_EYE], b[edge] + [0, 0, CONTACT_AIM])
-    for r in out:
+    keep[edge] = ~seen.hit(a[edge], b[edge] + [0, 0, CONTACT_AIM], 0.0)
+    found = []
+    for r in (r for r, free in zip(out, keep) if free):
         x0, y0, x1, _ = r['rect']
         r['way'] = [_f32(p - _f32(_f32(low + high) * 0.5)) for p, (low, high) in zip(r['p'], (leaf_range(y, y0, x1 - x0 + 1), leaf_range(x, x0, x1 - x0 + 1)))]
-    return _without_redundant(_shortest_ways([r for r, w in zip(out, keep) if w]), polys, lo, hi, normals_, ds)
+        r['floors'] = [] if r['edge'] < 0 else [i for i in _crossed_floors(r['from'], r['p'], polys, lo, hi, normals_, ds, sides) if i != r['surface']]
+        if len(r['floors']) <= CONTACT_FLOORS:
+            found.append(r)
+    return _without_redundant(_one_per_place(found))
 
 
-def _without_redundant(found, polys, lo, hi, normals_, ds):
-    """The contacts without the redundant ones: on an edge, its way (from the cell to the point) crosses the floor of another polygon, and that
-    polygon has a contact, from whatever leaf, within CONTACT_CONE of the direction from the leaf's centre to the point. They are all there at the
-    start and go one by one in list order (leaf by leaf); one that is gone makes no other redundant."""
+def _one_per_place(found):
+    """One contact per place: they go into a list in file order. One that finds an earlier one of the list within CONTACT_SAME yd, of its own leaf or
+    of one that touches it, stays out when the way to that one, from its leaf's centre, is shorter; otherwise it marks that one, and goes in. Only the
+    first it finds counts. A marked one is dropped at the end, but keeps others out until then."""
+    marked, at, way = set(), collections.defaultdict(list), [math.hypot(*r['way']) for r in found]
+    for i, r in enumerate(found):
+        p, (x0, y0, x1, y1) = r['p'], r['rect']
+        cell = int(p[0] // 1), int(p[1] // 1)
+        for j in sorted(j for a in (-1, 0, 1) for b in (-1, 0, 1) for j in at.get((cell[0] + a, cell[1] + b), ())):
+            a0, b0, a1, b1 = found[j]['rect']
+            if math.dist(p, found[j]['p']) < CONTACT_SAME and max(x0 - a1, a0 - x1, y0 - b1, b0 - y1) <= 1:
+                marked.add(j if way[i] <= way[j] else i)
+                break
+        if i not in marked:
+            at[cell].append(i)
+    return [r for i, r in enumerate(found) if i not in marked]
+
+
+def _without_redundant(found):
+    """The contacts without the redundant ones: on an edge, its way crosses the floor of another polygon, and that polygon has a contact, from
+    whatever leaf, within CONTACT_CONE of the direction from the leaf's centre to the point. They are all there at the start and go one by one in list
+    order; one that is gone makes no other redundant. The one that made another redundant (the first of the first floor, in file order) is needed: it
+    stays."""
     of = collections.defaultdict(dict)
     for k, r in enumerate(found):
         w = math.hypot(*r['way'])
-        if w > 0:
+        if w > CONTACT_NO_WAY:
             of[r['surface']][k] = (r['way'][0] / w, r['way'][1] / w)
-    gone = set()
+    needed, gone = set(), set()
     for k, r in enumerate(found):
-        i = r['surface']
-        if r['edge'] < 0 or k not in of[i]:
+        u = of[r['surface']].get(k)
+        if k in needed or u is None:
             continue
-        u = of[i][k]
-        if any(j != i and any(u[0] * v[0] + u[1] * v[1] > CONTACT_CONE for v in of[j].values())
-               for j in _crossed_floors(r['from'], r['p'], polys, lo, hi, normals_, ds) if j in of):
-            gone.add(k)
-            del of[i][k]
+        for i in r['floors']:
+            by = next((q for q, v in of[i].items() if u[0] * v[0] + u[1] * v[1] > CONTACT_CONE), None)
+            if by is not None:
+                needed.add(by)
+                gone.add(k)
+                del of[r['surface']][k]
+                break
     return [r for k, r in enumerate(found) if k not in gone]
 
 
-def _crossed_floors(a, b, polys, lo, hi, normals_, ds):
-    """The polygons over whose floor the straight way from a to CONTACT_AIM over b runs, CONTACT_BELOW under it to CONTACT_CLEAR over it."""
-    a, b = np.asarray(a, float), np.asarray(b, float) + [0, 0, CONTACT_AIM]
-    length, out = math.hypot(b[0] - a[0], b[1] - a[1]), []
+def _crossed_floors(a, b, polys, lo, hi, normals_, ds, sides):
+    """The polygons over whose floor the straight way from a to CONTACT_AIM over b runs: something of it is left in the polygon's prism, between its
+    side planes, its plane and CONTACT_CLEAR over it."""
+    a, b, out = tuple(map(float, a)), (float(b[0]), float(b[1]), float(b[2]) + CONTACT_AIM), []
     for i in np.flatnonzero(np.all((hi[:, :2] >= np.minimum(a, b)[:2]) & (lo[:, :2] <= np.maximum(a, b)[:2]), 1)):
-        P = np.asarray(polys[i], float)
-        E = np.roll(P, -1, 0) - P
-        side = np.sign((P[:, 0] * np.roll(P[:, 1], -1) - np.roll(P[:, 0], -1) * P[:, 1]).sum())
-        da, db = (side * (E[:, 0] * (q[1] - P[:, 1]) - E[:, 1] * (q[0] - P[:, 0])) for q in (a, b))
-        if np.any((da < 0) & (db < 0)):
-            continue
-        t0 = max([0.0] + [u / (u - v) for u, v in zip(da, db) if u < 0])
-        t1 = min([1.0] + [u / (u - v) for u, v in zip(da, db) if v < 0 <= u])
-        if (t1 - t0) * length <= CONTACT_ACROSS:
-            continue
-        h = [q[2] - plane_z(normals_[i], ds[i], q[0], q[1]) for q in (a + (b - a) * t for t in (t0, t1))]
-        if max(h) >= -CONTACT_BELOW and min(h) <= CONTACT_CLEAR:
+        if i not in sides:
+            sides[i] = _edge_planes([tuple(q) for q in np.asarray(polys[i], np.float32).tolist()], True, True)
+        n, d, way = [float(v) for v in normals_[i]], float(ds[i]), (a, b)
+        for s0, s1, e in (s for s in sides[i] if s is not None):
+            way = way and _clip_way(way, [s0 * q[0] + s1 * q[1] - e for q in way])
+        way = way and _clip_way(way, [CONTACT_CLEAR - q[2] + plane_z(n, d, q[0], q[1]) for q in way])
+        way = way and _clip_way(way, [q[2] - plane_z(n, d, q[0], q[1]) for q in way])
+        if way:
             out.append(int(i))
     return out
 
 
-def _shortest_ways(found):
-    """The contacts without those that lead to the place (CONTACT_SAME yd in xy) of one with a shorter way from its cell, in the same leaf or in
-    one that touches it. The shortest go first, of equal ones the later in the list, and only a contact that stays takes its place."""
-    way = [math.hypot(r['p'][0] - r['from'][0], r['p'][1] - r['from'][1]) for r in found]
-    stay, at = [], collections.defaultdict(list)
-    for i in sorted(range(len(found)), key=lambda i: (way[i], -i)):
-        (s0, s1, _), (x0, y0, x1, y1) = found[i]['p'], found[i]['rect']
-        cell = int(s0 // 1), int(s1 // 1)
-        near = [j for a in (-1, 0, 1) for b in (-1, 0, 1) for j in at.get((cell[0] + a, cell[1] + b), ())]
-        for j in near:
-            (q0, q1, _), (a0, b0, a1, b1) = found[j]['p'], found[j]['rect']
-            if math.hypot(q0 - s0, q1 - s1) < CONTACT_SAME and max(x0 - a1, a0 - x1, y0 - b1, b0 - y1) <= 1:
-                break
-        else:
-            stay.append(i)
-            at[cell].append(i)
-    return [found[i] for i in sorted(stay)]
-
-
-def _waterline(P, w, lo, hi):
-    """The middle (xy) of polygon P's line in the water's surface at height w, of the part within the box lo..hi; None without one."""
-    X = []
-    for a, b in zip(np.asarray(P, float), np.roll(np.asarray(P, float), -1, 0)):
-        if (a[2] - w) * (b[2] - w) < 0:
-            X.append((a + (b - a) * (w - a[2]) / (b[2] - a[2]))[:2])
-    if len(X) != 2:
+def _clip_way(way, s):
+    """The part of a segment (two points) where s >= 0, an end with |s| < CONTACT_EPS on the plane; None when no end is in front."""
+    s = [0.0 if abs(v) < CONTACT_EPS else v for v in s]
+    if max(s) <= 0:
         return None
-    a, d, t0, t1 = X[0], X[1] - X[0], 0.0, 1.0
-    for k in (0, 1):
-        if abs(d[k]) < 1e-12:
-            if not lo[k] <= a[k] <= hi[k]:
-                return None
-            continue
-        u, v = sorted(((lo[k] - a[k]) / d[k], (hi[k] - a[k]) / d[k]))
-        t0, t1 = max(t0, u), min(t1, v)
-    return a + d * (t0 + t1) / 2 if t0 <= t1 else None
+    if min(s) >= 0:
+        return way
+    t = s[0] / (s[0] - s[1])
+    cut = tuple(p + (q - p) * t for p, q in zip(*way))
+    return (cut, way[1]) if s[0] < 0 else (way[0], cut)
+
+
+def _water_height(cells):
+    """A liquid leaf's surface: the mean of its ADT cells' heights, summed in float32."""
+    total = 0.0
+    for h in cells.ravel().tolist():
+        total = _f32(total + h)
+    return _f32(total / cells.size)
+
+
+def _waterline(P, w, row, column, cells):
+    """The middle of polygon P's line in the water's surface at height w: P is clipped to the box CONTACT_REACH yd around the leaf (row and column:
+    tile and first cell), side by side, then to what lies under the surface; of the corners that are left on it (CONTACT_EPS) the middle of the first
+    and the last. None without one."""
+    (lo0, hi0), (lo1, hi1) = leaf_range(*row, cells), leaf_range(*column, cells)
+    R = [tuple(q) for q in np.asarray(P, np.float32).astype(np.float64).tolist()]
+    for k, sign, limit in ((1, 1, lo1 - CONTACT_REACH), (0, 1, lo0 - CONTACT_REACH), (1, -1, hi1 + CONTACT_REACH), (0, -1, hi0 + CONTACT_REACH), (2, -1, w)):
+        limit = _f32(limit)
+        R = _clip_ring(R, [_f32(sign * (q[k] - limit)) for q in R], CONTACT_EPS, True)
+        if R is None:
+            return None
+    on = [q for q in R if abs(q[2] - w) <= CONTACT_EPS]
+    return tuple(_f32(_f32(p + q) * 0.5) for p, q in zip(on[0], on[-1])) if on else None
 
 
 # ================================================================ the directed merge

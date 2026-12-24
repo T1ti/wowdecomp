@@ -382,7 +382,7 @@ range.
 
 **Height (verified bit for bit).** The ground is the [bake's ground](#bake-ground) of a cell, not the terrain's height at the point:
 
-- **interior point**: the ground of its cell;
+- **interior point**: the ground of its cell, or the polygon's plane there when that is higher;
 - **edge point**: the polygon's plane at the point, `-((nx s0 + ny s1) + d) / nz`, or the ground of the cell the point lies in when that is higher.
 
 Of the contacts found, all have the file's edge index (26,271 dry, 3302 in liquid leaves), and all are the file's to the last bit on 32_23, 46_52 and 60_1 (983, 767, 294); on 45 tiles 25,806 of the dry ones, most others off by one float32 step in height.
@@ -390,33 +390,43 @@ Of the contacts found, all have the file's edge index (26,271 dry, 3302 in liqui
 <a id="contact-rule"></a>**Existence (verified; `pm4gen.contacts`).** No contact attaches to a covered leaf (0x11). A polygon is a candidate for a leaf when its bounding box comes within **2 yd** of the leaf's square: 0 of 2048 recorded edge contacts of 60_1, 32_23 and
 46_52 lie outside, the farthest at 1.998.
 
-- **Interior point:** the ground lies 0 to 1 yd over the polygon.
-- **Edge point:** seen from the cell's centre and ground, the point is at most **2 yd away along s1**, and the polygon's plane there at most **1.5 yd up or down**. A box in the first two of the three stored coordinates: along s0 only the 2 yd of the candidates limits it, probably an axis forgotten in the bake.
-  Both are sharp on 45 tiles: along s1 at 2.000 yd 7 / 1 recorded / others, then 4 / 11, 1 / 23, 1 / 40, 0 / 72; in height, of the points nothing refuses, 91 to 97% recorded in every step up to 1.5 yd and none of about 27,000 beyond. It is the plane that counts, before the point is raised to the ground.
-- **Line of sight** to an edge point: from 0.33 yd over the ground of the leaf's cell to 1 yd over the point no collision triangle is in the way (a WMO's up to [0.01 past its edges](#ray-slack)). The line refuses 0 of 775 recorded points on unlinked edges of 32_23 and 429 of 700 others.
-- **One contact per place (`_shortest_ways`).** Of contacts within 0.1 yd of each other seen from above, in one leaf or in two that touch, the one with the shortest way from its cell stays; shortest first, and only one that stays refuses others. **Of equal ways the floor later in the file stays:** 205 of 205 cells whose centre lies in
-  two floors and that have one contact, 41 of 41 edge points at one place. (51 cells keep both.) Limits of 0.05 / 0.15 yd: 999 too many / 396 lost against 550.
-- **Waterline:** in a liquid leaf a polygon that goes through the water's surface is met on its line in it, at the middle of the part within the same 2 yd box around the leaf: 905 of 925 on 20_38 within 2 cm. Edge index −1. No line of sight.
+- **Interior point:** the ground lies at most **1 yd over or under** the polygon (in water, the plane 0 to 1 yd over the ground: about 370 recorded, 3 not; beyond 1 yd none).
+- **Edge point:** seen from the cell's centre and ground, the point is at most **2 yd away along s1**, the polygon's plane there at most **1.5 yd up or down**, and the point itself, raised to the ground, at most 1.5 yd up (the last 0.05 yd before the limit 418 recorded / 0 not, beyond 0 / about 240). A box in the first two of the
+  three stored coordinates: along s0 only the 2 yd of the candidates limits it, probably an axis forgotten in the bake. Along s1 at 2.000 yd 7 / 1 recorded / others, then 4 / 11, 1 / 23, 1 / 40, 0 / 72.
+- **The way:** one line, from the **ground** of the leaf's cell to **1 yd over the point**. No collision triangle may be in it (a WMO's up to [0.01 past its edges](#ray-slack)), not even at its end.
+- **It crosses at most 3 other floors** (`CONTACT_FLOORS`; over 4 or more: 3 recorded, 432 not). It crosses a floor when something of it is left after clips by the polygon's side planes, its plane and that plane **2 yd** up, each with the 0.01 yd tolerance of the other clips. With a limit of 2 / 3 / 4 floors: dry edge
+  25629, 283 too many / 25887, 169 / 25858, 226.
+- **One contact per place (`_one_per_place`).** The contacts go into a list in file order. The first earlier one within **0.1 yd in 3D**, of the same leaf or of one that touches it, decides: when the way to it from its leaf's centre is shorter, the new one stays out; otherwise it is marked and the new one goes in.
+  Marked ones go at the end, but keep others out until then: that is why some cells inside two floors keep both.
+- **Waterline (`_waterline`):** in a liquid leaf the polygon is clipped to the leaf's box and 2 yd round it (sides in the order s1 low, s0 low, s1 high, s0 high), then to what lies **under** the water. The contact is the middle of the first and the last corner left on the surface (0.01 yd). The surface is the float32 mean of the
+  leaf's ADT liquid cells. Edge index −1. No line of sight, no floor test.
 
-<a id="redundant-contacts"></a>**Redundant contacts (verified; `pm4gen._without_redundant`).** An edge contact whose way runs over another floor B goes when **B has a contact, from any leaf, within 30° of its direction**: who stands on B is led that way already. It is a pass over the finished list, at its end:
+<a id="redundant-contacts"></a>**Redundant contacts (verified; `pm4gen._without_redundant`).** An edge contact whose way crosses another floor B goes when **B has a contact, from any leaf, within 30° of its direction**: who stands on B is led that way already. It is a pass over the finished list, at its end:
 
-- **Direction:** in xy, from the **leaf's centre** to the point, in float32. An interior contact has one too: in a leaf of one cell it is the rounding error between the leaf's centre and the cell's (0, 1 or 2 float32 steps), which points anywhere and refuses a sixth of the ways over that floor. That made the
-  answers look random, the same along a whole edge and different for every copy of a model. Length does not count. Taken in 3D: 3293 wrong for 2229.
-- **The angle is sharp.** Ways over exactly one floor, by the angle to B's nearest contact: 9 to 10% recorded in every 5° step up to 30°, 92% from 30° on (without a floor on the way 98%). Cone 29 / 30 / 31° on the bench: 1129 / 923 / 928 too many, 24,557 / 24,549 / 24,400 right.
-- **On the way:** the straight line from the cell's ground to **1 yd over the point** passes B's floor less than **2 yd** over it (1.9 / 2.1 yd: 1006 / 923 too many, 24,563 / 24,472 right) and at most 1 yd under it (0: 990 too many), for more than 0.01 yd in xy. Of 9000 lines (start, end, height) this one is the best. B needs no contact in the leaf.
-- **In place, leaf by leaf:** all contacts are there at the start and go one by one in the file's leaf order; one that is gone refuses nothing any more. Where a kept contact has only a refused one against it, the refused one comes first in 990 cases of 1219 (37 in the same leaf). Other orders, or adding contacts one by one: 2781 to 4060 wrong for 2696.
+- **Direction:** in xy, from the **leaf's centre** to the point, in float32. An interior contact has one too: in a leaf of one cell it is the rounding error between the leaf's centre and the cell's (float32 steps), which points anywhere. A way under about 0.0005 yd has none (between 0.00049 and 0.00098; from 5 recorded contacts
+  on one side and 137 on the other). Length does not count.
+- **In place, in list order:** all contacts are there at the start and go one by one; one that is gone refuses nothing any more. **The one that made another redundant is needed and stays**: the first contact, in list order, of the first floor by index. Wrong decisions over a floor 1565 → 393 with this alone.
+- **The limits are sharp** (missed + too many on 45 tiles, away from objects we do not have; the rule 11 + 22): angle 29.9° 18 + 54, 30.1° 35 + 27; 1.99 yd over the floor 11 + 26, 2.01 22 + 22; the way's end 0.99 yd over the point 16 + 22, 1.01 11 + 25; tolerance 0.009 26 + 23, 0.011 8 + 28.
 
 Found of recorded, too many, fed with the file's polygons and leaves:
 
 | | 32_23 | 60_1 | 46_52 | 20_38 | 31_22 |
 |---|---|---|---|---|---|
-| interior, dry | 98 / 99, 0 | 206 / 206, 0 | 110 / 110, 0 | 162 / 162, 0 | 214 / 214, 0 |
-| edge, dry | 1020 / 1047, 8 | 175 / 183, 8 | 764 / 810, 11 | 1536 / 1598, 13 | 157 / 157, 42 |
-| in liquid leaves | – | – | – | 820 / 967, 179 | 199 / 230, 88 |
+| interior, dry | 99 / 99, 0 | 206 / 206, 0 | 110 / 110, 0 | 162 / 162, 0 | 214 / 214, 0 |
+| edge, dry | 1047 / 1047, 1 | 183 / 183, 0 | 809 / 810, 2 | 1597 / 1598, 0 | 157 / 157, 8 |
+| in liquid leaves | – | – | – | 967 / 967, 0 | 226 / 230, 85 |
 
-45 tiles, every way over a floor refused (before) and now: dry edge 17,998 / 25,979, 534 too many → **24,549**, 923; edges in water 1169 / 1668, 95 → 1574, 217; interior 8273 / 8329, 16 and the waterline 2133 / 2843, 333 unchanged.
+45 tiles, the rules before and now:
 
-**Open:** 6% of the contacts the rule refuses are recorded (2% where six or more contacts of B refuse them), and 5% of those it leaves are not; the 16% of the pairs above that go against the leaf order.
+| | before | now | to the last bit |
+|---|---|---|---|
+| interior, dry | 8273 / 8329, 16 | **8328 / 8329, 0** | 8023 |
+| edge, dry | 24549 / 25979, 923 | **25887 / 25979, 169** | 25252 |
+| interior and waterline, wet | 2133 / 2843, 333 | **2843 / 2843, 0** | 2608 |
+| edge, wet | 1576 / 1668, 216 | **1662 / 1668, 26** | 1590 |
+
+**Open:** 173 of the 195 too many and 68 of the 99 missed lie within 8 yd of recorded floors whose object our client files lack (48_37, 47_51, 56_61, 43_24, 48_39, 49_39, all of 31_22), so that its walls block nothing here. Of the others, the smallest witness is 61_02 (polygon 98 edge 2, leaves 600, 604, 605, 706, 707):
+the line ends exactly on a wall in the edge's plane, and the file has it blocked; 50_29 (1933, 1935) and 46_51 (2795) alike. A few ways pass a floor within 0.002 yd of the tolerance (16_32 leaf 5306, 36_21 leaf 15531, 49_39 leaf 1276); two leaves keep the other one of two contacts (49_39 leaf 5686, 48_39 leaf 19628).
 
 ## Destructible buildings
 
@@ -476,7 +486,7 @@ default turns it on.
 7. **Terrain.** Down a quadtree per chunk: [object cover](#object-cover) (2 yd over the ground or inside; ADT holes); per 2 × 2 cells of 1.04 yd, next to objects per cell, slope (53°) and MH2O liquid more than 1.5 yd deep,
    all with the [bake's own ground](#bake-ground); objects [in deep water](#cover-water) (0x19, 0x29); a minimal quadtree per chunk, written root-first then depth-first.
 8. **Contacts.** MPRL: per open leaf and polygon within 2 yd, one point (nearest cell to the MSCN point; inside, or
-   the foot on the furthest-outside edge line; in water the waterline), kept [within a step and in sight](#contact-rule), without the [redundant ones](#redundant-contacts); leaves in depth-first order.
+   the foot on an edge; in water the waterline), kept [within a step and in sight](#contact-rule), one [per place](#contact-rule), without the [redundant ones](#redundant-contacts); leaves in depth-first order.
 
 Below, five scores in a row are exact WMO floor rings on 32_23 / 29_18 / 29_19 / 46_52 / 60_1, and two are 29_18 / 29_19, unless said otherwise. An exact ring has the
 same corner count and winding and every XYZ corner within 0.006 yd, one-to-one. A figure is from the day its rule was adopted; [What is left](#what-is-left) has
@@ -829,9 +839,9 @@ tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five.
 | links to other tiles, flag 4 | 0 / 0 | 14 / 15, +3 | 10 / 10, +4 | 8 / 9, +1 | 0 / 0 |
 | MPRR cells of the same type | 262136 / 262144 | – | – | 262014 / 262144 | 262104 / 262144 |
 | MPRR leaves (square, type, liquid height) | 8048 / 8059 | – | – | 8338 / 8500 | 3546 / 3595 |
-| MPRL contacts (leaf square, polygon; + ours only) | 1108 / 1146, +15 | – | – | 867 / 920, +23 | 364 / 389, +15 |
-| MPRL edge index | 1108 / 1108 | – | – | 867 / 867 | 364 / 364 |
-| MPRL position (2 cm) | 1108, 1108 / 1108 | – | – | 859, 867 / 867 | 364, 364 / 364 |
+| MPRL contacts (leaf square, polygon; + ours only) | 1136 / 1146, +9 | – | – | 915 / 920, +14 | 372 / 389, +7 |
+| MPRL edge index | 1136 / 1136 | – | – | 915 / 915 | 372 / 372 |
+| MPRL position (2 cm) | 1136, 1136 / 1136 | – | – | 907, 915 / 915 | 372, 372 / 372 |
 
 **[MSHD](#mshd)** is right on 29_18, 29_19, 46_52 and 60_1; on 32_23 the height is 101 for 106 (the water wheel's box). Not comparable: the root ADTs of 29_18 and 29_19 are not in the data folder, so their MPRR and MPRL cannot be generated.
 
@@ -843,9 +853,9 @@ Each stage alone, 32_23:
 | MPRR liquid heights | 6870 / 6870 | |
 | MPRR nodes from the file's cell types | identical | |
 | MSCN polygon points | 1900 / 1900 within 4 mm, 1824 bit for bit | |
-| MPRL interior contacts | 98 / 99 (0 extra) | |
-| MPRL edge contacts | 1020 / 1047 (8 extra) | [redundant contacts](#redundant-contacts) |
-| MSLK same-tile links (owner, edge, target) | 4681 / 4698, flags 4679 | 39 extra; on an edge the others by index |
+| MPRL interior contacts | 99 / 99 (0 extra) | |
+| MPRL edge contacts | 1047 / 1047 (1 extra) | |
+| MSLK same-tile links (owner, edge, target) | 4689 / 4698, flags 4689 | 11 extra; on an edge the others by index |
 | MSUR class byte on matched WMO floors | 1349 / 1349 | |
 
 ## What is left
@@ -872,14 +882,14 @@ Each rule turned off alone (gained / lost): the [tree](#yard-tree) of the own cu
 
 1. **The own cut's last bit**: 13 missed floors, 12 of them on WMOs exported for 3.0, whose [arithmetic](#three-arithmetics) is not one and the same.
 2. **The gap links** ([the link rule](#link-rule)): what refuses the last 79 the file lacks.
-3. **MPRL edge contacts**: the last 1430 missed and 923 too many of 25,979 on 45 tiles ([redundant contacts](#redundant-contacts)).
+3. **MPRL**: the [contacts](#contact-rule) are done but for 31 missed and 22 too many of 37,258 away from missing objects; what whole files still have wrong comes from the terrain leaves and the extra floors.
 
 More witnesses with coordinates: [history](../Tools/PM4Research/wmo-floor-history.md#own-cut-what-is-still-wrong).
 
 ### Open questions
 
 1. MSLK: what refuses the last gap links (flag 4).
-2. MPRL: what decides the last 6% of the [redundant contacts](#redundant-contacts).
+2. MPRL: a way that ends exactly on a wall (61_02), and swapped contacts in a leaf (49_39).
 3. The own cut of the WMOs exported for 3.0: the models among them that fit none of the three [arithmetics](#three-arithmetics), and REDRIDGE_HUMAN_FARM, which fits the older one.
 4. Object cover: sheets with two faces at one height (46_52, about 60 cells).
 5. The exact 1.45–1.61 yd limit for bit 0x04 floors.
@@ -919,6 +929,12 @@ rerun the cheap entries that touch the changed stage. The entries under [Older p
   (9 of 2121 cells wrong); the first or last outward edge 91–93%. The waterline's middle 179 of 925, its point nearest to the graph point, the cell or the leaf 8–18.
 - Existence: distance from the polygon or from its unlinked edges to the leaf (Jaccard 0.37); foot within 2.5 cells, edge without a link (0.56).
 - The order of the bake's sums: the cell's centre as tile + (cell + 0.5) × step (float32 or 64): 0 to 60% exact; the edge furthest outside 211 wrong, and the ground over the plane or the raised point within 1.5 yd instead of the plane: not sharp.
+- **Against the [contact rules](#contact-rule) as they are now** (45 tiles, with the file's polygons and leaves; missed / too many or right + too many):
+  - Eye of the line above the ground: 0.33 yd sees 158 other points, 0 sees 79, recorded ones blocked 44 and 43; −0.02 blocks 130. With the old rules, dry edge: eye 0.25 24551 + 912, 0.3 24549 + 921, 0.35 24549 + 925; end 0.95 yd over the point 24518 + 924, 1.05 24552 + 955, 1.33 24494 + 1165. Slack of the faces: M2 0.005 blocks 70 recorded, WMO 0.02 63.
+  - Waterline: its contacts put through the redundant pass too 2541 + 56 of 2843 (2842 + 73 without); the part over the water kept 2820 + 48; a line of sight for it 1272. The water's surface as the start of the floor test 2315 + 46, of the line of sight 1229 + 385 on wet edges.
+  - One per place, in water (rule 0 / 48 before the clip under water): shortest first 169 / 173; those kept out keep others out 264 / 38; leaves that share a side only 57 / 149; any two leaves 153 / 389; the last match instead of the first 229 / 167; from the end of the list 190 / 170. 0.099 / 0.101 yd: 8 + 406 / 10 + 399, the rule 8 + 399.
+  - Redundant pass, wrong in all (the rule 297): a needed one may go when its dependants keep another 1478, passing the dependants on 658 to 1252, all that refuse are needed 4589, from the end of the list 2413 to 6155, those gone still refuse 1125; the way from the leaf's centre for the floor test 615.
+  - Only the raised point within 1.5 yd, not the plane: 31,331 too many. A limit on how far a point is raised: none, recorded up to 2.8 yd.
 - <a id="contact-tests"></a>**Before the [redundant contacts](#redundant-contacts)** were found, some 5000 measures of the leaf, the way and the two floors alone (distances, angles, sight lines, tree orders, rounding of the side planes) did not separate the ways over another floor: the answer lies in the contacts other leaves have with the
   floor under the way. Refusing by them without a floor on the way: 98% of those are recorded.
 - A contact of the terrain leaves on the way within 30°: 97 to 99% recorded; only one at the same place counts.
