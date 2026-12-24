@@ -157,13 +157,38 @@ Rebuilt from the game's own ADTs, the files of Azeroth, Kalimdor and Icecrown Ci
 Northrend's and the Isle of Conquest's have the same content, with the WMOs in another order. Outland's has one height of
 436,000 that is 1 yard off, a rounding of a mean of -220.9999.
 
+## The world map's zones (.zmp)
+
+`Interface\WorldMap\X.zmp` tells the client which zone of a continent is under the cursor on the world map. It is
+128x128 area IDs over the whole map: a cell for 8x8 chunks, with the area ID of its first (north-west) chunk. So an area
+that has none of those chunks is not on it.
+
+WowEdit updates the cells of the tiles it saves when their area IDs changed. **Project > Rebuild World Map Zones**
+(console: `rebuildZoneMap`) makes the open continent's again from all its tiles, after another tool changed them. A map
+is a continent when `WorldMapArea.dbc` has a record for it without an area.
+
+Blizzard's tool for it is not known, and some cells were set by hand after it. The zones of the blood elves and the
+draenei are on the Expansion01 map, but the world map shows them on Azeroth and Kalimdor: their cells there are blocks
+of whole tiles around the picture. Ironforge, the Undercity and a few more are in too. WowEdit leaves such cells as they
+are:
+
+- saving changes a cell only when it had the area its chunk had before
+- a rebuild keeps a cell when no chunk of the map has its area
+
+To set cells by hand, edit the file: rows from north to south, 32-bit area IDs.
+
+Rebuilt from the game's own ADTs, the files of Kalimdor, Outland and Northrend are Blizzard's byte for byte. Azeroth's
+has 7 cells of 16,384 that are not: set by hand to the Eastern Plaguelands, which the terrain has elsewhere.
+
+The game has these files in the `patch-<locale>` archives, but a `patch-4.MPQ` counts before those. (Not for the
+languages whose name sorts after "patch", `ruRU`, `zhCN` and `zhTW`: there the patch must be a `patch-<locale>-4.MPQ`.)
+
 ## Other files made from the rest
 
 These are not made yet. The client reads them all, and they go stale when what they are made from changes:
 
 | | Made from | When it is old |
 |---|---|---|
-| `Interface\WorldMap\X.zmp` | the ADTs' area IDs, 128x128 for each continent | the world map points to the old zone |
 | `World\Model.blob` | the bounds of the M2 models | a new model has none until it is loaded; nothing worse is known |
 | the minimap's tiles | the map, seen from above | the minimap shows the old terrain; `MakePatch` only names them |
 
