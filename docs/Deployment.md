@@ -137,13 +137,32 @@ loses some of the image, so it never writes over its source.
 | `-d 3`, `-d 5` | DXT3, DXT5 | textures with soft alpha; later data has mostly DXT5 |
 | `-d 0` | 256 colors, 0, 1, 4 or 8 bits of alpha | `Character` and `Item\TextureComponents`: the client composes them, and only takes this format |
 
+## The horizon terrain (.wdl)
+
+`World\Maps\X\X.wdl` is the coarse terrain the client draws beyond the loaded tiles. It is made from the ADTs. WowEdit
+updates the tiles it saves in it when their heights or holes changed. **Project > Rebuild Low Detail Terrain** (console:
+`rebuildLowDetail`) makes the open map's again from all its tiles: after another tool changed them, or when a WMO was
+removed.
+
+Blizzard's tool for it is not known. The rules come from comparing its files with its ADTs:
+
+- the outer 17x17 heights are the chunks' corners
+- the inner 16x16 heights are the mean of each chunk's first 8x8 outer heights
+- both are whole yards, the fraction cut off towards zero
+- a chunk is a hole only when all 16 of its hole bits are set
+- a WMO is listed when it has a low detail version beside it, `<name>_low.wmo`, with the placement the ADT has. To give
+  a building one, make that file and save or rebuild
+
+Rebuilt from the game's own ADTs, the files of Azeroth, Kalimdor and Icecrown Citadel are Blizzard's byte for byte.
+Northrend's and the Isle of Conquest's have the same content, with the WMOs in another order. Outland's has one height of
+436,000 that is 1 yard off, a rounding of a mean of -220.9999.
+
 ## Other files made from the rest
 
 These are not made yet. The client reads them all, and they go stale when what they are made from changes:
 
 | | Made from | When it is old |
 |---|---|---|
-| `World\Maps\X\X.wdl` | the ADTs' heights | the far horizon shows the old terrain |
 | `Interface\WorldMap\X.zmp` | the ADTs' area IDs, 128x128 for each continent | the world map points to the old zone |
 | `World\Model.blob` | the bounds of the M2 models | a new model has none until it is loaded; nothing worse is known |
 | the minimap's tiles | the map, seen from above | the minimap shows the old terrain; `MakePatch` only names them |
