@@ -350,7 +350,7 @@ Bold: not the terrain's height, which is in brackets. The table was measured fir
 
 <a id="object-cover"></a>**Object cover, bit 0x10 (`pm4gen.object_cover`).** Two tests, for the placed collision triangles of M2s and WMOs:
 
-1. **near**: a triangle crosses the cell's column box, from the ground to 2 yd over it (triangle–box overlap by separating axes, Akenine-Möller 2001). An M2's triangle counts from 0.1 yd over the ground on, a WMO's from the ground;
+1. <a id="cover-near"></a>**near** (verified): something of a triangle is left in the cell's column box, from the ground to 2 yd over it, after it is clipped by the box's sides one after the other: x low, y low, x high, y high, bottom, top (`pm4gen._reaches_box`; the boxes must touch first). As for the [portals](#portals) a corner **within 0.01 yd of a side is on it**, and a rest that lies wholly on a side counts. An M2's triangle counts from 0.1 yd over the ground on, there without the 0.01, a WMO's from the ground;
 2. **inside**: straight up from the ground at a point, the first triangle of some object is met from behind (it faces up). Per object. Of two at one distance [the order of the faces](#first-face) decides. Whether a WMO's triangle faces up is judged
    **in the model, before it is tilted**; an M2's as it is placed. (WMOs as placed: the ships that lie on their side on 43_24, 48_39 and 49_39 639 wrong cells of 0x19 instead of 398; M2s in the model: 20_38 305 → 1197 wrong cells.)
 
@@ -366,7 +366,8 @@ ADT holes are always covered (3328/3328, `verify.py`). Cells covered in the file
 | | 32_23 | 20_38 | 46_52 | 60_1 | 46_45 |
 |---|---|---|---|---|---|
 | covered | 7580 | 23921 | 33644 | 24808 | 6260 |
-| missed / too many | 1 / 7 | 8 / 87 | 63 / 22 | 17 / 22 | 2 / 11 |
+| **wrong now, with the clip** | **0** | 76 | 77 | 23 | 7 |
+| missed / too many with a triangle–box overlap by separating axes (until 2026-12-24) | 1 / 7 | 8 / 87 | 63 / 22 | 17 / 22 | 2 / 11 |
 | of two faces at one height the one facing down (the rule before) | 1 / 7 | 8 / 87 | 119 / 11 | 18 / 22 | 2 / 11 |
 | and without the slack at the edges | 2 / 9 | 10 / 90 | 132 / 312 | 31 / 204 | 2 / 11 |
 | a test per cell, true ground, odd number of faces overhead (the rule before) | 46 / 143 | 97 / 494 | 6023 / 1072 | 219 / 1644 | |
@@ -382,7 +383,9 @@ one routine and tests an M2's placed triangles with another.
 - **Cells of a wrong type**, before → now: 46_52 130 → 85, 60_1 40 → 39, 36_24 1361 → 1320, 36_23 202 → 166, 35_22 193 → 131, 35_21 262 → 236, 49_39 986 → 977, 48_39 1079 → 1077, 43_24 1244 → 1246; the same on 32_23, 20_38, 20_39, 46_45, 31_23. Leaves of 46_52 8338 → 8409 of 8500, of 60_1 3546 → 3547 of 3595,
   but 60_1's tree has 4700 nodes now; before it had the file's 4708.
 
-Left: 63 cells missed on 46_52. 53 of them are in one chunk, centre stored (28250, 24883.33), ground 0.0, that the file splits: no face lies over its centre and none near its cells; the nearest planes of ND_WINTERORC_FORTRESS are 2.7 to 8.8 yd beside it. [What was tried](#cover-tests).
+**The clip's limit is sharp:** wrong cells at the borders on five tiles 0.009 30, 0.0095 27, **0.01 26**, 0.0105 28, 0.012 37; height first instead of last 115; the order of the last two sides cannot be told (25 / 25). Cells fixed / newly wrong: 32_23 8 / 0, 60_1 16 / 0, 46_52 10 / 2 (cells (61, 474) and (149, 317)), 36_24 24 / 0, 20_38 22 / 3, 35_22 18 / 3, 49_39 9 / 2, 35_21 8 / 2, 36_23 6 / 0, 20_39 4 / 0. With it MPRR and MPRL of 32_23 are the file's byte for byte.
+
+Left: 77 cells on 46_52. 53 of them are in one chunk, centre stored (28250, 24883.33), ground 0.0, that the file splits: no face lies over its centre and none near its cells; the nearest planes of ND_WINTERORC_FORTRESS are 2.7 to 8.8 yd beside it. [What was tried](#cover-tests).
 
 ## Ground contacts: MPRL
 
@@ -887,8 +890,8 @@ tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five, MSH
 | links to other tiles, flag 1 | 0 / 0 | 63 / 63 | 63 / 63 | 128 / 128 | 41 / 41 |
 | links to other tiles, flag 2 | 2 / 2 | 89 / 89 | 89 / 89 | 101 / 101 | 12 / 12 |
 | links to other tiles, flag 4 | 0 / 0 | 15 / 15 | 10 / 10 | 9 / 9 | 0 / 0 |
-| MPRR cells of the same type | 262136 / 262144 | – | – | 262059 / 262144 | 262105 / 262144 |
-| MPRR leaves (square, type, liquid height) | 8048 / 8059 | – | – | 8409 / 8500 | 3547 / 3595 |
+| MPRR cells of the same type | 262144 / 262144 | – | – | 262067 / 262144 | 262121 / 262144 |
+| MPRR leaves (square, type, liquid height) | 8059 / 8059 | – | – | 8426 / 8500 | 3578 / 3595 |
 | MPRL contacts (leaf square, polygon; + ours only) | 1136 / 1146, +9 | – | – | 915 / 920, +5 | 372 / 389, +7 |
 | MPRL edge index | 1136 / 1136 | – | – | 915 / 915 | 372 / 372 |
 | MPRL position (2 cm) | 1136, 1136 / 1136 | – | – | 907, 915 / 915 | 372, 372 / 372 |
@@ -899,7 +902,7 @@ Each stage alone, 32_23:
 
 | stage | reproduced | notes |
 |---|---|---|
-| MPRR cell types | 262136 / 262144 | the 8: cover 1 missing, 7 too many |
+| MPRR cell types | 262144 / 262144 | |
 | MPRR liquid heights | 6870 / 6870 | |
 | MPRR nodes from the file's cell types | identical | |
 | MSCN polygon points | 1900 / 1900 within 4 mm, 1874 bit for bit | |
@@ -961,6 +964,7 @@ rerun the cheap entries that touch the changed stage. The entries under [Older p
 - Steep test per cell (a triangle crossing the cell's interior) instead of per 2 × 2 square: 0.6% of cells wrong.
   Vertex normals (MCNR or smoothed) per vertex or interpolated: 3× more false steep cells. A 2 × 2 or 3 × 3 opening of the
   walkable cells: explains 15% of the extras. Threshold 0.6 instead of 0.6018: 570 squares wrong.
+- **Near, for the last cells** (2026-12-24): the overlap test with the box 0.01 yd smaller, 32_23 18 new wrong cells, 46_45 56; squares also split by triangles up to 1.1 yd higher, 46_52 +53 / −120, 60_1 0 / −71; rays skipped outside a group's box, no cell changes. 16 of 60_1's 23 cells hang on one ray at (835.42, 32264.58): a face looking down (margin −0.0054, 19.175 yd up) comes before one looking up (19.197 yd), the file says inside.
 - <a id="cover-tests"></a>**Cover** (cells missed / too many; before each rule was found): a cell-centre test inside the triangles' xy projection (IoU 0.74); the column box with no height limit (2337 extra cells); bands of 1.75 or 2.25 yd; WMO cover from the PM4 polygons instead of the
   collision (worse on all 12 test objects); an odd number of faces overhead (46_52 6023 / 1072, first face alone 67 / 2614).
   - The tree (46_52, 60_1): a square that is inside counts as covered whole 127 / 1629, 16 / 773; a start at 16, 8, 4 cells 60_1 43 / 1018, 1247, 1444; the square's own box from its lowest ground to its highest + 2 yd is the same as its cells' boxes (145 / 389, 40 / 205),

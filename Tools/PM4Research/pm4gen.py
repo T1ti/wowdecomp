@@ -58,6 +58,7 @@ WMO_LIQUID_FLOORS = True  # what a WMO's face has under its group's liquid is a 
 WMO_LIQUID_WALKABLE = 0.25  # its smallest normal z (a guess: the files keep 0.300 and drop 0.144)
 WMO_LIQUID_TILE = 4.1666667  # yd: a side of a WMO liquid's tile
 WMO_RAY_SLACK = 0.01   # a ray hits a WMO's triangle for barycentric u, v >= -this, u + v <= 1 + this (an M2's only inside it)
+COVER_CLIP_EPS = 0.01              # yd: a corner of a triangle this near a side of a cell's box lies on it (the 0.01 of the portals)
 COVER_BAND = 2.0                    # yd over the ground in which an object's triangle covers a cell ...
 COVER_M2_FROM = 0.1                 # ... an M2's from this height on (a WMO's from the ground)
 WADE_DEPTH = 1.5                    # yd: water is liquid (0x08) where it is deeper
@@ -411,31 +412,55 @@ def tri_box(c, h, t):
     return ok
 
 
-def cover_cells(tris_s, x, y, zlo, zhi, shrink=0.0):
-    """Cells whose column box [cell square shrunk by `shrink` yd] x [zlo, zhi] (512 x 512 arrays, yd) any triangle
-    overlaps (stored frame triangles). Returns a boolean 512 x 512 raster and the per-cell first triangle index."""
+def _reaches_box(t, lo, hi, low):
+    """Whether something of triangle t is left in the box after it was clipped by its sides, one after the other (x, y, x, y, then the bottom and
+    the top). A corner within COVER_CLIP_EPS of a plane is on it (within `low` for the bottom), and so may the whole rest be."""
+    R = [tuple(q) for q in _float32(t).tolist()]
+    for k, at, way in ((0, lo, 1), (1, lo, 1), (0, hi, -1), (1, hi, -1), (2, lo, 1), (2, hi, -1)):
+        eps = low if k == 2 and way > 0 else COVER_CLIP_EPS
+        s = [way * (q[k] - at[k]) for q in R]
+        s = [0.0 if -eps < v < eps else v for v in s]
+        if min(s) >= 0:
+            continue
+        if max(s) <= 0:
+            return False
+        out = []
+        for i in range(len(R)):
+            p, sp, q, sq = R[i - 1], s[i - 1], R[i], s[i]
+            if sp * sq < 0:
+                out.append(tuple(_f32(a + (b - a) * (sp / (sp - sq))) for a, b in zip(p, q)))
+            if sq >= 0:
+                out.append(q)
+        R = out
+        if len(R) < 3:
+            return False
+    return True
+
+
+def cover_cells(tris_s, x, y, zlo, zhi, low=COVER_CLIP_EPS):
+    """Cells whose column box [cell square] x [zlo, zhi] (512 x 512 arrays, yd) any triangle (stored frame) reaches: its box touches the
+    cell's and _reaches_box(). Returns a boolean 512 x 512 raster."""
     out = np.zeros((CELLS, CELLS), bool)
-    base0, base1 = y * TILE, x * TILE
-    hw = CELL / 2 - shrink
-    lo_all = tris_s.min(1)
-    hi_all = tris_s.max(1)
-    for j, t in enumerate(tris_s):
-        lo = np.floor((lo_all[j, :2] - [base0, base1]) / CELL).astype(int)
-        hi = np.floor((hi_all[j, :2] - [base0, base1]) / CELL).astype(int)
-        lo = np.maximum(lo, 0)
-        hi = np.minimum(hi, CELLS - 1)
+    base = np.array([y * TILE, x * TILE])
+    hw = CELL / 2
+    lo_all, hi_all = tris_s.min(1), tris_s.max(1)
+    for t, a, b in zip(tris_s, lo_all, hi_all):
+        lo = np.maximum(np.floor((a[:2] - base) / CELL).astype(int), 0)
+        hi = np.minimum(np.floor((b[:2] - base) / CELL).astype(int), CELLS - 1)
         if np.any(hi < lo):
             continue
         cy, cx = np.mgrid[lo[0]:hi[0] + 1, lo[1]:hi[1] + 1]
         cy, cx = cy.ravel(), cx.ravel()
-        zl, zh = zlo[cy, cx], zhi[cy, cx]
-        m = (zh >= lo_all[j, 2]) & (zl <= hi_all[j, 2])
+        m = (zhi[cy, cx] >= a[2]) & (zlo[cy, cx] <= b[2]) & ~out[cy, cx]
         if not m.any():
             continue
-        cy, cx, zl, zh = cy[m], cx[m], zl[m], zh[m]
-        c = np.c_[base0 + (cy + 0.5) * CELL, base1 + (cx + 0.5) * CELL, (zl + zh) / 2]
+        cy, cx = cy[m], cx[m]
+        zl, zh = zlo[cy, cx], zhi[cy, cx]
+        c = np.c_[base[0] + (cy + 0.5) * CELL, base[1] + (cx + 0.5) * CELL, (zl + zh) / 2]
         h = np.c_[np.full(len(cy), hw), np.full(len(cy), hw), (zh - zl) / 2]
-        ok = tri_box(c, h, t)
+        ok = tri_box(c, h - 2 * COVER_CLIP_EPS, t)                          # reaches well into it: the clip leaves something
+        for i in np.flatnonzero(~ok & tri_box(c, h + 2 * COVER_CLIP_EPS, t)):
+            ok[i] = _reaches_box(t, c[i] - h[i], c[i] + h[i], low)
         out[cy[ok], cx[ok]] = True
     return out
 
@@ -600,7 +625,7 @@ def object_cover(x, y, objs, gz, gc, deep):
             continue
         kind = o['kind']
         S = to_stored(o['tris'])
-        near[kind] |= cover_cells(S, x, y, gz + (COVER_M2_FROM if kind == 'm2' else 0.0), gz + COVER_BAND)
+        near[kind] |= cover_cells(S, x, y, gz + (COVER_M2_FROM if kind == 'm2' else 0.0), gz + COVER_BAND, 0.0 if kind == 'm2' else COVER_CLIP_EPS)
         up = np.cross(S[:, 1] - S[:, 0], S[:, 2] - S[:, 0]) @ (models.rotation(o['m'])[:, 2] * [-1, -1, 1] if kind == 'wmo' else [0, 0, 1]) > 0
         for k, (g, shift) in enumerate(((gz, 0.0), (gc, CELL / 2))):
             c, j, z = rasterize(S + [shift, shift, 0.0], x, y, WMO_RAY_SLACK if kind == 'wmo' else 1e-9)
