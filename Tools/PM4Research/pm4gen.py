@@ -1340,7 +1340,8 @@ def contacts(x, y, leaves, polys, mscn, normals_, ds, ground, seen, water=None):
                 continue
             e, s0, s1 = met
             nx, ny, nz = map(float, normals_[i])
-            z = _f32(-_f32(_f32(_f32(nx * s0) + _f32(ny * s1)) + float(ds[i])) / nz) if abs(nz) > 1e-9 else np.nan
+            z = -_f32(_f32(_f32(nx * s0) + _f32(ny * s1)) + float(ds[i]))
+            z = np.nan if abs(nz) <= 1e-9 else _f32(z * _f32(1.0 / nz)) if e < 0 else _f32(z / nz)        # to the bit: inside by the reciprocal
             if e < 0:
                 if not abs(here - z) <= CONTACT_ABOVE:
                     continue

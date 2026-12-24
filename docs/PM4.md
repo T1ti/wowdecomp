@@ -403,10 +403,10 @@ range.
 
 **Height (verified bit for bit).** The ground is the [bake's ground](#bake-ground) of a cell, not the terrain's height at the point:
 
-- **interior point**: the ground of its cell, or the polygon's plane there when that is higher;
+- **interior point**: the ground of its cell, or the polygon's plane there when that is higher: −((nx x + ny y) + d) · (1 / nz) in float32 (404 of 406 to the bit, divided by nz 284); on an edge the same sum is divided by nz (25,251 for 21,270);
 - **edge point**: the polygon's plane at the point, `-((nx s0 + ny s1) + d) / nz`, or the ground of the cell the point lies in when that is higher.
 
-Of the contacts found, all have the file's edge index (26,271 dry, 3302 in liquid leaves), and all are the file's to the last bit on 32_23, 46_52 and 60_1 (983, 767, 294); on 45 tiles 25,806 of the dry ones, most others off by one float32 step in height.
+Of the contacts found, all have the file's edge index. To the last bit the file's are 1136 of 1136 on 32_23, 907 of 915 on 46_52, 372 of 372 on 60_1; on 45 tiles 33,282 of 34,214 dry ones and 4310 of 4505 in liquid leaves. Of the interior ones on the ground that differ (mostly by 1 to 4 float32 steps), 316 of 349 lie on 43_24, 49_39, 48_39 and 44_41, none on 32 of the 45 tiles: probably ground edited since.
 
 <a id="contact-rule"></a>**Existence (verified; `pm4gen.contacts`).** No contact attaches to a covered leaf (0x11). A polygon is a candidate for a leaf when its bounding box comes within **2 yd** of the leaf's square: 0 of 2048 recorded edge contacts of 60_1, 32_23 and
 46_52 lie outside, the farthest at 1.998.
@@ -1091,7 +1091,7 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
 the box of the collision mesh 2329, of the walkable faces 2214, of the floor's group 2215, all three axes halved at once 2326 at best; on the tile a limit of 400 / 1000 polygons +31 / −19, +17 / −0 pairs against +29 / −0.
 
 <a id="merge-f32-tests"></a>**Around the [float32 merge](#merge-f32)** (2026-12-23; gained / lost, five tiles): the corner's height with (x + d) + y or (y + d) + x instead of (x + y) + d 46_52 +62 / −7, +63 / −9 against +84 / −5; the distance measured straight up 46_52 +45 / −124, 29_18 +24 / −338;
-the corners of a joint laid down with a division by nz: 29_18 msur 3966 made in another order (its joint turns in by 0.00100434 yd² then, by under 0.001 with the reciprocal; of 25 joints within 5% of the limit that change the outcome the reciprocal has all right, 210 other ways to round at most 24), the
+the corners of a joint laid down with a division by nz: 29_18 msur 3966 made in another order (its joint turns in by 0.00100434 yd² then, by under 0.001 with the reciprocal; of 25 joints within 5% of the limit that change the outcome the reciprocal has all right, 558 other ways to round at most 24), the
     link points and the contacts on an edge do divide (8896 link points tell the two apart, all for the division); the joint's turn as the cross product's part along the normal, or its z: five tiles 0 / −76, 0 / −104 now, the turn as the cross product's part along the normal 29_18 +8 / −4, 29_19 +2 / −2; corners matched within 10 mm 46_52 +67 / −24, 29_18 +34 / −42; the model's corner pool before the link drop 46_52 +82 / −8 against +83 / −5; another first cutter or a skipped one for a single floor: none explained a miss.
 
 <a id="flag-sweep"></a>**Every limit and switch again, one at a time** (2026-12-23, the corpus models, gained / lost of 30668; none adopted):
