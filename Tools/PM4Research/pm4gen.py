@@ -2547,7 +2547,8 @@ class SegmentTest:
     """Which segments cross a triangle (two-sided); the triangles are hashed on a 2-yd xy grid."""
 
     def __init__(self, tris, cell=2.0, slack=0.0):
-        """slack: how far past a triangle's edges still counts, in barycentric u and v; one number or one per triangle."""
+        """slack: how far past a triangle's edges still counts, in barycentric u and v (NTempest::Intersect: u within -slack and 1 + slack,
+        v from -slack, u + v to 1 + slack); one number or one per triangle."""
         V = np.asarray(tris, float).reshape(-1, 3, 3)
         self.V, self.cell, self.slack = V, cell, np.maximum(np.broadcast_to(np.asarray(slack, float), len(V)), 1e-9)
         middle = V.mean(1, keepdims=True)
@@ -2601,7 +2602,7 @@ class SegmentTest:
             v = (g * d).sum(1) * inv
             w = (g * e2).sum(1) * inv
             k = self.slack[t]
-            out[r[ok & (u >= -k) & (v >= -k) & (u + v <= 1 + k) & (w > -eps) & (w < 1 + eps)]] = True
+            out[r[ok & (u >= -k) & (u <= 1 + k) & (v >= -k) & (u + v <= 1 + k) & (w > -eps) & (w < 1 + eps)]] = True
         return out
 
 
@@ -2756,23 +2757,50 @@ def _facing_edges(polys):
     return found, shared
 
 
-def sight(objs):
-    """The SegmentTest of the objects' collision triangles as placed: a WMO's block a line up to WMO_RAY_SLACK past their edges."""
-    objs = [o for o in objs if len(o['tris'])]
-    return SegmentTest(to_stored(np.concatenate([np.zeros((0, 3))] + [o['tris'].reshape(-1, 3) for o in objs])),
-                       slack=np.concatenate([np.zeros(0)] + [np.full(len(o['tris']), WMO_RAY_SLACK if o['kind'] == 'wmo' else 0.0) for o in objs]))
+class _WmoSight:
+    """The collision triangles of a placed WMO, asked in its model: a segment's ends go through the placement's inverse matrix as the cover's rays
+    do (_ray_starts), and a triangle blocks up to WMO_RAY_SLACK past its edges."""
+
+    def __init__(self, o):
+        S = to_stored(o['tris'])
+        self.lo, self.hi, self.m = S.min((0, 1)) - 1.0, S.max((0, 1)) + 1.0, o['m']
+        self.test = SegmentTest(wmo_collision(o['m']['file'])[2], slack=WMO_RAY_SLACK)
+
+    def hit(self, A, B):
+        out = np.zeros(len(A), bool)
+        k = np.flatnonzero(np.all((np.maximum(A, B) >= self.lo) & (np.minimum(A, B) <= self.hi), axis=1))
+        if len(k):
+            out[k] = self.test.hit(_ray_starts(A[k], self.m)[0], _ray_starts(B[k], self.m)[0])
+        return out
+
+
+class sight:
+    """Which segments (stored frame) the objects' collision triangles block: an M2's as placed, without slack, a WMO's in its model."""
+
+    def __init__(self, objs):
+        objs = [o for o in objs if len(o['tris'])]
+        m2 = [to_stored(o['tris']).reshape(-1, 3, 3) for o in objs if o['kind'] == 'm2']
+        self.tests = [SegmentTest(np.concatenate([np.zeros((0, 3, 3))] + m2))] + [_WmoSight(o) for o in objs if o['kind'] == 'wmo']
+
+    def hit(self, A, B):
+        A, B = np.asarray(A, float).reshape(-1, 3), np.asarray(B, float).reshape(-1, 3)
+        out = np.zeros(len(A), bool)
+        for t in self.tests:
+            k = np.flatnonzero(~out)
+            out[k] = t.hit(A[k], B[k])
+        return out
 
 
 def link_floors(polys, tris, order, centres=None, made=None, lone=None, surfaces=None):
     """The links of a set of floor polygons (stored frame, or a model's): {(A, B): (flags, e, portal or None, f)}, both directions.
-    tris: the collision triangles that block a sight line, or a SegmentTest of them. centres: the polygons' graph points
+    tris: the collision triangles that block a sight line, or what has a hit(A, B) like SegmentTest. centres: the polygons' graph points
     (default fan_centre); made: per polygon, see floor_frame (default all). order: f(a, b) -> sort key, the order in which polygon a meets the
     others. lone: f(a, b), this link stays without its counterpart. surfaces: per polygon the height of the liquid over it, or None. flags: 1 a full shared edge, else 2 collinear or 4 over a gap, + 8 when the portal opens over a step of LINK_STEP (docs/PM4.md; 0x10, both in a destructible building, is not made)."""
     polys = [np.asarray(p, float) for p in polys]
     if len(polys) < 2:
         return {}
     C = np.array([fan_centre(p) for p in polys]) if centres is None else np.asarray(centres, float)
-    seg = tris if isinstance(tris, SegmentTest) else SegmentTest(tris)
+    seg = tris if hasattr(tris, 'hit') else SegmentTest(tris)
     surfaces = surfaces or [None] * len(polys)
     found, shared = _facing_edges(polys)
     first = {}              # an edge has one shared link: to the first of the others that have it too
