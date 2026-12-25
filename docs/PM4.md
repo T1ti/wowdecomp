@@ -268,7 +268,7 @@ Portal vertices and u32 indices: the upright quad two polygons can pass through,
 The planes' own d, corners this clip made bit for bit (with the file's polygons, before the last rules): 681 of 694 on 32_23, 350 of 352 on 29_19, 52 of 56 on 60_1, with the MSUR's d 645, 342, 46; no other corner or sum over 640, 332, 42. The tolerance: corners 3–10 mm beyond a side plane are kept in 153 of
 181 cases, farther ones never; for the heights 0.005 / 0.01 / 0.02 yd 1864 / 1872 / 1832 of 1888.
 
-**Every corner is the file's to the bit** on 32_23, 29_19, 29_18 and 46_52 but for those of 29_18's msur 2362, whose own normal is not, and 25 collinear ones (12 on 29_18, 13 on 46_52), to which [the pool](#portal-pool) gives another of two near places. On 60_1 only the collinear ones of [inexact floors](#misses) differ.
+**Every corner is the file's to the bit** on 32_23, 29_19, 60_1, 29_18 and 46_52 but for those of 29_18's msur 2362, whose own normal is not, and 25 collinear ones (12 on 29_18, 13 on 46_52), to which [the pool](#portal-pool) gives another of two near places.
 
 **Pools.** MSPV holds every corner once, in order of first use in MSPI, whose windows are back to back in MSLK order. A corner within 10 mm on every axis of an earlier one is that one, but the portals of one polygon never share corners (all 2776
 pairs of equal corners on four tiles belong to one polygon). The points of the connections have the same pool (`pm4gen._PointPool`).
@@ -775,12 +775,13 @@ The parts of the arithmetic, one changed at a time (`w_bs.py` scratch: corners t
   - **Bits:** normals of the merged floors 46_52 4152 → 4385 of 4758, 60_1 206 → 223 of 235; portal corners 33,020 → 34,456 of 37,788 and 457 → 559 of 664; on 32_23 and 29_19 every normal and distance is right, on 29_18 all but 3.
   - **Nothing else depends on the age.** 37 changes of the other rules, one at a time (limits of the cut, the merge, the sources, the finish, the link drop), on 81 WMOs (release, 2.4, 3.0, patch: 2694 / 2752, 1652 / 1682, 3099 / 3186 and 1071 / 1102 rings): each one loses or changes nothing in every age (`y_14.py` scratch).
   - The border between `'53'` and the next is 2.4 and not the 3.0.1 alpha: WINTERTAUREN_GUARDTOWER, in the alpha as it is now, has `'sse'`.
-  - <a id="build-53"></a>**`'53'` keeps a normal in the registers (verified).** Bench: 127 WMOs of the 2.4 age at 225 places on 77 tiles, the corners their own cut makes, bit for bit. Before 19,506 of 20,712, 151 places exact; **20,147 of 20,717, 190 places** with two changes, found by varying every operation of each of the four kinds of plane apart (8471 single cuts):
+  - <a id="build-53"></a>**`'53'` keeps a normal in the registers (verified).** Bench: 127 WMOs of the 2.4 age at 225 places on 77 tiles, the corners their own cut makes, bit for bit. Before 19,506 of 20,712, 151 places exact; **20,198 of 20,717, 202 places** with three changes, found by varying every operation of each of the four kinds of plane apart (8471 single cuts):
     - an upright plane through an edge of the floor that is cut takes d from the normal before that is rounded; the planes that split the floor, through the edges of what is left of the cutter, take it from the stored one. Corners 19,671 → 19,966; the splitting planes too, or only its x or y, is less;
-    - a joined polygon's areas, their sum, its reciprocal, the shares and the shares' products are rounded (`_Build` step `area`): of 16,259 corners on joined floors 15,873 → 15,939, one of the five less 15,934 and lower.
-    - No third change gains: some 200 others leave 17,230 of 17,343 or lose (the height plane or the raised plane from the unrounded normal or any of its parts, the distances kept, the order of the sums, another corner first, the crossing from the other end, vector sides, products or lengths rounded or kept). All 2048 ways to keep or round the 11 steps for every plane alike gave at most 1020 of 1034 polygons on DRAGONISLES_C, before 1017, now 1032.
-    - Whole tiles, floors to the bit: 14_51 5078 → 5150 (found 5230 → 5234), 35_20 1579 → 1716, 36_24 2154 → 2241 (2817 → 2818), 27_45 2349 → 2422, 48_18 2571 → 2579, 46_41 2967 → 2972, 60_1 1031 → 1046 of 1048, none fewer anywhere.
-    - Left: ELVENDESTROYERWRECK, TRANSPORT_SHIPWRECK, TOWNHALL_NOWALL, BLACKROCKORCBLACKSMITH and IRONFOOTBRIDGE on 36_24 have 10 to 90% right and belong to another build or place; the 28 others lack 1 to 11 corners each. Smallest case: 60_1, DRAGONISLES_C, one cut, msur 15 and 35, 1 to 4 float32 steps.
+    - a joined polygon's areas, their sum, its reciprocal, the shares and the shares' products are rounded (`_Build` step `area`): of 16,259 corners on joined floors 15,873 → 15,939, one of the five less 15,934 and lower;
+    - but the sum adds each triangle's length straight from the register, before it is stored as its area (`added`): of 13,644 corners on joined floors 13,570 → 13,595, the unrounded sum of stored areas 13,565, a rounded sum of them last 13,578. The [3.0 build](#three-arithmetics) adds the stored ones: with this 10,126 → 10,039 of 10,867 on 51 of its WMOs.
+    - No fourth change gains: some 250 others leave 16,933 of 17,008 or lose (the height plane or the raised plane from the unrounded normal or any of its parts, the distances kept, the order of the sums, another corner first, the crossing from the other end, vector sides, products or lengths rounded or kept). All 2048 ways to keep or round the 11 steps for every plane alike gave at most 1020 of 1034 polygons on DRAGONISLES_C, before 1017, now 1032.
+    - Whole tiles, floors to the bit: 14_51 5078 → 5159 (found 5230 → 5234), 35_20 1579 → 1717, 36_24 2154 → 2258 (2817 → 2818), 27_45 2349 → 2429, 48_18 2571 → 2579, 46_41 2967 → 2972, 60_1 1031 → **1048 of 1048**, none fewer anywhere.
+    - Left: ELVENDESTROYERWRECK, TRANSPORT_SHIPWRECK, TOWNHALL_NOWALL, BLACKROCKORCBLACKSMITH and IRONFOOTBRIDGE on 36_24 have 10 to 90% right and belong to another build or place; the 16 others lack 1 to 11 corners each. DUSKWOOD_BARRACKS, changed between 1.12 and 2.4, is right in 4 of 5 wrong cuts when the splitting planes' dot products are rounded. Smallest case: UNDEAD_SKULLTOWER01 (49_51), 9 cuts, 18 of 20 corners.
   - `'24'` and `'53'` are what one x87 program does with the FPU at 24 bits (as Direct3D sets it) and at 53 (the default); `'sse'` looks like SSE scalars with the lengths left on the FPU, `'expression'` like a compiler that rounds at every assignment (the names say how it rounds; which setting did it is a guess). Clean: both lines between vertices of the model, height near enough to 0 to show the last bits
   (`w_l3.py`, `w_l8.py`, `w_l20.py` scratch).
 - What is left there: 1255 corners on 46_52 within 5 mm, most of them only in the last bits of z. Where two floors cut each other along one line, the file has one of the two versions, the one stored first.
@@ -879,7 +880,7 @@ tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five. Bey
 - **32_23: every chunk but MSHD**;
 - 29_19 (without MPRL and MPRR, whose terrain we lack): every chunk but MSLK;
 - 29_18 (likewise): MSHD;
-- 46_52: MSUR, MSVT, MSVI, MSCN, MSPV and MSHD; 60_1: MPRL, MSHD, MSLK, MSPI and MSVI.
+- 46_52: MSUR, MSVT, MSVI, MSCN, MSPV and MSHD; 60_1: **every chunk but MPRR**.
 
 | field | 32_23 | 29_18 | 29_19 | 46_52 | 60_1 |
 |---|---|---|---|---|---|
@@ -887,13 +888,13 @@ tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five. Bey
 | MSUR class, vertex count, object height | 1900 / 1900 | 5966 / 5966 | 848 / 848 | 9189 / 9189 | 1048 / 1048 |
 | MSUR link count | 1900 / 1900 | 5966 / 5966 | 848 / 848 | 9189 / 9189 | 1048 / 1048 |
 | MSUR normal, triangles (2e-7) | 671, 671 / 671 | 2131, 2131 / 2131 | 310, 310 / 310 | 4418, 4418 / 4418 | 813, 813 / 813 |
-| MSUR normal, 4+ corners (2e-7) | 1229, 1229 / 1229 | 3832, 3832 / 3835 | 538, 538 / 538 | 4771, 4771 / 4771 | 233, 233 / 235 |
+| MSUR normal, 4+ corners (2e-7) | 1229, 1229 / 1229 | 3832, 3832 / 3835 | 538, 538 / 538 | 4771, 4771 / 4771 | 235, 235 / 235 |
 | MSUR distance, triangles (2 mm) | 671, 671 / 671 | 2131, 2131 / 2131 | 310, 310 / 310 | 4418, 4418 / 4418 | 813, 813 / 813 |
-| MSUR distance, 4+ corners (2 mm) | 1229, 1229 / 1229 | 3832, 3832 / 3835 | 538, 538 / 538 | 4771, 4771 / 4771 | 233, 234 / 235 |
+| MSUR distance, 4+ corners (2 mm) | 1229, 1229 / 1229 | 3832, 3832 / 3835 | 538, 538 / 538 | 4771, 4771 / 4771 | 235, 235 / 235 |
 | next pair in the same order | 1899 / 1899 | 5964 / 5965 | 847 / 847 | 9188 / 9188 | 1047 / 1047 |
-| MSVT corners (1 mm) | 7343, 7343 / 7343 | 23164, 23164 / 23164 | 3262, 3262 / 3262 | 33497, 33497 / 33497 | 3403, 3407 / 3407 |
+| MSVT corners (1 mm) | 7343, 7343 / 7343 | 23164, 23164 / 23164 | 3262, 3262 / 3262 | 33497, 33497 / 33497 | 3407, 3407 / 3407 |
 | MSCN polygon points, triangles (6 mm) | 671, 671 / 671 | 2131, 2131 / 2131 | 310, 310 / 310 | 4418, 4418 / 4418 | 813, 813 / 813 |
-| MSCN polygon points, 4+ corners (6 mm) | 1229, 1229 / 1229 | 3834, 3835 / 3835 | 538, 538 / 538 | 4771, 4771 / 4771 | 233, 235 / 235 |
+| MSCN polygon points, 4+ corners (6 mm) | 1229, 1229 / 1229 | 3834, 3835 / 3835 | 538, 538 / 538 | 4771, 4771 / 4771 | 235, 235 / 235 |
 | MSLK flag 1 (+ ours only) | 2730 / 2730 | 5232 / 5232 | 754 / 754 | 11746 / 11746 | 2192 / 2192 |
 | MSLK flag 2 | 1723 / 1723 | 9431 / 9431 | 1222 / 1222 | 9399 / 9399 | 165 / 165 |
 | MSLK flag 4 | 245 / 245 | 497 / 497 | 46 / 46 | 1453 / 1453 | 73 / 73 |
@@ -901,9 +902,9 @@ tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five. Bey
 | flag byte, flag 4 links | 245 / 245 | 497 / 497 | 46 / 46 | 1452 / 1453 | 73 / 73 |
 | edge index, flag 2 links | 1723 / 1723 | 9431 / 9431 | 1222 / 1222 | 9399 / 9399 | 165 / 165 |
 | MSCN link points, flag 1 (3 mm) | 2730, 2730 / 2730 | 5230, 5232 / 5232 | 754, 754 / 754 | 11746, 11746 / 11746 | 2192, 2192 / 2192 |
-| MSCN link points, flag 2 (3 mm) | 1723, 1723 / 1723 | 9429, 9431 / 9431 | 1222, 1222 / 1222 | 9399, 9399 / 9399 | 162, 165 / 165 |
+| MSCN link points, flag 2 (3 mm) | 1723, 1723 / 1723 | 9429, 9431 / 9431 | 1222, 1222 / 1222 | 9399, 9399 / 9399 | 165, 165 / 165 |
 | MSCN link points, flag 4 (3 mm) | 245, 245 / 245 | 497, 497 / 497 | 46, 46 / 46 | 1453, 1453 / 1453 | 73, 73 / 73 |
-| MSPV portal corners, flag 2 (1 cm) | 6916, 6916 / 6916 | 37866, 37873 / 37883 | 4896, 4896 / 4896 | 38080, 38088 / 38093 | 652, 664 / 664 |
+| MSPV portal corners, flag 2 (1 cm) | 6916, 6916 / 6916 | 37866, 37873 / 37883 | 4896, 4896 / 4896 | 38080, 38088 / 38093 | 664, 664 / 664 |
 | MSPV portal corners, flag 4 (1 cm) | 980, 980 / 980 | 2004, 2004 / 2004 | 188, 188 / 188 | 5912, 5912 / 5912 | 298, 298 / 298 |
 | links to other tiles, flag 1 | 0 / 0 | 63 / 63 | 63 / 63 | 128 / 128 | 41 / 41 |
 | links to other tiles, flag 2 | 2 / 2 | 89 / 89 | 89 / 89 | 101 / 101 | 12 / 12 |
@@ -951,7 +952,7 @@ Each rule turned off alone (gained / lost): the [tree](#yard-tree) of the own cu
 
 <a id="work"></a>**The work, in order of payoff:**
 
-1. The [own cut's build](#build-53) of the 2.4 age: 35 of 225 places are not exact yet.
+1. The [own cut's build](#build-53) of the 2.4 age: 23 of 225 places are not exact yet.
 2. **The links** ([the link rule](#link-rule)): the last 32 the file lacks and the last 48 lost.
 3. **MPRL**: the [contacts](#contact-rule) are done but for 31 missed and 22 too many of 37,258 away from missing objects; what whole files still have wrong comes from the terrain leaves and the extra floors.
 

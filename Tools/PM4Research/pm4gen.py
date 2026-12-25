@@ -1124,11 +1124,12 @@ class _Build:
     length    the root
     inverse, fan_inverse    1 / length; for the triangles of a joined polygon
     area      a triangle's area, their total and its inverse, its share, and the product of the share and the normal
+    added     the area as it is added to the total
     lerp      the steps of p + (q - p) t
     t         sp / (sp - sq)
     side      the normal of an upright plane through a floor's own edge, when the plane's distance from the origin is made of it"""
     def __init__(self, *kept):
-        for step in ('product', 'dot', 'square', 'fan_square', 'squares', 'length', 'inverse', 'fan_inverse', 'area', 'lerp', 't', 'side'):
+        for step in ('product', 'dot', 'square', 'fan_square', 'squares', 'length', 'inverse', 'fan_inverse', 'area', 'added', 'lerp', 't', 'side'):
             setattr(self, step, _kept if step in kept else _f32)
 
     def dot3(self, n, q, order):
@@ -1144,7 +1145,7 @@ class _Build:
 # '53': an x87 program with the FPU at 53 bits, only what is stored is rounded, the areas of a joined polygon's triangles among it; 'sse': SSE scalars, with the lengths on the FPU; 'expression':
 # every statement's result is rounded, not the steps inside it; '24': every operation (the FPU at 24 bits), as over the tile.
 _BUILDS = {
-    '53': _Build('product', 'dot', 'square', 'fan_square', 'squares', 'length', 'inverse', 'fan_inverse', 'lerp', 't', 'side'),
+    '53': _Build('product', 'dot', 'square', 'fan_square', 'squares', 'length', 'inverse', 'fan_inverse', 'added', 'lerp', 't', 'side'),
     'sse': _Build('square', 'squares', 'length', 'fan_inverse'),
     'expression': _Build('product', 'square', 'fan_square', 'lerp'),
     '24': _Build(),
@@ -1173,7 +1174,7 @@ def _own_frame(P, made, f32):
         if ln > 0:
             inv = (b.fan_inverse if made else b.inverse)(1.0 / ln)
             parts.append((b.area(ln), [_f32(v * inv) for v in n]))
-            total = b.area(total + parts[-1][0])
+            total = b.area(total + b.added(ln))
     if total <= 0:
         return None
     if not made:
