@@ -543,6 +543,22 @@ def _tree_faces(group, start, end):
     return out
 
 
+def _ray_meets(T, o, d):
+    """Whether the rays (o, d) meet a WMO's triangles T in its model, up to WMO_RAY_SLACK past their edges, as NTempest::Intersect tests a line
+    (SegmentTest)."""
+    f = _float32
+    cross = lambda a, b: np.stack([f(f(a[:, i] * b[:, k]) - f(a[:, k] * b[:, i])) for i, k in ((1, 2), (2, 0), (0, 1))], 1)
+    dot = lambda a, b: f(f(f(a[:, 2] * b[:, 2]) + f(a[:, 1] * b[:, 1])) + f(a[:, 0] * b[:, 0]))
+    d = np.broadcast_to(np.asarray(d, float), o.shape)
+    a, b, q = f(T[:, 1] - T[:, 0]), f(T[:, 2] - T[:, 0]), f(o - T[:, 0])
+    p = cross(d, b)
+    with np.errstate(all='ignore'):
+        inv = f(1.0 / dot(a, p))
+        u, v = f(dot(q, p) * inv), f(dot(cross(q, a), d) * inv)
+        low, high = -WMO_RAY_SLACK, 1 + WMO_RAY_SLACK
+        return (u >= low) & (u <= high) & (v >= low) & (u + v <= high)
+
+
 def _first_faces(o, centres, S, c, j, z, up):
     """The rays (index into centres) whose first face faces up. c, j: rays and the triangles they go through. An M2's placed triangles S are
     tried in their order and a nearer one replaces the first; a WMO's in its model, group by group in the order of the group's BSP tree, and
@@ -554,6 +570,10 @@ def _first_faces(o, centres, S, c, j, z, up):
     else:
         starts, way = _ray_starts(centres, o['m'])
         L = _float32(wmo_collision(o['m']['file'])[2])
+        k = _ray_meets(L[j], starts[c], way)
+        if not k.any():
+            return np.zeros(0, int)
+        c, j, z = c[k], j[k], z[k]
         t = _plane_distance(L[j], starts[c], way)
     t = np.where(np.isfinite(t), t, z - centres[c, 2])
     low = np.full(len(centres), np.inf)
@@ -604,7 +624,7 @@ def object_cover(x, y, objs, gz, gc, deep):
         near[kind] |= cover_cells(S, x, y, gz, _float32(gz + COVER_BAND), COVER_M2_FROM if kind == 'm2' else 0.0)
         up = np.cross(S[:, 1] - S[:, 0], S[:, 2] - S[:, 0]) @ (models.rotation(o['m'])[:, 2] * [-1, -1, 1] if kind == 'wmo' else [0, 0, 1]) > 0
         for k, (g, shift) in enumerate(((gz, 0.0), (gc, CELL / 2))):
-            c, j, z = rasterize(S + [shift, shift, 0.0], x, y, WMO_RAY_SLACK if kind == 'wmo' else 1e-9)
+            c, j, z = rasterize(S + [shift, shift, 0.0], x, y, 2 * WMO_RAY_SLACK if kind == 'wmo' else 1e-9)      # a WMO's: _ray_meets
             m = z >= g.ravel()[c]
             c, j, z = c[m], j[m], z[m]
             inside[kind][k][_first_faces(o, _cover_centres(x, y, g, k), S, c, j, z, up)] = True

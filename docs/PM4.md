@@ -376,7 +376,7 @@ ADT holes are always covered (3328/3328, `verify.py`). Cells covered in the file
 | a test per cell, true ground, odd number of faces overhead (the rule before) | 46 / 143 | 97 / 494 | 6023 / 1072 | 219 / 1644 | |
 
 <a id="ray-slack"></a>**The ray's slack (verified; `WMO_RAY_SLACK`).** On a WMO's triangle the test lets the ray pass a little outside: barycentric u, v ≥ −0.01, u + v ≤ 1.01, so 0.1 yd beside a triangle 10 yd long. It explains the squares under the Fortress and DragonIsles_B and _C that are open although
-their centre is inside: of 36 such squares 33 are right with it, of 16,247 covered ones 2 are lost. The limit is sharp: 0.005 16 / 1, 0.008 28 / 2, **0.01 33 / 2**, 0.012 33 / 6, 0.02 31 / 25. M2s have no slack (0.01: 32_23 8 → 25 wrong cells, 0.002: 14). So the bake asks a WMO in its own space through
+their centre is inside: of 36 such squares 33 are right with it, of 16,247 covered ones 2 are lost. The limit is sharp: 0.005 16 / 1, 0.008 28 / 2, **0.01 33 / 2**, 0.012 33 / 6, 0.02 31 / 25. **It is the routine of the sight lines (`_ray_meets`):** float32, in the model, u ≤ 1.01 too. Judged on the placed triangle instead, cells wrong on 14 tiles (46_52, 60_1, 47_52, 46_51, 47_51, 48_37, 35_21, 49_39, 32_23, 36_24, 43_24, 48_39, 36_23, 20_38) are 34 more: 46_52 73 → 72, 60_1 20 → 16, 46_51 1748 → 1739, 47_51 1067 → 1057, 48_37 1491 → 1486, 35_21 146 → 141, 49_39 705 → 704, none worse. On 12 tiles the slack 0.0099 has 10 more wrong, 0.0101 8, 0.0095 27, 0.0105 48, without the limit on u alone 2. M2s have no slack (0.01: 32_23 8 → 25 wrong cells, 0.002: 14). So the bake asks a WMO in its own space through
 one routine and tests an M2's placed triangles with another.
 
 <a id="first-face"></a>**The first face of a ray (`pm4gen._first_faces`).** Double-sided sheets put two faces at one place, one up and one down. The distances are the client's, in float32, and of equal ones the order decides:
@@ -390,7 +390,7 @@ one routine and tests an M2's placed triangles with another.
 
 **A square has its own box**, not the sum of its cells' (2026-12-24): leaves of 60_1 3586 → 3590 of 3595, 61_2 loses its last 9 missed cells, 31_23 gets 20 more right, 39_30 14, 46_45 1; 20_39 loses 14, 35_21 9, 21_38 6, 35_22 1, nearly all at trees. Five other heights of the box are worse or equal. Box sides in float32: cells right at a side on 11 tiles 14 wrong → 1 of 1256.
 
-Left: 73 cells on 46_52, 20 on 60_1. 53 of them are in one chunk, centre stored (28250, 24883.33), ground 0.0, that the file splits: no face lies over its centre and none near its cells; the nearest planes of ND_WINTERORC_FORTRESS are 2.7 to 8.8 yd beside it. [What was tried](#cover-tests).
+Left: 72 cells on 46_52, 16 on 60_1. The 16 are one square of 4 cells a side, (288, 252), by one ray at stored (835.417, 32264.582, 3.097) of DRAGONISLES_C: a face looking down (471 of group 0, u −0.0052) 19.1752 yd up comes before one looking up (470, u −0.0036) at 19.1963, the file says inside. 53 of the 72 are in one chunk, centre stored (28250, 24883.33), ground 0.0, that the file splits: its centre has no face over it, the nearest triangle of ND_WINTERORC_FORTRESS begins 1.0 yd over the top of its box. [What was tried](#cover-tests).
 
 ## Ground contacts: MPRL
 
@@ -909,8 +909,8 @@ tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five. Bey
 | links to other tiles, flag 1 | 0 / 0 | 63 / 63 | 63 / 63 | 128 / 128 | 41 / 41 |
 | links to other tiles, flag 2 | 2 / 2 | 89 / 89 | 89 / 89 | 101 / 101 | 12 / 12 |
 | links to other tiles, flag 4 | 0 / 0 | 15 / 15 | 10 / 10 | 9 / 9 | 0 / 0 |
-| MPRR cells of the same type | 262144 / 262144 | – | – | 262071 / 262144 | 262124 / 262144 |
-| MPRR leaves (square, type, liquid height) | 8059 / 8059 | – | – | 8433 / 8500 | 3590 / 3595 |
+| MPRR cells of the same type | 262144 / 262144 | – | – | 262072 / 262144 | 262128 / 262144 |
+| MPRR leaves (square, type, liquid height) | 8059 / 8059 | – | – | 8440 / 8500 | 3594 / 3595 |
 | MPRL contacts (leaf square, polygon; + ours only) | 1146 / 1146 | – | – | 919 / 920, +2 | 389 / 389 |
 | MPRL edge index | 1146 / 1146 | – | – | 919 / 919 | 389 / 389 |
 | MPRL position (2 cm) | 1146, 1146 / 1146 | – | – | 919, 919 / 919 | 389, 389 / 389 |
@@ -963,7 +963,7 @@ More witnesses with coordinates: [history](../Tools/PM4Research/wmo-floor-histor
 1. MSLK: the last bit of the step limit of 2/3 yd (46_52 1892-1840).
 2. MPRL: one leaf of 46_52, cells (376, 144) to (379, 147): the ways of msur 2032 cross floor 2034, a strip of 0.17 yd² (0.157 yd inside it, so no rounding), and the file has its contact all the same; swapped contacts in a leaf (49_39).
 3. What tells the builds [`'sse'` and `'expression'`](#three-arithmetics) apart in the game files.
-4. Object cover: a chunk of 46_52 the file splits with nothing near it (53 cells), and the last bit of a [ray's distance](#first-face) to a WMO's face.
+4. Object cover: a chunk of 46_52 the file splits with nothing near it (53 cells), one square of 60_1 (16 cells), and the last bit of a [ray's distance](#first-face) to a WMO's face.
 5. Floors under WMO liquid: whether they cut others, and the smallest normal z (between 0.144 and 0.300).
 6. WMO floors: why 22_18 breaks the 10 mm and small-corner limits.
 7. MSUR order: one place on the five tiles. 29_18 msur 1171 (FARM uid 1092755, a triangle of 0.06 yd²) stands at 2035 in ours. It shifts the target of most links from 29_19; it is right when the strip at (10057.11, 15584.60, 420.53) is not cut first by the triangle at (10057.31, 15584.34, 421.68) of the other FARM (uid 1092757), alone of 97 cuts tried one by one. The file has the strip cut by the joined floor 1569 in the first pass and by that triangle in the second, though both lie in one leaf and the triangle cuts three other floors first in the first pass: counted as a joined one 4 floors are lost. Not it either: cuts that collapse a part put off (−387 on 29_18), the depth of the tree, any distance within 0.007 yd of 0.05.
@@ -994,6 +994,8 @@ rerun the cheap entries that touch the changed stage. The entries under [Older p
   - Against the [rule that came out of it](#first-face), 286 rays at WMOs, 272 right: Möller–Trumbore 106 of 144, other roundings and forms of the plane 271, 191,000 forms with a ray length 280 without a sharp length, the segment cut at the tree's planes 268, by height 271. Straight up in the model of a tilted WMO: missed cells
     43_24 202 → 351, 48_39 421 → 475, 49_39 311 → 363, 20_38 32 → 35.
   - Before the [slack](#ray-slack), for the squares it explains: whole yards in the model, the edge of the face the ray meets, slopes of the ray up to 0.02 (at best 3 of 35).
+  - **The chunk's box higher than its squares'** (32 cells a side; not adopted): 1.1 or 1.15 yd higher it splits that chunk (46_52 73 → 20 wrong, no cell changes on 13 other tiles), 1.07 yd does not, 1.2 yd gives 46_51 76 new wrong cells. One chunk hangs on it and the limit is no number a programmer would write. Grown on every side by 1 yd as bounding boxes: 60_1 20 → 252; from 16 cells a side on 46_51 +90, from 8 on +148.
+  - **Two faces at one place, 103,635 rays** of 12 tiles that go through one WMO and whose verdict the file gives: nearest face in the group's tree 63 wrong, all but a few with an up and a down face at the same distance; a nearer face has to be 0.001, 0.01, 0.03, 0.1 yd nearer 59, 90, 140, 305; the first leaf with a hit ends the walk 315; the first hit of the walk 6262; faces outside the leaves the ray goes through: the same 63.
   - Under water: near a WMO covers too 3891 cells too many, inside alone without the rule for 2 × 2 cells 851; the ray from the water's surface 1481 missed; from 0.1 yd higher or lower, half a cell aside, or over the terrain's true height all worse. "Faces up" from normal z 0.05 / 0.3 / 0.6 on: 46_52 983 / 3306 / 5104 wrong for 444.
   - M2 faces from 0.05 / 0.125 / 0.15 yd on: 20_38 241 / 197 / 226 wrong cells against 165 at 0.1; WMO faces from 0.1: 46_52 +56, 60_1 +50. A box smaller at the sides by 0.01 yd: 32_23 53 → 65 wrong.
 - Liquid depth with the true ground: ground minimum, maximum or mean over the cell or its 2 × 2 square, the nearest ADT vertex, sample-point offsets: at most 95.5% on 32_23; any one depth 1.45–1.8 yd.
