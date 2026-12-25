@@ -746,7 +746,7 @@ The parts of the arithmetic, one changed at a time (`w_bs.py` scratch: corners t
 
   | | rounded to float32 | the WMO's group files | models |
   |---|---|---|---|
-  | `'53'` | only what is stored: vectors, d, distances | all as in the 2.4 client (1039 WMOs) | FARM, TAURENHUTD, WALLPIECESTAIRS01, PVP_TAURENGATE01, MD_GOLDMINE, 60_1's DRAGONISLES_C |
+  | `'53'` | only what is stored: vectors, d, distances, a joined polygon's areas and shares; the upright planes through the cut floor's own edges have their d from the normal before it is stored | all as in the 2.4 client (1039 WMOs) | FARM, TAURENHUTD, WALLPIECESTAIRS01, PVP_TAURENGATE01, MD_GOLDMINE, 60_1's DRAGONISLES_C |
   | `'sse'` | every operation but a length's squares, sum and root; for the triangles of a joined polygon the squares are, and 1 / length is not | new in the 3.0 archives, MOHD flag 4 not set | TUSKARR_HUT01, 02, 03, WINTERORC_FORGE, HOVEL, WINTERTAUREN_GUARDTOWER, SHIPWRECK_B, DUSKWOOD_BLACKSMITH |
   | `'expression'` | the result of every statement, not the steps inside one: products and partial sums, sp − sq, (q − p) t | new in the 3.0 archives, MOHD flag 4 set | TUSKARR_HUT04, WINTERORC_TOWER, MD_GOLDMINE_VARIANTB, REDRIDGE_HUMAN_FARM, the LUMBERMILLs |
   | `'24'` | every operation, as in stage 2 on all 307 tiles with triangles | new in patch.MPQ, patch-2.MPQ or patch-3.MPQ (445 WMOs) | WINTERORC_FORTRESS, COUNCILHUT, PVP_ALTERAC_ENT01, TRANSPORTSHIP, CTFNIGHTELF_A, CTFORC_A, NERUBIAN_TEMPLE01, DWARVEN_PVPSNOWTOWER |
@@ -768,15 +768,20 @@ The parts of the arithmetic, one changed at a time (`w_bs.py` scratch: corners t
 
   Both new patterns are sharp: each of 27 single changes of `'sse'` loses 4 to 730 of 3142 corners, each of 47 of `'expression'` 2 to 538 of 1735 but for three that change nothing.
   **The sorting is not exact.** None of the 12 `'sse'` models has MOHD flag 4 and 10 of the 13 `'expression'` ones of 3.0 age have it, but SHIPWRECK_A, PIRATESHIP_PLANK and SMOKEHUT are `'expression'` without it, and so are three of patch age that get `'24'`: WINTERORC_BARRACKS, ND_WINTERTAUREN_GUARDTOWER, SLAUGHTERHOUSE. Nothing else in the files separates them (about 25 fields of the root
-  and the groups, changed chunks; the archives hold no file times). `'53'` is not exact either: ALTERACGENERALORCFORTRESS 445 of 480, PVP_TAURENGATE01 412 of 443, DRAGONISLES_C 73 of 89.
+  and the groups, changed chunks; the archives hold no file times). `'53'` is exact on most (below).
 
   `wmo_ages.py` compares the group files with the 2.4 client's and with the CRC lists of the 3.3.5 archives and writes `wmo_ages.txt`; no recorded file is read.
   - **Rings:** 29_18 5731 → **5734 of 5734**, 46_52 9169 → 9174, nothing lost. The corpus at its real places without neighbours, by age (recorded / `'24'` / `'length'` / `'53'`): 2.4 54,231 / 50,576 / 50,575 / **50,592**; 3.0 42,869 / 41,395 / **41,413** / 41,394; patches 30,845 / **30,238** / 30,235 / 30,222. Each age is best with its own: 122,243, with one for all 122,208 to 122,223. With `'sse'` and `'expression'` for `'length'`: 46_52 9176 → **9185**, nothing lost on the five tiles; the corpus 3.0 41,417 → 41,423 (+9 / −3, the three on SHIPWRECK_A and SHIPWRECK_D).
   - **Bits:** normals of the merged floors 46_52 4152 → 4385 of 4758, 60_1 206 → 223 of 235; portal corners 33,020 → 34,456 of 37,788 and 457 → 559 of 664; on 32_23 and 29_19 every normal and distance is right, on 29_18 all but 3.
   - **Nothing else depends on the age.** 37 changes of the other rules, one at a time (limits of the cut, the merge, the sources, the finish, the link drop), on 81 WMOs (release, 2.4, 3.0, patch: 2694 / 2752, 1652 / 1682, 3099 / 3186 and 1071 / 1102 rings): each one loses or changes nothing in every age (`y_14.py` scratch).
   - The border between `'53'` and the next is 2.4 and not the 3.0.1 alpha: WINTERTAUREN_GUARDTOWER, in the alpha as it is now, has `'sse'`.
-  - **All 2048 ways to round `'53'`** ([its 11 steps](#three-arithmetics), each kept or rounded) on DRAGONISLES_C, polygons to the bit of 1034: none rounded 1017, the squares of a joined polygon's triangles and their areas 1020, the best; each of the two alone, and five others 1018. No step alone or together makes it exact, so what is missing there is another one.
-  - `'24'` and `'53'` are what one x87 program does with the FPU at 24 bits (as Direct3D sets it) and at 53 (the default); `'sse'` looks like SSE scalars with the lengths left on the FPU, `'expression'` like a compiler that rounds at every assignment (the names say how it rounds; which setting did it is a guess). In `'53'` none of 25 single changes of what is stored gains. Clean: both lines between vertices of the model, height near enough to 0 to show the last bits
+  - <a id="build-53"></a>**`'53'` keeps a normal in the registers (verified).** Bench: 127 WMOs of the 2.4 age at 225 places on 77 tiles, the corners their own cut makes, bit for bit. Before 19,506 of 20,712, 151 places exact; **20,147 of 20,717, 190 places** with two changes, found by varying every operation of each of the four kinds of plane apart (8471 single cuts):
+    - an upright plane through an edge of the floor that is cut takes d from the normal before that is rounded; the planes that split the floor, through the edges of what is left of the cutter, take it from the stored one. Corners 19,671 → 19,966; the splitting planes too, or only its x or y, is less;
+    - a joined polygon's areas, their sum, its reciprocal, the shares and the shares' products are rounded (`_Build` step `area`): of 16,259 corners on joined floors 15,873 → 15,939, one of the five less 15,934 and lower.
+    - No third change gains: some 200 others leave 17,230 of 17,343 or lose (the height plane or the raised plane from the unrounded normal or any of its parts, the distances kept, the order of the sums, another corner first, the crossing from the other end, vector sides, products or lengths rounded or kept). All 2048 ways to keep or round the 11 steps for every plane alike gave at most 1020 of 1034 polygons on DRAGONISLES_C, before 1017, now 1032.
+    - Whole tiles, floors to the bit: 14_51 5078 → 5150 (found 5230 → 5234), 35_20 1579 → 1716, 36_24 2154 → 2241 (2817 → 2818), 27_45 2349 → 2422, 48_18 2571 → 2579, 46_41 2967 → 2972, 60_1 1031 → 1046 of 1048, none fewer anywhere.
+    - Left: ELVENDESTROYERWRECK, TRANSPORT_SHIPWRECK, TOWNHALL_NOWALL, BLACKROCKORCBLACKSMITH and IRONFOOTBRIDGE on 36_24 have 10 to 90% right and belong to another build or place; the 28 others lack 1 to 11 corners each. Smallest case: 60_1, DRAGONISLES_C, one cut, msur 15 and 35, 1 to 4 float32 steps.
+  - `'24'` and `'53'` are what one x87 program does with the FPU at 24 bits (as Direct3D sets it) and at 53 (the default); `'sse'` looks like SSE scalars with the lengths left on the FPU, `'expression'` like a compiler that rounds at every assignment (the names say how it rounds; which setting did it is a guess). Clean: both lines between vertices of the model, height near enough to 0 to show the last bits
   (`w_l3.py`, `w_l8.py`, `w_l20.py` scratch).
 - What is left there: 1255 corners on 46_52 within 5 mm, most of them only in the last bits of z. Where two floors cut each other along one line, the file has one of the two versions, the one stored first.
   For 832 of the near ones the same two lines through other corners give the file's bits (471 for a made-up target): there our cuts came in another order (`w_prov4.py`, `w_alt.py` scratch).
@@ -881,24 +886,24 @@ tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five. Bey
 | polygons (MSUR) in both | 1900 / 1900 | 5966 / 5966 | 848 / 848 | 9189 / 9189 | 1048 / 1048 |
 | MSUR class, vertex count, object height | 1900 / 1900 | 5966 / 5966 | 848 / 848 | 9189 / 9189 | 1048 / 1048 |
 | MSUR link count | 1900 / 1900 | 5966 / 5966 | 848 / 848 | 9189 / 9189 | 1048 / 1048 |
-| MSUR normal, triangles (2e-7) | 671, 671 / 671 | 2131, 2131 / 2131 | 310, 310 / 310 | 4418, 4418 / 4418 | 807, 808 / 813 |
-| MSUR normal, 4+ corners (2e-7) | 1229, 1229 / 1229 | 3832, 3832 / 3835 | 538, 538 / 538 | 4771, 4771 / 4771 | 224, 228 / 235 |
-| MSUR distance, triangles (2 mm) | 671, 671 / 671 | 2131, 2131 / 2131 | 310, 310 / 310 | 4418, 4418 / 4418 | 807, 807 / 813 |
-| MSUR distance, 4+ corners (2 mm) | 1229, 1229 / 1229 | 3832, 3832 / 3835 | 538, 538 / 538 | 4771, 4771 / 4771 | 224, 226 / 235 |
+| MSUR normal, triangles (2e-7) | 671, 671 / 671 | 2131, 2131 / 2131 | 310, 310 / 310 | 4418, 4418 / 4418 | 813, 813 / 813 |
+| MSUR normal, 4+ corners (2e-7) | 1229, 1229 / 1229 | 3832, 3832 / 3835 | 538, 538 / 538 | 4771, 4771 / 4771 | 233, 233 / 235 |
+| MSUR distance, triangles (2 mm) | 671, 671 / 671 | 2131, 2131 / 2131 | 310, 310 / 310 | 4418, 4418 / 4418 | 813, 813 / 813 |
+| MSUR distance, 4+ corners (2 mm) | 1229, 1229 / 1229 | 3832, 3832 / 3835 | 538, 538 / 538 | 4771, 4771 / 4771 | 233, 234 / 235 |
 | next pair in the same order | 1899 / 1899 | 5964 / 5965 | 847 / 847 | 9188 / 9188 | 1047 / 1047 |
-| MSVT corners (1 mm) | 7343, 7343 / 7343 | 23164, 23164 / 23164 | 3262, 3262 / 3262 | 33497, 33497 / 33497 | 3380, 3406 / 3407 |
-| MSCN polygon points, triangles (6 mm) | 671, 671 / 671 | 2131, 2131 / 2131 | 310, 310 / 310 | 4418, 4418 / 4418 | 811, 813 / 813 |
-| MSCN polygon points, 4+ corners (6 mm) | 1229, 1229 / 1229 | 3834, 3835 / 3835 | 538, 538 / 538 | 4771, 4771 / 4771 | 227, 235 / 235 |
+| MSVT corners (1 mm) | 7343, 7343 / 7343 | 23164, 23164 / 23164 | 3262, 3262 / 3262 | 33497, 33497 / 33497 | 3403, 3407 / 3407 |
+| MSCN polygon points, triangles (6 mm) | 671, 671 / 671 | 2131, 2131 / 2131 | 310, 310 / 310 | 4418, 4418 / 4418 | 813, 813 / 813 |
+| MSCN polygon points, 4+ corners (6 mm) | 1229, 1229 / 1229 | 3834, 3835 / 3835 | 538, 538 / 538 | 4771, 4771 / 4771 | 233, 235 / 235 |
 | MSLK flag 1 (+ ours only) | 2730 / 2730 | 5232 / 5232 | 754 / 754 | 11746 / 11746 | 2192 / 2192 |
 | MSLK flag 2 | 1723 / 1723 | 9431 / 9431 | 1222 / 1222 | 9399 / 9399 | 165 / 165 |
 | MSLK flag 4 | 245 / 245 | 497 / 497 | 46 / 46 | 1453 / 1453 | 73 / 73 |
 | flag byte, flag 2 links | 1723 / 1723 | 9431 / 9431 | 1222 / 1222 | 9399 / 9399 | 165 / 165 |
 | flag byte, flag 4 links | 245 / 245 | 497 / 497 | 46 / 46 | 1452 / 1453 | 73 / 73 |
 | edge index, flag 2 links | 1723 / 1723 | 9431 / 9431 | 1222 / 1222 | 9399 / 9399 | 165 / 165 |
-| MSCN link points, flag 1 (3 mm) | 2730, 2730 / 2730 | 5230, 5232 / 5232 | 754, 754 / 754 | 11746, 11746 / 11746 | 2188, 2192 / 2192 |
-| MSCN link points, flag 2 (3 mm) | 1723, 1723 / 1723 | 9429, 9431 / 9431 | 1222, 1222 / 1222 | 9399, 9399 / 9399 | 126, 163 / 165 |
-| MSCN link points, flag 4 (3 mm) | 245, 245 / 245 | 497, 497 / 497 | 46, 46 / 46 | 1453, 1453 / 1453 | 72, 73 / 73 |
-| MSPV portal corners, flag 2 (1 cm) | 6916, 6916 / 6916 | 37866, 37873 / 37883 | 4896, 4896 / 4896 | 38080, 38088 / 38093 | 560, 660 / 664 |
+| MSCN link points, flag 1 (3 mm) | 2730, 2730 / 2730 | 5230, 5232 / 5232 | 754, 754 / 754 | 11746, 11746 / 11746 | 2192, 2192 / 2192 |
+| MSCN link points, flag 2 (3 mm) | 1723, 1723 / 1723 | 9429, 9431 / 9431 | 1222, 1222 / 1222 | 9399, 9399 / 9399 | 162, 165 / 165 |
+| MSCN link points, flag 4 (3 mm) | 245, 245 / 245 | 497, 497 / 497 | 46, 46 / 46 | 1453, 1453 / 1453 | 73, 73 / 73 |
+| MSPV portal corners, flag 2 (1 cm) | 6916, 6916 / 6916 | 37866, 37873 / 37883 | 4896, 4896 / 4896 | 38080, 38088 / 38093 | 652, 664 / 664 |
 | MSPV portal corners, flag 4 (1 cm) | 980, 980 / 980 | 2004, 2004 / 2004 | 188, 188 / 188 | 5912, 5912 / 5912 | 298, 298 / 298 |
 | links to other tiles, flag 1 | 0 / 0 | 63 / 63 | 63 / 63 | 128 / 128 | 41 / 41 |
 | links to other tiles, flag 2 | 2 / 2 | 89 / 89 | 89 / 89 | 101 / 101 | 12 / 12 |
@@ -946,7 +951,7 @@ Each rule turned off alone (gained / lost): the [tree](#yard-tree) of the own cu
 
 <a id="work"></a>**The work, in order of payoff:**
 
-1. The [own cut's build](#three-arithmetics) of the 2.4 age, which is not exact on three models.
+1. The [own cut's build](#build-53) of the 2.4 age: 35 of 225 places are not exact yet.
 2. **The links** ([the link rule](#link-rule)): the last 32 the file lacks and the last 48 lost.
 3. **MPRL**: the [contacts](#contact-rule) are done but for 31 missed and 22 too many of 37,258 away from missing objects; what whole files still have wrong comes from the terrain leaves and the extra floors.
 

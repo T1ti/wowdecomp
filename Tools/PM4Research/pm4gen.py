@@ -1125,9 +1125,10 @@ class _Build:
     inverse, fan_inverse    1 / length; for the triangles of a joined polygon
     area      a triangle's area, their total and its inverse, its share, and the product of the share and the normal
     lerp      the steps of p + (q - p) t
-    t         sp / (sp - sq)"""
+    t         sp / (sp - sq)
+    side      the normal of an upright plane through a floor's own edge, when the plane's distance from the origin is made of it"""
     def __init__(self, *kept):
-        for step in ('product', 'dot', 'square', 'fan_square', 'squares', 'length', 'inverse', 'fan_inverse', 'area', 'lerp', 't'):
+        for step in ('product', 'dot', 'square', 'fan_square', 'squares', 'length', 'inverse', 'fan_inverse', 'area', 'lerp', 't', 'side'):
             setattr(self, step, _kept if step in kept else _f32)
 
     def dot3(self, n, q, order):
@@ -1140,10 +1141,10 @@ class _Build:
         return self.length(math.sqrt(self.squares(x + y + z)))
 
 
-# '53': an x87 program with the FPU at 53 bits, only what is stored is rounded; 'sse': SSE scalars, with the lengths on the FPU; 'expression':
+# '53': an x87 program with the FPU at 53 bits, only what is stored is rounded, the areas of a joined polygon's triangles among it; 'sse': SSE scalars, with the lengths on the FPU; 'expression':
 # every statement's result is rounded, not the steps inside it; '24': every operation (the FPU at 24 bits), as over the tile.
 _BUILDS = {
-    '53': _Build('product', 'dot', 'square', 'fan_square', 'squares', 'length', 'inverse', 'fan_inverse', 'area', 'lerp', 't'),
+    '53': _Build('product', 'dot', 'square', 'fan_square', 'squares', 'length', 'inverse', 'fan_inverse', 'lerp', 't', 'side'),
     'sse': _Build('square', 'squares', 'length', 'fan_inverse'),
     'expression': _Build('product', 'square', 'fan_square', 'lerp'),
     '24': _Build(),
@@ -1735,10 +1736,10 @@ def _clip_ring(R, s, eps, f32=False):
     return out if len(out) >= 3 and _has_area(out) else None
 
 
-def _edge_planes(P, f32=False, every=False, raised=0):
+def _edge_planes(P, f32=False, every=False, raised=0, own=False):
     """The vertical planes through ring P's edges in ring order: (nx, ny, d), inside n.q - d >= 0. f32: the plane of three corners, the edge's
     two and the first one (raised=1: the second) raised by the clearance, its normal times the reciprocal of its length, through the edge's first corner; a _Build
-    (_own_arithmetic): less rounded. An edge without length has none (every: None)."""
+    (_own_arithmetic): less rounded; own: P is the floor that is cut (_Build.side). An edge without length has none (every: None)."""
     m = len(P)
     sg = 1.0 if sum(P[i - 1][0] * P[i][1] - P[i][0] * P[i - 1][1] for i in range(m)) > 0 else -1.0
     r = f32 if isinstance(f32, _Build) else _BUILDS['24']
@@ -1753,8 +1754,9 @@ def _edge_planes(P, f32=False, every=False, raised=0):
                 up, ez = _f32(_f32(z + M2_CLEARANCE) - P[i][2]), _f32(z - P[i][2])
                 ex, ey = _f32(_f32(ex * up) - _f32(ez * ex)), _f32(_f32(ey * up) - _f32(ez * ey))
             inv = r.inverse(1.0 / r.length(math.sqrt(r.squares(r.square(ex * ex) + r.square(ey * ey)))))
-            nx, ny = _f32(-ey * inv) * sg, _f32(ex * inv) * sg
-            out.append((nx, ny, _f32(r.product(nx * ax) + r.product(ny * ay))))
+            side = r.side if own else _f32
+            nx, ny, sx, sy = _f32(-ey * inv) * sg, _f32(ex * inv) * sg, side(-ey * inv) * sg, side(ex * inv) * sg
+            out.append((nx, ny, _f32(r.product(sx * ax) + r.product(sy * ay))))
         elif ln > 1e-6:
             nx, ny = -(by - ay) / ln * sg, (bx - ax) / ln * sg
             out.append((nx, ny, nx * ax + ny * ay))
@@ -1794,7 +1796,7 @@ def _clipped_cutter(P, C, clearance, f32=False, made=True):
         if sides is None:
             return None
         R = C
-        for nx, ny, d in _edge_planes(P, f32):
+        for nx, ny, d in _edge_planes(P, f32, own=True):
             R = _clip_ring(R, _edge_sides(R, nx, ny, d, f32), CLIP_EPS, f32)
             if R is None:
                 return None
