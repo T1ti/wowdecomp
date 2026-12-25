@@ -2344,15 +2344,16 @@ def triangulate_ring(r):
 
 class _PointPool:
     """Points within TILE_WELD of an earlier one on every axis get its place. The earlier ones are compared as they came in, so near points can
-    chain further than TILE_WELD from the pooled one. newest: of several near ones the last that came in decides, else the first. Points of one
-    owner (a polygon, the portals of a polygon) never do among themselves: enter() looks at what was there at the last owner()."""
+    chain further than TILE_WELD from the pooled one. newest: of several near ones the last that came in decides, else the one whose polygon was
+    made first (owner's rank). Points of one owner (a polygon, the portals of a polygon) never do among themselves: enter() looks at what was
+    there at the last owner()."""
 
     def __init__(self, newest=False):
         self.points, self.newest = [], newest
-        self.entered, self.places, self.cells, self.old = [], [], collections.defaultdict(list), 0
+        self.entered, self.places, self.ranks, self.cells, self.old, self.rank = [], [], [], collections.defaultdict(list), 0, ()
 
-    def owner(self):
-        self.old = len(self.entered)
+    def owner(self, rank=()):
+        self.old, self.rank = len(self.entered), rank
 
     def enter(self, v):
         """The place of point v (float32 values) in the pool."""
@@ -2360,13 +2361,14 @@ class _PointPool:
         near = [k for i in (-1, 0, 1) for j in (-1, 0, 1) for l in (-1, 0, 1) for k in self.cells.get((c[0] + i, c[1] + j, c[2] + l), ())
                 if k < self.old and all(abs(a - b) < TILE_WELD for a, b in zip(self.entered[k], v))]
         if near:
-            place = self.places[max(near) if self.newest else min(near)]
+            place = self.places[max(near) if self.newest else min(near, key=lambda k: (self.ranks[k], k))]
         else:
             place = len(self.points)
             self.points.append(tuple(v))
         self.cells[tuple(c)].append(len(self.entered))
         self.entered.append(tuple(v))
         self.places.append(place)
+        self.ranks.append(self.rank)
         return place
 
 
@@ -3043,8 +3045,8 @@ def tile_file(x, y, objs, polys=None, around=None):
         planes.append((n, d))
         msur[i] = (q['cls'], len(P), len(mine), 0, n, d, len(msvi), k, q['key'])
         msvi += [corners.setdefault(v, len(corners)) for v in P]
-        portals.owner()
-        points.owner()
+        portals.owner(q['rank'])
+        points.owner(q['rank'])
         surface = _surface(q)
         for flags, e, (tx, ty), target, portal in mine:
             first = len(mspi) if portal else 0xFFFFFF
