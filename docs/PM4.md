@@ -649,6 +649,7 @@ t558 + t559 (0.23 and 0.30 yd wide, MOPY 0x20); the generator keeps both.
 
 **The directed merge (working; one rule for every merge, WMO and M2).** It
 
+- matches corners **within 5 mm on every axis, in the first merge of a model's faces too** (`RING_MERGE_TOL`; until 2026-12-25 only equal ones there: ND_HUMAN_TOWNHALL's faces 526 and 834 have a corner one float32 step apart, and its floor was cut before it was joined; floors to the bit on 36_24 2822 → 2830 of 2868, on 46_51 6502 → 6513 of 6575, ten other tiles the same);
 - visits polygons in list order (for source triangles **MOVI order**) and grows each by absorbing neighbours; it tries the receiver's edges in cyclic order from
   vertex 0; earlier polygons stay available to be absorbed; the receiver keeps its order and its vertex 0 after the splice;
 - joins only WMO faces of the same **surface class**: interior or exterior group (MOGP 0x8) and, in a model's own merges (stage 1), MOGP 0x8000, the two bits MSUR stores per polygon (`WMO_MERGE_CLASS`). **On the tile 0x8000 does not count** (`_merge_class`); the joined polygon has the receiver's bits. 29_18's file joins floors of different groups; M2s are one class.
@@ -967,7 +968,10 @@ More witnesses with coordinates: [history](../Tools/PM4Research/wmo-floor-histor
 
 1. MSLK: the last bit of the step limit of 2/3 yd (46_52 1892-1840).
 2. MPRL: one leaf of 46_52, cells (376, 144) to (379, 147): the ways of msur 2032 cross floor 2034, a strip of 0.17 yd² (0.157 yd inside it, so no rounding), and the file has its contact all the same; swapped contacts in a leaf (49_39).
-3. What tells the builds [`'sse'` and `'expression'`](#three-arithmetics) apart in the game files.
+3. What tells the [builds](#three-arithmetics) apart in the game files. Measured on 199 placements of 137 WMOs that are not of 2.4 age (`zu.py`, `zv.py` scratch), nearly every model has all its corners right in exactly one build. The rule's exceptions:
+   - `'expression'` instead of `'24'`: ND_VRYKUL_TOWER_01, TOWER_02 and DWELLING_01, ND_HUMAN_TOWNHALL, ND_WINTERORC_BARRACKS, ND_WINTERTAUREN_GUARDTOWER, ND_IRONDWARF_LARGEBUILDING, ND_NERUBIAN_TEMPLE06, ND_FORSAKEN_SHIPWRECK_CHUNK02, REDRIDGE_BARRACKS, REDRIDGE_TOWNHALL, BLACKROCKORCGREATHALL, SLAUGHTERHOUSE. All of them are in patch.MPQ and in no later one; the 12 of patch-2 and patch-3 are all `'24'`, and 16 of patch.MPQ too: the tool changed while the files of patch.MPQ were made;
+   - `'expression'` instead of `'sse'`: SHIPWRECK_A, PIRATESHIP_PLANK, ND_WINTERTAUREN_SMOKEHUT; `'24'` instead of `'expression'`: ND_VRYKUL_CLIFFHANG02.
+   - **The export's date would tell, and the client does not have it:** the archives' file times are all 0, the blocks of patch.MPQ stand in alphabetical order. Of 150 numbers from the files (MOHD, MOGP, MOPY, MOBA, MOBN, MOVI's order, the vertex colors, the archive) none parts the 16 from the 13 with fewer than 8 errors. Older versions of the same WMOs in lichking.MPQ have other geometry. The planes of the portals (MOPT) show the exporter's own rounding: products kept in `'expression'` models (75 of 76), rounded in `'sse'` ones (6 of 8), but in patch.MPQ kept in both kinds.
 4. Object cover: a chunk of 46_52 the file splits with nothing near it (53 cells), one square of 60_1 (16 cells), and the last bit of a [ray's distance](#first-face) to a WMO's face.
 5. Floors under WMO liquid: whether they cut others, and the smallest normal z (between 0.144 and 0.300).
 6. WMO floors: why 22_18 breaks the 10 mm and small-corner limits.

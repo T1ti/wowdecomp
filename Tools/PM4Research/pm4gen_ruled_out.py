@@ -4580,3 +4580,224 @@ def _welded(x, y, o, objs):
         _TILE_FLOORS = (x, y, key, built)
     mine = _TILE_FLOORS[3].get(id(o))
     return None if mine is None else [dict(q) for q in mine]
+
+
+# ================================================================ STAGE1_RING_MERGE = False: a model's faces merged over shared vertices
+
+def edges(loop):
+    return zip(loop, loop[1:] + loop[:1])
+
+
+def boundary_turns(points, tol=None):
+    """turns(), with 0 for a corner within STRAIGHT_TOL (or tol) of the segment between its neighbours."""
+    xy = points[:, :2]
+    prev = _prev(xy)
+    span = _next(xy) - prev
+    sx, sy = span[:, 0], span[:, 1]
+    along = ((xy[:, 0] - prev[:, 0]) * sx + (xy[:, 1] - prev[:, 1]) * sy) / np.maximum(sx * sx + sy * sy, 1e-24)
+    projected = prev + np.minimum(np.maximum(along, 0), 1)[:, None] * span
+    tu = turns(points)
+    if tol is not None and tol < 0:
+        # experiment: |3D cross product of the two edges| under -tol (or 1 mm, xy)
+        d3 = np.roll(points, -1, axis=0) - points
+        m = np.linalg.norm(np.cross(np.roll(d3, 1, axis=0), d3), axis=1)
+        return np.where((m <= -tol) | (np.linalg.norm(xy - projected, axis=1) <= STRAIGHT_TOL), 0., tu)
+    if tol is not None and STRAIGHT_MODE != 'dist':
+        e1 = np.linalg.norm(xy - prev, axis=1)
+        e2 = np.linalg.norm(np.roll(xy, -1, axis=0) - xy, axis=1)
+        if STRAIGHT_MODE == 'sine':
+            m = np.abs(tu) / np.maximum(e1 * e2, 1e-24)
+        elif STRAIGHT_MODE == 'cross':
+            m = np.abs(tu)
+        elif STRAIGHT_MODE == 'dist3':
+            P3, Q3 = np.roll(points, 1, axis=0), np.roll(points, -1, axis=0)
+            sp3 = Q3 - P3
+            a3 = np.sum((points - P3) * sp3, axis=1) / np.maximum(np.sum(sp3 * sp3, axis=1), 1e-24)
+            m = np.linalg.norm(points - (P3 + a3[:, None] * sp3), axis=1)
+        else:
+            m = np.linalg.norm(xy - projected, axis=1) / np.maximum(np.sqrt(np.sum(span * span, axis=1)), 1e-12)
+        return np.where((m <= tol) & (along >= 0) & (along <= 1), 0., tu)
+    off = xy - projected
+    return np.where(np.sqrt(off[:, 0] * off[:, 0] + off[:, 1] * off[:, 1]) <= (STRAIGHT_TOL if tol is None else tol), 0., tu)
+
+
+def reflex_offset(P):
+    """Per corner of a counterclockwise loop: how far it lies inside the segment joining its neighbours (yd, xy);
+    0 for convex corners."""
+    xy = P[:, :2]
+    a, c = _prev(xy), _next(xy)
+    ac = c - a
+    L = np.maximum(np.hypot(ac[:, 0], ac[:, 1]), 1e-12)
+    t = turns(P)
+    return np.where(t < 0, np.abs(ac[:, 0] * (xy[:, 1] - a[:, 1]) - ac[:, 1] * (xy[:, 0] - a[:, 0])) / L, 0.0)
+
+
+def directed_merge(vertices, triangles, groups, walkable, straight='drop', track=None, eps=None, stol=None, tverts=None,
+                   refuse_straight=None, plane_tol=None, refuse_tjunction=False, protected_edges=(), max_corners=math.inf, edge_order=None):
+    """The directed merge. Receivers are visited in triangle (MOVI) order; each grows while it can: across its edges
+    in order from vertex 0, the donor is the lowest-index polygon of the same group sharing exactly that edge, whose
+    vertices all lie within PLANE_TOL of the receiver's plane (floor_frame), and the merged loop must stay
+    convex in xy with 3 corners or more. Earlier surviving polygons stay eligible donors. _join_turns decides whether the two
+    corners a join makes are convex, straight (dropped) or inward (refused).
+    straight: 'drop' and 'strict' are the same with MERGE_CROSS; 'reject' refuses a merge that would create a straight
+    corner, 'keep' keeps it. Without MERGE_CROSS every corner of the merged loop is tested: straight within stol
+    (STRAIGHT_TOL) of the segment between its neighbours, and 'strict' refuses an inward bend over eps (STRICT_EPS).
+    track: per output loop, its member triangles. tverts: positions for the corner tests (default: vertices).
+    protected_edges: undirected vertex-index pairs no join crosses. refuse_straight, refuse_tjunction, edge_order:
+    experiments (WMO_FINAL_REFUSE_STRAIGHT, WMO_FINAL_REFUSE_TJ, WMO_FINAL_EDGE_ORDER)."""
+    vertices = np.asarray(vertices, np.float64)
+    tv = vertices if tverts is None else tverts
+    V = vertices.tolist()
+    TV = V if tverts is None else np.asarray(tverts, np.float64).tolist()
+    groups = np.asarray(groups).tolist()
+    plane_tol = PLANE_TOL if plane_tol is None else plane_tol
+    eps = STRICT_EPS if eps is None else eps
+    experiment = (refuse_straight is not None or refuse_tjunction or MERGE_KEEP_V0 or _SEAM_ON or _DONOR_MAT is not None or
+                  (FOLD_TOL is not None and stol is not None))
+    loops = {i: tuple(int(v) for v in triangles[i]) for i in np.flatnonzero(walkable).tolist()}
+    members = {i: [i] for i in loops}
+    dropped = {i: 0 for i in loops}
+    adjacent = collections.defaultdict(set)     # {directed edge: the loops that have it}
+
+    for i, loop in loops.items():
+        for edge in edges(loop):
+            adjacent[edge].add(i)
+    for i in list(loops):
+        while i in loops:
+            loop = loops[i]
+            corners = set(loop)
+            frame = None
+            joined = False
+            walk = list(enumerate(edges(loop)))
+            if edge_order is not None:
+                first, back = edge_order
+                walk = walk[first % len(walk):] + walk[:first % len(walk)]
+                if back:
+                    walk = walk[:1] + walk[1:][::-1] if back == 'keepfirst' else walk[::-1]
+            for k, (a, b) in walk:
+                if protected_edges and (min(a, b), max(a, b)) in protected_edges:
+                    continue
+                for j in sorted(adjacent.get((b, a), ())):
+                    donor = loops[j]
+                    if i == j or groups[i] != groups[j] or len(corners.intersection(donor)) != 2:
+                        continue
+                    if frame is None:
+                        frame = floor_frame([V[v] for v in loop], len(members[i]) > 1) or ()
+                    if not frame or _plane_reach(frame, [V[v] for v in donor]) > plane_tol:
+                        continue
+                    start = (donor.index(a) + 1) % len(donor)
+                    extra = (donor[start:] + donor[:start])[:-2]
+                    merged = loop[:k + 1] + extra + loop[k + 1:]
+                    ends = k, (k + len(extra) + 1) % len(merged)    # the two corners the join makes
+                    if MERGE_CROSS:
+                        t = _join_turns([tuple(TV[v]) for v in merged], ends, frame)
+                    else:
+                        t = boundary_turns(tv[list(merged)], stol).tolist()
+                    if min(t) < 0 or not 3 <= len(t) - t.count(0) <= max_corners:
+                        continue
+                    if straight == 'reject' and 0 in t:
+                        continue
+                    if straight == 'keep':
+                        bend = reflex_offset(tv[list(merged)])
+                        if bend[ends[0]] > eps or bend[ends[1]] > eps:
+                            continue
+                    if straight == 'strict' and not MERGE_CROSS and np.any(reflex_offset(tv[list(merged)]) > eps):
+                        continue
+                    if experiment and _ruled_out('_refuses_join')(vertices, tv, loops, i, j, (a, b), merged, np.array(t), straight, stol,
+                                                                  refuse_straight, refuse_tjunction):
+                        continue
+                    for edge in edges(loop):
+                        adjacent[edge].discard(i)
+                    for edge in edges(donor):
+                        adjacent[edge].discard(j)
+                    del loops[j]
+                    keeps = straight in ('reject', 'keep')
+                    loops[i] = merged if keeps else tuple(v for v, turn in zip(merged, t) if turn != 0)
+                    if _JOIN_LOG is not None:
+                        _JOIN_LOG.append(dict(recv=list(members[i]), donor=list(members[j]), merged=list(merged), t=np.array(t), tv=tv, k=k, loop=list(loop)))
+                    members[i] += members.pop(j)
+                    dropped[i] += dropped.pop(j) + (0 if keeps else t.count(0))
+                    for edge in edges(loops[i]):
+                        adjacent[edge].add(i)
+                    joined = True
+                    break
+                if joined:
+                    break
+            if not joined:
+                break
+    out = []
+    for i, loop in loops.items():
+        idx = np.array(loop)
+        keep = np.ones(len(idx), bool) if MERGE_CROSS else boundary_turns(tv[idx], stol) != 0
+        if straight == 'keep':
+            keep = boundary_turns(tv[idx], None) != 0 if MERGE_KEEP_EXACT_ONLY else np.ones(len(idx), bool)
+        out.append(idx[keep] if np.count_nonzero(keep) >= 3 else idx)
+        if track is not None:
+            track.append(dict(members=members[i], dropped=dropped[i] + int(np.count_nonzero(~keep)) if np.count_nonzero(keep) >= 3 else dropped[i],
+                              loop=idx))
+    return out
+
+
+def _shared_cutters(o, L, g, gs, walk, keep, vertices, tris):
+    """The WMO's own cutters: [_Cutter], its walkable faces merged without cuts, in merge order."""
+    cw = walk
+    if WMO_CUTTER_SKIP_FLAGS:
+        cw = cw & ((wmo_floor_faces(o['m']['file'])[3] & WMO_CUTTER_SKIP_FLAGS) == 0)
+    if WMO_CUTTER_MIN_NZ:
+        cw = cw & (_nz(o['tris']) >= WMO_CUTTER_MIN_NZ)
+    if WMO_CUTTER_MIN_WIDTH:
+        cw = cw & (_thicknesses(L) >= WMO_CUTTER_MIN_WIDTH)
+    if WMO_CUTTERS_KEPT:
+        cw = cw & keep
+    if WMO_OWN_CUTTER_TRIS:
+        rings, track = [list(tris[j]) for j in np.flatnonzero(cw)], [dict(members=[int(j)]) for j in np.flatnonzero(cw)]
+    else:
+        track = []
+        old = _swap_globals(FOLD_TOL=FOLD_TOL if WMO_CUTTER_FOLD_TOL is None else WMO_CUTTER_FOLD_TOL,
+                            _SEAM_ON=WMO_SEAM_ADJACENCY == 'all' and _SEAM_EDGES is not None)
+        try:
+            rings = directed_merge(vertices, tris, _surface_class(gs, g) if WMO_MERGE_CLASS else g, cw, WMO_CUTTER_STRAIGHT, track=track,
+                                   stol=WMO_CUTTER_STRAIGHT_TOL, plane_tol=WMO_CUTTER_PLANE_TOL)
+        finally:
+            _swap_globals(**old)
+    groups, sources = [g[info['members'][0]] for info in track], [info['members'] for info in track]
+    if WMO_FAN_CUTTERS:
+        rings, groups, sources = _ruled_out('_fan_cutters')(vertices, rings, groups, sources)
+    if WMO_EAR_DROP and 'cutter' in WMO_EAR_DROP:
+        rings = [np.asarray(r)[_ruled_out('_drop_ears')(vertices[np.asarray(r)])] for r in rings]
+    out = [_Cutter(vertices[r], group, src) for r, group, src in zip(rings, groups, sources)]
+    out = [c for c in out if area3d(c.ring) >= WMO_CUTTER_MIN_POLY]
+    if WMO_OWN_CUTTER_FILTER is not None:
+        out = [c for c in out if WMO_OWN_CUTTER_FILTER(o, c.ring)]
+    return out if WMO_OWN_ORDER == 'list' else _ruled_out('_order_own_cutters')(out)
+
+
+def _precut_shared(o, L, g, gs, keep, vertices, tris):
+    """The kept triangles merged before the own cut: (polygons, their WMO groups, source triangles per polygon, merge
+    key per polygon with WMO_MAT_SPLIT)."""
+    global _DONOR_MAT, _SEAM_ON
+    key = _surface_class(gs, g) if WMO_MERGE_CLASS else g
+    order, material = None, None
+    if WMO_PRECUT_ORDER != 'movi' or WMO_MAT_SPLIT or WMO_MAT_DONOR:
+        order, key, material = _ruled_out('_precut_options')(o, L, g, keep, key)
+    order = np.arange(len(L)) if order is None else order
+    if CUT_RECV_ORDER in ('bsp', 'splits_bsp'):
+        _ruled_out('_set_bsp_source')(o)
+    _SEAM_ON = bool(WMO_SEAM_ADJACENCY) and _SEAM_EDGES is not None
+    _DONOR_MAT = material
+    track = []
+    rings = directed_merge(vertices, tris[order], key[order], keep[order], WMO_PRECUT_STRAIGHT or WMO_MODEL_STRAIGHT, track=track,
+                           eps=WMO_PRECUT_EPS, stol=WMO_MODEL_STRAIGHT_TOL, max_corners=WMO_PRECUT_MAX_CORNERS, edge_order=WMO_PRECUT_EDGE_ORDER)
+    _DONOR_MAT = None
+    _SEAM_ON = False
+    members = [[int(order[m]) for m in info['members']] for info in track]
+    if WMO_EAR_DROP and 'cut' in WMO_EAR_DROP:
+        rings = [np.asarray(r)[_ruled_out('_drop_ears')(vertices[np.asarray(r)])] for r in rings]
+    polys = [vertices[r].astype(np.float64) for r in rings]
+    if _PRECUT_HOOK is not None:
+        _PRECUT_HOOK(o, polys, members)
+    sources = members
+    if WMO_FAN_REMERGE or WMO_FAN_CUT_TRIS:
+        polys, g, members, sources = _ruled_out('_precut_fans')(L, g, vertices, rings, polys, members)
+    return (polys, np.array([g[m[0]] for m in members]), sources,
+            np.array([key[m[0]] for m in members]) if WMO_MAT_SPLIT else None)
