@@ -67,12 +67,12 @@ A PM4 is the server's navigation data for one ADT tile, in two parts:
 Floats are full precision (no grid quantization).
 
 <a id="placement"></a>**Placement (verified bit for bit; `models.placement_matrix`, `models.place`).** MSVT vertices are the placed vertices. One matrix for WMOs and M2s, upright and tilted, every operation in float32: each of the three angles × 0.017453292, the cosines and sines, then
-R = Rz(rot[1]) · Ry(rot[0]) · Rx(rot[2]), written out as (cz sy) sx − sz cx, (cz sy) cx + sz sx and so on, and each number times the [scale](#m2-scales). Stored x, y, z = ((m0 x + m1 y) + m2 z) + pos[2], pos[0], pos[1].
+R = Rz(rot[1]) · Ry(rot[0]) · Rx(rot[2]), written out as (cz sy) sx − sz cx, (cz sy) cx + sz sx and so on, and each number times the [scale](#m2-scales). Stored x, y, z = the row times the vertex + pos[2], pos[0], pos[1]. The products are added (x + y) + z for an M2 and **(y + z) + x for a WMO**: two routines.
 
-- WMOs: 22,849 of 22,889 uncut vertices on the five tiles (60_1 1105 / 1105, against 390 when computed in 64 bit).
+- WMOs: 22,849 of 22,889 uncut vertices on the five tiles (60_1 1105 / 1105, against 390 when computed in 64 bit). Tilted ones: heights of 3419 of 3420 vertices of 15 placements, with the M2s' order 2899, (x + z) + y 3054, the angles in 64 bit 3388; x and y right in every order.
 - Tilted M2s: 48,999 of 48,999 corners of 3909 placements in all three coordinates; 67,769 corners of 4543 placements on 136 tiles 97.1% of the heights (the others have another scale, or a corner the pool moved). In 64 bit (until 2026-12-25) heights under 32 yd were right on 61%, with this 92%. The next best orders of the products: (cz sx) sy 3 wrong in x, cz (sy sx) 4; the scale before the products 5; the vertex scaled first instead of the matrix 79% of the heights; the angles in 64 bit 86%.
 - Upright M2s with a scale: 15,965 of 15,965 corners whose height is right, 9 wrong with the vertex scaled first.
-- Whole tiles, floors to the bit before → after: 39_30 1429 → 2191 of 2437 (found 2388 → 2420), 20_38 2130 → 2803 of 3206 (3139 → 3167), 31_23 21 → 101 of 151 (146 → 149), 46_45 257 → 283, 21_38 407 → 415. Wrong cells of the cover: 43_24 965 → 945, 36_24 1101 → 1093, 49_39 704 → 696, 48_39 964 → 967.
+- Whole tiles, floors to the bit before → after: 39_30 1429 → 2191 of 2437 (found 2388 → 2420), 20_38 2130 → 3070 of 3206 (3139 → 3171), 36_24 2258 → 2791 of 2868 (2818 → 2828), 49_39 2415 → 2854 and 43_24 1802 → 1996 and 48_39 2017 → 2238 with the WMOs' order, 31_23 21 → 101 of 151 (146 → 149), 46_45 257 → 283, 21_38 407 → 415. Wrong cells of the cover: 43_24 965 → 945, 36_24 1101 → 1093, 49_39 704 → 696, 48_39 964 → 967.
 
 <a id="m2-scales"></a>**The scale of an M2 (verified; `models.scale_of`, `pm4lib.bake_scale`)** is `scale / 1024` printed with six decimals and read back as float32: 849 gives 0.829102. With that all 1978 corners are right bit for bit, with the exact quotient
 1691 (heights one float32 step off, always up or always down for one scale), with 5 / 7 decimals 1090 / 1693. So the bake took its placements from text. MODF and MDDF positions and turns come out of six decimals unchanged, and the models' vertices were not text (1975).
@@ -786,7 +786,7 @@ The parts of the arithmetic, one changed at a time (`w_bs.py` scratch: corners t
     - but the sum adds each triangle's length straight from the register, before it is stored as its area (`added`): of 13,644 corners on joined floors 13,570 → 13,595, the unrounded sum of stored areas 13,565, a rounded sum of them last 13,578. The [3.0 build](#three-arithmetics) adds the stored ones: with this 10,126 → 10,039 of 10,867 on 51 of its WMOs.
     - No fourth change gains: some 250 others leave 16,933 of 17,008 or lose (the height plane or the raised plane from the unrounded normal or any of its parts, the distances kept, the order of the sums, another corner first, the crossing from the other end, vector sides, products or lengths rounded or kept). All 2048 ways to keep or round the 11 steps for every plane alike gave at most 1020 of 1034 polygons on DRAGONISLES_C, before 1017, now 1032.
     - Whole tiles, floors to the bit: 14_51 5078 → 5159 (found 5230 → 5234), 35_20 1579 → 1717, 36_24 2154 → 2258 (2817 → 2818), 27_45 2349 → 2429, 48_18 2571 → 2579, 46_41 2967 → 2972, 60_1 1031 → **1048 of 1048**, none fewer anywhere.
-    - With [the matrix](#placement) for tilted places 20,422 of 20,716, 202 places. Left: the tilted ELVENDESTROYERWRECK (3 places), TRANSPORT_SHIPWRECK on 49_39, BLACKROCKORCBLACKSMITH and IRONFOOTBRIDGE on 36_24 (53 to 89% right), TOWNHALL_NOWALL (377 of 423; changed since 1.12), and 16 places that lack 1 to 11 corners each. DUSKWOOD_BARRACKS, changed between 1.12 and 2.4, is right in 4 of 5 wrong cuts when the splitting planes' dot products are rounded. Smallest case: UNDEAD_SKULLTOWER01 (49_51), 9 cuts, 18 of 20 corners.
+    - With [the matrix](#placement) for tilted places **20,588 of 20,716, 210 places**. Left: TOWNHALL_NOWALL (377 of 423) and DUSKWOOD_BARRACKS, both changed since 1.12, ELVENDESTROYERWRECKFRONT (79 of 117), WALLPIECERUIN02 (44 of 55), and ten places that lack 1 to 4 corners each. DUSKWOOD_BARRACKS, changed between 1.12 and 2.4, is right in 4 of 5 wrong cuts when the splitting planes' dot products are rounded. Smallest case: UNDEAD_SKULLTOWER01 (49_51), 9 cuts, 18 of 20 corners.
   - `'24'` and `'53'` are what one x87 program does with the FPU at 24 bits (as Direct3D sets it) and at 53 (the default); `'sse'` looks like SSE scalars with the lengths left on the FPU, `'expression'` like a compiler that rounds at every assignment (the names say how it rounds; which setting did it is a guess). Clean: both lines between vertices of the model, height near enough to 0 to show the last bits
   (`w_l3.py`, `w_l8.py`, `w_l20.py` scratch).
 - What is left there: 1255 corners on 46_52 within 5 mm, most of them only in the last bits of z. Where two floors cut each other along one line, the file has one of the two versions, the one stored first.
@@ -957,7 +957,7 @@ Each rule turned off alone (gained / lost): the [tree](#yard-tree) of the own cu
 
 <a id="work"></a>**The work, in order of payoff:**
 
-1. The [own cut's build](#build-53) of the 2.4 age: 23 of 225 places are not exact yet.
+1. The [own cut's build](#build-53) of the 2.4 age: 15 of 225 places are not exact yet.
 2. **The links** ([the link rule](#link-rule)): the last 32 the file lacks and the last 48 lost.
 3. **MPRL**: the [contacts](#contact-rule) are done but for 31 missed and 22 too many of 37,258 away from missing objects; what whole files still have wrong comes from the terrain leaves and the extra floors.
 

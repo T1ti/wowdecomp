@@ -249,8 +249,10 @@ def placement_matrix(placement):
 
 
 def place(V, placement):
-    """Model-local vertices to world, as MODF/MDDF place them, bit for bit in the stored frame: placement_matrix, then the position, in float32."""
+    """Model-local vertices to world, as MODF/MDDF place them, bit for bit in the stored frame: placement_matrix, then the position, in float32.
+    The bake had a routine for M2s, (x + y) + z, and one for WMOs, (y + z) + x."""
     p1, p2, p0 = (float(v) for v in placement['pos'])       # the stored frame's y, z, x
-    x, y, z = [_f32(_f32(_f32(_f32(a * V[:, 0]) + _f32(b * V[:, 1])) + _f32(c * V[:, 2])) + p)
-               for (a, b, c), p in zip(placement_matrix(placement), (p0, p1, p2))]
+    i, j, k = (1, 2, 0) if 'ext' in placement else (0, 1, 2)
+    x, y, z = [_f32(_f32(_f32(_f32(m[i] * V[:, i]) + _f32(m[j] * V[:, j])) + _f32(m[k] * V[:, k])) + p)
+               for m, p in zip(placement_matrix(placement), (p0, p1, p2))]
     return np.c_[ORIGIN - x, ORIGIN - y, z]
