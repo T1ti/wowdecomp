@@ -248,11 +248,16 @@ def placement_matrix(placement):
     return [[f(v * s) for v in row] for row in R]
 
 
-def place(V, placement):
+def place(V, placement, first=False):
     """Model-local vertices to world, as MODF/MDDF place them, bit for bit in the stored frame: placement_matrix, then the position, in float32.
-    The bake had a routine for M2s, (x + y) + z, and one for WMOs, (y + z) + x."""
+    A WMO's vertices and the first corner of an M2's triangle (first) are summed (y + z) + x, an M2's other two corners (x + y) + z."""
     p1, p2, p0 = (float(v) for v in placement['pos'])       # the stored frame's y, z, x
-    i, j, k = (1, 2, 0) if 'ext' in placement else (0, 1, 2)
+    i, j, k = (1, 2, 0) if first or 'ext' in placement else (0, 1, 2)
     x, y, z = [_f32(_f32(_f32(_f32(m[i] * V[:, i]) + _f32(m[j] * V[:, j])) + _f32(m[k] * V[:, k])) + p)
                for m, p in zip(placement_matrix(placement), (p0, p1, p2))]
     return np.c_[ORIGIN - x, ORIGIN - y, z]
+
+
+def place_triangles(V, I, placement):
+    """An M2's triangles in the world, (n, 3, 3), placed corner by corner (place)."""
+    return np.stack([place(V[I[:, k]], placement, k == 0) for k in range(3)], 1)

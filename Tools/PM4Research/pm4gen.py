@@ -334,7 +334,7 @@ def objects(x, y):
             out.append(dict(kind='m2', row=i, m=m, tris=np.zeros((0, 3, 3)), key=0))
             continue
         V, I = c
-        out.append(dict(kind='m2', row=i, m=m, tris=models.place(V, m)[I.astype(int)], key=0, tri_index=np.arange(len(I))))
+        out.append(dict(kind='m2', row=i, m=m, tris=models.place_triangles(V, I.astype(int), m), key=0, tri_index=np.arange(len(I))))
     return out
 
 
@@ -2433,7 +2433,7 @@ def _m2_triangles(x, y, o):
     c = models.m2_collision(o['m']['file'])
     if c is None or not len(c[1]):
         return []
-    T = snap32(models.place(c[0], o['m']))[c[1].astype(int)]
+    T = snap32(models.place_triangles(c[0], c[1].astype(int), o['m']))
     n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
     a = 0.5 * np.linalg.norm(n, axis=1)
     tris = [_clip_to_tile(to_stored(t), x, y) for t in T[(n[:, 2] / np.maximum(2 * a, 1e-12) >= WALKABLE) & (a >= M2_MIN_TRIANGLE)]]
