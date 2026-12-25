@@ -2532,8 +2532,7 @@ def _merge_class(source):
 
 def _list_floors(walk):
     """The last merge over the tile's list and the writer's finish: [(place in the list, output polygon)]."""
-    entries = [(place, e, S) for place, e in enumerate(walk) for S in [np.array(e.ring)]
-               if e.source.obj['kind'] != 'wmo' or area3d(S) >= WMO_FAN_MIN_AREA]
+    entries = [(place, e, np.array(e.ring)) for place, e in enumerate(walk)]
     out = []
     for R, members in _ring_merge([S for _, _, S in entries], [_merge_class(e.source) for _, e, _ in entries], [e.made for _, e, _ in entries]):
         S = finish_polygon(R)

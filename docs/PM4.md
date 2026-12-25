@@ -251,7 +251,7 @@ Whole files (`pm4diff.py X_Y FILE`), and 140 tiles of the corpus with the file's
 On the five tiles 15 collinear and 33 gap links are lost, 4 polygons being absent. (The 140 are the tiles where today's models block at most 1% of the recorded collinear links.) Bit 8 on the recorded portals of the 140 tiles: wrong on 5 of 91,239, all within 1 mm of the limit; counting corners far under the plane as near, as before, on 121. The edge index is right on 99.9%, the portal within 1 cm on 99%.
 
 - **In a model** the same routine decides [which floors stay](#dropped-polygons).
-- **The pools are right (verified).** Of several places within 10 mm a corner takes the one [made first](#portal-pool). The few that seemed to choose otherwise (31 of 15,215) had links in another order, which the [depth of the tile's tree](#yard-tree) put right: MSPV, MSPI and MSCN of 29_19 are the file's byte for byte. All that is left in its MSLK are 25 targets one off, by [msur 1171 of 29_18](#link-order).
+- **The pools are right (verified).** Of several places within 10 mm a corner takes the one [made first](#portal-pool). The few that seemed to choose otherwise (31 of 15,215) had links in another order, which the [depth of the tile's tree](#yard-tree) put right: MSPV, MSPI and MSCN of 29_19 are the file's byte for byte.
 - **All links of a tile's floors are right on the five tiles, none too many.** Each step alone, 46_52, directed links lost / too many, collinear and over a gap (12 / 11 and 13 / 8 before): the 0.1 yd in float32 9 / 5 and 10 / 4, the middle summed from the last corner 6 / 6 and 6 / 6, the portal without width 11 / 11 and 12 / 8, the [short sides of a fan](#fan-edge) 10 / 11 and 11 / 6; together 0 / 0 and 0 / 0. The limits again: the sight's slack 0.0099 4 too many, 0.0101 10 lost; the eye 0.0002 yd higher or lower 2 lost; the cover's 0.0495 yd 4 too many, 0.0102 yd² 4 lost. [What was tried](#ruled-links).
 - **Open, the step bit (8):** 46_52 1892-1840, whose second lowest corner is 0.66638 yd off the plane; the file has the bit. Between 0.6656 and 0.668 both answers occur on a third of the tiles.
 
@@ -661,7 +661,7 @@ t558 + t559 (0.23 and 0.30 yd wide, MOPY 0x20); the generator keeps both.
   lost of 2110): inward 0.0009 / 0.0011 5 / 21, straight² 0.0009 / 0.0011 1 / 3, no walk 25; corners matched within 4 / 6 / 10 mm for 5 2 / 6 (+1) / 18 (+2);
 - does not keep T-junctions (MSLK's partial links cover them);
 - finds neighbours by position, not by MOVT index: the bake worked on position-welded geometry;
-- in stage 2, drops input triangles under 0.01 yd² first (`WMO_FAN_MIN_AREA`; Barn polygon 601).
+- in stage 2, drops input triangles under 0.01 yd² first (`WMO_FAN_MIN_AREA`; Barn polygon 601), but not the cut's smaller parts before the last merge: 29_18's sliver of 0.0043 yd² gives [msur 1171](#open-questions) its place.
 
 <a id="merge-f32"></a>**The plane and the corners in float32 (verified; it replaced the Newell plane in double precision).** 29_18 / 29_19 / 32_23 / 46_52 / 60_1 +30 / −2, +14 / −0, +4 / −0, +47 / −3, +6 / −0: 29_19 and 60_1 have every WMO floor. 114 tiles of the corpus, all objects at their real places: 177,744 → 178,225 of
 185,312 rings (+524 / −43).
@@ -884,8 +884,7 @@ the border. `pm4diff.py X_Y FILE` writes it and compares it with the recorded on
 tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five. Beyond these:
 
 - **32_23: every chunk but MSHD**;
-- 29_19 (without MPRL and MPRR, whose terrain we lack): every chunk but MSLK;
-- 29_18 (likewise): MSHD;
+- **29_18 and 29_19: every chunk** but MPRL and MPRR, whose terrain (the root ADT) we lack;
 - 46_52: MSUR, MSVT, MSVI, MSCN, MSPV, MSPI and MSHD; 60_1: **every chunk but MPRR**.
 
 | field | 32_23 | 29_18 | 29_19 | 46_52 | 60_1 |
@@ -897,7 +896,7 @@ tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five. Bey
 | MSUR normal, 4+ corners (2e-7) | 1229, 1229 / 1229 | 3835, 3835 / 3835 | 538, 538 / 538 | 4771, 4771 / 4771 | 235, 235 / 235 |
 | MSUR distance, triangles (2 mm) | 671, 671 / 671 | 2131, 2131 / 2131 | 310, 310 / 310 | 4418, 4418 / 4418 | 813, 813 / 813 |
 | MSUR distance, 4+ corners (2 mm) | 1229, 1229 / 1229 | 3835, 3835 / 3835 | 538, 538 / 538 | 4771, 4771 / 4771 | 235, 235 / 235 |
-| next pair in the same order | 1899 / 1899 | 5964 / 5965 | 847 / 847 | 9188 / 9188 | 1047 / 1047 |
+| next pair in the same order | 1899 / 1899 | 5965 / 5965 | 847 / 847 | 9188 / 9188 | 1047 / 1047 |
 | MSVT corners (1 mm) | 7343, 7343 / 7343 | 23164, 23164 / 23164 | 3262, 3262 / 3262 | 33497, 33497 / 33497 | 3407, 3407 / 3407 |
 | MSCN polygon points, triangles (6 mm) | 671, 671 / 671 | 2131, 2131 / 2131 | 310, 310 / 310 | 4418, 4418 / 4418 | 813, 813 / 813 |
 | MSCN polygon points, 4+ corners (6 mm) | 1229, 1229 / 1229 | 3835, 3835 / 3835 | 538, 538 / 538 | 4771, 4771 / 4771 | 235, 235 / 235 |
@@ -972,7 +971,7 @@ More witnesses with coordinates: [history](../Tools/PM4Research/wmo-floor-histor
 4. Object cover: a chunk of 46_52 the file splits with nothing near it (53 cells), one square of 60_1 (16 cells), and the last bit of a [ray's distance](#first-face) to a WMO's face.
 5. Floors under WMO liquid: whether they cut others, and the smallest normal z (between 0.144 and 0.300).
 6. WMO floors: why 22_18 breaks the 10 mm and small-corner limits.
-7. MSUR order: one place on the five tiles. 29_18 msur 1171 (FARM uid 1092755, a triangle of 0.06 yd²) stands at 2035 in ours. It shifts the target of most links from 29_19; it is right when the strip at (10057.11, 15584.60, 420.53) is not cut first by the triangle at (10057.31, 15584.34, 421.68) of the other FARM (uid 1092757), alone of 97 cuts tried one by one. The file has the strip cut by the joined floor 1569 in the first pass and by that triangle in the second, though both lie in one leaf and the triangle cuts three other floors first in the first pass: counted as a joined one 4 floors are lost. Not it either: cuts that collapse a part put off (−387 on 29_18), the depth of the tree, any distance within 0.007 yd of 0.05.
+7. MSUR order: right on the five tiles (2026-12-25). 29_18 msur 1171 had stood at 2035: a cut leaves a sliver of 0.0043 yd² beside it, which the last merge joins to it, in the sliver's place. We had dropped WMO parts under 0.01 yd² before that merge; only the [finish](#finish) after it does. Other tiles: 47_52 1, 20_38 2, 36_24 2, 49_39 3 polygons out of order.
 
 ## Ruled out: do not retry
 
