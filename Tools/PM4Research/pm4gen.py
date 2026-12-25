@@ -177,9 +177,9 @@ OWN_PASS_LIMIT = 200  # safety: passes over one list (_own_cut_passes, _list_pas
 # 0.1 6811, 0.12 6734)
 WMO_STAGE1_FINISH = True
 
-# a stage-1 polygon without a link to another one of its model (_linked_floors, before the finish) is dropped, as a floor and
-# as a cutter of other objects; 'finished': tested after the finish (today the same)
-WMO_LINK_DROP = True
+# a stage-1 polygon without a link to another one of its model (_linked_floors, after the finish) is dropped, as a floor and
+# as a cutter of other objects; True: tested before the finish
+WMO_LINK_DROP = 'finished'
 
 # ---- stage 2: one list over the tile (_one_list)
 # the polygons of the M2s, then of the WMOs, clipped to the tile, merged, cut by one another in passes and merged again in the order the
@@ -1865,7 +1865,7 @@ def _walkable_ring(P, made, liquid):
 
 def _wmo_stage1(o, others=None, sources=None):
     """Stage 1 of a WMO, in model space (_Stage1, or None): the pieces of its own cut merged again (_ring_merge), those too steep now
-    (_walkable_ring) and those without a link in the model dropped (_linked_floors), the rest finished (_finish_stage1). Also set as o['_stage1'] (world) and
+    (_walkable_ring) dropped, the rest finished (_finish_stage1), and those without a link in the model dropped (_linked_floors). Also set as o['_stage1'] (world) and
     o['_stage1_g'] (surface classes)."""
     pieces = _wmo_pieces(o, others, sources)
     if pieces is None:
