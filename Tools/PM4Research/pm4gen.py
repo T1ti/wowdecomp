@@ -87,6 +87,7 @@ _LATTICE = np.array([[[GROUND_POINTS.get((i, j), '').count(v) / 2 for v in 'abcd
 # yd2: no output polygon is smaller (3D area; every one of 333736 WMO and all but 3 of 184356 M2 polygons in the corpus,
 # the 3 at 0.0098-0.00996)
 MIN_AREA_3D = 0.01
+MIN_CROSS = 0.001   # a triangle whose cross product is shorter does not count for a joined polygon's normal (its graph point counts all)
 # yd: no output polygon has a shorter 3D edge (22 of 518092 in the corpus, shortest 0.093); shorter edges are collapsed
 # to their start, shortest first (finish_polygon)
 MIN_EDGE = 0.1
@@ -1188,7 +1189,7 @@ def _own_frame(P, made, f32):
         u, v = [_f32(q[k] - a[k]) for k in range(3)], [_f32(c[k] - a[k]) for k in range(3)]
         n = [_f32(b.product(u[i] * v[j]) - b.product(u[j] * v[i])) for i, j in ((1, 2), (2, 0), (0, 1))]
         ln = b.length3(n, b.fan_square if made else b.square)
-        if ln > 0:
+        if ln >= (MIN_CROSS if made else 1e-30):
             inv = (b.fan_inverse if made else b.inverse)(1.0 / ln)
             parts.append((b.area(ln), [_f32(v * inv) for v in n]))
             total = b.area(total + b.added(ln))
@@ -1239,10 +1240,11 @@ def floor_frame(P, made=True):
         a, b, c = P[i], P[i + 1], P[-1]
         n, ln = _triangle_normal(a, b, c)
         area = _f32(math.sqrt(_dot32(n, n, 'xzy')))
-        total, whole = _f32(total + ln), _f32(whole + area)
-        if ln > 0:
-            inv = _f32(1.0 / ln)
-            parts.append((ln, area, [_f32(_f32(_f32(a[k] + b[k]) + c[k]) * _THIRD) for k in range(3)], [_f32(v * inv) for v in n]))
+        whole = _f32(whole + area)
+        if ln < MIN_CROSS:
+            ln, n = 0.0, (0.0, 0.0, 0.0)
+        total, inv = _f32(total + ln), _f32(1.0 / ln) if ln else 0.0
+        parts.append((ln, area, [_f32(_f32(_f32(a[k] + b[k]) + c[k]) * _THIRD) for k in range(3)], [_f32(v * inv) for v in n]))
     if total <= 0:
         return None
     inv, share, point, n = _f32(1.0 / total), _f32(1.0 / whole), [0.0] * 3, [0.0] * 3
