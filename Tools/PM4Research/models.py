@@ -236,15 +236,21 @@ def _f32(v):
     return np.asarray(v, np.float32).astype(np.float64)
 
 
+def placement_matrix(placement):
+    """A placement's matrix (rows: the stored frame's x, y, z), as the bake made it, every operation in float32: the angles in radians and their
+    cosines and sines, R_z(rot[1]) R_y(rot[0]) R_x(rot[2]), then the scale."""
+    f = lambda v: float(_f32(v))
+    (cy, sy), (cz, sz), (cx, sx) = [(f(math.cos(a)), f(math.sin(a))) for a in (f(f(deg) * f(0.017453292)) for deg in placement['rot'])]
+    R = [[f(cz * cy), f(f(f(cz * sy) * sx) - f(sz * cx)), f(f(f(cz * sy) * cx) + f(sz * sx))],
+         [f(sz * cy), f(f(f(sz * sy) * sx) + f(cz * cx)), f(f(f(sz * sy) * cx) - f(cz * sx))],
+         [-sy, f(cy * sx), f(cy * cx)]]
+    s = scale_of(placement)
+    return [[f(v * s) for v in row] for row in R]
+
+
 def place(V, placement):
-    """Model-local vertices to world, as MODF/MDDF place them. Yaw only: in float32 as the bake did it, bit for bit in the stored
-    frame ((c x - s y) + position, the angle in radians and its cosine and sine float32); tilted: rotation() above."""
-    W = V * scale_of(placement)
-    if placement['rot'][0] or placement['rot'][2]:
-        return W @ rotation(placement).T + placement_world(np.array(placement['pos']))
-    W, a = _f32(W), float(_f32(_f32(placement['rot'][1]) * _f32(0.017453292)))
-    ca, sa = float(_f32(math.cos(a))), float(_f32(math.sin(a)))
+    """Model-local vertices to world, as MODF/MDDF place them, bit for bit in the stored frame: placement_matrix, then the position, in float32."""
     p1, p2, p0 = (float(v) for v in placement['pos'])       # the stored frame's y, z, x
-    x = _f32(_f32(_f32(ca * W[:, 0]) - _f32(sa * W[:, 1])) + p0)
-    y = _f32(_f32(_f32(sa * W[:, 0]) + _f32(ca * W[:, 1])) + p1)
-    return np.c_[ORIGIN - x, ORIGIN - y, _f32(W[:, 2] + p2)]
+    x, y, z = [_f32(_f32(_f32(_f32(a * V[:, 0]) + _f32(b * V[:, 1])) + _f32(c * V[:, 2])) + p)
+               for (a, b, c), p in zip(placement_matrix(placement), (p0, p1, p2))]
+    return np.c_[ORIGIN - x, ORIGIN - y, z]

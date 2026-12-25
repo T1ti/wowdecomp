@@ -466,18 +466,15 @@ def _float32(v):
 
 
 def _ray_starts(centres, m):
-    """The rays' starts (stored frame, float32) in a WMO's model, and their direction there: through the placement's inverse matrix."""
-    p = _float32([m['pos'][2], m['pos'][0], m['pos'][1]])
-    if m['rot'][0] or m['rot'][2]:
-        R = models.rotation(m) * np.array([-1.0, -1.0, 1.0])[:, None]                # model -> stored frame
-        return _float32((centres - p) @ R), _float32(R[2])
-    a = float(_float32(_float32(m['rot'][1]) * _float32(0.017453292)))
-    c, s = float(_float32(math.cos(a))), float(_float32(math.sin(a)))
-    f = _float32
-    t0, t1 = f(f(c * -p[0]) + f(s * -p[1])), f(f(-s * -p[0]) + f(c * -p[1]))
-    x = f(f(f(c * centres[:, 0]) + f(s * centres[:, 1])) + t0)
-    y = f(f(f(-s * centres[:, 0]) + f(c * centres[:, 1])) + t1)
-    return np.c_[x, y, f(centres[:, 2] - p[2])], np.array([0.0, 0.0, 1.0])
+    """The rays' starts (stored frame, float32) in a WMO's model, and their direction there: through the inverse of its matrix
+    (models.placement_matrix), every operation in float32."""
+    f, M = _float32, models.placement_matrix(m)
+    p = [float(f(m['pos'][k])) for k in (2, 0, 1)]
+    out = []
+    for a, b, c in zip(*M):
+        t = f(f(f(a * -p[0]) + f(b * -p[1])) + f(c * -p[2]))
+        out.append(f(f(f(f(a * centres[:, 0]) + f(b * centres[:, 1])) + f(c * centres[:, 2])) + t))
+    return np.stack(out, 1), np.array(M[2])
 
 
 def _plane_distance(T, o, d):
@@ -622,7 +619,7 @@ def object_cover(x, y, objs, gz, gc, deep):
         kind = o['kind']
         S = to_stored(o['tris'])
         near[kind] |= cover_cells(S, x, y, gz, _float32(gz + COVER_BAND), COVER_M2_FROM if kind == 'm2' else 0.0)
-        up = np.cross(S[:, 1] - S[:, 0], S[:, 2] - S[:, 0]) @ (models.rotation(o['m'])[:, 2] * [-1, -1, 1] if kind == 'wmo' else [0, 0, 1]) > 0
+        up = np.cross(S[:, 1] - S[:, 0], S[:, 2] - S[:, 0]) @ (np.array(models.placement_matrix(o['m']))[:, 2] if kind == 'wmo' else [0, 0, 1]) > 0
         for k, (g, shift) in enumerate(((gz, 0.0), (gc, CELL / 2))):
             c, j, z = rasterize(S + [shift, shift, 0.0], x, y, 2 * WMO_RAY_SLACK if kind == 'wmo' else 1e-9)      # a WMO's: _ray_meets
             m = z >= g.ravel()[c]

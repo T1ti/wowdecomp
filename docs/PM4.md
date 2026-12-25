@@ -66,8 +66,13 @@ A PM4 is the server's navigation data for one ADT tile, in two parts:
 
 Floats are full precision (no grid quantization).
 
-<a id="placement"></a>**Placement (verified bit for bit; `models.place`).** MSVT vertices are the placed WMO vertices, every operation in float32: angle = yaw × 0.017453292, c and s its cosine and sine,
-stored x = ((c·x − s·y) + pos[2]), y = ((s·x + c·y) + pos[0]), z = z + pos[1]. 22,849 of 22,889 uncut WMO vertices on the five tiles (60_1 1105 / 1105, against 390 when computed in 64 bit). M2s (first scaled, tilted ones with the full rotation): 1978 of 1978 corners within 4 mm on 29_18, 29_19 and 32_23.
+<a id="placement"></a>**Placement (verified bit for bit; `models.placement_matrix`, `models.place`).** MSVT vertices are the placed vertices. One matrix for WMOs and M2s, upright and tilted, every operation in float32: each of the three angles × 0.017453292, the cosines and sines, then
+R = Rz(rot[1]) · Ry(rot[0]) · Rx(rot[2]), written out as (cz sy) sx − sz cx, (cz sy) cx + sz sx and so on, and each number times the [scale](#m2-scales). Stored x, y, z = ((m0 x + m1 y) + m2 z) + pos[2], pos[0], pos[1].
+
+- WMOs: 22,849 of 22,889 uncut vertices on the five tiles (60_1 1105 / 1105, against 390 when computed in 64 bit).
+- Tilted M2s: 48,999 of 48,999 corners of 3909 placements in all three coordinates; 67,769 corners of 4543 placements on 136 tiles 97.1% of the heights (the others have another scale, or a corner the pool moved). In 64 bit (until 2026-12-25) heights under 32 yd were right on 61%, with this 92%. The next best orders of the products: (cz sx) sy 3 wrong in x, cz (sy sx) 4; the scale before the products 5; the vertex scaled first instead of the matrix 79% of the heights; the angles in 64 bit 86%.
+- Upright M2s with a scale: 15,965 of 15,965 corners whose height is right, 9 wrong with the vertex scaled first.
+- Whole tiles, floors to the bit before → after: 39_30 1429 → 2191 of 2437 (found 2388 → 2420), 20_38 2130 → 2803 of 3206 (3139 → 3167), 31_23 21 → 101 of 151 (146 → 149), 46_45 257 → 283, 21_38 407 → 415. Wrong cells of the cover: 43_24 965 → 945, 36_24 1101 → 1093, 49_39 704 → 696, 48_39 964 → 967.
 
 <a id="m2-scales"></a>**The scale of an M2 (verified; `models.scale_of`, `pm4lib.bake_scale`)** is `scale / 1024` printed with six decimals and read back as float32: 849 gives 0.829102. With that all 1978 corners are right bit for bit, with the exact quotient
 1691 (heights one float32 step off, always up or always down for one scale), with 5 / 7 decimals 1090 / 1693. So the bake took its placements from text. MODF and MDDF positions and turns come out of six decimals unchanged, and the models' vertices were not text (1975).
@@ -376,7 +381,7 @@ ADT holes are always covered (3328/3328, `verify.py`). Cells covered in the file
 | a test per cell, true ground, odd number of faces overhead (the rule before) | 46 / 143 | 97 / 494 | 6023 / 1072 | 219 / 1644 | |
 
 <a id="ray-slack"></a>**The ray's slack (verified; `WMO_RAY_SLACK`).** On a WMO's triangle the test lets the ray pass a little outside: barycentric u, v ≥ −0.01, u + v ≤ 1.01, so 0.1 yd beside a triangle 10 yd long. It explains the squares under the Fortress and DragonIsles_B and _C that are open although
-their centre is inside: of 36 such squares 33 are right with it, of 16,247 covered ones 2 are lost. The limit is sharp: 0.005 16 / 1, 0.008 28 / 2, **0.01 33 / 2**, 0.012 33 / 6, 0.02 31 / 25. **It is the routine of the sight lines (`_ray_meets`):** float32, in the model, u ≤ 1.01 too. Judged on the placed triangle instead, cells wrong on 14 tiles (46_52, 60_1, 47_52, 46_51, 47_51, 48_37, 35_21, 49_39, 32_23, 36_24, 43_24, 48_39, 36_23, 20_38) are 34 more: 46_52 73 → 72, 60_1 20 → 16, 46_51 1748 → 1739, 47_51 1067 → 1057, 48_37 1491 → 1486, 35_21 146 → 141, 49_39 705 → 704, none worse. On 12 tiles the slack 0.0099 has 10 more wrong, 0.0101 8, 0.0095 27, 0.0105 48, without the limit on u alone 2. M2s have no slack (0.01: 32_23 8 → 25 wrong cells, 0.002: 14). So the bake asks a WMO in its own space through
+their centre is inside: of 36 such squares 33 are right with it, of 16,247 covered ones 2 are lost. The limit is sharp: 0.005 16 / 1, 0.008 28 / 2, **0.01 33 / 2**, 0.012 33 / 6, 0.02 31 / 25. **It is the routine of the sight lines (`_ray_meets`):** float32, in the model, u ≤ 1.01 too. Judged on the placed triangle instead, cells wrong on 14 tiles (46_52, 60_1, 47_52, 46_51, 47_51, 48_37, 35_21, 49_39, 32_23, 36_24, 43_24, 48_39, 36_23, 20_38) are 35 more: 46_52 73 → 72, 60_1 20 → 16, 46_51 1748 → 1739, 47_51 1067 → 1057, 48_37 1491 → 1486, 35_21 146 → 141, 49_39 705 → 704, none worse. On 12 tiles the slack 0.0099 has 10 more wrong, 0.0101 8, 0.0095 27, 0.0105 48, without the limit on u alone 2. M2s have no slack (0.01: 32_23 8 → 25 wrong cells, 0.002: 14). So the bake asks a WMO in its own space through
 one routine and tests an M2's placed triangles with another.
 
 <a id="first-face"></a>**The first face of a ray (`pm4gen._first_faces`).** Double-sided sheets put two faces at one place, one up and one down. The distances are the client's, in float32, and of equal ones the order decides:
@@ -568,7 +573,7 @@ and replaced two fitted ones (collision-only faces thinner than 4 cm, own cutter
   `_obj0` placement (out of scope).
 - **Reference objects:** an object is a reference when its PM4 corners lie on its placed collision faces within 3 cm
   ("corner on a vertex" undercounts, since floors are cut). All 56 WMO placements with polygons on the original tiles
-  match. M2s need the **full rotation** `world = Rz(rot[1] + 180°) · Ry(rot[0]) · Rx(rot[2]) · scale · local + position`
+  match. M2s need the **full rotation** ([the matrix](#placement))
   (`models.rotation`; with it every class-3 corner of 32_23 lies on a placed M2).
 - **Reference filter (`pm4diff.reference_m2s`).** An M2 is a reference when it explains at least 95% of its file
   polygons; models that differ from 3.3.5 are left out of the M2 score on both sides, never tuned to. 32_23 44
@@ -888,11 +893,11 @@ tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five. Bey
 | MSUR class, vertex count, object height | 1900 / 1900 | 5966 / 5966 | 848 / 848 | 9189 / 9189 | 1048 / 1048 |
 | MSUR link count | 1900 / 1900 | 5966 / 5966 | 848 / 848 | 9189 / 9189 | 1048 / 1048 |
 | MSUR normal, triangles (2e-7) | 671, 671 / 671 | 2131, 2131 / 2131 | 310, 310 / 310 | 4418, 4418 / 4418 | 813, 813 / 813 |
-| MSUR normal, 4+ corners (2e-7) | 1229, 1229 / 1229 | 3832, 3832 / 3835 | 538, 538 / 538 | 4771, 4771 / 4771 | 235, 235 / 235 |
+| MSUR normal, 4+ corners (2e-7) | 1229, 1229 / 1229 | 3833, 3833 / 3835 | 538, 538 / 538 | 4771, 4771 / 4771 | 235, 235 / 235 |
 | MSUR distance, triangles (2 mm) | 671, 671 / 671 | 2131, 2131 / 2131 | 310, 310 / 310 | 4418, 4418 / 4418 | 813, 813 / 813 |
-| MSUR distance, 4+ corners (2 mm) | 1229, 1229 / 1229 | 3832, 3832 / 3835 | 538, 538 / 538 | 4771, 4771 / 4771 | 235, 235 / 235 |
+| MSUR distance, 4+ corners (2 mm) | 1229, 1229 / 1229 | 3833, 3833 / 3835 | 538, 538 / 538 | 4771, 4771 / 4771 | 235, 235 / 235 |
 | next pair in the same order | 1899 / 1899 | 5964 / 5965 | 847 / 847 | 9188 / 9188 | 1047 / 1047 |
-| MSVT corners (1 mm) | 7343, 7343 / 7343 | 23164, 23164 / 23164 | 3262, 3262 / 3262 | 33497, 33497 / 33497 | 3407, 3407 / 3407 |
+| MSVT corners (1 mm) | 7343, 7343 / 7343 | 23161, 23164 / 23164 | 3262, 3262 / 3262 | 33497, 33497 / 33497 | 3407, 3407 / 3407 |
 | MSCN polygon points, triangles (6 mm) | 671, 671 / 671 | 2131, 2131 / 2131 | 310, 310 / 310 | 4418, 4418 / 4418 | 813, 813 / 813 |
 | MSCN polygon points, 4+ corners (6 mm) | 1229, 1229 / 1229 | 3834, 3835 / 3835 | 538, 538 / 538 | 4771, 4771 / 4771 | 235, 235 / 235 |
 | MSLK flag 1 (+ ours only) | 2730 / 2730 | 5232 / 5232 | 754 / 754 | 11746 / 11746 | 2192 / 2192 |
@@ -902,9 +907,9 @@ tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five. Bey
 | flag byte, flag 4 links | 245 / 245 | 497 / 497 | 46 / 46 | 1452 / 1453 | 73 / 73 |
 | edge index, flag 2 links | 1723 / 1723 | 9431 / 9431 | 1222 / 1222 | 9399 / 9399 | 165 / 165 |
 | MSCN link points, flag 1 (3 mm) | 2730, 2730 / 2730 | 5230, 5232 / 5232 | 754, 754 / 754 | 11746, 11746 / 11746 | 2192, 2192 / 2192 |
-| MSCN link points, flag 2 (3 mm) | 1723, 1723 / 1723 | 9429, 9431 / 9431 | 1222, 1222 / 1222 | 9399, 9399 / 9399 | 165, 165 / 165 |
+| MSCN link points, flag 2 (3 mm) | 1723, 1723 / 1723 | 9427, 9431 / 9431 | 1222, 1222 / 1222 | 9399, 9399 / 9399 | 165, 165 / 165 |
 | MSCN link points, flag 4 (3 mm) | 245, 245 / 245 | 497, 497 / 497 | 46, 46 / 46 | 1453, 1453 / 1453 | 73, 73 / 73 |
-| MSPV portal corners, flag 2 (1 cm) | 6916, 6916 / 6916 | 37866, 37873 / 37883 | 4896, 4896 / 4896 | 38080, 38088 / 38093 | 664, 664 / 664 |
+| MSPV portal corners, flag 2 (1 cm) | 6916, 6916 / 6916 | 37867, 37875 / 37883 | 4896, 4896 / 4896 | 38080, 38088 / 38093 | 664, 664 / 664 |
 | MSPV portal corners, flag 4 (1 cm) | 980, 980 / 980 | 2004, 2004 / 2004 | 188, 188 / 188 | 5912, 5912 / 5912 | 298, 298 / 298 |
 | links to other tiles, flag 1 | 0 / 0 | 63 / 63 | 63 / 63 | 128 / 128 | 41 / 41 |
 | links to other tiles, flag 2 | 2 / 2 | 89 / 89 | 89 / 89 | 101 / 101 | 12 / 12 |
@@ -1028,6 +1033,7 @@ rerun the cheap entries that touch the changed stage. The entries under [Older p
   - Smallest case: 46_52, msur 7812's third link: (28130.27539, 25059.97461, 3.68107), earlier 3.68561 (by 5052) and 3.67170 (by 7544); the file has the second.
 - **The second corner raised elsewhere** (floors to the bit; [the rectangle](#rectangle-planes) keeps it). In the cuts, clips and contacts: 29_18 5966 → 5331 (found 5966 → 5851), 46_52 9188 → 8410 (9189 → 9169), 60_1 1030 → 1017, 32_23 −4, no change on 49_51, 54_21, 61_1 and 61_2. In the planes of the link walls and the collinear links' sides: portal corners 46_52 38,080 → 37,244, 29_18 37,866 → 37,652, 32_23 6916 → 6881, two links of 46_52 lost.
 - **A WMO's matrix for the sight line** (939 lines near a face, 26 wrong with [the rule](#sight-tests)): the line in the world's or the tile's frame 63 or more; the inverse by the determinant or from the unit axes 28 to 50; its translation in mixed precision 28 to 47. A shift of one or two float32 steps, another for each placement, would put most of them right.
+- **29_18, four polygons (open).** msur 2222, 2362 and 2363 share vertex 71 of REDRIDGEDOCKSBOARDWALK02 (uid 1098166), placed at z 386.738968089, 2e-7 yd over the middle of two float32 numbers. The planes and points of 2362 and 2363 are made of the lower one, those of 2222 of the higher one, which the pool then gives to all three; the matrix gives the lower one. msur 285 (a cut part of FARM uid 1092779, 5 corners): the file's normal and d are those of the ring without corner 3, (10064.460, 15649.385, 398.0285), which lies 1 mm beside the line of its neighbours; its point is that of all five.
 - **The rectangle of a gap portal,** wrong portals of 2292 (four tiles; before 31, now 0): its depth 1 ± 0.000001 yd 33 and 35, ± 0.0001 yd 108 and 133; the sides in any other order 134 or more; the heights first 1338 or more; the back plane parallel to e 33; raised by 1, 3, 4, 100 yd 31, 106, 36, 110; its normal divided or made 1 long otherwise 37 or more; the two short sides cannot tell which corner is raised.
 - **A portal's middle:** 18 other ways to sum it, 46_52 at best 8 / 4 wrong for 4 / 2; the recorded graph points are summed from the first corner on (9002 of 9066, from the last 3751). A limit of its own for u + v is a trade.
 
