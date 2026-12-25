@@ -208,7 +208,7 @@ its other states.
 |---|---|---|---|
 | 0x01 | edge fully shared (reversed), no portal | 0 | 0 |
 | 0x02 | collinear within 0.1 yd, partly shared; 2 yd portal quad | 0.001, 0.09 yd | −1.9 to +0.5 yd |
-| +0x08 (0x0A, 0x0C) | fewer than two of the portal's corners lie within **2/3 yd** (two feet) of the owner's plane, over or under it | | +0.6 to +1.9 yd |
+| +0x08 (0x0A, 0x0C) | fewer than two of the portal's corners lie within **2/3 yd** (two feet) of the height of the owner's plane there, over or under it ([how](#step-bit)) | | +0.6 to +1.9 yd |
 | 0x04 | not collinear (a gap of 0.3–1.3 yd); never with 2 | 0.29, 1.33 yd | |
 | +0x10 | both polygons belong to a destructible building (MDSF lists them): all 9458 links with the bit on 00_00, the only tile with such buildings of 305 checked, and none of its 3362 without | | |
 
@@ -253,7 +253,7 @@ On the five tiles 15 collinear and 33 gap links are lost, 4 polygons being absen
 - **In a model** the same routine decides [which floors stay](#dropped-polygons).
 - **The pools are right (verified).** Of several places within 10 mm a corner takes the one [made first](#portal-pool). The few that seemed to choose otherwise (31 of 15,215) had links in another order, which the [depth of the tile's tree](#yard-tree) put right: MSPV, MSPI and MSCN of 29_19 are the file's byte for byte.
 - **All links of a tile's floors are right on the five tiles, none too many.** Each step alone, 46_52, directed links lost / too many, collinear and over a gap (12 / 11 and 13 / 8 before): the 0.1 yd in float32 9 / 5 and 10 / 4, the middle summed from the last corner 6 / 6 and 6 / 6, the portal without width 11 / 11 and 12 / 8, the [short sides of a fan](#fan-edge) 10 / 11 and 11 / 6; together 0 / 0 and 0 / 0. The limits again: the sight's slack 0.0099 4 too many, 0.0101 10 lost; the eye 0.0002 yd higher or lower 2 lost; the cover's 0.0495 yd 4 too many, 0.0102 yd² 4 lost. [What was tried](#ruled-links).
-- **Open, the step bit (8):** 46_52 1892-1840, whose second lowest corner is 0.66638 yd off the plane; the file has the bit. Between 0.6656 and 0.668 both answers occur on a third of the tiles.
+- <a id="step-bit"></a>**The step bit (8, verified; `pm4gen._step_up`)** compares a corner's z with the plane's under it, −(((nx x + ny y) + d) / nz), every operation in float32, as the link's graph point has it. On flat floors 2/3 is sharp in the records (0.666664 without the bit, 0.666672 with it). Of 14,621 recorded portals of 4 corners with one near the limit 8 are wrong, corners the pool moved; the distance from the plane over nz as n · q + d 15 (y + z first 18, x + z first 24), in 64 bit 18, from the polygon's first corner 32. It put 46_52 1892-1840 right, whose second lowest corner is 0.66638 yd off in 64 bit.
 
 <a id="link-order"></a>**Order and ids (verified).** In a polygon's window shared edges come first, then the collinear links, then those over a gap, each by edge index (every window of 32_23 and 46_52). Several links on one edge: the targets come leaf by leaf out of the tile's [tree](#yard-tree) over the
 owner's box, in a leaf in the order they were made, those that the last merge joined at the end. Neighbouring links of an edge in that order: **all 3966** on the five tiles with the tree 8 levels deep (7 levels 13 wrong, 9 levels 12, leaves of 66 yd 4; the lower index first: about 58–70% right). **The leaves come before the tile:** targets in a neighbour tile stand in the leaf their box gives in the owner's tree, behind the owner's own polygons of that leaf, by index there. Polygons with a link over the border whose links stand in another order (29_18, 29_19, 46_52, 60_1, 47_52, 46_51; 736 polygons): **0** (46_51 with the 7.3.5 box of [its windgust](#mshd), which sets the tree's height; with the 3.3.5 one 1); own tile first and other tiles by index, the rule before, 5; own tile first and leaf by leaf in both 2; the neighbours in the order they were made instead of by index 30. Connection ids are numbered in order of first use along
@@ -886,7 +886,7 @@ tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five. Bey
 
 - **32_23: every chunk but MSHD**;
 - **29_18 and 29_19: every chunk** but MPRL and MPRR, whose terrain (the root ADT) we lack;
-- 46_52: MSUR, MSVT, MSVI, MSCN, MSPV, MSPI and MSHD; 60_1: **every chunk but MPRR**.
+- **46_52: every chunk but MPRL and MPRR** (one contact and 72 of 262,144 cells); 60_1: **every chunk but MPRR** (16 cells).
 
 | field | 32_23 | 29_18 | 29_19 | 46_52 | 60_1 |
 |---|---|---|---|---|---|
@@ -905,7 +905,7 @@ tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five. Bey
 | MSLK flag 2 | 1723 / 1723 | 9431 / 9431 | 1222 / 1222 | 9399 / 9399 | 165 / 165 |
 | MSLK flag 4 | 245 / 245 | 497 / 497 | 46 / 46 | 1453 / 1453 | 73 / 73 |
 | flag byte, flag 2 links | 1723 / 1723 | 9431 / 9431 | 1222 / 1222 | 9399 / 9399 | 165 / 165 |
-| flag byte, flag 4 links | 245 / 245 | 497 / 497 | 46 / 46 | 1452 / 1453 | 73 / 73 |
+| flag byte, flag 4 links | 245 / 245 | 497 / 497 | 46 / 46 | 1453 / 1453 | 73 / 73 |
 | edge index, flag 2 links | 1723 / 1723 | 9431 / 9431 | 1222 / 1222 | 9399 / 9399 | 165 / 165 |
 | MSCN link points, flag 1 (3 mm) | 2730, 2730 / 2730 | 5232, 5232 / 5232 | 754, 754 / 754 | 11746, 11746 / 11746 | 2192, 2192 / 2192 |
 | MSCN link points, flag 2 (3 mm) | 1723, 1723 / 1723 | 9431, 9431 / 9431 | 1222, 1222 / 1222 | 9399, 9399 / 9399 | 165, 165 / 165 |
@@ -966,7 +966,7 @@ More witnesses with coordinates: [history](../Tools/PM4Research/wmo-floor-histor
 
 ### Open questions
 
-1. MSLK: the last bit of the step limit of 2/3 yd (46_52 1892-1840).
+1. MSLK: identical on the five tiles (2026-12-25). Other tiles: the arithmetic of their WMOs' [builds](#three-arithmetics) and models that changed.
 2. MPRL: one leaf of 46_52, cells (376, 144) to (379, 147): the ways of msur 2032 cross floor 2034, a strip of 0.17 yd² (0.157 yd inside it, so no rounding), and the file has its contact all the same; swapped contacts in a leaf (49_39).
 3. What tells the [builds](#three-arithmetics) apart in the game files. Measured on 199 placements of 137 WMOs that are not of 2.4 age (`zu.py`, `zv.py` scratch), nearly every model has all its corners right in exactly one build. The rule's exceptions:
    - `'expression'` instead of `'24'`: ND_VRYKUL_TOWER_01, TOWER_02 and DWELLING_01, ND_HUMAN_TOWNHALL, ND_WINTERORC_BARRACKS, ND_WINTERTAUREN_GUARDTOWER, ND_IRONDWARF_LARGEBUILDING, ND_NERUBIAN_TEMPLE06, ND_FORSAKEN_SHIPWRECK_CHUNK02, REDRIDGE_BARRACKS, REDRIDGE_TOWNHALL, BLACKROCKORCGREATHALL, SLAUGHTERHOUSE. All of them are in patch.MPQ and in no later one; the 12 of patch-2 and patch-3 are all `'24'`, and 16 of patch.MPQ too: the tool changed while the files of patch.MPQ were made;

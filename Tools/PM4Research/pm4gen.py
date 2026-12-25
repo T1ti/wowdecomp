@@ -2720,8 +2720,9 @@ def _covered(m, taken):
 
 
 def _step_up(A, Q):
-    """Portal Q of polygon A opens over a step: fewer than two of its corners are within LINK_STEP of A's plane, over or under it."""
-    return sum(abs(_dot32(A.n, q, 'xyz') + A.d) / A.n[2] <= LINK_STEP for q in Q) < 2
+    """Portal Q of polygon A opens over a step: fewer than two of its corners are within LINK_STEP of the height of A's plane there, over or under it."""
+    (nx, ny, nz), d = A.n, A.d
+    return sum(abs(_f32(q[2] - _f32(-_f32(_f32(_f32(nx * q[0]) + _f32(ny * q[1])) + d) / nz))) <= LINK_STEP for q in Q) < 2
 
 
 def _linked_floors(file, verts, rings, ranks, surfaces):
