@@ -1318,7 +1318,7 @@ def contacts(x, y, leaves, polys, mscn, normals_, ds, ground, seen, water=None):
       edge point:         the foot of the perpendicular on an edge (contact_point), at most CONTACT_SIDE yd away along s1 (along s0 only
                           CONTACT_REACH limits it), the plane there at most CONTACT_STEP yd over or under the cell's ground, the point itself at
                           most as much over it. Its way, the straight line from the cell's ground to CONTACT_AIM over the point, must be free
-                          (seen: the sight() of the objects) and cross at most CONTACT_FLOORS other floors.
+                          (seen: the sight() of the objects) and cross at most CONTACT_FLOORS other floors, of those within CONTACT_REACH of the leaf.
     The last two are stored at the plane or at the ground of the cell the point lies in (cell_ground), whichever is higher. All in float32, as the
     bake has it.
     Of contacts at one place one stays (_one_per_place); then those that cross a floor which has a contact in their direction go
@@ -1335,12 +1335,13 @@ def contacts(x, y, leaves, polys, mscn, normals_, ds, ground, seen, water=None):
         C0 = np.array([cell_centre(y, v, y0, y1 - y0 + 1) for v in range(y0, y1 + 1)])
         C1 = np.array([cell_centre(x, u, x0, x1 - x0 + 1) for u in range(x0, x1 + 1)])
         surface = _water_height(water[y0:y1 + 1:4, x0:x1 + 1:4]) if t & 8 and water is not None else None
-        for i in np.flatnonzero(np.all((lo[:, :2] <= _float32(b + CONTACT_REACH)) & (hi[:, :2] >= _float32(a - CONTACT_REACH)), 1)):
+        near = np.flatnonzero(np.all((lo[:, :2] <= _float32(b + CONTACT_REACH)) & (hi[:, :2] >= _float32(a - CONTACT_REACH)), 1))
+        for i in near:
             m0, m1, mz = map(float, mscn[i])
             cv, cu = np.unravel_index(np.argmin((C0[:, None] - m0) ** 2 + (C1 - m1) ** 2 + (ground[y0:y1 + 1, x0:x1 + 1] - mz) ** 2), (len(C0), len(C1)))
             c0, c1, cv, cu = float(C0[cv]), float(C1[cu]), y0 + cv, x0 + cu
             here = float(ground[cv, cu])
-            rec = {'leaf': k, 'type': t, 'surface': int(i), 'edge': -1, 'from': (c0, c1, here), 'rect': (x0, y0, x1, y1)}
+            rec = {'leaf': k, 'type': t, 'surface': int(i), 'edge': -1, 'from': (c0, c1, here), 'rect': (x0, y0, x1, y1), 'near': near}
             line = _waterline(polys[i], surface, (y, y0), (x, x0), x1 - x0 + 1) if surface is not None else None
             if line is not None:
                 rec['p'] = line
@@ -1375,7 +1376,7 @@ def contacts(x, y, leaves, polys, mscn, normals_, ds, ground, seen, water=None):
     for r in (r for r, free in zip(out, keep) if free):
         x0, y0, x1, _ = r['rect']
         r['way'] = [_f32(p - _f32(_f32(low + high) * 0.5)) for p, (low, high) in zip(r['p'], (leaf_range(y, y0, x1 - x0 + 1), leaf_range(x, x0, x1 - x0 + 1)))]
-        r['floors'] = [] if r['edge'] < 0 else [i for i in _crossed_floors(r['from'], r['p'], polys, lo, hi, normals_, ds, sides) if i != r['surface']]
+        r['floors'] = [] if r['edge'] < 0 else [i for i in _crossed_floors(r['from'], r['p'], polys, lo, hi, normals_, ds, sides) if i != r['surface'] and i in r['near']]
         if len(r['floors']) <= CONTACT_FLOORS:
             found.append(r)
     return _without_redundant(_one_per_place(found))

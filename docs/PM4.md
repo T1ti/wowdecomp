@@ -408,7 +408,7 @@ one routine and tests an M2's placed triangles with another.
 
 **A square has its own box**, not the sum of its cells' (2026-12-24): leaves of 60_1 3586 → 3590 of 3595, 61_2 loses its last 9 missed cells, 31_23 gets 20 more right, 39_30 14, 46_45 1; 20_39 loses 14, 35_21 9, 21_38 6, 35_22 1, nearly all at trees. Five other heights of the box are worse or equal. Box sides in float32: cells right at a side on 11 tiles 14 wrong → 1 of 1256.
 
-**Every cell of 32_23, 46_52 and 60_1 is right.** On the other tiles checked cell by cell (46_51, 28_41, 29_41, 48_38, 49_51) the cover is right as well; what is left there is steep for walkable ground or the other way round, mostly single cells next to an object (28_41 24 cells, all steep for the file's walkable).
+**Every cell of 32_23, 46_52 and 60_1 is right.** On the other tiles checked cell by cell (46_51, 28_41, 29_41, 48_38, 49_51) the cover is right but for one cell of 28_41; what is left there is steep for walkable ground or the other way round, 88 cells, on 28_41 single cells next to an object.
 
 ## Ground contacts: MPRL
 
@@ -446,7 +446,7 @@ Of the contacts found, all have the file's edge index. To the last bit the file'
 - **Edge point:** seen from the cell's centre and ground, the point is at most **2 yd away along s1**, the polygon's plane there at most **1.5 yd up or down**, and the point itself, raised to the ground, at most 1.5 yd up (the last 0.05 yd before the limit 418 recorded / 0 not, beyond 0 / about 240). A box in the first two of the
   three stored coordinates: along s0 only the 2 yd of the candidates limits it, probably an axis forgotten in the bake. Along s1 at 2.000 yd 7 / 1 recorded / others, then 4 / 11, 1 / 23, 1 / 40, 0 / 72.
 - **The way:** one line, from the **ground** of the leaf's cell to **1 yd over the point**. No collision triangle may be in it (a WMO's up to [0.01 past its edges](#ray-slack)), not even at its end.
-- **It crosses at most 3 other floors** (`CONTACT_FLOORS`; over 4 or more: 3 recorded, 432 not). It crosses a floor when something of it is left after clips by the polygon's side planes, its plane and that plane **2 yd** up, each with the 0.01 yd tolerance of the other clips. With a limit of 2 / 3 / 4 floors: dry edge
+- **It crosses at most 3 other floors** (`CONTACT_FLOORS`; <a id="near-floors"></a>**only of those whose bounding box comes within 2 yd of the leaf**, its candidates: the bake goes through one list per leaf. 46_52 msur 2032 and 2034, 1.877 and 2.014 yd from the leaf of cells (376, 144) to (379, 147): the way to 2032 runs 0.157 yd over 2034, and the file has the contact. With every floor instead, on 45 tiles with 38,819 contacts, 89 missed and 185 too many for 85 and 183; six decisions on 46_52, 48_37 and 43_24 are better, none worse, 2026-12-29; over 4 or more: 3 recorded, 432 not). It crosses a floor when something of it is left after clips by the polygon's side planes, its plane and that plane **2 yd** up, each with the 0.01 yd tolerance of the other clips. With a limit of 2 / 3 / 4 floors: dry edge
   25629, 283 too many / 25887, 169 / 25858, 226.
 - **One contact per place (`_one_per_place`).** The contacts go into a list in file order. The first earlier one within **0.1 yd in 3D**, of the same leaf or of one that touches it, decides: when the way to it from its leaf's centre is shorter, the new one stays out; otherwise it is marked and the new one goes in.
   Marked ones go at the end, but keep others out until then: that is why some cells inside two floors keep both.
@@ -465,7 +465,7 @@ Found of recorded, too many, fed with the file's polygons and leaves:
 | | 32_23 | 60_1 | 46_52 | 20_38 | 31_22 |
 |---|---|---|---|---|---|
 | interior, dry | 99 / 99, 0 | 206 / 206, 0 | 110 / 110, 0 | 162 / 162, 0 | 214 / 214, 0 |
-| edge, dry | 1047 / 1047, 1 | 183 / 183, 0 | 809 / 810, 2 | 1597 / 1598, 0 | 157 / 157, 8 |
+| edge, dry | 1047 / 1047, 0 | 183 / 183, 0 | 810 / 810, 0 | 1598 / 1598, 0 | 157 / 157, 8 |
 | in liquid leaves | – | – | – | 967 / 967, 0 | 226 / 230, 85 |
 
 45 tiles, the rules before and now:
@@ -473,11 +473,11 @@ Found of recorded, too many, fed with the file's polygons and leaves:
 | | before | now | to the last bit |
 |---|---|---|---|
 | interior, dry | 8273 / 8329, 16 | **8328 / 8329, 0** | 8023 |
-| edge, dry | 24549 / 25979, 923 | **25886 / 25979, 164** | 25251 |
+| edge, dry | 24549 / 25979, 923 | **25901 / 25979, 157** | 25251 |
 | interior and waterline, wet | 2133 / 2843, 333 | **2843 / 2843, 0** | 2608 |
 | edge, wet | 1576 / 1668, 216 | **1662 / 1668, 26** | 1590 |
 
-**Open:** About 170 of the 190 too many and 68 of the 100 missed lie within 8 yd of recorded floors whose object our client files lack (48_37, 47_51, 56_61, 43_24, 48_39, 49_39, all of 31_22), so that its walls block nothing here. Of the others, the smallest witness is 61_02 (polygon 98 edge 2, leaves 600, 604, 605, 706, 707):
+**Open:** 183 too many and 85 missed. When they were 190 and 100, about 170 and 68 of them lay within 8 yd of recorded floors whose object our client files lack (48_37, 47_51, 56_61, 43_24, 48_39, 49_39, all of 31_22), so that its walls block nothing here. Of the others, the smallest witness is 61_02 (polygon 98 edge 2, leaves 600, 604, 605, 706, 707):
 the line ends exactly on a wall in the edge's plane, and the file has it blocked; 50_29 (1933, 1935) and 46_51 (2795) alike. A few ways pass a floor within 0.002 yd of the tolerance (16_32 leaf 5306, 36_21 leaf 15531, 49_39 leaf 1276); two leaves keep the other one of two contacts (49_39 leaf 5686, 48_39 leaf 19628).
 
 ## Destructible buildings
@@ -898,8 +898,7 @@ tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five. Bey
 
 - **32_23: every chunk but MSHD**;
 - **29_18 and 29_19: every chunk** but MPRL and MPRR, whose terrain (the root ADT) we lack;
-- **60_1: every chunk**, the whole file byte for byte;
-- **46_52: every chunk but MPRL** (one contact).
+- **60_1 and 46_52: every chunk**, the whole files byte for byte.
 
 | field | 32_23 | 29_18 | 29_19 | 46_52 | 60_1 |
 |---|---|---|---|---|---|
@@ -930,9 +929,9 @@ tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five. Bey
 | links to other tiles, flag 4 | 0 / 0 | 15 / 15 | 10 / 10 | 9 / 9 | 0 / 0 |
 | MPRR cells of the same type | 262144 / 262144 | – | – | 262144 / 262144 | 262144 / 262144 |
 | MPRR leaves (square, type, liquid height) | 8059 / 8059 | – | – | 8500 / 8500 | 3595 / 3595 |
-| MPRL contacts (leaf square, polygon; + ours only) | 1146 / 1146 | – | – | 919 / 920, +2 | 389 / 389 |
-| MPRL edge index | 1146 / 1146 | – | – | 919 / 919 | 389 / 389 |
-| MPRL position (2 cm) | 1146, 1146 / 1146 | – | – | 919, 919 / 919 | 389, 389 / 389 |
+| MPRL contacts (leaf square, polygon; + ours only) | 1146 / 1146 | – | – | 920 / 920 | 389 / 389 |
+| MPRL edge index | 1146 / 1146 | – | – | 920 / 920 | 389 / 389 |
+| MPRL position (2 cm) | 1146, 1146 / 1146 | – | – | 920, 920 / 920 | 389, 389 / 389 |
 
 **[MSHD](#mshd)** is right on 29_18, 29_19, 46_52 and 60_1; on 32_23 the height is 101 for 106: **input data we do not have**. Its lowest object is the M2 STONETALONWATERWHEEL (uid 1117456), whose header box ends 37.70 yd below the origin in 1.12 and 2.4, 37.76 in 3.3.5 and 46.46 in 7.3.5; the file asks for more than 45.40 and at most 47.06, and with the 7.3.5 box the three numbers are the file's, 455 106 454. Not comparable: the root ADTs of 29_18 and 29_19 are not in the data folder, so their MPRR and MPRL cannot be generated.
 
@@ -980,12 +979,12 @@ More witnesses with coordinates: [history](../Tools/PM4Research/wmo-floor-histor
 ### Open questions
 
 1. MSLK: identical on the five tiles (2026-12-25). Other tiles: the arithmetic of their WMOs' [builds](#three-arithmetics) and models that changed.
-2. MPRL: one leaf of 46_52, cells (376, 144) to (379, 147): the ways of msur 2032 cross floor 2034, a strip of 0.17 yd² (0.157 yd inside it, so no rounding), and the file has its contact all the same. Without that one crossing all three differences are gone, but 5779 of 5789 crossings that decide something on 48 tiles are needed, 307 of this shape, and of the other orders and choices of the needed contact the best has 9 dropped and 175 kept wrongly, for 7 and 172 now; swapped contacts in a leaf (49_39).
+2. MPRL: right on the five tiles (2026-12-29). Swapped contacts in a leaf (49_39).
 3. What tells the [builds](#three-arithmetics) apart in the game files. Measured on 199 placements of 137 WMOs that are not of 2.4 age (`zu.py`, `zv.py` scratch), nearly every model has all its corners right in exactly one build. The rule's exceptions:
    - `'expression'` instead of `'24'`: ND_VRYKUL_TOWER_01, TOWER_02 and DWELLING_01, ND_HUMAN_TOWNHALL, ND_WINTERORC_BARRACKS, ND_WINTERTAUREN_GUARDTOWER, ND_IRONDWARF_LARGEBUILDING, ND_NERUBIAN_TEMPLE06, ND_FORSAKEN_SHIPWRECK_CHUNK02, REDRIDGE_BARRACKS, REDRIDGE_TOWNHALL, BLACKROCKORCGREATHALL, SLAUGHTERHOUSE. All of them are in patch.MPQ and in no later one; the 12 of patch-2 and patch-3 are all `'24'`, and 16 of patch.MPQ too: the tool changed while the files of patch.MPQ were made;
    - `'expression'` instead of `'sse'`: SHIPWRECK_A, PIRATESHIP_PLANK, ND_WINTERTAUREN_SMOKEHUT; `'24'` instead of `'expression'`: ND_VRYKUL_CLIFFHANG02.
    - **The export's date would tell, and the client does not have it:** the archives' file times are all 0, the blocks of patch.MPQ stand in alphabetical order. Of 150 numbers from the files (MOHD, MOGP, MOPY, MOBA, MOBN, MOVI's order, the vertex colors, the archive) none parts the 16 from the 13 with fewer than 8 errors. Older versions of the same WMOs in lichking.MPQ have other geometry. The planes of the portals (MOPT) show the exporter's own rounding: products kept in `'expression'` models (75 of 76), rounded in `'sse'` ones (6 of 8), but in patch.MPQ kept in both kinds.
-4. Steep or walkable: single cells next to an object on tiles with cliffs (28_41 24, 46_51 21), all else of their cover being right.
+4. Steep or walkable: single cells next to an object on tiles with cliffs (28_41 24, 46_51 21), the cover being right.
 5. Floors under WMO liquid: whether they cut others, and the smallest normal z (between 0.144 and 0.300).
 6. WMO floors: why 22_18 breaks the 10 mm and small-corner limits.
 7. MSUR order: right on the five tiles (2026-12-25). 29_18 msur 1171 had stood at 2035: a cut leaves a sliver of 0.0043 yd² beside it, which the last merge joins to it, in the sliver's place. We had dropped WMO parts under 0.01 yd² before that merge; only the [finish](#finish) after it does. Other tiles: 47_52 1, 20_38 2, 36_24 2, 49_39 3 polygons out of order.
