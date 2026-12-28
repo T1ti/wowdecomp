@@ -131,7 +131,7 @@ def _liquid(d):
 
 
 def wmo_groups(name):
-    """[{flags, V, I, F (MOPY: flags, material)}] for each group file of a root WMO."""
+    """[{flags, box (MOGP: low and high corner), V, I, F (MOPY: flags, material)}] for each group file of a root WMO."""
     path = find_file(name)
     if not path:
         return None
@@ -151,6 +151,7 @@ def wmo_groups(name):
             sz = struct.unpack_from('<I', b, p + 4)[0]
             if cid == 'MOGP':
                 flags = struct.unpack_from('<I', b, p + 8 + 8)[0]
+                box = np.array(struct.unpack_from('<6f', b, p + 8 + 12)).reshape(2, 3)
                 q = p + 8 + 0x44
                 V = I = F = Q = None
                 BR = BN = None
@@ -174,7 +175,7 @@ def wmo_groups(name):
                 if F is not None and I is not None:
                     # v17 (0.7 on) MOPY: flags, material; v16 (0.6): flags, material, 0, 0
                     F = F.reshape(len(I), -1)[:, :2]
-                groups.append(dict(flags=flags, V=V, I=I, F=F, index=i, MOBR=BR, MOBN=BN, liquid=Q))
+                groups.append(dict(flags=flags, box=box, V=V, I=I, F=F, index=i, MOBR=BR, MOBN=BN, liquid=Q))
             p += 8 + sz
     return groups
 

@@ -541,6 +541,16 @@ def _tree_faces(group, start, end):
     return out
 
 
+def _enters_box(o, d, boxes):
+    """Whether the rays (o, d) come into the boxes (low and high corner), one box each."""
+    d = np.broadcast_to(np.asarray(d, float), o.shape)
+    low, high = boxes[:, 0], boxes[:, 1]
+    with np.errstate(all='ignore'):
+        t = np.stack([(low - o) / d, (high - o) / d])
+    near, far = np.where(d == 0, -np.inf, t.min(0)).max(1), np.where(d == 0, np.inf, t.max(0)).min(1)
+    return np.all((d != 0) | (low <= o) & (o <= high), axis=1) & (np.maximum(near, 0.0) <= far)
+
+
 def _ray_meets(T, o, d):
     """Whether the rays (o, d) meet a WMO's triangles T in its model, up to WMO_RAY_SLACK past their edges, as NTempest::Intersect tests a line
     (SegmentTest)."""
@@ -559,8 +569,8 @@ def _ray_meets(T, o, d):
 
 def _first_faces(o, centres, S, c, j, z, up):
     """The rays (index into centres) whose first face faces up. c, j: rays and the triangles they go through. An M2's placed triangles S are
-    tried in their order and a nearer one replaces the first; a WMO's in its model, group by group in the order of the group's BSP tree, and
-    one as near replaces it too."""
+    tried in their order and a nearer one replaces the first; a WMO's in its model, group by group, of those whose box (MOGP) the ray comes into,
+    in the order of the group's BSP tree, and one as near replaces it too."""
     if not len(c):
         return np.zeros(0, int)
     if o['kind'] == 'm2':
@@ -568,7 +578,8 @@ def _first_faces(o, centres, S, c, j, z, up):
     else:
         starts, way = _ray_starts(centres, o['m'])
         L = _float32(wmo_collision(o['m']['file'])[2])
-        k = _ray_meets(L[j], starts[c], way)
+        boxes = np.array([g['box'] for g in o['groups']])
+        k = _enters_box(starts[c], way, boxes[o['group'][j]]) & _ray_meets(L[j], starts[c], way)
         if not k.any():
             return np.zeros(0, int)
         c, j, z = c[k], j[k], z[k]
