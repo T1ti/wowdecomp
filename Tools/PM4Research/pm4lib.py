@@ -213,24 +213,30 @@ def adt_height(H, inner, gx, gy):
     return out
 
 
-def triangle_normals(H, inner):
-    """Normal z of the 4 triangles of each ADT cell: [top, right, bottom, left] x 128 x 128."""
-    a = H[:-1, :-1]; b = H[:-1, 1:]; d = H[1:, :-1]; e = H[1:, 1:]; m = inner
-    U = ADT_CELL
-    z0 = np.zeros_like(a)
+def triangle_normals(H, inner, x, y):
+    """Normal z of the 4 triangles of each ADT cell of tile x, y: [top, right, bottom, left] x 128 x 128, in float32 as in the bake
+    (docs/PM4.md, "slope-float32"): from corners at the tile's edge plus their offset in the tile, both rounded, far from the
+    world's corner. The rounding moves the normal z by up to 0.0006, which decides triangles close to the walkable limit."""
+    f = np.float32
+
+    def lines(tile, n, first):
+        return f(f(tile * f(TILE)) + f((np.arange(n) + first).astype(f) * f(ADT_CELL)))
+
+    def corners(Z, first):
+        return np.stack(np.broadcast_arrays(lines(y, len(Z), first)[:, None], lines(x, len(Z), first)[None], Z.astype(f)))
+    P, M = corners(H, 0), corners(inner, 0.5)
+    A, B, D, E = P[:, :-1, :-1], P[:, :-1, 1:], P[:, 1:, :-1], P[:, 1:, 1:]
 
     def nz(p0, p1, p2):
-        v1 = np.stack([p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]])
-        v2 = np.stack([p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]])
-        n = np.cross(v1, v2, axis=0)
-        return np.abs(n[2]) / np.linalg.norm(n, axis=0)
-    A = (z0, z0, a); B = (z0 + U, z0, b); D = (z0, z0 + U, d); E = (z0 + U, z0 + U, e); M = (z0 + U / 2, z0 + U / 2, m)
+        a, b = p1 - p0, p2 - p0
+        n = np.stack([a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]])
+        return np.abs(n[2] / np.sqrt((n.astype(np.float64) ** 2).sum(0))).astype(f)
     return np.stack([nz(A, B, M), nz(B, E, M), nz(E, D, M), nz(D, A, M)])
 
 
-def cell_min_normal_z(H, inner):
+def cell_min_normal_z(H, inner, x, y):
     """Per MPRR cell (512x512): the smallest normal z among the ADT triangles crossing the cell's interior."""
-    N = triangle_normals(H, inner)
+    N = triangle_normals(H, inner, x, y)
     out = np.zeros((512, 512))
     s = (np.arange(16) + 0.5) / 16
     for ly in range(4):
@@ -249,11 +255,11 @@ def cell_min_normal_z(H, inner):
 WALKABLE_NZ = 0.6018150  # cos(53 degrees): the terrain's walkable limit (best separation of the 0x03/0x05 quadrants)
 
 
-def quad_min_normal_z(H, inner):
+def quad_min_normal_z(H, inner, x, y):
     """Per MPRR cell (512x512): the smaller normal z of the two ADT triangles of the cell's 2x2-cell square. Each ADT
     cell (4x4 MPRR cells) has four such squares, one per corner, and each holds the two triangles meeting at that
     corner. The bake decides walkable/steep per square: steep when either triangle is under WALKABLE_NZ."""
-    t, r, b, l = triangle_normals(H, inner)
+    t, r, b, l = triangle_normals(H, inner, x, y)
     q = np.zeros((256, 256))
     q[0::2, 0::2] = np.minimum(t, l)
     q[0::2, 1::2] = np.minimum(t, r)
@@ -262,9 +268,9 @@ def quad_min_normal_z(H, inner):
     return np.kron(q, np.ones((2, 2)))
 
 
-def adt_normal_z(H, inner, gx, gy):
+def adt_normal_z(H, inner, x, y, gx, gy):
     """Normal z of the ADT triangle under fractional outer-grid coordinates (gx column, gy row), arrays."""
-    N = triangle_normals(H, inner)
+    N = triangle_normals(H, inner, x, y)
     gx = np.asarray(gx, np.float64)
     gy = np.asarray(gy, np.float64)
     c = np.clip(np.floor(gx).astype(int), 0, 127)

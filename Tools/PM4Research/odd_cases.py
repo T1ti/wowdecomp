@@ -140,7 +140,7 @@ for (x, y) in good:
         continue
     H, inner, holes, flags = adt_grid(x, y)
     T, L = p.type_raster()
-    qn = quad_min_normal_z(H, inner)
+    qn = quad_min_normal_z(H, inner, x, y)
     near = ((T != 3) & (T != 5)).reshape(256, 2, 256, 2).any(axis=(1, 3))
     extra = (T == 5) & (qn >= WALKABLE_NZ + 0.0005) & ~np.kron(near, np.ones((2, 2), bool))
     for size, w in clusters(extra, x, y, H, inner, 4):
@@ -219,7 +219,7 @@ for x, y, f in tiles():
         q = p.mprl['p'].astype(np.float64)
         gz = adt_height(H, inner, (q[:, 0] - x * TILE) / ADT_CELL, (q[:, 2] - y * TILE) / ADT_CELL)
         dz = q[:, 1] - gz
-        dn = dz * adt_normal_z(H, inner, (q[:, 0] - x * TILE) / ADT_CELL, (q[:, 2] - y * TILE) / ADT_CELL)
+        dn = dz * adt_normal_z(H, inner, x, y, (q[:, 0] - x * TILE) / ADT_CELL, (q[:, 2] - y * TILE) / ADT_CELL)
         # contacts in liquid cells sit on the liquid surface (docs/PM4.md, MPRL): leave those out
         raw, leaf = p.mprr_nodes()
         on_liquid = np.zeros(len(q), bool)

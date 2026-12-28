@@ -460,9 +460,9 @@ def cell_ground(H, inner):
     return cells.transpose(0, 2, 1, 3).reshape(CELLS, CELLS)
 
 
-def cell_normal_z(H, inner):
+def cell_normal_z(H, inner, x, y):
     """Normal z of the ADT triangle under each cell (512 x 512), the smaller one for the cells on a cell diagonal."""
-    N = pm4lib.triangle_normals(H, inner)                    # top, right, bottom, left
+    N = pm4lib.triangle_normals(H, inner, x, y)              # top, right, bottom, left
     out = np.zeros((CELLS, CELLS))
     for i in range(4):
         for j in range(4):
@@ -695,7 +695,7 @@ def terrain_types(x, y, objs=None):
     wmo = np.zeros((CELLS, CELLS), bool)
     det = dict(gz=gz, wl=wl)
     det['band'] = det['inside'] = np.zeros((CELLS, CELLS), bool)
-    steep, split = quad_min_normal_z(H, inner) < WALKABLE, False
+    steep, split = quad_min_normal_z(H, inner, x, y) < WALKABLE, False
     if objs:
         m2, wmo, det['band'], det['inside'], split = object_cover(x, y, objs, gz, deep, steep)
         cover = cover | m2 | wmo
@@ -704,7 +704,7 @@ def terrain_types(x, y, objs=None):
         return np.kron(f(m.reshape(CELLS // 2, 2, CELLS // 2, 2), axis=(1, 3)), np.ones((2, 2), bool))
     split = split | square(cover, np.any)
     liq = np.where(split, deep, square(deep, np.all))
-    steep = np.where(split, cell_normal_z(H, inner) < WALKABLE, steep)
+    steep = np.where(split, cell_normal_z(H, inner, x, y) < WALKABLE, steep)
     T = np.where(liq, np.where(wmo, 0x19, np.where(cover, 0x29, 0x09)), np.where(cover, 0x11, np.where(steep, 5, 3))).astype(np.int32)
     Lq = np.where(liq, np.floor(4 * np.nan_to_num(wl)), -1).astype(np.int32)
     det['liq'], det['cover'] = liq, cover

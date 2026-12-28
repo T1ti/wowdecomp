@@ -278,12 +278,12 @@ for (x, y) in ADT_TILES:
     if g and p.mprr_bytes:
         H, inner, holes, flags = g
         T, L = p.type_raster()
-        mn = cell_min_normal_z(H, inner)
+        mn = cell_min_normal_z(H, inner, x, y)
         m = (T == 3) | (T == 5)
         pred = np.where(mn >= 0.6, 3, 5)
         count('terrain: walkable (0x03) cells have no interior ADT triangle under normal z 0.6', int(np.sum(m & (T == 3) & (pred == 3))), int(np.sum(m & (T == 3))))
         count('terrain: cell type 0x03/0x05 = per-cell slope rule (99.4% expected)', int(np.sum((pred == T)[m])), int(m.sum()))
-        pred = np.where(quad_min_normal_z(H, inner) >= WALKABLE_NZ, 3, 5)
+        pred = np.where(quad_min_normal_z(H, inner, x, y) >= WALKABLE_NZ, 3, 5)
         count('terrain: cell type 0x03/0x05 = per-quadrant slope rule, 53 deg (99.98% expected)', int(np.sum((pred == T)[m])), int(m.sum()))
         hm = np.kron(holes, np.ones((4, 4), bool))
         count('terrain: cells in ADT holes carry the object bit 0x10 (0x11/0x19)', int(np.sum((T[hm] & 0x10) > 0)), int(hm.sum()))
