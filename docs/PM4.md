@@ -362,8 +362,16 @@ Bold: not the terrain's height, which is in brackets. The table was measured fir
 2. **inside** (verified; `COVER_RAY`): **1000 yd straight up from the middle of the bottom of the square's box**, that is from its lowest ground, the first triangle of some object is met from behind (it faces up). Per object. Of two at one distance [the order of the faces](#first-face) decides. Whether a WMO's triangle faces up is judged
    **in the model, before it is tilted**; an M2's as it is placed. (WMOs as placed: the ships that lie on their side on 43_24, 48_39 and 49_39 639 wrong cells of 0x19 instead of 398; M2s in the model: 20_38 305 → 1197 wrong cells.)
 
-They run **down the quadtree from the chunk**: a square with no triangle near it, tested with its own box, whose centre is not inside is open as a whole; any other square is split. A cell reached at the bottom is covered when it is near or inside. So a square in the
+They run **down the quadtree from the chunk**. A square is **open as a whole** when no triangle is near it, tested with its own box, its centre is not inside and **all its ground can be walked on** (or it is 2 cells wide, the squares that have one type); any other square is split. A cell reached at the bottom is covered when it is near or inside. So a square in the
 middle of a big roof's shadow is open or covered at once, and the shadow's outline shows the squares.
+
+<a id="cover-steep"></a>**Steep or deep ground keeps a square going (verified; 2026-12-29).** Of 1974 squares of the corpus with nothing near them and the centre outside, chunks or squares whose parent the file splits, 64 are split as well: at 4 cells and more all 59 of them hold a 2 × 2 square too steep to walk on, and of the 352 without one that would have covered cells below them none is split. At 2 cells steep ground does not split (112 squares).
+Cells wrong with the [objects' boxes](#object-box) alone → with this too: 46_52 53 → 0, 60_1 16 → 0, 46_51 254 → 21, 29_41 172 → 2, 28_41 46 → 24, 16_32 75 → 30, 16_33 43 → 18, 49_51 30 → 13, 48_38 36 → 29, 26_52 38 → 27, 0_0 4 → 0; no cell of 52 tiles worse. Only squares with steep and walkable ground instead of any steep ground: 46_51 183, 28_41 46, 16_33 43, 16_32 44. Deep liquid counts like steep ground: 49_39 631 → 545, 43_24 937 → 925, 48_39 918 → 913, 31_23 1 → 0, no tile worse (2 cells newly wrong).
+These were the last wrong cells of the five tiles: 46_52, chunk row 15, column 10, whose first row of points falls to −5.5, and 60_1, square (288, 252), normal z 0.60.
+
+<a id="object-box"></a>**An object covers only squares whose box its own box touches (verified; `pm4gen._heights_of`, 2026-12-29).** For *inside* as for *near*: a roof, a tree's crown or a bridge far over a square, with nothing of the object down at its height, does not cover it. The object's box is the one its MODF stores; an M2's goes round the eight placed corners of its header's collision box. The square's reaches from its lowest ground to 2 yd over its highest.
+Cells wrong, without → with: 29_41 6757 → 172, 25_34 6354 → 1326, 46_51 1724 → 254, 28_41 1649 → 46, 26_34 1317 → 146, 48_18 1236 → 0, 16_33 461 → 43, 16_32 391 → 75, 49_43 325 → 0, 48_38 191 → 36, 20_39 141 → 15, 36_21 141 → 23, 35_21 141 → 38, 49_38 118 → 14, 30_41 81 → 0, 21_39 78 → 4, 31_23 47 → 1, 41_23 144 → 26, 28_39 33 → 0; none of 52 tiles worse (1 cell newly wrong, on 21_38).
+**The limit is sharp:** the square's top 0.03 yd higher or lower 4 and 6 more wrong cells on 13 tiles, 0.1 yd 42 and 12, 0.2 yd 48 and 22, none fixed. Other boxes: round the WMO's collision faces 29_41 34 for 2, 49_39 9 more, 49_43 1 more; round an M2's faces 28_39 11 for 0, 26_52 37 for 27, 41_23 35 for 26; its drawn box 36_21 40 for 23, 48_38 34 for 29; only the ray's start in the object's height 32_23 374 for 0.
 
 <a id="cover-water"></a>**Under deep liquid (0x19, 0x29)** the ground is tested the same way, not the water's surface, with one difference: a WMO's triangles that are only *near* split the squares down to 2 × 2 cells, but do not split those and do not cover. So a 2 × 2 square
 under water becomes 0x19 only through its centre and its cells' centres being inside. An M2 covers by both tests. Cells right on the tiles with ships and rocks in the water (0x19 and 0x29 of the file): 31_23 155 of 156, 21_38 51 / 51, 61_2 458 / 458, 39_30 15,468 / 15,483,
@@ -400,11 +408,7 @@ one routine and tests an M2's placed triangles with another.
 
 **A square has its own box**, not the sum of its cells' (2026-12-24): leaves of 60_1 3586 → 3590 of 3595, 61_2 loses its last 9 missed cells, 31_23 gets 20 more right, 39_30 14, 46_45 1; 20_39 loses 14, 35_21 9, 21_38 6, 35_22 1, nearly all at trees. Five other heights of the box are worse or equal. Box sides in float32: cells right at a side on 11 tiles 14 wrong → 1 of 1256.
 
-**Left: two decisions**, 53 cells on 46_52 and 16 on 60_1; every other cell of the five tiles is right.
-
-- <a id="chunk-15-10"></a>**46_52, chunk row 15, column 10**, centre stored (28250, 24883.33): the file splits it, and with this one split every cell of the tile is right. Nothing is near its box (the lowest face, of ND_WINTERORC_FORTRESS, 1.09 yd over the top) and its centre is 5.7 yd from any face in xy. A higher box is not it: chunks as flat stay open under faces 2.5 to 2.75 yd up (43_24 (4, 15), 36_24 (6, 3)), and 70 chunks without a face within 2.1 yd stay open, none splits.
-  The chunk lies on a seam: row 15 is flat at 0.0 but for its first row of points, which falls to −5.5, so the chunk's box reaches down to −4.13 and those of its lower squares only to 0. An object under the ground there, since taken out, would split the chunk and nothing below it. Not shown: today's ADT has none, and the 91 recorded contacts in row 15 agree with today's ground.
-- <a id="ray-60-1"></a>**60_1, square (288, 252), 4 cells a side:** one ray at stored (835.417, 32264.582) of DRAGONISLES_C. A face looking down (471 of group 0, u −0.0052, 0.031 yd off) comes before one looking up (470, u −0.0036); the file says inside, as if neither were met and 554 came first. The same happens on GUARDTOWER01 of 49_43 and CLIFFHANG01 of 46_51, against 1974 of 1988 rays that the slack decides and that are right. [What was tried](#cover-tests).
+**Every cell of 32_23, 46_52 and 60_1 is right.** On the other tiles checked cell by cell (46_51, 28_41, 29_41, 48_38, 49_51) the cover is right as well; what is left there is steep for walkable ground or the other way round, mostly single cells next to an object (28_41 24 cells, all steep for the file's walkable).
 
 ## Ground contacts: MPRL
 
@@ -531,7 +535,7 @@ default turns it on.
 5. **Adjacency.** MSLK per edge (flags from geometry), portals on partial or stepped edges, connection ids shared by
    both directions, across objects, states and tiles: [the link rule](#link-rule).
 6. **Graph points.** MSCN: the polygons' points, then the links' points in id order, both [verified](#mscn-path-graph-points).
-7. **Terrain.** Down a quadtree per chunk: [object cover](#object-cover) (2 yd over the ground or inside; ADT holes); per 2 × 2 cells of 1.04 yd, next to objects per cell, slope (53°) and MH2O liquid more than 1.5 yd deep,
+7. **Terrain.** Down a quadtree per chunk: [object cover](#object-cover) (2 yd over the ground or inside, by objects whose box is at the square's height; ADT holes); per 2 × 2 cells of 1.04 yd, next to objects per cell, slope (53°) and MH2O liquid more than 1.5 yd deep,
    all with the [bake's own ground](#bake-ground); objects [in deep water](#cover-water) (0x19, 0x29); a minimal quadtree per chunk, written root-first then depth-first.
 8. **Contacts.** MPRL: per open leaf and polygon within 2 yd, one point (nearest cell to the MSCN point; inside, or
    the foot on an edge; in water the waterline), kept [within a step and in sight](#contact-rule), one [per place](#contact-rule), without the [redundant ones](#redundant-contacts); leaves in depth-first order.
@@ -894,7 +898,8 @@ tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five. Bey
 
 - **32_23: every chunk but MSHD**;
 - **29_18 and 29_19: every chunk** but MPRL and MPRR, whose terrain (the root ADT) we lack;
-- **46_52: every chunk but MPRL and MPRR** (one contact and 53 of 262,144 cells, all in one chunk); 60_1: **every chunk but MPRR** (16 cells, one square).
+- **60_1: every chunk**, the whole file byte for byte;
+- **46_52: every chunk but MPRL** (one contact).
 
 | field | 32_23 | 29_18 | 29_19 | 46_52 | 60_1 |
 |---|---|---|---|---|---|
@@ -923,8 +928,8 @@ tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five. Bey
 | links to other tiles, flag 1 | 0 / 0 | 63 / 63 | 63 / 63 | 128 / 128 | 41 / 41 |
 | links to other tiles, flag 2 | 2 / 2 | 89 / 89 | 89 / 89 | 101 / 101 | 12 / 12 |
 | links to other tiles, flag 4 | 0 / 0 | 15 / 15 | 10 / 10 | 9 / 9 | 0 / 0 |
-| MPRR cells of the same type | 262144 / 262144 | – | – | 262091 / 262144 | 262128 / 262144 |
-| MPRR leaves (square, type, liquid height) | 8059 / 8059 | – | – | 8478 / 8500 | 3594 / 3595 |
+| MPRR cells of the same type | 262144 / 262144 | – | – | 262144 / 262144 | 262144 / 262144 |
+| MPRR leaves (square, type, liquid height) | 8059 / 8059 | – | – | 8500 / 8500 | 3595 / 3595 |
 | MPRL contacts (leaf square, polygon; + ours only) | 1146 / 1146 | – | – | 919 / 920, +2 | 389 / 389 |
 | MPRL edge index | 1146 / 1146 | – | – | 919 / 919 | 389 / 389 |
 | MPRL position (2 cm) | 1146, 1146 / 1146 | – | – | 919, 919 / 919 | 389, 389 / 389 |
@@ -980,7 +985,7 @@ More witnesses with coordinates: [history](../Tools/PM4Research/wmo-floor-histor
    - `'expression'` instead of `'24'`: ND_VRYKUL_TOWER_01, TOWER_02 and DWELLING_01, ND_HUMAN_TOWNHALL, ND_WINTERORC_BARRACKS, ND_WINTERTAUREN_GUARDTOWER, ND_IRONDWARF_LARGEBUILDING, ND_NERUBIAN_TEMPLE06, ND_FORSAKEN_SHIPWRECK_CHUNK02, REDRIDGE_BARRACKS, REDRIDGE_TOWNHALL, BLACKROCKORCGREATHALL, SLAUGHTERHOUSE. All of them are in patch.MPQ and in no later one; the 12 of patch-2 and patch-3 are all `'24'`, and 16 of patch.MPQ too: the tool changed while the files of patch.MPQ were made;
    - `'expression'` instead of `'sse'`: SHIPWRECK_A, PIRATESHIP_PLANK, ND_WINTERTAUREN_SMOKEHUT; `'24'` instead of `'expression'`: ND_VRYKUL_CLIFFHANG02.
    - **The export's date would tell, and the client does not have it:** the archives' file times are all 0, the blocks of patch.MPQ stand in alphabetical order. Of 150 numbers from the files (MOHD, MOGP, MOPY, MOBA, MOBN, MOVI's order, the vertex colors, the archive) none parts the 16 from the 13 with fewer than 8 errors. Older versions of the same WMOs in lichking.MPQ have other geometry. The planes of the portals (MOPT) show the exporter's own rounding: products kept in `'expression'` models (75 of 76), rounded in `'sse'` ones (6 of 8), but in patch.MPQ kept in both kinds.
-4. Object cover: a [chunk of 46_52](#chunk-15-10) the file splits with nothing near it (53 cells) and [one ray of 60_1](#ray-60-1) (16 cells).
+4. Steep or walkable: single cells next to an object on tiles with cliffs (28_41 24, 46_51 21), all else of their cover being right.
 5. Floors under WMO liquid: whether they cut others, and the smallest normal z (between 0.144 and 0.300).
 6. WMO floors: why 22_18 breaks the 10 mm and small-corner limits.
 7. MSUR order: right on the five tiles (2026-12-25). 29_18 msur 1171 had stood at 2035: a cut leaves a sliver of 0.0043 yd² beside it, which the last merge joins to it, in the sliver's place. We had dropped WMO parts under 0.01 yd² before that merge; only the [finish](#finish) after it does. Other tiles: 47_52 1, 20_38 2, 36_24 2, 49_39 3 polygons out of order.
@@ -1010,9 +1015,10 @@ rerun the cheap entries that touch the changed stage. The entries under [Older p
     7128 forms (the way into the model, the ray's length from 1 to 10,000 yd, float32 or 64 bit, the order of the sums, the first or the last of equals) give at most 64 right (`y_16.py`, `y_17.py` scratch).
   - Before the [segment of 1000 yd](#first-face), 286 rays at WMOs, 272 right with the distance along a ray of length 1: Möller–Trumbore 106 of 144, other roundings and forms of the plane 271, 191,000 forms with a ray length 280 without a sharp length, the segment cut at the tree's planes 268, by height 271. Straight up in the model of a tilted WMO: missed cells
     43_24 202 → 351, 48_39 421 → 475, 49_39 311 → 363, 20_38 32 → 35.
-  - For the [ray of 60_1](#ray-60-1) (1988 rays the slack decides, right / wrong changes): only faces in the leaves the ray walks 0 / 0 at any tolerance from 0 to 0.1; only faces whose box comes within 0.01 yd of the segment's, as in the client's `BspQuery_Segment`, 2 / 133, within 0.03 2 / 89, 0.1 0 / 34; 22 properties of the faces and the model part nothing. The nearest triangle to the square's box is 4.3 yd off, so *near* does not split it.
+  - Before [steep ground split squares](#cover-steep), for the ray of 60_1's square (288, 252) (1988 rays the slack decides, right / wrong changes): only faces in the leaves the ray walks 0 / 0 at any tolerance from 0 to 0.1; only faces whose box comes within 0.01 yd of the segment's, as in the client's `BspQuery_Segment`, 2 / 133, within 0.03 2 / 89, 0.1 0 / 34; 22 properties of the faces and the model part nothing. The nearest triangle to the square's box is 4.3 yd off, so *near* does not split it.
   - Before the [slack](#ray-slack), for the squares it explains: whole yards in the model, the edge of the face the ray meets, slopes of the ray up to 0.02 (at best 3 of 35).
-  - **The chunk's box higher than its squares'** (32 cells a side; not adopted): 1.1 or 1.15 yd higher it splits that chunk (46_52 73 → 20 wrong, no cell changes on 13 other tiles), 1.07 yd does not, 1.2 yd gives 46_51 76 new wrong cells. One chunk hangs on it and the limit is no number a programmer would write. Grown on every side by 1 yd as bounding boxes: 60_1 20 → 252; from 16 cells a side on 46_51 +90, from 8 on +148.
+  - The same, for 59 squares the file splits and 375 it leaves open on uneven ground (`v/slscan.py`): the ray tilted with the slope or against it, by 0.05 to 1 of it, 150 to 362 wrong for 127; its start moved along the slope 125 to 209, towards the lowest or the highest cell 157 to 290, raised by half or all of the relief 133. The root's ray from any other of 1024 points of the chunk: at best 8 of 199 wrong, the centre 11.
+  - **The chunk's box higher than its squares'** (32 cells a side; not adopted; the chunk is split because of its steep first row): 1.1 or 1.15 yd higher it splits that chunk (46_52 73 → 20 wrong, no cell changes on 13 other tiles), 1.07 yd does not, 1.2 yd gives 46_51 76 new wrong cells. One chunk hangs on it and the limit is no number a programmer would write. Grown on every side by 1 yd as bounding boxes: 60_1 20 → 252; from 16 cells a side on 46_51 +90, from 8 on +148.
   - **Two faces at one place, 103,635 rays** of 12 tiles that go through one WMO and whose verdict the file gives: nearest face in the group's tree 63 wrong, all but a few with an up and a down face at the same distance; a nearer face has to be 0.001, 0.01, 0.03, 0.1 yd nearer 59, 90, 140, 305; the first leaf with a hit ends the walk 315; the first hit of the walk 6262; faces outside the leaves the ray goes through: the same 63.
   - Under water: near a WMO covers too 3891 cells too many, inside alone without the rule for 2 × 2 cells 851; the ray from the water's surface 1481 missed; from 0.1 yd higher or lower, half a cell aside, or over the terrain's true height all worse. "Faces up" from normal z 0.05 / 0.3 / 0.6 on: 46_52 983 / 3306 / 5104 wrong for 444.
   - M2 faces from 0.05 / 0.125 / 0.15 yd on: 20_38 241 / 197 / 226 wrong cells against 165 at 0.1; WMO faces from 0.1: 46_52 +56, 60_1 +50. A box smaller at the sides by 0.01 yd: 32_23 53 → 65 wrong.
