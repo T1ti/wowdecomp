@@ -104,5 +104,10 @@ Exact / emitted per tile. Recorded: 29_18 5734, 46_52 9189, 60_1 1048, 32_23 134
 | the 0.0316 yd of a clipped cutter's side are measured in 3D (`CLIP_EDGE_MIN2`, 2026-12-24) | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | +2 / −0 |
 | no fan triangles with a side under 0.1 yd (`FAN_MIN_EDGE`, 2026-12-24); 45_41 +2, 36_45 +1, 50_30 +1 | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
 | M2s under 1 yd wide before their scale neither make nor cut floors (`M2_MIN_WIDTH`, 2026-12-24), for the models left out by name | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
+| one float32 matrix places every object, a WMO's vertices and an M2's first corner summed (y + z) + x (`models.placement_matrix`, `models.place`, 2026-12-25); floors to the bit 39_30 1429 → 2404 of 2437, 20_38 2130 → 3070 of 3206, 49_39 2415 → 2854 of 3801 | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
+| a fan triangle whose cross product is under 0.001 does not count for a joined floor's normal (`MIN_CROSS`, 2026-12-25); 29_18 msur 285, 29_46 msur 2 | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
+| WMO parts under 0.01 yd² stay until the finish, so the last merge takes them too (2026-12-25); the order of 29_18: msur 1171 had stood at 2035 | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
+| the first merge matches corners within 5 mm, like the later ones (2026-12-25); floors to the bit 46_51 6502 → 6513 of 6575, 36_24 2822 → 2830 of 2868 | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
+| a model's floors without a link go after the finish, not before it (2026-12-25); 46_51 has the file's 6575 floors | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
 
 Blank cells: unchanged from the row above. Every single step, without the emitted counts: [history](wmo-floor-history.md#how-the-generator-was-built-step-by-step).
