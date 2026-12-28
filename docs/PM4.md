@@ -320,12 +320,12 @@ subtree depth-first, children in quadrant order. MPRL records follow the leaves'
 | 0x11 | ground covered by an object | the cover rule below |
 | 0x19 | deep liquid, the ground under it covered by a WMO | the same; the WMO wins where both cover (128 of 141 cells). Verified |
 
-<a id="cell-types"></a>**One type per 2 × 2 cells, or per cell next to an object (verified).** An ADT cell has four 2 × 2 squares, one per corner, each holding parts of the two ADT triangles that meet at that corner. A square is typed as a whole:
+<a id="cell-types"></a>**One type per 2 × 2 cells, or per cell where the cover splits them (verified).** An ADT cell has four 2 × 2 squares, one per corner, each holding parts of the two ADT triangles that meet at that corner. A square is typed as a whole:
 
 - **steep** when either triangle has normal z < 0.6018 (cos 53°; `pm4lib.quad_min_normal_z`);
 - **liquid** when the MH2O surface is more than **1.5 yd** (`WADE_DEPTH`) over the [bake's ground](#bake-ground) in all four cells.
 
-A square with a covered cell is split, and each of its cells is typed by its own triangle (the worse of two on a cell diagonal) and its own depth. Land cells of 32_23, 20_38 and 60_1, wrong in split squares: 0 of 8806 by the cell, 6 by the square; in whole
+<a id="split-squares"></a>A square that the [object cover](#object-cover) splits (an object near it, or its middle inside one), or that lies in an ADT hole, has a type per cell: each by its own triangle (the worse of two on a cell diagonal) and its own depth, **also when none of its four cells is covered in the end** (2026-12-29). With only the squares that hold a covered cell split instead, on the 280 tiles with terrain here and MPRR, 134 more cells are wrong and 7 fewer; 28_41 24 for 1, 43_24 925 for 906. 35 tiles are better, two worse: 20_38 215 → 217, where today's water is not the baked one, and 48_39 913 → 915, one square beside an M2. Land cells of 32_23, 20_38 and 60_1, wrong in split squares: 0 of 8806 by the cell, 6 by the square; in whole
 squares 3 of 695,176 by the square, 950 by the cell. The liquid bit is right in every cell of 32_23 and 46_45. Where the file has water and we have none (20_38 144 cells, 43_24 272, 28_23 1760, 50_14 4544) today's ADT has no MH2O: edited since the bake.
 
 <a id="bake-ground"></a>**The bake's ground (verified; `pm4gen.GROUND_POINTS`, `cell_ground`).** The bake uses one ground height per cell, in float32: the mean of two points of a 5 × 5 lattice over the ADT cell, the cell's two corners whose row + column is even. The 13 such points are each the middle of two of the ADT
@@ -408,7 +408,7 @@ one routine and tests an M2's placed triangles with another.
 
 **A square has its own box**, not the sum of its cells' (2026-12-24): leaves of 60_1 3586 → 3590 of 3595, 61_2 loses its last 9 missed cells, 31_23 gets 20 more right, 39_30 14, 46_45 1; 20_39 loses 14, 35_21 9, 21_38 6, 35_22 1, nearly all at trees. Five other heights of the box are worse or equal. Box sides in float32: cells right at a side on 11 tiles 14 wrong → 1 of 1256.
 
-**Every cell of 32_23, 46_52 and 60_1 is right.** On the other tiles checked cell by cell (46_51, 28_41, 29_41, 48_38, 49_51) the cover is right but for one cell of 28_41; what is left there is steep for walkable ground or the other way round, 88 cells, on 28_41 single cells next to an object.
+**Every cell of 32_23, 46_52 and 60_1 is right.** On the other tiles checked cell by cell (46_51, 28_41, 29_41, 48_38, 49_51) the cover is right but for one cell of 28_41; what is left there is steep for walkable ground or the other way round, 60 cells, none of them on 28_41.
 
 ## Ground contacts: MPRL
 
@@ -984,7 +984,7 @@ More witnesses with coordinates: [history](../Tools/PM4Research/wmo-floor-histor
    - `'expression'` instead of `'24'`: ND_VRYKUL_TOWER_01, TOWER_02 and DWELLING_01, ND_HUMAN_TOWNHALL, ND_WINTERORC_BARRACKS, ND_WINTERTAUREN_GUARDTOWER, ND_IRONDWARF_LARGEBUILDING, ND_NERUBIAN_TEMPLE06, ND_FORSAKEN_SHIPWRECK_CHUNK02, REDRIDGE_BARRACKS, REDRIDGE_TOWNHALL, BLACKROCKORCGREATHALL, SLAUGHTERHOUSE. All of them are in patch.MPQ and in no later one; the 12 of patch-2 and patch-3 are all `'24'`, and 16 of patch.MPQ too: the tool changed while the files of patch.MPQ were made;
    - `'expression'` instead of `'sse'`: SHIPWRECK_A, PIRATESHIP_PLANK, ND_WINTERTAUREN_SMOKEHUT; `'24'` instead of `'expression'`: ND_VRYKUL_CLIFFHANG02.
    - **The export's date would tell, and the client does not have it:** the archives' file times are all 0, the blocks of patch.MPQ stand in alphabetical order. Of 150 numbers from the files (MOHD, MOGP, MOPY, MOBA, MOBN, MOVI's order, the vertex colors, the archive) none parts the 16 from the 13 with fewer than 8 errors. Older versions of the same WMOs in lichking.MPQ have other geometry. The planes of the portals (MOPT) show the exporter's own rounding: products kept in `'expression'` models (75 of 76), rounded in `'sse'` ones (6 of 8), but in patch.MPQ kept in both kinds.
-4. Steep or walkable: single cells next to an object on tiles with cliffs (28_41 24, 46_51 21), the cover being right.
+4. Steep or walkable: triangles close to the limit (48_38 28 cells, 46_51 20), the cover being right.
 5. Floors under WMO liquid: whether they cut others, and the smallest normal z (between 0.144 and 0.300).
 6. WMO floors: why 22_18 breaks the 10 mm and small-corner limits.
 7. MSUR order: right on the five tiles (2026-12-25). 29_18 msur 1171 had stood at 2035: a cut leaves a sliver of 0.0043 yd² beside it, which the last merge joins to it, in the sliver's place. We had dropped WMO parts under 0.01 yd² before that merge; only the [finish](#finish) after it does. Other tiles: 47_52 1, 20_38 2, 36_24 2, 49_39 3 polygons out of order.

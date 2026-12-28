@@ -633,7 +633,7 @@ def object_cover(x, y, objs, gz, deep, steep):
     open as a whole when all its ground is walkable or it is 2 cells wide, any other square is split. A cell reached at the bottom is covered when
     it is near or inside. Under deep liquid a WMO's triangles nearby split the squares over 2 cells only, and do not cover.
     gz: the ground of the cells (cell_ground); deep: cells under deep liquid; steep: cells too steep to walk on.
-    Returns 512 x 512 masks: covered by an M2, by a WMO, near, inside."""
+    Returns 512 x 512 masks: covered by an M2, by a WMO, near, inside, in a square of 2 x 2 cells that is split."""
     objs = _solid(objs)
     under, over = np.full((2, CELLS, CELLS), np.inf)      # at the low corner of a cell: the lowest and highest ground of the square whose centre it is
     for s in (2, 4, 8, 16, 32):
@@ -671,7 +671,7 @@ def object_cover(x, y, objs, gz, deep, steep):
         if s > 2:
             out &= ~unwalkable.reshape(n, s, n, s).any((1, 3))
         is_open |= np.kron(out, np.ones((s, s), bool))
-    return (covers['m2'] | cell['m2']) & ~is_open, (covers['wmo'] | cell['wmo']) & ~is_open, near_any, cell['m2'] | cell['wmo']
+    return (covers['m2'] | cell['m2']) & ~is_open, (covers['wmo'] | cell['wmo']) & ~is_open, near_any, cell['m2'] | cell['wmo'], ~is_open
 
 
 def terrain_types(x, y, objs=None):
@@ -679,7 +679,8 @@ def terrain_types(x, y, objs=None):
 
     One type per 2 x 2-cell square, which holds the two ADT triangles of a corner of the ADT cell: 0x05 steep when either triangle
     has normal z under cos 53 deg, else 0x03 walkable; 0x09 when the MH2O liquid is more than WADE_DEPTH deep in all four cells.
-    A square with a covered cell is split: each of its cells by its own triangle and depth. Covered (ADT holes, object_cover()):
+    A square that object_cover() splits, or with an ADT hole, has a type per cell, by its own triangle and depth, also when none of the
+    four is covered. Covered (ADT holes, object_cover()):
     0x11, under deep liquid 0x19 by a WMO, else 0x29.
     Returns (types, liquid quarter-yards, details dict)."""
     g = adt_grid(x, y)
@@ -694,14 +695,14 @@ def terrain_types(x, y, objs=None):
     wmo = np.zeros((CELLS, CELLS), bool)
     det = dict(gz=gz, wl=wl)
     det['band'] = det['inside'] = np.zeros((CELLS, CELLS), bool)
-    steep = quad_min_normal_z(H, inner) < WALKABLE
+    steep, split = quad_min_normal_z(H, inner) < WALKABLE, False
     if objs:
-        m2, wmo, det['band'], det['inside'] = object_cover(x, y, objs, gz, deep, steep)
+        m2, wmo, det['band'], det['inside'], split = object_cover(x, y, objs, gz, deep, steep)
         cover = cover | m2 | wmo
 
     def square(m, f):
         return np.kron(f(m.reshape(CELLS // 2, 2, CELLS // 2, 2), axis=(1, 3)), np.ones((2, 2), bool))
-    split = square(cover, np.any)
+    split = split | square(cover, np.any)
     liq = np.where(split, deep, square(deep, np.all))
     steep = np.where(split, cell_normal_z(H, inner) < WALKABLE, steep)
     T = np.where(liq, np.where(wmo, 0x19, np.where(cover, 0x29, 0x09)), np.where(cover, 0x11, np.where(steep, 5, 3))).astype(np.int32)
