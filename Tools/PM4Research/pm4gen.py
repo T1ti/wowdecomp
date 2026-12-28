@@ -60,6 +60,7 @@ WMO_LIQUID_WALKABLE = 0.25  # its smallest normal z (a guess: the files keep 0.3
 WMO_LIQUID_TILE = 4.1666667  # yd: a side of a WMO liquid's tile
 WMO_RAY_SLACK = 0.01   # a ray hits a WMO's triangle for barycentric u, v >= -this, u + v <= 1 + this (an M2's only inside it)
 COVER_BAND = 2.0                    # yd over the ground in which an object's triangle covers a cell ...
+COVER_RAY = 1000.0   # yd: the ray of the cover, straight up from the middle of a square's lowest ground
 COVER_M2_FROM = 0.1                 # ... an M2's from this height on (a WMO's from the ground)
 WADE_DEPTH = 1.5                    # yd: water is liquid (0x08) where it is deeper
 CONTACT_REACH = 2.0                 # yd between a leaf's square and a polygon's bounding box
@@ -443,12 +444,11 @@ def _clip_box(ring, sides):
 
 def cell_ground(H, inner):
     """The bake's ground (CELLS x CELLS), in float32: of the cells, each the mean of the two lattice points among its corners, used for the liquid
-    depth, the cover and the contacts, and at their low corners, right where the bake has a lattice point (the centres of the quadtree's
-    squares), 0 elsewhere."""
+    depth, the cover and the contacts."""
     V = np.stack([H[:-1, :-1], H[:-1, 1:], H[1:, :-1], H[1:, 1:], inner], -1).astype(np.float32).astype(np.float64)
     points = np.einsum('abv,ijv->abij', V, _LATTICE).astype(np.float32).astype(np.float64)
     cells = ((points[..., :4, :4] + points[..., :4, 1:] + points[..., 1:, :4] + points[..., 1:, 1:]) / 2).astype(np.float32).astype(np.float64)
-    return [g.transpose(0, 2, 1, 3).reshape(CELLS, CELLS) for g in (cells, points[..., :4, :4])]
+    return cells.transpose(0, 2, 1, 3).reshape(CELLS, CELLS)
 
 
 def cell_normal_z(H, inner):
@@ -467,8 +467,8 @@ def _float32(v):
 
 
 def _ray_starts(centres, m):
-    """The rays' starts (stored frame, float32) in a WMO's model, and their direction there: through the inverse of its matrix
-    (models.placement_matrix), every operation in float32."""
+    """Points (stored frame, float32) in a WMO's model, and the way up there: through the inverse of its matrix (models.placement_matrix),
+    every operation in float32."""
     f, M = _float32, models.placement_matrix(m)
     p = [float(f(m['pos'][k])) for k in (2, 0, 1)]
     out = []
@@ -478,9 +478,10 @@ def _ray_starts(centres, m):
     return np.stack(out, 1), np.array(M[2])
 
 
-def _plane_distance(T, o, d):
-    """How far along the ray (o, d) the planes of the triangles T are, in float32: the plane is (b - a) x (c - a) times the reciprocal of its
-    length (which alone is not rounded on the way), through a."""
+def _segment_distance(T, start, end):
+    """Where the segments from start to end cross the planes of the triangles T, as a share of their length: a / (a - b), a and b the ends' distances
+    from the plane, in float32 (x + y + z for a, x + z + y for b). The plane is (b - a) x (c - a) times the reciprocal of its length (which alone is not rounded on the way),
+    through a."""
     f = _float32
     u, v = f(T[:, 1] - T[:, 0]), f(T[:, 2] - T[:, 0])
     n = np.stack([f(f(u[:, i] * v[:, j]) - f(u[:, j] * v[:, i])) for i, j in ((1, 2), (2, 0), (0, 1))], 1)
@@ -488,8 +489,9 @@ def _plane_distance(T, o, d):
         n = f(n * f(1.0 / np.sqrt((n * n).sum(1)))[:, None])
         q = f(n * T[:, 0])
         plane = -f(f(q[:, 1] + q[:, 2]) + q[:, 0])
-        q, e = f(n * o), f(n * d)
-        return f(-f(f(f(q[:, 0] + q[:, 1]) + q[:, 2]) + plane) / f(f(e[:, 0] + e[:, 1]) + e[:, 2]))
+        a, b = f(n * start), f(n * end)
+        a, b = f(f(f(a[:, 0] + a[:, 1]) + a[:, 2]) + plane), f(f(f(b[:, 0] + b[:, 2]) + b[:, 1]) + plane)
+        return f(a / f(a - b))
 
 
 def _triangle_distance(T, o):
@@ -503,7 +505,7 @@ def _triangle_distance(T, o):
 
 
 def _cover_centres(x, y, ground, corner):
-    """The points the cover asks at (stored frame, float32): the cells' centres, or their low corners, which are the centres of the larger squares."""
+    """The points the cover asks from (stored frame, float32): the cells' centres, or their low corners, which are the centres of the larger squares."""
     def axis(tile):
         if corner:
             return np.array([_f32(leaf_range(tile, i, 1)[0]) for i in range(CELLS)])
@@ -577,14 +579,15 @@ def _first_faces(o, centres, S, c, j, z, up):
         t = _triangle_distance(_float32(S[j]), centres[c])
     else:
         starts, way = _ray_starts(centres, o['m'])
+        ends = _ray_starts(np.c_[centres[:, :2], _float32(centres[:, 2] + COVER_RAY)], o['m'])[0]
         L = _float32(wmo_collision(o['m']['file'])[2])
         boxes = np.array([g['box'] for g in o['groups']])
         k = _enters_box(starts[c], way, boxes[o['group'][j]]) & _ray_meets(L[j], starts[c], way)
         if not k.any():
             return np.zeros(0, int)
         c, j, z = c[k], j[k], z[k]
-        t = _plane_distance(L[j], starts[c], way)
-    t = np.where(np.isfinite(t), t, z - centres[c, 2])
+        t = _segment_distance(L[j], starts[c], ends[c])
+    t = np.where(np.isfinite(t), t, (z - centres[c, 2]) / (COVER_RAY if o['kind'] == 'wmo' else 1.0))
     low = np.full(len(centres), np.inf)
     np.minimum.at(low, c, t)
     k = np.flatnonzero(t == low[c])
@@ -599,8 +602,7 @@ def _first_faces(o, centres, S, c, j, z, up):
         else:
             g = o['group'][q].max()
             at = {int(o['movi'][i]): i for i in q if o['group'][i] == g}
-            s = starts[c[a]]
-            seen = [at[i] for i in _tree_faces(o['groups'][g], s, s + way * 1000.0) if i in at]
+            seen = [at[i] for i in _tree_faces(o['groups'][g], starts[c[a]], ends[c[a]]) if i in at]
             done, hit = set(), q[-1]
             for i in seen:
                 if i not in done:                    # a face in several leaves is tried once
@@ -611,18 +613,20 @@ def _first_faces(o, centres, S, c, j, z, up):
     return np.array(out, int)
 
 
-def object_cover(x, y, objs, gz, gc, deep):
+def object_cover(x, y, objs, gz, deep):
     """Cells covered by an object (docs/PM4.md, "Terrain: MPRR", object cover), from two tests of a square of the quadtree:
       near:   a collision triangle comes into its box, from its lowest ground to COVER_BAND over its highest (cover_cells); of an M2 it must reach
               COVER_M2_FROM over the box's bottom;
-      inside: going straight up from the ground at its centre, the first triangle of some object is met from behind (it
-              faces up: an M2's as placed, a WMO's in the model, where a triangle also counts WMO_RAY_SLACK past its edges). Per object; of two triangles at one height the one facing down counts.
+      inside: going COVER_RAY straight up from the middle of its box's bottom, the first triangle of some object is met from behind (it
+              faces up: an M2's as placed, a WMO's in the model, where a triangle also counts WMO_RAY_SLACK past its edges). Per object.
     They run down from the chunk (32 cells): a square with no triangle near it whose centre is not inside is
     open as a whole, any other square is split. A cell reached at the bottom is covered when it is near or inside. Under deep
     liquid a WMO's triangles nearby split the squares over 2 cells only, and do not cover.
-    gz: the ground of the cells (cell_ground); gc: at the cells' low corners (a square's centre is the low corner of a cell);
-    deep: cells under deep liquid. Returns 512 x 512 masks: covered by an M2, by a WMO, near, inside."""
+    gz: the ground of the cells (cell_ground); deep: cells under deep liquid. Returns 512 x 512 masks: covered by an M2, by a WMO, near, inside."""
     objs = _solid(objs)
+    under = np.full((CELLS, CELLS), np.inf)          # at the low corner of a cell: the lowest ground of the square whose centre it is
+    for s in (2, 4, 8, 16, 32):
+        under[s // 2::s, s // 2::s] = gz.reshape(CELLS // s, s, CELLS // s, s).min((1, 3))
     near = {k: np.zeros((CELLS, CELLS), bool) for k in ('m2', 'wmo')}
     inside = {k: np.zeros((2, CELLS * CELLS), bool) for k in near}        # at the centres, at the low corners
     for o in objs:
@@ -632,11 +636,11 @@ def object_cover(x, y, objs, gz, gc, deep):
         S = to_stored(o['tris'])
         near[kind] |= cover_cells(S, x, y, gz, _float32(gz + COVER_BAND), COVER_M2_FROM if kind == 'm2' else 0.0)
         up = np.cross(S[:, 1] - S[:, 0], S[:, 2] - S[:, 0]) @ (np.array(models.placement_matrix(o['m']))[:, 2] if kind == 'wmo' else [0, 0, 1]) > 0
-        for k, (g, shift) in enumerate(((gz, 0.0), (gc, CELL / 2))):
+        for k, (g, shift) in enumerate(((gz, 0.0), (under, CELL / 2))):
             c, j, z = rasterize(S + [shift, shift, 0.0], x, y, 2 * WMO_RAY_SLACK if kind == 'wmo' else 1e-9)      # a WMO's: _ray_meets
-            m = z >= g.ravel()[c]
+            m = (z >= g.ravel()[c]) & (z <= g.ravel()[c] + COVER_RAY)
             c, j, z = c[m], j[m], z[m]
-            inside[kind][k][_first_faces(o, _cover_centres(x, y, g, k), S, c, j, z, up)] = True
+            inside[kind][k][_first_faces(o, _cover_centres(x, y, np.where(np.isinf(g), 0.0, g), k), S, c, j, z, up)] = True
     cell, corner = ({k: q[i].reshape(CELLS, CELLS) for k, q in inside.items()} for i in (0, 1))
     near_any, centre = near['m2'] | near['wmo'], corner['m2'] | corner['wmo']
     covers = dict(m2=near['m2'], wmo=near['wmo'] & ~deep)
@@ -644,13 +648,13 @@ def object_cover(x, y, objs, gz, gc, deep):
     while s < 32:
         s *= 2
         n = CELLS // s
-        ground, under = gz.reshape(n, s, n, s), deep.reshape(n, s, n, s).all((1, 3))
+        ground, wet = gz.reshape(n, s, n, s), deep.reshape(n, s, n, s).all((1, 3))
         low, high = ground.min((1, 3)), _float32(ground.max((1, 3)) + COVER_BAND)
         near = {k: q.reshape(n, 2, n, 2).any((1, 3)) for k, q in near.items()}           # what comes into a cell comes into its square
         for o in objs:
             if len(o['tris']):
                 near[o['kind']] = cover_cells(to_stored(o['tris']), x, y, low, high, COVER_M2_FROM if o['kind'] == 'm2' else 0.0, near[o['kind']])
-        out = ~(near['m2'] | near['wmo'] & ~(under & (s == 2))) & ~centre[s // 2::s, s // 2::s]
+        out = ~(near['m2'] | near['wmo'] & ~(wet & (s == 2))) & ~centre[s // 2::s, s // 2::s]
         is_open |= np.kron(out, np.ones((s, s), bool))
     return (covers['m2'] | cell['m2']) & ~is_open, (covers['wmo'] | cell['wmo']) & ~is_open, near_any, cell['m2'] | cell['wmo']
 
@@ -667,7 +671,7 @@ def terrain_types(x, y, objs=None):
     if g is None:
         return None, None, {}
     H, inner, holes, flags = g
-    gz, gc = cell_ground(H, inner)
+    gz = cell_ground(H, inner)
     R = adt_liquid(x, y)
     wl = np.kron(R['hmax'], np.ones((4, 4)))
     deep = np.kron(R['mask'], np.ones((4, 4), bool)) & (np.nan_to_num(wl, nan=-1e9) - gz > WADE_DEPTH)
@@ -676,7 +680,7 @@ def terrain_types(x, y, objs=None):
     det = dict(gz=gz, wl=wl)
     det['band'] = det['inside'] = np.zeros((CELLS, CELLS), bool)
     if objs:
-        m2, wmo, det['band'], det['inside'] = object_cover(x, y, objs, gz, gc, deep)
+        m2, wmo, det['band'], det['inside'] = object_cover(x, y, objs, gz, deep)
         cover = cover | m2 | wmo
 
     def square(m, f):

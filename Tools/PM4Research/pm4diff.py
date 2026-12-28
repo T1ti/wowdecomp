@@ -204,7 +204,7 @@ def diff_mprl(x, y, p, objs):
     leaves, raw, leaf = blizzard_leaves(p)
     polys = [p.polygon(i) for i in range(len(p.msur))]
     t0 = time.time()
-    gen = G.contacts(x, y, leaves, polys, p.mscn[:len(polys)], p.msur['nrm'], p.msur['d'], G.cell_ground(H, inner)[0], G.sight(objs),
+    gen = G.contacts(x, y, leaves, polys, p.mscn[:len(polys)], p.msur['nrm'], p.msur['d'], G.cell_ground(H, inner), G.sight(objs),
                      np.kron(G.adt_liquid(x, y)['hmax'], np.ones((4, 4))))
     owner = mprl_owner(p, raw, leaf)
     real = {}
