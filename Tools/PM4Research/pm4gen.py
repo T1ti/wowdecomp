@@ -1551,7 +1551,8 @@ def _ring_merge(rings, classes, made=None, ranks=None, tol=None):
     """The directed merge: [(ring, members)]. Receivers are visited in list order; each grows while it can: across its edges in order from corner 0,
     the donor is the first polygon of the same class that shares exactly that edge, whose corners all lie within PLANE_TOL of the receiver's plane
     (floor_frame), and the joined ring must stay convex with 3 corners or more (_join_turns). On an edge the first one made comes first, as for the cut:
-    by ranks (default: list order), then those that this merge has joined.
+    by ranks (default: list order), then those that this merge has joined. With ranks (parts of a cut) it looks at all edges for polygons that
+    come after it in the list, and only then for earlier ones.
     Rings keep their own corners: two match when they are within tol on every axis; at a joint
     the receiver's corners stay, so its later corner tests use them. made: per ring, whether a merge or a cut made it (floor_frame); None: all."""
     tol = RING_MERGE_TOL if tol is None else tol
@@ -1582,11 +1583,11 @@ def _ring_merge(rings, classes, made=None, ranks=None, tol=None):
             if not frame:
                 break
             joined, by_corner = None, [around(q) for q in loop]
-            for k, a in enumerate(loop):
-                b = loop[(k + 1) % len(loop)]
+            for passed, k in itertools.product((False, True) if ranks else (None,), range(len(loop))):      # with ranks first those still to come
+                a, b = loop[k], loop[(k + 1) % len(loop)]
                 for j in sorted(by_corner[k] & by_corner[(k + 1) % len(loop)], key=lambda j: (len(members[j]) > 1, ranks[j] if ranks else j)):
                     donor = loops[j]
-                    if i == j or classes[i] != classes[j]:
+                    if i == j or classes[i] != classes[j] or passed is (j > i):
                         continue
                     at = [n for n, q in enumerate(donor) if near(q, b) and near(donor[(n + 1) % len(donor)], a)]
                     if not at or sum(any(near(p, q) for q in donor) for p in loop) != 2:

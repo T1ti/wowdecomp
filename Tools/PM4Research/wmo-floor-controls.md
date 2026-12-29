@@ -122,5 +122,6 @@ Exact / emitted per tile. Recorded: 29_18 5734, 46_52 9189, 60_1 1048, 32_23 134
 | an M2 that only 3.3.5 has off its place takes the 7.3.5 client's collision mesh: ROWBOAT01 (2026-12-29); its five tiles 119 fewer missed, 173 fewer false, the five here unchanged | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
 | every polygon of a list cuts, also one the finish would drop (2026-12-29); 42_49 +17 floors, −14 false, 54_22 and 41_50 +1, −1 each, no tile worse | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
 | a search of the tile's tree finds 4096 polygons at most, for cuts and links (2026-12-29); 42_49 +11 floors, −17 false, no other tile has as many | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
+| the merges after a cut (stage 1's last, the tile's last) try all edges for polygons later in the list first (2026-12-29); 35_44 3082 → 3084 of 3084, no other WMO changes | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
 
 Blank cells: unchanged from the row above. Every single step, without the emitted counts: [history](wmo-floor-history.md#how-the-generator-was-built-step-by-step).
