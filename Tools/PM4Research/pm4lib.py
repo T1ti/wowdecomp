@@ -317,10 +317,34 @@ def bake_scale(stored):
     which stores 0.56 (573) as 572. One more than the stored number when that is a two-decimal scale the rounding stores so."""
     s = stored + 1
     k = -(-s * 100 // 1024)
-    return s if k * 1024 // 100 == s and (9 * s + 8) // 16 * 16 // 9 == stored else stored
+    return s if k * 1024 // 100 == s and stored_scale(s) == stored else stored
 
 
-def objects(x, y):
+def stored_scale(s):
+    """What the Cataclysm _obj0 stores for the scale s: rounded to 1/576, written back in 1/1024 and cut to a whole number."""
+    return (9 * s + 8) // 16 * 16 // 9
+
+
+def scale_key(model, turn, stored):
+    """A placement as source_scales.txt knows it: the model's name, its turns (the one about the up axis but for quarter turns), its stored scale."""
+    name = model.replace('/', '\\').split('\\')[-1].upper().replace('.MDX', '.M2').replace('.MDL', '.M2')
+    return (name, *(round(round(turn[i] % full, 2) % full, 2) for i, full in ((0, 360), (2, 360), (1, 90))), stored)
+
+
+_source_scales = {}
+
+
+def source_scale(model, turn, stored):
+    """The MDDF scale the bake read: the one of the placement this one was pasted from, where an older client has it and it is not
+    bake_scale()'s (source_scales.txt, written by source_scales.py), else bake_scale()."""
+    if not _source_scales:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'source_scales.txt')) as f:
+            for model_, *turns, s in (line.split('\t') for line in f.read().splitlines()):
+                _source_scales[(model_, *map(float, turns), stored_scale(int(s)))] = int(s)
+    return _source_scales.get(scale_key(model, turn, stored)) or bake_scale(stored)
+
+
+def objects(x, y, raw=False):
     """The tile's _obj0 placements: {'modf': [...], 'mddf': [...]} with model file names; None without the file."""
     p = adt_path(x, y, '_obj0')
     if not os.path.exists(p):
@@ -343,7 +367,7 @@ def objects(x, y):
         elif cid == 'MDDF':
             for i in range(0, len(d), 36):
                 r = struct.unpack_from('<2I3f3f2H', d, i)
-                out['mddf'].append(dict(name=r[0], uid=r[1], pos=r[2:5], rot=r[5:8], scale=bake_scale(r[8]), flags=r[9]))
+                out['mddf'].append(dict(name=r[0], uid=r[1], pos=r[2:5], rot=r[5:8], scale=r[8], flags=r[9]))
 
     def name(blob, ids, i):
         o = ids[i]
@@ -352,4 +376,6 @@ def objects(x, y):
         m['file'] = name(out['mwmo'], out['mwid'], m['name'])
     for m in out['mddf']:
         m['file'] = name(out['mmdx'], out['mmid'], m['name'])
+        if not raw:
+            m['scale'] = source_scale(m['file'], m['rot'], m['scale'])
     return out
