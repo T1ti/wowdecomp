@@ -2660,7 +2660,7 @@ def _ring_area(R):
 
 def _facing_edges(polys):
     """The (A, e, B, f, near) to try for a portal. near: both ends of B's edge f within LINK_COLLINEAR of the plane of A's edge e, and the two
-    opposed; else f is B's edge most opposed to e, and some of it lies up to LINK_GAP in front of e. Also (A, e, B) of the shared edges:
+    opposed or at a right angle; else f is B's edge most opposed to e, and some of it lies up to LINK_GAP in front of e. Also (A, e, B) of the shared edges:
     both ends the same points (_PointPool)."""
     n = np.array([len(p) for p in polys])
     st = np.r_[0, np.cumsum(n)]
@@ -2688,7 +2688,7 @@ def _facing_edges(polys):
         g0, g1 = (np.einsum('ikj,ij->ik', (E[b] - a0)[:, :, :2], out) for E in (E0, E1))
         s0, s1 = (np.einsum('ikj,ij->ik', (E[b] - a0)[:, :, :2], along) for E in (E0, E1))
         beside = (np.maximum(s0, s1) > -.02) & (np.minimum(s0, s1) < ln[ia][:, None] + .02) & (dot < 0)
-        near = (dot < 0) & (np.maximum(abs(g0), abs(g1)) < LINK_COLLINEAR + .02)         # link_floors measures it in float32
+        near = (dot <= 0) & (np.maximum(abs(g0), abs(g1)) < LINK_COLLINEAR + .02)         # link_floors measures it in float32
         most = np.zeros_like(near)
         most[np.arange(len(a)), dot.argmin(1)] = True
         gap = beside & most & (np.maximum(g0, g1) > -.02) & (np.minimum(g0, g1) < LINK_GAP + .02)
