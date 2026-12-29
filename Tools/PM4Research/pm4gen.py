@@ -173,6 +173,7 @@ WMO_OWN_INPLACE = 'passes'
 OWN_CUT_ORDER = 'tree'
 OWN_TREE_LEAF = 2    # a node of _Tree this many whole yards long (high - low) or less is a leaf: a WMO's own cut
 TILE_TREE_DEPTH = 8  # the tree of a tile, for the cut over the tile and its links, is halved this often everywhere; None: the order the polygons were made
+TREE_FIND_MAX = 4096  # a search of the tile's tree, for cutters or links, finds this many polygons at most: leaf by leaf, each polygon once
 OWN_PASS_LIMIT = 200  # safety: passes over one list (_own_cut_passes, _list_passes)
 # the writer's finish_polygon (edges under MIN_EDGE collapsed, polygons under MIN_AREA_3D dropped) on each stage-1
 # polygon in model space before stage 2 fans it (5 tiles +26 / -18; the edge limit peaks at MIN_EDGE: 46_52 0.08 6808,
@@ -2094,6 +2095,53 @@ class _Tree:
             self.paths[cell] = path
         return path
 
+    def leaves(self):
+        """The leaves in reading order: their low and their high corners."""
+        out, nodes = [], [(self.low, self.high, 0)]
+        while nodes:
+            a, b, depth = nodes.pop()
+            k = max((1, 2, 0), key=lambda k: b[k] - a[k])
+            if b[k] - a[k] <= self.leaf or depth == self.depth:
+                out.append((a, b))
+                continue
+            mid = (a[k] + b[k]) >> 1
+            nodes += [(a[:k] + [mid + 1] + a[k + 1:], b, depth + 1), (a, b[:k] + [mid] + b[k + 1:], depth + 1)]
+        return np.array(out).transpose(1, 0, 2)
+
+
+class _Finds:
+    """What a search of the tile's _Tree finds when the leaves of the floor's box hold more than TREE_FIND_MAX polygons: leaf by leaf in reading
+    order, in a leaf the polygons as they were made, each once, until TREE_FIND_MAX are found. inside: leaf x polygon."""
+
+    def __init__(self, tree, size):
+        self.low, self.high = tree.leaves()
+        self.inside, self.held = np.zeros((len(self.low), size), bool), np.zeros(len(self.low), int)
+
+    def enter(self, k, box):
+        if k >= self.inside.shape[1]:
+            self.inside = np.concatenate([self.inside, np.zeros_like(self.inside)], axis=1)
+        touched = np.all((self.low <= np.trunc(box[3:] + 1.0)) & (self.high >= np.trunc(box[:3] - 1.0)), axis=1)
+        self.inside[:, k] = touched
+        self.held += touched
+
+    def leave(self, k):
+        self.held -= self.inside[:, k]
+
+    def of(self, k, listed, place):
+        """The polygons, as a mask over listed, that a search with polygon k's box finds; None: all that its leaves hold. place: when each was made."""
+        leaves, n, left = np.flatnonzero(self.inside[:, k]), len(listed), TREE_FIND_MAX
+        if self.held[leaves].sum() <= left:
+            return None
+        found = np.zeros(n, bool)
+        for leaf in leaves:
+            new = np.flatnonzero(self.inside[leaf, :n] & listed & ~found)
+            if len(new) >= left:
+                found[new[np.argsort(place[new])[:left]]] = True
+                break
+            found[new] = True
+            left -= len(new)
+        return found
+
 
 def _own_cut_passes(receivers, receiver_groups, cutters, cutter_groups, *, subdivision, **options):
     """A WMO's own cut (WMO_OWN_INPLACE='passes'): [(receiver row, piece)] in list order, with _CUT_TAGS and _CUT_RANKS.
@@ -2329,28 +2377,36 @@ def _is_floor(source, S):
 
 
 def _list_passes(walk, tree=None):
-    """The passes of _one_list over its entries: the list as it ends. tree: the _Tree the cutters come out of."""
+    """The passes of _one_list over its entries: the list as it ends. tree: the _Tree the cutters come out of (_Finds: how many)."""
     entries = list(walk)
     n = len(entries)
     size = 2 * n + 16
     box, listed = np.zeros((size, 6)), np.zeros(size, bool)
-    number = {}
+    number, finds = {}, _Finds(tree, size) if tree else None
+    place = np.arange(size)       # when a polygon was made, by its rank
+    place[sorted(range(n), key=lambda k: entries[k].rank)] = np.arange(n)
 
     def enter(k, e):
         number[id(e)] = k
         box[k], listed[k] = e.box, True
+        if finds:
+            finds.enter(k, e.box)
     for k, e in enumerate(entries):
         enter(k, e)
-    misses, fresh, changed = set(), set(), None
+    misses, fresh, crowded, changed = set(), set(), set(), None
     for _ in range(OWN_PASS_LIMIT):
         front, left, now = [], [], []
         for e in walk:
             k, b, parts = number[id(e)], e.box, None
-            # speed: only a new part, or a polygon something changed near in the last pass, is looked at again
-            if not e.source.cls & 0x04 and (changed is None or id(e) in fresh or np.any(np.all((changed[:, 3:5] >= b[:2]) & (changed[:, :2] <= b[3:5]), axis=1))):
+            # speed: only a new part, a polygon something changed near in the last pass, or one that did not find all, is looked at again
+            if not e.source.cls & 0x04 and (changed is None or id(e) in fresh or k in crowded or np.any(np.all((changed[:, 3:5] >= b[:2]) & (changed[:, :2] <= b[3:5]), axis=1))):
                 near = (listed[:n] & np.all((box[:n, 3:5] >= b[:2]) & (box[:n, :2] <= b[3:5]), axis=1) &
                         (box[:n, 5] >= b[2] - 1) & (box[:n, 2] <= b[5] + M2_CLEARANCE + 1))     # a joined floor's plane can pass its corners
                 near[k] = False
+                found = finds.of(k, listed[:n], place) if finds else None
+                if found is not None:
+                    near &= found
+                    crowded.add(k)
                 order = lambda c: (tree.first(b, entries[c].box) if tree else 0, entries[c].rank)
                 for c in sorted(np.flatnonzero(near).tolist(), key=order):
                     if (k, c) in misses:
@@ -2364,10 +2420,13 @@ def _list_passes(walk, tree=None):
                 left.append(e)
                 continue
             listed[k] = False
+            if finds:
+                finds.leave(k)
             now.append(b)
             for Q in parts:
                 if n == len(box):
                     box, listed = (np.concatenate([a, np.zeros_like(a)]) for a in (box, listed))
+                    place = np.concatenate([place, np.arange(n, 2 * n)])
                 part = _Entry(e.source, Q, (1, n), True)
                 entries.append(part)
                 enter(n, part)
@@ -2674,11 +2733,11 @@ class sight:
         return out
 
 
-def link_floors(polys, tris, order, centres=None, made=None, lone=None, surfaces=None):
+def link_floors(polys, tris, order, centres=None, made=None, lone=None, surfaces=None, met=None):
     """The links of a set of floor polygons (stored frame, or a model's): {(A, B): (flags, e, portal or None, f)}, both directions.
     tris: the collision triangles that block a sight line, or what has a hit(A, B) like SegmentTest. centres: the polygons' graph points
     (default fan_centre); made: per polygon, see floor_frame (default all). order: f(a, b) -> sort key, the order in which polygon a meets the
-    others. lone: f(a, b), this link stays without its counterpart. surfaces: per polygon the height of the liquid over it, or None. flags: 1 a full shared edge, else 2 collinear or 4 over a gap, + 8 when the portal opens over a step of LINK_STEP (docs/PM4.md; 0x10, both in a destructible building, is not made)."""
+    others. met: f(a, b), polygon a meets b at all (default: always). lone: f(a, b), this link stays without its counterpart. surfaces: per polygon the height of the liquid over it, or None. flags: 1 a full shared edge, else 2 collinear or 4 over a gap, + 8 when the portal opens over a step of LINK_STEP (docs/PM4.md; 0x10, both in a destructible building, is not made)."""
     polys = [np.asarray(p, float) for p in polys]
     if len(polys) < 2:
         return {}
@@ -2686,6 +2745,8 @@ def link_floors(polys, tris, order, centres=None, made=None, lone=None, surfaces
     seg = tris if hasattr(tris, 'hit') else SegmentTest(tris)
     surfaces = surfaces or [None] * len(polys)
     found, shared = _facing_edges(polys)
+    if met:
+        found, shared = [t for t in found if met(t[0], t[2])], [t for t in shared if met(t[0], t[2])]
     first = {}              # an edge has one shared link: to the first of the others that have it too
     for a, e, b in sorted(shared, key=lambda t: (t[0], t[1], order(t[0], t[2]))):
         first.setdefault((a, e), b)
@@ -2825,9 +2886,23 @@ def tile_links(x, y, polys, objs, around=None):
     def order(a, b):        # leaf by leaf of the owner's tile over its box; in a leaf its own polygons as they were made, then the other tiles' by index
         t, (s, j) = tiles[a][0], tiles[b]
         return trees[t].first(box[a], box[b]), s != t, s, sets[b]['rank'] if s == t else (j,)
+
+    finds, everything, seen = _Finds(trees[x, y], len(sets)) if len(sets) > TREE_FIND_MAX else None, np.ones(len(sets), bool), {}
+    if finds:
+        place = np.empty(len(sets), int)
+        place[sorted(range(len(sets)), key=lambda b: (tiles[b][0] != (x, y), tiles[b][0], sets[b]['rank'] if tiles[b][0] == (x, y) else (tiles[b][1],)))] = np.arange(len(sets))
+        for b, q in enumerate(box):
+            finds.enter(b, np.array(q))
+
+    def met(a, b):          # of the neighbour tiles only the floors near the border are here, so their searches count as complete
+        if a >= len(polys):
+            return True
+        if a not in seen:
+            seen[a] = finds.of(a, everything, place)
+        return seen[a] is None or bool(seen[a][b])
     out = [[] for _ in polys]
     for (a, b), (flags, e, portal, _) in link_floors([q['raw'] for q in sets], sight(solid), order, [q['mscn'] for q in sets], [q['made'] for q in sets],
-                                                       lambda a, b: tiles[a][0] != tiles[b][0], [_surface(q) for q in sets]).items():
+                                                       lambda a, b: tiles[a][0] != tiles[b][0], [_surface(q) for q in sets], met if finds else None).items():
         if a < len(polys):
             out[a].append((flags, e) + tiles[b] + (portal, order(a, b)))
     for links in out:       # shared edges, then collinear links, then links over a gap, each by edge and there in order
