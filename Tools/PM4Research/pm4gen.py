@@ -1326,8 +1326,8 @@ def contacts(x, y, leaves, polys, mscn, normals_, ds, ground, seen, water=None):
     The last two are stored at the plane or at the ground of the cell the point lies in (cell_ground), whichever is higher. All in float32, as the
     bake has it.
     Of contacts at one place one stays (_one_per_place); then those that cross a floor which has a contact in their direction go
-    (_without_redundant). ground: cell_ground(); water: MH2O heights per cell. Returns a list of dicts in MPRL order (leaf order, then polygon
-    index)."""
+    (_without_redundant). polys: their corners from before the pool ('raw'). ground: cell_ground(); water: MH2O heights per cell. Returns a
+    list of dicts in MPRL order (leaf order, then polygon index)."""
     if not polys:
         return []
     lo, hi = np.array([np.min(P, 0) for P in polys], float), np.array([np.max(P, 0) for P in polys], float)
@@ -2912,7 +2912,7 @@ def tile_file(x, y, objs, polys=None, around=None):
     nodes, mprl = np.zeros((0, 4), np.uint32), np.zeros(0, pm4lib.MPRL_DT)
     if T is not None:
         nodes, order = build_mprr(T, Lq)
-        found = contacts(x, y, leaf_list(nodes, order), [q['P'] for q in polys], [q['mscn'] for q in polys], [n for n, _ in planes],
+        found = contacts(x, y, leaf_list(nodes, order), [q['raw'] for q in polys], [q['mscn'] for q in polys], [n for n, _ in planes],
                          [d for _, d in planes], terrain['gz'], sight(objs), terrain['wl'])
         mprl = np.zeros(len(found), pm4lib.MPRL_DT)
         for j, c in enumerate(found):

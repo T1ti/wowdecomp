@@ -429,6 +429,8 @@ one routine and tests an M2's placed triangles with another.
 Each record is a **terrain leaf → object polygon connection**, at most one per (polygon, leaf), listed in its leaf's
 range.
 
+<a id="contact-raw"></a>**The polygon is the one from before the [vertex pool](#corner-pool) (verified, 2026-12-29),** as for its [normal and graph point](#frame). Of 28,716 contacts on edges, on 54 tiles, 192 on a polygon that the pool moved were off in x or y with the stored corners (most by 2 mm, one by 25), none is with these; five missed ones are found (16_33, 43_41, 48_39, two on 49_39), two extra ones go, none is lost. 16_32 and 16_33 are Blizzard's files byte for byte with it.
+
 **Position (verified bit for bit; `pm4gen.contacts`, `contact_point`).** All of it in float32, in the stored frame:
 
 1. **Cell:** of the leaf's cells the one nearest to the polygon's MSCN point **in 3D**, each cell's centre taken at its [ground](#bake-ground): 34,012 of 34,012 contacts on 45 tiles (nearest seen from above: 589 wrong, all in leaves of more than one cell).
@@ -904,7 +906,7 @@ tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five. Bey
 
 - **32_23: every chunk but MSHD**;
 - **29_18 and 29_19: every chunk** but MPRL and MPRR, whose terrain (the root ADT) we lack;
-- **60_1 and 46_52: every chunk**, the whole files byte for byte.
+- **60_1 and 46_52: every chunk**, the whole files byte for byte. Of other tiles 16_32 and 16_33 too (2026-12-29).
 
 | field | 32_23 | 29_18 | 29_19 | 46_52 | 60_1 |
 |---|---|---|---|---|---|
@@ -984,7 +986,7 @@ More witnesses with coordinates: [history](../Tools/PM4Research/wmo-floor-histor
 
 ### Open questions
 
-1. MSLK: identical on the five tiles (2026-12-25). Other tiles: the arithmetic of their WMOs' [builds](#three-arithmetics) and models that changed.
+1. MSLK: identical on the five tiles (2026-12-25). 35_21's 46 wrong bytes are 45 links to 36_21, each target one too low: a model that changed since (BALLISTARUINED) gives that tile 1904 floors for 1905. Other tiles: the arithmetic of their WMOs' [builds](#three-arithmetics) and models that changed.
 2. MPRL: right on the five tiles (2026-12-29). Swapped contacts in a leaf (49_39).
 3. What tells the [builds](#three-arithmetics) apart in the game files. Measured on 199 placements of 137 WMOs that are not of 2.4 age (`zu.py`, `zv.py` scratch), nearly every model has all its corners right in exactly one build. The rule's exceptions:
    - `'expression'` instead of `'24'`: ND_VRYKUL_TOWER_01, TOWER_02 and DWELLING_01, ND_HUMAN_TOWNHALL, ND_WINTERORC_BARRACKS, ND_WINTERTAUREN_GUARDTOWER, ND_IRONDWARF_LARGEBUILDING, ND_NERUBIAN_TEMPLE06, ND_FORSAKEN_SHIPWRECK_CHUNK02, REDRIDGE_BARRACKS, REDRIDGE_TOWNHALL, BLACKROCKORCGREATHALL (all that differs on 35_22 but for 7 bytes of [contact heights](#height-loss)), SLAUGHTERHOUSE. All of them are in patch.MPQ and in no later one; the 12 of patch-2 and patch-3 are all `'24'`, and 16 of patch.MPQ too: the tool changed while the files of patch.MPQ were made;
