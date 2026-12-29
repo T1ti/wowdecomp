@@ -60,6 +60,7 @@ WMO_LIQUID_FLOORS = True  # what a WMO's face has under its group's liquid is a 
 WMO_LIQUID_WALKABLE = 0.25  # its smallest normal z (a guess: the files keep 0.300 and drop 0.144)
 WMO_LIQUID_TILE = 4.1666667  # yd: a side of a WMO liquid's tile
 WMO_RAY_SLACK = 0.01   # a ray hits a WMO's triangle for barycentric u, v >= -this, u + v <= 1 + this (an M2's only inside it)
+M2_RAY_SLACK = 1e-6  # the same for a sight line at an M2 (_M2Sight), the client's
 COVER_BAND = 2.0                    # yd over the ground in which an object's triangle covers a cell ...
 COVER_RAY = 1000.0   # yd: the ray of the cover, straight up from the middle of a square's lowest ground
 COVER_M2_FROM = 0.1                 # ... an M2's from this height on (a WMO's from the ground)
@@ -476,15 +477,16 @@ def _float32(v):
     return np.asarray(v, np.float32).astype(np.float64)
 
 
-def _ray_starts(centres, m):
+def _ray_starts(centres, m, order=(0, 1, 2)):
     """Points (stored frame, float32) in a WMO's model, and the way up there: through the inverse of its matrix (models.placement_matrix),
-    every operation in float32."""
+    every operation in float32. order: of the three products the first two are summed first."""
     f, M = _float32, models.placement_matrix(m)
     p = [float(f(m['pos'][k])) for k in (2, 0, 1)]
     out = []
     for a, b, c in zip(*M):
         t = f(f(f(a * -p[0]) + f(b * -p[1])) + f(c * -p[2]))
-        out.append(f(f(f(f(a * centres[:, 0]) + f(b * centres[:, 1])) + f(c * centres[:, 2])) + t))
+        u, v, w = (f((a, b, c)[k] * centres[:, k]) for k in order)
+        out.append(f(f(f(u + v) + w) + t))
     return np.stack(out, 1), np.array(M[2])
 
 
@@ -2713,20 +2715,64 @@ class _WmoSight:
         out = np.zeros(len(A), bool)
         k = np.flatnonzero(np.all((np.maximum(A, B) >= self.lo) & (np.minimum(A, B) <= self.hi), axis=1))
         if len(k):
-            a, b = _ray_starts(A[k], self.m)[0], _ray_starts(B[k], self.m)[0]
+            a, b = (_ray_starts(P[k], self.m, (1, 2, 0))[0] for P in (A, B))        # (y + z) + x, as place() sums a WMO's corners
             for box, test in self.tests:
                 q = np.flatnonzero(~out[k] & _enters_box(a, b - a, box, 1.0))
                 out[k[q]] = test.hit(a[q], b[q])
         return out
 
 
+def _m2_points(P, m):
+    """Points (stored frame, float32) in an M2's model, as the client puts a line there (CM2Scene::EndHitTestCollisionWorld): through the affine
+    inverse of its matrix (transposed, times 1 / scale ** 2), every operation in float32. Summed (y + z) + x, for the model's y (x + z) + y."""
+    f, M, scale = _float32, models.placement_matrix(m), models.scale_of(m)
+    p, k = [-_f32(m['pos'][i]) for i in (2, 0, 1)], _f32(1.0 / _f32(scale * scale))
+    out = []
+    for row, (u, v, w) in zip(zip(*M), ((1, 2, 0), (0, 2, 1), (1, 2, 0))):
+        row = [_f32(a * k) for a in row]
+        t = _f32(_f32(_f32(row[0] * p[0]) + _f32(row[2] * p[2])) + _f32(row[1] * p[1]))
+        out.append(f(f(f(f(row[u] * P[:, u]) + f(row[v] * P[:, v])) + f(row[w] * P[:, w])) + t))
+    return np.stack(out, 1)
+
+
+class _M2Sight:
+    """The collision triangles of the placed M2s, each asked in its model (_m2_points), with M2_RAY_SLACK."""
+
+    def __init__(self, objs):
+        self.objs, self.tests = [], {}
+        for o in objs:
+            S = to_stored(o['tris'].reshape(-1, 3))
+            self.objs.append((S.min(0) - 0.1, S.max(0) + 0.1, o['m']))
+
+    def test(self, file):
+        if file not in self.tests:
+            V, I = models.m2_collision(file)[:2]
+            self.tests[file] = SegmentTest(V[I.astype(int)], slack=M2_RAY_SLACK, single=True)
+        return self.tests[file]
+
+    def hit(self, A, B):
+        out = np.zeros(len(A), bool)
+        if not len(A):
+            return out
+        lo, hi = np.minimum(A, B), np.maximum(A, B)
+        row = np.argsort(lo[:, 0])          # speed: only the segments that can reach an M2 along the first axis are compared with its box
+        A, B, lo, hi, long = A[row], B[row], lo[row], hi[row], (hi - lo)[:, 0].max()
+        for low, high, m in self.objs:
+            i, j = np.searchsorted(lo[:, 0], (low[0] - long, high[0]))
+            k = i + np.flatnonzero(~out[i:j] & np.all((hi[i:j] >= low) & (lo[i:j] <= high), axis=1))
+            if len(k):
+                out[k] = self.test(m['file']).hit(_m2_points(A[k], m), _m2_points(B[k], m))
+        blocked = np.zeros(len(A), bool)
+        blocked[row] = out
+        return blocked
+
+
 class sight:
-    """Which segments (stored frame) the objects' collision triangles block: an M2's as placed, without slack, a WMO's in its model."""
+    """Which segments (stored frame) the objects' collision triangles block, each object asked in its model: _M2Sight, _WmoSight."""
 
     def __init__(self, objs):
         objs = [o for o in objs if len(o['tris'])]
-        m2 = [to_stored(o['tris']).reshape(-1, 3, 3) for o in objs if o['kind'] == 'm2']
-        self.tests = [SegmentTest(np.concatenate([np.zeros((0, 3, 3))] + m2))] + [_WmoSight(o) for o in objs if o['kind'] == 'wmo']
+        self.tests = [_M2Sight([o for o in objs if o['kind'] == 'm2'])] + [_WmoSight(o) for o in objs if o['kind'] == 'wmo']
 
     def hit(self, A, B):
         A, B = np.asarray(A, float).reshape(-1, 3), np.asarray(B, float).reshape(-1, 3)
