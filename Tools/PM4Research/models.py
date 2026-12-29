@@ -144,7 +144,8 @@ _ages = None
 
 
 def wmo_age(name):
-    """When the WMO was last exported (wmo_ages.txt, written by wmo_ages.py): '2.4' or before, for '3.0', by a 'patch' after it."""
+    """When the WMO was last exported (wmo_ages.txt, written by wmo_ages.py): up to the '2.0' beta, up to '2.4', for
+    '3.0', by a 'patch' after it."""
     global _ages
     if _ages is None:
         with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'wmo_ages.txt')) as f:

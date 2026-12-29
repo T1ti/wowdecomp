@@ -800,8 +800,8 @@ The parts of the arithmetic, one changed at a time (`w_bs.py` scratch: corners t
 
   | | rounded to float32 | the WMO's group files | models |
   |---|---|---|---|
-  | `'53'` | only what is stored: vectors, d, distances, a joined polygon's areas and shares; the upright planes through the cut floor's own edges have their d from the normal before it is stored | all as in the 2.4 client (1039 WMOs) | FARM, TAURENHUTD, WALLPIECESTAIRS01, PVP_TAURENGATE01, MD_GOLDMINE, 60_1's DRAGONISLES_C |
-  | `'sse'` | every operation but a length's squares, sum and root; for the triangles of a joined polygon the squares are, and 1 / length is not | new in the 3.0 archives, MOHD flag 4 not set | TUSKARR_HUT01, 02, 03, WINTERORC_FORGE, HOVEL, WINTERTAUREN_GUARDTOWER, SHIPWRECK_B, DUSKWOOD_BLACKSMITH |
+  | `'53'` | only what is stored: vectors, d, distances, a joined polygon's areas and shares; the upright planes through the cut floor's own edges have their d from the normal before it is stored | all as in the beta of 2.0, build 5991 (854 WMOs) | FARM, TAURENHUTD, WALLPIECESTAIRS01, PVP_TAURENGATE01, MD_GOLDMINE, 60_1's DRAGONISLES_C |
+  | `'sse'` | every operation but a length's squares, sum and root; for the triangles of a joined polygon the squares are, and 1 / length is not | new between that beta and 2.4 (185 WMOs), or in the 3.0 archives with MOHD flag 4 not set | TUSKARR_HUT01, 02, 03, WINTERORC_FORGE, HOVEL, WINTERTAUREN_GUARDTOWER, SHIPWRECK_B, DUSKWOOD_BLACKSMITH |
   | `'expression'` | the result of every statement, not the steps inside one: products and partial sums, sp − sq, (q − p) t | new in the 3.0 archives, MOHD flag 4 set | TUSKARR_HUT04, WINTERORC_TOWER, MD_GOLDMINE_VARIANTB, REDRIDGE_HUMAN_FARM, the LUMBERMILLs |
   | `'24'` | every operation, as in stage 2 on all 307 tiles with triangles | new in patch.MPQ, patch-2.MPQ or patch-3.MPQ (445 WMOs) | WINTERORC_FORTRESS, COUNCILHUT, PVP_ALTERAC_ENT01, TRANSPORTSHIP, CTFNIGHTELF_A, CTFORC_A, NERUBIAN_TEMPLE01, DWARVEN_PVPSNOWTOWER |
 
@@ -824,11 +824,24 @@ The parts of the arithmetic, one changed at a time (`w_bs.py` scratch: corners t
   **The sorting is not exact.** None of the 12 `'sse'` models has MOHD flag 4 and 10 of the 13 `'expression'` ones of 3.0 age have it, but SHIPWRECK_A, PIRATESHIP_PLANK and SMOKEHUT are `'expression'` without it, and so are three of patch age that get `'24'`: WINTERORC_BARRACKS, ND_WINTERTAUREN_GUARDTOWER, SLAUGHTERHOUSE. Nothing else in the files separates them (about 25 fields of the root
   and the groups, changed chunks; the archives hold no file times). `'53'` is exact on most (below).
 
-  `wmo_ages.py` compares the group files with the 2.4 client's and with the CRC lists of the 3.3.5 archives and writes `wmo_ages.txt`; no recorded file is read.
+  `wmo_ages.py` compares the group files with those of the 2.0 beta and the 2.4 client and with the CRC lists of the 3.3.5 archives and writes `wmo_ages.txt`; no recorded file is read.
   - **Rings:** 29_18 5731 → **5734 of 5734**, 46_52 9169 → 9174, nothing lost. The corpus at its real places without neighbours, by age (recorded / `'24'` / `'length'` / `'53'`): 2.4 54,231 / 50,576 / 50,575 / **50,592**; 3.0 42,869 / 41,395 / **41,413** / 41,394; patches 30,845 / **30,238** / 30,235 / 30,222. Each age is best with its own: 122,243, with one for all 122,208 to 122,223. With `'sse'` and `'expression'` for `'length'`: 46_52 9176 → **9185**, nothing lost on the five tiles; the corpus 3.0 41,417 → 41,423 (+9 / −3, the three on SHIPWRECK_A and SHIPWRECK_D).
   - **Bits:** normals of the merged floors 46_52 4152 → 4385 of 4758, 60_1 206 → 223 of 235; portal corners 33,020 → 34,456 of 37,788 and 457 → 559 of 664; on 32_23 and 29_19 every normal and distance is right, on 29_18 all but 3.
   - **Nothing else depends on the age.** 37 changes of the other rules, one at a time (limits of the cut, the merge, the sources, the finish, the link drop), on 81 WMOs (release, 2.4, 3.0, patch: 2694 / 2752, 1652 / 1682, 3099 / 3186 and 1071 / 1102 rings): each one loses or changes nothing in every age (`y_14.py` scratch).
-  - The border between `'53'` and the next is 2.4 and not the 3.0.1 alpha: WINTERTAUREN_GUARDTOWER, in the alpha as it is now, has `'sse'`.
+  - <a id="age-20"></a>**The border between `'53'` and `'sse'` is after the beta of 2.0 (build 5991; verified, 2026-12-29),** not at 2.4 as before. Right corners at the places of the WMOs that came or changed between the two (`v/zy.py`, `v/zyv2.py` scratch):
+
+    | | `'24'` | `'53'` | `'sse'` | `'expression'` | of |
+    |---|---|---|---|---|---|
+    | TOWNHALL_NOWALL, 40_41 | 1055 | 1031 | **1077** | 1032 | 1077 |
+    | ELVENDESTROYERWRECKFRONT, 41_21 | 211 | 208 | **273** | 199 | 273 |
+    | DUSKWOOD_BARRACKS, 46_41 and 48_18 | 3154 | 3150 | **3163** | 3153 | 3163 |
+    | WALLPIECERUIN02, 25_33 | 146 | 136 | **147** | 137 | 147 |
+    | THOUSANDNEEDLESELEVATOR, 61_2 | 269 | 272 | **276** | 271 | 276 |
+    | TRANSPORTSHIP_NE, 52_21 | 1142 | 1143 | **1144** | 1142 | 1144 |
+    | NAGRANDDOCKS01, 54_21 | 469 | 468 | **469** | 468 | 469 |
+
+    HUMAN_BARRACKS (2 places) has all with either. Of the 66 places of WMOs changed since 1.12 but as in the beta none has more than with `'53'` at 62. The four others, all right with `'sse'`, are three models: RUINEDHUMANGUARDTOWER01 (533 of 536, twice), FEATHERMOON_DOCK (485 of 487) and UNDEAD_SKULLTOWER01 (873 of 875): open.
+    26 tiles have a WMO of the 185. **61_2 is the file to the byte now,** 41_21 has 483 of 483 floors (481, 1 false before), and 41_21, 25_33 and 54_21 every chunk but MPRL and MPRR; 24_36's wrong bytes in MSPV are 14,814 → 1,027 and in MSLK 7,711 → 854. No tile has a wrong floor more, and the five main ones stay the same.
   - <a id="build-53"></a>**`'53'` keeps a normal in the registers (verified).** Bench: 127 WMOs of the 2.4 age at 225 places on 77 tiles, the corners their own cut makes, bit for bit. Before 19,506 of 20,712, 151 places exact; **20,198 of 20,717, 202 places** with three changes, found by varying every operation of each of the four kinds of plane apart (8471 single cuts):
     - an upright plane through an edge of the floor that is cut takes d from the normal before that is rounded; the planes that split the floor, through the edges of what is left of the cutter, take it from the stored one. Corners 19,671 → 19,966; the splitting planes too, or only its x or y, is less;
     - a joined polygon's areas, their sum, its reciprocal, the shares and the shares' products are rounded (`_Build` step `area`): of 16,259 corners on joined floors 15,873 → 15,939, one of the five less 15,934 and lower;
@@ -1010,7 +1023,7 @@ Each rule turned off alone (gained / lost): the [tree](#yard-tree) of the own cu
 
 <a id="work"></a>**The work, in order of payoff:**
 
-1. The [own cut's build](#build-53) of the 2.4 age: 15 of 225 places are not exact yet.
+1. The [own cut's build](#build-53) before 3.0: most of the 15 of 225 places that were not exact are WMOs from [after the 2.0 beta](#age-20); three models that are as in it remain.
 2. **The links** ([the link rule](#link-rule)): the last 32 the file lacks and the last 48 lost.
 3. **MPRL**: the [contacts](#contact-rule) are done but for 31 missed and 22 too many of 37,258 away from missing objects; what whole files still have wrong comes from the terrain leaves and the extra floors.
 
@@ -1025,7 +1038,7 @@ More witnesses with coordinates: [history](../Tools/PM4Research/wmo-floor-histor
    - 0_0, 2016 of 4110 missed: several towers and walls stood in one place when the file was made. Both GuardTower_intact.wmo (uids 2156383 and 4015658) have about 900 floors there for our 218 and 215, all of ours among them, the same rings up to four times; the WG_Wall ones are alike. The tile's `_obj0` places each once and no other map file lists more.
    - BIG_KEEP (1_2 and 2_2, 3 floors each): [open](#big-keep).
 2. MPRL: right on the five tiles (2026-12-29). Swapped contacts in a leaf (49_39).
-3. What tells the [builds](#three-arithmetics) apart in the game files. Measured on 199 placements of 137 WMOs that are not of 2.4 age (`zu.py`, `zv.py` scratch), nearly every model has all its corners right in exactly one build. The rule's exceptions:
+3. What tells the [builds](#three-arithmetics) apart in the game files. Measured on 199 placements of 137 WMOs that are not in the 2.4 client as they are now (`zu.py`, `zv.py` scratch), nearly every model has all its corners right in exactly one build. The rule's exceptions:
    - `'expression'` instead of `'24'`: ND_VRYKUL_TOWER_01, TOWER_02 and DWELLING_01, ND_HUMAN_TOWNHALL, ND_WINTERORC_BARRACKS, ND_WINTERTAUREN_GUARDTOWER, ND_IRONDWARF_LARGEBUILDING, ND_NERUBIAN_TEMPLE06, ND_FORSAKEN_SHIPWRECK_CHUNK02, REDRIDGE_BARRACKS, REDRIDGE_TOWNHALL, BLACKROCKORCGREATHALL (all that differs on 35_22 but for 7 bytes of [contact heights](#height-loss)), SLAUGHTERHOUSE. All of them are in patch.MPQ and in no later one; the 12 of patch-2 and patch-3 are all `'24'`, and 16 of patch.MPQ too: the tool changed while the files of patch.MPQ were made;
    - `'expression'` instead of `'sse'`: SHIPWRECK_A, PIRATESHIP_PLANK, ND_WINTERTAUREN_SMOKEHUT; `'24'` instead of `'expression'`: ND_VRYKUL_CLIFFHANG02.
    - **The export's date would tell, and the client does not have it:** the archives' file times are all 0, the blocks of patch.MPQ stand in alphabetical order. Of 150 numbers from the files (MOHD, MOGP, MOPY, MOBA, MOBN, MOVI's order, the vertex colors, the archive) none parts the 16 from the 13 with fewer than 8 errors. Older versions of the same WMOs in lichking.MPQ have other geometry. The planes of the portals (MOPT) show the exporter's own rounding: products kept in `'expression'` models (75 of 76), rounded in `'sse'` ones (6 of 8), but in patch.MPQ kept in both kinds.

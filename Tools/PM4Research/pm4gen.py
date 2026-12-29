@@ -121,7 +121,7 @@ TILE_CLIP_EPS = 0.01
 CLIP_PRISM_SIDES = True     # a side plane of the clip goes through the edge's corners and the first one raised by the clearance
 # The build of the tool that cut a WMO under its own floors, by when the WMO was exported (_own_arithmetic); they differ only in what is rounded to
 # float32 (_BUILDS). '3.0' is cut in two by MOHD flag 4 (10 of 13 models of the later build have it, none of 12 of the earlier one). A name: that build for all.
-OWN_CUT_ARITHMETIC = {'2.4': '53', '3.0': 'sse', '3.0 flag 4': 'expression', 'patch': '24'}
+OWN_CUT_ARITHMETIC = {'2.0': '53', '2.4': 'sse', '3.0': 'sse', '3.0 flag 4': 'expression', 'patch': '24'}
 # yd2: a clipped cutter with an edge whose squared length (seen from above) is under this does not cut (None: off): the 0.001 of
 # MERGE_CROSS_STRAIGHT (112 WMOs, stage 1: 0.0004 +46 / -0, 0.0006 +71 / -1, 0.001 +81 / -2, 0.0012 +81 / -22, 0.0016 +80 / -41)
 CLIP_EDGE_MIN2 = 0.001
