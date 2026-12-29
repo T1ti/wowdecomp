@@ -2100,8 +2100,8 @@ def _own_cut_passes(receivers, receiver_groups, cutters, cutter_groups, *, subdi
 
     The WMO's floors are one list, in source order (group, first triangle), that both cuts and is cut. A pass walks the list; a floor
     that an entry cuts leaves it, and its parts (_clip_cut_piece) go to the front, where this pass does not look again: one cutter per
-    floor and pass. Passes repeat until none cuts. The first cutter wins, leaf by leaf over the floor's box in the tree over the model's
-    header box (_Tree), in a leaf the uncut polygons first, those the merge never joined before the joined ones, then the parts as they were made."""
+    floor and pass. A part steeper than a floor is left out. Passes repeat until none cuts. The first cutter wins, leaf by leaf over the floor's box in the tree over the model's
+    group boxes (_Tree), in a leaf the uncut polygons first, those the merge never joined before the joined ones, then the parts as they were made."""
     if OWN_CUT_ORDER == 'groups':
         return _ruled_out('_own_cut_groups')(receivers, receiver_groups, cutters, cutter_groups, subdivision=subdivision, **options)
     global _CUT_TAGS, _CUT_RANKS
@@ -2142,6 +2142,8 @@ def _own_cut_passes(receivers, receiver_groups, cutters, cutter_groups, *, subdi
                 touched.add(e.seed)
                 live[e.seed].remove(e)
                 for P in parts:
+                    if newell(np.asarray(P, float))[2] < (WMO_LIQUID_WALKABLE if under[e.seed] else WALKABLE):
+                        continue
                     made += 1
                     live[e.seed].append(_Floor(-made, e.seed, e.row, P, P, (c.seed, c.seed if e.tag[1] < 0 else e.tag[1]), (1, made)))
                 break
@@ -2252,12 +2254,12 @@ _Source = collections.namedtuple('_Source', 'obj cls group')   # of a polygon's 
 
 
 def _clip_to_tile(P, x, y):
-    """tile_clip_ordered, and the finish of what it changed (TILE_CLIP_FINISH)."""
+    """tile_clip_ordered, and the finish of what it changed (TILE_CLIP_FINISH). A piece with a diagonal from its first corner under MIN_EDGE goes."""
     S = tile_clip_ordered(P, x, y)
     if not TILE_CLIP_FINISH or len(S) < 3 or _same_ring(S, P):
         return S
     S = finish_polygon(S, True)
-    return np.empty((0, 3)) if S is None else S
+    return np.empty((0, 3)) if S is None or any(math.dist(S[0], q) < MIN_EDGE for q in S[2:-1]) else S
 
 
 def _shortest_edge(S):

@@ -84,10 +84,11 @@ def wmo_root_flags(name):
 
 
 def wmo_box(name):
-    """The root WMO's MOHD box: (low corner, high corner)."""
+    """The box around the boxes of a WMO's groups (MOGI): (low corner, high corner). The header's own (MOHD) is smaller in some old files."""
     for cid, d in chunks(find_file(name)):
-        if cid == 'MOHD':
-            return np.frombuffer(d, '<f4', 6, 0x24).reshape(2, 3).astype(np.float64)
+        if cid == 'MOGI':
+            box = np.frombuffer(d, np.dtype([('flags', '<u4'), ('box', '<f4', (2, 3)), ('name', '<i4')]))['box'].astype(np.float64)
+            return np.array([box[:, 0].min(0), box[:, 1].max(0)])
 
 
 def wmo_flags(name):
