@@ -109,5 +109,7 @@ Exact / emitted per tile. Recorded: 29_18 5734, 46_52 9189, 60_1 1048, 32_23 134
 | WMO parts under 0.01 yd² stay until the finish, so the last merge takes them too (2026-12-25); the order of 29_18: msur 1171 had stood at 2035 | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
 | the first merge matches corners within 5 mm, like the later ones (2026-12-25); floors to the bit 46_51 6502 → 6513 of 6575, 36_24 2822 → 2830 of 2868 | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
 | a model's floors without a link go after the finish, not before it (2026-12-25); 46_51 has the file's 6575 floors | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
+| the tile's high border is its low one plus the tile's width (2026-12-29); 35_21's floors to the bit | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
+| a cut's part steeper than a floor is left out (2026-12-29); 16_32 897 → 898 of 898 | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
 
 Blank cells: unchanged from the row above. Every single step, without the emitted counts: [history](wmo-floor-history.md#how-the-generator-was-built-step-by-step).

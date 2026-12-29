@@ -60,7 +60,7 @@ def on_line(A, B, S, xy):
 
 def audit(tile):
     x, y = map(int, tile.split('_'))
-    objects = G.objects(x, y)
+    objects = D.baked_objects(x, y)
     pm4 = P.Pm4(P.pm4_path(x, y))
     floor = (pm4.msur['cls'] & 0x14) == 0x10
     captured = collections.defaultdict(dict)      # {id(object): its own cut and other cutters}; one call builds the whole tile
@@ -108,7 +108,7 @@ def audit(tile):
             segments['own_tri_xy'], segments['own_wall_xy'] = segments['src'], segments['wall']
             planes = [(C, G.fit_plane(C)) for C in place(cap.get('cut', [])) + cap.get('nbr', [])]
             stage_vertices = np.concatenate(place(cap.get('pieces', [])) + stage1 + emitted or [np.zeros((0, 3))])
-            limits = [G.tile_limit(x), G.tile_limit(x + 1), G.tile_limit(y), G.tile_limit(y + 1)]
+            limits = [G.tile_limit(x), G.tile_limit(x, True), G.tile_limit(y), G.tile_limit(y, True)]
             for i, S in zip(ids, observed):
                 W = P.world(S)
                 edges = []

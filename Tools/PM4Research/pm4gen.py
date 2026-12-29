@@ -1052,15 +1052,18 @@ def raycast(O, d, V, cell=2.0):
 
 # ================================================================ tile borders
 
-def tile_limit(index):
-    """Stored-frame clip plane. The bake rounds the tile width before multiplying by the tile index."""
-    return float(np.float32(index * float(np.float32(TILE))))
+def tile_limit(index, high=False):
+    """Stored-frame clip plane: the low side of the tile, or its high side, which is the low one plus the tile's width (docs/PM4.md,
+    "high-border"): 11200.0 for tile 21, 11199.999 for tile 20. The width is rounded first, each result too."""
+    size = float(np.float32(TILE))
+    low = _f32(index * size)
+    return _f32(low + size) if high else low
 
 
 def border_distance(S, x, y):
     """Distance of each stored-frame point to the nearest tile clip plane."""
-    return np.minimum.reduce([abs(S[:, 0] - tile_limit(y)), abs(S[:, 0] - tile_limit(y + 1)),
-                              abs(S[:, 1] - tile_limit(x)), abs(S[:, 1] - tile_limit(x + 1))])
+    return np.minimum.reduce([abs(S[:, 0] - tile_limit(y)), abs(S[:, 0] - tile_limit(y, True)),
+                              abs(S[:, 1] - tile_limit(x)), abs(S[:, 1] - tile_limit(x, True))])
 
 
 def tile_clip(P, x, y):
@@ -1068,10 +1071,10 @@ def tile_clip(P, x, y):
     starting from the last vertex, so the output starts at a crossing when vertex 0 is inside (see tile_clip_ordered)."""
     poly = list(np.asarray(P, np.float64))
     for axis, tile in ((0, y), (1, x)):
-        for end, sign in ((tile, 1), (tile + 1, -1)):
+        for sign in (1, -1):
             if not poly:
                 return np.empty((0, 3))
-            limit = tile_limit(end)
+            limit = tile_limit(tile, sign < 0)
             result = []
             a = poly[-1]
             da = sign * (a[axis] - limit)
@@ -1092,8 +1095,8 @@ def tile_clip_ordered(P, x, y):
     TILE_CLIP_EPS from a border is on it and stays where it is, also when it lies outside. The M2 floors are clipped this way before the
     merge (29_19's IronStump04 uid 1099041: the merge then starts from corner 0 as in the file)."""
     R = [tuple(q) for q in np.asarray(P, np.float32).astype(np.float64).tolist()]
-    for axis, end, sign in ((0, y, 1), (1, x + 1, -1), (0, y + 1, -1), (1, x, 1)):
-        limit = tile_limit(end)
+    for axis, tile, sign in ((0, y, 1), (1, x, -1), (0, y, -1), (1, x, 1)):
+        limit = tile_limit(tile, sign < 0)
         clipped = _clip_ring(R, [_f32(sign * (q[axis] - limit)) for q in R], TILE_CLIP_EPS, True) if len(R) else None
         if clipped is None:
             return np.empty((0, 3))
@@ -1970,7 +1973,7 @@ def _floor_loops(file, vertices, tris):
 def _merged_faces(vertices, tris, key, walk):
     """A model's faces of walk merged, triangle by triangle in MOVI order (_ring_merge): [(ring, source triangles)]."""
     rows = np.flatnonzero(walk).tolist()
-    merged = _ring_merge([vertices[tris[k]] for k in rows], [key[k] for k in rows], [False] * len(rows))
+    merged = _ring_merge([vertices[list(tris[k])] for k in rows], [key[k] for k in rows], [False] * len(rows))
     return [(ring, [rows[k] for k in members]) for ring, members in merged]
 
 
@@ -2292,7 +2295,8 @@ def _one_list(x, y, objs, cuts=True):
     The triangles (_m2_triangles, _wmo_triangles) of the M2s in MDDF order, then of the WMOs in MODF order, are one list, and are merged. A pass walks it from the
     front; a polygon that another one cuts (_clip_cut_piece) leaves it, and its parts go to the front, the last made first, where this pass does
     not look again. Passes repeat until nothing cuts. The first cutter wins, leaf by leaf over the floor's box in the tile's tree (_Tree),
-    in a leaf in the order the polygons were made: all uncut ones nothing was joined to, the joined ones, then the parts. The list is
+    in a leaf in the order the polygons were made: all uncut ones nothing was joined to, the joined ones, then the parts. A part that is too
+    steep (_is_floor) is left out. The list is
     then merged again, finished, and their corners pooled over the tile (_pool_corners), a joined polygon in
     its receiver's place."""
     solid = _solid(objs)
@@ -2315,6 +2319,11 @@ def _one_list(x, y, objs, cuts=True):
     for i, (_, q) in enumerate(order):
         q['place'] = i
     return _pool_corners(floors, [q for _, q in order]) if TILE_WELD else floors
+
+
+def _is_floor(source, S):
+    """An output polygon is flat enough: its Newell normal is not steeper than a floor's."""
+    return newell(np.asarray(S, float))[2] >= (WMO_LIQUID_WALKABLE if source.cls & 0x04 else WALKABLE)
 
 
 def _list_passes(walk, tree=None):
@@ -2346,6 +2355,7 @@ def _list_passes(walk, tree=None):
                         continue
                     parts = _clip_cut_piece(e.ring, entries[c].ring, M2_CLEARANCE, CLIP_FINISH, True, e.made)
                     if parts is not None:
+                        parts = [Q for Q in parts if _is_floor(e.source, Q)]
                         break
                     misses.add((k, c))
             if parts is None:
@@ -2383,7 +2393,7 @@ def _list_floors(walk):
         place, first, _ = entries[members[0]]
         o, _, group = first.source
         wmo = o['kind'] == 'wmo'
-        if S is None or (wmo and newell(S)[2] < (WMO_LIQUID_WALKABLE if first.source.cls & 0x04 else WALKABLE)):
+        if S is None or not _is_floor(first.source, S):
             continue
         cut, made = any(entries[k][1].cut for k in members), len(members) > 1 or first.made
         q = dict(P=S, obj=o, cut=cut, made=made, mscn=polygon_point(S, made), key=o['key'], cls=3)
