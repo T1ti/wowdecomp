@@ -553,14 +553,14 @@ def _tree_faces(group, start, end):
     return out
 
 
-def _enters_box(o, d, boxes):
-    """Whether the rays (o, d) come into the boxes (low and high corner), one box each."""
+def _enters_box(o, d, boxes, end=np.inf):
+    """Whether the rays (o, d) come into the boxes (low and high corner), one box each, before o + end * d."""
     d = np.broadcast_to(np.asarray(d, float), o.shape)
     low, high = boxes[:, 0], boxes[:, 1]
     with np.errstate(all='ignore'):
         t = np.stack([(low - o) / d, (high - o) / d])
     near, far = np.where(d == 0, -np.inf, t.min(0)).max(1), np.where(d == 0, np.inf, t.max(0)).min(1)
-    return np.all((d != 0) | (low <= o) & (o <= high), axis=1) & (np.maximum(near, 0.0) <= far)
+    return np.all((d != 0) | (low <= o) & (o <= high), axis=1) & (np.maximum(near, 0.0) <= np.minimum(far, end))
 
 
 def _ray_meets(T, o, d):
@@ -2701,18 +2701,22 @@ def _facing_edges(polys):
 
 class _WmoSight:
     """The collision triangles of a placed WMO, asked in its model: a segment's ends go through the placement's inverse matrix as the cover's rays
-    do (_ray_starts), and a triangle blocks up to WMO_RAY_SLACK past its edges."""
+    do (_ray_starts), and a triangle blocks up to WMO_RAY_SLACK past its edges. Of the groups whose box the segment enters."""
 
     def __init__(self, o):
         S = to_stored(o['tris'])
         self.lo, self.hi, self.m = S.min((0, 1)) - 1.0, S.max((0, 1)) + 1.0, o['m']
-        self.test = SegmentTest(wmo_collision(o['m']['file'])[2], slack=WMO_RAY_SLACK, single=True)
+        of, _, tris, _, groups = wmo_collision(o['m']['file'])
+        self.tests = [(groups[g]['box'][None], SegmentTest(tris[of == g], slack=WMO_RAY_SLACK, single=True)) for g in np.unique(of)]
 
     def hit(self, A, B):
         out = np.zeros(len(A), bool)
         k = np.flatnonzero(np.all((np.maximum(A, B) >= self.lo) & (np.minimum(A, B) <= self.hi), axis=1))
         if len(k):
-            out[k] = self.test.hit(_ray_starts(A[k], self.m)[0], _ray_starts(B[k], self.m)[0])
+            a, b = _ray_starts(A[k], self.m)[0], _ray_starts(B[k], self.m)[0]
+            for box, test in self.tests:
+                q = np.flatnonzero(~out[k] & _enters_box(a, b - a, box, 1.0))
+                out[k[q]] = test.hit(a[q], b[q])
         return out
 
 
