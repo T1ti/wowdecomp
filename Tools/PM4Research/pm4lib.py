@@ -342,17 +342,28 @@ def scale_key(model, turn, stored):
     return (name, *(round(round(turn[i] % full, 2) % full, 2) for i, full in ((0, 360), (2, 360), (1, 90))), stored)
 
 
-_source_scales = {}
+_source_scales, _usual_scales = {}, {}
+
+
+def guess_scale(key):
+    """The MDDF scale of a placement (scale_key) without a source: for one set by hand, turned by whole or half degrees, the one of the two that
+    older clients have far more often (usual_scales.txt, written by source_scales.py), else bake_scale()."""
+    if not _usual_scales:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'usual_scales.txt')) as f:
+            _usual_scales.update((stored_scale(s), s) for s in map(int, f.read().split()))
+    by_hand = all(abs(2 * t - round(2 * t)) < 0.011 for t in key[1:4])
+    return by_hand and _usual_scales.get(key[4]) or bake_scale(key[4])
 
 
 def source_scale(model, turn, stored):
     """The MDDF scale the bake read: the one of the placement this one was pasted from, where an older client has it and it is not
-    bake_scale()'s (source_scales.txt, written by source_scales.py), else bake_scale()."""
+    guess_scale()'s (source_scales.txt, written by source_scales.py), else guess_scale()."""
     if not _source_scales:
         with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'source_scales.txt')) as f:
             for model_, *turns, s in (line.split('\t') for line in f.read().splitlines()):
                 _source_scales[(model_, *map(float, turns), stored_scale(int(s)))] = int(s)
-    return _source_scales.get(scale_key(model, turn, stored)) or bake_scale(stored)
+    key = scale_key(model, turn, stored)
+    return _source_scales.get(key) or guess_scale(key)
 
 
 def objects(x, y, raw=False):

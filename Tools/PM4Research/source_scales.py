@@ -1,9 +1,11 @@
-"""Writes source_scales.txt: the M2 scales that the Cataclysm _obj0 of the development map stores one too small or that bake_scale() guesses
-wrong, as older clients have them (docs/PM4.md, "source-scales").
+"""Writes source_scales.txt and usual_scales.txt: the M2 scales that the Cataclysm _obj0 of the development map stores one too small or that
+guess_scale() has wrong, as older clients have them (docs/PM4.md, "source-scales" and "usual-scales").
 
 Much of the map was pasted from the continents. The clients up to 2.4 and most maps of the 3.0.1 alpha hold the scales before they were
 rounded to 1/576; an M2 there with the same model and the same turn (but for quarter turns), whose scale is stored as the _obj0 has it,
 is the one that was pasted. Reads no PM4 file. A line: model, the turns about x and z and the one about the up axis within 90 degrees, scale.
+usual_scales.txt: of two scales that are stored as the same number the one that the older clients have USUAL times as often, where it is not
+bake_scale()'s, for a placement without a source; a number a line.
 python -I source_scales.py <World/Maps folder or .MPQ> ..."""
 import collections
 import os
@@ -15,6 +17,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import pm4lib
 import release_wmos
+
+USUAL = 2      # times as often; 5 placements at least
 
 
 def map_files(source):
@@ -54,6 +58,7 @@ def placements(data):
 
 def main():
     found = collections.defaultdict(set)         # the scales the sources have for a key
+    different = set()                            # (key, scale) of the maps that were not rounded
     for source in sys.argv[1:]:
         for _, data in map_files(source):
             P = placements(data)
@@ -62,16 +67,27 @@ def main():
             for model, turn, s in P:
                 if unrounded or pm4lib.stored_scale(s) != s:
                     found[pm4lib.scale_key(model, turn, pm4lib.stored_scale(s))].add(s)
+                if unrounded:
+                    different.add((pm4lib.scale_key(model, turn, pm4lib.stored_scale(s)), s))
+    often = collections.Counter(s for _, s in different)
+    usual = []
+    for s in range(1, max(often)):
+        if pm4lib.stored_scale(s) == s == pm4lib.stored_scale(s + 1):
+            more, less = sorted((s, s + 1), key=lambda q: -often[q])
+            if often[more] >= 5 and often[more] > USUAL * often[less] and more != pm4lib.bake_scale(s):
+                usual.append(more)
+    with open(os.path.join(HERE, 'usual_scales.txt'), 'w', newline='\n') as f:
+        f.write('\n'.join(map(str, usual)) + '\n')
     out = set()
     for f in os.listdir(pm4lib.DATA):
         m = re.match(r'%s_(\d+)_(\d+)_obj0\.adt$' % pm4lib.MAP, f)
         for q in (pm4lib.objects(int(m[1]), int(m[2]), raw=True)['mddf'] if m else ()):
             key = pm4lib.scale_key(q['file'], q['rot'], q['scale'])
-            if len(found.get(key, ())) == 1 and pm4lib.bake_scale(q['scale']) not in found[key]:
+            if len(found.get(key, ())) == 1 and pm4lib.guess_scale(key) not in found[key]:
                 out.add('%s\t%.2f\t%.2f\t%.2f\t%d' % (*key[:4], *found[key]))
     with open(os.path.join(HERE, 'source_scales.txt'), 'w', newline='\n') as f:
         f.write('\n'.join(sorted(out)) + '\n')
-    print(len(out), 'lines')
+    print(len(out), 'lines,', len(usual), 'usual scales')
 
 
 if __name__ == '__main__':
