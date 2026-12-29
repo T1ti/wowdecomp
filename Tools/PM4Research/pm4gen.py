@@ -2057,7 +2057,7 @@ class _Floor:
 
     def __init__(self, at, seed, row, ring, cutter, tag, rank):
         self.at, self.seed, self.row, self.ring, self.tag, self.rank = at, seed, row, ring, tag, rank
-        self.cutter = cutter if cutter is not None and finish_polygon(cutter) is not None else None
+        self.cutter = cutter
         x, y, z = zip(*(cutter if ring is None else ring))
         self.box = (min(x), min(y), min(z), max(x), max(y), max(z))
 
@@ -2239,14 +2239,13 @@ def _pool_corners(floors, order):
 
 
 class _Entry:
-    """A polygon of _one_list: where it comes from (_Source), its ring (stored, float32), its rank among the cutters (None: it does not cut; born: with those too),
+    """A polygon of _one_list: where it comes from (_Source), its ring (stored, float32), its rank among the cutters,
     whether a cut made it, and whether a merge or a cut did (floor_frame)."""
-    __slots__ = ('source', 'ring', 'rank', 'born', 'cut', 'made', 'box')
+    __slots__ = ('source', 'ring', 'rank', 'cut', 'made', 'box')
 
     def __init__(self, source, ring, rank, cut, made=True):
-        self.source, self.ring, self.born, self.cut, self.made = source, ring, rank, cut, made
+        self.source, self.ring, self.rank, self.cut, self.made = source, ring, rank, cut, made
         A = np.array(ring)
-        self.rank = None if finish_polygon(A) is None else rank
         self.box = np.concatenate([A.min(0), A.max(0)])
 
 
@@ -2334,12 +2333,12 @@ def _list_passes(walk, tree=None):
     entries = list(walk)
     n = len(entries)
     size = 2 * n + 16
-    box, cuts = np.zeros((size, 6)), np.zeros(size, bool)
+    box, listed = np.zeros((size, 6)), np.zeros(size, bool)
     number = {}
 
     def enter(k, e):
         number[id(e)] = k
-        box[k], cuts[k] = e.box, e.rank is not None
+        box[k], listed[k] = e.box, True
     for k, e in enumerate(entries):
         enter(k, e)
     misses, fresh, changed = set(), set(), None
@@ -2349,7 +2348,7 @@ def _list_passes(walk, tree=None):
             k, b, parts = number[id(e)], e.box, None
             # speed: only a new part, or a polygon something changed near in the last pass, is looked at again
             if not e.source.cls & 0x04 and (changed is None or id(e) in fresh or np.any(np.all((changed[:, 3:5] >= b[:2]) & (changed[:, :2] <= b[3:5]), axis=1))):
-                near = (cuts[:n] & np.all((box[:n, 3:5] >= b[:2]) & (box[:n, :2] <= b[3:5]), axis=1) &
+                near = (listed[:n] & np.all((box[:n, 3:5] >= b[:2]) & (box[:n, :2] <= b[3:5]), axis=1) &
                         (box[:n, 5] >= b[2] - 1) & (box[:n, 2] <= b[5] + M2_CLEARANCE + 1))     # a joined floor's plane can pass its corners
                 near[k] = False
                 order = lambda c: (tree.first(b, entries[c].box) if tree else 0, entries[c].rank)
@@ -2364,11 +2363,11 @@ def _list_passes(walk, tree=None):
             if parts is None:
                 left.append(e)
                 continue
-            cuts[k] = False
+            listed[k] = False
             now.append(b)
             for Q in parts:
                 if n == len(box):
-                    box, cuts = (np.concatenate([a, np.zeros_like(a)]) for a in (box, cuts))
+                    box, listed = (np.concatenate([a, np.zeros_like(a)]) for a in (box, listed))
                 part = _Entry(e.source, Q, (1, n), True)
                 entries.append(part)
                 enter(n, part)
@@ -2391,7 +2390,7 @@ def _list_floors(walk):
     """The last merge over the tile's list and the writer's finish: [(place in the list, output polygon)]."""
     entries = [(place, e, np.array(e.ring)) for place, e in enumerate(walk)]
     out = []
-    for R, members in _ring_merge([S for _, _, S in entries], [_merge_class(e.source) for _, e, _ in entries], [e.made for _, e, _ in entries], [e.born for _, e, _ in entries]):
+    for R, members in _ring_merge([S for _, _, S in entries], [_merge_class(e.source) for _, e, _ in entries], [e.made for _, e, _ in entries], [e.rank for _, e, _ in entries]):
         S = finish_polygon(R)
         place, first, _ = entries[members[0]]
         o, _, group = first.source
@@ -2400,7 +2399,7 @@ def _list_floors(walk):
             continue
         cut, made = any(entries[k][1].cut for k in members), len(members) > 1 or first.made
         q = dict(P=S, obj=o, cut=cut, made=made, mscn=polygon_point(S, made), key=o['key'], cls=3)
-        q['rank'] = first.rank if len(members) == 1 and first.rank is not None else (2, place)      # when it was made: a merge comes last
+        q['rank'] = first.rank if len(members) == 1 else (2, place)      # when it was made: a merge comes last
         if wmo:
             g = wmo_floor_faces(o['m']['file'])[4][group]
             q.update(at=place + 1 if cut else 0, group=group, cut2=cut, cls=_group_class(g))
