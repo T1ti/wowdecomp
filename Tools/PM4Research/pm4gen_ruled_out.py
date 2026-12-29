@@ -3770,7 +3770,7 @@ def _own_cut_groups(receivers, receiver_groups, cutters, cutter_groups, *, subdi
                 pool = finished + sorted((c for o in pool_of[e.seed] for c in live[o]), key=lambda c: c.rank)
                 corners = frozenset(e.ring)
                 for c in pool:
-                    if c is e or not c.cuts_near(e.box, clearance) or c.corners <= corners:
+                    if c is e or not c.cuts_near(e.box, clearance) or frozenset(c.cutter) <= corners:
                         continue
                     parts = _clip_cut_piece(e.ring, c.cutter, clearance, CLIP_FINISH, WMO_CLIP_F32)
                     if parts is None:

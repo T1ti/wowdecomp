@@ -1544,10 +1544,11 @@ def _surface_class(gs, g):
     return np.array([c[int(k)] for k in g], int)
 
 
-def _ring_merge(rings, classes, made=None, tol=None):
+def _ring_merge(rings, classes, made=None, ranks=None, tol=None):
     """The directed merge: [(ring, members)]. Receivers are visited in list order; each grows while it can: across its edges in order from corner 0,
     the donor is the first polygon of the same class that shares exactly that edge, whose corners all lie within PLANE_TOL of the receiver's plane
-    (floor_frame), and the joined ring must stay convex with 3 corners or more (_join_turns). Earlier surviving polygons stay eligible donors.
+    (floor_frame), and the joined ring must stay convex with 3 corners or more (_join_turns). On an edge the first one made comes first, as for the cut:
+    by ranks (default: list order), then those that this merge has joined.
     Rings keep their own corners: two match when they are within tol on every axis; at a joint
     the receiver's corners stay, so its later corner tests use them. made: per ring, whether a merge or a cut made it (floor_frame); None: all."""
     tol = RING_MERGE_TOL if tol is None else tol
@@ -1580,7 +1581,7 @@ def _ring_merge(rings, classes, made=None, tol=None):
             joined, by_corner = None, [around(q) for q in loop]
             for k, a in enumerate(loop):
                 b = loop[(k + 1) % len(loop)]
-                for j in sorted(by_corner[k] & by_corner[(k + 1) % len(loop)]):
+                for j in sorted(by_corner[k] & by_corner[(k + 1) % len(loop)], key=lambda j: (len(members[j]) > 1, ranks[j] if ranks else j)):
                     donor = loops[j]
                     if i == j or classes[i] != classes[j]:
                         continue
@@ -1909,7 +1910,7 @@ def _wmo_stage1(o, others=None, sources=None):
         return None
     gs = wmo_floor_faces(o['m']['file'])[4]
     if STAGE1_RING_MERGE and WMO_FAN_AFTER is True and not TJUNCTIONS:
-        merged = _ring_merge(pieces.rings, _surface_class(gs, pieces.group), pieces.made)
+        merged = _ring_merge(pieces.rings, _surface_class(gs, pieces.group), pieces.made, pieces.rank)
         verts, ends = np.vstack([P for P, _ in merged]), np.cumsum([0] + [len(P) for P, _ in merged]).tolist()
         rings, members = [np.arange(a, b) for a, b in zip(ends, ends[1:])], [dict(members=m) for _, m in merged]
     else:
@@ -2052,14 +2053,13 @@ def _own_cut(o, L, walk, keep, vertices, tris, polys, g, receiver_sources, cutte
 class _Floor:
     """An entry of _own_cut_passes' list: its place, the polygon it comes from (seed), its row among the receivers (-1: only cuts),
     its ring, the ring it cuts with (None: it does not cut), its tag (_CUT_TAGS) and its rank among the cutters."""
-    __slots__ = ('at', 'seed', 'row', 'ring', 'cutter', 'tag', 'rank', 'box', 'corners')
+    __slots__ = ('at', 'seed', 'row', 'ring', 'cutter', 'tag', 'rank', 'box')
 
     def __init__(self, at, seed, row, ring, cutter, tag, rank):
         self.at, self.seed, self.row, self.ring, self.tag, self.rank = at, seed, row, ring, tag, rank
         self.cutter = cutter if cutter is not None and finish_polygon(cutter) is not None else None
         x, y, z = zip(*(cutter if ring is None else ring))
         self.box = (min(x), min(y), min(z), max(x), max(y), max(z))
-        self.corners = frozenset(self.cutter or ())
 
     def cuts_near(self, box, clearance):
         b = self.box
@@ -2101,7 +2101,8 @@ def _own_cut_passes(receivers, receiver_groups, cutters, cutter_groups, *, subdi
     The WMO's floors are one list, in source order (group, first triangle), that both cuts and is cut. A pass walks the list; a floor
     that an entry cuts leaves it, and its parts (_clip_cut_piece) go to the front, where this pass does not look again: one cutter per
     floor and pass. A part steeper than a floor is left out. Passes repeat until none cuts. The first cutter wins, leaf by leaf over the floor's box in the tree over the model's
-    group boxes (_Tree), in a leaf the uncut polygons first, those the merge never joined before the joined ones, then the parts as they were made."""
+    group boxes (_Tree), in a leaf the uncut polygons first, those the merge never joined before the joined ones, then the parts as they were made. A face that the model
+    has twice cuts its twin like any other."""
     if OWN_CUT_ORDER == 'groups':
         return _ruled_out('_own_cut_groups')(receivers, receiver_groups, cutters, cutter_groups, subdivision=subdivision, **options)
     global _CUT_TAGS, _CUT_RANKS
@@ -2131,10 +2132,9 @@ def _own_cut_passes(receivers, receiver_groups, cutters, cutter_groups, *, subdi
         for e in sorted((e for es in live for e in es if e.row >= 0 and not under[e.seed]), key=lambda e: e.at):
             if changed is not None and e.seed not in changed and changed.isdisjoint(near[e.seed]):
                 continue        # speed: nothing near it changed since it was last tried
-            corners = frozenset(e.ring)
             pool = [c for o in near[e.seed] for c in live[o] if c.cuts_near(e.box, clearance)]
             for c in sorted(pool, key=lambda c: (cell(e.box, c.box), c.rank)):
-                if c is e or c.corners <= corners:
+                if c is e:
                     continue
                 parts = _clip_cut_piece(e.ring, c.cutter, clearance, CLIP_FINISH, subdivision['f32'], bool(any(e.rank[:2])))
                 if parts is None:
@@ -2239,12 +2239,12 @@ def _pool_corners(floors, order):
 
 
 class _Entry:
-    """A polygon of _one_list: where it comes from (_Source), its ring (stored, float32), its rank among the cutters (None: it does not cut),
+    """A polygon of _one_list: where it comes from (_Source), its ring (stored, float32), its rank among the cutters (None: it does not cut; born: with those too),
     whether a cut made it, and whether a merge or a cut did (floor_frame)."""
-    __slots__ = ('source', 'ring', 'rank', 'cut', 'made', 'box')
+    __slots__ = ('source', 'ring', 'rank', 'born', 'cut', 'made', 'box')
 
     def __init__(self, source, ring, rank, cut, made=True):
-        self.source, self.ring, self.cut, self.made = source, ring, cut, made
+        self.source, self.ring, self.born, self.cut, self.made = source, ring, rank, cut, made
         A = np.array(ring)
         self.rank = None if finish_polygon(A) is None else rank
         self.box = np.concatenate([A.min(0), A.max(0)])
@@ -2391,7 +2391,7 @@ def _list_floors(walk):
     """The last merge over the tile's list and the writer's finish: [(place in the list, output polygon)]."""
     entries = [(place, e, np.array(e.ring)) for place, e in enumerate(walk)]
     out = []
-    for R, members in _ring_merge([S for _, _, S in entries], [_merge_class(e.source) for _, e, _ in entries], [e.made for _, e, _ in entries]):
+    for R, members in _ring_merge([S for _, _, S in entries], [_merge_class(e.source) for _, e, _ in entries], [e.made for _, e, _ in entries], [e.born for _, e, _ in entries]):
         S = finish_polygon(R)
         place, first, _ = entries[members[0]]
         o, _, group = first.source

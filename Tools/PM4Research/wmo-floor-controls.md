@@ -116,5 +116,7 @@ Exact / emitted per tile. Recorded: 29_18 5734, 46_52 9189, 60_1 1048, 32_23 134
 | a WMO's tree starts at its groups' boxes, not the header's (2026-12-29); seven tiles +22 floors, −15 false | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
 | a part of a WMO's own cut steeper than a floor is left out (2026-12-29); 49_43 1439 of 1439, 47_52 5671 of 5671 | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
 | M2s with particles have the header box of a later client (`m2_boxes.txt`, 2026-12-29), which sizes the tile's tree; 41_50 7169 → 7624 of 7779, all tiles +460, −445 false | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
+| a face that a model has twice cuts its twin (2026-12-29); 34_43 +19 floors, −35 false, 41_21 +17, −21 | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
+| of several partners on an edge a merge takes the one made first (2026-12-29); 14_51 +11 floors, −14 false, 49_29 4853 of 4853, eight tiles better and none worse | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
 
 Blank cells: unchanged from the row above. Every single step, without the emitted counts: [history](wmo-floor-history.md#how-the-generator-was-built-step-by-step).
