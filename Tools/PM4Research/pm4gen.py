@@ -2064,7 +2064,7 @@ class _Floor:
     def cuts_near(self, box, clearance):
         b = self.box
         return (self.cutter is not None and b[3] >= box[0] and b[0] <= box[3] and b[4] >= box[1] and b[1] <= box[4] and
-                b[5] >= box[2] and b[2] <= box[5] + clearance)
+                b[5] >= box[2] - 1 and b[2] <= box[5] + clearance + 1)      # a joined floor's plane can pass its corners
 
 
 class _Tree:
@@ -2120,8 +2120,8 @@ def _own_cut_passes(receivers, receiver_groups, cutters, cutter_groups, *, subdi
     under = [bool(subdivision['under'][t[1]]) for t in seeds]
     live = [[_Floor(k, k, row, P, C, (-1, -1), (0, joined, k))] for k, (_, _, row, P, C, joined) in enumerate(seeds)]
     B = np.array([e[0].box for e in live]).reshape(-1, 6)
-    near = [np.flatnonzero(np.all((B[:, 3:5] >= B[k, :2]) & (B[:, :2] <= B[k, 3:5]), axis=1) & (B[:, 5] >= B[k, 2]) &
-                           (B[:, 2] <= B[k, 5] + clearance)).tolist() if seeds[k][2] >= 0 else [] for k in range(len(live))]
+    near = [np.flatnonzero(np.all((B[:, 3:5] >= B[k, :2]) & (B[:, :2] <= B[k, 3:5]), axis=1) & (B[:, 5] >= B[k, 2] - 1) &
+                           (B[:, 2] <= B[k, 5] + clearance + 1)).tolist() if seeds[k][2] >= 0 else [] for k in range(len(live))]
     if OWN_CUT_ORDER == 'tree':
         cell = _Tree(*subdivision['box'], OWN_TREE_LEAF).first
     else:
