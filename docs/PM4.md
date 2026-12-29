@@ -520,6 +520,7 @@ All three numbers are right on 179 of the 218 tiles that have an `_obj0` with pl
 - **Particle models:** their header box changes with every export. StoneTalonWaterWheel reaches 37.76 yd below its origin in 3.3.5, 37.70 in 2.4 and 46.46 in 7.3.5; four tiles, 32_23 among them, ask for 46.0–46.85. With the 7.3.5 boxes 17 of the 46 tiles missed before the scales were decoded are right, and
   Dragonblight_WindGust_01 (3262 recorded on 8 tiles, 1760 with 3.3.5, 3239 with 7.3.5) and StranglethornWaterfall01 have yet another one.
 - **Scales:** seven tiles that were 1 too small are right with the [decoded scales](#m2-scales). On eight more one number is still 1 too small. All eight hold 61 to 1284 scales the `_obj0` leaves open; with the higher candidate for all of them 26_51, 26_52 and 35_19 are right.
+- **No client at hand has all the bake's boxes (2026-12-29):** of 297 tiles 3.3.5's M2 header boxes give 259 right, 7.3.5's 261, one of the two 279; 20 tiles only 7.3.5's, 18 only 3.3.5's. A wrong height moves the halves of the [tree](#tree-box) too: with 7.3.5's boxes 40_45 has 1121 of 1121 floors for 1119 and 35_44 3078 for 3076 of 3084; 36_45, 39_30, 41_41, 41_42, 14_51, 22_21, 19_39, 21_39, 26_33, 26_34 and 24_36 stay as they are, 23_36's links get worse. Which box a model had cannot be told without the recorded files, so the generator keeps 3.3.5's.
 
 ## How the data was generated
 
