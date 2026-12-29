@@ -42,8 +42,9 @@ def m2_collision(name):
     """(vertices Nx3, triangles Mx3) of an M2's collision mesh (WotLK header: 0xD8 bounding triangles, 0xE0 vertices)."""
     if name in _m2_cache:
         return _m2_cache[name]
-    path = find_file(name)
-    r = None
+    later = later_mesh(name)
+    path = find_file(name) if later is None else None
+    r = later and later[1:]
     if path:
         b = open(path, 'rb').read()
         if b[:4] == b'MD20':
@@ -67,9 +68,23 @@ def later_box(name):
     return _later_boxes.get(name.replace('/', chr(92)).lower())
 
 
+_later_meshes = {}
+
+
+def later_mesh(name):
+    """(header box and box of the mesh, vertices, triangles) that a later client has for an M2 which 3.3.5 has off its place
+    (m2_meshes.txt, written by m2_meshes.py), or None."""
+    if not _later_meshes:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'm2_meshes.txt')) as f:
+            for model, *boxes, vertices, triangles in (line.split('\t') for line in f.read().splitlines()):
+                _later_meshes[model] = ([np.array(list(map(float, q.split()))).reshape(2, 3) for q in boxes],
+                                        np.array(list(map(float, vertices.split()))).reshape(-1, 3), np.array(list(map(int, triangles.split())), '<u2').reshape(-1, 3))
+    return _later_meshes.get(name.replace('/', chr(92)).lower())
+
+
 def m2_box(name, collision=False):
     """((min), (max)) of an M2's header box: everything it draws, in every animation and with its particles (later_box() where
-    there is one); or of its collision mesh."""
+    there is one); or of its collision mesh. Both of later_mesh() where there is one."""
     if name not in _m2_box:
         path = find_file(name)
         b = open(path, 'rb').read(0xD4) if path else b''
@@ -77,6 +92,8 @@ def m2_box(name, collision=False):
         later = later_box(name)
         if later is not None:
             _m2_box[name][False] = later
+        if later_mesh(name):
+            _m2_box[name] = later_mesh(name)[0]
     return _m2_box[name][collision]
 
 

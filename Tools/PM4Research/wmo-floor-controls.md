@@ -119,5 +119,6 @@ Exact / emitted per tile. Recorded: 29_18 5734, 46_52 9189, 60_1 1048, 32_23 134
 | a face that a model has twice cuts its twin (2026-12-29); 34_43 +19 floors, −35 false, 41_21 +17, −21 | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
 | of several partners on an edge a merge takes the one made first (2026-12-29); 14_51 +11 floors, −14 false, 49_29 4853 of 4853, eight tiles better and none worse | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
 | the model's own cut looks for cutters a yard over and under a floor, as the tile's does (2026-12-29); 14_51 +15 floors, −6 false, no other WMO changes | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
+| an M2 that only 3.3.5 has off its place takes the 7.3.5 client's collision mesh: ROWBOAT01 (2026-12-29); its five tiles 119 fewer missed, 173 fewer false, the five here unchanged | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
 
 Blank cells: unchanged from the row above. Every single step, without the emitted counts: [history](wmo-floor-history.md#how-the-generator-was-built-step-by-step).
