@@ -111,5 +111,6 @@ Exact / emitted per tile. Recorded: 29_18 5734, 46_52 9189, 60_1 1048, 32_23 134
 | a model's floors without a link go after the finish, not before it (2026-12-25); 46_51 has the file's 6575 floors | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
 | the tile's high border is its low one plus the tile's width (2026-12-29); 35_21's floors to the bit | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
 | a cut's part steeper than a floor is left out (2026-12-29); 16_32 897 → 898 of 898 | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
+| the tile's tree starts at the float32 border planes (2026-12-29); 105 other tiles +230 floors, −226 false | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
 
 Blank cells: unchanged from the row above. Every single step, without the emitted counts: [history](wmo-floor-history.md#how-the-generator-was-built-step-by-step).

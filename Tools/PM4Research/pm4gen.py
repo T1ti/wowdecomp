@@ -2861,7 +2861,7 @@ def portal_point(P, e, portal, n, d, surface=None):
 
 def tile_box(x, y):
     """The box of every object placed on the tile (what it draws, not its collision), clipped to the tile: its low and its
-    high corner in the stored frame. A WMO has its placement's box, an M2 the box around its turned header box. Without objects the whole
+    high corner in the stored frame, the tile's own sides as tile_limit() has them. A WMO has its placement's box, an M2 the box around its turned header box. Without objects the whole
     tile and no height."""
     o = pm4lib.objects(x, y)
     boxes = [np.array(m['ext'], np.float64).reshape(2, 3)[:, [2, 0, 1]] for m in o['modf']] if o else []
@@ -2870,12 +2870,10 @@ def tile_box(x, y):
         if box is not None:
             corners = box[np.array(list(np.ndindex(2, 2, 2))), [0, 1, 2]]
             boxes.append(np.array([f(to_stored(models.place(corners, m)), axis=0) for f in (np.min, np.max)]))
-    lo = np.array([y * TILE, x * TILE, 0.0])
-    hi = lo + [TILE, TILE, 0.0]
+    lo, hi = np.array([tile_limit(y), tile_limit(x), 0.0]), np.array([tile_limit(y, True), tile_limit(x, True), 0.0])
     if boxes:
-        lo, hi = np.min([b[0] for b in boxes], 0), np.max([b[1] for b in boxes], 0)
-        corner = np.array([y, x]) * TILE
-        lo[:2], hi[:2] = np.maximum(lo[:2], corner), np.minimum(hi[:2], corner + TILE)
+        low, high = np.min([b[0] for b in boxes], 0), np.max([b[1] for b in boxes], 0)
+        lo, hi = np.append(np.maximum(low[:2], lo[:2]), low[2]), np.append(np.minimum(high[:2], hi[:2]), high[2])
     return lo, hi
 
 
