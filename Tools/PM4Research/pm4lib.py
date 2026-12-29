@@ -94,14 +94,18 @@ class Pm4:
 
     def type_raster(self):
         """Per-cell leaf type (512x512) and leaf liquid height in quarter yards (-99999 for none)."""
-        raw, leaf = self.mprr_nodes()
-        T = np.zeros((512, 512), np.int32)
-        L = np.full((512, 512), -99999, np.int32)
-        for k in np.where(leaf)[0]:
-            x0, y0, x1, y1 = leaf_rect(raw[k])
-            T[y0:y1 + 1, x0:x1 + 1] = (raw[k][0] >> 24) & 0xFF
-            L[y0:y1 + 1, x0:x1 + 1] = np.int16(raw[k][1] & 0xFFFF)
-        return T, L
+        return leaf_raster(*self.mprr_nodes())
+
+
+def leaf_raster(raw, leaf):
+    """The leaves of a tree per cell: type and liquid height in quarter yards (-99999 for none)."""
+    T = np.zeros((512, 512), np.int32)
+    L = np.full((512, 512), -99999, np.int32)
+    for k in np.where(leaf)[0]:
+        x0, y0, x1, y1 = leaf_rect(raw[k])
+        T[y0:y1 + 1, x0:x1 + 1] = (raw[k][0] >> 24) & 0xFF
+        L[y0:y1 + 1, x0:x1 + 1] = np.int16(raw[k][1] & 0xFFFF)
+    return T, L
 
 
 def leaf_rect(node):
@@ -282,10 +286,11 @@ def adt_normal_z(H, inner, x, y, gx, gy):
 
 
 def adt_liquid(x, y):
-    """MH2O per ADT cell (128x128): mask, liquid type, highest vertex height, MH2O 'deep' bit."""
+    """MH2O per ADT cell (128x128): mask, liquid type, height, MH2O 'deep' bit. The height is the mean of the cell's vertices, without those whose
+    own cell (the one they are the first vertex of) is dry; a vertex on the chunk's far sides always counts (docs/PM4.md, "liquid-height")."""
     path = adt_path(x, y)
     R = dict(mask=np.zeros((128, 128), bool), typ=np.zeros((128, 128), np.int32),
-             hmax=np.full((128, 128), np.nan), deep=np.zeros((128, 128), np.int8))
+             height=np.full((128, 128), np.nan), deep=np.zeros((128, 128), np.int8))
     for cid, d in chunks(path):
         if cid != 'MH2O':
             continue
@@ -295,6 +300,7 @@ def adt_liquid(x, y):
                 continue
             cx, cy = ci % 16, ci // 16
             deep = struct.unpack_from('<Q', d, attr + 8)[0] if attr else 0
+            V = np.zeros((9, 9))          # the chunk's vertices; of several layers the last one's
             for layer in range(layers):
                 lt, lvf, mn, mx, xo, yo, w, h, ofsb, ofsv = struct.unpack_from('<2H2f4B2I', d, ofs + layer * 24)
                 bits = int.from_bytes(d[ofsb:ofsb + (w * h + 7) // 8], 'little') if ofsb else None
@@ -307,8 +313,13 @@ def adt_liquid(x, y):
                             Y, X = cy * 8 + yo + j, cx * 8 + xo + i
                             R['mask'][Y, X] = True
                             R['typ'][Y, X] = lt
-                            R['hmax'][Y, X] = hts[j:j + 2, i:i + 2].max() if hts is not None else mx
+                            V[yo + j:yo + j + 2, xo + i:xo + i + 2] = hts[j:j + 2, i:i + 2] if hts is not None else mx
                             R['deep'][Y, X] = deep >> ((yo + j) * 8 + xo + i) & 1
+            at = np.s_[cy * 8:cy * 8 + 8, cx * 8:cx * 8 + 8]
+            wet = np.ones((9, 9))
+            wet[:8, :8] = R['mask'][at]
+            four = lambda A: A[:-1, :-1] + A[:-1, 1:] + A[1:, :-1] + A[1:, 1:]
+            R['height'][at] = np.where(R['mask'][at], four(V * wet) / np.maximum(four(wet), 1), np.nan)
     return R
 
 

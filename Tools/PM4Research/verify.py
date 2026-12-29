@@ -295,11 +295,13 @@ for (x, y) in ADT_TILES:
         count('MPRR rebuilt from the cell types (minimal quadtree, depth-first per chunk): identical nodes', same, 1)
         R = adt_liquid(x, y)
         M = np.kron(R['mask'], np.ones((4, 4), bool))
-        W = np.kron(R['hmax'], np.ones((4, 4)))
+        W = np.kron(R['height'], np.ones((4, 4)))
         liq = (T & 8) > 0
         count('terrain: liquid-type cells lie over MH2O', int(np.sum(liq & M)), int(liq.sum()))
         both = liq & M
-        count('terrain: leaf liquid height = 4 x MH2O height (within 1)', int(np.sum(np.abs(L[both] - 4 * W[both]) < 1)), int(both.sum()))
+        wet = [(leaf_rect(k), int(np.int16(k[1] & 0xFFFF))) for k in raw_[leaf_] if k[0] >> 24 & 8]
+        wet = [(4 * W[y0:y1 + 1, x0:x1 + 1].mean(), h) for (x0, y0, x1, y1), h in wet if both[y0:y1 + 1, x0:x1 + 1].all()]
+        count('terrain: leaf liquid height = 4 x the mean MH2O height, cut to an integer', sum(int(w) == h for w, h in wet), len(wet))
         q = p.mprl['p'].astype(np.float64)
         if len(q):
             gz = adt_height(H, inner, (q[:, 0] - x * TILE) / ADT_CELL, (q[:, 2] - y * TILE) / ADT_CELL)

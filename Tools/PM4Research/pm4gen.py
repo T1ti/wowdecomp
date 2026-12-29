@@ -675,7 +675,7 @@ def object_cover(x, y, objs, gz, deep, steep):
 
 
 def terrain_types(x, y, objs=None):
-    """The MPRR cell types (512 x 512) and liquid heights in quarter yards (int, -1 = none; stored as 0xFFFF).
+    """The MPRR cell types (512 x 512) and liquid heights in quarter yards (-1 = none).
 
     One type per 2 x 2-cell square, which holds the two ADT triangles of a corner of the ADT cell: 0x05 steep when either triangle
     has normal z under cos 53 deg, else 0x03 walkable; 0x09 when the MH2O liquid is more than WADE_DEPTH deep in all four cells.
@@ -689,7 +689,7 @@ def terrain_types(x, y, objs=None):
     H, inner, holes, flags = g
     gz = cell_ground(H, inner)
     R = adt_liquid(x, y)
-    wl = np.kron(R['hmax'], np.ones((4, 4)))
+    wl = np.kron(R['height'], np.ones((4, 4)))
     deep = np.kron(R['mask'], np.ones((4, 4), bool)) & (np.nan_to_num(wl, nan=-1e9) - gz > WADE_DEPTH)
     cover = np.kron(holes, np.ones((4, 4), bool))     # ADT holes: always covered (3328/3328 cells on 4 tiles)
     wmo = np.zeros((CELLS, CELLS), bool)
@@ -706,13 +706,14 @@ def terrain_types(x, y, objs=None):
     liq = np.where(split, deep, square(deep, np.all))
     steep = np.where(split, cell_normal_z(H, inner, x, y) < WALKABLE, steep)
     T = np.where(liq, np.where(wmo, 0x19, np.where(cover, 0x29, 0x09)), np.where(cover, 0x11, np.where(steep, 5, 3))).astype(np.int32)
-    Lq = np.where(liq, np.floor(4 * np.nan_to_num(wl)), -1).astype(np.int32)
+    Lq = np.where(liq, 4 * np.nan_to_num(wl), -1)
     det['liq'], det['cover'] = liq, cover
     return T, Lq, det
 
 
 def build_mprr(T, Lq):
-    """Minimal quadtree per ADT chunk (32 x 32 cells): an aligned square of one type (and one liquid height) is one leaf.
+    """Minimal quadtree per ADT chunk (32 x 32 cells): an aligned square of one type is one leaf; its liquid height is the mean of its
+    ADT cells' (Lq, quarter yards), cut to an integer, or 0xFFFF.
     Nodes: the 256 chunk roots in rows, then each root's subtree depth-first (children allocated in quadrant order
     (x, y), (x+1, y), (x+1, y+1), (x, y+1), each child's subtree written before the next child). Returns (nodes (n,4)
     uint32 without MPRL ranges, leaf order (node indices in depth-first order))."""
@@ -725,7 +726,7 @@ def build_mprr(T, Lq):
 
     def leaf(x0, y0, s):
         t = int(T[y0, x0])
-        lq = int(Lq[y0, x0]) if t & 8 else -1
+        lq = int(_water_height(Lq[y0:y0 + s:4, x0:x0 + s:4])) if t & 8 else -1
         return [t << 24, (lq & 0xFFFF), x0 | y0 << 16, (x0 + s - 1) | (y0 + s - 1) << 16]
 
     def make(k, x0, y0, s):

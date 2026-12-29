@@ -109,6 +109,7 @@ def diff_mprr(x, y, p, objs):
         print('  no root ADT: terrain not generated')
         return None
     nodes, order = G.build_mprr(T, Lq)
+    Lq = leaf_raster(nodes, (nodes[:, 0] >> 24) != 0)[1]
     A, Lr = p.type_raster()
     raw, leaf = p.mprr_nodes()
     print('MPRR (%.1f s)' % (time.time() - t0))
@@ -205,7 +206,7 @@ def diff_mprl(x, y, p, objs):
     polys = [p.polygon(i) for i in range(len(p.msur))]
     t0 = time.time()
     gen = G.contacts(x, y, leaves, polys, p.mscn[:len(polys)], p.msur['nrm'], p.msur['d'], G.cell_ground(H, inner), G.sight(objs),
-                     np.kron(G.adt_liquid(x, y)['hmax'], np.ones((4, 4))))
+                     np.kron(G.adt_liquid(x, y)['height'], np.ones((4, 4))))
     owner = mprl_owner(p, raw, leaf)
     real = {}
     for j, r in enumerate(p.mprl):

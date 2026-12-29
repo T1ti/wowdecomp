@@ -152,7 +152,7 @@ for (x, y) in good:
     for size, w in clusters(((T & 8) > 0) & ~M, x, y, H, inner, 3):
         add('Liquid cells with no MH2O under them',
             'tile %d_%d: %d cells around %.1f %.1f %.1f; `%s`' % (x, y, size, w[0], w[1], w[2], goto(w)))
-    Wh = np.kron(R['hmax'], np.ones((4, 4)))
+    Wh = np.kron(R['height'], np.ones((4, 4)))
     bad = ((T & 8) > 0) & M & (np.abs(L - 4 * Wh) >= 1)
     for size, w in clusters(bad, x, y, H, inner, 3):
         add('Liquid cells whose stored height is off the MH2O height',
