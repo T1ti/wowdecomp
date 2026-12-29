@@ -1,0 +1,118 @@
+world\azeroth\burningsteppes\passivedoodads\bonfire\orcbonfire.m2	-5.71175861	-7.79419088	-3.06288409	4.54939938	7.19600964	12.8482056
+world\azeroth\burningsteppes\passivedoodads\fallingembers\fallingembers.m2	-62.9183273	-38.1395607	-46.1821823	64.0653381	38.5811501	81.2758026
+world\azeroth\burningsteppes\passivedoodads\smoke\ashtreesmoke01.m2	-14.0763865	-12.0317745	-2.9177165	2.21551323	3.80193067	20.6067581
+world\azeroth\duskwood\passivedoodads\duskwoodhearse\duskwoodhearse.m2	-3.19416332	-1.98058951	-0.190341339	5.04780865	2.35667372	3.67587447
+world\azeroth\elwynn\buildings\humanwatchtower\humanwatchtower.m2	-9.51174259	-12.527173	-1.16787755	9.60893154	9.36498547	42.2650642
+world\azeroth\elwynn\passivedoodads\campfire\elwynncampfire.m2	-0.864040792	-1.00679946	-0.0993709713	1.16504657	1.12882793	1.88323736
+world\azeroth\elwynn\passivedoodads\waterfall\elwynnmediumwaterfall01.m2	-5.37307549	-14.233614	-0.13070263	4.505898	13.8694792	25.3052101
+world\azeroth\elwynn\passivedoodads\waterfall\elwynntallwaterfall01.m2	-18.3422279	-14.3397398	-0.130702555	18.1581345	14.5730639	97.9780426
+world\azeroth\karazahn\passivedoodads\bonfire\karazahnbonfire02.m2	-2.13969851	-4.08362532	-1.98533869	2.22833157	3.41676831	5.24379778
+world\azeroth\stranglethorn\passivedoodads\waterfall\stranglethornwaterfall01.m2	-4.3579874	-2.76315665	-1.55565262	4.28747463	2.72651362	9.33070755
+world\expansion01\doodads\generic\draenei\fountain\glowywaterstream01.m2	-10.0030966	-2.1982708	-3.95543933	12.012536	2.85766983	31.5657444
+world\expansion01\doodads\generic\fishfrenzy\fishfrenzy.m2	-3.8765564	-3.13214636	-2.69511747	2.96351767	3.1505506	2.19017172
+world\expansion01\doodads\netherstorm\crackeffects\netherstormcracksmokeblue.m2	-3.74434566	-2.04645371	-2.63847828	3.36899662	2.01402211	9.05251884
+world\expansion01\doodads\shattrath\passivedoodads\lighting\ancient_d_braizer_blue.m2	-16.3256187	-9.05569553	-11.0434322	13.9394131	11.2427759	31.1156769
+world\expansion01\doodads\silvermyst\lightshaft\silvermyst_lightshaft02.m2	-11.1898031	-7.13226938	-4.74121237	20.4972725	5.0367856	38.0798874
+world\expansion02\doodads\boreantundra\geysers\borean_geysersteam.m2	-237.927582	-158.993835	-833.874207	333.102966	182.48732	190.282959
+world\expansion02\doodads\dragonblight\weatherfx\dragonblight_windgust_01.m2	-583.71582	-519.768311	-1535.20886	2344.52051	66.5497971	1187.44458
+world\expansion02\doodads\generic\forsaken\fk_chemistryset_04.m2	-1.01428699	-0.709740996	-0.0345510654	1.01307487	0.909211814	2.77196026
+world\expansion02\doodads\generic\forsaken\fk_chemistryset_05.m2	-0.855086744	-2.00237489	-0.13199015	1.24775314	2.05798435	3.57359743
+world\expansion02\doodads\generic\forsaken\fk_chemistryset_07.m2	-0.626471281	-0.804826975	-0.128396437	0.768261909	1.32884002	19.1324997
+world\expansion02\doodads\generic\forsaken\fk_chemistryset_forbuilding_02.m2	-1.00810242	-0.709740996	0.0305727217	0.999559402	0.909211814	2.76164055
+world\expansion02\doodads\generic\forsaken\fk_chemistrytube_01.m2	-0.19719696	-0.154692352	-0.00220248406	0.197343826	0.154692352	0.627345085
+world\expansion02\doodads\generic\forsaken\fk_chemistrytube_03.m2	-0.233309746	-0.582362771	-0.0293126106	0.624259949	0.926759422	0.828526318
+world\expansion02\doodads\generic\vrykul\trough\vr_trough.m2	-2.28751564	-3.55212069	-0.667705536	1.83924294	4.23166561	4.46778822
+world\expansion02\doodads\wintertauren\wt_brazier_lit.m2	-2.18741417	-0.988230288	-0.0437618531	2.37413597	1.00761747	5.79944944
+world\expansion02\doodads\wintertauren\wt_lamppost01.m2	-2.30217743	-0.971673429	-0.0393422432	2.461236	0.935987353	6.47589254
+world\generic\activedoodads\christmas\snowballmound01.m2	-0.824227571	-1.00761831	-0.328371316	0.815685272	1.01118648	0.406030655
+world\generic\darkirondwarf\passive doodads\throne\darkironthrone.m2	-3.82551789	-3.74409318	-2.43468475	2.73209572	3.66381717	3.51994634
+world\generic\dwarf\passive doodads\braziers\dwarvenbrazier02.m2	-0.942791939	-1.28218353	-0.0033738059	0.919101715	1.04696584	2.45800924
+world\generic\dwarf\passive doodads\docks\anvilmardock01.m2	-4.0612278	-5.58406496	-2.08348656	4.30268097	5.6052103	7.14549112
+world\generic\dwarf\passive doodads\lampposts\lochlamppost.m2	-0.692431808	-0.816518188	-0.163026422	0.911903262	0.814481735	2.82284117
+world\generic\gnome\passive doodads\hazardlights\gnomehazardlight01.m2	-4.07181311	-4.07238483	-0.00160464935	4.0729394	4.07236767	2.01279449
+world\generic\gnome\passive doodads\hazardlights\gnomehazardlightred.m2	-1.01288676	-2.30490041	-0.810969532	1.01203525	0.194706634	1.21395171
+world\generic\gnome\passive doodads\pipes\gnomepipe03.m2	-6.0908556	-7.07199192	-9.63558674	7.1871748	7.25173903	26.3755951
+world\generic\gnome\passive doodads\spidertank\gnomespidertank01.m2	-15.748105	-5.87049246	-3.38424063	2.94378567	5.87558174	13.6118698
+world\generic\goblin\passivedoodads\goblinmachinery\goblinweathervane.m2	-2.60331631	-2.8290112	-1.90511942	2.60331726	2.66351604	19.8252907
+world\generic\goblin\passivedoodads\goblinshreddersuit\goblinshreddersuit01.m2	-0.899983108	-2.54995084	-0.460012585	2.33434939	2.69620514	5.71870947
+world\generic\human\passive doodads\bottles\bottlesmoke.m2	-0.403337479	-0.258134842	-0.000499522896	0.292981148	0.296550423	1.09370279
+world\generic\human\passive doodads\cauldrons\cauldron.m2	-0.807459891	-1.12180018	-0.247951031	1.21873093	0.900826752	1.90322828
+world\generic\human\passive doodads\firewood\firewoodpile01.m2	-5.28282022	-5.51729441	-4.36690903	5.82829142	5.59381723	6.74420261
+world\generic\human\passive doodads\gypsywagons\stormwindgypsywagon01.m2	-4.57370996	-2.60934782	-0.162495419	6.91289616	4.53597641	5.54257727
+world\generic\human\passive doodads\lamps\plaguelandslamp.m2	-0.63515377	-0.608464003	-0.056744881	0.596115112	0.476867408	2.41015148
+world\generic\human\passive doodads\stonepyres\stonepyre01.m2	-2.03813434	-3.38925028	-0.322202116	2.16344905	3.37956309	8.19689941
+world\generic\human\passive doodads\vials\smallvials.m2	-0.173867226	-0.513039708	0.000680933474	0.165496826	0.506569505	1.07322836
+world\generic\human\passive doodads\vials\vialsbottles.m2	-0.458739281	-1.18134964	-0.116437912	0.477702141	0.967356026	2.12675095
+world\generic\nightelf\passive doodads\fountains\elvenfountain.m2	-1.39021206	-1.08661842	-0.0569100901	1.67391968	1.63075733	3.30951214
+world\generic\nightelf\passive doodads\gates\kalidarmoongate.m2	-2.01409626	-7.50029087	-0.42059046	1.72096503	7.49547482	19.7240639
+world\generic\nightelf\passive doodads\gazibos\kalidargazibo.m2	-5.62247658	-5.44281864	-0.231001586	5.71936464	5.99741888	23.6831493
+world\generic\nightelf\passive doodads\lanterns\nightelflantern02.m2	-6.2766695	-6.01504707	-3.37489295	6.76984978	6.18439388	11.4360447
+world\generic\nightelf\passive doodads\magicalimplements\nemagicimplement01.m2	-0.545835853	-0.614726603	-0.00539800804	0.467881113	0.619647801	1.47992373
+world\generic\nightelf\passive doodads\magicalimplements\nemagicimplement02.m2	-0.483262211	-0.995143712	-0.0106527088	0.586609304	0.582425237	19.6020241
+world\generic\nightelf\passive doodads\magicalimplements\nemagicimplement04.m2	-0.520626485	-0.56349498	-0.0227230303	0.523317456	0.412588686	1.66469288
+world\generic\nightelf\passive doodads\magicalimplements\nemagicimplement05.m2	-0.56405735	-0.962437749	0.00635507377	0.476154447	0.620173454	1.88501167
+world\generic\nightelf\passive doodads\magicalimplements\nemagicimplement06.m2	-0.782229424	-0.737275958	-0.402423561	1.14489079	0.752151012	1.65986371
+world\generic\nightelf\passive doodads\magicalimplements\nemagicimplement08.m2	-0.750696123	-0.875531495	-0.131170273	0.844171524	0.782577515	1.62403965
+world\generic\nightelf\passive doodads\moonwelllight\moonwelllight.m2	-10.7334528	-6.05650854	-1.99512053	10.0234299	6.18301535	20.3062
+world\generic\ogre\passive doodads\torches\ogrewalltorchblue.m2	-1.34374619	-0.799178362	1.69799423	0.495986938	3.0467906	19.3719769
+world\generic\orc\passive doodads\bongs\hookahbong01.m2	-0.981173515	-0.476379544	-0.00929152686	0.853350639	0.316137701	3.13035679
+world\generic\orc\passive doodads\braziers\blackrockorccampfire.m2	-1.94090748	-1.64010584	-0.427735806	2.01176977	1.50982189	5.14657164
+world\generic\orc\passive doodads\braziers\mediumbrazier01.m2	-1.4101783	-1.42453444	-0.102060713	1.48638451	1.47202837	4.03535032
+world\generic\orc\passive doodads\braziers\orcpvpbonfirelarge.m2	-14.0590754	-10.1944828	-3.45430517	16.1271286	11.398303	34.2975159
+world\generic\orc\passive doodads\braziers\tallbrazier01.m2	-1.44560778	-1.46012795	-0.272850215	1.4460969	1.43143952	3.16073298
+world\generic\orc\passive doodads\lampposts\orcbrazier_lightpostbarrens.m2	-2.44437695	-1.55387688	0	2.60197544	1.76917624	7.1195941
+world\generic\orc\passive doodads\lampposts\orcbrazierstreetlamp.m2	-2.16540623	-1.46911085	-3.74298743e-08	1.99468613	1.46911073	5.7298007
+world\generic\orc\passive doodads\meatracks\smokedmeatrack01.m2	-1.61722016	-1.79510248	-0.0393498726	1.65956235	1.91111815	3.80191278
+world\generic\orc\passive doodads\voodoostuff\bubblingbowl01.m2	-0.980750084	-0.989600062	-0.795446396	0.851833344	0.962677717	0.90711689
+world\generic\orc\passive doodads\voodoostuff\bubblingbowl02.m2	-0.615908623	-0.732709348	-0.610672951	0.645627975	0.727086604	0.670480728
+world\generic\passivedoodads\lights\candle02.m2	-0.221174121	-0.265058994	-0.00258938479	0.221308798	0.246821135	0.71941328
+world\generic\passivedoodads\lights\candle03.m2	-0.181591615	-0.256415963	0	0.131936073	0.247902036	0.714506626
+world\generic\passivedoodads\lights\freestandingtorch04_giant.m2	-2.49395084	-2.49273396	-0.312435836	2.85461617	2.58149576	5.90927553
+world\generic\passivedoodads\lights\freestandingtorch04_hugeblue.m2	-0.596690178	-0.786626279	-0.0623788834	0.730213165	2.28520441	19.0277977
+world\generic\passivedoodads\lights\generaltorch01.m2	-0.341621399	-0.625923634	-0.0469169505	0.459573746	0.488890439	2.80984163
+world\generic\passivedoodads\particleemitters\ashenvalewisps.m2	-15.0956583	-14.2209425	-0.290413857	16.8161392	14.1920824	34.5360985
+world\generic\passivedoodads\particleemitters\blacksmith_smoke.m2	-26.4276199	-16.4085865	-8.44993019	3.35239124	15.1868563	34.9326134
+world\generic\passivedoodads\particleemitters\druidwisp01.m2	-11.1677217	-4.94477272	-0.874351978	12.1328459	6.36426735	26.3166351
+world\generic\passivedoodads\particleemitters\housesmoke.m2	-3.44556904	-1.75429201	-0.692396164	3.28920937	1.75689375	9.0510788
+world\generic\passivedoodads\particleemitters\outlanddemonglow.m2	-22.6720009	-12.0279722	-3.44086957	27.8293419	12.1558962	51.0538177
+world\generic\passivedoodads\waterfall\newwaterfall.m2	-4.34715271	-2.78404927	-1.7317872	4.17031193	2.80004358	9.08636475
+world\generic\pvp\fires\lowpolyfire.m2	-9.56885242	-13.618576	-7.53243399	16.2199421	14.1527719	27.4199867
+world\generic\pvp\warsong\nightelfctfflagplaceglow.m2	-10.1175413	-6.05650854	-2.22332954	9.22019768	6.18301535	19.5176125
+world\generic\pvp\warsong\orcctfflagplaceglow.m2	-9.20916843	-6.26686478	-0.937918663	12.3288345	10.2449837	20.3121185
+world\generic\pvp\warsong\warsongctfnightelftoplight.m2	-90.6083221	-124.938431	-5.74748135	65.4104767	31.6113586	34.7632675
+world\generic\tauren\passive doodads\lampposts\taurenlamppost.m2	-1.43266773	-1.98686433	-0.405014992	1.47705936	0.00446891785	3.756639
+world\generic\tauren\passive doodads\peacepipe\peacepipe05.m2	-5.56163883	-6.34546566	-0.16872777	1.16508162	6.46473551	10.7687931
+world\generic\undead\passive doodads\undeadalchemytable\undead_alchemy_table.m2	-0.963195086	-1.62112486	0	0.981504321	1.73855555	3.31491137
+world\goober\g_alchemyset01.m2	-0.589580655	-0.666171193	-1.9340077e-16	0.866850853	0.75404489	19.9316521
+world\goober\g_bloodcauldron.m2	-5.94566822	-5.76014805	-1.22801352	4.66325474	6.30458832	10.066452
+world\goober\g_keg.m2	-1.6532172	-1.81968522	-0.771053314	5.4056406	2.63004613	19.0718288
+world\goober\g_runegroundgreen01.m2	-2.49933434	-2.14003015	-1.0447017	2.56561947	2.13435531	5.21770096
+world\goober\goblin_lottery.m2	-3.02695465	-4.7336359	-0.0415352136	3.67746019	1.85843265	7.56702137
+world\kalimdor\barrens\passivedoodads\waterwheel\orc_waterwheel.m2	-152.325592	-35.3402901	-50.4019928	54.656662	82.1127853	41.2156792
+world\kalimdor\darkshore\passivedoodads\dock\darkshoredock.m2	-14.0360765	-8.04662228	-8.03967667	7.93509436	9.68239403	14.9450722
+world\kalimdor\diremaul\activedoodads\warlockcircle\warlockmountritualcircle01.m2	-10.6551523	-16.6295128	-5.67101049	17.3965874	14.4829578	18.4095459
+world\kalimdor\felwood\passivedoodads\felwoodmushrooms\felwoodmushroomanim.m2	-1.65822887	-1.91630554	-1.5478406	1.80873489	2.19487882	3.99914122
+world\kalimdor\felwood\passivedoodads\tree\felwoodtree06.m2	-25.9896603	-31.7118301	-4.55031252	31.9706364	27.8582077	36.8967094
+world\kalimdor\moonglade\passivedoodads\moongladetrees\moongladetree05.m2	-38.0481644	-26.8349438	-10.7172165	41.2378464	28.0503788	76.2449188
+world\kalimdor\orgrimmar\passivedoodads\orgrimmarbonfire\orgrimmarsmokeemitter.m2	-20.4948387	-12.7858305	-10.4610252	19.2437096	45.3585625	44.4261017
+world\kalimdor\silithus\activedoodads\ahnqirajdoor\ahnqirajdoor02.m2	-11.9772043	-30.5630627	-20.8694096	16.8010921	30.4197865	12.5834122
+world\kalimdor\silithus\passivedoodads\ahnqiraj\torch\ahnqirajwalltorch01.m2	-0.505966127	-0.573998392	0.067286104	0.552896559	0.484864265	1.63886499
+world\kalimdor\stonetalon\passivedoodads\waterwheel\stonetalonwaterwheel.m2	-31.2456512	-33.7452736	-46.4554138	30.227951	27.9849415	43.823658
+world\kalimdor\tanaris\passivedoodads\goblin\tanarisgoblinwallgatebigbits.m2	-3.21655583	-22.8873005	7.67659712	7.10664797	13.6985416	32.4373627
+world\kalimdor\ungoro\passivedoodads\crystals\ungorocrystal_blue02.m2	-1.85742474	-3.94035602	-2.61381626	2.19194412	4.15796089	4.39965391
+world\kalimdor\ungoro\passivedoodads\crystals\ungorocrystalpylon01.m2	-23.1570778	-10.7757378	-2.62331343	26.4240074	11.5136213	55.8453636
+world\khazmodan\blackrock\passivedoodads\deathwingexperiments\wallmountedvial02.m2	-5.85182095	-3.14972043	-0.526456177	6.76449347	3.12525535	20.3284473
+world\khazmodan\ironforge\passivedoodads\slimejars\slimejar02.m2	-0.346185535	-0.438669264	-0.134327888	0.370124549	0.464019567	0.647563457
+world\lordaeron\alteracmountains\passivedoodads\dalaran\dalarandome.m2	-221.923676	-236.546341	-67.2708817	221.92366	237.646561	256.185181
+world\lordaeron\plagueland\passivedoodads\trees\plaguelandmushroom01.m2	-54.139782	-26.5502377	-81.8156662	57.5605659	29.4714813	69.5639038
+world\lordaeron\plagueland\passivedoodads\trees\plaguelandstump03.m2	-13.674037	-9.25747967	-1.14771998	6.34438229	4.90925169	21.6793861
+world\lordaeron\scholomance\passivedoodads\brazier\scholomancebrazier01green.m2	-1.45847607	-1.37616897	-0.0133197047	1.51334476	1.27319324	4.15167475
+world\lordaeron\scholomance\passivedoodads\brazier\scholomancebrazier01purple.m2	-1.32918262	-1.45298731	-0.0087064635	1.81176519	1.44569457	4.68797159
+world\lordaeron\scholomance\passivedoodads\cauldrons\greenbubblingcauldron.m2	-7.80954647	-7.30997038	-12.6659203	8.28669453	6.8682394	18.5108109
+world\lordaeron\silvermoon\passivedoodads\trees\sm_leaves_fall_purple.m2	-2.77532935	-20.6264744	9.3663311	2.42204833	3.7011292	25.9561424
+world\lordaeron\stratholme\passivedoodads\fx\stratholmefloatingembers.m2	-3.98576641	-52.8480949	-9.36184692	47.8724289	3.71659136	42.8414688
+world\outland\passivedoodads\monument\outlandmonolith.m2	-3.60204983	-2.75639749	-0.0637605488	3.91643715	3.50993657	13.5685635
+world\skillactivated\tradeskillenablers\tradeskill_alchemycauldron_blue.m2	-2.60645008	-2.5331409	-0.253593445	2.52087116	1.82627344	6.33000708
+world\skillactivated\tradeskillenablers\tradeskill_alchemycauldron_green.m2	-2.54758167	-2.23674512	-0.251963615	2.5149374	1.86729491	6.34363413
+world\skillactivated\tradeskillenablers\tradeskill_alchemyset_02.m2	-1.60671043	-1.24001312	-0.0241476689	0.393013954	1.89371872	3.87226534
+world\skillactivated\tradeskillenablers\tradeskill_alchemyset_03.m2	-1.62735844	-1.24001312	-0.0241476689	0.385453224	1.89371872	4.42233419

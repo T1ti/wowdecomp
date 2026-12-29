@@ -56,14 +56,27 @@ def m2_collision(name):
 
 
 _m2_box = {}
+_later_boxes = {}
+
+
+def later_box(name):
+    """The header box that a later client has for an M2 with particles (m2_boxes.txt, written by m2_boxes.py), or None."""
+    if not _later_boxes:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'm2_boxes.txt')) as f:
+            _later_boxes.update((model, np.array(list(map(float, box))).reshape(2, 3)) for model, *box in (line.split('\t') for line in f.read().splitlines()))
+    return _later_boxes.get(name.replace('/', chr(92)).lower())
 
 
 def m2_box(name, collision=False):
-    """((min), (max)) of an M2's header box: everything it draws, in every animation and with its particles; or of its collision mesh."""
+    """((min), (max)) of an M2's header box: everything it draws, in every animation and with its particles (later_box() where
+    there is one); or of its collision mesh."""
     if name not in _m2_box:
         path = find_file(name)
         b = open(path, 'rb').read(0xD4) if path else b''
         _m2_box[name] = [np.frombuffer(b, '<f4', 6, at).reshape(2, 3).astype(np.float64) if b[:4] == b'MD20' else None for at in (0xA0, 0xBC)]
+        later = later_box(name)
+        if later is not None:
+            _m2_box[name][False] = later
     return _m2_box[name][collision]
 
 
