@@ -131,7 +131,7 @@ CLIP_FINISH = True  # every part split off goes through the writer's finish_poly
 # yd2: smaller walkable M2 triangles are neither floors nor cutters (32_23: kept down to 1.035, dropped up to 0.918)
 M2_MIN_TRIANGLE = 1.0
 M2_MIN_WIDTH = 1.0     # yd: an M2 whose header box is narrower in x or y, before its scale, only blocks the sight: no floors, no cuts, no cover
-M2_SIGHT_WIDTH = 0.1   # yd: one narrower than this does not block the sight either (HARPOON01, 0.085, the one model that shows it; EXCAVATIONROPE, 0.138, blocks)
+M2_SIGHT_EDGE = 0.1    # yd, in the model: a face of an M2 with a shorter edge than this does not block the sight
 
 # ---- links between floors (link_floors; docs/PM4.md, "MSLK: links")
 LINK_WALL = 2.0  # yd: every floor edge carries a wall this tall; a portal is the common part of two facing walls
@@ -343,13 +343,12 @@ def objects(x, y):
     return out
 
 
-def _solid(objs, width=M2_MIN_WIDTH):
-    """The objects that make floors, cut them and cover the ground: all but the M2s narrower than M2_MIN_WIDTH in their own header box; with
-    M2_SIGHT_WIDTH those that block the sight."""
+def _solid(objs):
+    """The objects that make floors, cut them and cover the ground: all but the M2s narrower than M2_MIN_WIDTH in their own header box."""
     out = []
     for o in objs:
         box = models.m2_box(o['m']['file']) if o['kind'] == 'm2' else None
-        if box is None or min((box[1] - box[0])[:2]) >= width:
+        if box is None or min((box[1] - box[0])[:2]) >= M2_MIN_WIDTH:
             out.append(o)
     return out
 
@@ -2776,7 +2775,8 @@ def _model_points(P, m):
 
 
 class _M2Sight:
-    """The collision triangles of the placed M2s, each asked in its model (_model_points), with M2_RAY_SLACK. A segment asks the M2s that it meets
+    """The collision triangles of the placed M2s, each asked in its model (_model_points), with M2_RAY_SLACK, but for those with an edge
+    under M2_SIGHT_EDGE. A segment asks the M2s that it meets
     seen from above: the box around the eight placed corners of the header's box, of what is drawn, whatever the height."""
 
     def __init__(self, objs):
@@ -2789,7 +2789,9 @@ class _M2Sight:
     def test(self, file):
         if file not in self.tests:
             V, I = models.m2_collision(file)[:2]
-            self.tests[file] = SegmentTest(V[I.astype(int)], slack=M2_RAY_SLACK, single=True)
+            T = V[I.astype(int)]
+            T = T[np.linalg.norm(T - np.roll(T, 1, 1), axis=2).min(1) >= M2_SIGHT_EDGE]
+            self.tests[file] = SegmentTest(T, slack=M2_RAY_SLACK, single=True)
         return self.tests[file]
 
     def hit(self, A, B):
@@ -2814,7 +2816,7 @@ class sight:
     """Which segments (stored frame) the objects' collision triangles block, each object asked in its model: _M2Sight, _WmoSight."""
 
     def __init__(self, objs):
-        objs = _solid([o for o in objs if len(o['tris'])], M2_SIGHT_WIDTH)
+        objs = [o for o in objs if len(o['tris'])]
         self.tests = [_M2Sight([o for o in objs if o['kind'] == 'm2'])] + [_WmoSight(o) for o in objs if o['kind'] == 'wmo']
 
     def hit(self, A, B):
