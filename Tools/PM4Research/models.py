@@ -283,11 +283,12 @@ def placement_matrix(placement):
 
 def place(V, placement, first=False):
     """Model-local vertices to world, as MODF/MDDF place them, bit for bit in the stored frame: placement_matrix, then the position, in float32.
-    A WMO's vertices and the first corner of an M2's triangle (first) are summed (y + z) + x, an M2's other two corners (x + y) + z."""
+    A WMO's vertices are summed (y + z) + x, an M2's (x + y) + z, but for the height of a triangle's first corner (first)."""
     p1, p2, p0 = (float(v) for v in placement['pos'])       # the stored frame's y, z, x
-    i, j, k = (1, 2, 0) if first or 'ext' in placement else (0, 1, 2)
+    late, plain = (1, 2, 0), (0, 1, 2)
+    orders = [late] * 3 if 'ext' in placement else [plain, plain, late if first else plain]
     x, y, z = [_f32(_f32(_f32(_f32(m[i] * V[:, i]) + _f32(m[j] * V[:, j])) + _f32(m[k] * V[:, k])) + p)
-               for m, p in zip(placement_matrix(placement), (p0, p1, p2))]
+               for m, p, (i, j, k) in zip(placement_matrix(placement), (p0, p1, p2), orders)]
     return np.c_[ORIGIN - x, ORIGIN - y, z]
 
 

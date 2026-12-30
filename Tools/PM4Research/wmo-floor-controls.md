@@ -124,5 +124,10 @@ Exact / emitted per tile. Recorded: 29_18 5734, 46_52 9189, 60_1 1048, 32_23 134
 | a search of the tile's tree finds 4096 polygons at most, for cuts and links (2026-12-29); 42_49 +11 floors, −17 false, no other tile has as many | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
 | stage 1's last merge tries all edges for polygons later in the list first (2026-12-29); 35_44 3082 → 3084 of 3084, no other WMO changes; not the tile's last merge, 41_50 −1 | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
 | on an edge the merges after a cut take the partner that leaves the receiver's plane least (2026-12-30); 14_51 5285 → 5288 of 5291, false 6 → 2, 43 other tiles the same | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
+| a merge sees only polygons whose box touches the receiver's (2026-12-30), and the two rules above are gone; 1_2, 2_2, 16_37 and 27_45 without a wrong floor, 54_22 better, no tile worse | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
+| on the tile M2s and WMOs join, the class is interior or exterior and liquid (2026-12-30); 48_19 540 of 540, no tile worse | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
+| of several near corners the pool takes the one whose polygon the tree finds first (2026-12-30); 22_21 3468 of 3468, 28 of 28 such corners for 25 | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
+| only the height of an M2 triangle's first corner is summed (y + z) + x (2026-12-30); 43_39 6047 of 6047, 49_39 +2 floors, −3 false | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
+| the finish collapses short edges in one loop round the ring (2026-12-30); 42_49 2 missed, 1 false for 11, 17 (measured scales), the 270 tiles as written the same or better | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
 
 Blank cells: unchanged from the row above. Every single step, without the emitted counts: [history](wmo-floor-history.md#how-the-generator-was-built-step-by-step).

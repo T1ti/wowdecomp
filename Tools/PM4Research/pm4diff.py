@@ -353,7 +353,7 @@ def diff_mslk(x, y, p, objs):
 def _alike(name, pairs, near=None):
     """One field over matched records: equal bit for bit, and within `near`."""
     pairs = list(pairs)
-    a, b = (np.array([q[k] for q in pairs], np.float64).reshape(len(pairs), -1) for k in (0, 1))
+    a, b = (np.array([q[k] for q in pairs], np.float64).reshape(len(pairs), -1 if pairs else 1) for k in (0, 1))
     off = np.abs(a - b).max(1) if len(pairs) else np.zeros(0)
     line(name, int((off == 0).sum()), len(pairs), '' if near is None else 'within %g: %d' % (near, (off <= near).sum()))
 

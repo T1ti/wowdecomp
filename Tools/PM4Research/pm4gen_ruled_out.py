@@ -4559,7 +4559,10 @@ def _tile_floors_older(x, y, objs):
                 order.append(((0, q['at'], oi, k) if q['at'] else (1, 0, oi, k), q))
             else:
                 order.append(((2, 0, -oi, -k) if q.get('cut') else (3, 0, oi, k), q))
-    return _pool_corners(floors, [q for _, q in sorted(order, key=lambda t: t[0])])
+    order = [q for _, q in sorted(order, key=lambda t: t[0])]
+    for i, q in enumerate(order):
+        q.setdefault('rank', (0, False, i))
+    return _pool_corners(floors, order, _Tree(*tile_box(x, y), depth=TILE_TREE_DEPTH))
 
 
 def _welded(x, y, o, objs):
