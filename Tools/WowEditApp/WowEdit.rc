@@ -235,7 +235,7 @@ BEGIN
     LTEXT           "Building state:", IDC_STATIC, 12, 103, 50, 8
     COMBOBOX        IDC_PATHING_STATE, 64, 101, 110, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
     EDITTEXT        IDC_PATHING_INFO, 6, 126, 218, 166, ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL | WS_VSCROLL
-    PUSHBUTTON      "Generate PM4... (not implemented yet)", IDC_PATHING_GENERATE, 6, 296, 218, 14, WS_DISABLED
+    PUSHBUTTON      "&Generate PM4...", IDC_PATHING_GENERATE, 6, 296, 218, 14
 END
 
 // The Doodads tool window (DoodadsDlg.h): empty for now, no doodad tools yet.
@@ -451,6 +451,21 @@ BEGIN
     LTEXT           "Only for a client built with its own keys (docs/Deployment.md); otherwise empty.", IDC_STATIC, 56, 64, 256, 8
     EDITTEXT        IDC_PATCH_LOG, 8, 80, 304, 108, ES_MULTILINE | ES_AUTOVSCROLL | ES_READONLY | WS_VSCROLL
     DEFPUSHBUTTON   "&Export", IDOK, 208, 194, 50, 14
+    PUSHBUTTON      "Close", IDCANCEL, 262, 194, 50, 14
+END
+
+IDD_PATHING_GENERATE DIALOGEX 0, 0, 320, 214
+STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Generate Pathing"
+FONT 8, "MS Shell Dlg", 0, 0, 0x1
+BEGIN
+    LTEXT           "Folder:", IDC_STATIC, 8, 8, 30, 8
+    LTEXT           "", IDC_GENERATE_FOLDER, 42, 8, 270, 8, SS_PATHELLIPSIS | SS_NOPREFIX
+    AUTORADIOBUTTON "The &tile under the camera and those around it", IDC_GENERATE_TILE, 8, 22, 304, 10, WS_GROUP | WS_TABSTOP
+    AUTORADIOBUTTON "The whole &map", IDC_GENERATE_MAP, 8, 35, 304, 10
+    AUTOCHECKBOX    "&Also the tiles whose files are up to date", IDC_GENERATE_ALL, 8, 49, 304, 10, WS_GROUP | WS_TABSTOP
+    EDITTEXT        IDC_GENERATE_LOG, 8, 64, 304, 124, ES_MULTILINE | ES_AUTOVSCROLL | ES_READONLY | WS_VSCROLL
+    DEFPUSHBUTTON   "&Generate", IDOK, 208, 194, 50, 14
     PUSHBUTTON      "Close", IDCANCEL, 262, 194, 50, 14
 END
 

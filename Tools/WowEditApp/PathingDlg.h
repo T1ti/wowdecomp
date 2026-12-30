@@ -6,7 +6,7 @@
 // (WowEdit/Source/App/WowEditPathing.h: the M2 and WMO floors, the portals, the path graph, the ground contacts, the
 // terrain cells by kind, the fills and the outlines), the portal style (rectangles, or rectangles and planes) and the
 // destructible building state drawn, and shows what the tile under the camera holds (WowEditGetPathingInfo, about
-// twice a second) with the colors' legend. Its Generate PM4 button is greyed: PM4 generation is not implemented yet.
+// twice a second) with the colors' legend. Its Generate PM4 button makes the map's files (PathingGenerateDlg.h).
 // Closing the window puts the tool down. WoWEdit's own window for pathing is not known.
 
 #include "StdAfx.h"
@@ -29,6 +29,7 @@ class CPathingDlg : public CDialog {
     afx_msg void OnLayerClicked(UINT id);
     afx_msg void OnPortalStyleChanged();
     afx_msg void OnStateChanged();
+    afx_msg void OnGenerate();
     DECLARE_MESSAGE_MAP()
 
     private:

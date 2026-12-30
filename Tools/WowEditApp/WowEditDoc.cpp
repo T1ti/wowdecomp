@@ -308,14 +308,21 @@ void CWowEditDoc::OnBakeNpcs() {
     }
 }
 
+bool CWowEditDoc::AskToSave(const TCHAR* purpose) {
+    if (!this->IsModified()) {
+        return true;
+    }
+
+    CString question;
+    question.Format(_T("There are unsaved edits. Save them first, to have them %s?"), purpose);
+    const int answer = AfxMessageBox(question, MB_YESNOCANCEL | MB_ICONQUESTION);
+    return answer == IDNO || (answer == IDYES && this->DoFileSave());
+}
+
 // Project > Export Patch (PatchDlg.h): the project's folder as it is saved.
 void CWowEditDoc::OnExportPatch() {
-    if (this->IsModified()) {
-        const int answer = AfxMessageBox(_T("There are unsaved edits. Save them first, to have them in the patch?"), MB_YESNOCANCEL | MB_ICONQUESTION);
-
-        if (answer == IDCANCEL || (answer == IDYES && !this->DoFileSave())) {
-            return;
-        }
+    if (!this->AskToSave(_T("in the patch"))) {
+        return;
     }
 
     CPatchDlg dialog(AfxGetMainWnd());

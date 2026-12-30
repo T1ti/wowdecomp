@@ -197,6 +197,13 @@
 #define IDC_PATHING_STATE               1543
 #define IDC_PATHING_INFO                1544
 #define IDC_PATHING_GENERATE            1545
+// The Pathing Tool's Generate PM4 (PathingGenerateDlg.h)
+#define IDD_PATHING_GENERATE            148
+#define IDC_GENERATE_FOLDER             1570
+#define IDC_GENERATE_TILE               1571
+#define IDC_GENERATE_MAP                1572
+#define IDC_GENERATE_ALL                1573
+#define IDC_GENERATE_LOG                1574
 // The Doodads tool window (DoodadsDlg.h).
 // Export Patch (PatchDlg.h)
 #define IDD_PATCH                       147

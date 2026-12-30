@@ -31,6 +31,8 @@ class CWowEditDoc : public CDocument {
     bool OpenMap(int32_t mapId);
     // From the World window: asks to save the project's edits, then opens the map.
     bool ChangeMap(int32_t mapId);
+    // Before a tool of its own reads the project: offers to save the edits. purpose: "in the patch". False to cancel.
+    bool AskToSave(const TCHAR* purpose);
 
     BOOL IsModified() override;
     BOOL SaveModified() override;

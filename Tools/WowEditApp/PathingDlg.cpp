@@ -1,10 +1,14 @@
 #include "StdAfx.h"
 #include "PathingDlg.h"
+#include "PathingGenerateDlg.h"
 #include "resource.h"
 #include "WowEditApp.h"
 #include "WowEditDoc.h"
 #include "WowEditView.h"
+#include "WoW/Common/MapDefs.h"
+#include "WowEdit/Source/App/WowEditMapSession.h"
 #include "WowEdit/Source/App/WowEditPathing.h"
+#include "WowEdit/Source/App/WowEditWorldView.h"
 
 // See PathingDlg.h.
 
@@ -44,6 +48,7 @@ BEGIN_MESSAGE_MAP(CPathingDlg, CDialog)
     ON_CONTROL_RANGE(BN_CLICKED, IDC_PATHING_FLOORS_M2, IDC_PATHING_OUTLINES, &CPathingDlg::OnLayerClicked)
     ON_CBN_SELCHANGE(IDC_PATHING_PORTAL_STYLE, &CPathingDlg::OnPortalStyleChanged)
     ON_CBN_SELCHANGE(IDC_PATHING_STATE, &CPathingDlg::OnStateChanged)
+    ON_BN_CLICKED(IDC_PATHING_GENERATE, &CPathingDlg::OnGenerate)
 END_MESSAGE_MAP()
 
 CPathingDlg::CPathingDlg() {
@@ -69,6 +74,7 @@ BOOL CPathingDlg::OnInitDialog() {
         states->SetItemData(item, static_cast<DWORD_PTR>(static_cast<intptr_t>(state.state)));
     }
 
+    this->GetDlgItem(IDC_PATHING_GENERATE)->EnableWindow(CPathingGenerateDlg::IsAvailable());
     this->UpdateControls();
     return TRUE;
 }
@@ -177,6 +183,35 @@ void CPathingDlg::OnStateChanged() {
     this->ReturnFocusToView();
 }
 
+// The files are made from the project as it is saved. The view reads them again when it is on.
+void CPathingDlg::OnGenerate() {
+    if (!HasSession() || !theApp.GetDocument()->AskToSave(_T("in the pathing"))) {
+        return;
+    }
+
+    const int32_t mapId = theApp.GetDocument()->GetMapId();
+    CString map;
+
+    for (uint32_t i = 0; i < CWowEditMapSession::GetMapCount(); i++) {
+        const WowEditMapInfo info = CWowEditMapSession::GetMapInfo(i);
+
+        if (info.id == mapId) {
+            map = info.directory;
+        }
+    }
+
+    const uint32_t tile = WowEditWorldGetCameraTile();
+    CPathingGenerateDlg dialog(map, tile % MAP_AREAS_PER_AXIS, tile / MAP_AREAS_PER_AXIS, AfxGetMainWnd());
+    dialog.DoModal();
+
+    if (dialog.HasRun() && WowEditGetPathing()) {
+        WowEditSetPathing(false);
+        WowEditSetPathing(true);
+    }
+
+    this->ReturnFocusToView();
+}
+
 // What the tile under the camera holds, the tiles in view, and the colors' legend.
 void CPathingDlg::UpdateInfo() {
     const WowEditPathingInfo& info = WowEditGetPathingInfo();
@@ -212,7 +247,7 @@ void CPathingDlg::UpdateInfo() {
 
             line.Format(_T("Ground contacts (MPRL): %u\r\n"), info.contacts);
             text += line;
-            line.Format(_T("MSHD: 0x%08X 0x%08X 0x%08X (meaning open)\r\n"), info.header[0], info.header[1], info.header[2]);
+            line.Format(_T("Size: %u by %u yards, %u high (MSHD)\r\n"), info.header[2], info.header[0], info.header[1]);
             text += line;
         }
 

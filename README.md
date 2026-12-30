@@ -112,6 +112,9 @@ Use **Project → Reload Assets** after placing a new patch MPQ or a previously 
 archive in the client Data folder. For external edits to an already mounted MPQ, close WowEdit
 first. Storm holds the archive open with read sharing only.
 
+**World → Pathing Tool → Generate PM4** makes the server's pathing files of the map into the project folder, with
+`MakePathing.exe`, which also runs on its own ([docs/MakePathing.md](docs/MakePathing.md)).
+
 ## Layout
 
 | Path | Contents |
