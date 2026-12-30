@@ -204,6 +204,7 @@
 #define IDC_GENERATE_MAP                1572
 #define IDC_GENERATE_ALL                1573
 #define IDC_GENERATE_LOG                1574
+#define IDC_GENERATE_VERSION            1575
 // The Doodads tool window (DoodadsDlg.h).
 // Export Patch (PatchDlg.h)
 #define IDD_PATCH                       147

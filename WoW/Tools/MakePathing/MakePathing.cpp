@@ -11,7 +11,7 @@
 //     -j <threads>     default: all of the processor's but two
 //     -f               makes also the tiles whose files are up to date
 //     -l <locale>      the game's language (default: the first one that Data has)
-//     -v <version>     the version of the tool that cuts all WMOs: 1.0, 2.0, 2.4, 3.0a, 3.0 or 3.3.5 (default)
+//     -v <version>     3.3.5 (default), or 1.0: a WMO's floors are up to 50 degrees steep, not 53
 //
 // A tile is made again when its ADT, a neighbor's, a model on them or the tool has changed: <map>.pathlog beside the
 // tiles remembers what they were made from. A run that was stopped goes on where it was.
@@ -56,7 +56,7 @@ static int32_t Usage() {
            "  -j <threads>     default: all of the processor's but two\n"
            "  -f               makes also the tiles whose files are up to date\n"
            "  -l <locale>      the game's language (default: the first one that Data has)\n"
-           "  -v <version>     the version of the tool that cuts all WMOs: 1.0, 2.0, 2.4, 3.0a, 3.0 or 3.3.5 (default)\n");
+           "  -v <version>     3.3.5 (default), or 1.0: a WMO's floors are up to 50 degrees steep, not 53\n");
     return 2;
 }
 
@@ -137,7 +137,9 @@ static bool ParseOptions(int32_t argc, char** argv, OPTIONS& options) {
                 break;
 
             case 'v':
-                if (!CPathCutMath::FindVersion(value, options.version)) {
+                options.version = SStrCmp(value, "1.0", STORM_MAX_STR) ? PATHTOOL_3_3_5 : PATHTOOL_1_0;
+
+                if (options.version == PATHTOOL_3_3_5 && SStrCmp(value, "3.3.5", STORM_MAX_STR)) {
                     return false;
                 }
 

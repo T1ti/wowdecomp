@@ -23,7 +23,7 @@ MakePathing -w <wmo> -g <game> -o <project> [options]  one WMO's floors alone
 | `-j <threads>` | Default: all of the processor's but two |
 | `-f` | Makes also the tiles whose files are up to date |
 | `-l <locale>` | The game's language. Default: the first one that `Data` has |
-| `-v <version>` | The version of the tool that cuts all WMOs ([versions](#versions)). Default: 3.3.5 |
+| `-v <version>` | `3.3.5` (default) or `1.0` ([versions](#versions)) |
 
 Exit code: 0 on success, 1 when a tile failed, 2 on bad usage. What goes wrong is reported on stderr.
 
@@ -77,7 +77,6 @@ All 106 maps of the client together take under three minutes. One WMO needs more
 | `PathFloorLinks`, `PathSight` | Links, lines of sight |
 | `PathTerrain`, `PathContacts` | The ground and its contacts |
 | `PathPolygon`, `PathingRules.h` | Arithmetic, and the numbers of the rules |
-| `PathCutMath` | The versions of the tool |
 | `PathFile` | Reading and writing PM4 and PD4 |
 
 The format itself (chunks, structures, flags, versions) is in `WoW/Common/PathingDefs.h`, shared with WowEdit's Pathing
@@ -105,27 +104,35 @@ samples have 0 there.
 
 ## Versions
 
-Blizzard's tool changed over the years. `-v <version>` makes the whole export with the WMO rules of one of its versions;
-the default is 3.3.5. The versions are known from the WMOs in the recorded files, which were cut when they were last
-exported:
+`-v`, or Version in WowEdit's dialog, picks the rules for the whole export:
 
-| `-v` | Cut the WMOs that were exported | Slope limit | Rounded to float in the cut |
+| `-v` | Steepest floor of a WMO |
+| --- | --- |
+| `3.3.5` (default) | 53 degrees |
+| `1.0` | 50 degrees |
+
+Blizzard's tool had the 50 degrees when the WMOs of the release were made, and went to 53 in a patch of 1.x.
+
+**The older builds' rounding is known, but not in the tool.** The recorded files hold WMOs cut by six builds. Besides the
+limit they differ only in which steps of a WMO's cut are rounded to float, which moves last bits and now and then a
+floor. The tool rounds as 3.3.5 does in both versions.
+
+| Build, by the WMOs it cut | Slope limit | Rounded to float in the cut | Name in PM4.md |
 | --- | --- | --- | --- |
-| `1.0` | for the release | 50 degrees | only what is stored (x87, 53 bits) |
-| `2.0` | up to the beta of 2.0 | 53 degrees | the same |
-| `2.4` | up to 2.4, and the first ones for 3.0 | 53 degrees | every step but the lengths |
-| `3.0a` | two WMOs for 3.0 | 53 degrees | as 2.4, and the length of a lone face's normal |
-| `3.0` | for 3.0 | 53 degrees | the result of each statement |
-| `3.3.5` | in the patches after it | 53 degrees | every step |
+| of the release | 50 degrees | only what is stored (x87, 53 bits) | `'53'` |
+| up to the beta of 2.0 | 53 degrees | the same | `'53'` |
+| up to 2.4, and the first ones for 3.0 | 53 degrees | every step but the lengths | `'sse'` |
+| two WMOs for 3.0 | 53 degrees | as before, and the length of a lone face's normal | the fifth build |
+| for 3.0 | 53 degrees | the result of each statement | `'expression'` |
+| in the patches after it, and all tiles | 53 degrees | every step | `'24'` |
 
-The limit moves many floors, the rounding last bits and now and then a floor. The arithmetic is found bit for bit
-([PM4.md](PM4.md#three-arithmetics)); the versions' names, and what caused the rounding, are inferred. `CPathCutMath` has them
-all.
+[PM4.md](PM4.md#three-arithmetics) has the evidence and which steps they are, and `pm4gen.py` (`_BUILDS`) all but the
+fifth. In C++ all six were in the tool in commit `93f6959b` (`PathCutMath.cpp`), checked against `pm4gen.py` and the recorded files: with each
+WMO cut by its own build 166 of 412 development tiles were the recorded files byte for byte. That commit also has the
+list of which build cut which WMO (`Tools/PM4Research/lists/wmo_versions.txt`).
 
-After a change of version the next run makes all WMOs' floors and the tiles they stand on anew.
-
-What a tile does with these floors, its M2s and its ground follows the 3.3.5 rules in every version: all recorded tiles
-were made by the newest tool, so how an older one made them is not known.
+After a change of version the next run makes the tiles with WMOs anew. M2s, ground, links and the format follow 3.3.5 in
+both: all recorded tiles were made by the newest tool.
 
 **The formats:** PM4 is 0x3010, that of all known files with this layout, and PD4 is 0x30, as the known ones of 6.0. No
 file of another version is known.

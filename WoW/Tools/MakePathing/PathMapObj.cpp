@@ -33,7 +33,7 @@ static const uint32_t MAX_LIQUID_TILES = 1024; // a side; far more than any has
 static const uint8_t MODEL_JOIN_MASK = PATHSURFACE_0x01 | PATHSURFACE_EXTERIOR | PATHSURFACE_UNDER_LIQUID;
 
 static char s_project[PATHDATA_MAX_NAME];
-static PATHTOOL_VERSION s_version = PATHTOOL_3_3_5;
+static float s_walkableZ = PATH_WALKABLE_Z;
 
 CPathMapObj::COUNTS CPathMapObj::s_counts;
 
@@ -397,8 +397,8 @@ bool CPathMapObj::Load() {
     }
 
     // Its floors depend on the version as on the files.
-    if (s_version != PATHTOOL_3_3_5) {
-        crc.Add(s_version);
+    if (s_walkableZ != PATH_WALKABLE_Z) {
+        crc.Add(&s_walkableZ, sizeof(s_walkableZ));
     }
 
     this->m_crc = crc.Get();
@@ -419,7 +419,7 @@ void CPathMapObj::SetFloorFiles(const char* project) {
 }
 
 void CPathMapObj::SetVersion(PATHTOOL_VERSION version) {
-    s_version = version;
+    s_walkableZ = version == PATHTOOL_1_0 ? PATH_WALKABLE_Z_1_0 : PATH_WALKABLE_Z;
 }
 
 // The part of a face over (side 1) or under (-1) a level; none is left on the wrong side.
@@ -449,7 +449,7 @@ static bool SplitAtLevel(const CPathPolygon& face, float level, float side, CPat
     return part.Count() >= 3 && isBeyond;
 }
 
-static void AddFace(CPathFloorList& floors, const CPathPolygon& polygon, uint8_t flags, float liquidHeight, float walkableZ) {
+static void AddFace(CPathFloorList& floors, const CPathPolygon& polygon, uint8_t flags, float liquidHeight) {
     CPathFloor* floor = new CPathFloor;
     floor->m_polygon = polygon;
     floor->m_flags = flags;
@@ -457,7 +457,7 @@ static void AddFace(CPathFloorList& floors, const CPathPolygon& polygon, uint8_t
     CPathPolygon whole = polygon;
 
     // Neither floor nor cutter: a face too steep, or one that would not stay whole
-    if (GetPolygonNormalZ(polygon) >= (floor->IsUnderLiquid() ? PATH_SWIMMABLE_Z : walkableZ) && FinishPolygon(whole, false)) {
+    if (GetPolygonNormalZ(polygon) >= (floor->IsUnderLiquid() ? PATH_SWIMMABLE_Z : s_walkableZ) && FinishPolygon(whole, false)) {
         floors.Add(floor);
     } else {
         delete floor;
@@ -465,7 +465,6 @@ static void AddFace(CPathFloorList& floors, const CPathPolygon& polygon, uint8_t
 }
 
 void CPathMapObj::AddFaces(const CPathMapObjGroup& group, CPathFloorList& floors) const {
-    float walkableZ = CPathCutMath(s_version).GetWalkableZ();
     uint8_t flags = 0;
 
     if (group.m_flags & CMapObjGroup::F_EXTERIOR) {
@@ -493,23 +492,23 @@ void CPathMapObj::AddFaces(const CPathMapObjGroup& group, CPathFloorList& floors
         float height;
 
         if (!group.m_liquidTiles.m_count || GetPolygonNormalZ(polygon) <= 0.0 || !group.FindLiquidOver(polygon, height)) {
-            AddFace(floors, polygon, flags, 0.0f, walkableZ);
+            AddFace(floors, polygon, flags, 0.0f);
             continue;
         }
 
         // What is over the liquid stays an ordinary face; what is under it one swims over.
         if (SplitAtLevel(polygon, height, 1.0f, part)) {
-            AddFace(floors, part, flags, 0.0f, walkableZ);
+            AddFace(floors, part, flags, 0.0f);
         }
 
         if (SplitAtLevel(polygon, height, -1.0f, part)) {
-            AddFace(floors, part, flags | PATHSURFACE_UNDER_LIQUID, height, walkableZ);
+            AddFace(floors, part, flags | PATHSURFACE_UNDER_LIQUID, height);
         }
     }
 }
 
 CPathFile* CPathMapObj::MakeFloors() const {
-    CPathFloorList floors(CPathFloorTree::KIND_MODEL, this->m_box, MODEL_JOIN_MASK, s_version);
+    CPathFloorList floors(CPathFloorTree::KIND_MODEL, this->m_box, MODEL_JOIN_MASK);
 
     for (uint32_t i = 0; i < this->m_groups.m_count; i++) {
         this->AddFaces(this->m_groups.m_data[i], floors);

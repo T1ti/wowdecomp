@@ -20,7 +20,7 @@ static const float PATH_ROOM_OVER_LIQUID = 0.5f;
 static const float PATH_WADE_DEPTH = 1.5f;
 // Smallest z of a walkable normal: cos 53 degrees
 static const float PATH_WALKABLE_Z = 0.601815f;
-// ... of the faces of a WMO in the tool's version 1.0: cos 50 degrees
+// ... of a WMO's faces in the first version of the tool: cos 50 degrees
 static const float PATH_WALKABLE_Z_1_0 = 0.642788f;
 // ... of a floor under a WMO's liquid. A guess: the files have one of 0.2995 and lack one of 0.1447.
 static const float PATH_SWIMMABLE_Z = 0.25f;
@@ -29,8 +29,6 @@ static const float PATH_SWIMMABLE_Z = 0.25f;
 
 static const float POLYGON_MIN_EDGE = 0.1f;
 static const float POLYGON_MIN_AREA = 0.01f; // square yards
-// A triangle whose cross product is shorter (square yards) does not count for a made polygon's normal.
-static const float FAN_MIN_CROSS = 0.001f;
 // Vertices nearer than this on every axis are one.
 static const float VERTEX_MERGE_DISTANCE = 0.01f;
 // A vertex this near to a clipping plane is on it: portals, the tile's borders, the terrain's boxes, ways
