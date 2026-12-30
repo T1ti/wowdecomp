@@ -182,3 +182,191 @@ C4QuaternionCompressed& C4QuaternionCompressed::operator=(const C4Quaternion& q)
     this->m_packed = (packed << 21) | z;
     return *this;
 }
+
+#if defined(WOWDECOMP_TOOL_FEATURES)
+
+// Not in the 3.3.5a binary: names, signatures and bodies from 0.5.3. Most are still in Blizzard's Tempest in 2019 (the
+// Warcraft III World Editor): the library had them all along, the linker left them out of the client.
+
+C4Quaternion::C4Quaternion(float w, float x, float y, float z) : x(x), y(y), z(z), w(w) {
+}
+
+float C4Quaternion::SquaredMag() const {
+    return this->x * this->x + this->y * this->y + this->z * this->z + this->w * this->w;
+}
+
+bool C4Quaternion::IsUnit() const {
+    return CMath::fequal_(this->SquaredMag(), 1.0f);
+}
+
+C4Quaternion C4Quaternion::Conjugate() const {
+    return C4Quaternion(this->w, -this->x, -this->y, -this->z);
+}
+
+C4Quaternion C4Quaternion::UnitInverse() const {
+    STORM_ASSERT(this->IsUnit());
+    return this->Conjugate();
+}
+
+C4Quaternion C4Quaternion::Inverse() const {
+    float norm = this->SquaredMag();
+
+    if (CMath::fequal_(norm, 0.0f)) {
+        STORM_ASSERT(!"C4Quaternion::Inverse(): Quaternion is not invertible"); // 0.5.3 asserts the same (message inferred)
+        return C4Quaternion(1.0f, 0.0f, 0.0f, 0.0f);
+    }
+
+    norm = 1.0f / norm;
+    return C4Quaternion(norm * this->w, -(norm * this->x), -(norm * this->y), -(norm * this->z));
+}
+
+// Of a pure quaternion, axis * half the angle (w is not read): the rotation.
+C4Quaternion C4Quaternion::Exp() const {
+    float angle = CMath::sqrt_(this->x * this->x + this->y * this->y + this->z * this->z);
+    float s = sin(angle);
+    float c = cos(angle);
+
+    if (fabs(s) < 0.00000047683716f) {
+        return C4Quaternion(c, this->x, this->y, this->z);
+    }
+
+    float coeff = s / angle;
+    return C4Quaternion(c, coeff * this->x, coeff * this->y, coeff * this->z);
+}
+
+// Of a rotation: the pure quaternion axis * half the angle.
+C4Quaternion C4Quaternion::Log() const {
+    if (fabs(this->w) < 1.0f) {
+        float angle = acos(this->w);
+        float s = sin(angle);
+
+        if (fabs(s) >= 0.00000047683716f) {
+            float coeff = angle / s;
+            return C4Quaternion(0.0f, coeff * this->x, coeff * this->y, coeff * this->z);
+        }
+    }
+
+    return C4Quaternion(0.0f, this->x, this->y, this->z);
+}
+
+void C4Quaternion::ToAngleAxis(float& angle, C3Vector& axis) const {
+    float len2 = this->x * this->x + this->y * this->y + this->z * this->z;
+
+    if (len2 <= 0.0f) {
+        angle = 0.0f;
+        axis = C3Vector(1.0f, 0.0f, 0.0f);
+        return;
+    }
+
+    angle = 2.0f * static_cast<float>(acos(this->w));
+
+    float scale = 1.0f / CMath::sqrt_(len2);
+    axis = C3Vector(scale * this->x, scale * this->y, scale * this->z);
+}
+
+// The rotation the matrix undoes: FromRotationMatrix without its transpose.
+void C4Quaternion::FromRotationMatrixInv(const C33Matrix& m) {
+    FromRotationMatrixImpl<3>(m.a0 + m.b1 + m.c2, *this, &m.a0);
+}
+
+C3Vector operator*(const C4Quaternion& l, const C3Vector& v) {
+    return v * C33Matrix(l);
+}
+
+C4Quaternion C4Quaternion::Squad(float t, const C4Quaternion& p, const C4Quaternion& a, const C4Quaternion& b, const C4Quaternion& q) {
+    return C4Quaternion::Slerp(2.0f * t * (1.0f - t), C4Quaternion::Slerp(t, p, q), C4Quaternion::Slerp(t, a, b));
+}
+
+// A quarter of how much the turn from q0 to q1 differs from the one from q1 to q2 (name inferred: 0.5.3 inlines it).
+static C4Quaternion GetSquadTurn(const C4Quaternion& q0, const C4Quaternion& q1, const C4Quaternion& q2) {
+    C4Quaternion l0 = (q0.UnitInverse() * q1).Log();
+    C4Quaternion l1 = (q1.UnitInverse() * q2).Log();
+    return C4Quaternion((l0.w - l1.w) * 0.25f, (l0.x - l1.x) * 0.25f, (l0.y - l1.y) * 0.25f, (l0.z - l1.z) * 0.25f);
+}
+
+void C4Quaternion::SquadInterm(const C4Quaternion& q0, const C4Quaternion& q1, const C4Quaternion& q2, C4Quaternion& a, C4Quaternion& b) {
+    STORM_ASSERT(q0.IsUnit());
+    STORM_ASSERT(q1.IsUnit());
+    STORM_ASSERT(q2.IsUnit());
+
+    C4Quaternion at = GetSquadTurn(q0, q1, q2);
+    C4Quaternion bt(-at.w, -at.x, -at.y, -at.z);
+
+    a = q1 * at.Exp();
+    b = q1 * bt.Exp();
+}
+
+// As 3D Studio Max: the same point both ways.
+void C4Quaternion::SquadIntermMaxCompat(const C4Quaternion& q0, const C4Quaternion& q1, const C4Quaternion& q2, C4Quaternion& a, C4Quaternion& b) {
+    STORM_ASSERT(q0.IsUnit());
+    STORM_ASSERT(q1.IsUnit());
+    STORM_ASSERT(q2.IsUnit());
+
+    a = q1 * GetSquadTurn(q0, q1, q2).Exp();
+    b = a;
+}
+
+// The turn from "from" to "to" the short way, as a Log (name inferred: 0.5.3 inlines it).
+static C4Quaternion GetShortTurn(const C4Quaternion& from, const C4Quaternion& to, bool flipFrom) {
+    if (from.x * to.x + from.y * to.y + from.z * to.z + from.w * to.w >= 0.0f) {
+        return (from.UnitInverse() * to).Log();
+    }
+
+    const C4Quaternion& flip = flipFrom ? from : to;
+    C4Quaternion flipped(-flip.w, -flip.x, -flip.y, -flip.z);
+
+    return flipFrom ? (flipped.UnitInverse() * to).Log() : (from.UnitInverse() * flipped).Log();
+}
+
+static C4Quaternion Mix(const C4Quaternion& l, float scaleL, const C4Quaternion& r, float scaleR) { // (inferred)
+    return C4Quaternion((l.w * scaleL + r.w * scaleR) * 0.5f, (l.x * scaleL + r.x * scaleR) * 0.5f, (l.y * scaleL + r.y * scaleR) * 0.5f, (l.z * scaleL + r.z * scaleR) * 0.5f);
+}
+
+// The tension, continuity and bias keys of 3D Studio Max. A first key has time0 > time1, a last one time1 > time2: the
+// neighbor that isn't there is not read.
+void C4Quaternion::SquadIntermTCB(const C4Quaternion& q0, const C4Quaternion& q1, const C4Quaternion& q2, float time0, float time1, float time2, float tension, float continuity, float bias, C4Quaternion& a, C4Quaternion& b) {
+    C4Quaternion qm(1.0f, 0.0f, 0.0f, 0.0f);
+    C4Quaternion qp(1.0f, 0.0f, 0.0f, 0.0f);
+
+    if (time0 <= time1) {
+        qm = GetShortTurn(q0, q1, true);
+    }
+
+    if (time1 <= time2) {
+        qp = GetShortTurn(q1, q2, false);
+    }
+
+    if (time0 > time1) {
+        qm = qp;
+    }
+
+    if (time1 > time2) {
+        qp = qm;
+    }
+
+    float fm = 1.0f;
+    float fp = 1.0f;
+
+    if (time2 > time0) {
+        float scale = 1.0f / ((time2 - time0) * 0.5f);
+        float absCont = fabs(continuity);
+        fm = (time1 - time0) * scale;
+        fp = (time2 - time1) * scale;
+        fm = (1.0f - fm) * absCont + fm;
+        fp = (1.0f - fp) * absCont + fp;
+    }
+
+    float ksm = (1.0f - continuity) * (1.0f - tension);
+    float ksp = (1.0f + continuity) * (1.0f - tension);
+    float kdm = (1.0f + bias) * ksp * fp * 0.5f;
+    float kdp = (1.0f - bias) * ksm * fp * 0.5f - 1.0f;
+
+    a = q1 * Mix(qp, kdp, qm, kdm).Exp();
+
+    kdm = 1.0f - (1.0f + bias) * ksm * fm * 0.5f;
+    kdp = (1.0f - bias) * ksp * fm * -0.5f;
+
+    b = q1 * Mix(qp, kdp, qm, kdm).Exp();
+}
+
+#endif

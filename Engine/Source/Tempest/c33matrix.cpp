@@ -1,5 +1,6 @@
 #include "Engine/Source/Tempest/cmath.h"
 #include <cmath>
+#include "Engine/Source/Tempest/C2Vector.h"
 #include "Engine/Source/Tempest/C33Matrix.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Tempest/C44Matrix.h"
@@ -110,6 +111,21 @@ C33Matrix operator*(const C33Matrix& l, const C33Matrix& r) {
     return result;
 }
 
+// INLINED: in Inverse. Named by 0.5.3 (NTempest::operator*(C33Matrix const&, float)).
+C33Matrix operator*(const C33Matrix& l, float s) {
+    C33Matrix result;
+    result.a0 = l.a0 * s;
+    result.a1 = l.a1 * s;
+    result.a2 = l.a2 * s;
+    result.b0 = l.b0 * s;
+    result.b1 = l.b1 * s;
+    result.b2 = l.b2 * s;
+    result.c0 = l.c0 * s;
+    result.c1 = l.c1 * s;
+    result.c2 = l.c2 * s;
+    return result;
+}
+
 // VERIFY: 3b4df8ea auto
 // OFFSET: 0x004C5430
 C33Matrix C33Matrix::Adjoint() const {
@@ -131,20 +147,7 @@ C33Matrix C33Matrix::Adjoint() const {
 C33Matrix C33Matrix::Inverse(float det) const {
     STORM_ASSERT(CMath::fequal_(det, 0.0f) == false);
 
-    float scale = 1.0f / det;
-    C33Matrix adjoint = this->Adjoint();
-
-    C33Matrix result;
-    result.a0 = adjoint.a0 * scale;
-    result.a1 = adjoint.a1 * scale;
-    result.a2 = adjoint.a2 * scale;
-    result.b0 = adjoint.b0 * scale;
-    result.b1 = adjoint.b1 * scale;
-    result.b2 = adjoint.b2 * scale;
-    result.c0 = adjoint.c0 * scale;
-    result.c1 = adjoint.c1 * scale;
-    result.c2 = scale * adjoint.c2;
-    return result;
+    return this->Adjoint() * (1.0f / det);
 }
 
 // VERIFY: f4d85556 manual
@@ -339,3 +342,205 @@ C3Vector operator*=(C3Vector& v, const C33Matrix& m) {
     v.z = z;
     return v;
 }
+
+#if defined(WOWDECOMP_TOOL_FEATURES)
+
+// Not in the 3.3.5a binary: names, signatures and bodies from 0.5.3. Most are still in Blizzard's Tempest in 2019 (the
+// Warcraft III World Editor): the library had them all along, the linker left them out of the client.
+
+C33Matrix C33Matrix::Cofactors() const {
+    C33Matrix adjoint = this->Adjoint();
+    return C33Matrix(adjoint.a0, adjoint.b0, adjoint.c0, adjoint.a1, adjoint.b1, adjoint.c1, adjoint.a2, adjoint.b2, adjoint.c2);
+}
+
+void C33Matrix::Translate(const C2Vector& move) {
+    this->c0 = this->b0 * move.y + this->a0 * move.x + this->c0;
+    this->c1 = this->a1 * move.x + this->b1 * move.y + this->c1;
+}
+
+void C33Matrix::Scale(const C2Vector& scale) {
+    this->Scale(scale.x, scale.y);
+}
+
+void C33Matrix::Scale(float x, float y) {
+    this->a0 *= x;
+    this->a1 *= x;
+    this->b0 *= y;
+    this->b1 *= y;
+}
+
+void C33Matrix::Rotate(const C4Quaternion& q) {
+    *this = C33Matrix(q) * *this;
+}
+
+void C33Matrix::Rotate(float angle) {
+    *this = C33Matrix::Rotation(angle) * *this;
+}
+
+C3Vector operator*(const C33Matrix& m, const C3Vector& v) {
+    return C3Vector(
+        m.a0 * v.x + m.a1 * v.y + m.a2 * v.z,
+        m.b0 * v.x + m.b1 * v.y + m.b2 * v.z,
+        m.c0 * v.x + m.c1 * v.y + m.c2 * v.z);
+}
+
+C33Matrix operator/(const C33Matrix& l, float s) {
+    STORM_ASSERT(s != 0.0f);
+    return l * (1.0f / s);
+}
+
+// The three below are written out in each of the 0.5.3 functions (names inferred).
+static C33Matrix EulerX(float angle) {
+    float c = cos(angle);
+    float s = sin(angle);
+    return C33Matrix(1.0f, 0.0f, 0.0f, 0.0f, c, -s, 0.0f, s, c);
+}
+
+static C33Matrix EulerY(float angle) {
+    float c = cos(angle);
+    float s = sin(angle);
+    return C33Matrix(c, 0.0f, s, 0.0f, 1.0f, 0.0f, -s, 0.0f, c);
+}
+
+static C33Matrix EulerZ(float angle) {
+    float c = cos(angle);
+    float s = sin(angle);
+    return C33Matrix(c, -s, 0.0f, s, c, 0.0f, 0.0f, 0.0f, 1.0f);
+}
+
+static C33Matrix EulerProduct(const C33Matrix& first, const C33Matrix& second, const C33Matrix& third) {
+    C33Matrix product = first * (second * third);
+    return C33Matrix(product.a0, product.b0, product.c0, product.a1, product.b1, product.c1, product.a2, product.b2, product.c2);
+}
+
+void C33Matrix::FromEulerAnglesXYZ(float yaw, float pitch, float roll) {
+    *this = EulerProduct(EulerX(yaw), EulerY(pitch), EulerZ(roll));
+}
+
+void C33Matrix::FromEulerAnglesXZY(float yaw, float pitch, float roll) {
+    *this = EulerProduct(EulerX(yaw), EulerZ(pitch), EulerY(roll));
+}
+
+void C33Matrix::FromEulerAnglesYXZ(float yaw, float pitch, float roll) {
+    *this = EulerProduct(EulerY(yaw), EulerX(pitch), EulerZ(roll));
+}
+
+void C33Matrix::FromEulerAnglesYZX(float yaw, float pitch, float roll) {
+    *this = EulerProduct(EulerY(yaw), EulerZ(pitch), EulerX(roll));
+}
+
+void C33Matrix::FromEulerAnglesZXY(float yaw, float pitch, float roll) {
+    *this = EulerProduct(EulerZ(yaw), EulerX(pitch), EulerY(roll));
+}
+
+bool C33Matrix::ToEulerAnglesXYZ(float& yaw, float& pitch, float& roll) const {
+    if (this->c0 >= 1.0f) {
+        yaw = atan2(this->a1, this->b1);
+        pitch = HALF_PI;
+        roll = 0.0f;
+        return false;
+    }
+
+    if (this->c0 <= -1.0f) {
+        yaw = -atan2(this->a1, this->b1);
+        pitch = -HALF_PI;
+        roll = 0.0f;
+        return false;
+    }
+
+    yaw = atan2(-this->c1, this->c2);
+    pitch = asin(this->c0);
+    roll = atan2(-this->b0, this->a0);
+
+    return true;
+}
+
+bool C33Matrix::ToEulerAnglesXZY(float& yaw, float& pitch, float& roll) const {
+    if (this->b0 >= 1.0f) {
+        yaw = atan2(-this->a2, this->c2);
+        pitch = -HALF_PI;
+        roll = 0.0f;
+        return false;
+    }
+
+    if (this->b0 <= -1.0f) {
+        yaw = atan2(this->a2, this->c2);
+        pitch = HALF_PI;
+        roll = 0.0f;
+        return false;
+    }
+
+    yaw = atan2(this->b2, this->b1);
+    pitch = asin(-this->b0);
+    roll = atan2(this->c0, this->a0);
+
+    return true;
+}
+
+bool C33Matrix::ToEulerAnglesYXZ(float& yaw, float& pitch, float& roll) const {
+    if (this->c1 >= 1.0f) {
+        yaw = atan2(-this->b0, this->a0);
+        pitch = -HALF_PI;
+        roll = 0.0f;
+        return false;
+    }
+
+    if (this->c1 <= -1.0f) {
+        yaw = atan2(this->b0, this->a0);
+        pitch = HALF_PI;
+        roll = 0.0f;
+        return false;
+    }
+
+    yaw = atan2(this->c0, this->c2);
+    pitch = asin(-this->c1);
+    roll = atan2(this->a1, this->b1);
+
+    return true;
+}
+
+bool C33Matrix::ToEulerAnglesYZX(float& yaw, float& pitch, float& roll) const {
+    if (this->a1 >= 1.0f) {
+        yaw = atan2(this->b2, this->c2);
+        pitch = HALF_PI;
+        roll = 0.0f;
+        return false;
+    }
+
+    if (this->a1 <= -1.0f) {
+        yaw = -atan2(this->b2, this->c2);
+        pitch = -HALF_PI;
+        roll = 0.0f;
+        return false;
+    }
+
+    yaw = atan2(-this->a2, this->a0);
+    pitch = asin(this->a1);
+    roll = atan2(-this->c1, this->b1);
+
+    return true;
+}
+
+bool C33Matrix::ToEulerAnglesZXY(float& yaw, float& pitch, float& roll) const {
+    if (this->b2 >= 1.0f) {
+        yaw = atan2(this->c0, this->a0);
+        pitch = HALF_PI;
+        roll = 0.0f;
+        return false;
+    }
+
+    if (this->b2 <= -1.0f) {
+        yaw = -atan2(this->c0, this->a0);
+        pitch = -HALF_PI;
+        roll = 0.0f;
+        return false;
+    }
+
+    yaw = atan2(-this->b0, this->b1);
+    pitch = asin(this->b2);
+    roll = atan2(-this->a2, this->c2);
+
+    return true;
+}
+
+#endif

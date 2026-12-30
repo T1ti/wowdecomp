@@ -5,6 +5,7 @@
 #include <cstdint>
 #include "Engine/Source/Tempest/C3Vector.h"
 
+class C2Vector;
 class C44Matrix;
 class C4Quaternion;
 
@@ -37,10 +38,38 @@ class C33Matrix {
     void Scale(float scale);
     void Scale(float x, float y, float z);
     bool ToEulerAnglesZYX(float& yaw, float& pitch, float& roll) const;
+
+#if defined(WOWDECOMP_TOOL_FEATURES)
+    C33Matrix Cofactors() const;
+    void Rotate(float angle);
+    void Rotate(const C4Quaternion& q);
+    void Scale(const C2Vector& scale);
+    void Scale(float x, float y);
+    void Translate(const C2Vector& move);
+
+    // The three angles are given in the order of the name, about the axes it names, as ToEulerAnglesZYX and its pair.
+    // To...: false at a gimbal lock, where the last angle is 0.
+    void FromEulerAnglesXYZ(float yaw, float pitch, float roll);
+    void FromEulerAnglesXZY(float yaw, float pitch, float roll);
+    void FromEulerAnglesYXZ(float yaw, float pitch, float roll);
+    void FromEulerAnglesYZX(float yaw, float pitch, float roll);
+    void FromEulerAnglesZXY(float yaw, float pitch, float roll);
+    bool ToEulerAnglesXYZ(float& yaw, float& pitch, float& roll) const;
+    bool ToEulerAnglesXZY(float& yaw, float& pitch, float& roll) const;
+    bool ToEulerAnglesYXZ(float& yaw, float& pitch, float& roll) const;
+    bool ToEulerAnglesYZX(float& yaw, float& pitch, float& roll) const;
+    bool ToEulerAnglesZXY(float& yaw, float& pitch, float& roll) const;
+#endif
 };
 
 C33Matrix operator*(const C33Matrix& l, const C33Matrix& r);
+C33Matrix operator*(const C33Matrix& l, float s);
 C3Vector operator*(const C3Vector& v, const C33Matrix& m);
 C3Vector operator*=(C3Vector& v, const C33Matrix& m);
+
+#if defined(WOWDECOMP_TOOL_FEATURES)
+C3Vector operator*(const C33Matrix& m, const C3Vector& v);
+C33Matrix operator/(const C33Matrix& l, float s);
+#endif
 
 #endif

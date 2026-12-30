@@ -722,3 +722,135 @@ C44Matrix::C44Matrix(const C3Vector& x, const C3Vector& y, const C3Vector& z, co
     this->d2 = w.z;
     this->d3 = 1.0f;
 }
+
+#if defined(WOWDECOMP_TOOL_FEATURES)
+
+// Not in the 3.3.5a binary: names, signatures and bodies from 0.5.3. Most are still in Blizzard's Tempest in 2019 (the
+// Warcraft III World Editor): the library had them all along, the linker left them out of the client.
+
+float C44Matrix::Det(float a, float b, float c, float d, float e, float f, float g, float h, float i) {
+    return b * f * g + c * d * h + a * e * i - c * e * g - b * d * i - a * f * h;
+}
+
+C44Matrix C44Matrix::Cofactors() const {
+    C44Matrix result;
+    result.a0 = C44Matrix::Det(this->b1, this->b2, this->b3, this->c1, this->c2, this->c3, this->d1, this->d2, this->d3);
+    result.a1 = -C44Matrix::Det(this->b0, this->b2, this->b3, this->c0, this->c2, this->c3, this->d0, this->d2, this->d3);
+    result.a2 = C44Matrix::Det(this->b0, this->b1, this->b3, this->c0, this->c1, this->c3, this->d0, this->d1, this->d3);
+    result.a3 = -C44Matrix::Det(this->b0, this->b1, this->b2, this->c0, this->c1, this->c2, this->d0, this->d1, this->d2);
+    result.b0 = -C44Matrix::Det(this->a1, this->a2, this->a3, this->c1, this->c2, this->c3, this->d1, this->d2, this->d3);
+    result.b1 = C44Matrix::Det(this->a0, this->a2, this->a3, this->c0, this->c2, this->c3, this->d0, this->d2, this->d3);
+    result.b2 = -C44Matrix::Det(this->a0, this->a1, this->a3, this->c0, this->c1, this->c3, this->d0, this->d1, this->d3);
+    result.b3 = C44Matrix::Det(this->a0, this->a1, this->a2, this->c0, this->c1, this->c2, this->d0, this->d1, this->d2);
+    result.c0 = C44Matrix::Det(this->a1, this->a2, this->a3, this->b1, this->b2, this->b3, this->d1, this->d2, this->d3);
+    result.c1 = -C44Matrix::Det(this->a0, this->a2, this->a3, this->b0, this->b2, this->b3, this->d0, this->d2, this->d3);
+    result.c2 = C44Matrix::Det(this->a0, this->a1, this->a3, this->b0, this->b1, this->b3, this->d0, this->d1, this->d3);
+    result.c3 = -C44Matrix::Det(this->a0, this->a1, this->a2, this->b0, this->b1, this->b2, this->d0, this->d1, this->d2);
+    result.d0 = -C44Matrix::Det(this->a1, this->a2, this->a3, this->b1, this->b2, this->b3, this->c1, this->c2, this->c3);
+    result.d1 = C44Matrix::Det(this->a0, this->a2, this->a3, this->b0, this->b2, this->b3, this->c0, this->c2, this->c3);
+    result.d2 = -C44Matrix::Det(this->a0, this->a1, this->a3, this->b0, this->b1, this->b3, this->c0, this->c1, this->c3);
+    result.d3 = C44Matrix::Det(this->a0, this->a1, this->a2, this->b0, this->b1, this->b2, this->c0, this->c1, this->c2);
+    return result;
+}
+
+C44Matrix operator+(const C44Matrix& l, float s) {
+    C44Matrix result;
+    result.a0 = l.a0 + s;
+    result.a1 = l.a1 + s;
+    result.a2 = l.a2 + s;
+    result.a3 = l.a3 + s;
+    result.b0 = l.b0 + s;
+    result.b1 = l.b1 + s;
+    result.b2 = l.b2 + s;
+    result.b3 = l.b3 + s;
+    result.c0 = l.c0 + s;
+    result.c1 = l.c1 + s;
+    result.c2 = l.c2 + s;
+    result.c3 = l.c3 + s;
+    result.d0 = l.d0 + s;
+    result.d1 = l.d1 + s;
+    result.d2 = l.d2 + s;
+    result.d3 = l.d3 + s;
+    return result;
+}
+
+C44Matrix operator+(float s, const C44Matrix& r) {
+    return r + s;
+}
+
+C44Matrix operator-(const C44Matrix& l, const C44Matrix& r) {
+    C44Matrix result;
+    result.a0 = l.a0 - r.a0;
+    result.a1 = l.a1 - r.a1;
+    result.a2 = l.a2 - r.a2;
+    result.a3 = l.a3 - r.a3;
+    result.b0 = l.b0 - r.b0;
+    result.b1 = l.b1 - r.b1;
+    result.b2 = l.b2 - r.b2;
+    result.b3 = l.b3 - r.b3;
+    result.c0 = l.c0 - r.c0;
+    result.c1 = l.c1 - r.c1;
+    result.c2 = l.c2 - r.c2;
+    result.c3 = l.c3 - r.c3;
+    result.d0 = l.d0 - r.d0;
+    result.d1 = l.d1 - r.d1;
+    result.d2 = l.d2 - r.d2;
+    result.d3 = l.d3 - r.d3;
+    return result;
+}
+
+C44Matrix operator-(const C44Matrix& l, float s) {
+    C44Matrix result;
+    result.a0 = l.a0 - s;
+    result.a1 = l.a1 - s;
+    result.a2 = l.a2 - s;
+    result.a3 = l.a3 - s;
+    result.b0 = l.b0 - s;
+    result.b1 = l.b1 - s;
+    result.b2 = l.b2 - s;
+    result.b3 = l.b3 - s;
+    result.c0 = l.c0 - s;
+    result.c1 = l.c1 - s;
+    result.c2 = l.c2 - s;
+    result.c3 = l.c3 - s;
+    result.d0 = l.d0 - s;
+    result.d1 = l.d1 - s;
+    result.d2 = l.d2 - s;
+    result.d3 = l.d3 - s;
+    return result;
+}
+
+C44Matrix operator*(float s, const C44Matrix& r) {
+    return r * s;
+}
+
+C44Matrix operator/(const C44Matrix& l, float s) {
+    STORM_ASSERT(s != 0.0f);
+    return l * (1.0f / s);
+}
+
+C44Matrix& C44Matrix::operator+=(const C44Matrix& m) {
+    *this = *this + m;
+    return *this;
+}
+
+C44Matrix& C44Matrix::operator-=(const C44Matrix& m) {
+    *this = *this - m;
+    return *this;
+}
+
+C44Matrix& C44Matrix::operator/=(float s) {
+    *this = *this / s;
+    return *this;
+}
+
+C4Vector operator*(const C44Matrix& m, const C4Vector& v) {
+    C4Vector result;
+    result.x = m.a0 * v.x + m.a1 * v.y + m.a2 * v.z + m.a3 * v.w;
+    result.y = m.b0 * v.x + m.b1 * v.y + m.b2 * v.z + m.b3 * v.w;
+    result.z = m.c0 * v.x + m.c1 * v.y + m.c2 * v.z + m.c3 * v.w;
+    result.w = m.d0 * v.x + m.d1 * v.y + m.d2 * v.z + m.d3 * v.w;
+    return result;
+}
+
+#endif

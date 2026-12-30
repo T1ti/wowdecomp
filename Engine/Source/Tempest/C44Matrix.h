@@ -61,6 +61,16 @@ class C44Matrix {
     C44Matrix& operator*=(float s);
     C44Matrix& operator=(const C44Matrix& m);
     C44Matrix& operator=(const C4Quaternion& q);
+
+#if defined(WOWDECOMP_TOOL_FEATURES)
+    C44Matrix Cofactors() const;
+    C44Matrix& operator+=(const C44Matrix& m);
+    C44Matrix& operator-=(const C44Matrix& m);
+    C44Matrix& operator/=(float s);
+
+    protected:
+    static float Det(float a, float b, float c, float d, float e, float f, float g, float h, float i);
+#endif
 };
 
 bool operator!=(const C44Matrix& l, const C44Matrix& r);
@@ -73,5 +83,15 @@ C4Vector operator*(const C4Vector& v, const C44Matrix& m);
 C3Vector operator*=(C3Vector& v, const C44Matrix& m);
 C44Matrix operator+(const C44Matrix& l, const C44Matrix& r);
 C3Vector TransformDirection(const C3Vector& v, const C44Matrix& m);
+
+#if defined(WOWDECOMP_TOOL_FEATURES)
+C44Matrix operator+(const C44Matrix& l, float s);
+C44Matrix operator+(float s, const C44Matrix& r);
+C44Matrix operator-(const C44Matrix& l, const C44Matrix& r);
+C44Matrix operator-(const C44Matrix& l, float s);
+C44Matrix operator*(float s, const C44Matrix& r);
+C44Matrix operator/(const C44Matrix& l, float s);
+C4Vector operator*(const C44Matrix& m, const C4Vector& v);
+#endif
 
 #endif
