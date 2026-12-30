@@ -19,5 +19,14 @@ void OsGetExePath(char* path, uint32_t size);
 char* OsPathFindExtensionWithoutDot(char* path);
 uint32_t OsPathGetRootChars(const char* path);
 void OsPathStripFilename(char* path);
+#if defined(WOWDECOMP_TOOL_FEATURES)
+int32_t OsFileNameHasInvalidChars(const char* fileName);
+int32_t OsFileNameIsValid(const char* fileName);
+void OsPathGetFilename(const char* path, char* buffer, uint32_t size);
+void OsPathGetLastDirectory(const char* string, char* buffer, uint32_t size);
+int32_t OsPathHasInvalidChars(const char* path);
+int32_t OsPathIsRelative(const char* path);
+void OsPathStripLastDir(char* path);
+#endif
 
 #endif
