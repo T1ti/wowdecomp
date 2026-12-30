@@ -4,9 +4,7 @@
 
 #include "Engine/Source/Base/Base.h"
 #include "Engine/Source/Base/CmdLine.h"
-#include "Engine/Source/Base/Sort.h"
 #include "Engine/Source/BlizzardCore/SFile2-Core.h"
-#include "Engine/Source/BlizzardCore/Source/Packages/Mopaq/Types.h"
 #include "Engine/Source/BlizzardCore/Source/Packages/Streaming/Streaming.h"
 #include "Engine/Source/ConsoleBase/ConsoleVar.h"
 #include "Engine/Source/ConsoleBase/IConsole.h"
@@ -32,6 +30,7 @@
 #include "WoW/Source/WorldClient/World.h"
 #include "WoW/Source/WorldClient/WorldParam.h"
 #include "WoW/Source/WorldClient/shadow.h"
+#include "WoW/Tools/GameArchives/GameArchives.h"
 
 // See WowEditStartup.h.
 
@@ -52,49 +51,11 @@ static const _ARGLIST s_editArgList[] = {
     { 0x20000, CMD_GX_OVERRIDE, "gxoverride", nullptr },
 };
 
-// The client's archives (s_archives) without the alternate and streaming ones, "****" for the locale. The mask is the
-// client's: 1 for an installation without common.MPQ (the archives before Burning Crusade), 2 with it.
-struct EditArchive {
-    const char* m_name;
-    bool m_required;
-    uint32_t m_availabilityMask;
-};
-
-static const EditArchive s_editArchives[] = {
-    { "interface.MPQ", true, 1 },
-    { "misc.MPQ", true, 1 },
-    { "model.MPQ", true, 1 },
-    { "texture.MPQ", true, 1 },
-    { "terrain.MPQ", true, 1 },
-    { "wmo.MPQ", true, 1 },
-    { "sound.MPQ", true, 1 },
-    { "fonts.MPQ", true, 1 },
-    { "dbc.MPQ", true, 1 },
-    { "speech.MPQ", true, 1 },
-    { "expansionloc.MPQ", false, 1 },
-    { "lichkingloc.MPQ", false, 1 },
-    { "expansionspeech.MPQ", false, 1 },
-    { "lichkingspeech.MPQ", false, 1 },
-    { "expansion.MPQ", false, 3 },
-    { "lichking.MPQ", false, 3 },
-    { "common.MPQ", true, 2 },
-    { "common-2.MPQ", false, 2 },
-    { "****\\locale-****.MPQ", true, 2 },
-    { "****\\speech-****.MPQ", true, 2 },
-    { "****\\expansion-locale-****.MPQ", false, 2 },
-    { "****\\lichking-locale-****.MPQ", false, 2 },
-    { "****\\expansion-speech-****.MPQ", false, 2 },
-    { "****\\lichking-speech-****.MPQ", false, 2 },
-    { "development.MPQ", false, 1 },
-};
-
 // The game locales (WOW_LOCALE, the client's s_iniLocaleNames); enGB data uses the enUS strings.
 static const char* const s_editLocales[NUM_LOCALES] = { "enUS", "koKR", "frFR", "deDE", "zhCN", "zhTW", "esES", "esMX", "ruRU" };
 
 static TSGrowableArray<SArchive*> s_archives;
 static char s_archiveLocale[5];
-
-static const uint32_t ARCHIVE_FLAGS = System_SFile::ARCHIVE_FLAG_CONVERT_LEGACY_TABLES | System_SFile::ARCHIVE_FLAG_INITIALIZE_TABLES_ON_OPEN;
 
 void WowEditStartupSetDataPath(const char* basePath) {
     SCmdRegisterArgList(s_editArgList, sizeof(s_editArgList) / sizeof(s_editArgList[0]));
@@ -120,26 +81,14 @@ void WowEditStartupSetDataPath(const char* basePath) {
     SFile::SetDataPath("Data\\");
 }
 
-static void ReplaceLocale(char* path, const char* locale) {
-    for (char* token = SStrStr(path, "****"); token; token = SStrStr(path, "****")) {
-        memcpy(token, locale, 4);
-    }
-}
-
-static bool LocaleInstalled(const char* locale) {
-    char path[260];
-    SStrPrintf(path, sizeof(path), "%sData\\%s\\locale-%s.MPQ", SFile::m_basePath, locale, locale);
-    return OsFileExists(path) != 0;
-}
-
 // The "locale" cvar when its data is installed, otherwise the first installed locale (as CheckAvailableLocales).
 static void SelectLocale(char* locale, uint32_t size) {
-    if (LocaleInstalled(locale)) {
+    if (GameArchivesHasLocale(locale)) {
         return;
     }
 
     for (int32_t i = 0; i < NUM_DB_LOCALES; i++) {
-        if (LocaleInstalled(g_localeNames[i])) {
+        if (GameArchivesHasLocale(g_localeNames[i])) {
             SStrCopy(locale, g_localeNames[i], size);
             return;
         }
@@ -158,54 +107,6 @@ static void SetGameLocale(const char* locale) {
     }
 
     s_locale = LOCALE_en_US;
-}
-
-struct PatchList {
-    const char* m_directory;
-    TSGrowableArray<char*>* m_paths;
-};
-
-static int32_t AddPatchArchive(OS_FILE_DATA& data, void* param) {
-    auto* list = static_cast<PatchList*>(param);
-    char path[260];
-    SStrPrintf(path, sizeof(path), "%s%s", list->m_directory, data.fileName);
-    *list->m_paths->New() = SStrDupA(path, __FILE__, __LINE__);
-    return 0;
-}
-
-static void ListPatchArchives(const char* directory, const char* pattern, TSGrowableArray<char*>& paths) {
-    PatchList list = { directory, &paths };
-    OsFileList(directory, pattern, AddPatchArchive, &list, 0);
-}
-
-static int32_t ComparePathsDescending(const void* a, const void* b, void* context) {
-    return -SStrCmpI(*static_cast<char* const*>(a), *static_cast<char* const*>(b), STORM_MAX_STR);
-}
-
-// As PatchFiles (WoW/Source/WowServices/PatchFiles.cpp) for an installation without a retail install path: the
-// numbered patches sorted by name, then the unnumbered ones.
-static void FindPatchArchives(const char* locale, TSGrowableArray<char*>& paths) {
-    char data[260];
-    char directory[260];
-    char pattern[260];
-
-    SStrPrintf(data, sizeof(data), "%sData\\", SFile::m_basePath);
-    SStrPrintf(directory, sizeof(directory), "%s%s\\", data, locale);
-    ListPatchArchives(data, "patch-?.MPQ", paths);
-    SStrPrintf(pattern, sizeof(pattern), "patch-%s-?.MPQ", locale);
-    ListPatchArchives(directory, pattern, paths);
-    quicksort(paths.Ptr(), paths.Count(), sizeof(char*), ComparePathsDescending, nullptr);
-
-    ListPatchArchives(data, "patch.MPQ", paths);
-    SStrPrintf(pattern, sizeof(pattern), "patch-%s.MPQ", locale);
-    ListPatchArchives(directory, pattern, paths);
-}
-
-static void CloseArchives(TSGrowableArray<SArchive*>& archives) {
-    for (uint32_t i = archives.Count(); i; i--) {
-        SFile::CloseArchive(archives[i - 1]);
-    }
-    archives.SetCount(0);
 }
 
 bool WowEditStartupOpenData() {
@@ -231,75 +132,35 @@ bool WowEditStartupOpenData() {
     return WowEditStartupRemountArchives();
 }
 
+static void ReportStartArchive(const char* path, bool isFatal) {
+    if (isFatal) {
+        char message[300];
+        SStrPrintf(message, sizeof(message), "Failed to open archive %s.", path);
+        OsGuiMessageBox(nullptr, OSGUI_MESSAGE_STYLE_OK, message, "Missing or corrupted data");
+    }
+}
+
+static void ReportRemountArchive(const char* path, bool isFatal) {
+    ConsolePrintf(isFatal ? "WowEdit: could not remount %s" : "WowEdit: skipped patch %s, which could not be opened", path);
+}
+
 bool WowEditStartupRemountArchives() {
-    const char* locale = s_archiveLocale;
     const bool starting = !s_archives.Count();
     TSGrowableArray<SArchive*> archives;
+    uint8_t expansionLevel;
 
-    // Patches above the base archives, the later ones higher (the client's priorities, from 64).
-    TSGrowableArray<char*> patches;
-    FindPatchArchives(locale, patches);
-    int32_t priority = 64;
-
-    for (uint32_t i = patches.Count(); i; i--) {
-        SArchive* archive = nullptr;
-
-        if (SFile::OpenArchive(patches[i - 1], priority, ARCHIVE_FLAGS, &archive)) {
-            *archives.New() = archive;
-            priority++;
-        } else if (!starting) {
-            // As at startup, a patch that does not open is skipped rather than failing the remount.
-            ConsolePrintf("WowEdit: skipped patch %s, which could not be opened", patches[i - 1]);
-        }
-
-        SMemFree(patches[i - 1], __FILE__, __LINE__, 0);
+    if (!GameArchivesOpen(s_archiveLocale, !starting, starting ? ReportStartArchive : ReportRemountArchive, archives, expansionLevel)) {
+        return false;
     }
 
-    // The base archives, from 63 down.
-    char common[260];
-    SStrPrintf(common, sizeof(common), "%sData\\common.MPQ", SFile::m_basePath);
-    const uint32_t availability = OsFileExists(common) ? 2 : 1;
-    int32_t basePriority = 63;
-    bool hasExpansion = false;
-    bool hasLichKing = false;
-
-    for (uint32_t i = 0; i < sizeof(s_editArchives) / sizeof(s_editArchives[0]); i++) {
-        char path[260];
-        SStrPrintf(path, sizeof(path), "%sData\\%s", SFile::m_basePath, s_editArchives[i].m_name);
-        ReplaceLocale(path, locale);
-
-        SArchive* archive = nullptr;
-
-        if (!(s_editArchives[i].m_availabilityMask & availability)) {
-            // As the client: not this installation's archive, and no priority taken.
-        } else if (SFile::OpenArchive(path, basePriority, ARCHIVE_FLAGS, &archive)) {
-            *archives.New() = archive;
-            hasExpansion = hasExpansion || !SStrCmpI(s_editArchives[i].m_name, "expansion.MPQ", STORM_MAX_STR);
-            hasLichKing = hasLichKing || !SStrCmpI(s_editArchives[i].m_name, "lichking.MPQ", STORM_MAX_STR);
-        } else if (s_editArchives[i].m_required || (!starting && OsFileExists(path))) {
-            if (starting) {
-                char message[300];
-                SStrPrintf(message, sizeof(message), "Failed to open archive %s.", path);
-                OsGuiMessageBox(nullptr, OSGUI_MESSAGE_STYLE_OK, message, "Missing or corrupted data");
-            } else {
-                ConsolePrintf("WowEdit: could not remount %s", path);
-            }
-            CloseArchives(archives);
-            return false;
-        }
-
-        basePriority--;
-    }
-
-    // As the client, from the expansion archives installed.
-    CloseArchives(s_archives);
+    GameArchivesClose(s_archives);
     s_archives.Set(archives.Count(), archives.Ptr());
-    s_expansionLevel = hasLichKing ? EXPANSION_LICH_KING : (hasExpansion ? EXPANSION_BURNING_CRUSADE : EXPANSION_CLASSIC);
+    s_expansionLevel = expansionLevel;
     return true;
 }
 
 void WowEditStartupCloseData() {
-    CloseArchives(s_archives);
+    GameArchivesClose(s_archives);
     ShutdownStreamingIfTrial();
     StopStreaming();
 }
