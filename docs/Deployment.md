@@ -30,7 +30,7 @@ list of files to delete from the game, and `-w <directory>` writes the result to
 In WowEdit, `Project > Export Patch` does the same with the project's folder.
 
 Files that editors leave in the directory and the client does not read are left out, and counted: `.json`, `.pm4`,
-`.mpq`, `.psd`, `.noggitproj` and the like (`GameFiles.cpp`, `IsWorkFile`). With `-s` nothing is.
+`.pd4`, `.pathlog`, `.mpq`, `.psd`, `.noggitproj` and the like (`GameFiles.cpp`, `IsWorkFile`). With `-s` nothing is.
 
 This is enough for any client as long as the patch does not change the interface (`Interface/GlueXML`,
 `Interface/FrameXML`). For that, the client needs its own keys, or to be built with `WOWDECOMP_DISABLE_SIGNATURE_CHECKS`.

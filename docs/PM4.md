@@ -2,12 +2,13 @@
 
 What PM4 files hold, how each field was established, how the data was built from the ADT, WMO and M2 data, and what
 is still unknown. This is the reference for the editor's Pathing view (`WowEdit/Source/App/WowEditPathing.{h,cpp}`)
-and for the reference generator (`Tools/PM4Research/pm4gen.py`).
+for the tool that makes the files of any map ([MakePathing.md](MakePathing.md)) and for its reference in Python
+(`Tools/PM4Research/pm4gen.py`), which stays the place for experiments.
 
 Corpus: the `development` map's server data folder (616 `.pm4` files: 502 with chunks, 309 with object geometry, 388
 with terrain), MVER 12304. Compared with the Cataclysm split ADTs of the same map (root, `_obj0`, `_tex0`), which are
-**newer than the PM4s**, and with the 3.3.5 client's WMO and M2 files. No PD4 (per-WMO) files and no internal `.dat`
-terrain were available.
+**newer than the PM4s**, and with the 3.3.5 client's WMO and M2 files. Of PD4s (per WMO) only two of a 6.0 client are
+known, and no internal `.dat` terrain.
 
 Labels: **Verified** (measured on the files, figure given), **Working** (what the numbers support, not proven),
 **Open** (not known). `Tools/PM4Research/verify.py` rechecks most verified claims (`--quick` takes about a minute); the
@@ -518,7 +519,7 @@ the line ends exactly on a wall in the edge's plane, and the file has it blocked
 Only on 00_00 (Wintergrasp walls and towers). All verified against `_obj0`.
 
 - **MDBH**: u32 building count. Each building is one MDBI (u32 MODF uniqueId) and 3 MDBF (alternate WMO paths:
-  damaged, destroyed, rebuilding; empty when absent).
+  damaged, destroyed, rebuilding; empty when absent). MDBI and MDBF are chunks of the file, after MDBH and not in it.
 - **MDOS (8 bytes)**: `(u32 MODF uniqueId, u32 state)`; entry 0 is `(0, 0)`; state 0 the intact model, 1–3 the MDBF
   models.
 - **MDSF (8 bytes)**: `(u32 MSUR index, u32 MDOS index)`, sorted by MSUR: the surfaces of each state. Each state has
@@ -608,7 +609,7 @@ vertex 0 has the other diagonal, and the second merge joins one fan triangle to 
 
 - **Stage 1 is per model (verified).** Its rings recur at the same model-space place on most placements whatever the neighbours
   and the tile, and its [slope limit](#tool-versions) follows the age of the WMO, not of the tile. It has one product, the linked and finished polygons: they become the object's floors and cut its neighbours
-  (the unfinished copies as cutters: no change on any tile). That is what a per-WMO file would hold (a PD4, known only from a 2014 client).
+  (the unfinished copies as cutters: no change on any tile). That is what a per-WMO file would hold, and the two known PD4s (6.0, MVER 0x30, an MCRC of 0) hold exactly that: surfaces, links, portals and graph points of one WMO in its own space, no ground. So the product was very likely kept and used again; that it was a PD4 already in 3.3.5 is not proven.
 - <a id="fan-edge"></a>**No short sides in a fan (verified; `FAN_MIN_EDGE`).** A placed fan triangle with a side under 0.1 yd in 3D is left out, as in every [finished](#finish) ring. Floors gained / lost and the limit, 16 tiles: 45_41 +2 / 0, 36_45 +1 / 0, 50_30 +1 / 0, the others 0 (46_52's msur 4818 has its corners in another order, which five links hang on); 0.099 +1 / 0, **0.1 +4 / 0**, 0.101 45_41 +2 / −5, 46_52 −4, 0.15 thousands.
 - **Walkability after fanning.** A new diagonal across a nonplanar stage-1 ring can make a steep face although every source triangle passed, so placed fan triangles
   and finished rings are tested again (+76 rings / −0). All 333,388 ordinary WMO floor records have a stored normal z of at least 0.60181540.
@@ -1105,11 +1106,11 @@ Survey of 2026-12-30: 5774 ADTs of the other maps, 39 WDTs that place one WMO an
 - <a id="impassable"></a>**An impassable chunk (MCNK flag 0x2) is covered as a whole (0x11; `pm4gen.terrain_types`, 2026-12-30).** Witness: 53_61, the only development tile with such chunks. Both, (3, 9) and (4, 9), are 0x11 in all 2048 cells, no cell of the ring around them is, and there is no hole, object or floor. In the whole corpus covered chunks with such a clean outline are only these, 60_1's chunk of holes and four of 2_2, whose ADT is missing. With the rule all 2048 cells are right and no other cell changes; the five tiles stay the same to the byte. The tile's other 2215 wrong cells are outlines of objects and water that today's ADT lacks, in chunks without the flag. One tile, so: **working**.
   Elsewhere 5794 chunks on 181 tiles have the flag (NorthrendBG 2098, Expansion01 1081, Azeroth 577). **Open:** the type under deep liquid (1615 of them have MH2O, 1293 MCLQ): 0x11, 0x19, 0x29 or 0x09. The generator treats it like a hole there, 0x29: a guess.
 
-**The generator cannot read or make yet:**
+**`pm4gen.py` cannot read or make yet** (`MakePathing` does; its [list](MakePathing.md#inferred-or-missing) says what of it is a guess):
 
 - **ADTs that are not split:** `pm4lib.objects` wants an `_obj0`. With `adt_path` pointed at the one file for every suffix 27 tiles of 20 maps ran through; Dalaran (Northrend 30_21) stopped at a square whose only M2 faces overhead are at distance 0 ([they do not count](#first-face), CRYSTALSONGASPENTREE03 uid 2601428), which `_first_faces` now takes as no face: its terrain is made; five more were cut off by a time limit.
 - **MCLQ liquid:** 636 tiles on 22 maps have it instead of MH2O (Expansion01 386 tiles). `adt_liquid` reads none, so 79.5 million deep cells on 554 tiles come out as dry ground. No development ADT has MCLQ.
-- **Destructible buildings:** `tile_file` writes MDBH 0, no states and no link bit 0x10. 99 placements on 35 tiles have MODF flag 1. The three MDBF names are the models of a `DestructibleModelData.dbc` row, but nothing in the map says which row: WG_Wall02 fits rows 32, 33 and 40, WG_Gate01 41 to 43, 00_00's WG_Wall03 has WG_Wall02D, and six models (PirateShip, StormPeaks_IronGiant_01, GuardTower and others) have no row by name. It hangs on the server's game object.
+- **Destructible buildings:** `tile_file` writes MDBH 0, no states and no link bit 0x10; `MakePathing` makes them, with the first row of `DestructibleModelData.dbc` that fits by name (inferred): 9 of the 10 on 00_00, among them WG_Wall02 and WG_Gate01, which have several rows. With the tenth's models given, the tile has all 4110 floors, all 2493 contacts, 12,818 of 12,820 links and the terrain to the byte. 99 placements on 35 tiles have MODF flag 1. The three MDBF names are the models of a `DestructibleModelData.dbc` row, but nothing in the map says which row: WG_Wall02 fits rows 32, 33 and 40, WG_Gate01 41 to 43, 00_00's WG_Wall03 has WG_Wall02D, and six models (PirateShip, StormPeaks_IronGiant_01, GuardTower and others) have no row by name. It hangs on the server's game object.
 - **`m2_boxes.txt` names only the development map's models:** 454 more with particles have another box in 7.3.5. For 8 of them (FREESTANDINGTORCH01, SILITHUSPYLON, ET_LAMPPOST01 and others, 724 placements) it changes on which side of the [1 yd](#not-baked) they are. `m2_boxes.py` can write them. `source_scales.txt` is the development map's too.
 
 **Nothing in the samples answers:**
@@ -1453,7 +1454,7 @@ under the same words in [the history](../Tools/PM4Research/notes/wmo-floor-histo
 - **World > Pathing Tool** (main toolbar, right of the flight paths; `Tools/WowEditApp/PathingDlg.h`): layers on or off
   (M2 floors, WMO floors, floors under WMO liquid, portals, path graph, ground contacts, terrain cells by kind), fills
   and outlines, portal style, the destructible state, the tile under the camera with its counts and MSHD values, and the
-  legend. Its Generate PM4 button is greyed (not implemented).
+  legend. **Generate PM4** runs `MakePathing` for the tiles round the camera or the whole map, into the project folder.
 - Portals are outlines coloured by flag: red for a partial edge or a step down, blue for a step up, pale cyan for a
   non-collinear target. Stairs in WMOs are mostly one sloped polygon each, so their entrances are red flag-2 portals.
 - **Camera tools** (View > Display > Camera Position, `WowEdit/Source/App/WowEditCameraTools.h`, `docs/DebugCommands.md`):

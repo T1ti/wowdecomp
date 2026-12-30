@@ -108,9 +108,9 @@ bool GameFiles::OpenArchives(const std::filesystem::path& gameData, const std::s
 }
 
 // What editors leave in a project's directory: their own files, unfinished saves, archives, and the server's pathing
-// data, which the client does not read.
+// data with its log (MakePathing), which the client does not read.
 static bool IsWorkFile(const std::filesystem::path& path) {
-    static const char* const s_extensions[] = { ".bak", ".blend", ".json", ".mpq", ".noggitproj", ".pd4", ".pm4", ".psd", ".tmp", ".wowedit-save" };
+    static const char* const s_extensions[] = { ".bak", ".blend", ".json", ".mpq", ".noggitproj", ".pathlog", ".pd4", ".pm4", ".psd", ".tmp", ".wowedit-save" };
     std::string extension = path.extension().string();
 
     for (const char* workExtension : s_extensions) {
