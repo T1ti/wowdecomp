@@ -14,7 +14,7 @@ import struct
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
+sys.path[:0] = [HERE, os.path.dirname(HERE)]
 import pm4lib
 import release_wmos
 
@@ -57,6 +57,8 @@ def placements(data):
 
 
 def main():
+    if len(sys.argv) < 2:
+        sys.exit(__doc__)
     found = collections.defaultdict(set)         # the scales the sources have for a key
     different = set()                            # (key, scale) of the maps that were not rounded
     for source in sys.argv[1:]:

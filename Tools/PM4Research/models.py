@@ -63,7 +63,7 @@ _later_boxes = {}
 def later_box(name):
     """The header box that a later client has for an M2 with particles (m2_boxes.txt, written by m2_boxes.py), or None."""
     if not _later_boxes:
-        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'm2_boxes.txt')) as f:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lists', 'm2_boxes.txt')) as f:
             _later_boxes.update((model, np.array(list(map(float, box))).reshape(2, 3)) for model, *box in (line.split('\t') for line in f.read().splitlines()))
     return _later_boxes.get(name.replace('/', chr(92)).lower())
 
@@ -75,7 +75,7 @@ def later_mesh(name):
     """(header box and box of the mesh, vertices, triangles) that a later client has for an M2 which 3.3.5 has off its place
     (m2_meshes.txt, written by m2_meshes.py), or None."""
     if not _later_meshes:
-        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'm2_meshes.txt')) as f:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lists', 'm2_meshes.txt')) as f:
             for model, *boxes, vertices, triangles in (line.split('\t') for line in f.read().splitlines()):
                 _later_meshes[model] = ([np.array(list(map(float, q.split()))).reshape(2, 3) for q in boxes],
                                         np.array(list(map(float, vertices.split()))).reshape(-1, 3), np.array(list(map(int, triangles.split())), '<u2').reshape(-1, 3))
@@ -135,7 +135,7 @@ def release_wmo(name):
     """Whether the WMO is unchanged since the release client (release_wmos.txt, written by release_wmos.py)."""
     global _release
     if _release is None:
-        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'release_wmos.txt')) as f:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lists', 'release_wmos.txt')) as f:
             _release = set(f.read().split('\n'))
     return name.replace('/', chr(92)).lower() in _release
 
@@ -148,7 +148,7 @@ def wmo_age(name):
     '3.0', by a 'patch' after it."""
     global _ages
     if _ages is None:
-        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'wmo_ages.txt')) as f:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lists', 'wmo_ages.txt')) as f:
             _ages = dict(line.split(' ', 1)[::-1] for line in f.read().splitlines())
     return _ages.get(name.replace('/', chr(92)).lower(), '3.0')
 

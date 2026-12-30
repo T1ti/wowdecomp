@@ -18,7 +18,7 @@ import os
 import re
 import struct
 import sys
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.dirname(os.path.dirname(os.path.abspath(__file__)))]
 import numpy as np
 from pm4lib import *
 import pm4lib

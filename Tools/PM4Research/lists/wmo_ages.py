@@ -9,6 +9,8 @@ import os
 import sys
 import zlib
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [HERE, os.path.dirname(HERE)]
 import models
 import release_wmos
 
@@ -35,6 +37,8 @@ def age(path, old, archives):
 
 
 def main():
+    if len(sys.argv) != 4:
+        sys.exit(__doc__)
     archives, lines = [release_wmos.Archive(os.path.join(sys.argv[3], n)) for n in ARCHIVES], []
     for d, _, files in os.walk(os.path.join(models.ROOT, 'World', 'wmo')):
         for f in files:
@@ -42,7 +46,7 @@ def main():
                 a = age(os.path.join(d, f), sys.argv[1:3], archives)
                 if a in ('2.0', '2.4', 'patch'):
                     lines.append(a + ' ' + os.path.relpath(os.path.join(d, f), models.ROOT).replace('/', '\\').lower())
-    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'wmo_ages.txt'), 'w', newline='\n') as out:
+    with open(os.path.join(HERE, 'wmo_ages.txt'), 'w', newline='\n') as out:
         out.write('\n'.join(sorted(lines)) + '\n')
     print(', '.join('%d %s' % (sum(q.startswith(a + ' ') for q in lines), a) for a in ('2.0', '2.4', 'patch')))
 

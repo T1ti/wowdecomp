@@ -6,6 +6,8 @@ import struct
 import sys
 import zlib
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [HERE, os.path.dirname(HERE)]
 import models
 
 M32 = 0xFFFFFFFF
@@ -118,6 +120,8 @@ def unchanged(archive, path, name):
 
 
 def main():
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
     archive, names = Archive(sys.argv[1]), []
     for d, _, files in os.walk(os.path.join(models.ROOT, 'World', 'wmo')):
         for f in files:
@@ -125,7 +129,7 @@ def main():
             name = os.path.relpath(path, models.ROOT).replace('/', '\\').lower()
             if f.lower().endswith('.wmo') and not (f[-7:-4].isdigit() and f[-8] == '_') and unchanged(archive, path, name):
                 names.append(name)
-    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'release_wmos.txt'), 'w', newline='\n') as out:
+    with open(os.path.join(HERE, 'release_wmos.txt'), 'w', newline='\n') as out:
         out.write('\n'.join(sorted(names)) + '\n')
     print(len(names), 'WMOs unchanged since the release archive')
 

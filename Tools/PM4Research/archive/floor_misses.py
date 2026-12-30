@@ -20,7 +20,7 @@ under a cutter's fit plane; on another object's cutter edge above; on another ob
 """
 import os
 import sys
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.dirname(os.path.dirname(os.path.abspath(__file__)))]
 import collections
 import numpy as np
 import pm4diff as D

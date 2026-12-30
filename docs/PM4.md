@@ -18,7 +18,7 @@ rest can be redone with the readers in `pm4lib.py`.
 1. [What is left](#what-is-left): the scores, where the misses are, the work in order.
 2. [The rules now](#how-the-data-was-generated): the recipe, then each rule with its evidence.
 3. [Ruled out](#ruled-out-do-not-retry): look every idea up there before testing it. Ideas measured on an older pipeline
-   are listed by name; their figures are in [the history](../Tools/PM4Research/wmo-floor-history.md).
+   are listed by name; their figures are in [the history](../Tools/PM4Research/notes/wmo-floor-history.md).
 4. [The toolkit's README](../Tools/PM4Research/README.md): the scripts, the set-up and how to run an experiment.
 
 **Keeping this file:** it states the current rules and numbers only. A rule that wins replaces the old text and the
@@ -597,7 +597,7 @@ The recipe as far as the files pin it down. The subsections after it give each r
 
 Below, five scores in a row are exact WMO floor rings on 32_23 / 29_18 / 29_19 / 46_52 / 60_1, and two are 29_18 / 29_19, unless said otherwise. An exact ring has the
 same corner count and winding and every XYZ corner within 0.006 yd, one-to-one. A figure is from the day its rule was adopted; [What is left](#what-is-left) has
-today's scores. How each rule moved the scores: [score history](../Tools/PM4Research/wmo-floor-controls.md#score-history).
+today's scores. How each rule moved the scores: [score history](../Tools/PM4Research/notes/wmo-floor-controls.md#score-history).
 
 ### How the generator was built
 
@@ -612,7 +612,7 @@ vertex 0 has the other diagonal, and the second merge joins one fan triangle to 
 - <a id="fan-edge"></a>**No short sides in a fan (verified; `FAN_MIN_EDGE`).** A placed fan triangle with a side under 0.1 yd in 3D is left out, as in every [finished](#finish) ring. Floors gained / lost and the limit, 16 tiles: 45_41 +2 / 0, 36_45 +1 / 0, 50_30 +1 / 0, the others 0 (46_52's msur 4818 has its corners in another order, which five links hang on); 0.099 +1 / 0, **0.1 +4 / 0**, 0.101 45_41 +2 / −5, 46_52 −4, 0.15 thousands.
 - **Walkability after fanning.** A new diagonal across a nonplanar stage-1 ring can make a steep face although every source triangle passed, so placed fan triangles
   and finished rings are tested again (+76 rings / −0). All 333,388 ordinary WMO floor records have a stored normal z of at least 0.60181540.
-- **No merge after the last one (verified, `python -I pm4navmesh.py 32_23 29_19`).** The file is not merge-maximal: 89 pairs of floor polygons of
+- **No merge after the last one (verified, `python -I archive/pm4navmesh.py 32_23 29_19`).** The file is not merge-maximal: 89 pairs of floor polygons of
   one object (32_23; 29_19 36) share a full edge and would pass the merge test, and pm4gen's output leaves the same pairs apart.
 - **The tile border (verified).** The clip routine of the [cut](#cut-float32) against the four borders of the tile, in float32, each edge walked from its start vertex so
   vertex 0 stays first (`pm4gen._clip_to_tile`): of 686 recorded border corners 671 are bit for bit right in height and along the border (before the order of the borders). <a id="border-order"></a>**The borders come one after the other round the square: low y, high x, high y, low x** (world x and y; stored coordinates 1 and 0). A triangle over a corner of the tile shows it in the last bits: all 87 on 27 tiles where only one of two orders gives corners the file has agree (low y before low x 29, before high x 21; high x before high y 18; high y before low x 19), and no other order does. Low and high of one axis, then of the other (before) had 46_52's msur 6468 and 60_1's 1047 wrong. A corner within 0.01 yd of a border is on it and stays where it is, also outside: the file keeps
@@ -693,7 +693,7 @@ then cut parts in the order they were made, then joined ones; the same sight lin
 - **Per model, before the neighbour cut:** on 29_18 and 29_19 every lone floor of FARM and HumanTwoStory is kept on all placements or on none (`drop_consist.py` scratch). It still cuts its own model's floors: the drop comes after the own cut.
 - **After the finish** (2026-12-25; before it until then): a part of 0.0055 yd² in ND_VRYKUL_CLIFFHANG02 takes the shared edge of the floor beyond it and covers the gap link of a sliver of 0.021 yd² (46_51 msur 3941), which so stood alone; the finish drops the part, and the file has the sliver, linked past it. 46_51 now has the file's 6575 floors, 6572 of them found, and with it **all 42 links of 46_52 to 46_51 have their target**. 22_20 one floor fewer that the file lacks as well; the five tiles, 43_24, 49_39, 47_52, 35_44, 34_43, 37_42, 36_24, 35_23 and 46_41 the same.
 - <a id="kept-lone"></a>**One model keeps its lone floors (open, 2026-12-30; `v/lo.py`, `v/uniq.py` scratch):** the file of 21_38 has all 34 of OILPLATFORM.WMO, and with the drop off for this model alone all 458 floors and the bytes of MSLK, MSPV, MSPI, MSVI, MPRL and MSHD are the file's. The other 230 WMOs with such floors lose them on every placement. Not it: the archive (patch-2 as ten that lose them), the header and group flags, the placement's fields, a tile with one WMO (eight others), size, the mesh of the Cataclysm client (9 missed for 6). Of some 80 properties one is its own: it is the only model on the map with a low detail version beside it (`OILPLATFORM_LOW.WMO`). The low one stands in `development.wdl` under the same unique id, 1473022, but left nothing in the file, and neither its faces nor its floors as targets make the lone ones linked (23 to 33 of 33 stay lone, even without any sight). The tile was not baked without the drop: its 24 links to 20_38 count that tile's floors without the lone ones. The later tool's two PD4 files (3447 and 1562 floors) have no lone floor. Perhaps its floors were made once by a tool without the drop and kept; nothing in the client says so (`v/kp_*.py` scratch). One witness and no known reason, so the generator does not use it.
-- It replaced the step groups (0.5 yd gap, 1.6 yd step, a wall test and the terrain as a node; [history](../Tools/PM4Research/wmo-floor-history.md#replaced-by-the-link-rule)): with both rules one ring less than with this one alone.
+- It replaced the step groups (0.5 yd gap, 1.6 yd step, a wall test and the terrain as a node; [history](../Tools/PM4Research/notes/wmo-floor-history.md#replaced-by-the-link-rule)): with both rules one ring less than with this one alone.
 - **Result** (drop off against on): 32_23 1898 → 1900 polygons right and 2010 → 1902 generated, 29_18 5758 → 5966 and 6184 → 5966, 29_19 812 → 848 and 878 → 848, 46_52 9173 → 9185 and 10122 → 9191, 60_1 1048 and 1081 → 1048.
 - **The order decides 25 floors of the huts and the tower** that 46_52 lacks. Until 2026-12-24 a pair took its best portal, in no order: 46_52 9185 right of 9220 generated, 60_1 1049 generated. Other orders on 46_52 (gained / lost / generated): the tile's **+1 / −1 / 9195** (979 for 2100), creation order without the tree +1 / −16 / 9192, last made first
   +1 / −5 / 9197, nearest first +1 / −7 / 9203; in the tree with joined ones before parts +1 / −7 / 9192, parts last made first +1 / −6 / 9198, by place in the merged list +1 / −13 / 9195 and backwards +1 / −3 / 9198, unjoined and joined uncut ones mixed +1 / −2 / 9196. Leaf 1 generates one more, 4 the same, 66 loses 2415.
@@ -711,7 +711,7 @@ cutter; in a WMO exported later the limit is the 53° of everything else.
 - Nothing inside the 3.3.5 files shows the age. `release_wmos.py` compares the group files' CRC with the ones stored in a 1.x client's `Data/wmo.MPQ` and writes `release_wmos.txt`: 466 WMOs.
 - <a id="old-limit-lost"></a>**Three WMOs of the older tool are not on the list, and nothing at hand can tell (2026-12-29):** HURUINEDBUILDINGSBIG01, 02 and 03 came with a 1.x patch, but before the limit changed. With 50° 24_36 has 795 of 795 floors for 794, 26_33 817 of 817 for 808 and 24_35 888 of 888 for 879, with no false one left. Of the 28 other WMOs of the tiles that a 1.x patch changed last, 25 show floors between 50° and 53°; DARKSHOREDOCKS03, NIGHTELFTENT01_PVP and KALIDARDOCK01 showed nothing either way. A client between 1.1 and 1.4 would settle it: 1.12's patch.MPQ has no dates and only the last version of a file, the betas (0.6 to 0.11) have older ones, and the group files carry no trace of the exporter. So the generator keeps 53° for them.
 - **Result:** 32_23 +8, 29_18 +33, 29_19 +6, nothing lost; off today: −62, −96, −21, 60_1 −3. It replaced a rule by MOPY 0x40, MOHD flags and the Northrend WMOs on the tile
-  ([before](../Tools/PM4Research/wmo-floor-history.md#generator-versions-by-tile)). HumanTwoStory's three walkable faces with 0x40 were its exception and are not one now.
+  ([before](../Tools/PM4Research/notes/wmo-floor-history.md#generator-versions-by-tile)). HumanTwoStory's three walkable faces with 0x40 were its exception and are not one now.
 
 **Open: narrow and low pieces.** The barracks' ground-floor strips, peg and post tops. A clean pair on
 Westfall_HumanTwoStory (32_23 uid 1113033, `camGoto 4612.0 -362.0 287 0 -60`): two ledges at z 277.87 along the
@@ -746,19 +746,19 @@ t558 + t559 (0.23 and 0.30 yd wide, MOPY 0x20); the generator keeps both.
 - **Read off the joins the file made or refused** near the limits, not off ring scores (111 tiles). Plane: of 1848 joins within 6 mm of 1/6 yd the old test decides 70 wrong, this one 34; joined up to 0.166626 yd, refused from 0.166672. Corner: with the file's own receiver the joins stop at 0.001 yd², in the old form there is no step.
 - **Whose plane:** the receiver's. The donor's: 29_18 +16 / −22, 29_19 +4 / −7; the joined polygon's +9 / −12, +3 / −1. The frame's d, summed (x + z) + y for a joined polygon, against (x + y) + z: 29_18 +2 / −0, a quarter of the 114 tiles +1 / −0.
 - **Which merges:** on 29_19 the first merge on the tile alone +4, the last alone +2, both +14. In stage 1 no ring of the five tiles or the 116 models tells; one routine serves all.
-- **It explains** the joins on the tile border the file refuses ([what was tried before](../Tools/PM4Research/wmo-floor-history.md#border-joins)): the clip's corners lie next to the limit there. Border rings missed on the five tiles 45 → 3. Over the corpus it refuses 75 of the 121 pairs of the file's own polygons at a
+- **It explains** the joins on the tile border the file refuses ([what was tried before](../Tools/PM4Research/notes/wmo-floor-history.md#border-joins)): the clip's corners lie next to the limit there. Border rings missed on the five tiles 45 → 3. Over the corpus it refuses 75 of the 121 pairs of the file's own polygons at a
   crossing that the old test would join; the other 46 need not be wrong (one is on 29_19, where every ring is right: the bake met the pair in another state).
 - A bench that puts a model at one made-up place cannot judge these tests: near a limit the rounding follows the place (`s1bench.py` +32 / −22).
 
 <a id="merge-walk"></a>**The walk over the joined ring (verified).** 29_18 / 29_19 / 32_23 / 46_52 +26 / −3, +9 / −0, +3 / −0, +12 / −3 rings, 60_1 0; 116 WMOs +64 / −3 with the 0.01 yd² limit for source faces. It replaced a separate step that took the
-[small end corners](../Tools/PM4Research/wmo-floor-history.md#small-corners-before-the-walk) off each placed WMO polygon.
+[small end corners](../Tools/PM4Research/notes/wmo-floor-history.md#small-corners-before-the-walk) off each placed WMO polygon.
 
 - **The witness** is one HumanTwoStory polygon (`w_t6.py` scratch): a quad with corners 0, 1, 2, 3, where |a × b|² is 0.95, 0.46, 1.23 and 1.97 e-3, beside a triangle (1, s, 2). The first fan triangle (0, 1, 2) meets that neighbour before the rest of its own fan. Corner 1 lies almost on the line 0–s,
   and float32 makes it bend a little out or in, depending on the placement. In all 13 readable copies where it bends out, or in by at most 0.00058 yd², the file has them joined, (0, s, 2) and (0, 2, 3); in all 10 where it bends in by 0.000996 or more it has (0, 2, 3) and (1, s, 2): the join
   was refused, the fan joined, and its walk took corner 1 (0.46) first and then kept corner 0.
 - **The start:** from corner 0 or 2 instead of 1: 29_18 −16 / −15, 29_19 −11 / −2, 32_23 −2 / −2. With the corners as they are instead of laid on the receiver's plane: 29_18 −273, 29_19 −32.
 - **Everywhere:** in the merge of the fans alone 29_18 +15 / −1, 46_52 +4 / −5; in the last merge too +26 / −3, +10 / −3; in the merges of stage 1 the 116 WMOs +30 more, 46_52 +2; M2s no change.
-- **The limits before float32** (32_23 / 29_19 and 116 WMOs): [history](../Tools/PM4Research/wmo-floor-history.md#merge-limits-before-float32).
+- **The limits before float32** (32_23 / 29_19 and 116 WMOs): [history](../Tools/PM4Research/notes/wmo-floor-history.md#merge-limits-before-float32).
 
 Witnesses: the three barracks (48_18, 48_37, 50_29) have the same rooms in different triangle orders, and the PM4 floors differ exactly where the orders differ. The
 HumanTwoStory bench (32_23 uid 1113033, file polygons 879 / 880, local (18.1, −2.9, −0.2), `camGoto 4624.4 -364.4 282 0 -60`) has the stage-1 polygons t448 + t450 + t451 + t453, t452
@@ -767,7 +767,7 @@ alone, and t438 + t446 + t447 + t449 (`verify.py`). A dropped corner: Westfall_B
 
 ### Cuts inside floors
 
-Everything here was found on 2026-12-22 and replaced a set of separately fitted rules ([history](../Tools/PM4Research/wmo-floor-history.md)).
+Everything here was found on 2026-12-22 and replaced a set of separately fitted rules ([history](../Tools/PM4Research/notes/wmo-floor-history.md)).
 
 <a id="the-cut"></a>
 **The cut is one polygon clip (`pm4gen._cut`), the same in stage 1 and over the tile.** For a floor polygon P and a cutter C, both as 3D rings:
@@ -975,7 +975,7 @@ link at all).
 3. The rest is [stage 2](#tile-list), with the WMOs: clipped to the tile, [merged](#merging) as one class, cut in the one list, merged, [finished](#finish), in the [corner pool](#corner-pool).
 
 **Exact polygons: all of them** (32_23 551 / 551, 29_18 232 / 232, 29_19 82 / 82). One too many is made: a triangle of 0.029 yd² on shed 1113213 of 32_23 (`camGoto 4628.5 -313.6 284 0 -60`).
-The ten the docks of 29_18 lacked, and five on 32_23, came from [scales](#m2-scales) up to 0.3 off ([before](../Tools/PM4Research/wmo-floor-history.md#m2-scales-before-the-decoding)).
+The ten the docks of 29_18 lacked, and five on 32_23, came from [scales](#m2-scales) up to 0.3 off ([before](../Tools/PM4Research/notes/wmo-floor-history.md#m2-scales-before-the-decoding)).
 
 ### Reference generator and chunk diff
 
@@ -1064,7 +1064,7 @@ Each rule turned off alone (gained / lost): the [tree](#yard-tree) of the own cu
 2. **The links** ([the link rule](#link-rule)): the last 32 the file lacks and the last 48 lost.
 3. **MPRL**: the [contacts](#contact-rule) are done but for 31 missed and 22 too many of 37,258 away from missing objects; what whole files still have wrong comes from the terrain leaves and the extra floors.
 
-More witnesses with coordinates: [history](../Tools/PM4Research/wmo-floor-history.md#own-cut-what-is-still-wrong).
+More witnesses with coordinates: [history](../Tools/PM4Research/notes/wmo-floor-history.md#own-cut-what-is-still-wrong).
 
 ### Open questions
 
@@ -1127,7 +1127,7 @@ Survey of 2026-12-30: 5774 ADTs of the other maps, 39 WDTs that place one WMO an
 Each entry was measured and lost against the rule now in place. Scores are matched polygons (32_23 unless noted; M2
 scores 32_23 / 29_18 / 29_19). Where a flag is named, it is a `pm4gen` flag left at its default so the test can be
 rerun; `pm4gen.reset_flags()` restores the defaults. Functions that only a ruled-out flag calls live in
-`Tools/PM4Research/pm4gen_ruled_out.py`, the whole generator of before 2026-12-30 with their flags.
+`Tools/PM4Research/archive/pm4gen_ruled_out.py`, the whole generator of before 2026-12-30 with their flags.
 
 **A result can flip after a big change** (tested before the present cut and merge rules, a cross-product corner test and merging across groups both lost; both are rules now). After such a change,
 rerun the cheap entries that touch the changed stage. The entries under [Older pipelines](#older-pipelines) are the ones to distrust most.
@@ -1242,7 +1242,7 @@ rerun the cheap entries that touch the changed stage. The entries under [Older p
 - The line from portal middle to portal middle clear too: 0 right and 22 wrong refused. The line to MSCN[len(MSUR) + id] (at the floor), at a fixed height, or to 0.4 / 0.6 of the quad's height blocks recorded links. B's edge may
   have a flag-1 link: 14 more right, 38 more wrong. Terrain blocks: 32_23 gap links 239 → 208 of 245.
 
-**MSCN points and normals** — the outline's area centroid, the vertex mean, xy-area weights, the fan from vertex 0, the centroid of the triangles the merge joined, Newell normals: all replaced by the [frame](#frame) (figures: [history](../Tools/PM4Research/wmo-floor-history.md)).
+**MSCN points and normals** — the outline's area centroid, the vertex mean, xy-area weights, the fan from vertex 0, the centroid of the triangles the merge joined, Newell normals: all replaced by the [frame](#frame) (figures: [history](../Tools/PM4Research/notes/wmo-floor-history.md)).
 
 **MSHD** — the extents of the collision (29_18 371 286 216 for 386 286 227), of the PM4's own vertices (32_23 height 69 for 106), the ADT's height range, MH2O extents, terrain regions; MSUR, MSLK, MSVT and leaf counts (all |r| < 0.3).
 
@@ -1333,10 +1333,10 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
 - Dropping every unlinked polygon at the very end: 27814 of the corpus' 333388 WMO polygons have no link.
 - The link test after the finish: loses 19 rings; with collinear links only: 32_23 −15, 60_1 −7; repeated until nothing changes: no change on 32_23 / 29_19; dropped floors still cutting the neighbours: 29_19 −22, 29_18 −136.
 - Rerun after the link rule, all still lose: `WMO_FINAL_LIST_ORDER` 29_18 +9 / −22; `OTHERS_CUTTER_JOINED_LAST=False` 29_18 +36 / −428, 29_19 +11 / −43; `WMO_SOURCE_MIN_AREA=0` 32_23 −10, 29_19 −2; `WMO_CUTTERS_KEPT` no change on 32_23 / 29_19.
-- The features tested one by one before the rule was found: [history](../Tools/PM4Research/wmo-floor-history.md#replaced-by-the-link-rule).
+- The features tested one by one before the rule was found: [history](../Tools/PM4Research/notes/wmo-floor-history.md#replaced-by-the-link-rule).
 
 <a id="octree-tests"></a><a id="tile-order-tests"></a>**The order of the cutters**: the [tree](#yard-tree) answers it. What was tried before (grids, octrees at 0 or at a box, cells per floor, trees by count, `CAaBsp`, `MOBN`, sizes, distances; on about 1.5 million variants none beat 2138 of the 2433 pairs):
-[history](../Tools/PM4Research/wmo-floor-history.md#cutter-order-before-the-tree). With the tree, on the 2433 pairs (2346, cast before the yard): a limit on the polygons in a node of 4 / 8 / 16 / 32 2336 / 2267 / 2152 / 1978, a limit on the depth of 7 / 12 / 20 1935 / 2159 / 2328,
+[history](../Tools/PM4Research/notes/wmo-floor-history.md#cutter-order-before-the-tree). With the tree, on the 2433 pairs (2346, cast before the yard): a limit on the polygons in a node of 4 / 8 / 16 / 32 2336 / 2267 / 2152 / 1978, a limit on the depth of 7 / 12 / 20 1935 / 2159 / 2328,
 the box of the collision mesh 2329, of the walkable faces 2214, of the floor's group 2215, all three axes halved at once 2326 at best; on the tile a limit of 400 / 1000 polygons +31 / −19, +17 / −0 pairs against +29 / −0.
 
 <a id="merge-f32-tests"></a>**Around the [float32 merge](#merge-f32)** (2026-12-23; gained / lost, five tiles): the corner's height with (x + d) + y or (y + d) + x instead of (x + y) + d 46_52 +62 / −7, +63 / −9 against +84 / −5; the distance measured straight up 46_52 +45 / −124, 29_18 +24 / −338;
@@ -1423,7 +1423,7 @@ the plane from the first three corners +2 / −211. The polygons of one object n
 
 <a id="older-pipelines"></a>
 **Older pipelines (before the rules of 2026-12-22).** Everything here lost, but against the old cut (`subtract_cut`), the old merge tests or a cut by others that went object by object. Names only; figures and witnesses are
-under the same words in [the history](../Tools/PM4Research/wmo-floor-history.md#ruled-out-on-older-pipelines).
+under the same words in [the history](../Tools/PM4Research/notes/wmo-floor-history.md#ruled-out-on-older-pipelines).
 
 - **Merge:** receiver orders (`WMO_PRECUT_ORDER`: reverse, by height, by area, BSP, NvTriStrip) and edge walks (`WMO_PRECUT_EDGE_ORDER`, `WMO_FINAL_EDGE_ORDER`); global orders, breadth- or depth-first, normal-angle limits,
   ear clipping, Hertel–Mehlhorn, Delaunay flips, decimation; plane tolerances other than 1/6 yd (`PLANE_TOL`, `WMO_CUTTER_PLANE_TOL`, `WMO_FINAL_PLANE_TOL`); a corner limit under 10; straightness by distance, sine or span (`STRAIGHT_MODE`,
@@ -1441,7 +1441,7 @@ under the same words in [the history](../Tools/PM4Research/wmo-floor-history.md#
 - **Own cut, other shapes:** the kept part as one polygon re-cut into triangles (`REST_TRIANGULATE`), splitting where nothing is removed (`WMO_SPLIT_KEPT`), clipped outlines (`CHORD_CLIP`, `CHORD_ZERO`), the cells, bends, grazes and rims of the old cut (`WMO_PARTITION_CELLS`).
 - **Cut by others:** cutters lowest or highest first (`WMO_OTHERS_ORDER`), neighbours in stage 1 (`WMO_BLOCK_CUT`), neighbours cut first (`OTHERS_CUTTER_CASCADE`, `OTHERS_CASCADE_FINAL`), other cutter shapes (`OTHERS_CUTTER_SOURCE`, `OTHERS_CUTTER_TRIS`, `FANNED_MERGE`), other receivers (`WMO_OTHERS_CUT_POLYGONS`:
   pieces, fan, final), its own planes, orders and widths (`OTHERS_CUT_PLANE`, `OTHERS_CLEAR_REF`, `OTHERS_EDGE_ORDER`, `OTHERS_SUBTRACT_ORDER`, `OTHERS_MIN_REMOVED_WIDTH`), pieces merged per polygon (`OTHERS_MERGED_KEY`, `OTHERS_CUT_KEY`, `OTHERS_REMERGE`).
-- **Lead not followed since: mixed materials** (`material_mix.py`). Missed polygons over 5 or more triangles lay on two or more MOPY materials far more often than matched ones; the material marks a shape (thin render strips seeding
+- **Lead not followed since: mixed materials** ([history](../Tools/PM4Research/notes/wmo-floor-history.md)). Missed polygons over 5 or more triangles lay on two or more MOPY materials far more often than matched ones; the material marks a shape (thin render strips seeding
   long collision-only fans), not a merge rule.
 
 ## Editor support

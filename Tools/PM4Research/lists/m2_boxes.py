@@ -11,7 +11,7 @@ import struct
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
+sys.path[:0] = [HERE, os.path.dirname(HERE)]
 import models
 import pm4lib
 
@@ -30,6 +30,8 @@ def header(path):
 
 
 def main():
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
     names = set()
     for f in os.listdir(pm4lib.DATA):
         m = re.match(r'%s_(\d+)_(\d+)_obj0\.adt$' % pm4lib.MAP, f)

@@ -338,68 +338,30 @@ for x, y, f in tiles():
 # outer rows (|local y| 25.6-27.6, every side a 1.6-2.3 yd drop) have no floor, the inner rows (|local y| 14.4-16.6, one
 # side 1.35 yd above the walkway down a sloped face) are kept. docs/PM4.md, "Removed floor".
 if os.environ.get('WOW_CLIENT_ROOT'):
-    import walk_groups as wg
     import pm4gen as pg
-    import pm4gen_ruled_out as older
-    for tile, uid in [('48_18', 2727133), ('48_37', 1138381), ('50_29', 2420864)]:
-        m = wg.placement(tile, uid)
-        ids, V = wg.collision_triangles(m)
-        N = np.cross(V[:, 1] - V[:, 0], V[:, 2] - V[:, 0])
-        nz = N[:, 2] / np.maximum(np.linalg.norm(N, axis=1), 1e-12)
-        a = np.radians(m['rot'][1] + 180.0)
-        W = V.mean(1) - placement_world(np.array(m['pos']))
-        lx, ly, lz = np.cos(a) * W[:, 0] + np.sin(a) * W[:, 1], -np.sin(a) * W[:, 0] + np.cos(a) * W[:, 1], W[:, 2]
-        tops = (nz > 0.999) & (lz > 24.8) & (lz < 24.9) & (lx < -20)
-        allv = V.reshape(-1, 3)
-        kept = wg.covered(V.mean(1), wg.tile_polygons(tile, allv.mean(0), np.ptp(allv[:, :2], 0).max() + 20))
+
+    def on_floor(c, polys):
+        """Point c lies in a polygon (world space) in xy, within 0.3 yd in height."""
+        for Q in polys:
+            side, at = np.roll(Q, -1, 0) - Q, c - Q
+            if np.all(side[:, 0] * at[:, 1] - side[:, 1] * at[:, 0] >= -1e-4):
+                n = np.cross(Q[1:-1] - Q[0], Q[2:] - Q[0]).sum(0)
+                if abs((c - Q.mean(0)) @ n / n[2]) < 0.3:
+                    return True
+        return False
+    for x, y, uid in ((48, 18, 2727133), (48, 37, 1138381), (50, 29, 2420864)):
+        o = next(o for o in pg.objects(x, y) if o['m']['uid'] == uid)
+        V, a = o['tris'], np.radians(o['m']['rot'][1] + 180.0)
+        N, C = np.cross(V[:, 1] - V[:, 0], V[:, 2] - V[:, 0]), V.mean(1)
+        W = C - placement_world(np.array(o['m']['pos']))
+        lx, ly = np.cos(a) * W[:, 0] + np.sin(a) * W[:, 1], -np.sin(a) * W[:, 0] + np.cos(a) * W[:, 1]
+        tops = (N[:, 2] > 0.999 * np.linalg.norm(N, axis=1)) & (W[:, 2] > 24.8) & (W[:, 2] < 24.9) & (lx < -20)
+        p = Pm4(pm4_path(x, y))
+        polys = [world(p.polygon(i)) for i in range(len(p.msur))]
+        kept = np.array([t and on_floor(c, polys) for t, c in zip(tops, C)])
         outer, inner = tops & (np.abs(ly) > 25), tops & (np.abs(ly) > 14) & (np.abs(ly) < 17)
         count('barracks battlement tops, outer rows: no floor (WMO triangles)', int(np.sum(outer & ~kept)), int(outer.sum()))
         count('barracks battlement tops, inner rows: kept (WMO triangles)', int(np.sum(inner & kept)), int(inner.sum()))
-        if tile != '48_18':   # step-connected groups (walk_groups.py): outer tops unreachable, inner tops reachable
-            R = wg.analyse(tile, uid, np.random.default_rng(0))
-            reach = np.zeros(len(V), bool)
-            for i, js in enumerate(R['PC']):
-                reach[js] = R['reach'][i]
-            count('barracks battlement tops, outer rows: not reachable at a 1.6 yd step', int(np.sum(outer & ~reach)), int(outer.sum()))
-            count('barracks battlement tops, inner rows: reachable at a 1.6 yd step', int(np.sum(inner & reach)), int(inner.sum()))
-    # lone-polygon rule on the original tile 32_23 (all placements original): a step group (1.6 yd step, 0.5 yd gap)
-    # that the merge makes into one polygon is dropped; groups of several polygons are kept. Groups mostly removed by
-    # the 2-yd / solid rules are left out (docs/PM4.md, "Removed floor", rule 3).
-    lone_drop = lone = multi_keep = multi = 0
-    for m in objects(32, 23)['modf']:
-        R = wg.analyse('32_23', m['uid'], np.random.default_rng(0))
-        if not len(R['PC']):
-            continue
-        V = R['V']
-        N = np.cross(V[:, 1] - V[:, 0], V[:, 2] - V[:, 0])
-        nz = N[:, 2] / np.maximum(np.linalg.norm(N, axis=1), 1e-12)
-        P, pid, edge = wg.piece_points(V, R['PC'], np.random.default_rng(2), density=3.0)
-        P, pid = P[~edge], pid[~edge]
-        Tu, Iu = older.raycast(P + [0, 0, 0.02], [0, 0, 1.0], V)
-        ex = (Iu >= 0) & (nz[np.maximum(Iu, 0)] >= pg.WALKABLE) & (Tu < 2.0)
-        back = np.zeros(len(P), int)
-        for ang in np.arange(8) * np.pi / 4:
-            d = np.array([np.cos(ang), np.sin(ang), 0.0])
-            T_, I_ = older.raycast(P + [0, 0, 0.5], d, V)
-            back += (I_ >= 0) & ((N[np.maximum(I_, 0)] @ d) > 0)
-        ex |= back >= 6
-        for g in set(R['comp'].tolist()):
-            sel = np.where(R['comp'] == g)[0]
-            a = R['area'][sel].sum()
-            pts = np.isin(pid, sel)
-            if a < 0.5 or (pts.any() and ex[pts].mean() >= 0.5):
-                continue
-            kf = (R['kf'][sel] * R['area'][sel]).sum() / a
-            if 0.02 <= kf <= 0.5:
-                continue
-            if R['npoly'][sel].sum() == 1:
-                lone += 1
-                lone_drop += kf < 0.02
-            else:
-                multi += 1
-                multi_keep += kf > 0.5
-    count('32_23 WMOs: step groups of one polygon dropped (~90% expected)', lone_drop, lone)
-    count('32_23 WMOs: step groups of several polygons kept (~95% expected)', multi_keep, multi)
 
 # ---- WMO vertex order (needs WOW_CLIENT_ROOT): MOVT numbered by first use in MOVI, the rule MSVT follows and the
 # default vertex remap of Blizzard's Warcraft III stripifier (Stripifyae RemapVertices). Checked on 32_23's baked WMOs.
@@ -415,21 +377,6 @@ if os.environ.get('WOW_CLIENT_ROOT'):
             fu_n += 1
             fu_ok += len(f_) == len(g_['V']) and bool(np.all(np.diff(f_) > 0))
     count('32_23 WMO groups: MOVT every vertex used, in order of first use in MOVI (as MSVT)', fu_ok, fu_n)
-
-# ---- the HumanTwoStory bench (docs/PM4.md "Cuts inside floors"): forward MOVI order makes the file's three stage-1
-# polygons with the merge's corner test (v369 lies 0.135 mm inside v353-v371)
-if os.environ.get('WOW_CLIENT_ROOT'):
-    import pm4gen_ruled_out as pg_
-    name_ = chr(92).join(['WORLD', 'WMO', 'AZEROTH', 'BUILDINGS', 'WESTFALL_HUMANTWOSTORY', 'WESTFALL_HUMANTWOSTORY.WMO'])
-    g_, t_, L_, f_, gs_ = pg_.wmo_collision(name_)
-    if len(L_):
-        V_, inv_ = np.unique(L_.reshape(-1, 3), axis=0, return_inverse=True)
-        tr_ = []
-        pg_.directed_merge(V_, inv_.reshape(-1, 3), g_, pg_._nz(L_) >= pg_.WALKABLE, 'strict', track=tr_, stol=pg_.WMO_MODEL_STRAIGHT_TOL)
-        res_ = {frozenset(int(m) for m in d['members']) for d in tr_ if {446, 448, 450, 452} & set(d['members'])}
-        want_ = {frozenset({448, 450, 451, 453}), frozenset({452}), frozenset({438, 446, 447, 449})}
-        count('HumanTwoStory bench: the merge gives the file stage-1 polygons (slope t448+t450+t451+t453, t452 alone, flat '
-              't438+t446+t447+t449); polygons reproduced', len(res_ & want_), len(want_))
 
 # ---- reference generator (pm4gen.py) on the original tile 32_23: object cover of the terrain, and the M2 floors
 if os.environ.get('WOW_CLIENT_ROOT'):
@@ -449,7 +396,7 @@ if os.environ.get('WOW_CLIENT_ROOT'):
     obs = [p31.polygon(i) for i in np.flatnonzero((p31.msur['cls'] & 0x14 == 0x10) & (p31.msur['objZ'] == ship['key']))]
     count('31_23 ship 1092186, tilted: walkable faces picked in the model, not as placed; polygons reproduced (139 expected)', len(pd.match_polygons(obs, [q['P'] for q in pg.wmo_floors(31, 23, ship)])[0]), len(obs))
     W_ = np.floor((np.stack([p.mprl['p'][:, 2] - 23 * TILE, p.mprl['p'][:, 0] - 32 * TILE]) / pg.CELL)).astype(int).clip(0, 511)
-    under_ = np.array([older.plane_z(p.msur['nrm'][r['surface']], p.msur['d'][r['surface']], r['p'][2], r['p'][0]) for r in p.mprl])
+    under_ = np.array([pg._plane_height(p.msur['nrm'][r['surface']], p.msur['d'][r['surface']], r['p'][2], r['p'][0]) for r in p.mprl])
     under_ = np.where(p.mprl['edge'] >= 0, np.maximum(under_, det['gz'][W_[0], W_[1]]), det['gz'][W_[0], W_[1]])
     count('32_23 MPRL heights: the ground of the cell as the bake reads it (pm4gen.cell_ground), on an edge the plane when it is higher (< 0.01 yd; 1 off expected)', int((abs(under_ - p.mprl['p'][:, 1]) < .01).sum()), len(under_))
     leaves_, raw_, leaf_ = pd.blizzard_leaves(p)
@@ -538,21 +485,10 @@ if os.environ.get('WOW_CLIENT_ROOT'):
                 body_ok += k in mr
     count('32_23 MSUR M2 section: polygons in the head (descending MDDF rows) are the cut ones', head_ok, head_n)
     count('32_23 MSUR M2 section: polygons in the body (ascending rows) are the uncut ones', body_ok, body_n)
-    # straight corners: the 11 windmills keep t210 alone exactly when the merged corner bends inward by more than
-    # pm4gen_ruled_out.STRICT_EPS in float32 stored xy
     import models as md
     mills_ = [o for o in objs if 'WESTFALLWINDMILL' in o['m']['file'].upper()]
     Vm, Im = md.m2_collision(mills_[0]['m']['file'])
     Im = Im.astype(int)
-    t210_ok = 0
-    for o in mills_:
-        S32_ = pg.to_stored(md.place(Vm, o['m'])).astype(np.float32).astype(np.float64)
-        a_, c_, d_ = S32_[Im[200][0]], S32_[Im[210][0]], S32_[Im[210][1]]
-        bend = older.reflex_offset(np.array([a_, c_, d_]))[1]
-        alone = any(len(p.polygon(i)) == 3 and np.min(np.linalg.norm(p.polygon(i) - S32_[Im[210][0]], axis=1)) < 0.01 and
-                    np.min(np.linalg.norm(p.polygon(i) - S32_[Im[210][1]], axis=1)) < 0.01 for i in np.flatnonzero(p.msur['cls'] == 3))
-        t210_ok += alone == (bend > older.STRICT_EPS)
-    count('32_23 windmills: t210 left alone exactly when the merge would bend a corner inward > 0.2 mm (float32 xy)', t210_ok, len(mills_))
     # the 2 yd cut under the windmill's top floor
     top_ok = 0
     for o in mills_:

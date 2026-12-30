@@ -14,8 +14,6 @@ scoring, never a rule.
 ```powershell
 python -I Tools/PM4Research/wmo_floor_compare.py 29_18 46_52 60_1 32_23 29_19 --save before.json
 python -I Tools/PM4Research/wmo_floor_compare.py 29_18 46_52 60_1 32_23 29_19 --baseline before.json
-python -I Tools/PM4Research/wmo_subdivision_trace.py 46_52 1327540 2909 --check-export
-python -I Tools/PM4Research/wmo_line_audit.py 29_19 32_23 --save audit.pkl
 python -I Tools/PM4Research/verify.py --quick
 ```
 

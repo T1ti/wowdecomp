@@ -266,7 +266,7 @@ def main():
     """python -I pm4navmesh.py 32_23 29_19: WMO floor pairs that could still merge, in the file and in pm4gen's
     output, and how many of the file's are left apart by pm4gen too."""
     from pathlib import Path
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
     import pm4diff as D
     import pm4gen_ruled_out as G
     import pm4lib as P

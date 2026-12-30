@@ -22,7 +22,7 @@ The tool this rebuilds has few parts, and most rules are one of them seen from a
 In the order a file is made (tile_file): objects, _model_floors, _tile_floors, tile_links, terrain_types, build_mprr, contacts.
 
 The upper-case module globals are the rules' numbers. changed_flags() lists those that differ from their defaults, reset_flags()
-restores them. What was tried and lost, and the generator as it was before it had these parts, is pm4gen_ruled_out.py.
+restores them. What was tried and lost, and the generator as it was before it had these parts, is archive/pm4gen_ruled_out.py.
 """
 import collections
 import functools
