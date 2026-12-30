@@ -63,6 +63,14 @@ int32_t STORMAPI SMemFree(void* ptr, const char* filename, int32_t linenumber, u
     return 1;
 }
 
+#if defined(WOWDECOMP_TOOL_FEATURES)
+// 0.5.3 has it over its own heaps (0x006363E0); here it asks the C runtime, as SMemReAlloc does. The size is the
+// allocated one, rounded up to 8.
+size_t STORMAPI SMemGetSize(void* ptr, const char* filename, int32_t linenumber) {
+    return ptr ? _msize(ptr) : static_cast<size_t>(-1);
+}
+#endif
+
 // VERIFY: 19b70aac auto
 // OFFSET: 0x0076E5D0
 int32_t STORMAPI SMemIsValidPointer(void* ptr, size_t bytes, uint32_t flags) {

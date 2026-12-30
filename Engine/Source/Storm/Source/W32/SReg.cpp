@@ -255,4 +255,220 @@ int32_t STORMAPI SRegSaveValue(const char* keyname, const char* valuename, uint3
     return InternalSaveEntry(keyname, valuename, flags, REG_DWORD, &value, sizeof(value));
 }
 
+#if defined(WOWDECOMP_TOOL_FEATURES)
+// From 0.5.3 (0x0063AEB0-0x0063BB70), which only has the ANSI calls. The names go through UTF-16 here when the
+// unicode option is on, as in the functions above.
+static LSTATUS IOpenKey(HKEY parentkey, const char* subkeyname, REGSAM access, HKEY* key) {
+    if (!g_opt.unicodeenabled) {
+        return RegOpenKeyExA(parentkey, subkeyname, 0, access, key);
+    }
+
+    WCHAR widename[MAX_PATH];
+    SUniConvertUTF8to16(reinterpret_cast<uint16_t*>(widename), MAX_PATH, subkeyname, STORM_MAX_STR, nullptr, nullptr);
+    return RegOpenKeyExW(parentkey, widename, 0, access, key);
+}
+
+static LSTATUS IDeleteKey(HKEY parentkey, const char* subkeyname) {
+    if (!g_opt.unicodeenabled) {
+        return RegDeleteKeyA(parentkey, subkeyname);
+    }
+
+    WCHAR widename[MAX_PATH];
+    SUniConvertUTF8to16(reinterpret_cast<uint16_t*>(widename), MAX_PATH, subkeyname, STORM_MAX_STR, nullptr, nullptr);
+    return RegDeleteKeyW(parentkey, widename);
+}
+
+// Also deletes the key, and each key above it, when that leaves it empty.
+static LSTATUS IDeleteValue(HKEY parentkey, const char* subkeyname, const char* valuename) {
+    HKEY key;
+    LSTATUS result = IOpenKey(parentkey, subkeyname, KEY_READ | KEY_SET_VALUE, &key);
+
+    if (result) {
+        return result;
+    }
+
+    if (!g_opt.unicodeenabled) {
+        result = RegDeleteValueA(key, valuename);
+    } else {
+        WCHAR widename[MAX_PATH];
+        SUniConvertUTF8to16(reinterpret_cast<uint16_t*>(widename), MAX_PATH, valuename, STORM_MAX_STR, nullptr, nullptr);
+        result = RegDeleteValueW(key, widename);
+    }
+
+    char currentsubkey[MAX_PATH];
+    SStrCopy(currentsubkey, subkeyname, sizeof(currentsubkey));
+
+    while (!result) {
+        DWORD subkeycount;
+        DWORD valuecount;
+        result = RegQueryInfoKeyA(key, nullptr, nullptr, nullptr, &subkeycount, nullptr, nullptr, &valuecount, nullptr, nullptr, nullptr, nullptr);
+
+        if (result || subkeycount || valuecount) {
+            break;
+        }
+
+        result = IDeleteKey(parentkey, currentsubkey);
+
+        if (result) {
+            break;
+        }
+
+        RegCloseKey(key);
+        char* separator = SStrChrR(currentsubkey, '\\');
+
+        if (!separator) {
+            return ERROR_SUCCESS;
+        }
+
+        *separator = 0;
+        result = IOpenKey(parentkey, currentsubkey, KEY_READ | KEY_SET_VALUE, &key);
+
+        if (result) {
+            return result;
+        }
+    }
+
+    RegCloseKey(key);
+    return result;
+}
+
+int32_t STORMAPI SRegDeleteKey(const char* keyname, uint32_t flags) {
+    if (!keyname || !*keyname) {
+        SErrSetLastError(ERROR_INVALID_PARAMETER);
+        return 0;
+    }
+
+    char fullkeyname[MAX_PATH];
+    BuildFullKeyName(keyname, flags, fullkeyname, MAX_PATH);
+
+    LSTATUS userresult = flags & SREG_EXCLUDE_CURRENT_USER ? ERROR_SUCCESS : IDeleteKey(HKEY_CURRENT_USER, fullkeyname);
+    LSTATUS machineresult = flags & SREG_EXCLUDE_LOCAL_MACHINE ? ERROR_SUCCESS : IDeleteKey(HKEY_LOCAL_MACHINE, fullkeyname);
+
+    if ((!(flags & SREG_EXCLUDE_CURRENT_USER) && !userresult) || (!(flags & SREG_EXCLUDE_LOCAL_MACHINE) && !machineresult)) {
+        return 1;
+    }
+
+    SetLastError(userresult ? userresult : machineresult);
+    return 0;
+}
+
+int32_t STORMAPI SRegDeleteValue(const char* keyname, const char* valuename, uint32_t flags) {
+    if (!keyname || !*keyname || !valuename || !*valuename) {
+        SErrSetLastError(ERROR_INVALID_PARAMETER);
+        return 0;
+    }
+
+    char fullkeyname[MAX_PATH];
+    BuildFullKeyName(keyname, flags, fullkeyname, MAX_PATH);
+
+    LSTATUS userresult = flags & SREG_EXCLUDE_CURRENT_USER ? ERROR_SUCCESS : IDeleteValue(HKEY_CURRENT_USER, fullkeyname, valuename);
+    LSTATUS machineresult = flags & SREG_EXCLUDE_LOCAL_MACHINE ? ERROR_SUCCESS : IDeleteValue(HKEY_LOCAL_MACHINE, fullkeyname, valuename);
+
+    if ((!(flags & SREG_EXCLUDE_CURRENT_USER) && !userresult) || (!(flags & SREG_EXCLUDE_LOCAL_MACHINE) && !machineresult)) {
+        return 1;
+    }
+
+    SetLastError(userresult ? userresult : machineresult);
+    return 0;
+}
+
+// The name is written after the base key's: "base\\name".
+int32_t STORMAPI SRegEnumKey(const char* baseKeyName, uint32_t flags, uint32_t subKeyIndex, char* keyNameBuffer, uint32_t bufferChars) {
+    if (!baseKeyName || !*baseKeyName || !keyNameBuffer || !bufferChars) {
+        SErrSetLastError(ERROR_INVALID_PARAMETER);
+        return 0;
+    }
+
+    char fullBaseKeyName[MAX_PATH];
+    BuildFullKeyName(baseKeyName, flags, fullBaseKeyName, MAX_PATH);
+
+    HKEY key;
+    LSTATUS result = IOpenKey(flags & SREG_EXCLUDE_CURRENT_USER ? HKEY_LOCAL_MACHINE : HKEY_CURRENT_USER, fullBaseKeyName, KEY_ENUMERATE_SUB_KEYS, &key);
+
+    if (result) {
+        SetLastError(result);
+        return 0;
+    }
+
+    char keyName[MAX_PATH * 3];
+    DWORD keyChars = MAX_PATH;
+
+    if (!g_opt.unicodeenabled) {
+        result = RegEnumKeyExA(key, subKeyIndex, keyName, &keyChars, nullptr, nullptr, nullptr, nullptr);
+    } else {
+        WCHAR widename[MAX_PATH];
+        result = RegEnumKeyExW(key, subKeyIndex, widename, &keyChars, nullptr, nullptr, nullptr, nullptr);
+
+        if (!result) {
+            SUniConvertUTF16to8(keyName, sizeof(keyName), reinterpret_cast<uint16_t*>(widename), STORM_MAX_STR, nullptr, nullptr);
+        }
+    }
+
+    RegCloseKey(key);
+
+    if (result) {
+        SetLastError(result);
+        return 0;
+    }
+
+    SStrPrintf(keyNameBuffer, bufferChars, "%s\\%s", baseKeyName, keyName);
+    return 1;
+}
+
+int32_t STORMAPI SRegGetNumSubKeys(const char* keyName, uint32_t flags, uint32_t* numSubKeys) {
+    if (!keyName || !numSubKeys) {
+        SErrSetLastError(ERROR_INVALID_PARAMETER);
+        return 0;
+    }
+
+    *numSubKeys = 0;
+
+    char fullKeyName[MAX_PATH];
+    BuildFullKeyName(keyName, flags, fullKeyName, MAX_PATH);
+
+    HKEY key;
+    LSTATUS result = IOpenKey(flags & SREG_EXCLUDE_CURRENT_USER ? HKEY_LOCAL_MACHINE : HKEY_CURRENT_USER, fullKeyName, KEY_QUERY_VALUE, &key);
+    DWORD count = 0;
+
+    if (!result) {
+        result = RegQueryInfoKeyA(key, nullptr, nullptr, nullptr, &count, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+        RegCloseKey(key);
+    }
+
+    if (result) {
+        SetLastError(result);
+        return 0;
+    }
+
+    *numSubKeys = count;
+    return 1;
+}
+
+int32_t STORMAPI SRegLoadData(const char* keyname, const char* valuename, uint32_t flags, void* buffer, uint32_t buffersize, uint32_t* bytesread) {
+    if (!keyname || !*keyname || !valuename || !*valuename) {
+        SErrSetLastError(ERROR_INVALID_PARAMETER);
+        return 0;
+    }
+
+    DWORD datatype;
+    DWORD bytes;
+    int32_t result = InternalLoadEntry(keyname, valuename, flags, &datatype, buffer, buffersize, &bytes);
+
+    if (bytesread) {
+        *bytesread = bytes;
+    }
+
+    return result;
+}
+
+int32_t STORMAPI SRegSaveData(const char* keyname, const char* valuename, uint32_t flags, const void* data, uint32_t databytes) {
+    if (!keyname || !*keyname || !valuename || !*valuename) {
+        SErrSetLastError(ERROR_INVALID_PARAMETER);
+        return 0;
+    }
+
+    return InternalSaveEntry(keyname, valuename, flags, flags & SREG_MULTI_SZ ? REG_MULTI_SZ : REG_BINARY, data ? data : "", databytes);
+}
+#endif
+
 #endif

@@ -501,3 +501,43 @@ int32_t STORMAPI SCmdProcess(const char* cmdline, int32_t skipprogname, int32_t 
 
     return result;
 }
+
+#if defined(WOWDECOMP_TOOL_FEATURES)
+// From 0.5.3 (0x0063F680): whether the argument was given.
+int32_t STORMAPI SCmdCheckId(uint32_t id) {
+    for (int32_t i = 0; i <= 1; i++) {
+        TSList<CMDDEF>* list = i ? &s_flaglist : &s_arglist;
+
+        for (CMDDEF* ptr = list->Head(); !TSList<CMDDEF>::IsEnd(ptr); ptr = list->RawNext(ptr)) {
+            if (ptr->id == id) {
+                return ptr->found;
+            }
+        }
+    }
+
+    return 0;
+}
+
+// From 0.5.3 (0x0063F8E0): the caller frees the string with SMemFree.
+int32_t STORMAPI SCmdGetStringAlloc(uint32_t id, char** buffer) {
+    if (!buffer) {
+        SErrSetLastError(STORM_ERROR_INVALID_PARAMETER);
+        return 0;
+    }
+
+    *buffer = nullptr;
+
+    for (int32_t i = 0; i <= 1; i++) {
+        TSList<CMDDEF>* list = i ? &s_flaglist : &s_arglist;
+
+        for (CMDDEF* ptr = list->Head(); !TSList<CMDDEF>::IsEnd(ptr); ptr = list->RawNext(ptr)) {
+            if (ptr->id == id) {
+                *buffer = SStrDupA(ptr->currvaluestr ? ptr->currvaluestr : "", __FILE__, __LINE__);
+                return 1;
+            }
+        }
+    }
+
+    return 0;
+}
+#endif

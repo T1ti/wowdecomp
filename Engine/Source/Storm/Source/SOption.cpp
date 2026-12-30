@@ -115,3 +115,74 @@ int32_t STORMAPI StormSetOption(int32_t optname, void* optval, uint32_t optlen) 
     SErrSetLastError(STORM_ERROR_SUCCESS);
     return 1;
 }
+
+#if defined(WOWDECOMP_TOOL_FEATURES)
+// From 0.5.3 (0x0063BD10), with the options 3.3.5's StormSetOption added.
+int32_t STORMAPI StormGetOption(int32_t optname, void* optval, uint32_t* optlen) {
+    SErrSetLastError(STORM_ERROR_INVALID_PARAMETER);
+
+    if (!optval || !optlen) {
+        return 0;
+    }
+
+    int32_t* value = static_cast<int32_t*>(optval);
+
+    if (optname == STORM_OPTION_ALLOC_COUNTS) {
+        if (*optlen < 2 * sizeof(int32_t)) {
+            return 0;
+        }
+
+        value[0] = s_alloccount;
+        value[1] = s_freecount;
+        *optlen = 2 * sizeof(int32_t);
+        SErrSetLastError(STORM_ERROR_SUCCESS);
+        return 1;
+    }
+
+    if (*optlen < sizeof(int32_t)) {
+        return 0;
+    }
+
+    switch (optname) {
+    case STORM_OPTION_SERR_LEAK_SILENT_WARNING:
+        *value = g_opt.serrleaksilentwarning;
+        break;
+    case STORM_OPTION_WAVE_CHUNK_SIZE:
+        *value = g_opt.wavechunksize;
+        break;
+    case STORM_OPTION_SMEM_LEAK_SILENT_WARNING:
+        *value = g_opt.smemleaksilentwarning;
+        break;
+    case STORM_OPTION_ALIGN_STREAMING_WAVE_DATA:
+        *value = g_opt.alignstreamingwavedata;
+        break;
+    case STORM_OPTION_ECHO_TO_OUTPUT_DEBUG_STRING:
+        *value = g_opt.echotooutputdebugstring;
+        break;
+    case STORM_OPTION_SERR_SUPPRESS_LOGS:
+        *value = g_opt.serrsuppresslogs;
+        break;
+    case STORM_OPTION_CRC_ENABLED:
+        *value = g_opt.crcenabled;
+        break;
+    case STORM_OPTION_ORDERED_PRINTF_ENABLED:
+        *value = g_opt.orderedprintfenabled;
+        break;
+    case STORM_OPTION_UNICODE_ENABLED:
+        *value = g_opt.unicodeenabled;
+        break;
+    case STORM_OPTION_UNK_0024:
+        *value = g_opt.unused_0024;
+        break;
+    case STORM_OPTION_UNK_0028:
+        *value = g_opt.unk_0028;
+        break;
+    default:
+        return 0;
+    }
+
+    *optlen = sizeof(int32_t);
+    SErrSetLastError(STORM_ERROR_SUCCESS);
+    return 1;
+}
+#endif

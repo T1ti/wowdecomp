@@ -159,6 +159,57 @@ class TSGrowableArray : public TSFixedArray<T> {
     void SetCount(uint32_t count);
 };
 
+#if defined(WOWDECOMP_TOOL_FEATURES)
+// 0.5.3's array of a fixed size that checks its index (CGeoset, TaxiNode, ...); it starts full. The report of a bad
+// index carries the type's name.
+template <class T, uint32_t N>
+class TSCArray {
+    public:
+    /* 0000 */ uint32_t m_count;
+    /* 0004 */ T m_data[N];
+
+    TSCArray() : m_count(N) {
+    }
+
+    T& operator[](uint32_t index) {
+        if (index >= this->m_count) {
+            this->FatalArrayBounds();
+        }
+
+        return this->m_data[index];
+    }
+
+    const T& operator[](uint32_t index) const {
+        if (index >= this->m_count) {
+            this->FatalArrayBounds();
+        }
+
+        return this->m_data[index];
+    }
+
+    uint32_t Count() const {
+        return this->m_count;
+    }
+
+    T* Ptr() {
+        return this->m_data;
+    }
+
+    void SetCount(uint32_t count) {
+        if (count > N) {
+            this->FatalArrayBounds();
+        }
+
+        this->m_count = count;
+    }
+
+    protected:
+    void FatalArrayBounds() const {
+        SErrDisplayError(0x85100080, typeid(T).raw_name(), SLOG_OBJECT, nullptr, 1, 1, 0x11111111);
+    }
+};
+#endif
+
 template <class T, uint32_t N>
 class TSCGrowableArray {
     public:

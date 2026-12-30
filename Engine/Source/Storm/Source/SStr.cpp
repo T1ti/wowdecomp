@@ -1160,3 +1160,106 @@ float STORMAPI SStrToFloat(const char* string) {
 
     return static_cast<float>(negative ? -result : result);
 }
+
+#if defined(WOWDECOMP_TOOL_FEATURES)
+// From 0.5.3 (0x00639AD0): SStrToFloat before the last conversion.
+double STORMAPI SStrToDouble(const char* string) {
+    if (!string) {
+        SErrSetLastError(STORM_ERROR_INVALID_PARAMETER);
+        return 0.0;
+    }
+
+    CheckInitialized();
+
+    int32_t negative = *string == '-';
+
+    if (negative) {
+        string++;
+    }
+
+    double result = 0.0;
+    uint32_t value = 0;
+    const char* start = string;
+    uint32_t digit;
+
+    while ((digit = *string - '0') < 10) {
+        value = 10 * value + digit;
+        string++;
+
+        if (value >= 0x19999999) {
+            result = pow(10.0, string - start) * result + value;
+            value = 0;
+            start = string;
+        }
+    }
+
+    if (result == 0.0) {
+        result = value;
+    } else {
+        result = pow(10.0, string - start) * result + value;
+    }
+
+    if (*string == '.') {
+        string++;
+
+        for (int32_t i = 0; (digit = *string - '0') < 10; i++) {
+            string++;
+
+            if (i < 20) {
+                result += s_realDigit[i][digit];
+            } else {
+                result += pow(10.0, -1 - i) * digit;
+            }
+        }
+    }
+
+    if (*string == 'e' || *string == 'E') {
+        string++;
+
+        if (*string == '+') {
+            string++;
+        }
+
+        result = pow(10.0, SStrToInt(string)) * result;
+    }
+
+    return negative ? -result : result;
+}
+
+// From 0.5.3 (0x0063A3A0): SStrHash over 64 bits, adding the two table values.
+static const uint64_t s_hashtable64[16] = {
+    0x486E26EEDCAA16B3, 0xE1918EEF202DAFDB, 0x341C7DC71C365303, 0x40EF2D3765FD5E49,
+    0xD6057177904ECE93, 0x1C38024F98FD323B, 0xE3061AE7A39B0FA1, 0x9797F25FE4444563,
+    0xCD2EC20C8DC1B898, 0x31759633799A306D, 0x8C2063852E6E9627, 0x79237D9973922C66,
+    0x8728628D28628824, 0x8F1F7E9625887795, 0x296E3281389C0D60, 0x6F4893CA61636542,
+};
+
+uint64_t STORMAPI SStrHash64(const char* string, uint32_t flags, uint64_t seed) {
+    if (!string) {
+        SErrSetLastError(STORM_ERROR_INVALID_PARAMETER);
+        return 0;
+    }
+
+    uint64_t result = seed ? seed : 0x7FED7FED7FED7FED;
+    uint64_t adjust = 0xEEEEEEEEEEEEEEEE;
+
+    for (; *string; string++) {
+        uint32_t ch = static_cast<uint8_t>(*string);
+
+        if (!(flags & SSTR_HASH_CASESENSITIVE)) {
+            if (ch >= 'a' && ch <= 'z') {
+                ch -= 32;
+            }
+
+            if (ch == '/') {
+                ch = '\\';
+            }
+        }
+
+        result = (s_hashtable64[ch >> 4] + s_hashtable64[ch & 0xF]) ^ (adjust + result);
+        adjust = ch + result + 33 * adjust + 3;
+    }
+
+    return result ? result : 1;
+}
+#endif

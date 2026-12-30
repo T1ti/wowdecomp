@@ -75,6 +75,9 @@
 #define SREG_EXCLUDE_CURRENT_USER 0x4
 #define SREG_FLUSH_KEY 0x8
 #define SREG_ABSOLUTE 0x10
+#if defined(WOWDECOMP_TOOL_FEATURES)
+#define SREG_MULTI_SZ 0x80 // (name inferred) SRegSaveData: the data is a list of strings, not binary
+#endif
 
 #define SRGN_AND 1
 #define SRGN_OR 2
@@ -130,7 +133,52 @@ void STORMAPI SBigNew(BigData** num);
 void STORMAPI SBigPowMod(BigData* a, const BigData* b, const BigData* c, const BigData* d);
 void STORMAPI SBigSub(BigData* a, const BigData* b, const BigData* c);
 void STORMAPI SBigToBinaryBuffer(const BigData* num, void* data, uint32_t maxBytes, uint32_t* bytes);
+#if defined(WOWDECOMP_TOOL_FEATURES)
+template <class T>
+class TSGrowableArray;
 
+void STORMAPI SBigAnd(BigData* a, const BigData* b, const BigData* c);
+void STORMAPI SBigCopy(BigData* a, const BigData* b);
+void STORMAPI SBigDec(BigData* a, const BigData* b);
+void STORMAPI SBigDiv(BigData* a, const BigData* b, const BigData* c);
+void STORMAPI SBigFindPrime(BigData* a, uint32_t bits, const BigData* c, const BigData* d);
+void STORMAPI SBigFromStr(BigData* num, const char* str);
+void STORMAPI SBigFromStream(BigData* num, const void* data, uint32_t maxBytes, uint32_t* bytes);
+void STORMAPI SBigGcd(BigData* a, const BigData* b, const BigData* c);
+void STORMAPI SBigInc(BigData* a, const BigData* b);
+void STORMAPI SBigInvMod(BigData* a, const BigData* b, const BigData* c);
+int32_t STORMAPI SBigIsEven(const BigData* a);
+int32_t STORMAPI SBigIsOdd(const BigData* a);
+int32_t STORMAPI SBigIsOne(const BigData* a);
+int32_t STORMAPI SBigIsPrime(const BigData* a);
+int32_t STORMAPI SBigIsZero(const BigData* a);
+void STORMAPI SBigMulMod(BigData* a, const BigData* b, const BigData* c, const BigData* d);
+void STORMAPI SBigNot(BigData* a, const BigData* b);
+void STORMAPI SBigOr(BigData* a, const BigData* b, const BigData* c);
+void STORMAPI SBigPow(BigData* a, const BigData* b, uint32_t c);
+void STORMAPI SBigRand(BigData* a, const BigData* b, BigData* seed);
+void STORMAPI SBigSet2Exp(BigData* a, uint32_t b);
+void STORMAPI SBigSetOne(BigData* a);
+void STORMAPI SBigSetZero(BigData* a);
+void STORMAPI SBigShl(BigData* a, const BigData* b, uint32_t c);
+void STORMAPI SBigShr(BigData* a, const BigData* b, uint32_t c);
+void STORMAPI SBigSquare(BigData* a, const BigData* b);
+void STORMAPI SBigToBinaryArray(const BigData* num, TSGrowableArray<uint8_t>* array, int32_t append);
+void STORMAPI SBigToBinaryPtr(const BigData* num, const void** data, uint32_t* bytes);
+void STORMAPI SBigToStrArray(const BigData* num, TSGrowableArray<char>* array, int32_t append);
+void STORMAPI SBigToStrBuffer(const BigData* num, char* str, uint32_t chars);
+void STORMAPI SBigToStrPtr(const BigData* num, const char** str);
+void STORMAPI SBigToStreamArray(const BigData* num, TSGrowableArray<uint8_t>* array, int32_t append);
+void STORMAPI SBigToStreamBuffer(const BigData* num, void* data, uint32_t maxBytes, uint32_t* bytes);
+void STORMAPI SBigToStreamPtr(const BigData* num, const void** data, uint32_t* bytes);
+void STORMAPI SBigToUnsigned(const BigData* num, uint32_t* val);
+void STORMAPI SBigXor(BigData* a, const BigData* b, const BigData* c);
+#endif
+
+#if defined(WOWDECOMP_TOOL_FEATURES)
+int32_t STORMAPI SCmdCheckId(uint32_t id);
+int32_t STORMAPI SCmdGetStringAlloc(uint32_t id, char** buffer);
+#endif
 int32_t STORMAPI SCmdDestroy();
 int32_t STORMAPI SCmdGetBool(uint32_t id);
 uint32_t STORMAPI SCmdGetNum(uint32_t id);
@@ -216,6 +264,11 @@ void STORMAPI SErrSetLogTitleString(const char* title);
 
 int32_t STORMAPI SEvtDestroy();
 int32_t STORMAPI SEvtUnregisterType(uint32_t type, uintptr_t subtype);
+#if defined(WOWDECOMP_TOOL_FEATURES)
+int32_t STORMAPI SEvtDispatch(uint32_t type, uintptr_t subtype, uint32_t id, void* data);
+int32_t STORMAPI SEvtRegisterHandler(uint32_t type, uintptr_t subtype, uint32_t id, uint32_t flags, void (STORMAPI* handler)(void*));
+int32_t STORMAPI SEvtUnregisterHandler(uint32_t type, uintptr_t subtype, uint32_t id, void (STORMAPI* handler)(void*));
+#endif
 
 void STORMAPI SLogClose(HSLOG log);
 int32_t STORMAPI SLogCreate(const char* filename, uint32_t flags, HSLOG* log);
@@ -225,6 +278,16 @@ void STORMAPI SLogFlushAll();
 void STORMAPI SLogInitialize();
 void STORMAPI SLogVWrite(HSLOG log, const char* format, va_list arglist);
 void SLogWrite(HSLOG log, const char* format, ...);
+#if defined(WOWDECOMP_TOOL_FEATURES)
+void STORMAPI SLogDump(HSLOG log, const void* data, uint32_t bytes);
+void STORMAPI SLogGetDefaultDirectory(char* dirname, uint32_t dirnamesize);
+int32_t STORMAPI SLogIsInitialized();
+void SLogPend(HSLOG log, const char* format, ...);
+int32_t STORMAPI SLogSetAbsIndent(HSLOG log, int32_t indent);
+void STORMAPI SLogSetDefaultDirectory(const char* dirname);
+int32_t STORMAPI SLogSetIndent(HSLOG log, int32_t deltaIndent);
+void STORMAPI SLogSetTimestamp(HSLOG log, int32_t timeStamp);
+#endif
 
 void SDebugPrintf(const char* format, ...);
 
@@ -242,6 +305,9 @@ extern int32_t g_memFullError;
 void* STORMAPI SMemAlloc(size_t bytes, const char* filename, int32_t linenumber, uint32_t flags);
 int32_t STORMAPI SMemDestroy();
 int32_t STORMAPI SMemFree(void* ptr, const char* filename, int32_t linenumber, uint32_t flags);
+#if defined(WOWDECOMP_TOOL_FEATURES)
+size_t STORMAPI SMemGetSize(void* ptr, const char* filename, int32_t linenumber);
+#endif
 int32_t STORMAPI SMemIsValidPointer(void* ptr, size_t bytes, uint32_t flags);
 void STORMAPI SMemInitialize();
 void* STORMAPI SMemReAlloc(void* ptr, size_t bytes, const char* filename, int32_t linenumber, uint32_t flags);
@@ -253,6 +319,14 @@ int32_t STORMAPI SRegLoadString(const char* keyname, const char* valuename, uint
 int32_t STORMAPI SRegLoadValue(const char* keyname, const char* valuename, uint32_t flags, uint32_t* value);
 int32_t STORMAPI SRegSaveString(const char* keyname, const char* valuename, uint32_t flags, const char* string);
 int32_t STORMAPI SRegSaveValue(const char* keyname, const char* valuename, uint32_t flags, uint32_t value);
+#if defined(WOWDECOMP_TOOL_FEATURES)
+int32_t STORMAPI SRegDeleteKey(const char* keyname, uint32_t flags);
+int32_t STORMAPI SRegDeleteValue(const char* keyname, const char* valuename, uint32_t flags);
+int32_t STORMAPI SRegEnumKey(const char* baseKeyName, uint32_t flags, uint32_t subKeyIndex, char* keyNameBuffer, uint32_t bufferChars);
+int32_t STORMAPI SRegGetNumSubKeys(const char* keyName, uint32_t flags, uint32_t* numSubKeys);
+int32_t STORMAPI SRegLoadData(const char* keyname, const char* valuename, uint32_t flags, void* buffer, uint32_t buffersize, uint32_t* bytesread);
+int32_t STORMAPI SRegSaveData(const char* keyname, const char* valuename, uint32_t flags, const void* data, uint32_t databytes);
+#endif
 
 void STORMAPI SRgnCombineRectf(HSRGN handle, const RECTF* rect, void* param, int32_t combinemode);
 void STORMAPI SRgnCreate(HSRGN* handle, uint32_t reserved);
@@ -278,6 +352,10 @@ size_t STORMAPI SStrCopyUTF8(char* dest, const char* source, size_t destsize, si
 char* STORMAPI SStrDupA(const char* string, const char* fileName, int32_t lineNumber);
 uint32_t STORMAPI SStrHash(const char* string, uint32_t flags, uint32_t seed);
 uint32_t STORMAPI SStrHashHT(const char* string);
+#if defined(WOWDECOMP_TOOL_FEATURES)
+uint64_t STORMAPI SStrHash64(const char* string, uint32_t flags, uint64_t seed);
+double STORMAPI SStrToDouble(const char* string);
+#endif
 void STORMAPI SStrDestroy();
 void STORMAPI SStrInitialize();
 size_t STORMAPI SStrLen(const char* string);
@@ -319,6 +397,19 @@ int32_t STORMAPI SSetCurrentThreadPriority(int32_t priority);
 int32_t STORMAPI SUniConvertUTF16to8(char* dst, uint32_t dstmaxchars, const uint16_t* src, uint32_t srcmaxchars, uint32_t* dstchars, uint32_t* srcchars);
 int32_t STORMAPI SUniConvertUTF8to16(uint16_t* dst, uint32_t dstmaxchars, const char* src, uint32_t srcmaxchars, uint32_t* dstchars, uint32_t* srcchars);
 int32_t STORMAPI SUniConvertUTF8to16Len(const char* src, uint32_t srcmaxchars, uint32_t* srcchars);
+#if defined(WOWDECOMP_TOOL_FEATURES)
+int32_t STORMAPI SUniConvertUTF16to8Len(const uint16_t* src, uint32_t srcmaxchars, uint32_t* srcchars);
+uint32_t STORMAPI SUniConvertDosToUTF16(uint16_t* dest, const char* source, uint32_t destsize);
+uint32_t STORMAPI SUniConvertMacToUTF16(uint16_t* dest, const char* source, uint32_t destsize);
+uint32_t STORMAPI SUniConvertWinToUTF16(uint16_t* dest, const char* source, uint32_t destsize);
+uint32_t STORMAPI SUniConvertUTF16ToDos(char* dest, const uint16_t* source, uint32_t destsize);
+uint32_t STORMAPI SUniConvertUTF16ToMac(char* dest, const uint16_t* source, uint32_t destsize);
+uint32_t STORMAPI SUniConvertUTF16ToWin(char* dest, const uint16_t* source, uint32_t destsize);
+int32_t STORMAPI SUniFindAfterUTF8Chr(const char* utf8String, int32_t index);
+int32_t STORMAPI SUniFindUTF8ChrStart(const char* utf8String, int32_t index);
+uint32_t STORMAPI SUniSGetUTF8(const char* strptr, int32_t* chars);
+char* STORMAPI SUniSPutUTF8(uint32_t c, char* strptr);
+#endif
 
 int32_t STORMAPI SMsgDestroy();
 HWND__* STORMAPI SMsgGetDefaultWindow();
@@ -335,6 +426,9 @@ void STORMAPI StormInitialize();
 void StormRtlDestroy();
 void StormRtlInitialize();
 int32_t STORMAPI StormSetOption(int32_t optname, void* optval, uint32_t optlen);
+#if defined(WOWDECOMP_TOOL_FEATURES)
+int32_t STORMAPI StormGetOption(int32_t optname, void* optval, uint32_t* optlen);
+#endif
 
 #ifdef NDEBUG
 inline void DebugLog(const char* format, ...) {

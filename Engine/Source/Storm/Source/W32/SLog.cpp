@@ -489,4 +489,152 @@ void SLogWrite(HSLOG log, const char* format, ...) {
     va_end(arglist);
 }
 
+#if defined(WOWDECOMP_TOOL_FEATURES)
+// From 0.5.3 (0x00642D50-0x006433E0).
+void STORMAPI SLogDump(HSLOG log, const void* data, uint32_t bytes) {
+    HLOCKEDLOG lockedhandle;
+    _LOG* logptr = LockLog(log, &lockedhandle, 0);
+
+    if (!logptr) {
+        return;
+    }
+
+    if (PrepareLog(logptr)) {
+        const uint8_t* curr = static_cast<const uint8_t*>(data);
+
+        for (uint32_t line = 0; line < bytes; line += 8) {
+            char text[80];
+            char* dest = text + wsprintfA(text, "%04x: ", line);
+
+            for (uint32_t i = line; i < line + 8; i++) {
+                dest += i < bytes ? wsprintfA(dest, "%02x ", curr[i]) : wsprintfA(dest, "   ");
+
+                if ((i & 3) == 3) {
+                    dest += wsprintfA(dest, "  ");
+                }
+            }
+
+            for (uint32_t i = line; i < line + 8; i++) {
+                *dest++ = i >= bytes ? ' ' : curr[i] < ' ' || curr[i] == 0x7F ? '.' : static_cast<char>(curr[i]);
+
+                if ((i & 7) == 3) {
+                    *dest++ = ' ';
+                }
+            }
+
+            *dest = 0;
+
+            // 0.5.3 only flushes after the last line, so a long dump ran past the buffer.
+            if (logptr->bufferused >= 0xC000) {
+                FlushLog(logptr);
+            }
+
+            OutputTime(logptr, 0);
+            OutputIndent(logptr);
+            logptr->bufferused += SStrCopy(&logptr->buffer[logptr->bufferused], text, sizeof(logptr->buffer) - logptr->bufferused);
+            OutputReturn(logptr);
+        }
+
+        if (g_opt.echotooutputdebugstring && logptr->bufferused) {
+            OutputDebugStringA(&logptr->buffer[logptr->pendpoint]);
+        }
+
+        logptr->pendpoint = logptr->bufferused;
+
+        if (logptr->bufferused >= 0xC000) {
+            FlushLog(logptr);
+        }
+    }
+
+    UnlockLog(lockedhandle);
+}
+
+void STORMAPI SLogGetDefaultDirectory(char* dirname, uint32_t dirnamesize) {
+    EnterCriticalSection(&s_defaultdir_critsect);
+    SStrCopy(dirname, s_defaultdir, dirnamesize);
+    LeaveCriticalSection(&s_defaultdir_critsect);
+}
+
+int32_t STORMAPI SLogIsInitialized() {
+    return s_logsysteminit;
+}
+
+// Writes a line that the next pending line replaces; the last one stays.
+void SLogPend(HSLOG log, const char* format, ...) {
+    HLOCKEDLOG lockedhandle;
+    _LOG* logptr = LockLog(log, &lockedhandle, 0);
+
+    if (!logptr) {
+        return;
+    }
+
+    if (PrepareLog(logptr)) {
+        va_list arglist;
+        va_start(arglist, format);
+        logptr->bufferused = logptr->pendpoint;
+        OutputTime(logptr, 1);
+        OutputIndent(logptr);
+        SStrVPrintf(&logptr->buffer[logptr->bufferused], sizeof(logptr->buffer) - logptr->bufferused, format, arglist);
+        logptr->bufferused += SStrLen(&logptr->buffer[logptr->bufferused]);
+        OutputReturn(logptr);
+        va_end(arglist);
+    }
+
+    UnlockLog(lockedhandle);
+}
+
+int32_t STORMAPI SLogSetAbsIndent(HSLOG log, int32_t indent) {
+    HLOCKEDLOG lockedhandle;
+    _LOG* logptr = LockLog(log, &lockedhandle, 0);
+
+    if (!logptr) {
+        return 0;
+    }
+
+    int32_t oldIndent = logptr->indent;
+    logptr->indent = indent;
+    UnlockLog(lockedhandle);
+
+    return oldIndent;
+}
+
+void STORMAPI SLogSetDefaultDirectory(const char* dirname) {
+    EnterCriticalSection(&s_defaultdir_critsect);
+    uint32_t length = static_cast<uint32_t>(SStrCopy(s_defaultdir, dirname, sizeof(s_defaultdir)));
+
+    // 0.5.3 has no test for an empty name.
+    if (length && length < sizeof(s_defaultdir) - 1 && s_defaultdir[length - 1] != '\\') {
+        s_defaultdir[length] = '\\';
+        s_defaultdir[length + 1] = 0;
+    }
+
+    LeaveCriticalSection(&s_defaultdir_critsect);
+}
+
+int32_t STORMAPI SLogSetIndent(HSLOG log, int32_t deltaIndent) {
+    HLOCKEDLOG lockedhandle;
+    _LOG* logptr = LockLog(log, &lockedhandle, 0);
+
+    if (!logptr) {
+        return 0;
+    }
+
+    int32_t oldIndent = logptr->indent;
+    logptr->indent += deltaIndent;
+    UnlockLog(lockedhandle);
+
+    return oldIndent;
+}
+
+void STORMAPI SLogSetTimestamp(HSLOG log, int32_t timeStamp) {
+    HLOCKEDLOG lockedhandle;
+    _LOG* logptr = LockLog(log, &lockedhandle, 0);
+
+    if (logptr) {
+        logptr->timeStamp = timeStamp;
+        UnlockLog(lockedhandle);
+    }
+}
+#endif
+
 #endif
