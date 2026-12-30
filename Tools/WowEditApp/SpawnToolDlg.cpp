@@ -16,6 +16,8 @@
 #include "WowEditApp.h"
 #include "WowEditDoc.h"
 #include "Engine/Source/Tempest/C3Vector.h"
+#include "Engine/Source/Tempest/C4Quaternion.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "Tools/DbObject/DbQuery.h"
 #include "WowEdit/Source/App/WowEditModels.h"
 #include "WowEdit/Source/App/WowEditSelection.h"
@@ -1277,27 +1279,20 @@ void CSpawnToolDlg::MoveSelection(const float* point) {
 
 // ---- The drag
 
-static const float TWO_PI = 6.2831853f;
-
-// Within [0, 2 pi), as the server keeps an orientation.
-static float WrapFacing(float facing) {
-    facing = fmodf(facing, TWO_PI);
-    return facing < 0.0f ? facing + TWO_PI : facing;
-}
-
 // A game object's rotation the client draws it with (WowEditSpawns.h): a unit quaternion.
 static bool IsUnitRotation(const float* q) {
     return fabsf(q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3] - 1.0f) < 0.01f;
 }
 
-// q turned by 'angle' about the world's up axis: the turn's quaternion (0, 0, sin, cos of half the angle) times q.
+// q turned by 'angle' about the world's up axis.
 static void TurnRotation(const float* q, float angle, float* out) {
-    const float s = sinf(angle * 0.5f);
-    const float c = cosf(angle * 0.5f);
-    out[0] = c * q[0] - s * q[1];
-    out[1] = c * q[1] + s * q[0];
-    out[2] = c * q[2] + s * q[3];
-    out[3] = c * q[3] - s * q[2];
+    C4Quaternion turn;
+    turn.FromAngleAxis(angle, C3Vector(0.0f, 0.0f, 1.0f));
+    const C4Quaternion turned = turn * C4Quaternion(q[3], q[0], q[1], q[2]);
+    out[0] = turned.x;
+    out[1] = turned.y;
+    out[2] = turned.z;
+    out[3] = turned.w;
 }
 
 void CSpawnToolDlg::UpdateDrag() {
@@ -1398,7 +1393,8 @@ void CSpawnToolDlg::ShowDrag(const WowEditDrag& drag) {
         }
 
         move.turned = drag.turn != 0.0f;
-        move.toFacing = move.turned ? WrapFacing(move.fromFacing + drag.turn) : move.fromFacing;
+        // The server keeps an orientation within [0, 2 pi).
+        move.toFacing = move.turned ? CMath::normalizeangle0to2pi_(move.fromFacing + drag.turn) : move.fromFacing;
 
         if (move.rotated) {
             TurnRotation(move.fromRotation, drag.turn, move.toRotation);

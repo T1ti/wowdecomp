@@ -17,6 +17,7 @@
 #include "WoW/Common/Types.h"
 #include "WoW/Source/DB/DBClient/DBClient.h"
 #include "WoW/Source/Glue/ComponentData.h"
+#include "WowEdit/Source/App/WowEditAssets.h"
 #include "WowEdit/Source/App/WowEditModels.h"
 #include "WowEdit/Source/App/WowEditSettings.h"
 
@@ -169,13 +170,7 @@ bool WowEditBakeNpc(int32_t extraId, const char* fileName) {
         return false;
     }
 
-    char folder[520];
-    snprintf(folder, sizeof(folder), "%s", path);
-
-    if (char* separator = strrchr(folder, '\\')) {
-        *separator = '\0';
-        OsCreateDirectory(folder, 1);
-    }
+    WowEditCreateFileFolder(path);
 
     if (!blp.Write(path, COLOR_DXT, PIXEL_DXT1)) {
         ConsolePrintf("WowEdit: could not write %s", path);

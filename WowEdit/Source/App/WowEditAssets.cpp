@@ -6,6 +6,8 @@
 #include <cstring>
 #include "Engine/Source/BlizzardCore/SFile2-Core.h"
 #include "Engine/Source/ConsoleBase/IConsole.h"
+#include "Engine/Source/Os/OsFile.h"
+#include "Engine/Source/Os/Path.h"
 #include "Engine/Source/Services/AsyncFile.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "WowEdit/Source/App/WowEditSettings.h"
@@ -324,6 +326,17 @@ void WowEditAssetsOwnWrite(const char* path) {
     SStrCopy(write->name, path, sizeof(write->name));
     SStrLower(write->name);
     write->expiry = now + 3000;
+}
+
+void WowEditCreateFileFolder(const char* file) {
+    char folder[520];
+    SStrCopy(folder, file, sizeof(folder));
+    OsPathStripFilename(folder);
+
+    // Unchanged: a name without a folder.
+    if (SStrCmp(folder, file, STORM_MAX_STR)) {
+        OsCreateDirectory(folder, 1);
+    }
 }
 
 void WowEditAssetsUpdate() {

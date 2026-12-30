@@ -6,12 +6,12 @@
 #include <cstdio>
 #include <cstring>
 #include "Engine/Source/ConsoleBase/IConsole.h"
-#include "Engine/Source/Os/OsFile.h"
 #include "Engine/Source/Services/AsyncFile.h"
 #include "WoW/Source/WorldClient/CMap.h"
 #include "WoW/Source/WorldClient/CMapArea.h"
 #include "WoW/Source/WorldClient/CMapChunk.h"
 #include "WoW/Source/WorldClient/Types.h"
+#include "WowEdit/Source/App/WowEditAssets.h"
 
 // See WowEditAdtFile.h.
 
@@ -224,12 +224,7 @@ bool CWowEditTileWriter::Stage(const char* target, const void* data, uint32_t si
     }
 
     // A tile only in the MPQs gets its folders in the project (World\Maps\<map>\).
-    char folder[MAX_PATH];
-    snprintf(folder, sizeof(folder), "%s", target);
-    if (char* separator = strrchr(folder, '\\')) {
-        *separator = '\0';
-        OsCreateDirectory(folder, 1);
-    }
+    WowEditCreateFileFolder(target);
 
     HANDLE file = CreateFileA(staged->temp, GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
     if (file == INVALID_HANDLE_VALUE) {

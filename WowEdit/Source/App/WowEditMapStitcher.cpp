@@ -504,10 +504,7 @@ static bool SaveTile(uint32_t tile) {
         return false;
     }
 
-    char* separator = strrchr(file, '\\');
-    *separator = '\0';
-    OsCreateDirectory(file, 1);
-    *separator = '\\';
+    WowEditCreateFileFolder(file);
 
     if (!blp.Write(file, COLOR_DXT, PIXEL_DXT1)) {
         return false;
