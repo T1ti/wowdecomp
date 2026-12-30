@@ -281,17 +281,22 @@ def placement_matrix(placement):
     return [[f(v * s) for v in row] for row in R]
 
 
-def place(V, placement, first=False):
+def place(V, placement, late_height=False):
     """Model-local vertices to world, as MODF/MDDF place them, bit for bit in the stored frame: placement_matrix, then the position, in float32.
-    A WMO's vertices are summed (y + z) + x, an M2's (x + y) + z, but for the height of a triangle's first corner (first)."""
+    A WMO's vertices are summed (y + z) + x, an M2's (x + y) + z, with late_height but for the height."""
     p1, p2, p0 = (float(v) for v in placement['pos'])       # the stored frame's y, z, x
     late, plain = (1, 2, 0), (0, 1, 2)
-    orders = [late] * 3 if 'ext' in placement else [plain, plain, late if first else plain]
+    orders = [late] * 3 if 'ext' in placement else [plain, plain, late if late_height else plain]
     x, y, z = [_f32(_f32(_f32(_f32(m[i] * V[:, i]) + _f32(m[j] * V[:, j])) + _f32(m[k] * V[:, k])) + p)
                for m, p, (i, j, k) in zip(placement_matrix(placement), (p0, p1, p2), orders)]
     return np.c_[ORIGIN - x, ORIGIN - y, z]
 
 
+def solid_triangles(V, I, placement):
+    """An M2's triangles in the world as the terrain's cover asks them: the height of every corner summed (y + z) + x (docs/PM4.md, "solid-m2s")."""
+    return place(V, placement, True)[I]
+
+
 def place_triangles(V, I, placement):
-    """An M2's triangles in the world, (n, 3, 3), placed corner by corner (place)."""
+    """An M2's triangles in the world, (n, 3, 3), as the floors have them: placed corner by corner, the first one's height summed as a WMO's."""
     return np.stack([place(V[I[:, k]], placement, k == 0) for k in range(3)], 1)

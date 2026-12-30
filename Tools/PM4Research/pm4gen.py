@@ -59,8 +59,8 @@ CELLS = 512
 WMO_LIQUID_FLOORS = True  # what a WMO's face has under its group's liquid is a floor of its own class (bit 0x04) that nothing cuts, wmo_floor_faces()
 WMO_LIQUID_WALKABLE = 0.25  # its smallest normal z (a guess: the files keep 0.300 and drop 0.144)
 WMO_LIQUID_TILE = 4.1666667  # yd: a side of a WMO liquid's tile
-WMO_RAY_SLACK = 0.01   # a ray hits a WMO's triangle for barycentric u, v >= -this, u + v <= 1 + this (an M2's only inside it)
-M2_RAY_SLACK = 1e-6  # the same for a sight line at an M2 (_M2Sight), the client's
+WMO_RAY_SLACK = 0.01   # a ray hits a WMO's triangle for barycentric u, v >= -this, u + v <= 1 + this
+M2_RAY_SLACK = 1e-6  # the same for an M2's, the client's
 COVER_BAND = 2.0                    # yd over the ground in which an object's triangle covers a cell ...
 COVER_RAY = 1000.0   # yd: the ray of the cover, straight up from the middle of a square's lowest ground
 COVER_M2_FROM = 0.1                 # ... an M2's from this height on (a WMO's from the ground)
@@ -338,7 +338,7 @@ def objects(x, y):
             out.append(dict(kind='m2', row=i, m=m, tris=np.zeros((0, 3, 3)), key=0))
             continue
         V, I = c
-        out.append(dict(kind='m2', row=i, m=m, tris=models.place_triangles(V, I.astype(int), m), key=0, tri_index=np.arange(len(I))))
+        out.append(dict(kind='m2', row=i, m=m, tris=models.solid_triangles(V, I.astype(int), m), key=0, tri_index=np.arange(len(I))))
     return out
 
 
@@ -380,13 +380,14 @@ def ground_at(H, inner, x, y, s0, s1):
     return adt_height(H, inner, (s1 - x * TILE) / ADT_CELL, (s0 - y * TILE) / ADT_CELL)
 
 
-def rasterize(tris_s, x, y, slack=1e-9):
+def rasterize(tris_s, x, y, slack=1e-9, beside=0.0):
     """(cell index cy*512+cx, triangle index, plane z at the cell centre) for every cell centre inside a triangle's xy
-    projection (stored frame triangles), slack: past its edges too, in barycentric units. Vertical triangles are skipped."""
+    projection (stored frame triangles), slack: past its edges too, in barycentric units; beside: and this many yards. Vertical triangles
+    are skipped."""
     C, J, Z = [], [], []
     base0, base1 = y * TILE, x * TILE
     for j, t in enumerate(tris_s):
-        wide = 2 * slack * np.ptp(t[:, :2], axis=0)
+        wide = 2 * slack * np.ptp(t[:, :2], axis=0) + beside
         lo = np.floor((t[:, :2].min(0) - wide - [base0, base1]) / CELL - 0.5).astype(int)
         hi = np.ceil((t[:, :2].max(0) + wide - [base0, base1]) / CELL - 0.5).astype(int)
         lo = np.maximum(lo, 0)
@@ -402,10 +403,11 @@ def rasterize(tris_s, x, y, slack=1e-9):
             continue
         u = ((p0 - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (p1 - a[1])) / d
         v = ((b[0] - a[0]) * (p1 - a[1]) - (p0 - a[0]) * (b[1] - a[1])) / d
-        ins = (u >= -slack) & (v >= -slack) & (u + v <= 1 + slack)
+        far = slack + beside * math.dist(*max(((a[:2], b[:2]), (b[:2], c[:2]), (c[:2], a[:2])), key=lambda e: math.dist(*e))) / abs(d)
+        ins = (u >= -far) & (v >= -far) & (u + v <= 1 + far)
         if not ins.any():
             continue
-        z = a[2] + u * (b[2] - a[2]) + v * (c[2] - a[2])
+        z = np.clip(a[2] + u * (b[2] - a[2]) + v * (c[2] - a[2]), t[:, 2].min(), t[:, 2].max()) if beside else a[2] + u * (b[2] - a[2]) + v * (c[2] - a[2])
         C.append((cy.ravel() * CELLS + cx.ravel())[ins])
         J.append(np.full(ins.sum(), j))
         Z.append(z[ins])
@@ -565,9 +567,9 @@ def _enters_box(o, d, boxes, end=np.inf):
     return np.all((d != 0) | (low <= o) & (o <= high), axis=1) & (np.maximum(near, 0.0) <= np.minimum(far, end))
 
 
-def _ray_meets(T, o, d):
-    """Whether the rays (o, d) meet a WMO's triangles T in its model, up to WMO_RAY_SLACK past their edges, as NTempest::Intersect tests a line
-    (SegmentTest)."""
+def _ray_meets(T, o, d, slack=None):
+    """Whether the rays (o, d) meet the triangles T, up to `slack` past their edges, as NTempest::Intersect tests a line (SegmentTest). Without
+    slack: a WMO's in its model, WMO_RAY_SLACK."""
     f = _float32
     cross = lambda a, b: np.stack([f(f(a[:, i] * b[:, k]) - f(a[:, k] * b[:, i])) for i, k in ((1, 2), (2, 0), (0, 1))], 1)
     dot = lambda a, b: f(f(f(a[:, 2] * b[:, 2]) + f(a[:, 1] * b[:, 1])) + f(a[:, 0] * b[:, 0]))
@@ -577,7 +579,8 @@ def _ray_meets(T, o, d):
     with np.errstate(all='ignore'):
         inv = f(1.0 / dot(a, p))
         u, v = f(dot(q, p) * inv), f(dot(cross(q, a), d) * inv)
-        low, high = -WMO_RAY_SLACK, 1 + WMO_RAY_SLACK
+        slack = WMO_RAY_SLACK if slack is None else slack
+        low, high = -slack, 1 + slack
         return (u >= low) & (u <= high) & (v >= low) & (u + v <= high)
 
 
@@ -588,6 +591,10 @@ def _first_faces(o, centres, S, c, j, z, up):
     if not len(c):
         return np.zeros(0, int)
     if o['kind'] == 'm2':
+        k = _ray_meets(_float32(S[j]), centres[c], (0.0, 0.0, 1.0), M2_RAY_SLACK)
+        if not k.any():
+            return np.zeros(0, int)
+        c, j, z = c[k], j[k], z[k]
         t = _triangle_distance(_float32(S[j]), centres[c])
     else:
         starts, way = _ray_starts(centres, o['m'])
@@ -600,9 +607,11 @@ def _first_faces(o, centres, S, c, j, z, up):
         c, j, z = c[k], j[k], z[k]
         t = _segment_distance(L[j], starts[c], ends[c])
     t = np.where(np.isfinite(t), t, (z - centres[c, 2]) / (COVER_RAY if o['kind'] == 'wmo' else 1.0))
+    if o['kind'] == 'm2':
+        t[t <= 0] = np.inf      # a face that the ray starts on does not count
     low = np.full(len(centres), np.inf)
     np.minimum.at(low, c, t)
-    k = np.flatnonzero(t == low[c])
+    k = np.flatnonzero((t == low[c]) & (t < np.inf))
     k = k[np.lexsort((j[k], c[k]))]
     c, j = c[k], j[k]
     first = np.flatnonzero(np.r_[True, c[1:] != c[:-1]])
@@ -630,7 +639,7 @@ def object_cover(x, y, objs, gz, deep, steep):
       near:   a collision triangle comes into its box, from its lowest ground to COVER_BAND over its highest (cover_cells); of an M2 it must reach
               COVER_M2_FROM over the box's bottom;
       inside: going COVER_RAY straight up from the middle of its box's bottom, the first triangle of some object is met from behind (it
-              faces up: an M2's as placed, a WMO's in the model, where a triangle also counts WMO_RAY_SLACK past its edges). Per object.
+              faces up: an M2's as placed, a WMO's in the model; a triangle also counts WMO_RAY_SLACK or M2_RAY_SLACK past its edges). Per object.
     Both ask only the objects whose own box (_heights_of) touches the square's box.
     They run down from the chunk (32 cells): a square with no triangle near it whose centre is not inside is
     open as a whole when all its ground is walkable or it is 2 cells wide, any other square is split. A cell reached at the bottom is covered when
@@ -650,10 +659,12 @@ def object_cover(x, y, objs, gz, deep, steep):
         kind = o['kind']
         S = to_stored(o['tris'])
         near[kind] |= cover_cells(S, x, y, gz, _float32(gz + COVER_BAND), COVER_M2_FROM if kind == 'm2' else 0.0)
-        up = np.cross(S[:, 1] - S[:, 0], S[:, 2] - S[:, 0]) @ (np.array(models.placement_matrix(o['m']))[:, 2] if kind == 'wmo' else [0, 0, 1]) > 0
+        F = S if kind == 'm2' else _float32(wmo_collision(o['m']['file'])[2])      # a WMO's as the model stores them: exactly upright is not up
+        a, b = _float32(F[:, 1] - F[:, 0]), _float32(F[:, 2] - F[:, 0])
+        up = _float32(a[:, 0] * b[:, 1]) - _float32(a[:, 1] * b[:, 0]) > 0
         lowest, highest = _heights_of(o)
         for k, (g, top, shift) in enumerate(((gz, gz, 0.0), (under, over, CELL / 2))):
-            c, j, z = rasterize(S + [shift, shift, 0.0], x, y, 2 * WMO_RAY_SLACK if kind == 'wmo' else 1e-9)      # a WMO's: _ray_meets
+            c, j, z = rasterize(S + [shift, shift, 0.0], x, y, 2 * WMO_RAY_SLACK, 0.01)      # more than _ray_meets lets pass
             m = (z >= g.ravel()[c]) & (z <= g.ravel()[c] + COVER_RAY) & (g.ravel()[c] <= highest) & (_float32(top.ravel()[c] + COVER_BAND) >= lowest)
             c, j, z = c[m], j[m], z[m]
             inside[kind][k][_first_faces(o, _cover_centres(x, y, np.where(np.isinf(g), 0.0, g), k), S, c, j, z, up)] = True
@@ -1303,6 +1314,19 @@ def contact_point(sides, c0, c1):
     return None
 
 
+@functools.lru_cache(None)
+def _tile_ground(x, y):
+    """cell_ground() of a tile, None without its ADT."""
+    grid = adt_grid(x, y) if 0 <= min(x, y) and max(x, y) < 64 else None
+    return grid and cell_ground(*grid[:2])
+
+
+def _ground_at(x, y, ground, v, u):
+    """The ground of a tile's cell, in a neighbour tile that one's; without its ADT the nearest cell of this tile."""
+    over = _tile_ground(x + u // CELLS, y + v // CELLS) if not (0 <= v < CELLS and 0 <= u < CELLS) else None
+    return ground[min(max(v, 0), CELLS - 1), min(max(u, 0), CELLS - 1)] if over is None else over[v % CELLS, u % CELLS]
+
+
 def plane_z(n, d, s0, s1):
     return -(n[0] * s0 + n[1] * s1 + d) / n[2] if abs(n[2]) > 1e-9 else np.nan
 
@@ -1359,8 +1383,8 @@ def contacts(x, y, leaves, polys, mscn, normals_, ds, ground, seen, water=None):
                     continue
                 rec['p'] = (s0, s1, max(z, here))
             else:
-                v, u = (min(max(int((q - at * TILE) // CELL), 0), CELLS - 1) for q, at in ((s0, y), (s1, x)))
-                rec['edge'], rec['p'] = e, (s0, s1, max(z, ground[v, u]))
+                v, u = (int((q - at * TILE) // CELL) for q, at in ((s0, y), (s1, x)))
+                rec['edge'], rec['p'] = e, (s0, s1, max(z, _ground_at(x, y, ground, v, u)))
                 if not (abs(z - here) <= CONTACT_STEP and rec['p'][2] - here <= CONTACT_STEP and abs(s1 - c1) <= CONTACT_SIDE):
                     continue
             out.append(rec)
