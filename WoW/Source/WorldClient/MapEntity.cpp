@@ -154,35 +154,6 @@ void SMOFog::Fogs::Blend(const Fogs& fogs, float t) {
     }
 }
 
-// VERIFY: a41b0f80 manual
-// OFFSET: 0x007A0ED0
-FogQueue::FogQueue(const uint32_t* params) : CPriorityQ<FogQ, FogQ>(params) {
-}
-
-// VERIFY: 307e1c8c manual
-// OFFSET: 0x007A0F50
-void FogQueue::Push(float distance, uint32_t fogIndex) {
-    this->Grow();
-    uint32_t index = this->Used() - 1;
-
-    if (this->Used() != 1 && index != 1) {
-        uint32_t parent;
-
-        do {
-            parent = index >> 1;
-
-            if (distance < (*this)[parent].dist) {
-                break;
-            }
-
-            (*this)[index] = (*this)[parent];
-            index >>= 1;
-        } while (parent > 1);
-    }
-    (*this)[index].dist = distance;
-    (*this)[index].subscript = fogIndex;
-}
-
 // VERIFY: eeb1ad46 manual
 // OFFSET: 0x007A0FE0
 CMapEntity::CMapEntity() {
@@ -242,8 +213,7 @@ int32_t CMapEntity::QueryCameraFog(SMOFog* fog, CMapObjDef** mapObjDef, uint8_t*
 
     *fog = owner->GetFog(0);
 
-    uint32_t params[2] = { 32, 32 };
-    static FogQueue s_fogQueue(params);
+    static CPriorityQ<FogQ, FogQ> s_fogQueue({ 32, 32 });
 
     CMapObjGroup* group = owner->GetGroup(CWorldScene::s_viewerMapObjGroups.m_data[0], 0);
 
@@ -262,13 +232,13 @@ int32_t CMapEntity::QueryCameraFog(SMOFog* fog, CMapObjDef** mapObjDef, uint8_t*
             float fogDistance = CMath::sqrt_(dx * dx + dy * dy + dz * dz);
 
             if (fogDistance < groupFog.end && !(groupFog.flags & SMOFog::F_IEBLEND)) {
-                s_fogQueue.Push(fogDistance, fogIndex);
+                s_fogQueue.Enqueue({ fogDistance, fogIndex });
             }
         }
     }
 
-    while (!s_fogQueue.Empty()) {
-        FogQ entry = s_fogQueue.Pop();
+    while (s_fogQueue.HasEntries()) {
+        FogQ entry = s_fogQueue.Dequeue();
         const SMOFog& groupFog = owner->GetFog(entry.subscript);
         float clamped = entry.dist;
 
@@ -440,50 +410,6 @@ void CMapStaticEntity::SelectLights(CM2Lighting* lighting) {
     } else {
         lighting->SetFog(C3Vector(dayNight->fog.color), dayNight->fog.start, dayNight->fog.end, dayNight->fog.density);
     }
-}
-
-// VERIFY: feea4d8f manual
-// OFFSET: 0x0097E080
-FogQ FogQueue::Pop() {
-    FogQ top = (*this)[1];
-    FogQ last = (*this)[this->Used() - 1];
-
-    if (this->Used()) {
-        this->Erase(this->Used() - 1, 1);
-    }
-
-    if (this->Used() < 2) {
-        return top;
-    }
-
-    uint32_t limit = this->Used() - 1;
-    uint32_t half = limit >> 1;
-    uint32_t index = 1;
-
-    if (half) {
-        while (1) {
-            uint32_t child = 2 * index;
-
-            if (child < limit && (*this)[child].dist <= (*this)[child + 1].dist) {
-                child++;
-            }
-
-            if (last.dist >= (*this)[child].dist) {
-                break;
-            }
-
-            (*this)[index] = (*this)[child];
-            index = child;
-
-            if (child > half) {
-                break;
-            }
-        }
-    }
-
-    (*this)[index] = last;
-
-    return top;
 }
 
 // VERIFY: 5f34315e manual

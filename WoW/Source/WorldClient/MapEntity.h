@@ -20,12 +20,9 @@ class FogQ {
     /* 0004 */ uint32_t subscript;
 };
 
-class FogQueue : public CPriorityQ<FogQ, FogQ> {
-    public:
-    FogQueue(const uint32_t* params);
-    FogQ Pop();
-    void Push(float distance, uint32_t fogIndex);
-};
+inline bool operator>=(const FogQ& a, const FogQ& b) {
+    return a.dist >= b.dist;
+}
 
 class WMOAreaTableRec;
 

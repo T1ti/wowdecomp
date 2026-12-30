@@ -35,6 +35,17 @@ struct LightRef {
     /* 0000 */ const LightRec* m_rec;
 };
 
+// 3.3.5 typeid name: the element of DoAreaLights' queue, sorted by distance or, for lights at one place, by falloff.
+class LightQE {
+    public:
+    static int32_t s_localSort;
+
+    /* 0000 */ float dist;
+    /* 0004 */ LightRef* subscript;
+};
+
+bool operator>=(const LightQE& a, const LightQE& b);
+
 struct DNKeyframe {
     /* 0000 */ float m_time;
     /* 0004 */ float m_value;
@@ -365,23 +376,6 @@ struct AreaLightOverride {
     /* 000C */ STATE m_state;
     /* 0010 */ uint32_t m_lastTime;
     /* 0014 */ uint32_t m_duration;
-};
-
-class LightQE {
-    public:
-    static int32_t s_localSort;
-
-    static bool HasHigherPriority(const LightQE& a, const LightQE& b);
-
-    /* 0000 */ float dist;
-    /* 0004 */ LightRef* subscript;
-};
-
-class LightQueue : public CPriorityQ<LightQE, LightQE> {
-    public:
-    LightQueue(const uint32_t* params);
-    LightQE Pop();
-    void Push(LightQE entry);
 };
 
 extern int32_t s_mapId;

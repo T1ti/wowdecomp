@@ -71,10 +71,8 @@ float CParticleEmitter2::s_rndTable[CParticleEmitter2::RND_TABLE_SIZE];
 // STATIC: 0x00DCE890
 uint8_t CParticleEmitter2::s_noIndexBuffer;
 
-static const uint32_t s_pqParams[2] = { 32, 32 };
-
 // STATIC: 0x00DCE894
-CSortableParticleQueue CParticleEmitter2::s_pq(s_pqParams);
+CPriorityQ<CSortableParticleRecord, CSortableParticleRecord> CParticleEmitter2::s_pq({ 32, 32 });
 
 // STATIC: 0x00DCE8C4
 void* ParticleSystemManager::sm_projectParam;
@@ -1853,11 +1851,6 @@ void CParticleEmitter2::DetermineIfSimple() {
     this->SetSimpleTailCellKeys();
 }
 
-// VERIFY: 4fbdf517 manual
-// OFFSET: 0x0097D730
-CSortableParticleQueue::CSortableParticleQueue(const uint32_t* params) : CPriorityQ<CSortableParticleRecord, CSortableParticleRecord>(params) {
-}
-
 // VERIFY: 8e4b7bac manual
 // OFFSET: 0x0097D820
 void CParticleEmitter2::EmitParticle(float time, const C44Matrix& transform) {
@@ -2068,50 +2061,6 @@ void CParticleEmitter2::StepUpdate(float elapsedTime, int32_t child) {
     }
 }
 
-// VERIFY: c7e311d7 manual
-// OFFSET: 0x0097E080
-CSortableParticleRecord CSortableParticleQueue::Pop() {
-    CSortableParticleRecord top = (*this)[1];
-    CSortableParticleRecord last = (*this)[this->Used() - 1];
-
-    if (this->Used()) {
-        this->Erase(this->Used() - 1, 1);
-    }
-
-    if (this->Used() < 2) {
-        return top;
-    }
-
-    uint32_t limit = this->Used() - 1;
-    uint32_t half = limit >> 1;
-    uint32_t index = 1;
-
-    if (half) {
-        while (1) {
-            uint32_t child = 2 * index;
-
-            if (child < limit && (*this)[child].dist <= (*this)[child + 1].dist) {
-                child++;
-            }
-
-            if (last.dist >= (*this)[child].dist) {
-                break;
-            }
-
-            (*this)[index] = (*this)[child];
-            index = child;
-
-            if (child > half) {
-                break;
-            }
-        }
-    }
-
-    (*this)[index] = last;
-
-    return top;
-}
-
 // VERIFY: eeea2b31 manual
 // OFFSET: 0x00979250
 CParticleEmitter2::Params::Params() {
@@ -2290,11 +2239,11 @@ void CParticleEmitter2::BuildParticleVertices(ParticleVertex& vertex, uint32_t c
             uint32_t index = this->m_liveList[i];
             CParticle2* particle = this->m_particle.particleType ? static_cast<CParticle2*>(&this->m_particleModels[index]) : &this->m_particles[index];
             float depth = s_particleXform.c2 * particle->m_position.z + s_particleXform.b2 * particle->m_position.y + s_particleXform.a2 * particle->m_position.x + s_particleXform.d2;
-            CParticleEmitter2::s_pq.Push(depth, particle);
+            CParticleEmitter2::s_pq.Enqueue({ depth, particle });
         }
 
         for (uint32_t j = count; j; j--) {
-            CSortableParticleRecord record = CParticleEmitter2::s_pq.Pop();
+            CSortableParticleRecord record = CParticleEmitter2::s_pq.Dequeue();
             this->BuildVertex(*record.p, vertex);
         }
     } else {
@@ -2408,11 +2357,11 @@ void CParticleEmitter2::PlaceParticleModels(const C44Matrix* frameOfReference) {
     for (uint32_t i = 0; i < this->m_liveList.Count(); i++) {
         CParticle2* particle = &this->m_particles[this->m_liveList[i]];
         float depth = particle->m_position.z * xform.c2 + particle->m_position.y * xform.b2 + particle->m_position.x * xform.a2 + xform.d2;
-        CParticleEmitter2::s_pq.Push(depth, particle);
+        CParticleEmitter2::s_pq.Enqueue({ depth, particle });
     }
 
     for (uint32_t i = this->m_liveList.Count(); i; i--) {
-        CSortableParticleRecord record = CParticleEmitter2::s_pq.Pop();
+        CSortableParticleRecord record = CParticleEmitter2::s_pq.Dequeue();
         this->RenderParticle(*static_cast<CParticle2_Model*>(record.p), frameOfReference);
     }
 }
@@ -2683,30 +2632,6 @@ CParticle2_Model::~CParticle2_Model() {
         this->m_model->Release();
         this->m_model = nullptr;
     }
-}
-
-// VERIFY: 4f99cb2d manual
-// OFFSET: 0x007A0F50
-void CSortableParticleQueue::Push(float depth, CParticle2* particle) {
-    this->Grow();
-    uint32_t index = this->Used() - 1;
-
-    if (this->Used() != 1 && index != 1) {
-        uint32_t parent;
-
-        do {
-            parent = index >> 1;
-
-            if (depth < (*this)[parent].dist) {
-                break;
-            }
-
-            (*this)[index] = (*this)[parent];
-            index >>= 1;
-        } while (parent > 1);
-    }
-    (*this)[index].dist = depth;
-    (*this)[index].p = particle;
 }
 
 // VERIFY: 15566d0e auto

@@ -42,11 +42,6 @@ struct CLightList : public TSHashObject<CLightList, HASHKEY_DWORD> {
     ~CLightList();
 };
 
-class CGxuLightQueue : public CPriorityQ<CGxuLight*, CGxuLight> {
-    public:
-    CGxuLightQueue(const uint32_t (&params)[2]);
-};
-
 extern void (*GxuLightInitialize)();
 extern void (*GxuLightShutdown)();
 extern CGxuLight* (*GxuLightCreate)();

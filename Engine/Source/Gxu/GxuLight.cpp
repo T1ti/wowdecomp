@@ -46,7 +46,7 @@ static uint32_t s_frame;
 static TSHashTableReuse<CLightList, HASHKEY_DWORD> s_lightGrid;
 
 // STATIC: 0x00C7C074
-static CGxuLightQueue s_lightQueue({ 32, 32 });
+static CPriorityQ<CGxuLight*, CGxuLight> s_lightQueue({ 32, 32 });
 
 static void GxuLightInitializeImpl() {
 }
@@ -371,8 +371,3 @@ void (*GxuLightSetGridSize)(float gridSize) = GxuLightSetGridSizeImpl;
 
 // STATIC: 0x00AD9864
 void (*GxuLightInvalidate)() = GxuLightInvalidateImpl;
-
-// VERIFY: 78842f2d manual
-// OFFSET: 0x006BB8F0
-CGxuLightQueue::CGxuLightQueue(const uint32_t (&params)[2]) : CPriorityQ<CGxuLight*, CGxuLight>(params) {
-}

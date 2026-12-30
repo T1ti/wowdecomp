@@ -122,7 +122,7 @@ static CM2Scene* s_skyScene;
 static uint32_t s_skySceneTimeMs;
 
 // STATIC: 0x00D38AE0
-int32_t DayNight::LightQE::s_localSort;
+int32_t LightQE::s_localSort;
 
 // STATIC: 0x00D38D1C
 TSHashTable<DayNight::DNOverrideSky, HASHKEY_STRI> DayNight::g_overrideSky;
@@ -549,8 +549,8 @@ void DayNight::SyncSkyAnimWithTime(DNOverrideSky* sky, int32_t minutes) {
 
 // VERIFY: 083574c7 manual
 // OFFSET: 0x007ED0A0
-bool DayNight::LightQE::HasHigherPriority(const LightQE& a, const LightQE& b) {
-    if (DayNight::LightQE::s_localSort) {
+bool operator>=(const LightQE& a, const LightQE& b) {
+    if (LightQE::s_localSort) {
         return b.dist >= a.dist;
     }
 
@@ -1867,32 +1867,6 @@ void DayNight::RenderSky(CPortalView* view) {
     GxXformSetViewport(minX, maxX, minY, maxY, minZ, maxZ);
 }
 
-// VERIFY: 9ccd52e0 manual
-// OFFSET: 0x007F0D40
-DayNight::LightQueue::LightQueue(const uint32_t* params) : CPriorityQ<LightQE, LightQE>(params) {
-}
-
-// VERIFY: 2cb38e62 manual
-// OFFSET: 0x007F0DC0
-void DayNight::LightQueue::Push(LightQE entry) {
-    this->Grow();
-
-    uint32_t index = this->Used() - 1;
-
-    while (index > 1) {
-        uint32_t parent = index >> 1;
-
-        if (!LightQE::HasHigherPriority(entry, (*this)[parent])) {
-            break;
-        }
-
-        (*this)[index] = (*this)[parent];
-        index = parent;
-    }
-
-    (*this)[index] = entry;
-}
-
 // VERIFY: e8928dc7 auto
 // OFFSET: 0x007F0E70
 DayNight::DNInfo::DNInfo() {
@@ -1947,49 +1921,10 @@ void DayNight::ResetFogAccumulators(bool updateClouds) {
     }
 }
 
-// VERIFY: 75e3ef0e manual
-// OFFSET: 0x007F1280
-DayNight::LightQE DayNight::LightQueue::Pop() {
-    LightQE top = (*this)[1];
-    LightQE last = (*this)[this->Used() - 1];
-
-    if (this->Used()) {
-        this->Erase(this->Used() - 1, 1);
-    }
-
-    if (this->Used() < 2) {
-        return top;
-    }
-
-    uint32_t limit = this->Used() - 1;
-    uint32_t half = limit >> 1;
-    uint32_t index = 1;
-
-    while (index <= half) {
-        uint32_t child = 2 * index;
-
-        if (child < limit && LightQE::HasHigherPriority((*this)[child + 1], (*this)[child])) {
-            child++;
-        }
-
-        if (LightQE::HasHigherPriority(last, (*this)[child])) {
-            break;
-        }
-
-        (*this)[index] = (*this)[child];
-        index = child;
-    }
-
-    (*this)[index] = last;
-
-    return top;
-}
-
 // VERIFY: 882785f0 manual
 // OFFSET: 0x007F1360
 void DayNight::DoAreaLights(CurrentLight* light, int32_t underwater) {
-    uint32_t params[2] = { 32, 32 };
-    LightQueue queue(params);
+    CPriorityQ<LightQE, LightQE> queue({ 32, 32 });
 
     if (DayNight::g_dnInfo.nearLightCount) {
         if (s_useZoneLights) {
@@ -2024,13 +1959,13 @@ void DayNight::DoAreaLights(CurrentLight* light, int32_t underwater) {
                 LightQE entry;
                 entry.dist = distanceSq;
                 entry.subscript = areaLight;
-                queue.Push(entry);
+                queue.Enqueue(entry);
             }
         }
     }
 
-    while (!queue.Empty()) {
-        LightQE entry = queue.Pop();
+    while (queue.HasEntries()) {
+        LightQE entry = queue.Dequeue();
         DayNight::BlendAreaLight(light, entry.subscript->m_rec, underwater, 1.0f);
     }
 

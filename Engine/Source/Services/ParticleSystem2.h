@@ -64,12 +64,9 @@ struct CSortableParticleRecord {
     /* 0004 */ CParticle2* p;
 };
 
-class CSortableParticleQueue : public CPriorityQ<CSortableParticleRecord, CSortableParticleRecord> {
-    public:
-    CSortableParticleQueue(const uint32_t* params);
-    CSortableParticleRecord Pop();
-    void Push(float depth, CParticle2* particle);
-};
+inline bool operator>=(const CSortableParticleRecord& a, const CSortableParticleRecord& b) {
+    return a.dist >= b.dist;
+}
 
 class CParticleEmitter2 {
     protected:
@@ -174,7 +171,7 @@ class CParticleEmitter2 {
     static CGxPool* s_indexPool;
     static uint32_t s_initCount;
     static uint8_t s_noIndexBuffer;
-    static CSortableParticleQueue s_pq;
+    static CPriorityQ<CSortableParticleRecord, CSortableParticleRecord> s_pq;
     static float s_rndTable[CParticleEmitter2::RND_TABLE_SIZE];
     static float s_viewDist;
 
