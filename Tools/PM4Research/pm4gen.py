@@ -479,15 +479,15 @@ def _float32(v):
     return np.asarray(v, np.float32).astype(np.float64)
 
 
-def _ray_starts(centres, m, order=(0, 1, 2)):
+def _ray_starts(centres, m):
     """Points (stored frame, float32) in a WMO's model, and the way up there: through the inverse of its matrix (models.placement_matrix),
-    every operation in float32. order: of the three products the first two are summed first."""
+    every operation in float32, the three products summed (x + y) + z."""
     f, M = _float32, models.placement_matrix(m)
     p = [float(f(m['pos'][k])) for k in (2, 0, 1)]
     out = []
     for a, b, c in zip(*M):
         t = f(f(f(a * -p[0]) + f(b * -p[1])) + f(c * -p[2]))
-        u, v, w = (f((a, b, c)[k] * centres[:, k]) for k in order)
+        u, v, w = (f(n * centres[:, k]) for k, n in enumerate((a, b, c)))
         out.append(f(f(f(u + v) + w) + t))
     return np.stack(out, 1), np.array(M[2])
 
@@ -1449,19 +1449,19 @@ def _without_redundant(found):
 
 def _crossed_floors(a, b, polys, lo, hi, normals_, ds, sides):
     """The polygons over whose floor the straight way from a to CONTACT_AIM over b runs: something of it is left in the polygon's prism, between its
-    side planes, its plane and CONTACT_CLEAR over it. In float32."""
+    side planes, its plane and that plane through vertex 0 raised by CONTACT_CLEAR, both measured square to the plane as in the cut
+    (_height_sides_f32). In float32."""
     a, b, out = tuple(map(_f32, a)), (_f32(b[0]), _f32(b[1]), _f32(float(b[2]) + CONTACT_AIM)), []
     for i in np.flatnonzero(np.all((hi[:, :2] >= np.minimum(a, b)[:2]) & (lo[:, :2] <= np.maximum(a, b)[:2]), 1)):
         if i not in sides:
             sides[i] = _edge_planes([tuple(q) for q in np.asarray(polys[i], np.float32).tolist()], True, True)
         n, d, way = [float(v) for v in normals_[i]], float(ds[i]), (a, b)
-
-        def above(q):
-            return _f32(q[2] - _f32(-_f32(_f32(_f32(n[0] * q[0]) + _f32(n[1] * q[1])) + d) / n[2])) if abs(n[2]) > 1e-9 else np.nan
+        x, y, z = map(float, np.asarray(polys[i][0], np.float32))
+        top = _dot32(n, (x, y, _f32(z + CONTACT_CLEAR)), 'xzy')
         for s0, s1, e in (s for s in sides[i] if s is not None):
             way = way and _clip_way(way, [_f32(_f32(_f32(s0 * q[0]) + _f32(s1 * q[1])) - e) for q in way])
-        way = way and _clip_way(way, [_f32(CONTACT_CLEAR - above(q)) for q in way])
-        way = way and _clip_way(way, [above(q) for q in way])
+        way = way and _clip_way(way, [-_f32(_dot32(n, q, 'xyz') - top) for q in way])
+        way = way and _clip_way(way, [_f32(_dot32(n, q, 'xyz') + d) for q in way])
         if way:
             out.append(int(i))
     return out
@@ -2740,8 +2740,8 @@ def _facing_edges(polys):
 
 
 class _WmoSight:
-    """The collision triangles of a placed WMO, asked in its model: a segment's ends go through the placement's inverse matrix as the cover's rays
-    do (_ray_starts), and a triangle blocks up to WMO_RAY_SLACK past its edges. Of the groups whose box the segment enters."""
+    """The collision triangles of a placed WMO, asked in its model: a segment's ends go there as for an M2
+    (_model_points), and a triangle blocks up to WMO_RAY_SLACK past its edges. Of the groups whose box the segment enters."""
 
     def __init__(self, o):
         S = to_stored(o['tris'])
@@ -2753,15 +2753,15 @@ class _WmoSight:
         out = np.zeros(len(A), bool)
         k = np.flatnonzero(np.all((np.maximum(A, B) >= self.lo) & (np.minimum(A, B) <= self.hi), axis=1))
         if len(k):
-            a, b = (_ray_starts(P[k], self.m, (1, 2, 0))[0] for P in (A, B))        # (y + z) + x, as place() sums a WMO's corners
+            a, b = (_model_points(P[k], self.m) for P in (A, B))
             for box, test in self.tests:
                 q = np.flatnonzero(~out[k] & _enters_box(a, b - a, box, 1.0))
                 out[k[q]] = test.hit(a[q], b[q])
         return out
 
 
-def _m2_points(P, m):
-    """Points (stored frame, float32) in an M2's model, as the client puts a line there (CM2Scene::EndHitTestCollisionWorld): through the affine
+def _model_points(P, m):
+    """Points (stored frame, float32) in the model of a WMO or an M2, as the client puts a line there (CM2Scene::EndHitTestCollisionWorld): through the affine
     inverse of its matrix (transposed, times 1 / scale ** 2), every operation in float32. Summed (y + z) + x, for the model's y (x + z) + y."""
     f, M, scale = _float32, models.placement_matrix(m), models.scale_of(m)
     p, k = [-_f32(m['pos'][i]) for i in (2, 0, 1)], _f32(1.0 / _f32(scale * scale))
@@ -2774,7 +2774,7 @@ def _m2_points(P, m):
 
 
 class _M2Sight:
-    """The collision triangles of the placed M2s, each asked in its model (_m2_points), with M2_RAY_SLACK. A segment asks the M2s that it meets
+    """The collision triangles of the placed M2s, each asked in its model (_model_points), with M2_RAY_SLACK. A segment asks the M2s that it meets
     seen from above: the box around the eight placed corners of the header's box, of what is drawn, whatever the height."""
 
     def __init__(self, objs):
@@ -2802,7 +2802,7 @@ class _M2Sight:
             k = i + np.flatnonzero(~out[i:j] & np.all((hi[i:j] >= low) & (lo[i:j] <= high), axis=1))
             k = k[_enters_box(A[k, :2], (B - A)[k, :2], box, 1.0)]
             if len(k):
-                out[k] = self.test(m['file']).hit(_m2_points(A[k], m), _m2_points(B[k], m))
+                out[k] = self.test(m['file']).hit(_model_points(A[k], m), _model_points(B[k], m))
         blocked = np.zeros(len(A), bool)
         blocked[row] = out
         return blocked
