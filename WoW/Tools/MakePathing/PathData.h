@@ -36,7 +36,6 @@ bool PathSaveFile(const char* project, const char* name, const void* data, uint3
 
 // The project's own file, whatever the game has under that name
 bool PathLoadFile(const char* project, const char* name, TSGrowableArray<uint8_t>& data);
-bool PathLoadFile(const char* path, TSGrowableArray<uint8_t>& data);
 void PathDeleteFile(const char* project, const char* name);
 
 struct PATHCHUNK {

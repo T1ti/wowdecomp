@@ -11,8 +11,7 @@
 //     -j <threads>     default: all of the processor's but two
 //     -f               makes also the tiles whose files are up to date
 //     -l <locale>      the game's language (default: the first one that Data has)
-//     -v <version>     the version of the tool that cuts the WMOs: 1.0, 2.0, 2.4, 3.0a, 3.0 or 3.3.5 (default)
-//     -a <file>        the WMOs that other versions cut: a line for each, its version and its name
+//     -v <version>     the version of the tool that cuts all WMOs: 1.0, 2.0, 2.4, 3.0a, 3.0 or 3.3.5 (default)
 //
 // A tile is made again when its ADT, a neighbor's, a model on them or the tool has changed: <map>.pathlog beside the
 // tiles remembers what they were made from. A run that was stopped goes on where it was.
@@ -44,7 +43,6 @@ struct OPTIONS {
     char game[PATHDATA_MAX_NAME] = {};
     const char* locale = nullptr;
     PATHTOOL_VERSION version = PATHTOOL_3_3_5;
-    const char* versions = nullptr;
     TSGrowableArray<const char*> directories;
 };
 
@@ -58,8 +56,7 @@ static int32_t Usage() {
            "  -j <threads>     default: all of the processor's but two\n"
            "  -f               makes also the tiles whose files are up to date\n"
            "  -l <locale>      the game's language (default: the first one that Data has)\n"
-           "  -v <version>     the version of the tool that cuts the WMOs: 1.0, 2.0, 2.4, 3.0a, 3.0 or 3.3.5 (default)\n"
-           "  -a <file>        the WMOs that other versions cut: a line for each, its version and its name\n");
+           "  -v <version>     the version of the tool that cuts all WMOs: 1.0, 2.0, 2.4, 3.0a, 3.0 or 3.3.5 (default)\n");
     return 2;
 }
 
@@ -144,10 +141,6 @@ static bool ParseOptions(int32_t argc, char** argv, OPTIONS& options) {
                     return false;
                 }
 
-                break;
-
-            case 'a':
-                options.versions = value;
                 break;
 
             case 'j':
@@ -259,7 +252,7 @@ int main(int argc, char** argv) {
     CPathMapObj::SetFloorFiles(options.map.project);
     CPathMapObj::SetVersion(options.version);
 
-    if ((!options.versions || CPathMapObj::LoadVersions(options.versions)) && OpenDirectories(options, archives) && (!options.game[0] || OpenGame(options, archives))) {
+    if (OpenDirectories(options, archives) && (!options.game[0] || OpenGame(options, archives))) {
         PathBuildingsLoad();
         CPathResources resources(MODEL_MEMORY);
 

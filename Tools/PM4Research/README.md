@@ -32,7 +32,6 @@ The generator needs only the `.txt` files. A script is needed again only to rebu
 |---|---|---|
 | `release_wmos.txt` | the 466 WMOs unchanged since release, whose floors have a 50° slope limit | `release_wmos.py <1.x client>/Data/wmo.MPQ` |
 | `wmo_ages.txt` | when a WMO was last exported, which picks the arithmetic of its cut (`MODEL_BUILD`): 855 of 2.0, 185 of 2.4, 444 of a patch after 3.0 | `wmo_ages.py <2.0 beta client> <2.4 client> <3.3.5 client>/Data` |
-| `wmo_versions.txt` | which version of the tool cut a WMO, for the C++ tool's `-a`: by the two lists above, and by the recorded floors for 24 WMOs | `wmo_versions.py` |
 | `m2_boxes.txt` | the later header boxes of 118 M2s with particles (PM4.md "later-boxes") | `m2_boxes.py <7.3.5 client>` |
 | `m2_meshes.txt` | the later collision mesh of ROWBOAT01 (PM4.md "later-meshes") | `m2_meshes.py <2.4 client> <7.3.5 client>` |
 | `source_scales.txt`, `usual_scales.txt` | M2 scales that the Cataclysm ADTs lost by rounding (PM4.md "source-scales") | `source_scales.py <World/Maps folder or .MPQ> ...` |

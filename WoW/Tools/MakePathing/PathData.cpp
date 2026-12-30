@@ -84,10 +84,7 @@ bool PathSaveFile(const char* project, const char* name, const void* data, uint3
 bool PathLoadFile(const char* project, const char* name, TSGrowableArray<uint8_t>& data) {
     char path[PATHDATA_MAX_NAME * 2];
     SStrPrintf(path, sizeof(path), "%s\\%s", project, name);
-    return PathLoadFile(path, data);
-}
 
-bool PathLoadFile(const char* path, TSGrowableArray<uint8_t>& data) {
     if (!OsFileExists(path)) {
         return false;
     }

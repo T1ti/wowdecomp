@@ -80,11 +80,8 @@ class CPathMapObj : public TSHashObject<CPathMapObj, HASHKEY_STRI>, public CPath
 
     // Where new PD4s go, null for nowhere
     static void SetFloorFiles(const char* project);
-    // The version that cuts the WMOs which are not in the list. Before any is loaded
+    // The version of the tool that cuts all WMOs. Before any is loaded
     static void SetVersion(PATHTOOL_VERSION version);
-    // A file with a line for each WMO that another version cuts: "2.0 World\wmo\Azeroth\Buildings\Farm\Farm.wmo". Reports
-    // what is wrong with it
-    static bool LoadVersions(const char* path);
 
     struct COUNTS {
         volatile long made; // WMOs whose floors were made
@@ -100,7 +97,6 @@ class CPathMapObj : public TSHashObject<CPathMapObj, HASHKEY_STRI>, public CPath
     private:
     SCritSect m_floorLock; // of m_floors: made by the first tile that needs them
     CPathFile* m_floors = nullptr;
-    PATHTOOL_VERSION m_version = PATHTOOL_3_3_5;
     bool m_hasFloors = false; // or has too many
 
     void AddFaces(const CPathMapObjGroup& group, CPathFloorList& floors) const;

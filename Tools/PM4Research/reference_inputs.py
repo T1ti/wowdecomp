@@ -3,7 +3,7 @@ today: a folder laid out like the client's archives, for the tool's -d. They ser
 no other map has any of this.
 
     python -I reference_inputs.py OUTDIR [X_Y ...]         (default: every tile; needs PM4_DATA, WOW_CLIENT_ROOT, PM4_WMO_ROOT)
-    MakePathing development -o PROJECT -d OUTDIR -d PM4_WMO_ROOT -d WOW_CLIENT_ROOT -a lists/wmo_versions.txt
+    MakePathing development -o PROJECT -d OUTDIR -d PM4_WMO_ROOT -d WOW_CLIENT_ROOT
 
     World\\Maps\\development\\*.adt, *.wdt   the recorded tiles' maps, their MDDF scales as they were before Cataclysm (pm4lib.source_scale)
     *.m2                                   only header and collision, where the bake had another box or mesh (models.later_box, later_mesh)

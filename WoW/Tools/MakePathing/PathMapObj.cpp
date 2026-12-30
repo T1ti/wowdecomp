@@ -35,11 +35,6 @@ static const uint8_t MODEL_JOIN_MASK = PATHSURFACE_0x01 | PATHSURFACE_EXTERIOR |
 static char s_project[PATHDATA_MAX_NAME];
 static PATHTOOL_VERSION s_version = PATHTOOL_3_3_5;
 
-struct PATHMAPOBJVERSION : TSHashObject<PATHMAPOBJVERSION, HASHKEY_STRI> {
-    PATHTOOL_VERSION version;
-};
-
-static TSHashTable<PATHMAPOBJVERSION, HASHKEY_STRI> s_versions; // only read once WMOs are loaded
 CPathMapObj::COUNTS CPathMapObj::s_counts;
 
 bool IsSegmentInBox(const C3Segment& segment, const CAaBox& box) {
@@ -402,11 +397,8 @@ bool CPathMapObj::Load() {
     }
 
     // Its floors depend on the version as on the files.
-    const PATHMAPOBJVERSION* entry = s_versions.Ptr(this->m_name);
-    this->m_version = entry ? entry->version : s_version;
-
-    if (this->m_version != PATHTOOL_3_3_5) {
-        crc.Add(this->m_version);
+    if (s_version != PATHTOOL_3_3_5) {
+        crc.Add(s_version);
     }
 
     this->m_crc = crc.Get();
@@ -428,52 +420,6 @@ void CPathMapObj::SetFloorFiles(const char* project) {
 
 void CPathMapObj::SetVersion(PATHTOOL_VERSION version) {
     s_version = version;
-}
-
-bool CPathMapObj::LoadVersions(const char* path) {
-    TSGrowableArray<uint8_t> data;
-
-    if (!PathLoadFile(path, data)) {
-        PathReport("no file %s", path);
-        return false;
-    }
-
-    *data.New() = 0;
-    uint32_t number = 1;
-
-    for (char* line = reinterpret_cast<char*>(data.Ptr()); line; number++) {
-        char* next = SStrChr(line, '\n');
-
-        if (next) {
-            *next++ = 0;
-        }
-
-        for (char* c = line; *c; c++) {
-            *c = *c == '/' ? '\\' : *c == '\r' ? 0 : *c;
-        }
-
-        if (*line) {
-            PATHTOOL_VERSION version;
-            char* name = SStrChr(line, ' ');
-
-            if (name) {
-                *name++ = 0;
-            }
-
-            if (!name || !CPathCutMath::FindVersion(line, version)) {
-                PathReport("%s: line %u is not a version and a WMO", path, number);
-                return false;
-            }
-
-            PATHMAPOBJVERSION* entry = s_versions.Ptr(name);
-            entry = entry ? entry : s_versions.New(name, 0, 0);
-            entry->version = version;
-        }
-
-        line = next;
-    }
-
-    return true;
 }
 
 // The part of a face over (side 1) or under (-1) a level; none is left on the wrong side.
@@ -519,7 +465,7 @@ static void AddFace(CPathFloorList& floors, const CPathPolygon& polygon, uint8_t
 }
 
 void CPathMapObj::AddFaces(const CPathMapObjGroup& group, CPathFloorList& floors) const {
-    float walkableZ = CPathCutMath(this->m_version).GetWalkableZ();
+    float walkableZ = CPathCutMath(s_version).GetWalkableZ();
     uint8_t flags = 0;
 
     if (group.m_flags & CMapObjGroup::F_EXTERIOR) {
@@ -563,7 +509,7 @@ void CPathMapObj::AddFaces(const CPathMapObjGroup& group, CPathFloorList& floors
 }
 
 CPathFile* CPathMapObj::MakeFloors() const {
-    CPathFloorList floors(CPathFloorTree::KIND_MODEL, this->m_box, MODEL_JOIN_MASK, this->m_version);
+    CPathFloorList floors(CPathFloorTree::KIND_MODEL, this->m_box, MODEL_JOIN_MASK, s_version);
 
     for (uint32_t i = 0; i < this->m_groups.m_count; i++) {
         this->AddFaces(this->m_groups.m_data[i], floors);

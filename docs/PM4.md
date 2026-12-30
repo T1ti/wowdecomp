@@ -853,7 +853,7 @@ The parts of the arithmetic, one changed at a time (`w_bs.py` scratch: corners t
   | FORTRESS | 2183 | **2183** | | | |
 
   Both new patterns are sharp: each of 27 single changes of `'sse'` loses 4 to 730 of 3142 corners, each of 47 of `'expression'` 2 to 538 of 1735 but for three that change nothing.
-  A fifth build, `'sse'` with the root of a lone triangle's length rounded too, made [two models](#tauren-inn); it is not in `_BUILDS`. `MakePathing` has all of them as [versions](MakePathing.md#versions), this one too, and takes the exceptions that the recorded floors show from `lists/wmo_versions.txt`.
+  A fifth build, `'sse'` with the root of a lone triangle's length rounded too, made [two models](#tauren-inn); it is not in `_BUILDS`. `MakePathing` has all of them as [versions](MakePathing.md#versions), this one too.
   **The sorting is not exact.** None of the 12 `'sse'` models has MOHD flag 4 and 10 of the 13 `'expression'` ones of 3.0 age have it, but SHIPWRECK_A, PIRATESHIP_PLANK and SMOKEHUT are `'expression'` without it, and so are three of patch age that get `'24'`: WINTERORC_BARRACKS, ND_WINTERTAUREN_GUARDTOWER, SLAUGHTERHOUSE. Nothing else in the files separates them (about 25 fields of the root
   and the groups, changed chunks; the archives hold no file times). `'53'` is exact on most (below).
 
