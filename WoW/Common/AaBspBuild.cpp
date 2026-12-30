@@ -10,15 +10,30 @@
 //
 // Source: 0.5.3 WoW\Common\AaBsp.cpp (WoWClient.exe 3368, 0x006ACB50..0x006AD770). The 0.5.3 client links the whole
 // file but only ever queries trees loaded from WMO groups (CAaBsp::Set from MOBN/MOBR); CAaBsp::Create has no caller.
-// It is the art-tool side: the WMO exporter builds each group's axis-aligned BSP over its collision faces with it.
+// It is the art-tool side: the WMO exporter builds each group's axis-aligned BSP over all its faces with it.
 // The 3.3.5 release build compiled the builder out, yet CAaBsp keeps every field it uses (m_nodeSize, m_nodeNext,
 // m_nodeFaceIndicesSize/Next, m_buildFaceIndices*, m_treeDepth, m_avgNodeFaces), and CAaBspNode, the node and face
-// index encoding and the WMO chunks are unchanged since 0.5.3, so the 0.5.3 code is restored here as is.
+// index encoding and the WMO chunks are unchanged since 0.5.3, so the 0.5.3 code is restored here, with the changes the
+// 3.3.5 WMO files show (below).
 //
 // The tree: interior nodes split on an axis-aligned plane (m_flags = axis, m_planeDist), children in m_posChild /
 // m_negChild (0xFFFF = none); leaves (Flag_Leaf) list their faces in m_nodeFaceIndices[m_faceStart..+m_nFaces]. A face
-// straddling a plane goes to both sides. Recursion stops at depth 8 or at 16 faces or fewer (0.5.3 limits; the 3.3.5
-// data was built by later tools whose limits are unknown, so trees built here need not match shipped ones exactly).
+// straddling a plane goes to both sides. Recursion stops at depth 9 or at 32 faces or fewer (0.5.3: 8 and 16).
+//
+// Exporter versions, from rebuilding the MOBN/MOBR of every shipped group and comparing the bytes (0.5.3: most
+// of its archives):
+//   0.5.3 (WMO v14)  16 faces, depth 8, box edges floored     3335 of 3336 groups. Built in the frame (y, -x, z), then
+//                                                             converted: x and y planes swapped, x planes negated.
+//   1.12, 2.4        32 faces, depth 9, box edges floored     all 5220 and 6679 groups, built in the file's own axes
+//   3.3.5            32 faces, depth 9, floored or truncated  9333 of 9346 groups. 112 WMOs (1149 groups) need
+//                                                             truncation, which no 1.12 or 2.4 file does; the others
+//                                                             match with floor. One WMO never mixes the two.
+// The code follows the newest exporter (truncation); the older variants are kept commented out where they differ. The
+// plane scoring and the partition never changed. The 3.3.5 groups left over: GoldshireInn (12 groups, planes at
+// fractional distances, another builder) and one plane of Ulduar_Ext01_001 (box edge exactly on -341).
+//
+// Leaves list their faces in the order Create is given them. Most shipped groups list them in another order, one per
+// group, so the exporter probably sorted the faces (MOPY/MOVI) after building the tree. The counts above allow for it.
 
 // 0.5.3 asserts (the release build has no assert macro; the tool code keeps the original SErrDisplayError calls).
 #define AABSP_ASSERT(expr) ((expr) ? (void)0 : (void)SErrDisplayError(STORM_ERROR_ASSERTION, __FILE__, __LINE__, #expr, 0, 1, 0))
@@ -29,8 +44,13 @@ static const uint32_t AABSP_MAX_NODE_FACE_INDICES = 0x40000;
 static const uint32_t AABSP_MAX_BUILD_FACE_INDICES = 0x200000;
 static const uint32_t AABSP_MAX_VERTICES = 0x40000;
 static const uint32_t AABSP_MAX_FACE_VERTEX_INDICES = 0x40000;
-static const uint32_t AABSP_MAX_DEPTH = 8;
-static const uint32_t AABSP_MAX_LEAF_FACES = 16;
+
+// Recursion limits of the 1.12 to 3.3.5 files.
+static const uint32_t AABSP_MAX_DEPTH = 9;
+static const uint32_t AABSP_MAX_LEAF_FACES = 32;
+// 0.5.3 limits (client code and v14 files):
+// static const uint32_t AABSP_MAX_DEPTH = 8;
+// static const uint32_t AABSP_MAX_LEAF_FACES = 16;
 
 // TOOL: 0.5.3 0x00FACA28 (CAaBsp::s_axisNormalTable)
 const C3Vector CAaBsp::s_axisNormalTable[3] = {
@@ -243,9 +263,14 @@ void CAaBsp::ChoosePlane(uint32_t& bestAxis, float& bestDist, uint16_t* buildFac
     const float* boxMax = &aaBox.t.x;
 
     for (uint32_t axis = 0; axis < 3; axis++) {
-        // 0.5.3 rounds with the x87 "subtract 0.5, round to nearest" trick, which floors.
-        int32_t minDist = static_cast<int32_t>(std::floor(boxMin[axis]));
-        int32_t maxDist = static_cast<int32_t>(std::floor(boxMax[axis]));
+        // The newest 3.3.5 exporter truncates toward zero, which moves the whole grid of planes one yard when boxMin is
+        // negative and not whole.
+        int32_t minDist = static_cast<int32_t>(boxMin[axis]);
+        int32_t maxDist = static_cast<int32_t>(boxMax[axis]);
+        // 0.5.3 to 2.4, and the 3.3.5 files not exported with the newest tool: 0.5.3 rounds with the x87 "subtract 0.5,
+        // round to nearest" trick, which floors.
+        // int32_t minDist = static_cast<int32_t>(std::floor(boxMin[axis]));
+        // int32_t maxDist = static_cast<int32_t>(std::floor(boxMax[axis]));
         int32_t step = static_cast<int32_t>(std::floor((boxMax[axis] - boxMin[axis]) * 0.0625f));
 
         if (step < 1) {
@@ -291,7 +316,7 @@ void CAaBsp::ChoosePlane(uint32_t& bestAxis, float& bestDist, uint16_t* buildFac
             }
 
             // 0.5.3 takes |front - back| of the unsigned counts, so a plane with more faces behind than in front
-            // wraps to ~4e9 and never wins; kept as is so trees match the 0.5.3 builder.
+            // wraps to ~4e9 and never wins; the 3.3.5 files still show it.
             float score = static_cast<float>(std::fabs(static_cast<double>(front - back)) + static_cast<double>(2 * straddle) + static_cast<double>(on));
 
             if (score != 0.0f && score < bestPlaneScore) {

@@ -225,8 +225,8 @@ int32_t MapObjWriteGroup(const char* filename, const CMapObjGroup& group, CStatu
 
 // The exporter's use of the 0.5.3 builder: a tree over the group's triangles. MOBR stores face numbers (index into
 // MOPY, triangle i = MOVI[3i..3i+2]) and CAaBsp::Create numbers the faces it is given 0..n-1, so pass the whole MOVI
-// list. Whether the exporter left non-collidable faces out of the leaves is unknown (the queries filter by SMOPoly
-// flags anyway).
+// list. The shipped trees hold every face of the group, detail and non-collidable ones included (all 9346 groups of
+// 3.3.5); the queries filter by SMOPoly flags.
 void MapObjBuildGroupBsp(CAaBsp& bsp, C3Vector* vertices, uint32_t nVertices, uint16_t* faceVertexIndices, uint32_t nFaceVertexIndices) {
     bsp.Clear();
     bsp.Create(vertices, nVertices, faceVertexIndices, nFaceVertexIndices);

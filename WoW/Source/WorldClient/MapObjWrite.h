@@ -48,7 +48,7 @@ int32_t MapObjWriteGroup(const char* filename, const CMapObjGroup& group, CStatu
 int32_t MapObjRootToBin(const CMapObj& mapObj, TSGrowableArray<uint8_t>& out, CStatus* status);
 int32_t MapObjGroupToBin(const CMapObjGroup& group, TSGrowableArray<uint8_t>& out, CStatus* status);
 
-// Builds a group's collision tree (MOBN/MOBR) over its collidable triangles with the restored CAaBsp builder.
+// Builds a group's collision tree (MOBN/MOBR) over all its triangles with the restored CAaBsp builder.
 void MapObjBuildGroupBsp(CAaBsp& bsp, C3Vector* vertices, uint32_t nVertices, uint16_t* faceVertexIndices, uint32_t nFaceVertexIndices);
 
 #endif
