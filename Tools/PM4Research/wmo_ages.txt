@@ -17,6 +17,7 @@
 2.0 world\wmo\azeroth\buildings\duskwoodabandoned_lumbermill\duskwoodabandoned_lumbermill.wmo
 2.0 world\wmo\azeroth\buildings\duskwoodabandoned_townhall_nowall\duskwoodabandoned_townhall_nowall.wmo
 2.0 world\wmo\azeroth\buildings\goldshireblacksmith\goldshireblacksmith.wmo
+2.0 world\wmo\azeroth\buildings\goldshireinn\goldshireinn.wmo
 2.0 world\wmo\azeroth\buildings\griffonaviary\griffonaviary.wmo
 2.0 world\wmo\azeroth\buildings\guardtower_ruined\ruinedhumanguardtower01.wmo
 2.0 world\wmo\azeroth\buildings\guildhouses\guildhousea.wmo
@@ -1040,7 +1041,6 @@
 patch world\wmo\azeroth\buildings\duskwood_blacksmith\blacksmith_ab.wmo
 patch world\wmo\azeroth\buildings\duskwood_human_farm\humanfarm_ab.wmo
 patch world\wmo\azeroth\buildings\duskwood_stable\stable_ab.wmo
-patch world\wmo\azeroth\buildings\goldshireinn\goldshireinn.wmo
 patch world\wmo\azeroth\buildings\guardtower\guardtower.wmo
 patch world\wmo\azeroth\buildings\magetower\magetower.wmo
 patch world\wmo\azeroth\buildings\oilplatform\oilplatform.wmo

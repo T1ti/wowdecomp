@@ -585,31 +585,50 @@ class _Search:
     on every side and then cut to whole yards. A search with a box reads the leaves the box touches the same way: leaf by leaf, in a leaf the polygons
     as they were made, each once. It writes them to an array of FIND_MAX, and ends when that is full.
 
-    The cut, the merges, the links and the pools take their neighbours out of it: the first that will do, but a merge the first one made. Nothing here is made leaf by leaf: the
-    first leaf that two boxes share sorts the few polygons that matter (order), and only a crowded search is walked to its end (found)."""
+    The cut, the merges, the links and the pools take their neighbours out of it: the first that will do, but a merge the first one made. Nothing
+    here is made leaf by leaf: the first leaf that two boxes share sorts the few polygons that matter (order), and only a crowded search is walked to
+    its end (found)."""
 
     def __init__(self, tree, boxes=()):
         self.tree, self.n, self.count = tree, 0, 0         # count: those still listed
-        self.box, self.cells, self.listed = np.zeros((64, 6)), np.zeros((64, 6)), np.zeros(64, bool)
+        self.box, self.cells, self.listed = [], [], []     # by number
+        self.rows, self.numbers, self.used = np.zeros((64, 12)), np.zeros(64, int), 0      # for speed: box and cells in rows, as they were made,
+        self.row = []                                                                      # without most of those that left; row: a polygon's
         for box in boxes:
             self.enter(box)
 
     def enter(self, box):
         """A new polygon, by its box (low corner, high corner): its number."""
+        if self.used == len(self.rows):
+            self._pack()
         k, self.n, self.count = self.n, self.n + 1, self.count + 1
-        if k == len(self.box):
-            self.box, self.cells, self.listed = (np.concatenate([a, np.zeros_like(a)]) for a in (self.box, self.cells, self.listed))
+        self.box.append(None)
+        self.cells.append(None)
+        self.listed.append(True)
+        self.row.append(self.used)
+        self.numbers[self.used] = k
+        self.used += 1
         self.move(k, box)
-        self.listed[k] = True
         return k
 
     def move(self, k, box):
         """Polygon k has another box now."""
-        self.box[k], self.cells[k] = box, self._cells(box)
+        self.box[k], self.cells[k] = tuple(box), self._cells(box)
+        self.rows[self.row[k]] = (*box, *self.cells[k])
 
     def leave(self, k):
         self.listed[k] = False
         self.count -= 1
+        self.rows[self.row[k]] = math.nan           # a row that no box touches
+
+    def _pack(self):
+        """Room for more rows: without those that left, and twice as many when that is not half of them."""
+        rows, numbers = (a[~np.isnan(self.rows[:, 0])] for a in (self.rows, self.numbers))
+        size, self.used = len(self.rows) * (1 if 2 * len(rows) <= len(self.rows) else 2), len(rows)
+        self.rows, self.numbers = np.full((size, 12), math.nan), np.zeros(size, int)
+        self.rows[:self.used], self.numbers[:self.used] = rows, numbers
+        for i, k in enumerate(numbers.tolist()):
+            self.row[k] = i
 
     @staticmethod
     def _cells(box):
@@ -617,41 +636,48 @@ class _Search:
 
     def order(self, box, k):
         """Where a search with this box finds polygon k: a sort key."""
-        return self.tree.path(tuple(max(p, int(q)) for p, q in zip(self._cells(box)[:3], self.cells[k, :3].tolist()))), k
+        return self.tree.path(tuple(max(p, q) for p, q in zip(self._cells(box), self.cells[k][:3]))), k
 
     def shares(self, box, k):
         """Whether polygon k stands in a leaf that a search with this box reads."""
         low, high = self._cells(box)[:3], self._cells(box)[3:]
-        c, tree = self.cells[k].tolist(), self.tree
+        c, tree = self.cells[k], self.tree
         apart = [max(p, q, u) - min(v, w, x) for p, q, u, v, w, x in zip(low, c[:3], tree.low, high, c[3:], tree.high)]
         if max(apart) <= 0:
             return True         # they have a cell in common
-        return not (tree.leaf and max(apart) > tree.leaf) and any(all(p <= v and q >= u for p, q, u, v in zip(c[:3], c[3:], a, b)) for a, b in tree.leaves(low, high))
+        if tree.leaf and max(apart) > tree.leaf:
+            return False
+        return any(all(p <= v and q >= u for p, q, u, v in zip(c[:3], c[3:], a, b)) for a, b in tree.leaves(low, high))
 
     def found(self, box):
         """The polygons a search with this box finds, as a mask; None when the array holds all there are."""
         if self.count <= FIND_MAX:
             return None
-        n, low, high = self.n, self._cells(box)[:3], self._cells(box)[3:]
-        near = lambda a, b: np.all((self.cells[:n, :3] <= b) & (self.cells[:n, 3:] >= a), axis=1)
+        low, high = self._cells(box)[:3], self._cells(box)[3:]
         reach = self.tree.leaf or math.inf          # no leaf stands out further
-        left = self.listed[:n] & near(np.array(low) - reach, np.array(high) + reach)
-        if left.sum() <= FIND_MAX:
+        left = self._touch(6, [v - reach for v in low], [v + reach for v in high])
+        if len(left) <= FIND_MAX:
             return None
-        leaves = self.tree.leaves(low, high)
-        found, room = np.zeros(n, bool), FIND_MAX
-        for a, b in leaves:
-            here = np.flatnonzero(left & near(a, b))[:room]
-            found[here], left[here] = True, False
-            room -= len(here)
-            if not room:
+        cells, left = self.rows[left, 6:], self.numbers[left]
+        found, room = np.zeros(self.n, bool), FIND_MAX
+        for a, b in self.tree.leaves(low, high):
+            here = np.all((cells[:, :3] <= b) & (cells[:, 3:] >= a), axis=1)
+            found[left[here][:room]] = True
+            room -= int(here.sum())
+            if room <= 0:
                 break
+            cells, left = cells[~here], left[~here]
         return found
 
     def near(self, low, high):
         """The polygons whose own box touches this one."""
-        n = self.n
-        return np.flatnonzero(self.listed[:n] & np.all((self.box[:n, :3] <= high) & (self.box[:n, 3:] >= low), axis=1))
+        return self.numbers[self._touch(0, low, high)]
+
+    def _touch(self, at, low, high):
+        """The rows whose box (at 0) or cells (at 6) touch this one."""
+        rows = self.rows[:self.used]
+        x = np.flatnonzero((rows[:, at] <= high[0]) & (rows[:, at + 3] >= low[0]) & (rows[:, at + 1] <= high[1]) & (rows[:, at + 4] >= low[1]))
+        return x[(rows[x, at + 2] <= high[2]) & (rows[x, at + 5] >= low[2])]
 
 
 class _Pool:
@@ -666,7 +692,7 @@ class _Pool:
 
     def owner(self, k):
         """The polygon whose points come now, by its number in the search."""
-        self.old, self.k, self.box = len(self.entered), k, self.search.box[k].tolist()
+        self.old, self.k, self.box = len(self.entered), k, self.search.box[k]
         self.found = self.search.found(self.box)
 
     def enter(self, v):
@@ -790,10 +816,12 @@ class _Floors:
                 if changed is None or f.n in fresh or f.n in crowded or np.any(np.all((changed[:, 3:5] >= (x0, y0)) & (changed[:, :2] <= (x1, y1)), axis=1)):
                     ceiling = z1 + ROOM if f.surface is None else max(z1 + ROOM, f.surface + WATER_ROOM)
                     near = search.near((x0, y0, z0 - 1), (x1, y1, ceiling + 1)).tolist()        # 1: a joined floor's plane can pass its corners
-                    found, room = search.found(f.box), None
-                    if found is not None:
+                    near, room = [n for n in near if n != f.n and (f.n, n) not in misses], None
+                    found = search.found(f.box) if near else None
+                    crowded.discard(f.n)
+                    if found is not None and not found[near].all():
                         crowded.add(f.n)
-                    near = [n for n in near if n != f.n and (f.n, n) not in misses and (found is None or found[n])]
+                        near = [n for n in near if found[n]]
                     for n in sorted(near, key=lambda n: search.order(f.box, n)):
                         room = room or _Room(f.ring, f.made, f.surface, self.build, own=True)
                         parts = _cut(room, floors[n].ring)
@@ -1393,27 +1421,24 @@ def link_floors(sides, seen, order, met=None, lone=None):
         portal = _portal(A, e, B, f, near)
         if portal:
             tried.append((a, not near, e, order(a, b), -_ring_area(portal) if near else 0.0, f, b, portal))
-    out = {(a, b): (1, e, None) for (a, e), b in first.items() if (b, a) in pairs or lone(a, b)}
-    if not tried:
-        return out
-    # a portal's middle must be in sight of both polygons
-    middle, eye = np.array([_portal_middle(t[7]) for t in tried]), _float32(np.array([s.point for s in sides]) + [0, 0, LINK_EYE])
-    clear = ~seen.hit(eye[[t[0] for t in tried]], middle) & ~seen.hit(eye[[t[6] for t in tried]], middle)
+    if tried:               # a portal's middle must be in sight of both polygons
+        middle, eye = np.array([_portal_middle(t[7]) for t in tried]), _float32(np.array([s.point for s in sides]) + [0, 0, LINK_EYE])
+        clear = ~seen.hit(eye[[t[0] for t in tried]], middle) & ~seen.hit(eye[[t[6] for t in tried]], middle)
+        tried = [t for t, ok in zip(tried, clear) if ok]
 
     # every polygon on its own, after its shared edges: first the collinear links, then those over a gap; in each pass edge by edge, and on an edge the
     # others in order. The first portal in sight links a pair; a gap portal that the polygon's links so far cover is skipped
-    links, taken = {}, collections.defaultdict(list)
+    links, taken = {(a, b): (1, e, None) for (a, e), b in first.items()}, collections.defaultdict(list)
     for a, e in first:
         A = sides[a]
         p, q = (np.array(A.P[k % len(A.P)]) for k in (e, e + 1))
         taken[a].append(_portal_frame([p, q, q + [0, 0, ROOM], p + [0, 0, ROOM]], A.edges[e]))
-    for a, gap, e, _, _, _, b, portal in sorted((t for t, ok in zip(tried, clear) if ok), key=lambda t: t[:6]):
+    for a, gap, e, _, _, _, b, portal in sorted(tried, key=lambda t: t[:6]):
         if (a, b) not in links and not (gap and _covered(_portal_middle(portal), taken[a])):
             links[a, b] = (4 if gap else 2) | (8 if _step_up(sides[a], portal) else 0), e, portal
             taken[a].append(_portal_frame(portal, sides[a].edges[e]))
-    # at the end a link without its counterpart is dropped; until then it covers like the others
-    out.update((k, t) for k, t in links.items() if k[::-1] in links or lone(*k))
-    return out
+    # at the end a link without its counterpart, of whatever kind, is dropped; until then it covers like the others
+    return {k: t for k, t in links.items() if k[::-1] in links or lone(*k)}
 
 
 def _ring_area(R):

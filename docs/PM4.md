@@ -227,7 +227,7 @@ Corpus counts: 0x01 670,499; 0x02 451,195; 0x04 54,724; 0x0A 64,048; 0x0C 23,411
 <a id="link-rule"></a>**Which links exist (flags 1, 2, A solved; 4, C mostly; `pm4gen.link_floors`).** Shared edges first. Then every polygon on its own: its collinear links, then its links over a gap, each edge by edge, and on an edge the other polygons [in order](#link-order). For polygon A's edge e and
 another polygon B:
 
-1. **Shared edge (1).** Both ends of B's edge are e's ends, reversed, within 10 mm on every axis (the pool's "same point"). No portal. **An edge has one such link** (none of 674,453 in the corpus has two), to the first in the [order](#link-order) of those that have the edge too, and it needs its counterpart: a floor that lies there twice (the bridges of ND_WINTERORC_FORTRESS have their faces double) keeps its links once, and the copy, without a link, [goes](#dropped-polygons).
+1. **Shared edge (1).** Both ends of B's edge are e's ends, reversed, within 10 mm on every axis (the pool's "same point"). No portal. **An edge has one such link** (none of 674,453 in the corpus has two), to the first in the [order](#link-order) of those that have the edge too, and it needs its counterpart, <a id="any-counterpart"></a>**which may be of any kind (verified, 2026-12-30):** links without one are dropped once, at the end, so a shared edge can be answered by a portal over another edge. In 305 files three pairs are so, 46_51 (6116, 6066), 14_50 (133, 279) and 22_18 (20368, 21852); from the recorded floors we make the first and no false link, five other tiles with objects keep theirs, and of 38 whole files only 46_51 changes. A floor that lies there twice (the bridges of ND_WINTERORC_FORTRESS have their faces double) keeps its links once, and the copy, without a link, [goes](#dropped-polygons).
    The edge e, and the pair of polygons, take no other link; the other polygon's edge f may be shared with a third one.
 2. **Collinear (2).** Both ends of B's edge f lie within 0.1 yd of e's plane, measured in float32 as in the [cut](#cut-float32), <a id="portal-corners"></a>**and so do the corners of the clipped portal (verified, 2026-12-30)**, which the clip rounds anew: up to a float32 step farther off than the ends. A portal that fails is no collinear one and the gap is tried. Three pairs whose floors are the file's to the bit hang on it (50_29, 32_37, 42_52: ends 0.0977 to 0.0996, corners 0.1016), all three are gap links in the file; of 1429 recorded pairs near the limit it decides no other. The portal alone without the ends 233 wrong. And f does not run along e: against it, or **square to it** (a product of the two directions of exactly 0 counts), however far away: f may lie wholly beside e (recorded up to 44 yd along the line) or over 5 yd higher; the portal alone decides. **3. Over a gap (4).** f is B's edge most opposed to e.
 4. The link needs [a portal](#portals) of 4 corners or more. Of several edges the first e that sees its portal counts, and there the f with the largest portal.
@@ -507,7 +507,7 @@ Found of recorded, too many, fed with the file's polygons and leaves:
 | interior and waterline, wet | 2133 / 2843, 333 | **2843 / 2843, 0** | 2608 |
 | edge, wet | 1576 / 1668, 216 | **1662 / 1668, 26** | 1590 |
 
-**Open:** 183 too many and 85 missed. When they were 190 and 100, about 170 and 68 of them lay within 8 yd of recorded floors whose object our client files lack (48_37, 47_51, 56_61, 43_24, 48_39, 49_39, all of 31_22), so that its walls block nothing here. Of the others, the smallest witness is 61_02 (polygon 98 edge 2, leaves 600, 604, 605, 706, 707):
+**Open:** 183 too many and 85 missed. When they were 190 and 100, about 170 and 68 of them lay within 8 yd of recorded floors whose object our client files lack (43_24, 48_39, 49_39, all of 31_22; on 48_37, 47_51 and 56_61 it was the [edited inn](#edited-inn), not counted again since), so that its walls block nothing here. Of the others, the smallest witness is 61_02 (polygon 98 edge 2, leaves 600, 604, 605, 706, 707):
 the line ends exactly on a wall in the edge's plane, and the file has it blocked; 50_29 (1933, 1935) and 46_51 (2795) alike. A few ways pass a floor within 0.002 yd of the tolerance (16_32 leaf 5306, 36_21 leaf 15531, 49_39 leaf 1276); two leaves keep the other one of two contacts (49_39 leaf 5686, 48_39 leaf 19628).
 
 <a id="height-loss"></a>**Contact heights off in the last bits come from the ground, not from a rule (2026-12-29).** They are all that differs on 31_36 (4 bytes). Today's ADTs hold the heights relative to each chunk's first vertex, and the change to that form rounded them. Of 41,816 contacts at the ground's height on 105 tiles, 36,796 of 36,871 are right to the bit where it could lose nothing, 3008 of 4945 where it could. Worked out from relative heights, with the chunk's height added last, 34,296 are right for 39,728; the finer copy of a vertex that two chunks share makes 47 better and 38 worse.
@@ -830,10 +830,10 @@ The parts of the arithmetic, one changed at a time (`w_bs.py` scratch: corners t
 
   | | rounded to float32 | the WMO's group files | models |
   |---|---|---|---|
-  | `'53'` | only what is stored: vectors, d, distances, a joined polygon's areas and shares; the upright planes through the cut floor's own edges have their d from the normal before it is stored | all as in the beta of 2.0, build 5991 (854 WMOs) | FARM, TAURENHUTD, WALLPIECESTAIRS01, PVP_TAURENGATE01, MD_GOLDMINE, 60_1's DRAGONISLES_C |
+  | `'53'` | only what is stored: vectors, d, distances, a joined polygon's areas and shares; the upright planes through the cut floor's own edges have their d from the normal before it is stored | all as in the beta of 2.0, build 5991 (855 WMOs) | FARM, TAURENHUTD, WALLPIECESTAIRS01, PVP_TAURENGATE01, MD_GOLDMINE, 60_1's DRAGONISLES_C |
   | `'sse'` | every operation but a length's squares, sum and root; for the triangles of a joined polygon the squares are, and 1 / length is not | new between that beta and 2.4 (185 WMOs), or in the 3.0 archives with MOHD flag 4 not set | TUSKARR_HUT01, 02, 03, WINTERORC_FORGE, HOVEL, WINTERTAUREN_GUARDTOWER, SHIPWRECK_B, DUSKWOOD_BLACKSMITH |
   | `'expression'` | the result of every statement, not the steps inside one: products and partial sums, sp − sq, (q − p) t | new in the 3.0 archives, MOHD flag 4 set | TUSKARR_HUT04, WINTERORC_TOWER, MD_GOLDMINE_VARIANTB, REDRIDGE_HUMAN_FARM, the LUMBERMILLs |
-  | `'24'` | every operation, as in stage 2 on all 307 tiles with triangles | new in patch.MPQ, patch-2.MPQ or patch-3.MPQ (445 WMOs) | WINTERORC_FORTRESS, COUNCILHUT, PVP_ALTERAC_ENT01, TRANSPORTSHIP, CTFNIGHTELF_A, CTFORC_A, NERUBIAN_TEMPLE01, DWARVEN_PVPSNOWTOWER |
+  | `'24'` | every operation, as in stage 2 on all 307 tiles with triangles | new in patch.MPQ, patch-2.MPQ or patch-3.MPQ (444 WMOs) | WINTERORC_FORTRESS, COUNCILHUT, PVP_ALTERAC_ENT01, TRANSPORTSHIP, CTFNIGHTELF_A, CTFORC_A, NERUBIAN_TEMPLE01, DWARVEN_PVPSNOWTOWER |
 
   Right corners of the sharp ones (the recorded height leaves under 4 float32 steps for the corner's z in the model):
 
@@ -978,6 +978,8 @@ The ten the docks of 29_18 lacked, and five on 32_23, came from [scales](#m2-sca
 
 ### Reference generator and chunk diff
 
+<a id="edited-inn"></a>**The model files have to be the client's own.** The extracted client folder used here until 2026-12-30 had an edited GOLDSHIREINN.WMO (13 files of 2021), of which no floor came out. It was the only one of 11,340 WMO files and 1,801 placed M2s that differed from the 3.3.5 archives. With the original (`PM4_WMO_ROOT`) and its age, 2.0, 48_37 is the recorded file byte for byte, and 47_51 (4315) and 17_38 (134) have every floor. It stands on 16_38, 17_38, 32_37, 33_37, 35_37, 36_37, 45_41, 47_51, 48_37 and 56_61: older figures of these tiles, and of links into them, are too low.
+
 `pm4gen.py` rebuilds a tile from the ADT, the WMOs and the M2s and writes a complete PM4 file (`pm4gen.py X_Y FILE`; `tile_file`, `write_pm4`): every chunk in the file's order, with the floors of the neighbour tiles for the links over
 the border. `pm4diff.py X_Y FILE` writes it and compares it with the recorded one field by field. Without a FILE it scores each stage alone, fed with the file's own upstream data.
 
@@ -985,7 +987,7 @@ the border. `pm4diff.py X_Y FILE` writes it and compares it with the recorded on
 tolerance named, of n). MVER, MDBH, MDOS and MDSF are identical on all five. Beyond these:
 
 - **29_18 and 29_19: every chunk** but MPRL and MPRR, whose terrain (the root ADT) we lack;
-- **32_23, 60_1 and 46_52: every chunk**, the whole files byte for byte. Of the 179 tiles with floors and an `_obj0` 20 more: 28_42 and 49_52 (2026-12-30), 16_32, 16_33, 17_32, 17_33, 1_0, 28_38, 28_39, 29_38, 29_39, 29_40, 2_0, 30_41, 36_21, 48_42, 49_42, 50_43, 52_42 and 53_42; 24 others are right but for MPRL and MPRR (2026-12-29).
+- **32_23, 60_1 and 46_52: every chunk**, the whole files byte for byte. Of the 179 tiles with floors and an `_obj0` 21 more: 28_42, 48_37 and 49_52 (2026-12-30), 16_32, 16_33, 17_32, 17_33, 1_0, 28_38, 28_39, 29_38, 29_39, 29_40, 2_0, 30_41, 36_21, 48_42, 49_42, 50_43, 52_42 and 53_42; 24 others are right but for MPRL and MPRR (2026-12-29).
 
 | field | 32_23 | 29_18 | 29_19 | 46_52 | 60_1 |
 |---|---|---|---|---|---|
