@@ -135,6 +135,7 @@ M2_SIGHT_EDGE = 0.1    # yd, in the model: a face of an M2 with a shorter edge t
 
 # ---- links between floors (link_floors; docs/PM4.md, "MSLK: links")
 LINK_WALL = 2.0  # yd: every floor edge carries a wall this tall; a portal is the common part of two facing walls
+WMO_LIQUID_CLEARANCE = 0.5  # yd: what stands up to this far over the surface of a WMO liquid cuts the floor under it
 LINK_WALL_LIQUID = 0.5  # yd: a floor under a liquid has its walls up to the surface, and takes a portal up to this far over it
 LINK_COLLINEAR = 0.1  # yd: flag 2 when both ends of B's edge lie this close to the plane of A's edge, else flag 4
 LINK_REACH = 10.0  # yd: how far apart the boxes of two floors are tried; the rule has no such limit (recorded collinear links reach over 5 yd)
@@ -175,7 +176,7 @@ WMO_OWN_INPLACE = 'passes'
 OWN_CUT_ORDER = 'tree'
 OWN_TREE_LEAF = 2    # a node of _Tree this many whole yards long (high - low) or less is a leaf: a WMO's own cut
 TILE_TREE_DEPTH = 8  # the tree of a tile, for the cut over the tile and its links, is halved this often everywhere; None: the order the polygons were made
-TREE_FIND_MAX = 4096  # a search of the tile's tree, for cutters or links, finds this many polygons at most: leaf by leaf, each polygon once
+TREE_FIND_MAX = 4096  # a search of the tile's tree, for cutters, links or near points, finds this many polygons at most: leaf by leaf, each polygon once
 OWN_PASS_LIMIT = 200  # safety: passes over one list (_own_cut_passes, _list_passes)
 # the writer's finish_polygon (edges under MIN_EDGE collapsed, polygons under MIN_AREA_3D dropped) on each stage-1
 # polygon in model space before stage 2 fans it (5 tiles +26 / -18; the edge limit peaks at MIN_EDGE: 46_52 0.08 6808,
@@ -1728,7 +1729,7 @@ def _height_sides_f32(P, clearance, made, f32=True):
     return (lambda R: [_f32(_dot32(n, q, 'xyz') + d) for q in R]), (lambda R: [-_f32(_dot32(n, q, 'xyz') + top) for q in R])
 
 
-def _clipped_cutter(P, C, clearance, f32=False, made=True):
+def _clipped_cutter(P, C, clearance, f32=False, made=True, surface=None):
     """What is left of cutter C (a ring) over polygon P, or None: C clipped by the vertical planes through P's edges, then by
     P's plane (through vertex 0) and by the plane `clearance` over it. made: see floor_frame."""
     if f32:
@@ -1740,6 +1741,9 @@ def _clipped_cutter(P, C, clearance, f32=False, made=True):
             R = _clip_ring(R, _edge_sides(R, nx, ny, d, f32), CLIP_EPS, f32)
             if R is None:
                 return None
+        if surface is not None:
+            level = _f32(surface + WMO_LIQUID_CLEARANCE)
+            sides = sides[0], lambda R: [_f32(level - q[2]) for q in R]
         for side in sides:
             R = R and _clip_ring(R, side(R), CLIP_EPS, f32)
         return R
@@ -1758,11 +1762,11 @@ def _clipped_cutter(P, C, clearance, f32=False, made=True):
     return R and _clip_ring(R, [(clearance - (q[2] - a * q[0] - b * q[1] - c)) * w for q in R], CLIP_EPS)
 
 
-def _clip_cut_piece(P, C, clearance, finish=True, f32=False, made=True):
+def _clip_cut_piece(P, C, clearance, finish=True, f32=False, made=True, surface=None):
     """Piece P without what lies under cutter C: the parts left (in split order), or None when C does not cut it.
     P is split along the edges of what is left of C over it (_clipped_cutter), in that ring's order; the part inside them
-    all goes."""
-    R = _clipped_cutter(P, C, clearance, f32, made)
+    all goes. surface: the height of the liquid over P, whose clearance then ends WMO_LIQUID_CLEARANCE yd over it."""
+    R = _clipped_cutter(P, C, clearance, f32, made, surface)
     if R is None:
         return None
     if CLIP_EDGE_MIN2 and any((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 + (b[2] - a[2]) ** 2 < CLIP_EDGE_MIN2
@@ -1917,8 +1921,8 @@ def _wmo_pieces(o, others=None, sources=None):
 
 def _pool_stage1(verts, rings, members, tree, ranks):
     """The vertex pool (_PointPool) over a model's polygons in list order, in float32 model coordinates and the model's tree."""
-    pool, out = _PointPool(tree), []
     V = np.asarray(verts, np.float32).astype(np.float64)
+    pool, out = _PointPool(tree, [(V[np.asarray(r)], rank) for r, rank in zip(rings, ranks)]), []
     for r, m, rank in zip(rings, members, ranks):
         ring = V[np.asarray(r)].tolist()
         pool.owner(ring, rank)
@@ -2056,7 +2060,7 @@ def _own_cut(o, L, walk, keep, vertices, tris, polys, g, receiver_sources, cutte
     rings, cutter_groups = [c.ring for c in cutters], [c.group for c in cutters]
     # _export_only: the ordinary collision fan, without the older cuts' floor-only subdivisions
     subdivision = None if o.get('_export_only') else dict(
-        trace=o.get('_trace_subdivision'), raw=L, under=np.array(['surface' in q for q in wmo_floor_faces(o['m']['file'])[4]])[g0], movi=t0, groups=g0, receiver_sources=receiver_sources, cutter_sources=[c.sources for c in cutters],
+        trace=o.get('_trace_subdivision'), raw=L, under=[wmo_floor_faces(o['m']['file'])[4][k].get('surface') for k in g0.tolist()], movi=t0, groups=g0, receiver_sources=receiver_sources, cutter_sources=[c.sources for c in cutters],
         box=models.wmo_box(o['m']['file']), f32=WMO_CLIP_F32 and _own_arithmetic(o['m']['file']))
     passes = WMO_OWN_INPLACE == 'passes' and subdivision is not None
     newer = None if passes else _ruled_out('_snap_era')(o)
@@ -2129,18 +2133,20 @@ class _Tree:
             self.paths[cell] = path
         return path
 
-    def leaves(self):
-        """The leaves in reading order: their low and their high corners."""
+    def leaves(self, low=None, high=None):
+        """The leaves in reading order: their low and their high corners. low, high: only those that this box touches."""
         out, nodes = [], [(self.low, self.high, 0)]
         while nodes:
             a, b, depth = nodes.pop()
+            if low is not None and any(p > v or q < u for p, q, u, v in zip(a, b, low, high)):
+                continue
             k = max((1, 2, 0), key=lambda k: b[k] - a[k])
             if b[k] - a[k] <= self.leaf or depth == self.depth:
                 out.append((a, b))
                 continue
             mid = (a[k] + b[k]) >> 1
             nodes += [(a[:k] + [mid + 1] + a[k + 1:], b, depth + 1), (a, b[:k] + [mid] + b[k + 1:], depth + 1)]
-        return np.array(out).transpose(1, 0, 2)
+        return np.array(out).reshape(-1, 2, 3).transpose(1, 0, 2)
 
 
 class _Finds:
@@ -2199,11 +2205,12 @@ def _own_cut_passes(receivers, receiver_groups, cutters, cutter_groups, *, subdi
         seeds.append((0, row_src[j][0], j, ring(P), None if i is None else ring(cutters[i]), len(row_src[j]) > 1))
     seeds += [(0, cut_src[i][0], -1, None, ring(C), len(cut_src[i]) > 1) for i, C in enumerate(cutters) if i not in used]
     seeds.sort(key=lambda t: t[:3])
-    under = [bool(subdivision['under'][t[1]]) for t in seeds]
+    under = [subdivision['under'][t[1]] for t in seeds]        # the height of the liquid over it, or None
     live = [[_Floor(k, k, row, P, C, (-1, -1), (0, joined, k))] for k, (_, _, row, P, C, joined) in enumerate(seeds)]
     B = np.array([e[0].box for e in live]).reshape(-1, 6)
+    over = [clearance if v is None else max(clearance, v + WMO_LIQUID_CLEARANCE - B[k, 5]) for k, v in enumerate(under)]
     near = [np.flatnonzero(np.all((B[:, 3:5] >= B[k, :2]) & (B[:, :2] <= B[k, 3:5]), axis=1) & (B[:, 5] >= B[k, 2] - 1) &
-                           (B[:, 2] <= B[k, 5] + clearance + 1)).tolist() if seeds[k][2] >= 0 else [] for k in range(len(live))]
+                           (B[:, 2] <= B[k, 5] + over[k] + 1)).tolist() if seeds[k][2] >= 0 else [] for k in range(len(live))]
     if OWN_CUT_ORDER == 'tree':
         cell = _Tree(*subdivision['box'], OWN_TREE_LEAF).first
     else:
@@ -2211,20 +2218,20 @@ def _own_cut_passes(receivers, receiver_groups, cutters, cutter_groups, *, subdi
     made, changed = 0, None
     for _ in range(OWN_PASS_LIMIT):
         touched = set()
-        for e in sorted((e for es in live for e in es if e.row >= 0 and not under[e.seed]), key=lambda e: e.at):
+        for e in sorted((e for es in live for e in es if e.row >= 0), key=lambda e: e.at):
             if changed is not None and e.seed not in changed and changed.isdisjoint(near[e.seed]):
                 continue        # speed: nothing near it changed since it was last tried
-            pool = [c for o in near[e.seed] for c in live[o] if c.cuts_near(e.box, clearance)]
+            pool = [c for o in near[e.seed] for c in live[o] if c.cuts_near(e.box, clearance if under[e.seed] is None else max(clearance, under[e.seed] + WMO_LIQUID_CLEARANCE - e.box[5]))]
             for c in sorted(pool, key=lambda c: (cell(e.box, c.box), c.rank)):
                 if c is e:
                     continue
-                parts = _clip_cut_piece(e.ring, c.cutter, clearance, CLIP_FINISH, subdivision['f32'], bool(any(e.rank[:2])))
+                parts = _clip_cut_piece(e.ring, c.cutter, clearance, CLIP_FINISH, subdivision['f32'], bool(any(e.rank[:2])), under[e.seed])
                 if parts is None:
                     continue
                 touched.add(e.seed)
                 live[e.seed].remove(e)
                 for P in parts:
-                    if newell(np.asarray(P, float))[2] < (WMO_LIQUID_WALKABLE if under[e.seed] else WALKABLE):
+                    if newell(np.asarray(P, float))[2] < (WMO_LIQUID_WALKABLE if under[e.seed] is not None else WALKABLE):
                         continue
                     made += 1
                     live[e.seed].append(_Floor(-made, e.seed, e.row, P, P, (c.seed, c.seed if e.tag[1] < 0 else e.tag[1]), (1, made)))
@@ -2278,16 +2285,39 @@ class _PointPool:
     """Points within TILE_WELD of an earlier one on every axis get its place. The earlier ones are compared as they came in, so near points can
     chain further than TILE_WELD from the pooled one. Of several near ones the one decides whose polygon the search of the tree (_Tree) with the
     asking polygon's box finds first, as for the cutters: leaf by leaf, in a leaf the one made first. Points of one owner (a polygon, the portals
-    of a polygon) never do among themselves: enter() looks at what was there at the last owner()."""
+    of a polygon) never do among themselves: enter() looks at what was there at the last owner(). The search goes through the whole list of
+    polygons, also those whose points are still to come, and ends at TREE_FIND_MAX (_reached): a point of a polygon that it does not get to is not seen."""
 
-    def __init__(self, tree):
-        self.tree, self.points, self.owners, self.old = tree, [], [], 0
+    def __init__(self, tree, listed):
+        """listed: (corners, when it was made) of every polygon, in the order of the owner() calls."""
+        self.tree, self.points, self.owners, self.old, self.found = tree, [], [], 0, None
+        self.made = sorted(range(len(listed)), key=lambda k: listed[k][1])
+        self.low = np.array([np.trunc(np.min(listed[k][0], 0) - 1.0) for k in self.made])
+        self.high = np.array([np.trunc(np.max(listed[k][0], 0) + 1.0) for k in self.made])
         self.entered, self.places, self.of, self.cells = [], [], [], collections.defaultdict(list)
 
     def owner(self, ring, rank):
         """The polygon whose points come now: its corners and when it was made."""
         self.old = len(self.entered)
+        self.found = None
         self.owners.append(((*map(min, zip(*ring)), *map(max, zip(*ring))), rank))
+
+    def _reached(self, k):
+        """Whether the search with the asking polygon's box gets to the owner of point k: leaf by leaf, in a leaf the polygons as they were made."""
+        if self.found is None:
+            box, found = np.array(self.owners[-1][0]), []
+            low, high = self.tree.leaves(np.trunc(box[:3] - 1.0), np.trunc(box[3:] + 1.0))
+            near = np.flatnonzero(np.all((self.low <= high.max(0)) & (self.high >= low.min(0)), axis=1)) if len(low) else np.zeros(0, int)
+            if len(near) <= TREE_FIND_MAX:
+                low, high, found = (), (), near.tolist()
+            for a, b in zip(low, high):
+                here = np.all((self.low[near] <= b) & (self.high[near] >= a), axis=1)
+                found += near[here].tolist()
+                near = near[~here]
+                if len(found) >= TREE_FIND_MAX:
+                    break
+            self.found = {self.made[i] for i in found[:TREE_FIND_MAX]}
+        return self.of[k] in self.found
 
     def _found(self, k):
         box, rank = self.owners[self.of[k]]
@@ -2297,7 +2327,7 @@ class _PointPool:
         """The place of point v (float32 values) in the pool."""
         c = [math.floor(a / TILE_WELD) for a in v]
         near = [k for i in (-1, 0, 1) for j in (-1, 0, 1) for l in (-1, 0, 1) for k in self.cells.get((c[0] + i, c[1] + j, c[2] + l), ())
-                if k < self.old and all(abs(a - b) < TILE_WELD for a, b in zip(self.entered[k], v))]
+                if k < self.old and all(abs(a - b) < TILE_WELD for a, b in zip(self.entered[k], v)) and self._reached(k)]
         if near:
             place = self.places[min(near, key=self._found) if len(near) > 1 else near[0]]
         else:
@@ -2313,7 +2343,7 @@ class _PointPool:
 def _pool_corners(floors, order, tree):
     """The writer's vertex pool (_PointPool) over the polygons in file order, in the tile's tree; 'raw' keeps a polygon's corners from before. floors
     {id(object): polygons} without the ones it leaves nothing of."""
-    pool = _PointPool(tree)
+    pool = _PointPool(tree, [(np.asarray(q['P'], np.float32), q['rank']) for q in order])
     dead = set()
     for q in order:
         q['raw'] = np.asarray(q['P'], np.float32).astype(np.float64)
@@ -2411,6 +2441,14 @@ def _one_list(x, y, objs, cuts=True):
     return _pool_corners(floors, [q for _, q in order], tree) if TILE_WELD else floors
 
 
+def _source_surface(source):
+    """The height of the liquid over a floor of a _Source, as the file has it, or None."""
+    if source.group is None:
+        return None
+    level = wmo_floor_faces(source.obj['m']['file'])[4][source.group].get('surface')
+    return None if level is None else _f32(_f32(source.obj['m']['pos'][1]) + _f32(level))
+
+
 def _is_floor(source, S):
     """An output polygon is flat enough: its Newell normal is not steeper than a floor's."""
     return newell(np.asarray(S, float))[2] >= (WMO_LIQUID_WALKABLE if source.cls & 0x04 else WALKABLE)
@@ -2439,9 +2477,10 @@ def _list_passes(walk, tree=None):
         for e in walk:
             k, b, parts = number[id(e)], e.box, None
             # speed: only a new part, a polygon something changed near in the last pass, or one that did not find all, is looked at again
-            if not e.source.cls & 0x04 and (changed is None or id(e) in fresh or k in crowded or np.any(np.all((changed[:, 3:5] >= b[:2]) & (changed[:, :2] <= b[3:5]), axis=1))):
+            level = _source_surface(e.source)
+            if (changed is None or id(e) in fresh or k in crowded or np.any(np.all((changed[:, 3:5] >= b[:2]) & (changed[:, :2] <= b[3:5]), axis=1))):
                 near = (listed[:n] & np.all((box[:n, 3:5] >= b[:2]) & (box[:n, :2] <= b[3:5]), axis=1) &
-                        (box[:n, 5] >= b[2] - 1) & (box[:n, 2] <= b[5] + M2_CLEARANCE + 1))     # a joined floor's plane can pass its corners
+                        (box[:n, 5] >= b[2] - 1) & (box[:n, 2] <= b[5] + (M2_CLEARANCE if level is None else max(M2_CLEARANCE, level + WMO_LIQUID_CLEARANCE - b[5])) + 1))     # a joined floor's plane can pass its corners
                 near[k] = False
                 found = finds.of(k, listed[:n], place) if finds else None
                 if found is not None:
@@ -2451,7 +2490,7 @@ def _list_passes(walk, tree=None):
                 for c in sorted(np.flatnonzero(near).tolist(), key=order):
                     if (k, c) in misses:
                         continue
-                    parts = _clip_cut_piece(e.ring, entries[c].ring, M2_CLEARANCE, CLIP_FINISH, True, e.made)
+                    parts = _clip_cut_piece(e.ring, entries[c].ring, M2_CLEARANCE, CLIP_FINISH, True, e.made, level)
                     if parts is not None:
                         parts = [Q for Q in parts if _is_floor(e.source, Q)]
                         break
@@ -3063,7 +3102,8 @@ def tile_file(x, y, objs, polys=None, around=None):
     links = tile_links(x, y, polys, objs, around)
     msur, mslk = np.zeros(len(polys), pm4lib.MSUR_DT), np.zeros(sum(map(len, links)), pm4lib.MSLK_DT)
     tree = _Tree(*tile_box(x, y), depth=TILE_TREE_DEPTH)
-    corners, portals, points = {}, _PointPool(tree), _PointPool(tree)
+    listed = [(q['raw'], q['rank']) for q in polys]
+    corners, portals, points = {}, _PointPool(tree, listed), _PointPool(tree, listed)
     msvi, mspi, planes, k = [], [], [], 0
     for i, (q, mine) in enumerate(zip(polys, links)):
         P = [tuple(v) for v in q['P'].tolist()]

@@ -131,5 +131,7 @@ Exact / emitted per tile. Recorded: 29_18 5734, 46_52 9189, 60_1 1048, 32_23 134
 | the finish collapses short edges in one loop round the ring (2026-12-30); 42_49 2 missed, 1 false for 11, 17 (measured scales), the 270 tiles as written the same or better | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
 | the tile's merges look for partners in the tree as well, 4096 at most (2026-12-30); 42_49 all 20,467 floors with none false, no other tile changes | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
 | the clip at the tile's border leaves equal corners to the finish (2026-12-30); 50_29 msur 499 starts at the file's corner, 269 tiles the same | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
+| a floor under a WMO liquid is cut like the others, its clearance ends 0.5 yd over the surface (2026-12-30); 15_37 with STORMWINDHARBOR placed from 16_37's list: 14,739 → 14,771 floors to the bit, none false, of those under the liquid 147 → 179 of 179; 49_51 and 49_28 the same | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
+| the corner pool's search ends at 4096 polygons too (2026-12-30); 42_49 all 74,970 corners for 74,968, no floor changes on another tile | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
 
 Blank cells: unchanged from the row above. Every single step, without the emitted counts: [history](wmo-floor-history.md#how-the-generator-was-built-step-by-step).
