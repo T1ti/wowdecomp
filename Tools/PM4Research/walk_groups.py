@@ -31,7 +31,7 @@ import collections
 import numpy as np
 from pm4lib import *
 import models
-from pm4gen import WALKABLE, directed_merge
+from pm4gen_ruled_out import WALKABLE, directed_merge
 
 OBJECTS = [('48_37', 1138381),   # Human_Barracks
            ('50_29', 2420864),   # Duskwood barracks

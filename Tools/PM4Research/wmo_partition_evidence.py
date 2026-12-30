@@ -26,7 +26,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import collections
 import numpy as np
 import pm4diff as D
-import pm4gen as G
+import pm4gen_ruled_out as G
 import pm4lib as P
 import models as M
 

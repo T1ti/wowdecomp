@@ -13,6 +13,8 @@ Coordinate conventions (see docs/PM4.md, "Coordinates"):
   The MPRR grid is 512 x 512 cells a tile; cell x along the file's x (world -Y), cell y along world -X.
   ADT and PM4 tile X_Y are the same tile.
 """
+import collections
+import itertools
 import os
 import glob
 import struct
@@ -401,3 +403,25 @@ def objects(x, y, raw=False):
         if not raw:
             m['scale'] = source_scale(m['file'], m['rot'], m['scale'])
     return out
+
+
+# ---- matching corners to a file
+
+CORNER_TOL = .006  # yd: measurement tolerance (NearPoints)
+
+
+class NearPoints:
+    """Grid lookup of points within CORNER_TOL."""
+    def __init__(self, points):
+        self.points = points
+        self.cells = collections.defaultdict(list)
+        for i, cell in enumerate(np.floor(points / CORNER_TOL).astype(int)):
+            self.cells[tuple(cell)].append(i)
+
+    def nearby(self, point):
+        lo = np.floor(point / CORNER_TOL - 1).astype(int)
+        hi = np.floor(point / CORNER_TOL + 1).astype(int)
+        for cell in itertools.product(*(range(a, b + 1) for a, b in zip(lo, hi))):
+            for i in self.cells.get(cell, ()):
+                if np.linalg.norm(self.points[i] - point) <= CORNER_TOL:
+                    yield i

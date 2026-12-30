@@ -2,6 +2,7 @@
 
 How WMO floor scores are measured, and what each rule changed. The rules themselves are in `docs/PM4.md`; the witnesses and tests of replaced rules are in
 [wmo-floor-history.md](wmo-floor-history.md). **Add a row here whenever a rule is adopted.**
+A flag named here that `pm4gen.py` lacks is one of `pm4gen_ruled_out.py`, the generator as it was until 2026-12-30.
 
 Scorer:
 `wmo_floor_compare.py`, one-to-one matching of recorded MSUR floors (`(cls & 0x14) == 0x10`) to generated rings,

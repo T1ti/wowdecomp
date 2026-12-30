@@ -26,7 +26,8 @@ import numpy as np
 import pm4diff as D
 import models
 import pm4gen as G
-from pm4lib import Pm4, pm4_path
+import pm4gen_ruled_out as older
+from pm4lib import NearPoints, Pm4, pm4_path
 
 TOL = 0.006
 TILE = 1600 / 3
@@ -77,10 +78,10 @@ def main():
 
     W = np.concatenate([G.to_stored(o['tris'].reshape(-1, 3)).reshape(-1, 3, 3) for o in objs if o['kind'] == 'wmo'])
     V = W.reshape(-1, 3)
-    vnear = G.NearPoints(V)
+    vnear = NearPoints(V)
     mesh = np.concatenate([np.stack([W[:, i], W[:, (i + 1) % 3]], 1) for i in range(3)])
     GC = np.concatenate(gen)
-    gnear = G.NearPoints(GC)
+    gnear = NearPoints(GC)
     gseg = segments(gen)
 
     def model_corner(v):
@@ -137,7 +138,7 @@ def corners(p, objs, obs, mp, gen, model_corner, gen_vertex, gseg):
             n = np.cross(L[:, 1] - L[:, 0], L[:, 2] - L[:, 0])
             walk = n[:, 2] / np.maximum(np.linalg.norm(n, axis=1), 1e-12) >= G.WALKABLE
             V, inv = np.unique(L.reshape(-1, 3), axis=0, return_inverse=True)
-            cache[u] = [V[r] for r in G.directed_merge(V, inv.reshape(-1, 3), g, walk, G.WMO_CUTTER_STRAIGHT)]
+            cache[u] = [V[r] for r in older.directed_merge(V, inv.reshape(-1, 3), g, walk, older.WMO_CUTTER_STRAIGHT)]
         return cache[u]
 
     def local(v, o):
@@ -159,7 +160,7 @@ def corners(p, objs, obs, mp, gen, model_corner, gen_vertex, gseg):
         q = local(v, o)
         ext = False
         for P in own_cutters(o):
-            fn, fd = G.fit_plane(P)
+            fn, fd = older.fit_plane(P)
             h = (fd - fn[:2] @ q[:2]) / fn[2] - q[2]
             for k in range(len(P)):
                 A, B = P[k], P[(k + 1) % len(P)]
@@ -175,13 +176,13 @@ def corners(p, objs, obs, mp, gen, model_corner, gen_vertex, gseg):
         if ext:
             return 'on the extension of an own cutter edge'
         for P in own_cutters(o):
-            fn, fd = G.fit_plane(P)
+            fn, fd = older.fit_plane(P)
             if inside(np.r_[q[:2], (fd - fn[:2] @ q[:2]) / fn[2]], P) and abs((fd - fn[:2] @ q[:2]) / fn[2] - q[2] - 2.0) < 0.02:
                 return '2 yd under an own cutter'
         for o2, T in placed:
             if o2 is o:
                 continue
-            for C in G.cutter_polygons(o2):
+            for C in older.cutter_polygons(o2):
                 C = G.to_stored(C)
                 if C[:, 0].max() < v[0] - 0.01 or C[:, 0].min() > v[0] + 0.01 or C[:, 1].max() < v[1] - 0.01 or C[:, 1].min() > v[1] + 0.01:
                     continue

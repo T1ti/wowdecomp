@@ -17,7 +17,7 @@ Run as a script it checks whether a floor partition is merge-maximal: `python -I
 
 Usage (before scoring with any pm4gen benchmark):
 
-    import pm4gen as G, pm4navmesh as N
+    import pm4gen_ruled_out as G, pm4navmesh as N
     N.install(G, passes=('t32',), stages=('final',), pick='first')
 
 stages: which directed_merge calls get the pass: 'precut' (the WMO merge before the own cut), 'stage1' (the merge
@@ -34,7 +34,7 @@ OPTS = {}
 _ORIG = None
 _LINES = {}
 
-# the source text of each merge call in pm4gen.py and pm4gen_ruled_out.py
+# the source text of each merge call in pm4gen_ruled_out.py
 STAGE_PATTERNS = {
     'precut': r'rings = directed_merge\(vertices, tris\[order\]',
     'stage1': r'rings = directed_merge\(verts, loops, _surface_class',
@@ -172,7 +172,7 @@ def three_two(G, V, T, loops, groups, members, mode, eps, stol, ptol, max_corner
 
 def merge(vertices, triangles, groups, walkable, straight='drop', track=None, eps=None, stol=None, tverts=None,
           plane_tol=None, max_corners=10, **kw):
-    import pm4gen as G
+    import pm4gen_ruled_out as G
     tr = []
     out = _ORIG(vertices, triangles, groups, walkable, straight, track=tr, eps=eps, stol=stol, tverts=tverts,
                 plane_tol=plane_tol, max_corners=max_corners, **kw)
@@ -215,11 +215,10 @@ def install(G, passes=('t32',), stages=('final',), pick='first'):
     OPTS.clear()
     OPTS.update(passes=tuple(passes), stages=tuple(stages), pick=pick, applied={})
     _LINES.clear()
-    for path in (G.__file__, G._RULED_OUT_PATH):
-        with open(path, encoding='utf-8') as f:
-            src = f.read().splitlines()
-        for tag, pat in STAGE_PATTERNS.items():
-            _LINES.setdefault(tag, set()).update((path, k + 1 + d) for k, line in enumerate(src) if re.search(pat, line) for d in range(4))
+    with open(G.__file__, encoding='utf-8') as f:
+        src = f.read().splitlines()
+    for tag, pat in STAGE_PATTERNS.items():
+        _LINES[tag] = {(G.__file__, k + 1 + d) for k, line in enumerate(src) if re.search(pat, line) for d in range(4)}
     missing = [tag for tag, lines in _LINES.items() if not lines]
     assert not missing, 'STAGE_PATTERNS match no merge call: %s' % missing
     if _ORIG is None:
@@ -269,7 +268,7 @@ def main():
     from pathlib import Path
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import pm4diff as D
-    import pm4gen as G
+    import pm4gen_ruled_out as G
     import pm4lib as P
     for tile in sys.argv[1:]:
         x, y = map(int, tile.split('_'))

@@ -340,6 +340,7 @@ for x, y, f in tiles():
 if os.environ.get('WOW_CLIENT_ROOT'):
     import walk_groups as wg
     import pm4gen as pg
+    import pm4gen_ruled_out as older
     for tile, uid in [('48_18', 2727133), ('48_37', 1138381), ('50_29', 2420864)]:
         m = wg.placement(tile, uid)
         ids, V = wg.collision_triangles(m)
@@ -374,12 +375,12 @@ if os.environ.get('WOW_CLIENT_ROOT'):
         nz = N[:, 2] / np.maximum(np.linalg.norm(N, axis=1), 1e-12)
         P, pid, edge = wg.piece_points(V, R['PC'], np.random.default_rng(2), density=3.0)
         P, pid = P[~edge], pid[~edge]
-        Tu, Iu = pg.raycast(P + [0, 0, 0.02], [0, 0, 1.0], V)
+        Tu, Iu = older.raycast(P + [0, 0, 0.02], [0, 0, 1.0], V)
         ex = (Iu >= 0) & (nz[np.maximum(Iu, 0)] >= pg.WALKABLE) & (Tu < 2.0)
         back = np.zeros(len(P), int)
         for ang in np.arange(8) * np.pi / 4:
             d = np.array([np.cos(ang), np.sin(ang), 0.0])
-            T_, I_ = pg.raycast(P + [0, 0, 0.5], d, V)
+            T_, I_ = older.raycast(P + [0, 0, 0.5], d, V)
             back += (I_ >= 0) & ((N[np.maximum(I_, 0)] @ d) > 0)
         ex |= back >= 6
         for g in set(R['comp'].tolist()):
@@ -418,7 +419,7 @@ if os.environ.get('WOW_CLIENT_ROOT'):
 # ---- the HumanTwoStory bench (docs/PM4.md "Cuts inside floors"): forward MOVI order makes the file's three stage-1
 # polygons with the merge's corner test (v369 lies 0.135 mm inside v353-v371)
 if os.environ.get('WOW_CLIENT_ROOT'):
-    import pm4gen as pg_
+    import pm4gen_ruled_out as pg_
     name_ = chr(92).join(['WORLD', 'WMO', 'AZEROTH', 'BUILDINGS', 'WESTFALL_HUMANTWOSTORY', 'WESTFALL_HUMANTWOSTORY.WMO'])
     g_, t_, L_, f_, gs_ = pg_.wmo_collision(name_)
     if len(L_):
@@ -448,7 +449,7 @@ if os.environ.get('WOW_CLIENT_ROOT'):
     obs = [p31.polygon(i) for i in np.flatnonzero((p31.msur['cls'] & 0x14 == 0x10) & (p31.msur['objZ'] == ship['key']))]
     count('31_23 ship 1092186, tilted: walkable faces picked in the model, not as placed; polygons reproduced (139 expected)', len(pd.match_polygons(obs, [q['P'] for q in pg.wmo_floors(31, 23, ship)])[0]), len(obs))
     W_ = np.floor((np.stack([p.mprl['p'][:, 2] - 23 * TILE, p.mprl['p'][:, 0] - 32 * TILE]) / pg.CELL)).astype(int).clip(0, 511)
-    under_ = np.array([pg.plane_z(p.msur['nrm'][r['surface']], p.msur['d'][r['surface']], r['p'][2], r['p'][0]) for r in p.mprl])
+    under_ = np.array([older.plane_z(p.msur['nrm'][r['surface']], p.msur['d'][r['surface']], r['p'][2], r['p'][0]) for r in p.mprl])
     under_ = np.where(p.mprl['edge'] >= 0, np.maximum(under_, det['gz'][W_[0], W_[1]]), det['gz'][W_[0], W_[1]])
     count('32_23 MPRL heights: the ground of the cell as the bake reads it (pm4gen.cell_ground), on an edge the plane when it is higher (< 0.01 yd; 1 off expected)', int((abs(under_ - p.mprl['p'][:, 1]) < .01).sum()), len(under_))
     leaves_, raw_, leaf_ = pd.blizzard_leaves(p)
@@ -538,7 +539,7 @@ if os.environ.get('WOW_CLIENT_ROOT'):
     count('32_23 MSUR M2 section: polygons in the head (descending MDDF rows) are the cut ones', head_ok, head_n)
     count('32_23 MSUR M2 section: polygons in the body (ascending rows) are the uncut ones', body_ok, body_n)
     # straight corners: the 11 windmills keep t210 alone exactly when the merged corner bends inward by more than
-    # pm4gen.STRICT_EPS in float32 stored xy
+    # pm4gen_ruled_out.STRICT_EPS in float32 stored xy
     import models as md
     mills_ = [o for o in objs if 'WESTFALLWINDMILL' in o['m']['file'].upper()]
     Vm, Im = md.m2_collision(mills_[0]['m']['file'])
@@ -547,10 +548,10 @@ if os.environ.get('WOW_CLIENT_ROOT'):
     for o in mills_:
         S32_ = pg.to_stored(md.place(Vm, o['m'])).astype(np.float32).astype(np.float64)
         a_, c_, d_ = S32_[Im[200][0]], S32_[Im[210][0]], S32_[Im[210][1]]
-        bend = pg.reflex_offset(np.array([a_, c_, d_]))[1]
+        bend = older.reflex_offset(np.array([a_, c_, d_]))[1]
         alone = any(len(p.polygon(i)) == 3 and np.min(np.linalg.norm(p.polygon(i) - S32_[Im[210][0]], axis=1)) < 0.01 and
                     np.min(np.linalg.norm(p.polygon(i) - S32_[Im[210][1]], axis=1)) < 0.01 for i in np.flatnonzero(p.msur['cls'] == 3))
-        t210_ok += alone == (bend > pg.STRICT_EPS)
+        t210_ok += alone == (bend > older.STRICT_EPS)
     count('32_23 windmills: t210 left alone exactly when the merge would bend a corner inward > 0.2 mm (float32 xy)', t210_ok, len(mills_))
     # the 2 yd cut under the windmill's top floor
     top_ok = 0

@@ -21,7 +21,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import models as M
 import pm4diff as D
-import pm4gen as G
+import pm4gen_ruled_out as G
 import pm4lib as P
 
 TOL = 0.006

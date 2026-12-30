@@ -257,7 +257,7 @@ def match_polygons(observed, generated):
     Keep the cyclic-shift, winding and corner tolerance of the original WMO floor benchmark."""
     if not observed or not generated:
         return {}, set()
-    first = G.NearPoints(np.array([q[0] for q in observed]))
+    first = NearPoints(np.array([q[0] for q in observed]))
     choices = []
     for P in generated:
         candidates = {}
@@ -265,7 +265,7 @@ def match_polygons(observed, generated):
             for i in first.nearby(v):
                 if len(P) != len(observed[i]):
                     continue
-                if np.all(np.linalg.norm(np.roll(P, -k, axis=0) - observed[i], axis=1) <= G.CORNER_TOL):
+                if np.all(np.linalg.norm(np.roll(P, -k, axis=0) - observed[i], axis=1) <= CORNER_TOL):
                     candidates[i] = candidates.get(i, False) or k == 0
         choices.append(candidates)
 
@@ -333,7 +333,7 @@ def diff_mslk(x, y, p, objs):
     polys = [p.polygon(i) for i in range(len(p.msur))]
     t0 = time.time()
     # on an edge the others by index here: when they were made is not in the file
-    links = G.link_floors(polys, G.sight(objs), lambda a, b: b, p.mscn[:len(polys)])
+    links = G.link_floors([G._Side(q, True, point=c) for q, c in zip(polys, p.mscn)], G.sight(objs), lambda a, b: b)
     own = p.link_owner()
     real = {}
     for j, r in enumerate(p.mslk):
@@ -375,7 +375,7 @@ def diff_file(x, y, p, g, around=None):
     P, Q = [p.polygon(i) for i in range(len(p.msur))], [g.polygon(i) for i in range(len(g.msur))]
     pairs, same0 = match_polygons(P, Q)
     back = {j: i for i, j in pairs.items()}
-    turn = {i: 0 if i in same0 else next(k for k in range(len(P[i])) if np.all(np.linalg.norm(np.roll(Q[j], -k, 0) - P[i], axis=1) <= G.CORNER_TOL))
+    turn = {i: 0 if i in same0 else next(k for k in range(len(P[i])) if np.all(np.linalg.norm(np.roll(Q[j], -k, 0) - P[i], axis=1) <= CORNER_TOL))
             for i, j in pairs.items()}
     M = sorted(pairs.items())
     print('MSUR')

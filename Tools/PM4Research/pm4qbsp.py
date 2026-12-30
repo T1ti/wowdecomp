@@ -5,7 +5,7 @@ TryMergeWinding / MergeFaceToList / MergeNodeFaces, ClipWindingEpsilon, Subtract
 recipes built on them (Tozour, AI Game Programming Wisdom, 2002). This module re-implements those routines and installs
 them into pm4gen in place of its fitted equivalents, so pm4gen's loading, placement and scoring stay shared:
 
-    import pm4gen as G, pm4qbsp as Q
+    import pm4gen_ruled_out as G, pm4qbsp as Q
     Q.install(G, merge='q2', metric='up', eps=0.005)
 
 Every option left at None keeps pm4gen's own routine. Scoring: any pm4gen benchmark (wmo_floor_compare.py, pm4diff.py)
@@ -58,7 +58,7 @@ def try_merge(V, T, f1, f2, i, j, pn_mode, eps_r, eps_s, start):
     if pn_mode == 'up':
         pn = np.array([0.0, 0.0, 1.0])
     else:
-        from pm4gen import plane_normal
+        from pm4gen_ruled_out import plane_normal
         pn = plane_normal(V[list(f1)])
     rm, sm = OPTS.get('refuse_metric', 'far'), OPTS.get('straight_metric', 'far')
     # corner p1: back -> p1 -> far
@@ -96,7 +96,7 @@ def _edge_map(loop):
 def qbsp_merge(vertices, triangles, groups, walkable, straight='drop', track=None, eps=None, stol=None, tverts=None,
                plane_tol=None, max_corners=10, **_):
     """Drop-in for pm4gen.directed_merge with the qbsp join and list structure (OPTS)."""
-    import pm4gen as G
+    import pm4gen_ruled_out as G
     V = np.asarray(vertices, np.float64)
     T = V if tverts is None else np.asarray(tverts, np.float64)
     if OPTS.get('eps') == 'map':
@@ -235,7 +235,7 @@ def qbsp_merge(vertices, triangles, groups, walkable, straight='drop', track=Non
 def clip_winding(poly, n, d, eps=None):
     """ClipWindingEpsilon: (front, back) of a convex polygon (list of points) by n.q = d; on-points go to both sides,
     crossings run from the edge's start in winding order, axis-aligned planes are snapped."""
-    import pm4gen as G
+    import pm4gen_ruled_out as G
     eps = (OPTS.get('clip_eps') if OPTS.get('clip_eps') is not None else G.CUT_EPS) if eps is None else eps
     f32 = OPTS.get('clip_f32')
     pts = [np.asarray(q, np.float64) for q in poly]
