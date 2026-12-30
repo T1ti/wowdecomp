@@ -95,9 +95,9 @@ NOTES = {
         'Path graph lines (pathingGraph 1) starting away from the middle of their floor polygon.',
     'MSLK flag 0x04 (target edge not collinear)':
         'Pale cyan portals, on objects that are still placed. What the two polygons share at that edge.',
-    'MSLK bit 0x10 (WMO-only, unexplained)':
-        'Portals on WMOs that are still placed (bit 0x10 has no colour of its own; the portal is red, blue or pale '
-        'cyan by its other bits). What sets these edges apart: doors, thresholds, group boundaries?',
+    'MSLK bit 0x10 (destructible buildings)':
+        'Links whose two polygons both belong to a destructible building (MDSF lists them); only 00_00 has them. Bit '
+        '0x10 has no colour of its own; the portal is red, blue or pale cyan by its other bits.',
     'MPRL contacts far from the ground (> 2 yd along the ground normal)':
         'Ground contacts well off a not-too-steep ground. On near-vertical cliffs a vertical gap is expected, so '
         'the distance is measured along the ground normal; contacts on a liquid surface are left out.',
@@ -199,7 +199,7 @@ for x, y, f in tiles():
     own = p.link_owner()
     first, cnt = p.portal_window()
     have_obj = os.path.exists(adt_path(x, y, '_obj0'))
-    for flag, name in ((0x04, 'MSLK flag 0x04 (target edge not collinear)'), (0x10, 'MSLK bit 0x10 (WMO-only, unexplained)')):
+    for flag, name in ((0x04, 'MSLK flag 0x04 (target edge not collinear)'), (0x10, 'MSLK bit 0x10 (destructible buildings)')):
         # only links whose polygon belongs to a WMO that is still placed, so the object is there to look at
         ok = np.isin(p.msur['objZ'][own], np.array(sorted(placed), np.uint32)) if have_obj else np.zeros(len(own), bool)
         js = np.where(((p.mslk['flags'] & flag) > 0) & ok & (p.mslk['tile'] == me))[0]

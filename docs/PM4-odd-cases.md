@@ -169,9 +169,9 @@ Pale cyan portals, on objects that are still placed. What the two polygons share
 - tile 2_2: MSLK 341 (flags 0x04) from MSUR 106 to 99 at 15978.7 15987.3 19.5; `camGoto 15938.7 15987.3 49.5 0 -35`
 - tile 2_2: MSLK 2027 (flags 0x04) from MSUR 652 to 653 at 15665.5 15951.5 23.4; `camGoto 15625.5 15951.5 53.4 0 -35`
 
-## MSLK bit 0x10 (WMO-only, unexplained)
+## MSLK bit 0x10 (destructible buildings)
 
-Portals on WMOs that are still placed (bit 0x10 has no colour of its own; the portal is red, blue or pale cyan by its other bits). What sets these edges apart: doors, thresholds, group boundaries?
+Links whose two polygons both belong to a destructible building (MDSF lists them); only 00_00 has them. Bit 0x10 has no colour of its own; the portal is red, blue or pale cyan by its other bits.
 
 - tile 0_0: MSLK 0 (flags 0x12) from MSUR 0 to 3818 at 16744.4 16917.2 5.4; `camGoto 16704.4 16917.2 35.4 0 -35`
 - tile 0_0: MSLK 6514 (flags 0x11) from MSUR 2247 to 2245 at 16847.9 16921.0 17.7; `camGoto 16807.9 16921.0 47.7 0 -35`
