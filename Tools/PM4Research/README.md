@@ -16,6 +16,8 @@ checks it against Blizzard's files. Needs Python 3 and numpy. Run every script w
 |---|---|
 | `pm4gen.py` | **The generator.** `python -I pm4gen.py 32_23 OUT.pm4`. Its docstring says how the parts fit; `docs/PM4.md` "shared-parts" why they are these |
 | `pm4diff.py` | **Compares** its output with the recorded file, every field of every chunk: `python -I pm4diff.py 32_23 OUT.pm4`. Without a file each stage alone, fed with the recorded input: `python -I pm4diff.py 32_23 [--stage mprr\|mscn\|mprl\|mslk\|floors]` |
+| `compare_files.py` | **Whole folders of files,** of `pm4gen.py` or the C++ tool ([`docs/MakePathing.md`](../../docs/MakePathing.md)): against the recorded ones, or with `--check` whether those of any map are sound |
+| `reference_inputs.py` | Writes the inputs that the C++ tool needs to make the development map as it was recorded |
 | `wmo_floor_compare.py` | **Before and after a change:** WMO floors gained and lost per placement. `python -I wmo_floor_compare.py 32_23 29_19 --save before.json`, then `--baseline before.json` |
 | `verify.py` | **Re-checks the claims** of `docs/PM4.md` against all files, a line per claim with passed / total. `--quick` takes about two minutes |
 | `odd_cases.py` | Writes [`docs/PM4-odd-cases.md`](../../docs/PM4-odd-cases.md): places worth a look in the editor, with `camGoto` lines |
