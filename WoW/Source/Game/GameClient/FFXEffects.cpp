@@ -467,8 +467,7 @@ void PassNetherBlur::Execute() {
         this->m_noiseTables[NOISE_TABLE_ROLE::REGENERATE] = oldest;
 
         for (uint32_t i = 0; i < 36; i++) {
-            uint32_t bits = (CRandom::uint32_(this->m_seed) & rmant) | rexp;
-            float random = *reinterpret_cast<float*>(&bits) - 1.0f;
+            float random = CRandom::ufloat_(this->m_seed);
             this->m_noiseTables[NOISE_TABLE_ROLE::REGENERATE][i] = static_cast<float>(fmod(random + random - 1.0f, 1.0));
         }
     }

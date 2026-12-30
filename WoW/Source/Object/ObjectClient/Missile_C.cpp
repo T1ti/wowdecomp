@@ -2013,12 +2013,9 @@ void CMissile::FireMissiles(const C3Vector* position) {
     this->m_fireTime = OsGetAsyncTimeMs();
     this->m_initialDistance = CMath::sqrt_(delta.x * delta.x + delta.z * delta.z + delta.y * delta.y);
 
-    uint32_t bits = (CRandom::uint32_(g_rndSeed) & rmant) | rexp;
-    this->m_random[0] = *reinterpret_cast<float*>(&bits) - 1.0f;
-    bits = (CRandom::uint32_(g_rndSeed) & rmant) | rexp;
-    this->m_random[1] = *reinterpret_cast<float*>(&bits) - 1.0f;
-    bits = (CRandom::uint32_(g_rndSeed) & rmant) | rexp;
-    this->m_random[2] = *reinterpret_cast<float*>(&bits) - 1.0f;
+    this->m_random[0] = CRandom::ufloat_(g_rndSeed);
+    this->m_random[1] = CRandom::ufloat_(g_rndSeed);
+    this->m_random[2] = CRandom::ufloat_(g_rndSeed);
 
     this->m_lastModelPos = C3Vector(this->m_position.x - delta.x, this->m_position.y - delta.y, this->m_position.z - delta.z);
     this->m_smoothDirection = C3Vector(0.0f, 0.0f, 0.0f);

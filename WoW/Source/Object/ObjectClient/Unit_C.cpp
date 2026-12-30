@@ -7697,22 +7697,7 @@ void CGUnit_C::GetSwimMatrix(C44Matrix& matrix) const {
     C33Matrix rotation(1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f);
     rotation.FromEulerAnglesZYX(-(TWO_PI - this->GetRenderFacing()), TWO_PI - this->m_movementData.GetPitch(), 0.0f);
 
-    matrix.a0 = rotation.a0;
-    matrix.a1 = rotation.a1;
-    matrix.a2 = rotation.a2;
-    matrix.a3 = 0.0f;
-    matrix.b0 = rotation.b0;
-    matrix.b1 = rotation.b1;
-    matrix.b2 = rotation.b2;
-    matrix.b3 = 0.0f;
-    matrix.c0 = rotation.c0;
-    matrix.c1 = rotation.c1;
-    matrix.c2 = rotation.c2;
-    matrix.c3 = 0.0f;
-    matrix.d0 = 0.0f;
-    matrix.d1 = 0.0f;
-    matrix.d2 = 0.0f;
-    matrix.d3 = 1.0f;
+    matrix = C44Matrix(rotation);
     matrix.Scale(this->GetTrueScale());
 
     C3Vector position = this->GetPosition();
@@ -22158,22 +22143,7 @@ void CGUnit_C::ComputeSmoothedSwimMatrix(C44Matrix* matrix, float elapsed, int32
 
     C33Matrix rotation;
     rotation.FromEulerAnglesZYX(-(TWO_PI - this->m_smoothFacingTarget), TWO_PI - this->m_smoothSwimPitch, this->m_smoothSwimRoll);
-    matrix->a0 = rotation.a0;
-    matrix->a1 = rotation.a1;
-    matrix->a2 = rotation.a2;
-    matrix->a3 = 0.0f;
-    matrix->b0 = rotation.b0;
-    matrix->b1 = rotation.b1;
-    matrix->b2 = rotation.b2;
-    matrix->b3 = 0.0f;
-    matrix->c0 = rotation.c0;
-    matrix->c1 = rotation.c1;
-    matrix->c2 = rotation.c2;
-    matrix->c3 = 0.0f;
-    matrix->d0 = 0.0f;
-    matrix->d1 = 0.0f;
-    matrix->d2 = 0.0f;
-    matrix->d3 = 1.0f;
+    *matrix = C44Matrix(rotation);
     matrix->Scale(this->GetTrueScale());
     C3Vector position = this->GetPosition();
     matrix->d0 = position.x;

@@ -159,8 +159,7 @@ int32_t CM2Cache::Initialize(uint32_t flags) {
     CRndSeed seed(high | static_cast<uint16_t>(rand()));
 
     for (uint32_t i = 0; i < sizeof(s_randomTable) / sizeof(s_randomTable[0]); i++) {
-        uint32_t bits = (CRandom::uint32_(seed) & rmant) | rexp;
-        s_randomTable[i] = *reinterpret_cast<float*>(&bits) - 1.0f;
+        s_randomTable[i] = CRandom::ufloat_(seed);
     }
 
     CParticleEmitter2::Init();
