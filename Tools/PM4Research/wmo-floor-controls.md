@@ -129,5 +129,7 @@ Exact / emitted per tile. Recorded: 29_18 5734, 46_52 9189, 60_1 1048, 32_23 134
 | of several near corners the pool takes the one whose polygon the tree finds first (2026-12-30); 22_21 3468 of 3468, 28 of 28 such corners for 25 | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
 | only the height of an M2 triangle's first corner is summed (y + z) + x (2026-12-30); 43_39 6047 of 6047, 49_39 +2 floors, −3 false | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
 | the finish collapses short edges in one loop round the ring (2026-12-30); 42_49 2 missed, 1 false for 11, 17 (measured scales), the 270 tiles as written the same or better | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
+| the tile's merges look for partners in the tree as well, 4096 at most (2026-12-30); 42_49 all 20,467 floors with none false, no other tile changes | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
+| the clip at the tile's border leaves equal corners to the finish (2026-12-30); 50_29 msur 499 starts at the file's corner, 269 tiles the same | 5734 / 5734 | 9189 / 9189 | 1349 / 1349 | | 766 / 766 | 0 |
 
 Blank cells: unchanged from the row above. Every single step, without the emitted counts: [history](wmo-floor-history.md#how-the-generator-was-built-step-by-step).

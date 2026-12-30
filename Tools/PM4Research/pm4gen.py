@@ -871,14 +871,6 @@ def turns(points):
     return before[:, 0] * delta[:, 1] - before[:, 1] * delta[:, 0]
 
 
-def _drop_repeats(ring):
-    """The ring (a list of 3D points) without corners equal to the one before."""
-    t = [tuple(v.tolist()) if isinstance(v, np.ndarray) else tuple(v) for v in ring]
-    if len(ring) < 2 or all(t[i] != t[i - 1] for i in range(len(t))):
-        return ring
-    return [v for i, v in enumerate(ring) if t[i] != t[i - 1]]
-
-
 def _has_area(ring, least=1e-9):
     """area3d(ring) > least, in plain floats (most calls of the cut); too close to call goes to area3d."""
     t = [tuple(v.tolist()) if isinstance(v, np.ndarray) else tuple(v) for v in ring]
@@ -1550,21 +1542,29 @@ def _boxes_touch(a, b):
     return all(p <= q for p, q in zip(a[0], b[1])) and all(p <= q for p, q in zip(b[0], a[1]))
 
 
-def _ring_merge(rings, classes, made=None, ranks=None, tol=None):
+def _ring_merge(rings, classes, made=None, ranks=None, tol=None, tree=None):
     """The directed merge: [(ring, members)]. Receivers are visited in list order; each grows while it can: across its edges in order from corner 0,
     the donor is the first polygon of the same class that shares exactly that edge, whose corners all lie within PLANE_TOL of the receiver's plane
     (floor_frame), and the joined ring must stay convex with 3 corners or more (_join_turns). On an edge the first one made comes first, as for the cut:
     by ranks (default: list order), then those that this merge has joined. Partners are found through their boxes, without a tolerance: a polygon whose
     box, of its corners as they are now, does not touch the receiver's is not seen, also when their corners would match.
     Rings keep their own corners: two match when they are within tol on every axis; at a joint
-    the receiver's corners stay, so its later corner tests use them. made: per ring, whether a merge or a cut made it (floor_frame); None: all."""
+    the receiver's corners stay, so its later corner tests use them. made: per ring, whether a merge or a cut made it (floor_frame); None: all.
+    tree: the _Tree the partners come out of; a search ends at TREE_FIND_MAX polygons (_Finds), of which the joined ones were made last."""
     tol = RING_MERGE_TOL if tol is None else tol
     near = lambda p, q: abs(p[0] - q[0]) < tol and abs(p[1] - q[1]) < tol and abs(p[2] - q[2]) < tol
     cell = lambda q: tuple(math.floor(a / tol) for a in q)
     loops, members, boxes, cells = {}, {}, {}, collections.defaultdict(collections.Counter)
+    n = len(rings)
+    finds, listed, place = _Finds(tree, n) if tree and n > TREE_FIND_MAX else None, np.zeros(n, bool), np.arange(n)
+    if ranks:
+        place[sorted(range(n), key=lambda k: ranks[k])] = np.arange(n)
 
     def enter(i, sign):
         boxes[i] = [min(c) for c in zip(*loops[i])], [max(c) for c in zip(*loops[i])]
+        if finds:
+            listed[i] = sign > 0
+            finds.enter(i, np.concatenate(boxes[i])) if sign > 0 else finds.leave(i)
         for q in loops[i]:
             c = cells[cell(q)]
             c[i] += sign
@@ -1586,12 +1586,12 @@ def _ring_merge(rings, classes, made=None, ranks=None, tol=None):
             frame = floor_frame(loop, made is None or made[i] or len(members[i]) > 1)
             if not frame:
                 break
-            joined, by_corner, box = None, [around(q) for q in loop], boxes[i]
+            joined, by_corner, box, found = None, [around(q) for q in loop], boxes[i], finds.of(i, listed, place) if finds else None
             for k in range(len(loop)):
                 a, b = loop[k], loop[(k + 1) % len(loop)]
                 for j in sorted(by_corner[k] & by_corner[(k + 1) % len(loop)], key=lambda j: (len(members[j]) > 1, ranks[j] if ranks else j)):
                     donor = loops[j]
-                    if i == j or classes[i] != classes[j] or not _boxes_touch(box, boxes[j]):
+                    if i == j or classes[i] != classes[j] or not _boxes_touch(box, boxes[j]) or (found is not None and not found[j]):
                         continue
                     at = [n for n, q in enumerate(donor) if near(q, b) and near(donor[(n + 1) % len(donor)], a)]
                     if not at or sum(any(near(p, q) for q in donor) for p in loop) != 2:
@@ -1617,6 +1617,7 @@ def _ring_merge(rings, classes, made=None, ranks=None, tol=None):
             del loops[j]
             loops[i] = merged
             members[i] += members.pop(j)
+            place[i] = place.max() + 1
             enter(i, 1)
     return [(np.array(loop), members[i]) for i, loop in loops.items()]
 
@@ -1647,7 +1648,6 @@ def _clip_ring(R, s, eps, f32=False):
                 p, q, sp, sq = q, p, sq, sp
             t = sp / (sp - sq)
             out.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t))
-    out = _drop_repeats(out)
     return out if len(out) >= 3 and _has_area(out) else None
 
 
@@ -2369,7 +2369,7 @@ def _one_list(x, y, objs, cuts=True):
     tris = [(S, _Source(o, *of)) for o in objects_ for S, *of in (_m2_triangles(x, y, o) if o['kind'] == 'm2' else _wmo_triangles(x, y, o, solid))]
     walk, tree = [], _Tree(*tile_box(x, y), depth=TILE_TREE_DEPTH)
     for ring, members in _ring_merge([np.asarray(S, np.float32).astype(np.float64) for S, _ in tris], [_merge_class(t) for _, t in tris],
-                                     [False] * len(tris)):
+                                     [False] * len(tris), tree=tree):
         joined = len(members) > 1
         ring = [tuple(q) for q in np.asarray(ring, np.float32).astype(np.float64).tolist()]
         walk.append(_Entry(tris[members[0]][1], ring, (0, joined, len(walk)), False, joined))
@@ -2377,7 +2377,7 @@ def _one_list(x, y, objs, cuts=True):
         walk = _list_passes(walk, tree if TILE_TREE_DEPTH else None)
     floors = {id(o): [] for o in objs}
     order = []
-    for place, q in _list_floors(walk):
+    for place, q in _list_floors(walk, tree):
         floors[id(q['obj'])].append(q)
         order.append((place, q))
     order.sort(key=lambda t: t[0])
@@ -2460,11 +2460,12 @@ def _merge_class(source):
     return 0x02 if source.obj['kind'] == 'm2' else source.cls & 0x06
 
 
-def _list_floors(walk):
+def _list_floors(walk, tree):
     """The last merge over the tile's list and the writer's finish: [(place in the list, output polygon)]."""
     entries = [(place, e, np.array(e.ring)) for place, e in enumerate(walk)]
     out = []
-    for R, members in _ring_merge([S for _, _, S in entries], [_merge_class(e.source) for _, e, _ in entries], [e.made for _, e, _ in entries], [e.rank for _, e, _ in entries]):
+    for R, members in _ring_merge([S for _, _, S in entries], [_merge_class(e.source) for _, e, _ in entries], [e.made for _, e, _ in entries],
+                                  [e.rank for _, e, _ in entries], tree=tree):
         S = finish_polygon(R)
         place, first, _ = entries[members[0]]
         o, _, group = first.source

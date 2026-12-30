@@ -8,6 +8,14 @@ order, then single experiments."""
 
 # ================================================================ subtract_cut, the cut before clip_cut (WMO_CLIP_CUT, OTHERS_CLIP_CUT, M2_CLIP_CUT = False): planes and splits
 
+def _drop_repeats(ring):
+    """The ring (a list of 3D points) without corners equal to the one before."""
+    t = [tuple(v.tolist()) if isinstance(v, np.ndarray) else tuple(v) for v in ring]
+    if len(ring) < 2 or all(t[i] != t[i - 1] for i in range(len(t))):
+        return ring
+    return [v for i, v in enumerate(ring) if t[i] != t[i - 1]]
+
+
 def _split(poly, n, d, eps=None):
     """Split a convex polygon (list of 3D points) by the plane n.q = d: (front, back); a side is None when empty.
     A crossing point is computed from the edge's endpoints in a fixed order, so two triangles sharing the edge get the
