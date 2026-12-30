@@ -269,7 +269,7 @@ void CPathTile::AddMapObjFloors(const CPathObjectDef* objectDef) {
 
 void CPathTile::MakeFloors() {
     this->SetBox();
-    this->m_floors = new CPathFloorList(CPathFloorTree::KIND_TILE, this->m_box, TILE_JOIN_MASK);
+    this->m_floors = new CPathFloorList(CPathFloorTree::KIND_TILE, this->m_box, TILE_JOIN_MASK, PATHTOOL_3_3_5);
 
     for (uint32_t i = 0; i < this->m_objectDefs.Count(); i++) {
         if (this->m_objectDefs[i]->m_model) {

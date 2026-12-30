@@ -25,7 +25,6 @@ struct PATHMAPOPTIONS {
     TSGrowableArray<PATHTILERANGE> tiles; // none: the whole map
     uint32_t threads = 1;
     bool isForced = false; // makes also the tiles that have not changed
-    bool isAnyStamp = false; // CPathMapObj::SetFloorFiles
 };
 
 // What the tiles of a map were made from: World\Maps\<map>\<map>.pathlog, a line of x, y, the CRC of all that went into

@@ -24,7 +24,7 @@ static const double CUT_MIN_EDGE_SQUARED = 0.001;
 // How far a joined floor's plane can pass its own corners, rounded up (JOIN_PLANE_DISTANCE)
 static const float CUT_BOX_MARGIN = 1.0f;
 
-CPathFloorList::CPathFloorList(CPathFloorTree::KIND kind, const CAaBox& box, uint8_t joinMask) : m_tree(kind, box) {
+CPathFloorList::CPathFloorList(CPathFloorTree::KIND kind, const CAaBox& box, uint8_t joinMask, PATHTOOL_VERSION version) : m_tree(kind, box), m_cutMath(version) {
     this->m_joinMask = joinMask;
 }
 
@@ -253,13 +253,14 @@ void CPathFloorList::Merge() {
 // The room over a floor: the prism between the upright planes of its edges, its plane and its ceiling
 class CPathFloorRoom {
     public:
-    explicit CPathFloorRoom(const CPathFloor* floor);
+    CPathFloorRoom(const CPathFloor* floor, const CPathCutMath& math);
 
     // The floor without what is under cutter: the parts, in the order they are split off. False when it does not cut.
     bool Cut(const CPathPolygon& cutter, TSGrowableArray<CPathPolygon>& parts);
 
     private:
     const CPathFloor* m_floor;
+    const CPathCutMath& m_math;
     bool m_hasArea;
     C4Plane m_plane;
     C4Plane m_ceiling; // facing down
@@ -272,27 +273,27 @@ class CPathFloorRoom {
     bool GetShadow(const CPathPolygon& cutter);
 };
 
-CPathFloorRoom::CPathFloorRoom(const CPathFloor* floor) {
+CPathFloorRoom::CPathFloorRoom(const CPathFloor* floor, const CPathCutMath& math) : m_math(math) {
     const CPathPolygon& polygon = floor->m_polygon;
     this->m_floor = floor;
-    this->m_hasArea = GetPolygonPlane(polygon, floor->m_made, this->m_plane);
+    this->m_hasArea = math.GetPlane(polygon, floor->m_made, this->m_plane);
 
     if (!this->m_hasArea) {
         return;
     }
 
-    GetEdgePlanes(polygon, RAISED_CORNER_FIRST, this->m_edges);
+    math.GetEdges(polygon, true, this->m_edges);
 
     if (floor->IsUnderLiquid()) {
         this->m_ceiling = MakePlane(0.0f, 0.0f, -1.0f, floor->m_liquidHeight + PATH_ROOM_OVER_LIQUID);
     } else {
         C3Vector raised(polygon[0].x, polygon[0].y, polygon[0].z + PATH_ROOM);
-        this->m_ceiling = MakePlane(-this->m_plane.n.x, -this->m_plane.n.y, -this->m_plane.n.z, DotXZY(this->m_plane.n, raised));
+        this->m_ceiling = MakePlane(-this->m_plane.n.x, -this->m_plane.n.y, -this->m_plane.n.z, math.GetDotXZY(this->m_plane.n, raised));
     }
 }
 
 bool CPathFloorRoom::ClipShadow(const C4Plane& plane) {
-    PATHCLIP_RESULT result = ClipPolygon(this->m_shadow, plane, CUT_EPSILON, this->m_clipped);
+    PATHCLIP_RESULT result = this->m_math.Clip(this->m_shadow, plane, CUT_EPSILON, this->m_clipped);
 
     if (result == PATHCLIP_CUT) {
         this->m_shadow.Swap(this->m_clipped);
@@ -332,7 +333,7 @@ bool CPathFloorRoom::Cut(const CPathPolygon& cutter, TSGrowableArray<CPathPolygo
         return false;
     }
 
-    GetEdgePlanes(this->m_shadow, RAISED_CORNER_FIRST, this->m_shadowEdges);
+    this->m_math.GetEdges(this->m_shadow, false, this->m_shadowEdges);
     CPathPolygon rest = this->m_floor->m_polygon;
     CPathPolygon outside;
 
@@ -343,7 +344,7 @@ bool CPathFloorRoom::Cut(const CPathPolygon& cutter, TSGrowableArray<CPathPolygo
             continue;
         }
 
-        PATHCLIP_RESULT result = ClipPolygon(rest, plane, CUT_EPSILON, this->m_clipped);
+        PATHCLIP_RESULT result = this->m_math.Clip(rest, plane, CUT_EPSILON, this->m_clipped);
 
         if (result == PATHCLIP_OUTSIDE || result == PATHCLIP_ON_PLANE) {
             return false;
@@ -353,7 +354,7 @@ bool CPathFloorRoom::Cut(const CPathPolygon& cutter, TSGrowableArray<CPathPolygo
             continue;
         }
 
-        if (ClipPolygon(rest, GetOpposite(plane), CUT_EPSILON, outside) == PATHCLIP_CUT && FinishPolygon(outside, true)) {
+        if (this->m_math.Clip(rest, GetOpposite(plane), CUT_EPSILON, outside) == PATHCLIP_CUT && FinishPolygon(outside, true)) {
             *parts.New() = outside;
         }
 
@@ -401,7 +402,7 @@ bool CPathFloorList::CutFloor(CPathFloor* floor) {
         return false;
     }
 
-    CPathFloorRoom floorRoom(floor);
+    CPathFloorRoom floorRoom(floor, this->m_cutMath);
     TSGrowableArray<CPathPolygon> parts;
     uint32_t cutter = 0;
 

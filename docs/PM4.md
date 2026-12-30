@@ -853,7 +853,7 @@ The parts of the arithmetic, one changed at a time (`w_bs.py` scratch: corners t
   | FORTRESS | 2183 | **2183** | | | |
 
   Both new patterns are sharp: each of 27 single changes of `'sse'` loses 4 to 730 of 3142 corners, each of 47 of `'expression'` 2 to 538 of 1735 but for three that change nothing.
-  A fifth build, `'sse'` with the root of a lone triangle's length rounded too, made [two models](#tauren-inn); it is not in `_BUILDS`.
+  A fifth build, `'sse'` with the root of a lone triangle's length rounded too, made [two models](#tauren-inn); it is not in `_BUILDS`. `MakePathing` has all of them as [versions](MakePathing.md#versions), this one too, and takes the exceptions that the recorded floors show from `lists/wmo_versions.txt`.
   **The sorting is not exact.** None of the 12 `'sse'` models has MOHD flag 4 and 10 of the 13 `'expression'` ones of 3.0 age have it, but SHIPWRECK_A, PIRATESHIP_PLANK and SMOKEHUT are `'expression'` without it, and so are three of patch age that get `'24'`: WINTERORC_BARRACKS, ND_WINTERTAUREN_GUARDTOWER, SLAUGHTERHOUSE. Nothing else in the files separates them (about 25 fields of the root
   and the groups, changed chunks; the archives hold no file times). `'53'` is exact on most (below).
 
@@ -1120,7 +1120,7 @@ Survey of 2026-12-30: 5774 ADTs of the other maps, 39 WDTs that place one WMO an
 
 - **Maps of one WMO (39 with the 3 test maps):** the client puts the WDT's WMO at world (0, 0), not at 17066.67 − position. Read as an ADT placement ORGRIMMARINSTANCE has 1552 floors on tile 0_0, placed as the client does 5783 on the four tiles round the centre. Whether the bake cut such a WMO into tiles, and what stands in MPRR without terrain, is not known: every recorded file with chunks has 256 nodes or more, and ours would have none.
 - **Floors under WMO liquid:** the development map has 2 WMOs with walkable faces there (499), the others 67 (19,206). The [smallest normal z](#liquid-floors), 0.1447 to 0.2995, decides 3724 faces of 59 WMOs (Stormwind, Undercity, Ironforge, Dalaran, Blackfathom, Gundrak). All recorded surfaces are level; 51 groups have a sloping one, where one vertex's height for a tile is a guess. No lava in a WMO is recorded.
-- **Slime on terrain:** 268 layers on Azjol_LowerCity. Lava counts as water: 2_1's cells more than 1.5 yd deep are 0x09, 5239 of 5254.
+- **Slime on terrain:** 268 layers on Azjol_LowerCity. Taken as lava, which has no rule of its own: 2_1's cells more than 1.5 yd deep are 0x09 like water's, 5239 of 5254.
 - **Limits known only as a range:** an M2's [width](#not-baked) (0.994 to 1.005 yd) for 9 models, 1763 placements, VR_ROADPLANK_05 with 1403; an M2 face's [shortest edge](#short-edges) (0.0713 to 0.1161 yd) for 377 models, 26,868 placements.
 - **WMO [builds](#three-arithmetics):** 566 WMOs of 3.0 or patch age are not on the development map, 295 of them patch, the age whose build the files do not tell. It moves last bits and few floors.
 

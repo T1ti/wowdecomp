@@ -8,13 +8,14 @@
 // the first of its two, the parts of a cut one go to the head, where the walk does not come any more.
 
 #include <cstdint>
+#include "PathCutMath.h"
 #include "PathFloor.h"
 #include "PathFloorTree.h"
 
 class CPathFloorList {
     public:
-    // joinMask: the PATHSURFACE_FLAGS that two floors have to share to be joined
-    CPathFloorList(CPathFloorTree::KIND kind, const CAaBox& box, uint8_t joinMask);
+    // joinMask: the PATHSURFACE_FLAGS that two floors have to share to be joined; version: whose cut it has
+    CPathFloorList(CPathFloorTree::KIND kind, const CAaBox& box, uint8_t joinMask, PATHTOOL_VERSION version);
     ~CPathFloorList();
 
     // Takes the floor.
@@ -49,6 +50,7 @@ class CPathFloorList {
     CPathFloorTree m_tree;
     PATHFLOORSEARCH m_search;
     uint8_t m_joinMask;
+    CPathCutMath m_cutMath;
 
     // Each floor in turn takes in neighbors with a common edge while the polygon stays flat and convex.
     void Merge();

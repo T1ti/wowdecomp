@@ -33,7 +33,13 @@ static const uint32_t MAX_LIQUID_TILES = 1024; // a side; far more than any has
 static const uint8_t MODEL_JOIN_MASK = PATHSURFACE_0x01 | PATHSURFACE_EXTERIOR | PATHSURFACE_UNDER_LIQUID;
 
 static char s_project[PATHDATA_MAX_NAME];
-static bool s_anyStamp;
+static PATHTOOL_VERSION s_version = PATHTOOL_3_3_5;
+
+struct PATHMAPOBJVERSION : TSHashObject<PATHMAPOBJVERSION, HASHKEY_STRI> {
+    PATHTOOL_VERSION version;
+};
+
+static TSHashTable<PATHMAPOBJVERSION, HASHKEY_STRI> s_versions; // only read once WMOs are loaded
 CPathMapObj::COUNTS CPathMapObj::s_counts;
 
 bool IsSegmentInBox(const C3Segment& segment, const CAaBox& box) {
@@ -395,6 +401,14 @@ bool CPathMapObj::Load() {
         this->m_groups.SetCount(loaded);
     }
 
+    // Its floors depend on the version as on the files.
+    const PATHMAPOBJVERSION* entry = s_versions.Ptr(this->m_name);
+    this->m_version = entry ? entry->version : s_version;
+
+    if (this->m_version != PATHTOOL_3_3_5) {
+        crc.Add(this->m_version);
+    }
+
     this->m_crc = crc.Get();
     return true;
 }
@@ -408,9 +422,58 @@ void CPathMapObj::Unload() {
 
 // ---- Its floors
 
-void CPathMapObj::SetFloorFiles(const char* project, bool anyStamp) {
+void CPathMapObj::SetFloorFiles(const char* project) {
     SStrCopy(s_project, project ? project : "", sizeof(s_project));
-    s_anyStamp = anyStamp;
+}
+
+void CPathMapObj::SetVersion(PATHTOOL_VERSION version) {
+    s_version = version;
+}
+
+bool CPathMapObj::LoadVersions(const char* path) {
+    TSGrowableArray<uint8_t> data;
+
+    if (!PathLoadFile(path, data)) {
+        PathReport("no file %s", path);
+        return false;
+    }
+
+    *data.New() = 0;
+    uint32_t number = 1;
+
+    for (char* line = reinterpret_cast<char*>(data.Ptr()); line; number++) {
+        char* next = SStrChr(line, '\n');
+
+        if (next) {
+            *next++ = 0;
+        }
+
+        for (char* c = line; *c; c++) {
+            *c = *c == '/' ? '\\' : *c == '\r' ? 0 : *c;
+        }
+
+        if (*line) {
+            PATHTOOL_VERSION version;
+            char* name = SStrChr(line, ' ');
+
+            if (name) {
+                *name++ = 0;
+            }
+
+            if (!name || !CPathCutMath::FindVersion(line, version)) {
+                PathReport("%s: line %u is not a version and a WMO", path, number);
+                return false;
+            }
+
+            PATHMAPOBJVERSION* entry = s_versions.Ptr(name);
+            entry = entry ? entry : s_versions.New(name, 0, 0);
+            entry->version = version;
+        }
+
+        line = next;
+    }
+
+    return true;
 }
 
 // The part of a face over (side 1) or under (-1) a level; none is left on the wrong side.
@@ -440,7 +503,7 @@ static bool SplitAtLevel(const CPathPolygon& face, float level, float side, CPat
     return part.Count() >= 3 && isBeyond;
 }
 
-static void AddFace(CPathFloorList& floors, const CPathPolygon& polygon, uint8_t flags, float liquidHeight) {
+static void AddFace(CPathFloorList& floors, const CPathPolygon& polygon, uint8_t flags, float liquidHeight, float walkableZ) {
     CPathFloor* floor = new CPathFloor;
     floor->m_polygon = polygon;
     floor->m_flags = flags;
@@ -448,7 +511,7 @@ static void AddFace(CPathFloorList& floors, const CPathPolygon& polygon, uint8_t
     CPathPolygon whole = polygon;
 
     // Neither floor nor cutter: a face too steep, or one that would not stay whole
-    if (floor->IsWalkable() && FinishPolygon(whole, false)) {
+    if (GetPolygonNormalZ(polygon) >= (floor->IsUnderLiquid() ? PATH_SWIMMABLE_Z : walkableZ) && FinishPolygon(whole, false)) {
         floors.Add(floor);
     } else {
         delete floor;
@@ -456,6 +519,7 @@ static void AddFace(CPathFloorList& floors, const CPathPolygon& polygon, uint8_t
 }
 
 void CPathMapObj::AddFaces(const CPathMapObjGroup& group, CPathFloorList& floors) const {
+    float walkableZ = CPathCutMath(this->m_version).GetWalkableZ();
     uint8_t flags = 0;
 
     if (group.m_flags & CMapObjGroup::F_EXTERIOR) {
@@ -483,23 +547,23 @@ void CPathMapObj::AddFaces(const CPathMapObjGroup& group, CPathFloorList& floors
         float height;
 
         if (!group.m_liquidTiles.m_count || GetPolygonNormalZ(polygon) <= 0.0 || !group.FindLiquidOver(polygon, height)) {
-            AddFace(floors, polygon, flags, 0.0f);
+            AddFace(floors, polygon, flags, 0.0f, walkableZ);
             continue;
         }
 
         // What is over the liquid stays an ordinary face; what is under it one swims over.
         if (SplitAtLevel(polygon, height, 1.0f, part)) {
-            AddFace(floors, part, flags, 0.0f);
+            AddFace(floors, part, flags, 0.0f, walkableZ);
         }
 
         if (SplitAtLevel(polygon, height, -1.0f, part)) {
-            AddFace(floors, part, flags | PATHSURFACE_UNDER_LIQUID, height);
+            AddFace(floors, part, flags | PATHSURFACE_UNDER_LIQUID, height, walkableZ);
         }
     }
 }
 
 CPathFile* CPathMapObj::MakeFloors() const {
-    CPathFloorList floors(CPathFloorTree::KIND_MODEL, this->m_box, MODEL_JOIN_MASK);
+    CPathFloorList floors(CPathFloorTree::KIND_MODEL, this->m_box, MODEL_JOIN_MASK, this->m_version);
 
     for (uint32_t i = 0; i < this->m_groups.m_count; i++) {
         this->AddFaces(this->m_groups.m_data[i], floors);
@@ -555,7 +619,7 @@ const CPathFile* CPathMapObj::GetFloors() {
     if (data.Load(name)) {
         file = new CPathFile;
 
-        if (!file->ReadSurfaces(data.m_data, data.m_size) || (!s_anyStamp && (file->m_version != PATHINGVERSION_6_0 || file->m_crc != stamp))) {
+        if (!file->ReadSurfaces(data.m_data, data.m_size) || file->m_version != PATHINGVERSION_6_0 || file->m_crc != stamp) {
             delete file;
             file = nullptr;
         }

@@ -207,7 +207,6 @@ void CPathMap::ReadInputs() {
         JOB* job = this->m_jobs[i];
         CPathCrc crc;
         crc.Add(PATH_GENERATOR_VERSION);
-        crc.Add(this->m_options.isAnyStamp);
 
         if (this->m_header.m_hasMapObj) {
             crc.Add(&this->m_header.m_mapObjDef, sizeof(this->m_header.m_mapObjDef));

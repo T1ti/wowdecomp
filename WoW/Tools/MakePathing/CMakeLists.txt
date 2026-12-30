@@ -5,6 +5,7 @@ add_executable(MakePathing
     PathArea.cpp
     PathBuildings.cpp
     PathContacts.cpp
+    PathCutMath.cpp
     PathData.cpp
     PathFile.cpp
     PathFloor.cpp

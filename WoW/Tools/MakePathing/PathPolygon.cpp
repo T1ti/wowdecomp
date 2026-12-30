@@ -83,9 +83,6 @@ double GetPolygonNormalZ(const CPathPolygon& polygon) {
 
 // ---- Planes
 
-// A triangle whose cross product is shorter (square yards) does not count for a made polygon's normal.
-static const float FAN_MIN_CROSS = 0.001f;
-
 // The squares are added in the order of the arguments. C3Vector::Normalize has z, y, x.
 static float GetLength(float a, float b, float c) {
     return CMath::sqrt_(a * a + b * b + c * c);
@@ -205,17 +202,21 @@ bool GetSurfacePoint(const CPathPolygon& polygon, bool made, C3Vector& point) {
     return true;
 }
 
-void GetEdgePlanes(const CPathPolygon& polygon, RAISED_CORNER raised, TSGrowableArray<C4Plane>& planes) {
-    uint32_t count = polygon.Count();
+float GetPolygonTurn(const CPathPolygon& polygon) {
     double turn = 0.0;
 
-    for (uint32_t i = 0; i < count; i++) {
+    for (uint32_t i = 0; i < polygon.Count(); i++) {
         const C3Vector& p = polygon.GetPrevious(i);
         const C3Vector& q = polygon[i];
         turn += static_cast<double>(p.x) * q.y - static_cast<double>(q.x) * p.y;
     }
 
-    float sign = turn > 0.0 ? 1.0f : -1.0f;
+    return turn > 0.0 ? 1.0f : -1.0f;
+}
+
+void GetEdgePlanes(const CPathPolygon& polygon, RAISED_CORNER raised, TSGrowableArray<C4Plane>& planes) {
+    uint32_t count = polygon.Count();
+    float sign = GetPolygonTurn(polygon);
     planes.SetCount(count);
 
     for (uint32_t i = 0; i < count; i++) {
@@ -247,46 +248,13 @@ void GetEdgePlanes(const CPathPolygon& polygon, RAISED_CORNER raised, TSGrowable
 
 PATHCLIP_RESULT ClipPolygon(const CPathPolygon& polygon, const C4Plane& plane, float epsilon, CPathPolygon& result) {
     float distances[CPathPolygon::MAX_VERTICES];
-    uint32_t count = polygon.Count();
-    bool front = false;
-    bool behind = false;
-    STORM_ASSERT_FATAL(count <= CPathPolygon::MAX_VERTICES);
+    STORM_ASSERT_FATAL(polygon.Count() <= CPathPolygon::MAX_VERTICES);
 
-    for (uint32_t i = 0; i < count; i++) {
-        float distance = GetPlaneDistance(plane, polygon[i]);
-
-        if (distance < epsilon && distance > -epsilon) {
-            distance = 0.0f;
-        }
-
-        distances[i] = distance;
-        front |= distance > 0.0f;
-        behind |= distance < 0.0f;
+    for (uint32_t i = 0; i < polygon.Count(); i++) {
+        distances[i] = GetPlaneDistance(plane, polygon[i]);
     }
 
-    if (!behind) {
-        return front ? PATHCLIP_INSIDE : PATHCLIP_ON_PLANE;
-    }
-
-    if (!front) {
-        return PATHCLIP_OUTSIDE;
-    }
-
-    result.SetCount(0);
-
-    for (uint32_t i = 0; i < count; i++) {
-        uint32_t next = i + 1 == count ? 0 : i + 1;
-
-        if (distances[i] >= 0.0f) {
-            result.AddVertex(polygon[i]);
-        }
-
-        if ((distances[i] > 0.0f && distances[next] < 0.0f) || (distances[i] < 0.0f && distances[next] > 0.0f)) {
-            result.AddVertex(GetCrossing(polygon[i], distances[i], polygon[next], distances[next]));
-        }
-    }
-
-    return result.Count() >= 3 && GetPolygonArea(result) > 1e-9 ? PATHCLIP_CUT : PATHCLIP_OUTSIDE;
+    return ClipPolygonByDistances(polygon, distances, epsilon, result, GetCrossing);
 }
 
 bool FinishPolygon(CPathPolygon& polygon, bool isCutPart) {

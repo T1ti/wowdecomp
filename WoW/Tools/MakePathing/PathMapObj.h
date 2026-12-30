@@ -78,9 +78,13 @@ class CPathMapObj : public TSHashObject<CPathMapObj, HASHKEY_STRI>, public CPath
     // The surfaces of its PD4, made when there is none of these files; null when there are too many
     const CPathFile* GetFloors();
 
-    // project: where new PD4s go, null for nowhere. anyStamp: takes the ones that are there whatever they were made
-    // from, to compare with Blizzard's tiles (docs/MakePathing.md).
-    static void SetFloorFiles(const char* project, bool anyStamp);
+    // Where new PD4s go, null for nowhere
+    static void SetFloorFiles(const char* project);
+    // The version that cuts the WMOs which are not in the list. Before any is loaded
+    static void SetVersion(PATHTOOL_VERSION version);
+    // A file with a line for each WMO that another version cuts: "2.0 World\wmo\Azeroth\Buildings\Farm\Farm.wmo". Reports
+    // what is wrong with it
+    static bool LoadVersions(const char* path);
 
     struct COUNTS {
         volatile long made; // WMOs whose floors were made
@@ -96,6 +100,7 @@ class CPathMapObj : public TSHashObject<CPathMapObj, HASHKEY_STRI>, public CPath
     private:
     SCritSect m_floorLock; // of m_floors: made by the first tile that needs them
     CPathFile* m_floors = nullptr;
+    PATHTOOL_VERSION m_version = PATHTOOL_3_3_5;
     bool m_hasFloors = false; // or has too many
 
     void AddFaces(const CPathMapObjGroup& group, CPathFloorList& floors) const;

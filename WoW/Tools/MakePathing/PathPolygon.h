@@ -127,6 +127,8 @@ enum RAISED_CORNER {
     RAISED_CORNER_SECOND = 1,
 };
 
+// 1 when the corners go round counterclockwise as seen from above, else -1
+float GetPolygonTurn(const CPathPolygon& polygon);
 // An upright plane through each edge, facing in; without a normal for an edge without length
 void GetEdgePlanes(const CPathPolygon& polygon, RAISED_CORNER raised, TSGrowableArray<C4Plane>& planes);
 
@@ -152,6 +154,47 @@ inline C3Vector GetCrossing(const C3Vector& p, float distanceP, const C3Vector& 
 // Sutherland-Hodgman: the part of a polygon in front of a plane, which goes to result only when it is cut. A corner
 // within epsilon is on the plane.
 PATHCLIP_RESULT ClipPolygon(const CPathPolygon& polygon, const C4Plane& plane, float epsilon, CPathPolygon& result);
+
+// The same by the corners' distances from the plane, which it changes. getCrossing: as GetCrossing
+template <class T>
+PATHCLIP_RESULT ClipPolygonByDistances(const CPathPolygon& polygon, float* distances, float epsilon, CPathPolygon& result, T getCrossing) {
+    uint32_t count = polygon.Count();
+    bool front = false;
+    bool behind = false;
+
+    for (uint32_t i = 0; i < count; i++) {
+        if (distances[i] < epsilon && distances[i] > -epsilon) {
+            distances[i] = 0.0f;
+        }
+
+        front |= distances[i] > 0.0f;
+        behind |= distances[i] < 0.0f;
+    }
+
+    if (!behind) {
+        return front ? PATHCLIP_INSIDE : PATHCLIP_ON_PLANE;
+    }
+
+    if (!front) {
+        return PATHCLIP_OUTSIDE;
+    }
+
+    result.SetCount(0);
+
+    for (uint32_t i = 0; i < count; i++) {
+        uint32_t next = i + 1 == count ? 0 : i + 1;
+
+        if (distances[i] >= 0.0f) {
+            result.AddVertex(polygon[i]);
+        }
+
+        if ((distances[i] > 0.0f && distances[next] < 0.0f) || (distances[i] < 0.0f && distances[next] > 0.0f)) {
+            result.AddVertex(getCrossing(polygon[i], distances[i], polygon[next], distances[next]));
+        }
+    }
+
+    return result.Count() >= 3 && GetPolygonArea(result) > 1e-9 ? PATHCLIP_CUT : PATHCLIP_OUTSIDE;
+}
 
 // Every polygon goes through this: a model's face, a part of a cut, an output floor. An edge under POLYGON_MIN_EDGE
 // loses its end, in one loop round the polygon. False when what is left is no polygon or under POLYGON_MIN_AREA; of a

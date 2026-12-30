@@ -23,7 +23,8 @@ MakePathing -w <wmo> -g <game> -o <project> [options]  one WMO's floors alone
 | `-j <threads>` | Default: all of the processor's but two |
 | `-f` | Makes also the tiles whose files are up to date |
 | `-l <locale>` | The game's language. Default: the first one that `Data` has |
-| `-p` | Takes the `.pd4` files that are there whatever made them ([comparing](#comparing-with-blizzards-files)) |
+| `-v <version>` | The version of the tool that cuts the WMOs ([versions](#versions)). Default: 3.3.5 |
+| `-a <file>` | Which version cut which WMO, a line for each ([versions](#versions)) |
 
 Exit code: 0 on success, 1 when a tile failed, 2 on bad usage. What goes wrong is reported on stderr.
 
@@ -77,6 +78,7 @@ All 106 maps of the client together take under three minutes. One WMO needs more
 | `PathFloorLinks`, `PathSight` | Links, lines of sight |
 | `PathTerrain`, `PathContacts` | The ground and its contacts |
 | `PathPolygon`, `PathingRules.h` | Arithmetic, and the numbers of the rules |
+| `PathCutMath` | The versions of the tool |
 | `PathFile` | Reading and writing PM4 and PD4 |
 
 The format itself (chunks, structures, flags, versions) is in `WoW/Common/PathingDefs.h`, shared with WowEdit's Pathing
@@ -104,10 +106,37 @@ samples have 0 there.
 
 ## Versions
 
-- **PM4: 0x3010**, that of all known files with this layout. No other version is known, so none can be chosen.
-- **PD4: 0x30**, as the known ones of 6.0; it differs by the MCRC.
-- **The rules are those of the newest tool the files show.** Older builds of it cut some WMOs of the development map
-  differently. The tool does not have their rules; for a comparison they come in as data (`-p`).
+Blizzard's tool changed over the years. A tile was made anew by the newest build, but a WMO's floors stayed those of the
+build that was in use when the WMO was last exported. So the files around 3.3.5 mix the cuts of several builds:
+
+| `-v` | Cut the WMOs that were exported | Slope limit | Rounded to float in the cut |
+| --- | --- | --- | --- |
+| `1.0` | for the release | 50 degrees | only what is stored (x87, 53 bits) |
+| `2.0` | up to the beta of 2.0 | 53 degrees | the same |
+| `2.4` | up to 2.4, and the first ones for 3.0 | 53 degrees | every step but the lengths |
+| `3.0a` | two WMOs for 3.0 | 53 degrees | as 2.4, and the length of a lone face's normal |
+| `3.0` | for 3.0 | 53 degrees | the result of each statement |
+| `3.3.5` | in the patches after it | 53 degrees | every step |
+
+The limit moves many floors, the rounding last bits and now and then a floor. The arithmetic is found bit for bit
+([PM4.md](PM4.md#three-arithmetics)); the versions' names, and what caused the rounding, are inferred. `CPathCutMath` has them
+all.
+
+- **Default:** every WMO is cut by `3.3.5`, as if it had been exported today.
+- **`-v <version>`** cuts all WMOs by another one.
+- **`-a <file>`** says for each WMO which version cut it, a line like `2.0 World\wmo\Azeroth\Buildings\Farm\Farm.wmo`; the
+  ones not listed get `-v`'s. `Tools/PM4Research/lists/wmo_versions.txt` has all of the 3.3.5 client's. With it the files
+  of a map are as near to Blizzard's own as is known. Its versions come from the WMOs' ages in older clients, and for 24
+  WMOs from their floors in the recorded files. The age is a good rule, but not exact, so a few others can be wrong.
+
+A change of version makes the floors of the WMOs it concerns anew, and the tiles they stand on.
+
+Tiles have one version, as all recorded ones but one are explained by it: 36_43 fits only with a turned object's height
+added up in another order. One WMO, OILPLATFORM on 21_38, kept floors that nothing leads to. Each is alone and has no
+known reason, so neither is in the tool.
+
+**The formats:** PM4 is 0x3010, that of all known files with this layout, and PD4 is 0x30, as the known ones of 6.0. No
+file of another version is known.
 
 ## Inferred or missing
 
@@ -123,23 +152,25 @@ PM4 of another map than `development` is known. For these the files decide nothi
 - **Tiles without ground** (those, and an ADT without a root file) have 256 covered cells, one per chunk.
 - **Floors under a WMO's liquid** are kept to a normal z of 0.25. The files have one of 0.2995 and lack one of 0.1447.
 - **Impassable chunks** are covered; one development tile shows it. Under deep liquid their type is a guess.
-- **Slime and lava** on the ground count as water. The files show it for lava only.
+- **Slime** is treated as lava is. Lava has no rule of its own: in the files deep lava is the same kind of cell as deep
+  water (5239 of 5254 cells on 2_1).
 - **MCLQ liquid** is read as the client reads it. No development tile has any.
 
 ## Comparing with Blizzard's files
 
-The development map has WMOs cut by older builds, and models and scales that changed since. `reference_inputs.py` in
-`Tools/PM4Research` writes a directory with the inputs as they were, only for this comparison:
+The development map has models and scales that changed since. `reference_inputs.py` in `Tools/PM4Research` writes a
+directory with the inputs as they were, only for this comparison:
 
 ```
 python -I reference_inputs.py OUTDIR
-MakePathing development -o PROJECT -d OUTDIR -d <PM4_WMO_ROOT> -d <WOW_CLIENT_ROOT> -p
+MakePathing development -o PROJECT -d OUTDIR -d <PM4_WMO_ROOT> -d <WOW_CLIENT_ROOT> -a lists\wmo_versions.txt
 python -I compare_files.py PROJECT\World\Maps\development
 ```
 
-The last run (2026-12-30): of 412 tiles that both have, 161 are the recorded files byte for byte, and 98 more differ only
-in the ground (MPRL, MPRR, MSHD). The others stand mostly on ADTs that were edited since the files were made. The tool
-gives what the Python reference (`pm4gen.py`) gives, wherever both make a tile, but for tiles without ground.
+The last run (2026-12-31): of 412 tiles that both have, 166 are the recorded files byte for byte, and 107 more differ only
+in the ground (MPRL, MPRR, MSHD). The others stand mostly on ADTs that were edited since the files were made. With the versions by age
+alone the tool gives what the Python reference (`pm4gen.py`) gives, wherever both make a tile, but for tiles without
+ground.
 
 `compare_files.py --check DIR` tests the files of any map against what all recorded files keep: indices, links and their
 counterparts, floors inside the tile, one whole quadtree, contacts on open cells.
