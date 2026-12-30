@@ -97,7 +97,8 @@ WMO_RAY_SLACK = 0.01  # a ray hits a WMO's triangle for barycentric u, v >= -thi
 M2_RAY_SLACK = 1e-6  # the same for an M2's, the client's
 M2_SIGHT_EDGE = 0.1  # yd, in the model: a face of an M2 with a shorter edge does not block the sight (not the finish: one of any area does)
 
-# ---- the terrain's cover (object_cover)
+# ---- the terrain's cover (terrain_types, object_cover)
+MCNK_IMPASSABLE = 0x2  # the chunk flag
 COVER_BAND = 2.0  # yd over the ground in which an object's triangle covers a cell ...
 COVER_M2_FROM = 0.1  # ... an M2's from this height on (a WMO's from the ground)
 COVER_RAY = 1000.0  # yd: the ray of the cover, straight up from the middle of a square's lowest ground
@@ -1783,7 +1784,7 @@ def object_cover(x, y, objs, gz, deep, steep):
         n = CELLS // s
         ground, wet = gz.reshape(n, s, n, s), deep.reshape(n, s, n, s).all((1, 3))
         low, high = ground.min((1, 3)), _float32(ground.max((1, 3)) + COVER_BAND)
-        near = {k: q.reshape(n, 2, n, 2).any((1, 3)) for k, q in near.items()}           # what comes into a cell comes into its square
+        near = {k: np.zeros((n, n), bool) for k in near}         # by the square's own box: a rest on a cell's side can be off its square's
         for o in objs:
             if len(o['tris']):
                 near[o['kind']] = cover_cells(to_stored(o['tris']), x, y, low, high, COVER_M2_FROM if o['kind'] == 'm2' else 0.0, near[o['kind']])
@@ -1800,8 +1801,8 @@ def terrain_types(x, y, objs=None):
     One type per 2 x 2-cell square, which holds the two ADT triangles of a corner of the ADT cell: 0x05 steep when either triangle
     has normal z under cos 53 deg, else 0x03 walkable; 0x09 when the MH2O liquid is more than WADE_DEPTH deep in all four cells.
     A square that object_cover() splits, or with an ADT hole, has a type per cell, by its own triangle and depth, also when none of the
-    four is covered. Covered (ADT holes, object_cover()):
-    0x11, under deep liquid 0x19 by a WMO, else 0x29.
+    four is covered. Covered (ADT holes, impassable chunks, object_cover()):
+    0x11, under deep liquid 0x19 by a WMO, else 0x29 (of an impassable chunk a guess: none is recorded there).
     Returns (types, liquid quarter-yards, details dict)."""
     g = adt_grid(x, y)
     if g is None:
@@ -1812,6 +1813,7 @@ def terrain_types(x, y, objs=None):
     wl = np.kron(R['height'], np.ones((4, 4)))
     deep = np.kron(R['mask'], np.ones((4, 4), bool)) & (np.nan_to_num(wl, nan=-1e9) - gz > WADE_DEPTH)
     cover = np.kron(holes, np.ones((4, 4), bool))     # ADT holes: always covered (3328/3328 cells on 4 tiles)
+    cover |= np.kron(flags & MCNK_IMPASSABLE != 0, np.ones((CELLS // 16, CELLS // 16), bool))     # the whole chunk (2048/2048 cells, 53_61 alone)
     wmo = np.zeros((CELLS, CELLS), bool)
     det = dict(gz=gz, wl=wl)
     det['band'] = det['inside'] = np.zeros((CELLS, CELLS), bool)

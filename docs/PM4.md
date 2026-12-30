@@ -39,7 +39,7 @@ obsolete moves to the history file. No narratives. The file has CRLF line ends a
    ([the cut](#the-cut), [float32](#cut-float32), [own cut](#own-cut-passes), [cut by other objects](#tile-list),
    [corner pool](#corner-pool)), [M2 floors](#m2-floors), [reference generator](#reference-generator-and-chunk-diff)
 6. [What is left](#what-is-left): [the misses](#misses),
-   [the work in order](#work), [open questions](#open-questions)
+   [the work in order](#work), [open questions](#open-questions), [other maps](#other-maps)
 7. [Ruled out: do not retry](#ruled-out-do-not-retry)
 8. [Editor support](#editor-support)
 
@@ -332,7 +332,7 @@ subtree depth-first, children in quadrant order. MPRL records follow the leaves'
 | 0x05 | too steep | the steep rule below |
 | 0x09 | liquid, more than 1.5 yd deep | [the depth rule](#cell-types) |
 | 0x29 | deep liquid, the ground under it covered by an M2 | [the cover rule in water](#cover-water). Verified |
-| 0x11 | ground covered by an object | the cover rule below |
+| 0x11 | ground covered by an object, a hole or an [impassable chunk](#impassable) | the cover rule below |
 | 0x19 | deep liquid, the ground under it covered by a WMO | the same; the WMO wins where both cover (128 of 141 cells). Verified |
 
 <a id="cell-types"></a>**One type per 2 × 2 cells, or per cell where the cover splits them (verified).** An ADT cell has four 2 × 2 squares, one per corner, each holding parts of the two ADT triangles that meet at that corner. A square is typed as a whole:
@@ -435,6 +435,7 @@ one routine and tests an M2's placed triangles with another.
 **The clip's limit is sharp:** wrong cells at the borders on five tiles 0.009 30, 0.0095 27, **0.01 26**, 0.0105 28, 0.012 37; height first instead of last 115; the sides go round the square like [the tile's borders](#border-order), but start at low x: started at low y, high x or high y the five tiles' cells are right on 32_23 262143, 262143, 262144, on 46_52 262070, 262069, 262068 for 262071, on 60_1 262122, 262120, 262121 for 262124. Cells fixed / newly wrong: 32_23 8 / 0, 60_1 16 / 0, 46_52 10 / 2 (cells (61, 474) and (149, 317)), 36_24 24 / 0, 20_38 22 / 3, 35_22 18 / 3, 49_39 9 / 2, 35_21 8 / 2, 36_23 6 / 0, 20_39 4 / 0. With it MPRR and MPRL of 32_23 are the file's byte for byte.
 
 **A square has its own box**, not the sum of its cells' (2026-12-24): leaves of 60_1 3586 → 3590 of 3595, 61_2 loses its last 9 missed cells, 31_23 gets 20 more right, 39_30 14, 46_45 1; 20_39 loses 14, 35_21 9, 21_38 6, 35_22 1, nearly all at trees. Five other heights of the box are worse or equal. Box sides in float32: cells right at a side on 11 tiles 14 wrong → 1 of 1256.
+<a id="square-clip"></a>**Nor is a square near because one of its cells is (verified, 2026-12-30).** A rest within 0.01 yd outside a cell's side counts there as on it; in the larger square with the same side the wall reaches further and nothing is left, so that the square is open as a whole and the cell is not asked. Witness: ND_NERUBIAN_TEMPLE02 on 47_51, cells (251, 301) and (315, 283), row and column, whose MPRR is now the file's byte for byte. Cells wrong on the 169 tiles with terrain 110,199 → 110,196, 47_51 2 → 0, 56_61 4 → 3, no other count changes; 35 other whole files keep every byte. Whether the tool clips anew in every square or hands down the triangles that were near, no cell tells.
 
 **Every cell of 32_23, 46_52, 60_1, 46_51, 29_41, 48_38 and 49_51 is right**, and of 28_41, 47_52 and 49_52 (2026-12-30). In all 194 of the 280 tiles with terrain here and MPRR have no wrong cell (2026-12-29). Steep for walkable ground or the other way round is left in 603 cells of 32 tiles, 601 of them in squares the file splits and we do not: most beside covered cells we miss too, on tiles whose objects are not in our files.
 
@@ -1094,6 +1095,33 @@ More witnesses with coordinates: [history](../Tools/PM4Research/wmo-floor-histor
 6. WMO floors: 22_18's unjoined corners come from [the pool's limit](#pool-limit), its small ones most likely from cuts; without its object list the tile cannot be made to check.
 7. MSUR order: right on the five tiles (2026-12-25). 29_18 msur 1171 had stood at 2035: a cut leaves a sliver of 0.0043 yd² beside it, which the last merge joins to it, in the sliver's place. We had dropped WMO parts under 0.01 yd² before that merge; only the [finish](#finish) after it does. Other tiles: 47_52 1, 20_38 2, 36_24 2, 49_39 3 polygons out of order.
 
+<a id="other-maps"></a>
+### The other maps of the 3.3.5 client
+
+Survey of 2026-12-30: 5774 ADTs of the other maps, 39 WDTs that place one WMO and no terrain, and all 1551 WMOs and the M2s they name, against what the development files witness. No PM4 of another map is known, so nothing here can be scored.
+
+**A rule that one development tile alone shows:**
+
+- <a id="impassable"></a>**An impassable chunk (MCNK flag 0x2) is covered as a whole (0x11; `pm4gen.terrain_types`, 2026-12-30).** Witness: 53_61, the only development tile with such chunks. Both, (3, 9) and (4, 9), are 0x11 in all 2048 cells, no cell of the ring around them is, and there is no hole, object or floor. In the whole corpus covered chunks with such a clean outline are only these, 60_1's chunk of holes and four of 2_2, whose ADT is missing. With the rule all 2048 cells are right and no other cell changes; the five tiles stay the same to the byte. The tile's other 2215 wrong cells are outlines of objects and water that today's ADT lacks, in chunks without the flag. One tile, so: **working**.
+  Elsewhere 5794 chunks on 181 tiles have the flag (NorthrendBG 2098, Expansion01 1081, Azeroth 577). **Open:** the type under deep liquid (1615 of them have MH2O, 1293 MCLQ): 0x11, 0x19, 0x29 or 0x09. The generator treats it like a hole there, 0x29: a guess.
+
+**The generator cannot read or make yet:**
+
+- **ADTs that are not split:** `pm4lib.objects` wants an `_obj0`. With `adt_path` pointed at the one file for every suffix 27 tiles of 20 maps ran through; Dalaran (Northrend 30_21) stopped at a square whose only M2 faces overhead are at distance 0 ([they do not count](#first-face), CRYSTALSONGASPENTREE03 uid 2601428), which `_first_faces` now takes as no face: its terrain is made; five more were cut off by a time limit.
+- **MCLQ liquid:** 636 tiles on 22 maps have it instead of MH2O (Expansion01 386 tiles). `adt_liquid` reads none, so 79.5 million deep cells on 554 tiles come out as dry ground. No development ADT has MCLQ.
+- **Destructible buildings:** `tile_file` writes MDBH 0, no states and no link bit 0x10. 99 placements on 35 tiles have MODF flag 1. The three MDBF names are the models of a `DestructibleModelData.dbc` row, but nothing in the map says which row: WG_Wall02 fits rows 32, 33 and 40, WG_Gate01 41 to 43, 00_00's WG_Wall03 has WG_Wall02D, and six models (PirateShip, StormPeaks_IronGiant_01, GuardTower and others) have no row by name. It hangs on the server's game object.
+- **`m2_boxes.txt` names only the development map's models:** 454 more with particles have another box in 7.3.5. For 8 of them (FREESTANDINGTORCH01, SILITHUSPYLON, ET_LAMPPOST01 and others, 724 placements) it changes on which side of the [1 yd](#not-baked) they are. `m2_boxes.py` can write them. `source_scales.txt` is the development map's too.
+
+**Nothing in the samples answers:**
+
+- **Maps of one WMO (39 with the 3 test maps):** the client puts the WDT's WMO at world (0, 0), not at 17066.67 − position. Read as an ADT placement ORGRIMMARINSTANCE has 1552 floors on tile 0_0, placed as the client does 5783 on the four tiles round the centre. Whether the bake cut such a WMO into tiles, and what stands in MPRR without terrain, is not known: every recorded file with chunks has 256 nodes or more, and ours would have none.
+- **Floors under WMO liquid:** the development map has 2 WMOs with walkable faces there (499), the others 67 (19,206). The [smallest normal z](#liquid-floors), 0.1447 to 0.2995, decides 3724 faces of 59 WMOs (Stormwind, Undercity, Ironforge, Dalaran, Blackfathom, Gundrak). All recorded surfaces are level; 51 groups have a sloping one, where one vertex's height for a tile is a guess. No lava in a WMO is recorded.
+- **Slime on terrain:** 268 layers on Azjol_LowerCity. Lava counts as water: 2_1's cells more than 1.5 yd deep are 0x09, 5239 of 5254.
+- **Limits known only as a range:** an M2's [width](#not-baked) (0.994 to 1.005 yd) for 9 models, 1763 placements, VR_ROADPLANK_05 with 1403; an M2 face's [shortest edge](#short-edges) (0.0713 to 0.1161 yd) for 377 models, 26,868 placements.
+- **WMO [builds](#three-arithmetics):** 566 WMOs of 3.0 or patch age are not on the development map, 295 of them patch, the age whose build the files do not tell. It moves last bits and few floors.
+
+**Settled, no gap:** polygon indices fit in 16 bits (at most 35,446 walkable faces a tile, Karazahn 35_52, against 30,192 on 15_37 with 15,295 floors); a search in a model stays under the [4096](#find-limit) (at most 779 faces near one, GUNDRAKINTERIOR); every ADT lists all WMOs whose box reaches it (8209 placements); all liquid vertex formats and overlapping layers of ocean and river are in the samples.
+
 ## Ruled out: do not retry
 
 Each entry was measured and lost against the rule now in place. Scores are matched polygons (32_23 unless noted; M2
@@ -1251,7 +1279,7 @@ list (MOBR) adds nothing. The WMO's doodads (MODD) and the terrain cut nothing.
   - the square's sides from its middle and half its size, carried down from the chunk: mends 36_23's cell, 2 to 5 others wrong on each of 36_23, 60_1, 29_41 and 47_52; the low side plus the size: 29_41 one wrong;
   - a WMO's corners with the position added before the last product (6 orders): mends 36_23's, one cell each wrong on 29_41 (in x) and 47_52 (in y);
   - a least size for what is left: of 3350 cells that only slivers cover nine smaller ones than 36_23's (3.9e-5 yd²) are covered in the file, down to 1.1e-5.
-  - some 40 more families of the clip on 3,320 cells that a WMO decides, on 169 tiles (scratch, not rerun): 4 are wrong, and each variant that mends 36_23's breaks two right ones or more. So its cause is open, not known to be the clip's arithmetic. The like on 47_51, cells (251, 301) and (315, 283), row and column: what is left of ND_NERUBIAN_TEMPLE02's wall lies within 0.01 of one side, and we keep it. Dropping a rest that lies mostly outside a side (`v/lt.py`): 2 mended, 2 broken.
+  - some 40 more families of the clip on 3,320 cells that a WMO decides, on 169 tiles (scratch, not rerun): 4 are wrong, and each variant that mends 36_23's breaks two right ones or more. So its cause is open, not known to be the clip's arithmetic. It hangs on one float32 step: a corner 0.0107422 inside for the limit 0.01, one step less is 0.0097656; its two triangles are near in every larger square.
 - <a id="tauren-inn"></a><a id="guard-tower"></a>**WINTERTAUREN_INN (16_52, 8 of 1116 rings off in bits) and WINTERTAUREN_GUARDTOWER (14_51, 3 floors missed, 2 false): the arithmetic is known, what picks it is not (2026-12-30; `v/fz.py`, `v/sp.py`, `v/sf2.py`, `v/mx.py`, `v/tw.py` scratch).** Both were cut by `'sse'` with one step more rounded to float32: the root in the length of the normal of a triangle that nothing was joined to or cut from. The roots for the upright planes and for joined polygons stay as they are. With it 14_51 has all 5291 floors and 16_52 all 1116, to the bit and in place. No other single step, changed at one place only, is better on either. The older search missed it because it changed a step everywhere at once (8192 ways).
   - **It is a build, not a rule for all.** Corners that only one of the two gives, and how many of them the file has:
 
