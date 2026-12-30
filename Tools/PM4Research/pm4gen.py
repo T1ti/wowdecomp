@@ -131,6 +131,7 @@ CLIP_FINISH = True  # every part split off goes through the writer's finish_poly
 # yd2: smaller walkable M2 triangles are neither floors nor cutters (32_23: kept down to 1.035, dropped up to 0.918)
 M2_MIN_TRIANGLE = 1.0
 M2_MIN_WIDTH = 1.0     # yd: an M2 whose header box is narrower in x or y, before its scale, only blocks the sight: no floors, no cuts, no cover
+M2_SIGHT_WIDTH = 0.1   # yd: one narrower than this does not block the sight either (HARPOON01, 0.085, the one model that shows it; EXCAVATIONROPE, 0.138, blocks)
 
 # ---- links between floors (link_floors; docs/PM4.md, "MSLK: links")
 LINK_WALL = 2.0  # yd: every floor edge carries a wall this tall; a portal is the common part of two facing walls
@@ -342,12 +343,13 @@ def objects(x, y):
     return out
 
 
-def _solid(objs):
-    """The objects that make floors, cut them and cover the ground: all but the M2s narrower than M2_MIN_WIDTH in their own header box."""
+def _solid(objs, width=M2_MIN_WIDTH):
+    """The objects that make floors, cut them and cover the ground: all but the M2s narrower than M2_MIN_WIDTH in their own header box; with
+    M2_SIGHT_WIDTH those that block the sight."""
     out = []
     for o in objs:
         box = models.m2_box(o['m']['file']) if o['kind'] == 'm2' else None
-        if box is None or min((box[1] - box[0])[:2]) >= M2_MIN_WIDTH:
+        if box is None or min((box[1] - box[0])[:2]) >= width:
             out.append(o)
     return out
 
@@ -2812,7 +2814,7 @@ class sight:
     """Which segments (stored frame) the objects' collision triangles block, each object asked in its model: _M2Sight, _WmoSight."""
 
     def __init__(self, objs):
-        objs = [o for o in objs if len(o['tris'])]
+        objs = _solid([o for o in objs if len(o['tris'])], M2_SIGHT_WIDTH)
         self.tests = [_M2Sight([o for o in objs if o['kind'] == 'm2'])] + [_WmoSight(o) for o in objs if o['kind'] == 'wmo']
 
     def hit(self, A, B):
@@ -2858,6 +2860,8 @@ def link_floors(polys, tris, order, centres=None, made=None, lone=None, surfaces
         if near and max(map(abs, _edge_sides([B.P[f], B.P[(f + 1) % len(B.P)]], *A.edges[e], True))) >= LINK_COLLINEAR:
             continue
         q = _portal(A, e, B, f, near)
+        if near and q is not None and max(map(abs, _edge_sides(q[0], *A.edges[e], True))) >= LINK_COLLINEAR:
+            continue                    # its corners too, where the clip rounded them anew
         if q is not None:
             tried.append((a, b, not near, e, -_ring_area(q[0]) if near else 0.0, f, q))
     out = {(a, b): (1, e, None, None) for a, e, b in shared}
