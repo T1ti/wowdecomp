@@ -4,37 +4,22 @@
 // WowEdit: the Pathing view (port), a button of WoWEdit's Display bar ("View Pathing"): the server's pathing mesh of
 // the map tiles around the camera, read from the map's PM4 files.
 //
-// The data: PM4 files of Blizzard's own server map data (MVER 12304, between 3.3.3 and 3.3.5a), one per map tile,
-// named as the tile's ADT (World\Maps\<map>\<map>_<x>_<y>.pm4), only known for the development map so far. They are
-// read through the client's file system: the project folder (loose files) or the MPQs. Their chunks have no
-// documentation from Blizzard; what the view reads was established from the files themselves (the community's names,
-// wowdev.wiki PM4, are guesses, and kept only where the files bear them out). The full format, the evidence for each
-// field, how the data relates to the ADT/WMO/M2 data it was baked from, and the open questions are in docs/PM4.md;
-// Tools/PM4Research has the Python readers and verify.py, which re-checks it against the files. Two parts:
-//   - The objects' floors (WMOs and M2 doodads): a navigation mesh of flat convex polygons.
-//     - MSVT: the floor vertices, MSVI: indices into it;
-//     - MSUR (32 bytes): a floor polygon: its class (byte 0, flags: 0x10 a WMO's, 0x02 in an outdoor group, 0x04 under a
-//       WMO's liquid; 3 for an M2's), its vertex count (byte 1, 3 to 10), its link count (byte 2), its plane (a unit
-//       normal and the distance, n.p + d = 0, walkable when the normal's z is cos 53 deg = 0.6018 or more), its first MSVI index
-//       (0x14), its first MSLK index (0x18), and its WMO's MODF height as a float (0x1C, 0 for an M2's; under liquid,
-//       the liquid's surface height);
-//     - MSLK (20 bytes): a polygon's links to its neighbors, one per shared edge part: byte 1 the polygon's edge,
-//       0x04 the connection (shared by the two directions), the neighbor's MSUR index at 0x10, its tile at 0x0C
-//       (0xFFFF followed by the tile's y and x bytes). Links on a partly shared or stepped edge carry a window of MSPI
-//       (its first index, a 24-bit signed number at 0x08, -1 for none, and its count at 0x0B): the portal, a 2-yard
-//       vertical quad on the shared part of the edge;
-//     - MSPV: the portal vertices, MSPI: indices into it;
-//     - MSCN: the path graph's points: each polygon's point, mostly its area centroid (one per MSUR), then each
-//       connection's portal center;
+// The data: PM4 files, one per map tile, named as the tile's ADT (World\Maps\<map>\<map>_<x>_<y>.pm4). Blizzard's own
+// are only known for the development map (server map data, MVER 12304, between 3.3.3 and 3.3.5a); MakePathing
+// (WoW/Tools/MakePathing) makes them for any map. They are read through the client's file system: the project folder
+// (loose files) or the MPQs. The structures are in WoW/Common/PathingDefs.h, the full format, the evidence for each
+// field and the open questions in docs/PM4.md. Two parts:
+//   - The objects' floors (WMOs and M2 doodads): a navigation mesh of flat convex polygons (MSUR), their links to their
+//     neighbors (MSLK), the portals of links on a partly shared or stepped edge (MSPV, a 2-yard vertical quad on the
+//     shared part of the edge), and the path graph's points (MSCN: each polygon's, then each connection's);
 //   - The terrain: a quadtree of square cells (MPRR) over a 512-cell grid a tile side (4 cells to an ADT cell), each
 //     cell walkable ground, too steep, liquid (its height in the cell) or under an object; the heights come from the
 //     ADT. MPRL: the points where the ground meets a floor polygon, which join the two parts.
 //   - 00_00 also holds destructible buildings (MDBH/MDBI/MDBF, MDOS/MDSF): a surface set per building state, all of
 //     them drawn here on top of each other.
-// Vertices are stored as (17066.67 - world x, 17066.67 - world y, world z), in yards.
 //
-// Drawn: the floor polygons, translucent and outlined, in a color per class (3 blue; 0x10, 0x11, 0x12, 0x13 yellow,
-// orange, green, magenta; brown for the steep 0x14/0x15); the portals as outlines, with translucent planes on request (not collision: the crossings
+// Drawn: the floor polygons, translucent and outlined, in a color per class (an M2's blue; a WMO's yellow
+// or orange indoors, green or magenta outdoors; violet under a liquid); the portals as outlines, with translucent planes on request (not collision: the crossings
 // between two polygons, a 2-yard frame on the part of the edge they share; red for a partly shared edge or a step down, blue for
 // a step up (drawn over its step down), pale cyan for a target edge that is not collinear), as the 1.9.0 WoWEdit screenshot's red frames; the outline of a polygon linked to a neighboring tile in white; the
 // terrain cells on the ground (walkable pale green, steep red, liquid blue on the liquid and darker blue with an object
@@ -58,16 +43,16 @@ bool WowEditGetPathing();
 
 // The layers of the view, each on or off without reading the files again (the Pathing tool window's checkboxes).
 enum WOWEDITPATHINGLAYER : int32_t {
-    WOWEDITPATHINGLAYER_FLOORS_M2, // MSUR class 3: M2 doodads' floors
-    WOWEDITPATHINGLAYER_FLOORS_WMO, // MSUR classes 0x10..0x13: placed WMOs' floors
-    WOWEDITPATHINGLAYER_FLOORS_UNDER_LIQUID, // MSUR bit 0x04 (classes 0x14, 0x15): floors under a WMO's liquid
+    WOWEDITPATHINGLAYER_FLOORS_M2, // M2 doodads' floors
+    WOWEDITPATHINGLAYER_FLOORS_WMO, // placed WMOs' floors (PATHSURFACE_WMO)
+    WOWEDITPATHINGLAYER_FLOORS_UNDER_LIQUID, // floors under a WMO's liquid (PATHSURFACE_UNDER_LIQUID)
     WOWEDITPATHINGLAYER_PORTALS, // MSPV/MSPI: the crossings between floors
     WOWEDITPATHINGLAYER_GRAPH, // MSCN: each floor's point to its connections' portal points (off at first)
     WOWEDITPATHINGLAYER_CONTACTS, // MPRL: where the ground meets a floor
-    WOWEDITPATHINGLAYER_TERRAIN_WALKABLE, // MPRR cells, by type: 0x03
-    WOWEDITPATHINGLAYER_TERRAIN_STEEP, // 0x05
-    WOWEDITPATHINGLAYER_TERRAIN_LIQUID, // types with bit 0x08
-    WOWEDITPATHINGLAYER_TERRAIN_OBJECT, // types with bit 0x10 and no 0x08
+    WOWEDITPATHINGLAYER_TERRAIN_WALKABLE, // MPRR cells, by PATHCELL_TYPE
+    WOWEDITPATHINGLAYER_TERRAIN_STEEP,
+    WOWEDITPATHINGLAYER_TERRAIN_LIQUID, // with PATHCELL_FLAG_LIQUID
+    WOWEDITPATHINGLAYER_TERRAIN_OBJECT, // PATHCELL_COVERED
     NUM_WOWEDITPATHINGLAYERS,
 };
 
@@ -100,7 +85,7 @@ struct WowEditPathingInfo {
     uint32_t terrainCellsByKind[4] = {}; // walkable, steep, liquid, under an object
     uint32_t chunksWaiting = 0; // ADT chunks not loaded yet, whose cells are not draped yet
     uint32_t contacts = 0;
-    uint32_t header[3] = {}; // MSHD a, b, c (meaning open; docs/PM4.md)
+    uint32_t header[3] = {}; // SMPathHeader::size
     uint32_t tilesInView = 0;
     uint32_t floorsInView = 0;
     uint32_t portalsInView = 0;

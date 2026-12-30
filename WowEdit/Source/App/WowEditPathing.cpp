@@ -18,6 +18,7 @@
 #include "Engine/Source/Tempest/C44Matrix.h"
 #include "Engine/Source/Tempest/CImVector.h"
 #include "WoW/Common/MapDefs.h"
+#include "WoW/Common/PathingDefs.h"
 #include "WoW/Source/WorldClient/CMap.h"
 #include "WoW/Source/WorldClient/CMapArea.h"
 #include "WoW/Source/WorldClient/CMapChunk.h"
@@ -42,13 +43,7 @@ static bool s_cull = true;
 // ---- Tiles
 
 static const float TILE_SIZE = MD_AREA_POLY_SIZE;
-// The map's corner the PM4 coordinates count from: 32 tiles from its center.
-static const float PM4_ORIGIN = TILE_SIZE * (MAP_AREAS_PER_AXIS / 2);
-// The terrain grid (MPRR): 512 cells a tile side, 4 to an ADT cell (the outer vertices' spacing).
-static const int32_t GRID_CELLS = 512;
-static const int32_t GRID_CELLS_PER_ADT_CELL = GRID_CELLS / (MAP_CHUNKS_PER_AREA_AXIS * TERRAIN_TILES_PER_CHUNK_AXIS);
-static const float GRID_CELL_SIZE = TILE_SIZE / GRID_CELLS;
-static const int32_t CHUNK_CELLS = GRID_CELLS / MAP_CHUNKS_PER_AREA_AXIS;
+static const float GRID_CELL_SIZE = TILE_SIZE / PATHCELLS_PER_AREA_AXIS;
 // The vertices a part's 16-bit indices reach.
 static const uint32_t PART_VERTICES = 0xFFFF;
 // Files read per frame, and tiles' terrain layers built, against the hitch of many tiles coming into view at once.
@@ -78,59 +73,59 @@ static const uint8_t OUTLINE_ALPHA = 0xC0;
 static const uint8_t TERRAIN_FILL_ALPHA = 0x30;
 static const uint8_t TERRAIN_OUTLINE_ALPHA = 0x70;
 
-// A floor polygon's color, by its class (MSUR byte 0, a flag byte: 0x10 a WMO's, 0x02 an outdoor group's).
+// A floor polygon's color, by its class (SMPathSurface::flags).
 static CImVector FloorColor(uint8_t surfaceClass, uint8_t alpha) {
     switch (surfaceClass) {
-        case 0x03: // no object (M2 doodads)
+        case PATHSURFACE_M2:
             return Rgba(0x3C, 0xC8, 0xFF, alpha);
-        case 0x10: // WMO, indoor group
+        case PATHSURFACE_WMO: // indoor group
             return Rgba(0xFF, 0xDC, 0x3C, alpha);
-        case 0x11:
+        case PATHSURFACE_WMO | PATHSURFACE_0x01:
             return Rgba(0xFF, 0x8C, 0x28, alpha);
-        case 0x12: // WMO, outdoor group
+        case PATHSURFACE_WMO | PATHSURFACE_EXTERIOR:
             return Rgba(0x50, 0xFF, 0x50, alpha);
-        case 0x13:
+        case PATHSURFACE_WMO | PATHSURFACE_EXTERIOR | PATHSURFACE_0x01:
             return Rgba(0xFF, 0x3C, 0xC8, alpha);
-        case 0x14: // bit 0x04: the floor under a WMO's liquid (water, slime), where agents swim; docs/PM4.md
-        case 0x15:
+        case PATHSURFACE_WMO | PATHSURFACE_UNDER_LIQUID: // where agents swim; docs/PM4.md
+        case PATHSURFACE_WMO | PATHSURFACE_UNDER_LIQUID | PATHSURFACE_0x01:
             return Rgba(0x9A, 0x40, 0xFF, alpha); // violet: unlike the other floors and the terrain cells
         default:
             return Rgba(0xC0, 0xC0, 0xC0, alpha);
     }
 }
 
-// A terrain cell's color, by its type (MPRR leaf byte 3, the same flag bits as the floor classes).
+// A terrain cell's color, by its type (PATHCELL_TYPE).
 static CImVector TerrainColor(uint8_t type) {
     switch (type) {
-        case 0x03: // walkable ground
+        case PATHCELL_WALKABLE:
             return Rgba(0xB4, 0xFF, 0xB4, 0xFF);
-        case 0x05: // ground too steep to walk (a triangle of its 2-cell square steeper than 53 degrees)
+        case PATHCELL_STEEP: // ground too steep to walk (a triangle of its 2-cell square steeper than 53 degrees)
             return Rgba(0xFF, 0x30, 0x30, 0xFF);
-        case 0x09: // liquid
+        case PATHCELL_LIQUID:
             return Rgba(0x30, 0x88, 0xFF, 0xFF);
-        case 0x29: // liquid with an object in it (bit 0x20: M2 collision in the water, working reading; docs/PM4.md)
+        case PATHCELL_LIQUID_M2: // liquid with an M2 in it
             return Rgba(0x40, 0x40, 0xFF, 0xFF);
-        case 0x11: // under an object
+        case PATHCELL_COVERED: // under an object
             return Rgba(0xFF, 0xB4, 0x20, 0xFF);
-        case 0x19: // liquid under an object floor (0x08 + 0x10)
+        case PATHCELL_LIQUID_WMO: // liquid, the ground under it covered by a WMO
             return Rgba(0x20, 0xE0, 0xE0, 0xFF);
         default:
             return Rgba(0xFF, 0xFF, 0xFF, 0xFF);
     }
 }
 
-// A portal's outline, by its link's flags (MSLK 0x00): not collision but the crossing between two floor polygons, a
+// A portal's outline, by its link's flags (PATHLINK_FLAGS): not collision but the crossing between two floor polygons, a
 // 2-yard frame on the part of the edge they share (the 1.9.0 WoWEdit screenshot draws such frames as red outlines).
 static CImVector PortalColor(uint8_t flags) {
-    if (flags & 0x08) { // a step up onto the target (about 1 yard higher; the way back down is a 0x02 link)
+    if (flags & PATHLINK_STEP) { // a step up onto the target (about 1 yard higher; the way back down is without)
         return Rgba(0x40, 0x60, 0xFF, 0xF0);
     }
 
-    if (flags & 0x04) { // the target's edge is not collinear with this one
+    if (flags & PATHLINK_GAP) { // the target's edge is not collinear with this one
         return Rgba(0xA0, 0xFF, 0xFF, 0xE0);
     }
 
-    return Rgba(0xFF, 0x28, 0x28, 0xE0); // 0x02: the edge is partly shared
+    return Rgba(0xFF, 0x28, 0x28, 0xE0); // PATHLINK_COLLINEAR: the edge is partly shared
 }
 static const CImVector LINK_OUTLINE = Rgba(0xFF, 0xFF, 0xFF, 0xF0);
 static const CImVector CONTACT_EDGE = Rgba(0xFF, 0xFF, 0x40, 0xE0);
@@ -140,15 +135,15 @@ static const uint8_t PORTAL_PLANE_ALPHA = 0x50;
 
 // The layer a terrain cell type is drawn in.
 static int32_t TerrainLayer(uint8_t type) {
-    if (type & 0x08) {
+    if (type & PATHCELL_FLAG_LIQUID) {
         return WOWEDITPATHINGLAYER_TERRAIN_LIQUID;
     }
 
-    if (type & 0x10) {
+    if (type & PATHCELL_FLAG_COVERED) {
         return WOWEDITPATHINGLAYER_TERRAIN_OBJECT;
     }
 
-    return (type & 0x04) ? WOWEDITPATHINGLAYER_TERRAIN_STEEP : WOWEDITPATHINGLAYER_TERRAIN_WALKABLE;
+    return type == PATHCELL_STEEP ? WOWEDITPATHINGLAYER_TERRAIN_STEEP : WOWEDITPATHINGLAYER_TERRAIN_WALKABLE;
 }
 
 // Up to PART_VERTICES vertices and their triangles, then lines, in static buffers (rebuilt from the copies kept here
@@ -223,50 +218,41 @@ static void ReleaseTiles() {
 
 // ---- PM4
 
-static uint32_t Token(const char (&name)[5]) {
-    return static_cast<uint32_t>(name[0]) << 24 | static_cast<uint32_t>(name[1]) << 16 | static_cast<uint32_t>(name[2]) << 8 | static_cast<uint32_t>(name[3]);
-}
-
+// A chunk of the file as the array it holds.
+template <class T>
 struct Pm4Chunk {
-    const uint8_t* data = nullptr;
-    uint32_t size = 0;
+    const T* entries = nullptr;
+    uint32_t count = 0;
+
+    void Set(const uint8_t* data, uint32_t size) {
+        if (!this->entries) {
+            this->entries = reinterpret_cast<const T*>(data);
+            this->count = size / sizeof(T);
+        }
+    }
+
+    const T& operator[](uint32_t index) const {
+        return this->entries[index];
+    }
 };
 
 // The first chunk of each token the view reads (the files hold one of each).
 struct Pm4File {
-    Pm4Chunk msvt;
-    Pm4Chunk msvi;
-    Pm4Chunk msur;
-    Pm4Chunk mspv;
-    Pm4Chunk mspi;
-    Pm4Chunk mslk;
-    Pm4Chunk mscn;
-    Pm4Chunk mprl;
-    Pm4Chunk mprr;
-    Pm4Chunk mdos;
-    Pm4Chunk mdsf;
-    Pm4Chunk mshd;
+    Pm4Chunk<C3Vector> msvt;
+    Pm4Chunk<uint32_t> msvi;
+    Pm4Chunk<SMPathSurface> msur;
+    Pm4Chunk<C3Vector> mspv;
+    Pm4Chunk<uint32_t> mspi;
+    Pm4Chunk<SMPathLink> mslk;
+    Pm4Chunk<C3Vector> mscn;
+    Pm4Chunk<SMPathContact> mprl;
+    Pm4Chunk<SMPathCell> mprr;
+    Pm4Chunk<SMPathBuildingState> mdos;
+    Pm4Chunk<SMPathBuildingSurface> mdsf;
+    Pm4Chunk<SMPathHeader> mshd;
 };
 
 static bool ParsePm4(const uint8_t* data, uint32_t size, Pm4File& file) {
-    struct {
-        uint32_t token;
-        Pm4Chunk* chunk;
-    } wanted[] = {
-        { Token("MSVT"), &file.msvt },
-        { Token("MSVI"), &file.msvi },
-        { Token("MSUR"), &file.msur },
-        { Token("MSPV"), &file.mspv },
-        { Token("MSPI"), &file.mspi },
-        { Token("MSLK"), &file.mslk },
-        { Token("MSCN"), &file.mscn },
-        { Token("MPRL"), &file.mprl },
-        { Token("MPRR"), &file.mprr },
-        { Token("MDOS"), &file.mdos },
-        { Token("MDSF"), &file.mdsf },
-        { Token("MSHD"), &file.mshd },
-    };
-
     uint32_t offset = 0;
     bool version = false;
 
@@ -279,15 +265,60 @@ static bool ParsePm4(const uint8_t* data, uint32_t size, Pm4File& file) {
             return false;
         }
 
-        if (header[0] == Token("MVER")) {
-            version = true;
-        }
+        const uint8_t* chunk = data + offset;
 
-        for (auto& entry : wanted) {
-            if (header[0] == entry.token && !entry.chunk->data) {
-                entry.chunk->data = data + offset;
-                entry.chunk->size = header[1];
-            }
+        switch (header[0]) {
+            case PATHINGTOKEN_MVER:
+                version = true;
+                break;
+
+            case PATHINGTOKEN_MSVT:
+                file.msvt.Set(chunk, header[1]);
+                break;
+
+            case PATHINGTOKEN_MSVI:
+                file.msvi.Set(chunk, header[1]);
+                break;
+
+            case PATHINGTOKEN_MSUR:
+                file.msur.Set(chunk, header[1]);
+                break;
+
+            case PATHINGTOKEN_MSPV:
+                file.mspv.Set(chunk, header[1]);
+                break;
+
+            case PATHINGTOKEN_MSPI:
+                file.mspi.Set(chunk, header[1]);
+                break;
+
+            case PATHINGTOKEN_MSLK:
+                file.mslk.Set(chunk, header[1]);
+                break;
+
+            case PATHINGTOKEN_MSCN:
+                file.mscn.Set(chunk, header[1]);
+                break;
+
+            case PATHINGTOKEN_MPRL:
+                file.mprl.Set(chunk, header[1]);
+                break;
+
+            case PATHINGTOKEN_MPRR:
+                file.mprr.Set(chunk, header[1]);
+                break;
+
+            case PATHINGTOKEN_MDOS:
+                file.mdos.Set(chunk, header[1]);
+                break;
+
+            case PATHINGTOKEN_MDSF:
+                file.mdsf.Set(chunk, header[1]);
+                break;
+
+            case PATHINGTOKEN_MSHD:
+                file.mshd.Set(chunk, header[1]);
+                break;
         }
 
         offset += header[1];
@@ -296,23 +327,10 @@ static bool ParsePm4(const uint8_t* data, uint32_t size, Pm4File& file) {
     return version;
 }
 
-static uint32_t ReadU32(const uint8_t* data) {
-    uint32_t value;
-    memcpy(&value, data, sizeof(value));
-    return value;
-}
-
-static uint16_t ReadU16(const uint8_t* data) {
-    uint16_t value;
-    memcpy(&value, data, sizeof(value));
-    return value;
-}
-
 // A stored vertex (MSVT, MSPV, MSCN: 17066.67 - world x, 17066.67 - world y, z) relative to the tile's origin.
-static C3Vector ReadVertex(const Pm4Chunk& chunk, uint32_t index, const C3Vector& origin) {
-    float v[3];
-    memcpy(v, chunk.data + index * 12, sizeof(v));
-    return C3Vector(PM4_ORIGIN - v[0] - origin.x, PM4_ORIGIN - v[1] - origin.y, v[2]);
+static C3Vector ReadVertex(const Pm4Chunk<C3Vector>& chunk, uint32_t index, const C3Vector& origin) {
+    const C3Vector& v = chunk[index];
+    return C3Vector(HALF_WORLD_SIZE - v.x - origin.x, HALF_WORLD_SIZE - v.y - origin.y, v.z);
 }
 
 // A new element at the array's end. TSGrowableArray::New grows by a fixed chunk (256 bytes' worth), which makes filling a
@@ -431,38 +449,30 @@ static void AddLine(PathingTile& tile, const C3Vector& a, const C3Vector& b, CIm
     *Grow(part->lines) = AddVertex(*part, b, color);
 }
 
-static const uint32_t MSUR_SIZE = 32;
-static const uint32_t MSLK_SIZE = 20;
-static const uint32_t MPRL_SIZE = 24;
-static const uint32_t MPRR_NODE_SIZE = 16;
 static const uint32_t MAX_POLYGON = 64;
 
-// The terrain quadtree (MPRR): 16-byte nodes, the first 256 the tile's ADT chunks (row by row), the others reached
-// from them. An inner node holds its four children's node indices (x, y; x + 1, y; x + 1, y + 1; x, y + 1). A leaf:
-//   0x00 u16 its first MPRL index, 0x02 u8 its MPRL count, 0x03 u8 its type (never 0, which tells it from an inner
-//   node); 0x04 i16 the liquid's height in quarter yards (types with bit 0x08; 0xFFFF otherwise); 0x08 u16 x, y,
-//   0x0C u16 x, y: its first and last grid cell.
+// The terrain quadtree (SMPathCell): the first 256 nodes are the tile's ADT chunks (row by row), the others are reached
+// from them.
 // The tree is minimal by type: a leaf is the largest aligned square of one type (docs/PM4.md, "Terrain: MPRR").
 // Only the leaves are kept here, by chunk: their rects hold where they are.
 static void ReadTerrain(PathingTile& tile, const Pm4File& file) {
-    const uint32_t nodes = file.mprr.size / MPRR_NODE_SIZE;
     TSGrowableArray<TerrainLeaf> leaves;
 
-    for (uint32_t i = 0; i < nodes; i++) {
-        const uint8_t* node = file.mprr.data + i * MPRR_NODE_SIZE;
-        const uint8_t type = node[3];
+    for (uint32_t i = 0; i < file.mprr.count; i++) {
+        const SMPathCell& node = file.mprr[i];
 
-        if (!type) {
+        if (!node.IsLeaf()) {
             continue;
         }
 
-        const uint16_t x0 = ReadU16(node + 0x08);
-        const uint16_t y0 = ReadU16(node + 0x0A);
-        const uint16_t x1 = ReadU16(node + 0x0C);
-        const uint16_t y1 = ReadU16(node + 0x0E);
+        const uint8_t type = node.leaf.type;
+        const uint16_t x0 = node.leaf.firstX;
+        const uint16_t y0 = node.leaf.firstY;
+        const uint16_t x1 = node.leaf.lastX;
+        const uint16_t y1 = node.leaf.lastY;
         const uint32_t size = static_cast<uint32_t>(x1) - x0 + 1;
 
-        if (x1 < x0 || y1 < y0 || x1 >= GRID_CELLS || y1 >= GRID_CELLS || static_cast<uint32_t>(y1) - y0 + 1 != size || (size & (size - 1)) || size > CHUNK_CELLS) {
+        if (x1 < x0 || y1 < y0 || x1 >= PATHCELLS_PER_AREA_AXIS || y1 >= PATHCELLS_PER_AREA_AXIS || static_cast<uint32_t>(y1) - y0 + 1 != size || (size & (size - 1)) || size > PATHCELLS_PER_CHUNK_AXIS) {
             continue;
         }
 
@@ -472,11 +482,11 @@ static void ReadTerrain(PathingTile& tile, const Pm4File& file) {
         leaf->y = y0;
         leaf->size = static_cast<uint16_t>(size);
         leaf->type = type;
-        leaf->liquid = static_cast<int16_t>(ReadU16(node + 0x04));
+        leaf->liquid = node.leaf.liquidHeight;
     }
 
     auto chunkOf = [](const TerrainLeaf& leaf) {
-        return static_cast<uint32_t>(leaf.y / CHUNK_CELLS * MAP_CHUNKS_PER_AREA_AXIS + leaf.x / CHUNK_CELLS);
+        return static_cast<uint32_t>(leaf.y / PATHCELLS_PER_CHUNK_AXIS * MAP_CHUNKS_PER_AREA_AXIS + leaf.x / PATHCELLS_PER_CHUNK_AXIS);
     };
 
     for (uint32_t i = 0; i < leaves.m_count; i++) {
@@ -498,30 +508,20 @@ static void ReadTerrain(PathingTile& tile, const Pm4File& file) {
     }
 }
 
-// The terrain contacts (MPRL, 24 bytes): points on the ground where it meets a floor polygon.
-//   0x00 u16 the tile (y << 8 | x), 0x02 i16 -1, 0x04 u16 the MSUR polygon, 0x06 u16 0x8000,
-//   0x08 float[3] the position, stored as the placements' (MODF, MDDF) are: 17066.67 - world y, z, 17066.67 - world x;
-//   0x14 i16 the polygon's edge the point lies on, -1 for a point inside the polygon (0x16 is then 0x3FFF, else 0).
+// The terrain contacts (SMPathContact): points on the ground where it meets a floor polygon.
 // Drawn as a tick on the point and a line to the polygon's center (its MSCN point).
 static void AddContacts(PathingTile& tile, const Pm4File& file) {
-    const uint32_t contacts = file.mprl.size / MPRL_SIZE;
-    const uint32_t surfaces = file.msur.size / MSUR_SIZE;
-    const uint32_t centers = file.mscn.size / 12;
     s_buildLayer = WOWEDITPATHINGLAYER_CONTACTS;
 
-    for (uint32_t i = 0; i < contacts; i++) {
-        const uint8_t* contact = file.mprl.data + i * MPRL_SIZE;
-        const uint16_t surface = ReadU16(contact + 0x04);
-        const int16_t edge = static_cast<int16_t>(ReadU16(contact + 0x14));
-        float p[3];
-        memcpy(p, contact + 0x08, sizeof(p));
-
-        const C3Vector point(PM4_ORIGIN - p[2] - tile.origin.x, PM4_ORIGIN - p[0] - tile.origin.y, p[1]);
-        const CImVector color = edge < 0 ? CONTACT_INSIDE : CONTACT_EDGE;
+    for (uint32_t i = 0; i < file.mprl.count; i++) {
+        const SMPathContact& contact = file.mprl[i];
+        const C3Vector& p = contact.position;
+        const C3Vector point(HALF_WORLD_SIZE - p.z - tile.origin.x, HALF_WORLD_SIZE - p.x - tile.origin.y, p.y);
+        const CImVector color = contact.edge < 0 ? CONTACT_INSIDE : CONTACT_EDGE;
         AddLine(tile, point, C3Vector(point.x, point.y, point.z + CONTACT_TICK), color);
 
-        if (surface < surfaces && surface < centers) {
-            AddLine(tile, point, ReadVertex(file.mscn, surface, tile.origin), color);
+        if (contact.surface < file.msur.count && contact.surface < file.mscn.count) {
+            AddLine(tile, point, ReadVertex(file.mscn, contact.surface, tile.origin), color);
         }
 
         tile.contacts++;
@@ -529,12 +529,12 @@ static void AddContacts(PathingTile& tile, const Pm4File& file) {
 }
 
 static void BuildTile(PathingTile& tile, const Pm4File& file, uint32_t tileX, uint32_t tileY) {
-    const uint32_t floorVertices = file.msvt.size / 12;
-    const uint32_t floorIndices = file.msvi.size / 4;
-    const uint32_t surfaces = file.msur.size / MSUR_SIZE;
-    const uint32_t wallVertices = file.mspv.size / 12;
-    const uint32_t wallIndices = file.mspi.size / 4;
-    const uint32_t links = file.mslk.size / MSLK_SIZE;
+    const uint32_t floorVertices = file.msvt.count;
+    const uint32_t floorIndices = file.msvi.count;
+    const uint32_t surfaces = file.msur.count;
+    const uint32_t wallVertices = file.mspv.count;
+    const uint32_t wallIndices = file.mspi.count;
+    const uint32_t links = file.mslk.count;
 
     // The floor polygons whose links lead to another tile.
     TSGrowableArray<uint8_t> linked;
@@ -545,17 +545,14 @@ static void BuildTile(PathingTile& tile, const Pm4File& file, uint32_t tileX, ui
     }
 
     for (uint32_t i = 0; i < links; i++) {
-        const uint8_t* link = file.mslk.data + i * MSLK_SIZE;
-        const uint32_t linkTile = ReadU32(link + 0x0C);
-        const uint16_t surface = ReadU16(link + 0x10);
+        const SMPathLink& link = file.mslk[i];
 
-        if ((linkTile & 0xFFFF) != (tileY << 8 | tileX) && surface < surfaces) {
-            linked.m_data[surface] = 1;
+        if ((link.tile & 0xFFFF) != PathTileId(tileX, tileY) && link.surface < surfaces) {
+            linked.m_data[link.surface] = 1;
         }
     }
 
-    // Destructible buildings (00_00): MDSF (u32 MSUR index, u32 MDOS index) lists their surfaces, MDOS (u32 MODF
-    // uniqueId, u32 state: 0 intact, then MDBH's alternative models) the building state each belongs to. The states
+    // Destructible buildings (00_00): MDSF lists their surfaces, MDOS the building state each belongs to. The states
     // overlap: only s_buildingState's are drawn (all with -1).
     TSGrowableArray<uint8_t> hidden;
     hidden.SetCount(surfaces);
@@ -564,18 +561,15 @@ static void BuildTile(PathingTile& tile, const Pm4File& file, uint32_t tileX, ui
         memset(hidden.m_data, 0, surfaces);
     }
 
-    const uint32_t states = file.mdos.size / 8;
+    for (uint32_t i = 0; s_buildingState >= 0 && i < file.mdsf.count; i++) {
+        const SMPathBuildingSurface& entry = file.mdsf[i];
 
-    for (uint32_t i = 0; s_buildingState >= 0 && i < file.mdsf.size / 8; i++) {
-        const uint32_t surface = ReadU32(file.mdsf.data + i * 8);
-        const uint32_t state = ReadU32(file.mdsf.data + i * 8 + 4);
-
-        if (surface < surfaces && state < states && ReadU32(file.mdos.data + state * 8 + 4) != static_cast<uint32_t>(s_buildingState)) {
-            hidden.m_data[surface] = 1;
+        if (entry.surface < surfaces && entry.state < file.mdos.count && file.mdos[entry.state].state != static_cast<uint32_t>(s_buildingState)) {
+            hidden.m_data[entry.surface] = 1;
         }
     }
 
-    // Each link's owner: the MSUR windows of MSLK (0x18 first, 0x02 count) are contiguous.
+    // Each link's owner: the surfaces' windows of MSLK are contiguous.
     TSGrowableArray<uint32_t> owner;
     owner.SetCount(links);
 
@@ -584,10 +578,9 @@ static void BuildTile(PathingTile& tile, const Pm4File& file, uint32_t tileX, ui
     }
 
     for (uint32_t i = 0; i < surfaces; i++) {
-        const uint8_t* surface = file.msur.data + i * MSUR_SIZE;
-        const uint32_t firstLink = ReadU32(surface + 0x18);
+        const SMPathSurface& surface = file.msur[i];
 
-        for (uint32_t k = firstLink; k < firstLink + surface[2] && k < links; k++) {
+        for (uint32_t k = surface.firstLink; k < surface.firstLink + surface.linkCount && k < links; k++) {
             owner.m_data[k] = i;
         }
     }
@@ -595,9 +588,9 @@ static void BuildTile(PathingTile& tile, const Pm4File& file, uint32_t tileX, ui
     C3Vector points[MAX_POLYGON];
 
     for (uint32_t i = 0; i < surfaces; i++) {
-        const uint8_t* surface = file.msur.data + i * MSUR_SIZE;
-        const uint32_t count = surface[1];
-        const uint32_t first = ReadU32(surface + 0x14);
+        const SMPathSurface& surface = file.msur[i];
+        const uint32_t count = surface.vertexCount;
+        const uint32_t first = surface.firstIndex;
 
         if (hidden.m_data[i] || count < 3 || count > MAX_POLYGON || first > floorIndices || count > floorIndices - first) {
             continue;
@@ -606,7 +599,7 @@ static void BuildTile(PathingTile& tile, const Pm4File& file, uint32_t tileX, ui
         bool valid = true;
 
         for (uint32_t v = 0; v < count && valid; v++) {
-            const uint32_t index = ReadU32(file.msvi.data + (first + v) * 4);
+            const uint32_t index = file.msvi[first + v];
             valid = index < floorVertices;
             points[v] = valid ? ReadVertex(file.msvt, index, tile.origin) : C3Vector();
         }
@@ -615,40 +608,39 @@ static void BuildTile(PathingTile& tile, const Pm4File& file, uint32_t tileX, ui
             continue;
         }
 
-        s_buildLayer = !(surface[0] & 0x10) ? WOWEDITPATHINGLAYER_FLOORS_M2
-                     : (surface[0] & 0x04) ? WOWEDITPATHINGLAYER_FLOORS_UNDER_LIQUID : WOWEDITPATHINGLAYER_FLOORS_WMO;
-        AddPolygon(tile, points, count, FloorColor(surface[0], FILL_ALPHA), linked.m_data[i] ? LINK_OUTLINE : FloorColor(surface[0], OUTLINE_ALPHA));
+        s_buildLayer = !(surface.flags & PATHSURFACE_WMO) ? WOWEDITPATHINGLAYER_FLOORS_M2
+                     : (surface.flags & PATHSURFACE_UNDER_LIQUID) ? WOWEDITPATHINGLAYER_FLOORS_UNDER_LIQUID : WOWEDITPATHINGLAYER_FLOORS_WMO;
+        AddPolygon(tile, points, count, FloorColor(surface.flags, FILL_ALPHA), linked.m_data[i] ? LINK_OUTLINE : FloorColor(surface.flags, OUTLINE_ALPHA));
         tile.floors++;
         tile.underLiquidFloors += s_buildLayer == WOWEDITPATHINGLAYER_FLOORS_UNDER_LIQUID;
         tile.links += linked.m_data[i];
     }
 
     // The portals: the links' MSPI windows, a rectangle outline and a translucent plane (drawn with s_portalPlanes).
-    // Both directions of a step have a portal at the same place, the step up (0x08) and the step down (0x02): the steps
+    // Both directions of a step have a portal at the same place, the step up (PATHLINK_STEP) and the step down: the steps
     // up are drawn last, over the others.
     s_buildLayer = WOWEDITPATHINGLAYER_PORTALS;
 
     for (uint32_t pass = 0; pass < 2; pass++)
     for (uint32_t i = 0; i < links; i++) {
-        const uint8_t* link = file.mslk.data + i * MSLK_SIZE;
+        const SMPathLink& link = file.mslk[i];
 
-        if (((link[0x00] & 0x08) != 0) != (pass == 1)) {
+        if (((link.flags & PATHLINK_STEP) != 0) != (pass == 1)) {
             continue;
         }
 
-        int32_t first = static_cast<int32_t>(link[0x08] | link[0x09] << 8 | link[0x0A] << 16);
-        first = first & 0x800000 ? first - 0x1000000 : first;
-        const uint32_t count = link[0x0B];
+        const uint32_t first = link.firstPortalIndex;
+        const uint32_t count = link.portalVertexCount;
         const bool ownerHidden = owner.m_data[i] < surfaces && hidden.m_data[owner.m_data[i]];
 
-        if (ownerHidden || first < 0 || count < 3 || count > MAX_POLYGON || static_cast<uint32_t>(first) > wallIndices || count > wallIndices - first) {
+        if (ownerHidden || first == PATHLINK_NO_PORTAL || count < 3 || count > MAX_POLYGON || first > wallIndices || count > wallIndices - first) {
             continue;
         }
 
         bool valid = true;
 
         for (uint32_t v = 0; v < count && valid; v++) {
-            const uint32_t index = ReadU32(file.mspi.data + (first + v) * 4);
+            const uint32_t index = file.mspi[first + v];
             valid = index < wallVertices;
             points[v] = valid ? ReadVertex(file.mspv, index, tile.origin) : C3Vector();
         }
@@ -657,19 +649,19 @@ static void BuildTile(PathingTile& tile, const Pm4File& file, uint32_t tileX, ui
             continue;
         }
 
-        const CImVector color = PortalColor(link[0x00]);
+        const CImVector color = PortalColor(link.flags);
         AddPolygon(tile, points, count, WithAlpha(color, PORTAL_PLANE_ALPHA), color);
         tile.portals++;
     }
 
     // The path graph: MSCN holds each polygon's point (its area centroid, mostly), then each connection's portal point
-    // (MSLK 0x04 is the connection, MSCN[surfaces + connection]).
-    const uint32_t graphPoints = file.mscn.size / 12;
+    // (MSCN[surfaces + connection]).
+    const uint32_t graphPoints = file.mscn.count;
     s_buildLayer = WOWEDITPATHINGLAYER_GRAPH;
 
     for (uint32_t i = 0; i < links; i++) {
         const uint32_t from = owner.m_data[i];
-        const uint32_t connection = surfaces + ReadU32(file.mslk.data + i * MSLK_SIZE + 0x04);
+        const uint32_t connection = surfaces + file.mslk[i].connection;
 
         if (from < surfaces && from < graphPoints && connection < graphPoints && !hidden.m_data[from]) {
             AddLine(tile, ReadVertex(file.mscn, from, tile.origin), ReadVertex(file.mscn, connection, tile.origin), GRAPH_LINE);
@@ -679,8 +671,8 @@ static void BuildTile(PathingTile& tile, const Pm4File& file, uint32_t tileX, ui
     AddContacts(tile, file);
     FinishParts(tile);
 
-    for (uint32_t i = 0; i < 3 && i < file.mshd.size / 4; i++) {
-        tile.header[i] = ReadU32(file.mshd.data + i * 4);
+    for (uint32_t i = 0; i < 3 && file.mshd.count; i++) {
+        tile.header[i] = file.mshd[0].size[i];
     }
 
     ReadTerrain(tile, file);
@@ -694,10 +686,10 @@ static void BuildTile(PathingTile& tile, const Pm4File& file, uint32_t tileX, ui
 // four to an ADT cell, each from an edge to the cell's inner vertex.
 static float GroundHeight(const CMapChunk* chunk, int32_t cellX, int32_t cellY) {
     const int32_t last = TERRAIN_TILES_PER_CHUNK_AXIS - 1;
-    const int32_t c = cellX / GRID_CELLS_PER_ADT_CELL > last ? last : cellX / GRID_CELLS_PER_ADT_CELL;
-    const int32_t r = cellY / GRID_CELLS_PER_ADT_CELL > last ? last : cellY / GRID_CELLS_PER_ADT_CELL;
-    const float fx = static_cast<float>(cellX - c * GRID_CELLS_PER_ADT_CELL) / GRID_CELLS_PER_ADT_CELL;
-    const float fy = static_cast<float>(cellY - r * GRID_CELLS_PER_ADT_CELL) / GRID_CELLS_PER_ADT_CELL;
+    const int32_t c = cellX / PATHCELLS_PER_ADT_CELL > last ? last : cellX / PATHCELLS_PER_ADT_CELL;
+    const int32_t r = cellY / PATHCELLS_PER_ADT_CELL > last ? last : cellY / PATHCELLS_PER_ADT_CELL;
+    const float fx = static_cast<float>(cellX - c * PATHCELLS_PER_ADT_CELL) / PATHCELLS_PER_ADT_CELL;
+    const float fy = static_cast<float>(cellY - r * PATHCELLS_PER_ADT_CELL) / PATHCELLS_PER_ADT_CELL;
     const float* h = chunk->height;
     const float a = h[r * TERRAIN_CHUNK_VERTEX_ROW_STRIDE + c];
     const float b = h[r * TERRAIN_CHUNK_VERTEX_ROW_STRIDE + c + 1];
@@ -727,12 +719,12 @@ static float GroundHeight(const CMapChunk* chunk, int32_t cellX, int32_t cellY) 
 // A leaf: on the ground in squares of up to 2 cells (an ADT cell's triangles have their corners on that grid), or flat
 // on its liquid; an outline around it.
 static void AddLeaf(PathingTile& tile, const CMapChunk* chunk, const TerrainLeaf& leaf) {
-    const int32_t chunkX = leaf.x / CHUNK_CELLS * CHUNK_CELLS;
-    const int32_t chunkY = leaf.y / CHUNK_CELLS * CHUNK_CELLS;
+    const int32_t chunkX = leaf.x / PATHCELLS_PER_CHUNK_AXIS * PATHCELLS_PER_CHUNK_AXIS;
+    const int32_t chunkY = leaf.y / PATHCELLS_PER_CHUNK_AXIS * PATHCELLS_PER_CHUNK_AXIS;
     const int32_t step = leaf.size > 2 ? 2 : leaf.size;
     const int32_t squares = leaf.size / step;
     const int32_t side = squares + 1;
-    const bool liquid = (leaf.type & 0x08) != 0;
+    const bool liquid = (leaf.type & PATHCELL_FLAG_LIQUID) != 0;
     const CImVector color = TerrainColor(leaf.type);
     const CImVector fill = WithAlpha(color, TERRAIN_FILL_ALPHA);
     const CImVector outline = WithAlpha(color, TERRAIN_OUTLINE_ALPHA);
@@ -759,8 +751,8 @@ static void AddLeaf(PathingTile& tile, const CMapChunk* chunk, const TerrainLeaf
             // The diagonal through the ADT cell's center, as its triangles run.
             const int32_t cellX = leaf.x + i * step;
             const int32_t cellY = leaf.y + j * step;
-            const bool lowX = cellX % GRID_CELLS_PER_ADT_CELL < GRID_CELLS_PER_ADT_CELL / 2;
-            const bool lowY = cellY % GRID_CELLS_PER_ADT_CELL < GRID_CELLS_PER_ADT_CELL / 2;
+            const bool lowX = cellX % PATHCELLS_PER_ADT_CELL < PATHCELLS_PER_ADT_CELL / 2;
+            const bool lowY = cellY % PATHCELLS_PER_ADT_CELL < PATHCELLS_PER_ADT_CELL / 2;
             const uint16_t mainDiagonal[6] = { v00, v10, v11, v00, v11, v01 };
             const uint16_t otherDiagonal[6] = { v00, v10, v01, v10, v11, v01 };
             const uint16_t* triangles = lowX == lowY ? mainDiagonal : otherDiagonal;
@@ -860,7 +852,7 @@ static void ReadTile(PathingTile& tile, uint32_t tileX, uint32_t tileY) {
     tile.tileX = tileX;
     tile.tileY = tileY;
     // File x counts tiles along world y, file y along world x, both down from the map's corner.
-    tile.origin = C3Vector(PM4_ORIGIN - static_cast<float>(tileY) * TILE_SIZE, PM4_ORIGIN - static_cast<float>(tileX) * TILE_SIZE, 0.0f);
+    tile.origin = C3Vector(HALF_WORLD_SIZE - static_cast<float>(tileY) * TILE_SIZE, HALF_WORLD_SIZE - static_cast<float>(tileX) * TILE_SIZE, 0.0f);
 
     char path[260];
     TilePath(tileX, tileY, path);
@@ -1133,7 +1125,7 @@ void WowEditPathingInitialize() {
 }
 
 static int32_t TileIndex(float coordinate) {
-    return static_cast<int32_t>(floorf((PM4_ORIGIN - coordinate) / TILE_SIZE));
+    return static_cast<int32_t>(floorf((HALF_WORLD_SIZE - coordinate) / TILE_SIZE));
 }
 
 void WowEditDrawPathing(const C3Vector& camera, const C3Vector& viewOrigin) {
