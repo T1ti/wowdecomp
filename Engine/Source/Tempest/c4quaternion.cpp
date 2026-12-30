@@ -150,7 +150,8 @@ C4Quaternion C4Quaternion::Nlerp(float t, const C4Quaternion& a, const C4Quatern
 // VERIFY: df043799 manual
 // OFFSET: 0x009828B0
 void C4Quaternion::FromRotationMatrix(const C33Matrix& m) {
-    FromRotationMatrixImpl<3>(m.a0 + m.b1 + m.c2, *this, &m.a0);
+    C33Matrix transposed(m.a0, m.b0, m.c0, m.a1, m.b1, m.c1, m.a2, m.b2, m.c2);
+    FromRotationMatrixImpl<3>(transposed.a0 + transposed.b1 + transposed.c2, *this, &transposed.a0);
 }
 
 // VERIFY: e4334e9b manual
