@@ -52,9 +52,6 @@
 #include "Engine/Source/Gx/CGxMatrixStack.h"
 #include "Engine/Source/Tempest/C44Matrix.h"
 #include "WoW/Source/DebugFeatures.h"
-#ifdef WOWDECOMP_TOOL_FEATURES
-#include "WoW/Source/WorldClient/WorldEditHooks.h"
-#endif
 
 // STATIC: 0x00D25300
 uint8_t CShadowQuery::s_stamp;

@@ -34,9 +34,6 @@
 #include "WoW/Source/WorldClient/WorldParam.h"
 #include "Engine/Source/Gxu/Gxu.h"
 #include "WoW/Source/Ui/WorldFrame.h"
-#ifdef WOWDECOMP_TOOL_FEATURES
-#include "WoW/Source/WorldClient/WorldEditHooks.h"
-#endif
 #include "Engine/Source/ShaderEffect/Types.h"
 #include "WoW/Source/DebugFeatures.h"
 #include <cstdint>

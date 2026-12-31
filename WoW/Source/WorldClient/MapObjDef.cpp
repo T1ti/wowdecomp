@@ -112,7 +112,6 @@
 #include <cstring>
 #include "WoW/Source/Object/ObjectClient/Object_C.h"
 #include "WoW/Source/Game/GameClient/ProjectTex.h"
-#include "WoW/Source/WorldClient/WorldEditHooks.h"
 #include "CMapObj.h"
 #include "Engine/Source/Tempest/Color.h"
 #include "WoW/Source/WorldClient/PolyClipper.h"

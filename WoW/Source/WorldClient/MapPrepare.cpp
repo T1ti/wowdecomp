@@ -21,7 +21,6 @@
 #include "WoW/Source/WorldClient/MapRenderChunk.h"
 #include "WoW/Source/WorldClient/Types.h"
 #include "WoW/Source/WorldClient/World.h"
-#include "WoW/Source/WorldClient/WorldEditHooks.h"
 #include "WoW/Source/DB/Rec/GroundEffectTextureRec.h"
 #include "Engine/Source/Gx/Gx.h"
 #include "WoW/Source/Console/ConsoleVar.h"

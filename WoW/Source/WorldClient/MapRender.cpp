@@ -37,9 +37,6 @@
 #include "WoW/Common/MapDefs.h"
 #include "Engine/Source/Tempest/Color.h"
 #include "Engine/Source/Gx/CGxVertexPC.h"
-#ifdef WOWDECOMP_TOOL_FEATURES
-#include "Engine/Source/Gxu/Gxu.h"
-#endif
 
 // VERIFY: 894a0529 manual
 // OFFSET: 0x007D5150
