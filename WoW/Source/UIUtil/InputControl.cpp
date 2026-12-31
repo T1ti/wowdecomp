@@ -573,7 +573,7 @@ BOOL __stdcall CGInputControl::CanMove(CGUnit_C* unit) {
         return 0;
     }
 
-    return unit->m_unit->unitFieldHealth > 0 && !(unit->m_movement->m_flags & (MOVEMENTFLAG_ONTRANSPORT | MOVEMENTFLAG_ROOT | MOVEMENTFLAG_PENDING_ROOT)) && unit->m_unit->standState != UNIT_DEAD && !unit->HasVehicleTransport();
+    return unit->CanMove() && !unit->HasVehicleTransport();
 }
 
 // VERIFY: d0f5f494 auto

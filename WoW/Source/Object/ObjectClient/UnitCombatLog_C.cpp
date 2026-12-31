@@ -283,7 +283,7 @@ void SendToCombatText(COMBAT_TEXT_TYPE type) {
 // OFFSET: 0x0074D700
 void UnitCombatLogProcGo(const WOWGUID& casterGuid, const SpellRec* spell) {
     if (s_combatTextActiveUnit == casterGuid && (spell->m_attributesExF & SPELL_ATTR6::SPELL_ATTR6_FLOATING_COMBAT_TEXT_ON_CAST)) {
-        FrameScript_SignalEvent(SCRIPT_EVENT_COMBAT_TEXT_UPDATE, "%s%s", s_combatTextTypes[COMBAT_TEXT_TYPE::COMBAT_TEXT_SPELL_CAST], spell->m_name_lang);
+        SendToCombatText(COMBAT_TEXT_TYPE::COMBAT_TEXT_SPELL_CAST, spell->m_name_lang);
     }
 }
 
@@ -877,7 +877,7 @@ void SendCombatLogEvents() {
             FrameScript_SignalEvent(SCRIPT_EVENT_COMBAT_LOG_EVENT, L, count + 1);
         }
 
-        if (!FrameScript_GetEventListeners(g_scriptEvents[567])->Head()) {
+        if (FrameScript_GetEventListeners(g_scriptEvents[567])->IsEmpty()) {
             lua_settop(L, -1 - count);
         } else {
             lua_pushstring(L, g_scriptEvents[567]);
@@ -981,7 +981,7 @@ void UnitCombatLog(const ATTACKROUNDINFO& info) {
 
         if (s_combatTextActiveUnit == target) {
             if (resisted > 0) {
-                FrameScript_SignalEvent(SCRIPT_EVENT_COMBAT_TEXT_UPDATE, "%s%d%d", s_combatTextTypes[COMBAT_TEXT_TYPE::COMBAT_TEXT_RESIST], damage, resisted);
+                SendToCombatText(COMBAT_TEXT_TYPE::COMBAT_TEXT_RESIST, damage, resisted);
             } else if (blocked) {
                 SendToCombatText(COMBAT_TEXT_TYPE::COMBAT_TEXT_BLOCK, damage, blocked);
             } else if (absorbed) {
@@ -2024,12 +2024,12 @@ void SendHealEvent(int32_t event, const WOWGUID& source, const WOWGUID& dest, co
     if (s_combatTextActiveUnit == dest) {
         if (absorbed) {
             if (event == COMBAT_LOG_EVENT::COMBAT_LOG_EVENT_SPELL_PERIODIC_HEAL) {
-                FrameScript_SignalEvent(SCRIPT_EVENT_COMBAT_TEXT_UPDATE, "%s%s%d%d", s_combatTextTypes[COMBAT_TEXT_TYPE::COMBAT_TEXT_PERIODIC_HEAL_ABSORB], GetObjectNameFromGuid(source), amount, absorbed);
+                SendToCombatText(COMBAT_TEXT_TYPE::COMBAT_TEXT_PERIODIC_HEAL_ABSORB, GetObjectNameFromGuid(source), amount, absorbed);
             } else {
                 SendToCombatText(crit ? COMBAT_TEXT_TYPE::COMBAT_TEXT_HEAL_CRIT_ABSORB : COMBAT_TEXT_TYPE::COMBAT_TEXT_HEAL_ABSORB, GetObjectNameFromGuid(source), amount, absorbed);
             }
         } else if (event == COMBAT_LOG_EVENT::COMBAT_LOG_EVENT_SPELL_PERIODIC_HEAL) {
-            FrameScript_SignalEvent(SCRIPT_EVENT_COMBAT_TEXT_UPDATE, "%s%s%d", s_combatTextTypes[COMBAT_TEXT_TYPE::COMBAT_TEXT_PERIODIC_HEAL], GetObjectNameFromGuid(source), amount);
+            SendToCombatText(COMBAT_TEXT_TYPE::COMBAT_TEXT_PERIODIC_HEAL, GetObjectNameFromGuid(source), amount);
         } else {
             SendToCombatText(crit ? COMBAT_TEXT_TYPE::COMBAT_TEXT_HEAL_CRIT : COMBAT_TEXT_TYPE::COMBAT_TEXT_HEAL, GetObjectNameFromGuid(source), amount);
         }
@@ -2482,7 +2482,7 @@ void UnitCombatLogSplitDamage(const WOWGUID& source, const WOWGUID& dest, int32_
     SendDamageEvent(COMBAT_LOG_EVENT::COMBAT_LOG_EVENT_DAMAGE_SPLIT, source, dest, &spell, damage, overkill, school, resisted, blocked, absorbed, (hitInfo & SPELL_HIT_TYPE_CRIT) != 0, false, false, timeOffset);
 
     if (s_combatTextActiveUnit == dest) {
-        FrameScript_SignalEvent(SCRIPT_EVENT_COMBAT_TEXT_UPDATE, "%s%d", s_combatTextTypes[COMBAT_TEXT_TYPE::COMBAT_TEXT_SPLIT_DAMAGE], damage);
+        SendToCombatText(COMBAT_TEXT_TYPE::COMBAT_TEXT_SPLIT_DAMAGE, damage);
     }
 }
 

@@ -1058,7 +1058,7 @@ uint64_t CGWorldFrame::FindClosestModel(const C3Vector& start, const C3Vector& e
     }
 
     C3Vector delta = viewEnd - viewStart;
-    float hitDistance = CMath::sqrt_(delta.SquaredMag()) * t;
+    float hitDistance = delta.Mag() * t;
     hit->distance = hitDistance;
     *distance = hitDistance;
     return hit->guid.m_guid;
@@ -1589,10 +1589,7 @@ void CGWorldFrame::UpdateDayNight(float deltaSec) {
     info->cameraPos = this->m_camera->m_position;
     info->cameraDir = this->m_camera->Forward();
 
-    float scale = 1.0f / CMath::sqrt_(info->cameraDir.z * info->cameraDir.z + info->cameraDir.y * info->cameraDir.y + info->cameraDir.x * info->cameraDir.x);
-    info->cameraDir.x = info->cameraDir.x * scale;
-    info->cameraDir.y = info->cameraDir.y * scale;
-    info->cameraDir.z = scale * info->cameraDir.z;
+    info->cameraDir.Normalize();
 
     CGObject_C* target = ClntObjMgrObjectPtr(this->m_camera->m_targetGUID, TYPE_OBJECT, __FILE__, __LINE__);
 
@@ -1917,7 +1914,7 @@ void CGWorldFrame::OnLayerUpdate(float elapsedSec) {
 
     if (focus == this) {
         C2Vector mousePos = { 0.0f, 0.0f };
-        NDCToDDC(top->m_mousePosition.x, top->m_mousePosition.y, &mousePos.x, &mousePos.y);
+        top->GetCursorPosition(mousePos);
 
         if (Spell_C_IsTargeting() && Spell_C_CanTargetTerrain() && !Spell_C_CanTargetUnits()) {
             CGUnit_C::ClearNamePlateFocus();
@@ -2507,7 +2504,7 @@ int32_t CGWorldFrame::OnLayerMouseUp(const CMouseEvent& evt, const char* btn) {
 // VERIFY: 14a0e78a manual
 // OFFSET: 0x004FA570
 int32_t CGWorldFrame::SetupDefaultAction() {
-    NDCToDDC(this->m_simpleTop->m_mousePosition.x, this->m_simpleTop->m_mousePosition.y, &this->m_defaultActionPointDDC.x, &this->m_defaultActionPointDDC.y);
+    this->m_simpleTop->GetCursorPosition(this->m_defaultActionPointDDC);
     this->m_defaultActionHitKind = this->HitTestPoint(this->m_defaultActionPointDDC.x, this->m_defaultActionPointDDC.y, 0, &this->m_defaultActionHit);
     return this->m_defaultActionHitKind;
 }

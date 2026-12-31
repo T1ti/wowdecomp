@@ -132,12 +132,12 @@ void CMap::Unload() {
 
     CMap::destructibleProxies.Clear();
 
-    STORM_ASSERT(mapChunkUpdateList.Head() == nullptr); // 12213: "mapChunkUpdateList.Head() == __null"
-    STORM_ASSERT(mapRenderChunkUpdateList.Head() == nullptr); // 12213: "mapRenderChunkUpdateList.Head() == __null"
-    STORM_ASSERT(mapChunkLiquidUpdateList.Head() == nullptr); // 12213: "mapChunkLiquidUpdateList.Head() == __null"
-    STORM_ASSERT(mapDetailDoodadUpdateList.Head() == nullptr); // 12213: "mapDetailDoodadUpdateList.Head() == __null"
-    STORM_ASSERT(doodadDefLinkList.Head() == nullptr); // 12213: "doodadDefLinkList.Head() == __null"
-    STORM_ASSERT(mapObjDefLinkList.Head() == nullptr); // 12213: "mapObjDefLinkList.Head() == __null"
+    STORM_ASSERT(mapChunkUpdateList.IsEmpty()); // 12213: "mapChunkUpdateList.Head() == __null"
+    STORM_ASSERT(mapRenderChunkUpdateList.IsEmpty()); // 12213: "mapRenderChunkUpdateList.Head() == __null"
+    STORM_ASSERT(mapChunkLiquidUpdateList.IsEmpty()); // 12213: "mapChunkLiquidUpdateList.Head() == __null"
+    STORM_ASSERT(mapDetailDoodadUpdateList.IsEmpty()); // 12213: "mapDetailDoodadUpdateList.Head() == __null"
+    STORM_ASSERT(doodadDefLinkList.IsEmpty()); // 12213: "doodadDefLinkList.Head() == __null"
+    STORM_ASSERT(mapObjDefLinkList.IsEmpty()); // 12213: "mapObjDefLinkList.Head() == __null"
     STORM_ASSERT(doodadDefHash.Head() == nullptr); // 12213: "doodadDefHash.Head() == __null"
     STORM_ASSERT(mapObjDefHash.Head() == nullptr); // 12213: "mapObjDefHash.Head() == __null"
 

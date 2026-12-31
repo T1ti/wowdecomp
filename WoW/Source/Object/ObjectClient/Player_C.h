@@ -547,7 +547,6 @@ class CGPlayer_C : public CGUnit_C, public CGPlayer {
     void TogglePlayerFlag(uint32_t oldFlags);
     void UpdateGhostStatus();
     void UpdateInventoryComponent(INVENTORY_SLOTS slot, const VisibleItem_C* oldItem);
-    uint32_t GetEquippedItemDisplayId();
     int32_t GetAttackPowerContributionFromStat(int32_t stat, int32_t value);
     float GetCombatRatingPct(int32_t rating);
     bool LoadGuildTextures(int32_t displayId);

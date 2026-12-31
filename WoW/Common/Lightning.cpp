@@ -72,18 +72,18 @@ static float RandomFloat(float min, float max) {
 // OFFSET: 0x009A8EC0
 void CLightning::Reset() {
     this->mFlags &= ~RUNTIME_FLAGS::FLAG_RESET_MASK;
-    this->mWaveAngle = (this->mRec->m_maxWaveAngle - this->mRec->m_minWaveAngle) * CRandom::ufloat_(s_rndSeed) + this->mRec->m_minWaveAngle;
-    this->mWaveSpin = (this->mRec->m_maxWaveSpin - this->mRec->m_minWaveSpin) * CRandom::ufloat_(s_rndSeed) + this->mRec->m_minWaveSpin;
+    this->mWaveAngle = RandomFloat(this->mRec->m_minWaveAngle, this->mRec->m_maxWaveAngle);
+    this->mWaveSpin = RandomFloat(this->mRec->m_minWaveSpin, this->mRec->m_maxWaveSpin);
 
     if (this->mRec->m_flags & SpellChainEffectsRec::CHAIN_EFFECT_FLAGS::USE_DEFINED_WAVE_PHASE) {
         this->mWavePhase = this->mRec->m_wavePhase;
     } else {
-        this->mWavePhase = CRandom::ufloat_(s_rndSeed) * TWO_PI;
+        this->mWavePhase = CRandom::ufloat_(TWO_PI, s_rndSeed);
     }
 
-    this->mArcAngle = (this->mRec->m_maxArcAngle - this->mRec->m_minArcAngle) * CRandom::ufloat_(s_rndSeed) + this->mRec->m_minArcAngle;
-    this->mArcSpin = (this->mRec->m_maxArcSpin - this->mRec->m_minArcSpin) * CRandom::ufloat_(s_rndSeed) + this->mRec->m_minArcSpin;
-    this->mFlickerTimer = (this->mRec->m_maxFlickerOnDuration - this->mRec->m_minFlickerOnDuration) * CRandom::ufloat_(s_rndSeed) + this->mRec->m_minFlickerOnDuration;
+    this->mArcAngle = RandomFloat(this->mRec->m_minArcAngle, this->mRec->m_maxArcAngle);
+    this->mArcSpin = RandomFloat(this->mRec->m_minArcSpin, this->mRec->m_maxArcSpin);
+    this->mFlickerTimer = RandomFloat(this->mRec->m_minFlickerOnDuration, this->mRec->m_maxFlickerOnDuration);
     this->mPulsePos = 0.0f;
 
     if (this->mRec->m_pulseSpeed < 0.0f) {
@@ -107,9 +107,9 @@ void CLightning::RandomizeJoint(LightningJoint& joint, float radius) {
     joint.m_velocity.z = this->mRec->m_jointMoveSpeed * speed;
 
     if (this->mFlags & RUNTIME_FLAGS::FLAG_JOINTS_INITIALIZED) {
-        joint.m_jumpTimer = CRandom::ufloat_(s_rndSeed) * this->mRec->m_maxDurationBetweenJointJumps;
+        joint.m_jumpTimer = CRandom::ufloat_(this->mRec->m_maxDurationBetweenJointJumps, s_rndSeed);
     } else {
-        joint.m_jumpTimer = (this->mRec->m_maxDurationBetweenJointJumps - this->mRec->m_minDurationBetweenJointJumps) * CRandom::ufloat_(s_rndSeed) + this->mRec->m_minDurationBetweenJointJumps;
+        joint.m_jumpTimer = RandomFloat(this->mRec->m_minDurationBetweenJointJumps, this->mRec->m_maxDurationBetweenJointJumps);
     }
 }
 

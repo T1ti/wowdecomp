@@ -848,7 +848,7 @@ int32_t CGReputationInfo::Packet_SMSG_SET_FORCED_REACTIONS(void* param, NETMESSA
         uint32_t reaction;
         msg->Get(reaction);
 
-        if (msg->m_read <= msg->m_size) {
+        if (msg->IsValid()) {
             CGReputationInfo::m_forcedReactions.m_data[i].m_reaction = static_cast<UNIT_REACTION>(reaction);
         }
     }

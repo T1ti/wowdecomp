@@ -290,8 +290,8 @@ CurrencyTypesRec* CGCurrencyTypes::GetBackpackCurrencyInfo(int32_t index) {
         return nullptr;
     }
 
-    uint32_t known1 = static_cast<uint32_t>(player->m_player->m_playerFieldKnownCurrencies.m_guid);
-    uint32_t known2 = static_cast<uint32_t>(player->m_player->m_playerFieldKnownCurrencies.m_guid >> 32);
+    uint32_t known1 = player->m_player->m_playerFieldKnownCurrencies.GetLow();
+    uint32_t known2 = player->m_player->m_playerFieldKnownCurrencies.GetHigh();
     int32_t found = 0;
 
     for (int32_t i = 0; i < g_currencyTypesDB.GetNumRecords(); i++) {

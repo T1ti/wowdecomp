@@ -852,8 +852,7 @@ void CWorldScene::CullHorizon(CRect* rect) {
     CWorldScene::frustumStack[CWorldScene::frustumIndex] = CWorldScene::frustumStack[CWorldScene::frustumIndex - 1];
     CWorldScene::FrustumSet(corners, *rect);
     CMap::s_lowDetail.CullHorizonAreas(&CWorldScene::s_activeWorldView);
-    STORM_ASSERT(frustumIndex > 0);
-    CWorldScene::frustumIndex--;
+    CWorldScene::FrustumPop();
 
     GxXformSetProjection(savedProjection);
 }
@@ -1155,7 +1154,7 @@ void CWorldScene::AddMapObjDefGroup(CMapObjDef* mapObjDef, CMapObjDefGroup* mapO
     CWorldScene::GetNearestCornerToCamera(&mapObjDefGroup->aaBox, &nearest);
     mapObjDefGroup->distanceToCamera = CWorldScene::camPlane.n.x * nearest.x + CWorldScene::camPlane.n.y * nearest.y + CWorldScene::camPlane.n.z * nearest.z + CWorldScene::camPlane.d;
 
-    float dist = nearest.y * CWorldScene::camPlaneXY.n.y + nearest.z * CWorldScene::camPlaneXY.n.z + nearest.x * CWorldScene::camPlaneXY.n.x + CWorldScene::camPlaneXY.d;
+    float dist = CWorldScene::DistanceToCamPlaneXY(&nearest);
     int32_t bucket = 0;
 
     if (dist > 0.0f) {
@@ -1205,7 +1204,7 @@ void CWorldScene::AddMapChunkToRenderList(CMapChunk* chunk, C3Vector* pos) {
     STORM_ASSERT(chunk);
 
     int32_t bucket = 0;
-    float distance = pos->y * CWorldScene::camPlaneXY.n.y + pos->z * CWorldScene::camPlaneXY.n.z + pos->x * CWorldScene::camPlaneXY.n.x + CWorldScene::camPlaneXY.d;
+    float distance = CWorldScene::DistanceToCamPlaneXY(pos);
 
     if (distance <= 0.0f || (bucket = CMath::fint_(distance * CBDIVISOR - 0.5f)) < 64) {
         CWorldScene::sortTable.table[bucket].chunkList.LinkToTail(chunk);
@@ -1218,7 +1217,7 @@ void CWorldScene::AddToDistanceBucket(CChunkLiquid* liquid, const C3Vector& pos)
     STORM_ASSERT(liquid);
 
     int32_t bucket = 0;
-    float distance = pos.y * CWorldScene::camPlaneXY.n.y + pos.z * CWorldScene::camPlaneXY.n.z + pos.x * CWorldScene::camPlaneXY.n.x + CWorldScene::camPlaneXY.d;
+    float distance = CWorldScene::DistanceToCamPlaneXY(&pos);
 
     if (distance > 0.0f) {
         float scaled = distance * CBDIVISOR;
@@ -1253,7 +1252,7 @@ void CWorldScene::AddEntityToSortTable(CMapEntity* entity) {
     }
 
     int32_t bucket = 0;
-    float distance = corner.y * CWorldScene::camPlaneXY.n.y + corner.z * CWorldScene::camPlaneXY.n.z + corner.x * CWorldScene::camPlaneXY.n.x + CWorldScene::camPlaneXY.d;
+    float distance = CWorldScene::DistanceToCamPlaneXY(&corner);
 
     if (distance > 0.0f) {
         bucket = static_cast<int32_t>(distance * CBDIVISOR);
@@ -3086,7 +3085,7 @@ void CWorldScene::AddDoodadDefs(TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBa
         }
 
         uint32_t bucket = index;
-        float dist = doodadDef->sphere.c.y * CWorldScene::camPlaneXY.n.y + doodadDef->sphere.c.z * CWorldScene::camPlaneXY.n.z + doodadDef->sphere.c.x * CWorldScene::camPlaneXY.n.x + CWorldScene::camPlaneXY.d;
+        float dist = CWorldScene::DistanceToCamPlaneXY(&doodadDef->sphere.c);
 
         if (dist > 0.0f) {
             bucket = CMath::fint_(dist * CBDIVISOR - 0.5f);
@@ -3340,9 +3339,7 @@ void CWorldScene::CullThroughPortal(CRect* rect) {
         group = next;
     }
 
-    STORM_ASSERT(frustumIndex > 0);
-
-    CWorldScene::frustumIndex--;
+    CWorldScene::FrustumPop();
 }
 
 // VERIFY: 520d6234 manual
@@ -3469,8 +3466,7 @@ void CWorldScene::CullSortTable(CRect* rect) {
     }
 
     CWorldScene::CullHorizon(rect);
-    STORM_ASSERT(frustumIndex > 0);
-    CWorldScene::frustumIndex--;
+    CWorldScene::FrustumPop();
 }
 
 // VERIFY: cd492c82 manual
@@ -3494,7 +3490,7 @@ void CWorldScene::Render(const C3Vector& cameraPos, float time
     CWorldScene::s_unused_CD8624 = 0;
     CWorldScene::frustumStack[CWorldScene::frustumIndex].CalcPlanesFromCorners(CWorldScene::s_frustumCorners);
     CWorldScene::s_occlusionFarDepth = World::farClip - 33.333332f;
-    CWorldScene::s_hasPendingExteriorGroups = CWorldScene::sortTable.moveableMapObjDefGroupList.Head() != nullptr;
+    CWorldScene::s_hasPendingExteriorGroups = !CWorldScene::sortTable.moveableMapObjDefGroupList.IsEmpty();
 
 #ifdef WOWDECOMP_TOOL_FEATURES
     CSimpleCamera* camera = toolCamera ? toolCamera : World::GetViewCamera();

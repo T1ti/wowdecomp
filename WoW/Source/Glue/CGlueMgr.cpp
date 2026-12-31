@@ -859,9 +859,9 @@ void CGlueMgr::UpdateCurrentScreen(const char* screen) {
     SStrCopy(CGlueMgr::m_currentScreen, screen, sizeof(CGlueMgr::m_currentScreen));
 
     if (!SStrCmpI(CGlueMgr::m_currentScreen, "charselect", STORM_MAX_STR)) {
-        EventRegisterEx(EVENT_ID_IDLE, CCharacterSelection::Idle, nullptr, EVENT_PRIORITY_NORMAL);
+        EventRegister(EVENT_ID_IDLE, CCharacterSelection::Idle);
     } else if (!SStrCmpI(CGlueMgr::m_currentScreen, "charcreate", STORM_MAX_STR)) {
-        EventRegisterEx(EVENT_ID_IDLE, CCharacterCreation::Idle, nullptr, EVENT_PRIORITY_NORMAL);
+        EventRegister(EVENT_ID_IDLE, CCharacterCreation::Idle);
     }
 }
 
@@ -1095,7 +1095,7 @@ void CGlueMgr::Initialize() {
     FrameXML_RegisterFactory("ModelFFX", CSimpleModelFFX::Create, false);
     CGlueMgr::Resume();
     CRealmList::Initialize();
-    EventRegisterEx(EVENT_ID_IDLE, CGlueMgr::Idle, nullptr, EVENT_PRIORITY_NORMAL);
+    EventRegister(EVENT_ID_IDLE, CGlueMgr::Idle);
     CGLCD::Initialize();
     CKBPage::Initialize();
     CKBSystem::Initialize();
@@ -1155,7 +1155,7 @@ int32_t CGlueMgr::Idle(const void* data, void* param) {
 
     s_connectionStatusLock.Enter();
 
-    if (s_connectionStatus.Head()) {
+    if (!s_connectionStatus.IsEmpty()) {
         for (ConsoleString* string = s_connectionStatus.Head(); string; string = s_connectionStatus.Next(string)) {
             ConsoleWrite(string->m_text, DEFAULT_COLOR);
         }
@@ -2619,7 +2619,7 @@ int32_t CGlueMgr::OnKickReasonMsg(void* param, NETMESSAGE msgId, uint32_t time, 
         if (!msg->IsRead() && CGlueMgr::m_initialized && !CGlueMgr::m_suspended) {
             msg->GetArray(seed, sizeof(seed));
 
-            if (msg->m_read <= msg->m_size) {
+            if (msg->IsValid()) {
                 InitTokenSeed(seed);
                 return 1;
             }

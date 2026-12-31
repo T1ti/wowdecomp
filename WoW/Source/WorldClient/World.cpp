@@ -1090,8 +1090,7 @@ void World::Preload(const C3Vector& position, BOOL showLoading) {
     s_preloadCount = 0;
 
     if (showLoading) {
-        World::s_loadProgressCallback = LoadingScreenWorldCallback;
-        World::s_loadProgressParam = nullptr;
+        World::SetLoadProgressCallback(LoadingScreenWorldCallback, nullptr);
         AsyncFileReadSetProgressCallback(LoadingScreenAsyncCallback, nullptr);
         LoadingScreenEnable(s_mapId, 1);
     }
@@ -1099,8 +1098,7 @@ void World::Preload(const C3Vector& position, BOOL showLoading) {
     CMap::Preload();
 
     if (showLoading) {
-        World::s_loadProgressCallback = nullptr;
-        World::s_loadProgressParam = nullptr;
+        World::SetLoadProgressCallback(nullptr, nullptr);
         AsyncFileReadSetProgressCallback(nullptr, nullptr);
         LoadingScreenDisable();
     }
@@ -1758,8 +1756,7 @@ void CWorld::Update(C3Vector* camPos, C3Vector* camTarget, C3Vector* position
     World::s_prevFarClip = World::farClip;
 
     if (preload) {
-        World::s_loadProgressCallback = LoadingScreenWorldCallback;
-        World::s_loadProgressParam = nullptr;
+        World::SetLoadProgressCallback(LoadingScreenWorldCallback, nullptr);
         LoadingScreenEnable(s_mapId, true);
         CMap::bPreload = 1;
     }
@@ -1768,8 +1765,7 @@ void CWorld::Update(C3Vector* camPos, C3Vector* camTarget, C3Vector* position
 
     if (preload) {
         CMap::bPreload = 0;
-        World::s_loadProgressCallback = nullptr;
-        World::s_loadProgressParam = nullptr;
+        World::SetLoadProgressCallback(nullptr, nullptr);
         AsyncFileReadSetProgressCallback(nullptr, nullptr);
         LoadingScreenDisable();
     }
@@ -2094,7 +2090,7 @@ void CSortTable::AssertEmpty() {
 void World::AddAaBoxFacets(CAaBox* box, FacetData* facets) {
     static const int32_t s_boxTriIndex[36] = { 0, 2, 3, 0, 1, 2, 1, 6, 2, 1, 5, 6, 4, 6, 5, 4, 7, 6, 0, 7, 4, 0, 3, 7, 0, 5, 1, 0, 4, 5, 2, 7, 3, 2, 6, 7 };
 
-    if (box->t.x <= box->b.x || box->t.y <= box->b.y || box->t.z <= box->b.z)
+    if (box->IsEmpty())
         return;
 
     uint32_t firstFacet = facets->facets.Count();

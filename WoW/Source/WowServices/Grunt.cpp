@@ -461,20 +461,20 @@ void Grunt::ClientLink::Expired(Grunt::Pending::Data& data) {
 // VERIFY: 54a85476 auto
 // OFFSET: 0x008CBBF0
 bool CanReadNumBytes(CDataStore& msg, uint32_t bytes) {
-    return msg.m_read <= msg.m_size && msg.m_size - msg.m_read >= bytes;
+    return msg.IsValid() && msg.m_size - msg.m_read >= bytes;
 }
 
 // VERIFY: 58b79446 auto
 // OFFSET: 0x008CC250
 int32_t Grunt::ClientLink::CmdRealmList(CDataStore& msg) {
-    if (msg.m_read > msg.m_size || msg.m_size - msg.m_read < 2) {
+    if (!msg.IsValid() || msg.m_size - msg.m_read < 2) {
         return 0;
     }
 
     uint16_t size;
     msg.Get(size);
 
-    if (msg.m_read > msg.m_size || msg.m_size - msg.m_read < size) {
+    if (!msg.IsValid() || msg.m_size - msg.m_read < size) {
         return 0;
     }
 
@@ -521,7 +521,7 @@ int32_t Grunt::ClientLink::CmdRealmList(CDataStore& msg) {
             msg.Get(build);
         }
 
-        if (msg.m_read > msg.m_size) {
+        if (!msg.IsValid()) {
             return 1;
         }
     }
@@ -545,7 +545,7 @@ int32_t Grunt::ClientLink::CmdRealmList(CDataStore& msg) {
 // VERIFY: 41cff6c4 manual
 // OFFSET: 0x008CC3E0
 int32_t Grunt::ClientLink::CmdAuthLogonChallenge(CDataStore& msg) {
-    if (msg.m_read > msg.m_size || msg.m_size - msg.m_read < 2) {
+    if (!msg.IsValid() || msg.m_size - msg.m_read < 2) {
         return 0;
     }
 
@@ -560,7 +560,7 @@ int32_t Grunt::ClientLink::CmdAuthLogonChallenge(CDataStore& msg) {
     msg.Get(result);
 
     if (result == Grunt::GRUNT_RESULT_SUCCESS) {
-        if (msg.m_read > msg.m_size || msg.m_size - msg.m_read < 33) {
+        if (!msg.IsValid() || msg.m_size - msg.m_read < 33) {
             return 0;
         }
 
@@ -644,7 +644,7 @@ int32_t Grunt::ClientLink::CmdAuthLogonChallenge(CDataStore& msg) {
             msg.Get(tokenRequired);
         }
 
-        if (msg.m_read > msg.m_size) {
+        if (!msg.IsValid()) {
             return 1;
         }
 
@@ -668,7 +668,7 @@ int32_t Grunt::ClientLink::CmdAuthLogonChallenge(CDataStore& msg) {
         return 2;
     }
 
-    if (msg.m_read > msg.m_size) {
+    if (!msg.IsValid()) {
         return 1;
     }
 
@@ -695,7 +695,7 @@ int32_t Grunt::ClientLink::CmdAuthLogonProof(CDataStore& msg) {
     msg.Get(result);
 
     if (result == Grunt::GRUNT_RESULT_SUCCESS) {
-        if (msg.m_read > msg.m_size || msg.m_size - msg.m_read < 24) {
+        if (!msg.IsValid() || msg.m_size - msg.m_read < 24) {
             return 0;
         }
 
@@ -708,14 +708,14 @@ int32_t Grunt::ClientLink::CmdAuthLogonProof(CDataStore& msg) {
         uint32_t surveyId;
         msg.Get(surveyId);
 
-        if (msg.m_read > msg.m_size || msg.m_size - msg.m_read < 2) {
+        if (!msg.IsValid() || msg.m_size - msg.m_read < 2) {
             return 0;
         }
 
         uint16_t loginFlags = 0;
         msg.Get(loginFlags);
 
-        if (msg.m_read > msg.m_size) {
+        if (!msg.IsValid()) {
             return 1;
         }
 
@@ -734,7 +734,7 @@ int32_t Grunt::ClientLink::CmdAuthLogonProof(CDataStore& msg) {
     }
 
     if (result == Grunt::GRUNT_RESULT_UNKNOWN_ACCOUNT) {
-        if (msg.m_read > msg.m_size || msg.m_size - msg.m_read < 2) {
+        if (!msg.IsValid() || msg.m_size - msg.m_read < 2) {
             return 0;
         }
 
@@ -742,7 +742,7 @@ int32_t Grunt::ClientLink::CmdAuthLogonProof(CDataStore& msg) {
         msg.Get(unknown);
     }
 
-    if (msg.m_read > msg.m_size) {
+    if (!msg.IsValid()) {
         return 1;
     }
 
@@ -940,7 +940,7 @@ void Grunt::ClientLink::ProveVersion(const uint8_t* versionChecksum) {
 // VERIFY: 53c21c45 manual
 // OFFSET: 0x008CC980
 int32_t Grunt::ClientLink::CmdAuthReconnectChallenge(CDataStore& msg) {
-    if (msg.m_read > msg.m_size || msg.m_size - msg.m_read < 17) {
+    if (!msg.IsValid() || msg.m_size - msg.m_read < 17) {
         return 0;
     }
 
@@ -957,7 +957,7 @@ int32_t Grunt::ClientLink::CmdAuthReconnectChallenge(CDataStore& msg) {
     void* versionChallenge;
     msg.GetDataInSitu(versionChallenge, 16);
 
-    if (msg.m_read > msg.m_size) {
+    if (!msg.IsValid()) {
         return 1;
     }
 
@@ -977,7 +977,7 @@ int32_t Grunt::ClientLink::CmdAuthReconnectProof(CDataStore& msg) {
     uint8_t result;
     msg.Get(result);
 
-    if (msg.m_read > msg.m_size) {
+    if (!msg.IsValid()) {
         return 1;
     }
 
@@ -1013,7 +1013,7 @@ int32_t Grunt::ClientLink::CmdXferInitiate(CDataStore& msg) {
     uint8_t length;
     msg.Get(length);
 
-    if (msg.m_read > msg.m_size || msg.m_size - msg.m_read < static_cast<uint32_t>(length + 24)) {
+    if (!msg.IsValid() || msg.m_size - msg.m_read < static_cast<uint32_t>(length + 24)) {
         return 0;
     }
 
@@ -1031,7 +1031,7 @@ int32_t Grunt::ClientLink::CmdXferInitiate(CDataStore& msg) {
     void* md5;
     msg.GetDataInSitu(md5, 16);
 
-    if (msg.m_read > msg.m_size) {
+    if (!msg.IsValid()) {
         return 1;
     }
 
@@ -1042,21 +1042,21 @@ int32_t Grunt::ClientLink::CmdXferInitiate(CDataStore& msg) {
 // VERIFY: 296d35b8 auto
 // OFFSET: 0x008CCC20
 int32_t Grunt::ClientLink::CmdXferData(CDataStore& msg) {
-    if (msg.m_read > msg.m_size || msg.m_size - msg.m_read < 2) {
+    if (!msg.IsValid() || msg.m_size - msg.m_read < 2) {
         return 0;
     }
 
     uint16_t size;
     msg.Get(size);
 
-    if (msg.m_read > msg.m_size || msg.m_size - msg.m_read < size) {
+    if (!msg.IsValid() || msg.m_size - msg.m_read < size) {
         return 0;
     }
 
     void* data;
     msg.GetDataInSitu(data, size);
 
-    if (msg.m_read > msg.m_size) {
+    if (!msg.IsValid()) {
         return 1;
     }
 
@@ -1112,7 +1112,7 @@ int32_t Grunt::ServerLink::CmdGruntKick(CDataStore& msg) {
     uint8_t reason;
     msg.Get(reason);
 
-    if (msg.m_read > msg.m_size) {
+    if (!msg.IsValid()) {
         return 1;
     }
 
@@ -1136,7 +1136,7 @@ int32_t Grunt::ServerLink::CmdGruntPcWarning(CDataStore& msg) {
     uint32_t warning;
     msg.Get(warning);
 
-    return msg.m_read > msg.m_size ? 1 : 2;
+    return !msg.IsValid() ? 1 : 2;
 }
 
 // VERIFY: b8f17b92 manual
@@ -1169,7 +1169,7 @@ int32_t Grunt::ServerLink::CmdGruntAuthVerify(CDataStore& msg) {
     uint8_t proof[20];
     msg.GetArray(proof, sizeof(proof));
 
-    return msg.m_read > msg.m_size ? 1 : 2;
+    return !msg.IsValid() ? 1 : 2;
 }
 
 // VERIFY: 6aee0c06 auto
@@ -1182,7 +1182,7 @@ int32_t Grunt::ServerLink::CmdGruntConnPong(CDataStore& msg) {
     uint32_t sequence;
     msg.Get(sequence);
 
-    if (msg.m_read > msg.m_size) {
+    if (!msg.IsValid()) {
         return 1;
     }
 
@@ -1311,7 +1311,7 @@ int32_t Grunt::ServerLink::CmdGruntAuthChallenge(CDataStore& msg) {
     uint8_t challenge[16];
     msg.GetArray(challenge, sizeof(challenge));
 
-    if (msg.m_read > msg.m_size) {
+    if (!msg.IsValid()) {
         return 1;
     }
 
@@ -1354,7 +1354,7 @@ int32_t Grunt::ServerLink::CmdGruntConnPing(CDataStore& msg) {
     uint32_t sequence;
     msg.Get(sequence);
 
-    if (msg.m_read > msg.m_size) {
+    if (!msg.IsValid()) {
         return 1;
     }
 
@@ -1379,7 +1379,7 @@ int32_t Grunt::ServerLink::CmdGruntStrings(CDataStore& msg) {
     uint32_t locale;
     msg.Get(locale);
 
-    if (msg.m_read > msg.m_size) {
+    if (!msg.IsValid()) {
         return 1;
     }
 
@@ -1415,7 +1415,7 @@ int32_t Grunt::ServerLink::CmdGruntHello(CDataStore& msg) {
     uint32_t value;
     msg.Get(value);
 
-    if (msg.m_read > msg.m_size) {
+    if (!msg.IsValid()) {
         return 1;
     }
 
@@ -1612,7 +1612,7 @@ int32_t Grunt::ServerLink::CmdGruntProveSession(CDataStore& msg) {
         }
     }
 
-    if (msg.m_read > msg.m_size) {
+    if (!msg.IsValid()) {
         return 0;
     }
 

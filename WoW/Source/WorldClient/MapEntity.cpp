@@ -540,7 +540,7 @@ void CMapEntity::Tick() {
         this->diffuseLightScale = 1.0f;
     }
 
-    if (!this->m_parentLinkList.Head()) {
+    if (this->m_parentLinkList.IsEmpty()) {
         CMap::UpdateEntity(this);
     }
 }

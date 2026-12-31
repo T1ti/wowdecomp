@@ -328,7 +328,7 @@ void LoginResponse::HandleRealmData(uint32_t result, CDataStore* msg) {
             realm->versionBuild = 0;
         }
 
-        if (msg->m_read > msg->m_size) {
+        if (!msg->IsValid()) {
             break;
         }
 
@@ -348,7 +348,7 @@ void LoginResponse::HandleRealmData(uint32_t result, CDataStore* msg) {
 
     msg->Get(this->m_realmListTrailer);
 
-    if (msg->m_read <= msg->m_size && msg->IsRead()) {
+    if (msg->IsValid() && msg->IsRead()) {
         this->RealmEnumCallback(result);
         return;
     }

@@ -1059,8 +1059,7 @@ void CGUnit_C::UpdateWorldObject(int32_t skipEntityUpdate) {
         C44Matrix matrix;
         CM2Model* model = this->GetObjectModel();
 
-        if (this->m_vehiclePassenger
-            && this->m_vehiclePassenger->m_state
+        if (this->IsInVehicle()
             && (this->m_vehiclePassenger->m_flags & VEHICLE_PASSENGER_FLAGS::VEHICLE_PASSENGER_FLAG_USE_MODEL_TRANSFORM)
             && model
             && (model->m_runtimeFlags & M2_FLAGS::M2_WORLD_TRANSFORM_VALID)) {
@@ -1379,8 +1378,7 @@ void CGUnit_C::ShouldRender(uint32_t flags, int32_t& culled, int32_t& hidden) {
 
         if (model && (model->m_runtimeFlags & M2_FLAGS::M2_UNKNOWN_4000) && !child) {
             hidden = 1;
-        } else if (this->m_vehiclePassenger
-            && this->m_vehiclePassenger->m_state
+        } else if (this->IsInVehicle()
             && (this->m_vehiclePassenger->m_flags & VEHICLE_PASSENGER_FLAGS::VEHICLE_PASSENGER_FLAG_HIDDEN_BY_SEAT)) {
             hidden = 1;
         }
@@ -1699,7 +1697,7 @@ void CGUnit_C::PreAnimate(CGWorldFrame* worldFrame) {
     this->RotateWheels();
     this->m_animFlags &= ~UNIT_ANIM_FLAGS::UNIT_ANIM_FLAG_TURNING;
 
-    if (!(this->m_movementData.m_flags & MOVEMENTFLAG_LOCOMOTION_MASK) && (this->m_obj->m_guid != ClntObjMgrGetActivePlayer() || !static_cast<CGPlayer_C*>(this)->m_lootTarget.m_guid) && (this->GetClientStandState() == UNIT_STANDING)) {
+    if (!(this->m_movementData.m_flags & MOVEMENTFLAG_LOCOMOTION_MASK) && (!this->IsActivePlayer() || !static_cast<CGPlayer_C*>(this)->m_lootTarget.m_guid) && (this->GetClientStandState() == UNIT_STANDING)) {
         if (turn > 0.00001f) {
             this->m_animFlags |= UNIT_ANIM_FLAGS::UNIT_ANIM_FLAG_TURNING_LEFT;
         } else if (turn < -0.00001f) {
@@ -2198,7 +2196,7 @@ void CGUnit_C::CreateRipple(uint32_t trigger) {
             angle = angle + PI;
         }
     } else {
-        angle = CRandom::ufloat_(g_rndSeed) * TWO_PI;
+        angle = CRandom::ufloat_(TWO_PI, g_rndSeed);
     }
 
     World::CreateWaterRipple(position, angle, size, alpha, width, rippleSpeed, directional, this->m_obj->m_guid == CGUnit_C::s_activeMover);
@@ -4287,7 +4285,7 @@ void CGUnit_C::ProcessAnimationEvent(M2BoneSequenceInfo* slot, uint32_t currentA
     uint32_t bone = torso ? this->m_splitBone : M2_KEY_BONE_NONE;
 
     if (currentAnim == playing) {
-        if (!(fabsf(this->m_worldModel->GetBoneSequenceSpeed(bone) - slot->m_speed) < FEQUAL_EPSILON)) {
+        if (fnotequal(this->m_worldModel->GetBoneSequenceSpeed(bone), slot->m_speed)) {
             this->SetKeyBoneSequenceSpeed(this->m_worldModel, bone, slot->m_speed, 0);
         }
 
@@ -4419,7 +4417,7 @@ void CGUnit_C::UpdateHandItemAnimEffects(bool force) {
     }
 
     if (this->m_sheatheState == WEAPONMODE_RANGEDMODE) {
-        if (this->m_obj->m_guid != ClntObjMgrGetActivePlayer()) {
+        if (!this->IsActivePlayer()) {
             this->SetSheatheState(WEAPONMODE_RANGEDMODE, TRUE, FALSE);
         }
 
@@ -4979,7 +4977,7 @@ bool CGUnit_C::CanAutoUnshift() const {
         return false;
     }
 
-    if (this->m_obj->m_guid != ClntObjMgrGetActivePlayer() || !g_autoUnshiftCVar->m_intValue) {
+    if (!this->IsActivePlayer() || !g_autoUnshiftCVar->m_intValue) {
         return false;
     }
 
@@ -7334,7 +7332,7 @@ void CGUnit_C::GetFootprintInfo(int32_t* id, float* size) const {
 // VERIFY: 99ea3d4f auto
 // OFFSET: 0x0071FFC0
 BOOL CGUnit_C::IsControlledByViewer() const {
-    return this->IsActivePlayer() || this->m_obj->m_guid == s_activeMover || (this->m_clientFlags & UNIT_CLIENT_FLAGS::UNIT_CLIENT_FLAG_CONTROLLED_BY_VIEWER);
+    return this->IsActivePlayer() || this->IsActiveMover() || (this->m_clientFlags & UNIT_CLIENT_FLAGS::UNIT_CLIENT_FLAG_CONTROLLED_BY_VIEWER);
 }
 
 // VERIFY: e21be286 manual
@@ -7437,7 +7435,7 @@ bool CGUnit_C::IsCancelShapeshiftAtFlightMaster() const {
 // VERIFY: 1c8b9c45 auto
 // OFFSET: 0x00721F90
 BOOL CGUnit_C::IsAutoTracking() const {
-    return this->m_obj->m_guid == s_activeMover && s_trackingType != TRACKTYPE_NONE;
+    return this->IsActiveMover() && s_trackingType != TRACKTYPE_NONE;
 }
 
 // VERIFY: d88b4789 auto
@@ -7447,13 +7445,13 @@ bool CGUnit_C::IsActiveMoverTracking(uint32_t typeMask) const {
         return false;
     }
 
-    return this->m_obj->m_guid == s_activeMover && ((1 << s_trackingType) & typeMask);
+    return this->IsActiveMover() && ((1 << s_trackingType) & typeMask);
 }
 
 // VERIFY: 33aad9dd auto
 // OFFSET: 0x00722010
 void CGUnit_C::TrackingMakeRelativeTo(const C44Matrix* transform, float facing) {
-    if (this->m_obj->m_guid != s_activeMover) {
+    if (!this->IsActiveMover()) {
         return;
     }
 
@@ -7526,7 +7524,7 @@ bool CGUnit_C::IsInVehicle() const {
 // VERIFY: 2230d2c7 auto
 // OFFSET: 0x00714AD0
 BOOL Packet_SMSG_MULTIPLE_PACKETS(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg) {
-    while (!msg->IsRead() && msg->m_read <= msg->m_size) {
+    while (!msg->IsRead() && msg->IsValid()) {
         ClientServices::Connection()->ProcessMessage(time, msg, 1);
     }
 
@@ -9155,7 +9153,7 @@ float __fastcall CGUnit_C::ComputeTrackingElevationAngle(const C3Vector& positio
 // VERIFY: cb7d9a59 manual
 // OFFSET: 0x007222A0
 bool CGUnit_C::ShouldKneelForLoot() const {
-    if (this->m_obj->m_guid != ClntObjMgrGetActivePlayer()) {
+    if (!this->IsActivePlayer()) {
         return !(this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_DONT_PLAY_LOOT_ANIM);
     }
 
@@ -11659,7 +11657,7 @@ bool CGUnit_C::CanAutoDismount() const {
         return false;
     }
 
-    if (this->m_obj->m_guid != ClntObjMgrGetActivePlayer() || !g_autoDismountCVar->m_intValue) {
+    if (!this->IsActivePlayer() || !g_autoDismountCVar->m_intValue) {
         return false;
     }
 
@@ -11877,7 +11875,7 @@ bool CGUnit_C::CanAssist(const CGUnit_C* unit, bool ignoreFlags) const {
 // OFFSET: 0x00729A70
 bool CGUnit_C::CanAttackNow(const CGUnit_C* unit) const {
     if (this->IsDeadOrGhost()) {
-        if (this->m_obj->m_guid != ClntObjMgrGetActivePlayer()) {
+        if (!this->IsActivePlayer()) {
             return false;
         }
 
@@ -12883,10 +12881,7 @@ C3Vector* ComputeTransportRelativeMovement(const C3Vector& position, C3Vector* p
 
     for (i = 0; i < static_cast<int32_t>(count - 1); i++) {
         C3Vector dir = points[i + 1] - points[i];
-        float scale = 1.0f / CMath::sqrt_(dir.z * dir.z + dir.y * dir.y + dir.x * dir.x);
-        dir.x *= scale;
-        dir.y *= scale;
-        dir.z *= scale;
+        dir.Normalize();
         float d = -(C3Vector::Dot(pos, dir));
         float start = C3Vector::Dot(dir, points[i]) + d;
         float end = dir.x * points[i + 1].x + (dir.y * points[i + 1].y + dir.z * points[i + 1].z) + d;
@@ -15888,7 +15883,7 @@ bool CGUnit_C::HasDispellableAura(int32_t dispelType, int32_t harmful, bool mech
 // VERIFY: 96853cac manual
 // OFFSET: 0x0071C8F0
 uint8_t CGUnit_C::GetActivePlayerFieldBytes0() {
-    if (this->m_obj->m_guid != ClntObjMgrGetActivePlayer()) {
+    if (!this->IsActivePlayer()) {
         return CGPlayerLocalData::LOCAL_FLAG_NONE;
     }
 
@@ -17234,7 +17229,7 @@ int32_t CGUnit_C::VerifyAttackIconPressed(WOWGUID* target, BOOL useGiven, int32_
     if (this->IsDeadOrGhost()) {
         CGPlayer_C* player;
 
-        if (this->m_obj->m_guid != ClntObjMgrGetActivePlayer() || !(player = ClntObjMgrGetActivePlayerObj()) || !player->GetPossessedUnit()) {
+        if (!this->IsActivePlayer() || !(player = ClntObjMgrGetActivePlayerObj()) || !player->GetPossessedUnit()) {
             if (showErrors) {
                 CGGameUI::DisplayError(ERR_ATTACK_DEAD);
             }
@@ -18341,7 +18336,7 @@ void CGUnit_C::ClearCastingSpell(int32_t spellId, bool clearChannel, bool fullCl
     }
 
     if (this->IsActivePlayer()) {
-        CGGameUI::CloseLoot(true, (this->m_movement->m_flags & MOVEMENTFLAG_MOVING_MASK) != 0, false);
+        CGGameUI::CloseLoot(true, this->m_movement->IsTranslating(), false);
     }
 }
 
@@ -20262,7 +20257,7 @@ void CGUnit_C::UnitNameplatesReposition(CGWorldFrame* worldFrame) {
 // VERIFY: fb0e4f71 manual
 // OFFSET: 0x00726E10
 void CGUnit_C::CancelOpenStable() {
-    if (this->m_obj->m_guid != ClntObjMgrGetActivePlayer() || !this->HasAuraEffect(SPELL_AURA_OPEN_STABLE)) {
+    if (!this->IsActivePlayer() || !this->HasAuraEffect(SPELL_AURA_OPEN_STABLE)) {
         return;
     }
 
@@ -20292,7 +20287,7 @@ void CGUnit_C::CancelShapeshiftForMount() {
         this->CancelShapeshift();
     }
 
-    if (this->m_obj->m_guid != ClntObjMgrGetActivePlayer() || this->m_unit->unitFieldNativedisplayid == this->m_unit->unitFieldDisplayid) {
+    if (!this->IsActivePlayer() || this->m_unit->unitFieldNativedisplayid == this->m_unit->unitFieldDisplayid) {
         return;
     }
 
@@ -20505,7 +20500,7 @@ BOOL CGUnit_C::ShouldShowNamePlate(CGWorldFrame* worldFrame, C3Vector* position)
     if (!map || map->m_instanceType != MAP_INSTANCE_TYPE::MAP_INSTANCE_TYPE_ARENA_BATTLEFIELD) {
         C3Vector delta = this->GetPosition() - target->GetPosition();
 
-        if (delta.y * delta.y + delta.x * delta.x + delta.z * delta.z > MAX_NAMEPLATE_DIST_SQUARED) {
+        if (delta.SquaredMag() > MAX_NAMEPLATE_DIST_SQUARED) {
             return FALSE;
         }
     }
@@ -20596,7 +20591,7 @@ void CGUnit_C::StartSwimming(uint32_t time, int32_t spline) {
     if (this->m_obj->m_guid == CGUnit_C::s_activeMover) {
         this->m_movementData.OnSwimStartLocal(time);
         CGTutorial::TriggerTutorial(TUTORIAL::TUTORIAL_SWIMMING);
-    } else if (spline || (this->m_movement->m_spline && !(this->m_movement->m_spline->flags & SPLINEFLAG_NO_SPLINE))) {
+    } else if (spline || this->m_movement->IsSplineMover()) {
         this->m_movementData.OnSplineStartSwim();
     } else {
         this->m_movementData.OnSwimStart(time);
@@ -20608,7 +20603,7 @@ void CGUnit_C::StartSwimming(uint32_t time, int32_t spline) {
 void CGUnit_C::StopSwimming(uint32_t time, int32_t spline) {
     if (this->m_obj->m_guid == CGUnit_C::s_activeMover) {
         this->m_movementData.OnSwimStopLocal(time);
-    } else if (spline || (this->m_movement->m_spline && !(this->m_movement->m_spline->flags & SPLINEFLAG_NO_SPLINE))) {
+    } else if (spline || this->m_movement->IsSplineMover()) {
         this->m_movementData.OnSplineStopSwim();
     } else {
         this->m_movementData.OnSwimStop(time);
@@ -21980,7 +21975,7 @@ void CGUnit_C::OnVirtualItemChanged(VIRTUAL_MONSTER_SLOT slot, int32_t oldItemId
 // VERIFY: b524e80c manual
 // OFFSET: 0x00726CE0
 void CGUnit_C::CancelShapeshift() {
-    if (this->m_obj->m_guid != ClntObjMgrGetActivePlayer() || this->m_shapeshiftSuppressed) {
+    if (!this->IsActivePlayer() || this->m_shapeshiftSuppressed) {
         return;
     }
 
@@ -22311,7 +22306,7 @@ void CGUnit_C::OnMountDisplayChanged(int32_t displayId) {
 // VERIFY: 9f0a7724 manual
 // OFFSET: 0x007412E0
 void CGUnit_C::Dismount() {
-    if (this->m_obj->m_guid != ClntObjMgrGetActivePlayer() || (this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_ON_TAXI)) {
+    if (!this->IsActivePlayer() || (this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_ON_TAXI)) {
         return;
     }
 
@@ -22903,12 +22898,12 @@ void CGUnit_C::SetTrackingDirection(const C3Vector& direction) {
     }
 
     C3Vector dir = direction;
-    float scale = 1.0f / CMath::sqrt_(dir.y * dir.y + dir.x * dir.x + dir.z * dir.z);
+    float scale = 1.0f / dir.Mag();
     dir.x *= scale;
     dir.y *= scale;
     dir.z *= scale;
 
-    bool flying = (this->m_movement->m_flags & MOVEMENTFLAG_SWIMMING_OR_FLYING_MASK) != 0;
+    bool flying = this->m_movement->IsSwimmingOrFlying();
     float up = fabs((dir.x + dir.y) * 0.0f + dir.z);
 
     if (flying) {
@@ -23135,7 +23130,7 @@ void CGUnit_C::HandleTracking(float drunkness, float turnOffset) {
         }
 
         CGUnit_C::s_trackingFlags |= TRACKING_FLAG_FACING_REACHED;
-    } else if (moving && CGUnit_C::s_trackingType == TRACKTYPE_FOLLOW && CRandom::ufloat_(g_rndSeed) * drunkness < 0.07f) {
+    } else if (moving && CGUnit_C::s_trackingType == TRACKTYPE_FOLLOW && CRandom::ufloat_(drunkness, g_rndSeed) < 0.07f) {
         CGUnit_C::s_trackingFlags &= ~TRACKING_FLAG_FACING_REACHED;
     }
 

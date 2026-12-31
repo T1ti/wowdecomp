@@ -776,8 +776,8 @@ void Particulate::InitParticles(uint32_t l) {
     float halfArea = 0.5f * this->spawnAreaSize;
 
     for (uint32_t i = 0; i < this->maxParticles; i++) {
-        this->particles[i].m_position = C3Vector(CRandom::ufloat_(g_rndSeed) * this->spawnAreaSize - halfArea, CRandom::ufloat_(g_rndSeed) * this->spawnAreaSize - halfArea, CRandom::ufloat_(g_rndSeed) * this->spawnAreaSize - halfArea);
-        this->particles[i].m_size = CRandom::ufloat_(g_rndSeed) * sizeRange + minSize;
+        this->particles[i].m_position = C3Vector(CRandom::ufloat_(this->spawnAreaSize, g_rndSeed) - halfArea, CRandom::ufloat_(this->spawnAreaSize, g_rndSeed) - halfArea, CRandom::ufloat_(this->spawnAreaSize, g_rndSeed) - halfArea);
+        this->particles[i].m_size = CRandom::ufloat_(sizeRange, g_rndSeed) + minSize;
     }
 
     this->liquidType = l;
@@ -798,7 +798,7 @@ void Particulate::InitMovement() {
         this->movement.dir.z = -this->movement.dir.z;
     }
 
-    float invLength = 1.0f / CMath::sqrt_(this->movement.dir.SquaredMag());
+    float invLength = 1.0f / this->movement.dir.Mag();
     this->movement.dir.x = this->movement.dir.x * invLength;
     this->movement.dir.y = this->movement.dir.y * invLength;
     this->movement.dir.z = this->movement.dir.z * invLength;
@@ -1220,7 +1220,7 @@ void WaterRipple::Initialize() {
 
     s_ripplePool.SetCount(NUM_RIPPLES);
     // 12213: "water0RippleList.Head()==__null"
-    STORM_ASSERT(water0RippleList.Head() == nullptr);
+    STORM_ASSERT(water0RippleList.IsEmpty());
     s_ripplesInitialized = 0;
 
     GxShaderCreate(&WaterRipple::s_vsWaterRipples, GxSh_Vertex, "Shaders\\Vertex", "WaterRipples", 1);

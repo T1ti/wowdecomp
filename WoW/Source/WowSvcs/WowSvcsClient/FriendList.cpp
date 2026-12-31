@@ -305,7 +305,7 @@ void FriendList::ReadPacket(CDataStore* msg) {
         uint8_t key[16];
         msg->GetArray(key, sizeof(key));
 
-        if (msg->m_read <= msg->m_size) {
+        if (msg->IsValid()) {
             LoadEncryptedModule(key, sizeof(key), FriendListModuleLoaded);
         }
     }

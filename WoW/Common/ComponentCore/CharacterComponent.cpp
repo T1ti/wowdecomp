@@ -5385,7 +5385,7 @@ bool CCharacterComponent::Initialize(EGxTexFormat format, uint32_t mipLevels, BO
         s_threadTextureBuffer = TextureAllocMippedImg(PIXEL_ARGB8888, s_textureSize, s_textureSize);
     }
 
-    EventRegisterEx(EVENT_ID_POLL, &CCharacterComponent::Update, nullptr, EVENT_PRIORITY_NORMAL);
+    EventRegister(EVENT_ID_POLL, &CCharacterComponent::Update);
 
     return true;
 }
@@ -5555,7 +5555,7 @@ bool CCharacterComponent::Destroy() {
     delete s_componentHeap;
     s_componentHeap = nullptr;
     CGPlayer_C::s_displayId = 0;
-    EventUnregisterEx(EVENT_ID_POLL, &CCharacterComponent::Update, nullptr, 0xFFFFFFFF);
+    EventUnregister(EVENT_ID_POLL, &CCharacterComponent::Update);
 
     return true;
 }

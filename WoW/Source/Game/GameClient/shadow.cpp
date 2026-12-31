@@ -288,7 +288,7 @@ void CWorldScene::RenderStreamingRequestDecal(CM2Model* model, const CAaBox* box
 
     if (!fequal(modelScale, 1.0f)) {
         float inverse = 1.0f / modelScale;
-        rotation.Scale(C3Vector(inverse, inverse, inverse));
+        rotation.Scale(inverse);
     }
 
     C3Vector corners[4];

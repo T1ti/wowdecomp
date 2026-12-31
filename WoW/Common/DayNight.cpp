@@ -1292,7 +1292,7 @@ void DayNight::DNClouds::WorldToTexture(const C3Vector* world, C2Vector* uv) {
     dir.z = static_cast<float>(world->z - DayNight::g_dnInfo.cameraPos.z - -cos(0.7853981852531433));
 
     C3Vector up(0.0f, 0.0f, 1.0f);
-    float angle = static_cast<float>(acos((dir.x * up.x + dir.y * up.y + dir.z * up.z) / (CMath::sqrt_(dir.SquaredMag()) * CMath::sqrt_(up.SquaredMag()))));
+    float angle = static_cast<float>(acos((dir.x * up.x + dir.y * up.y + dir.z * up.z) / (dir.Mag() * up.Mag())));
 
     if (angle > 0.78539819f) {
         angle = 0.78539819f;

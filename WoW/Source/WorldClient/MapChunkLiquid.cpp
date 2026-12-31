@@ -31,7 +31,7 @@ TSList<CMapChunkLiquid, TSGetExplicitLink<CMapChunkLiquid> > CMapChunkLiquidBuf:
 
 #if defined(WOWDECOMP_ASSERTIONS)
 void CMapChunkLiquidBuf::AssertCacheEmpty() { // (inferred)
-    STORM_ASSERT(s_bufEntryList.Head() == nullptr); // 12213: "s_bufEntryList.Head() == __null"
+    STORM_ASSERT(s_bufEntryList.IsEmpty()); // 12213: "s_bufEntryList.Head() == __null"
 }
 #endif
 
@@ -579,7 +579,7 @@ void CMapChunkLiquidBuf::Update(float elapsed) {
             buf = next;
         }
 
-        if (!list->m_liquids.Head()) {
+        if (list->m_liquids.IsEmpty()) {
             list->m_link.Unlink();
             delete list;
         }

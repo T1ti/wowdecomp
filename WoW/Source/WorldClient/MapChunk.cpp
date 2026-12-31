@@ -80,7 +80,7 @@ void CMapChunk::SelectLights(CM2Lighting* lighting) {
     lighting->AddLight(&CMap::s_mapLight->light);
 
     if (CWorld::farFog > this->distToCamera && (this->flags & MAPOBJ_FLAG_UNPLACED)) {
-        STORM_ASSERT(lightLinkList.Head() == nullptr); // 12213: "lightLinkList.Head() == __null"
+        STORM_ASSERT(lightLinkList.IsEmpty()); // 12213: "lightLinkList.Head() == __null"
         this->flags = static_cast<MapObjFlag>(this->flags & ~MAPOBJ_FLAG_UNPLACED);
     }
 
@@ -789,7 +789,7 @@ void CMapChunk::CreateLiquids(bool firstUse) {
         }
     }
 
-    if (!this->liquidsList.Head()) {
+    if (this->liquidsList.IsEmpty()) {
         this->liquidBounds.b = C3Vector(FLT_MAX, FLT_MAX, FLT_MAX);
         this->liquidBounds.t = C3Vector(-FLT_MAX, -FLT_MAX, -FLT_MAX);
     } else {
@@ -1062,5 +1062,5 @@ CMapChunk::~CMapChunk() {
     STORM_ASSERT(detailDoodadInst == nullptr); // 12213: "detailDoodadInst == __null"
     STORM_ASSERT(m_refCount == 0);
     STORM_ASSERT(m_renderChunk == nullptr); // 12213: "m_renderChunk == __null"
-    STORM_ASSERT(liquidsList.Head() == nullptr); // 12213: "liquidsList.Head()==__null"
+    STORM_ASSERT(liquidsList.IsEmpty()); // 12213: "liquidsList.Head()==__null"
 }

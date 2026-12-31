@@ -157,7 +157,7 @@ void CGUIMacros::UpdateDynamicMacros() {
 // OFFSET: 0x00566A70
 MACRONODE* CGUIMacros::GetMacroByIndex(uint32_t index) {
     if (index < sizeof(CGUIMacros::m_sortedMacros) / sizeof(CGUIMacros::m_sortedMacros[0])) {
-        return s_macros.Ptr(CGUIMacros::m_sortedMacros[index], HASHKEY_NONE());
+        return CGUIMacros::GetMacroByID(CGUIMacros::m_sortedMacros[index]);
     }
 
     return nullptr;
@@ -172,14 +172,14 @@ MACRONODE* CGUIMacros::GetMacroByID(uint32_t id) {
 // VERIFY: 7fa1863e auto
 // OFFSET: 0x00566DC0
 void CGUIMacros::RunMacro(int32_t id, const char* button) {
-    CGUIMacros::RunMacro(s_macros.Ptr(id, HASHKEY_NONE()), button);
+    CGUIMacros::RunMacro(CGUIMacros::GetMacroByID(id), button);
 }
 
 // VERIFY: 1c1a9d37 manual
 // OFFSET: 0x00566AC0
 void CGUIMacros::GetFullIconPath(uint32_t id, char* buffer, uint32_t size) {
     *buffer = 0;
-    MACRONODE* macro = s_macros.Ptr(id, HASHKEY_NONE());
+    MACRONODE* macro = CGUIMacros::GetMacroByID(id);
 
     if (!macro) {
         return;
@@ -744,7 +744,7 @@ void CGUIMacros::CheckActionBar() {
             uint32_t id = action & CGActionBar::ACTION_MASK::ACTION_MASK_MACRO_ID;
 
             if (id) {
-                MACRONODE* macro = s_macros.Ptr(id, HASHKEY_NONE());
+                MACRONODE* macro = CGUIMacros::GetMacroByID(id);
 
                 if (macro) {
                     macro->IncrementActionBarCount();
@@ -832,7 +832,7 @@ void CGUIMacros::LoadMacrosCallback(HOSFILE localFile, HOSFILE cacheFile, void* 
                     SStrTokenize(&tokens, token, sizeof(token), " ", nullptr);
                     uint32_t id = SStrToInt(token);
 
-                    if (!id || s_macros.Ptr(id, HASHKEY_NONE())) {
+                    if (!id || CGUIMacros::GetMacroByID(id)) {
                         continue;
                     }
 
@@ -1109,7 +1109,7 @@ void CGUIMacros::SaveMacrosCallback(HOSFILE localFile, HOSFILE cacheFile, void* 
     uint32_t written = 0;
 
     for (uint32_t i = 0; i < CGUIMacros::m_numMacros[set]; i++) {
-        MACRONODE* macro = s_macros.Ptr(CGUIMacros::m_sortedMacros[MAX_ACCOUNT_MACROS * set + i], HASHKEY_NONE());
+        MACRONODE* macro = CGUIMacros::GetMacroByID(CGUIMacros::m_sortedMacros[MAX_ACCOUNT_MACROS * set + i]);
         char text[1536];
         SStrPrintf(text, sizeof(text), "MACRO %d \"%s\" %s\r\n", macro->id, macro->name, macro->icon);
         const char* body = macro->body;
@@ -1155,7 +1155,7 @@ uint32_t CGUIMacros::CreateMacro(const char* name, const char* icon, const char*
     }
 
     uint32_t id = ++s_maxMacroID[type];
-    STORM_ASSERT(!s_macros.Ptr(id, HASHKEY_NONE())); // 12213: "!m_macros.Ptr(id, HASHKEY_NONE())"
+    STORM_ASSERT(!CGUIMacros::GetMacroByID(id)); // 12213: "!m_macros.Ptr(id, HASHKEY_NONE())"
     HASHKEY_NONE key;
     MACRONODE* macro = s_macros.New(id, key, 0, 0);
     macro->id = id;

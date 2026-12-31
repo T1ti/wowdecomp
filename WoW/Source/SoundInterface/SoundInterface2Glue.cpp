@@ -127,8 +127,7 @@ void SI2::StartGlueMusic(const char* name) {
         }
     }
 
-    EventUnregister(EVENT_ID_POLL, SI2::CreditsMusicUpdate);
-    SI2::StopSound(&s_creditsMusic, 0, FADEOUT_TIME, 1);
+    SI2::StopCreditsMusic();
 
     if (!name || !SStrCmpI(name, s_glueMusicName, STORM_MAX_STR)) {
         return;
@@ -149,8 +148,7 @@ void SI2::StartGlueMusic(const char* name) {
 // VERIFY: f023fa69 auto
 // OFFSET: 0x009862C0
 void SI2::StartCreditsMusic(const char* name) {
-    EventUnregister(EVENT_ID_POLL, SI2::CreditsMusicUpdate);
-    SI2::StopSound(&s_creditsMusic, 0, FADEOUT_TIME, 1);
+    SI2::StopCreditsMusic();
     EventUnregister(EVENT_ID_POLL, SI2::GlueMusicUpdate);
     s_glueMusicName[0] = '\0';
     SI2::StopSound(&s_glueMusic, 0, FADEOUT_TIME, 1);

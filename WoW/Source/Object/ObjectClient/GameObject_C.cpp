@@ -3990,12 +3990,7 @@ int32_t CGGameObject_C_TypeBase::CheckRange() const {
 
     float scale = this->m_owner->m_obj->m_scale;
     box *= scale;
-    box.b.x = box.b.x - range;
-    box.b.y = box.b.y - range;
-    box.b.z = box.b.z - range;
-    box.t.x = box.t.x + range;
-    box.t.y = box.t.y + range;
-    box.t.z = range + box.t.z;
+    box.Expand(range);
 
     C44Matrix matrix = this->m_owner->GetMatrix();
     matrix.Scale(1.0f / scale);
@@ -5495,7 +5490,7 @@ void CGGameObject_C_Type_Transport::UpdateMovement(uint32_t time, uint32_t elaps
     C3Vector direction(0.0f, 0.0f, 0.0f);
     float speed = this->UpdateCurrentVelocity(step, position, &direction);
 
-    if (this->m_passengers.Head()) {
+    if (!this->m_passengers.IsEmpty()) {
         if (fabs(speed) >= FEQUAL8_EPSILON) {
             if (this->m_objectId && !World::ObjectIsWMO(this->m_objectId)) {
                 C44Matrix& matrix = this->UpdateOwnerMatrix();

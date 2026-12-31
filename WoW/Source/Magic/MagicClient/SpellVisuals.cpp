@@ -1129,10 +1129,7 @@ bool MountTransitionObject::Tick() {
     normal.y = (normal.y - this->m_groundNormal.y) * 0.25f + this->m_groundNormal.y;
     normal.z = (normal.z - this->m_groundNormal.z) * 0.25f + this->m_groundNormal.z;
     this->m_groundNormal = normal;
-    float scale = 1.0f / CMath::sqrt_(this->m_groundNormal.z * this->m_groundNormal.z + this->m_groundNormal.y * this->m_groundNormal.y + this->m_groundNormal.x * this->m_groundNormal.x);
-    this->m_groundNormal.x = this->m_groundNormal.x * scale;
-    this->m_groundNormal.y = this->m_groundNormal.y * scale;
-    this->m_groundNormal.z = scale * this->m_groundNormal.z;
+    this->m_groundNormal.Normalize();
 
     if (!(this->m_flags & MountTransitionObject::TRANSITION_FLAGS::TRANSITION_GROUND_HIT)) {
         return true;

@@ -1139,7 +1139,7 @@ void Rain::InitDrop(RainDropParticle* drop, float time) {
     float spread = (CRandom::ufloat_(g_rndSeed) - 0.5f) * this->m_intensity;
     float speed = spread + spread + baseSpeed;
     float fall = -28.0f - this->m_intensity * 4.0f;
-    float randomFall = CRandom::ufloat_(g_rndSeed) * this->m_intensity;
+    float randomFall = CRandom::ufloat_(this->m_intensity, g_rndSeed);
     drop->m_velocity.x = s * speed;
     drop->m_velocity.y = speed * c;
     drop->m_velocity.z = randomFall * -2.0f + fall;
@@ -1220,7 +1220,7 @@ void Rain::UpdatePacket(Packet<RainParticleBuffer>* packet, Packet<RainPatterPar
 
     for (int32_t i = 0; i < spawn; i++) {
         RainDropParticle* drop = &packet->m_particlesBuffer.m_particles[packet->m_currParticle];
-        this->InitDrop(drop, CRandom::ufloat_(g_rndSeed) * tickSec + packet->m_packetBuildTime);
+        this->InitDrop(drop, CRandom::ufloat_(tickSec, g_rndSeed) + packet->m_packetBuildTime);
         float life = (-2.0f / drop->m_velocity.z + drop->m_impactTime) * 1024.0f;
         uint32_t endTick = CMath::fint_(life - 0.5f) + packet->m_packetStartTick;
 
@@ -1364,7 +1364,7 @@ void Rain::UpdatePackets() {
 // VERIFY: e7a71254 manual
 // OFFSET: 0x007891B0
 void Rain::RenderPatterPacketsSW() {
-    if (!this->m_rainPatterPacketList.m_activePackets.Head()) {
+    if (this->m_rainPatterPacketList.m_activePackets.IsEmpty()) {
         return;
     }
 
@@ -1460,7 +1460,7 @@ void Rain::RenderPatterPacketsSW() {
 // VERIFY: fc199a69 manual
 // OFFSET: 0x007898A0
 void Rain::RenderDropPacketsSW() {
-    if (!this->m_rainDropPacketList.m_activePackets.Head()) {
+    if (this->m_rainDropPacketList.m_activePackets.IsEmpty()) {
         return;
     }
 
@@ -1564,7 +1564,7 @@ void Rain::RenderDropPacketsSW() {
 // VERIFY: b4ae734d manual
 // OFFSET: 0x0078A030
 void Rain::RenderPatterPackets() {
-    if (!this->m_rainPatterPacketList.m_activePackets.Head()) {
+    if (this->m_rainPatterPacketList.m_activePackets.IsEmpty()) {
         return;
     }
 
@@ -1637,7 +1637,7 @@ void Rain::RenderPatterPackets() {
 // VERIFY: 81f86833 manual
 // OFFSET: 0x0078A640
 void Rain::RenderDropPackets() {
-    if (!this->m_rainDropPacketList.m_activePackets.Head()) {
+    if (this->m_rainDropPacketList.m_activePackets.IsEmpty()) {
         return;
     }
 
@@ -1843,7 +1843,7 @@ void Snow::InitFlake(SnowFlakeParticle* flake, float time, const C3Vector* origi
     float baseSpeed = this->m_intensity * 5.985f + 0.015f;
     float speed = (CRandom::ufloat_(g_rndSeed) - 0.5f) * this->m_intensity + baseSpeed;
     float fall = -2.0f - this->m_intensity * 3.5f;
-    float randomFall = CRandom::ufloat_(g_rndSeed) * this->m_intensity;
+    float randomFall = CRandom::ufloat_(this->m_intensity, g_rndSeed);
     flake->m_velocity.x = s * speed;
     flake->m_velocity.y = speed * c;
     flake->m_velocity.z = randomFall * -1.0f + fall;
@@ -1923,7 +1923,7 @@ void Snow::UpdatePacket(Packet<SnowFlakeParticleBuffer>* packet, float count, co
 
     for (int32_t i = 0; i < spawn; i++) {
         SnowFlakeParticle* flake = &packet->m_particlesBuffer.m_particles[packet->m_currParticle];
-        this->InitFlake(flake, CRandom::ufloat_(g_rndSeed) * tickSec + packet->m_packetBuildTime, origin, wind);
+        this->InitFlake(flake, CRandom::ufloat_(tickSec, g_rndSeed) + packet->m_packetBuildTime, origin, wind);
         float end = 0.0f;
 
         if (flake->m_endTime > 0.0f) {
@@ -2030,7 +2030,7 @@ void Snow::UpdatePackets() {
         if (active) {
             CGUnit_C* player = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(active, TYPE_PLAYER, __FILE__, __LINE__));
 
-            if (player && player->m_movement->m_spline && !(player->m_movement->m_spline->flags & SPLINEFLAG_NO_SPLINE)) {
+            if (player && player->m_movement->IsSplineMover()) {
                 C3Spline_CatmullRom* spline = player->GetSpline();
 
                 if (spline && spline->pointCount > 2) {
@@ -2114,7 +2114,7 @@ Snow::~Snow() {
 // VERIFY: eb52147a manual
 // OFFSET: 0x0078AEE0
 void Snow::RenderPackets() {
-    if (!this->m_snowFlakePacketList.m_activePackets.Head()) {
+    if (this->m_snowFlakePacketList.m_activePackets.IsEmpty()) {
         return;
     }
 
@@ -2178,7 +2178,7 @@ void Snow::RenderPackets() {
 // VERIFY: 48bcd365 manual
 // OFFSET: 0x0078B370
 void Snow::RenderPacketsSW() {
-    if (!this->m_snowFlakePacketList.m_activePackets.Head()) {
+    if (this->m_snowFlakePacketList.m_activePackets.IsEmpty()) {
         return;
     }
 
@@ -2206,7 +2206,7 @@ void Snow::RenderPacketsSW() {
     C3Vector right(view.a0 - upX, view.b0 - upY, view.c0 - upZ);
     C3Vector left(-view.a0 - upX, -view.b0 - upY, -view.c0 - upZ);
     float upScale = 1.0f / CMath::sqrt_(upZ * upZ + upY * upY + upX * upX);
-    float rightScale = 1.0f / CMath::sqrt_(right.y * right.y + right.x * right.x + right.z * right.z);
+    float rightScale = 1.0f / right.Mag();
     float leftScale = 1.0f / CMath::sqrt_(left.x * left.x + left.z * left.z + left.y * left.y);
     corners[0].x = upX * upScale * 0.083333336f;
     corners[0].y = upY * upScale * 0.083333336f;
@@ -2445,7 +2445,7 @@ void Sand::UpdatePacket(Packet<SandGrainParticleBuffer>* packet, float count) {
 
     for (int32_t i = 0; i < spawn; i++) {
         SandGrainParticle* grain = &packet->m_particlesBuffer.m_particles[packet->m_currParticle];
-        this->InitGrain(grain, CRandom::ufloat_(g_rndSeed) * tickSec + packet->m_packetBuildTime);
+        this->InitGrain(grain, CRandom::ufloat_(tickSec, g_rndSeed) + packet->m_packetBuildTime);
         uint32_t endTick = CMath::fint_(grain->m_endTime * 1024.0f - 0.5f) + packet->m_packetStartTick;
 
         if (endTick > packet->m_packetEndTick) {
@@ -2560,7 +2560,7 @@ Sand::~Sand() {
 // VERIFY: b7b22b4a manual
 // OFFSET: 0x0078BB00
 void Sand::RenderPackets() {
-    if (!this->m_sandGrainPacketList.m_activePackets.Head()) {
+    if (this->m_sandGrainPacketList.m_activePackets.IsEmpty()) {
         return;
     }
 
@@ -2658,7 +2658,7 @@ void Sand::RenderPackets() {
 // VERIFY: 7e3f120a manual
 // OFFSET: 0x0078BEE0
 void Sand::RenderPacketsShader() {
-    if (!this->m_sandGrainPacketList.m_activePackets.Head()) {
+    if (this->m_sandGrainPacketList.m_activePackets.IsEmpty()) {
         return;
     }
 
@@ -2906,7 +2906,7 @@ void Mists::Render() {
 
         if (!mist->m_startTick && 1.0f <= this->m_spawnAccum && !this->m_fadeOut) {
             this->m_spawnAccum = this->m_spawnAccum - 1.0f;
-            float offset = CRandom::ufloat_(g_rndSeed) * tickFixed;
+            float offset = CRandom::ufloat_(tickFixed, g_rndSeed);
             this->CreateMist(mist, prevTick + CMath::fint_(offset - 0.5f));
         }
 

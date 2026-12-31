@@ -28,6 +28,7 @@ class CGItem {
     /* 0008 */ void* m_itemMirror;
 
     virtual uint32_t GetItemStaticFlags(int32_t index) const = 0;
+    bool IsPetition() const;
 
     int32_t GetSpellCharges(int32_t slot) const;
     BOOL IsUsable() const;

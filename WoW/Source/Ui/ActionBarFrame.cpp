@@ -1933,7 +1933,7 @@ void CGActionBar::UpdateItem(int32_t itemId) {
                     if (index < NUM_ITEM_SPELLS) {
                         uint32_t spellId = stats->m_spellId[index];
 
-                        if (spellId && spellId <= static_cast<uint32_t>(g_spellDB.GetMaxID()) && s_knownSpellBits.IsSet(spellId)) {
+                        if (spellId && HasSpell(spellId)) {
                             CGActionBar::SetAction(i, spellId, 1, 0);
                             continue;
                         }

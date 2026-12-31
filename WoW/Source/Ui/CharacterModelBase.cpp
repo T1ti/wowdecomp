@@ -124,13 +124,13 @@ int32_t CGCharacterModelBase::HideThis() {
 // VERIFY: 301b377c auto
 // OFFSET: 0x005972D0
 bool CGCharacterModelBase::IsA(int32_t type) {
-    return type == CGCharacterModelBase::s_objectType || type == CSimpleModel::s_objectType || type == CSimpleFrame::s_objectType || type == CScriptRegion::s_objectType || type == CScriptObject::s_objectType;
+    return type == CGCharacterModelBase::s_objectType || CSimpleModel::IsA(type);
 }
 
 // VERIFY: 97fbce4f auto
 // OFFSET: 0x00597310
 bool CGCharacterModelBase::IsA(const char* typeName) {
-    return !SStrCmpI(typeName, CGCharacterModelBase::s_objectTypeName, STORM_MAX_STR) || !SStrCmpI(typeName, CSimpleModel::s_objectTypeName, STORM_MAX_STR) || CSimpleFrame::IsA(typeName);
+    return !SStrCmpI(typeName, CGCharacterModelBase::s_objectTypeName, STORM_MAX_STR) || CSimpleModel::IsA(typeName);
 }
 
 // VERIFY: db00ef5c auto

@@ -5236,7 +5236,7 @@ bool Spell_C_IsActiveSpell(const SpellRec* spell, const CGUnit_C* unit) {
     CGUnit_C* self = const_cast<CGUnit_C*>(unit);
 
     for (uint32_t i = 0; i < unit->GetAuraCount(); i++) {
-        if (self->m_auraData[i].m_spellId != spell->m_ID) {
+        if (self->GetAuraSpellId(i) != spell->m_ID) {
             continue;
         }
 
@@ -5244,7 +5244,7 @@ bool Spell_C_IsActiveSpell(const SpellRec* spell, const CGUnit_C* unit) {
             break;
         }
 
-        if (self->m_auraData[i].m_flags & AURA_FLAG_CANCELABLE) {
+        if (self->GetAuraFlags(i) & AURA_FLAG_CANCELABLE) {
             return true;
         }
     }
@@ -5253,7 +5253,7 @@ bool Spell_C_IsActiveSpell(const SpellRec* spell, const CGUnit_C* unit) {
         SpellRec aura;
 
         for (uint32_t i = 0; i < unit->GetAuraCount(); i++) {
-            if (g_spellDB.GetRecord(self->m_auraData[i].m_spellId, &aura) && aura.m_effectAura[0] == SPELL_AURA_MOUNTED && aura.m_effectMiscValue[0] == spell->m_effectMiscValue[0]) {
+            if (g_spellDB.GetRecord(self->GetAuraSpellId(i), &aura) && aura.m_effectAura[0] == SPELL_AURA_MOUNTED && aura.m_effectMiscValue[0] == spell->m_effectMiscValue[0]) {
                 active = true;
                 break;
             }
@@ -5311,7 +5311,7 @@ void Spell_C_CancelAura(const SpellRec* spell, CGUnit_C* unit, int32_t auraIndex
         SpellRec mount;
 
         for (uint32_t i = 0; i < unit->GetAuraCount(); i++) {
-            if (g_spellDB.GetRecord(unit->m_auraData[i].m_spellId, &mount) && mount.m_effectAura[0] == SPELL_AURA_MOUNTED && mount.m_effectMiscValue[0] == spell->m_effectMiscValue[0] && mount.m_ID != spell->m_ID) {
+            if (g_spellDB.GetRecord(unit->GetAuraSpellId(i), &mount) && mount.m_effectAura[0] == SPELL_AURA_MOUNTED && mount.m_effectMiscValue[0] == spell->m_effectMiscValue[0] && mount.m_ID != spell->m_ID) {
                 Spell_C_CancelAura(&mount, unit, -1);
                 return;
             }
@@ -7380,7 +7380,7 @@ static int32_t Spell_C_Idle(const void* data, void* param) {
 // VERIFY: b47f2bb5 manual
 // OFFSET: 0x0080DF10
 void Spell_C_AddPeriodicClientTrigger(WOWGUID caster, int32_t auraSpellId, int32_t spellId, uint32_t period) {
-    if (!s_periodicClientTriggers.Head()) {
+    if (s_periodicClientTriggers.IsEmpty()) {
         EventRegister(EVENT_ID_IDLE, Spell_C_Idle);
     }
 
@@ -7405,7 +7405,7 @@ void Spell_C_RemovePeriodicClientTrigger(WOWGUID caster, int32_t auraSpellId) {
         }
     }
 
-    if (!s_periodicClientTriggers.Head()) {
+    if (s_periodicClientTriggers.IsEmpty()) {
         EventUnregister(EVENT_ID_IDLE, Spell_C_Idle);
     }
 }

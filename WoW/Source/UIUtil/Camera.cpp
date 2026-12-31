@@ -491,7 +491,7 @@ void CGCamera::CalcTerrainTilt(CGObject_C* target, uint32_t time) {
 // OFFSET: 0x005FFC20
 void CGCamera::ClampPitchToLimits(float delta) {
     float target = delta + this->m_smoothPitch.m_target;
-    target = MIN_PITCH_ANGLE > target ? MIN_PITCH_ANGLE : (MAX_PITCH_ANGLE <= target ? MAX_PITCH_ANGLE : target);
+    ClampInPlace(target, MIN_PITCH_ANGLE, MAX_PITCH_ANGLE);
     this->m_smoothPitch.m_target = target;
 
     float start = delta + this->m_smoothPitch.m_startValue;
@@ -499,7 +499,7 @@ void CGCamera::ClampPitchToLimits(float delta) {
     this->m_smoothPitch.m_startValue = UnwrapAngleToward(target, start, -PI, PI);
 
     float pitch = this->m_pitch + delta;
-    pitch = MIN_PITCH_ANGLE > pitch ? MIN_PITCH_ANGLE : (MAX_PITCH_ANGLE <= pitch ? MAX_PITCH_ANGLE : pitch);
+    ClampInPlace(pitch, MIN_PITCH_ANGLE, MAX_PITCH_ANGLE);
     this->m_pitch = UnwrapAngleToward(target, pitch, -PI, PI);
 }
 
@@ -1425,7 +1425,7 @@ void CGCamera::UpdateTargetFacing(CGObject_C* target, float& yaw, float& pitch, 
     }
 
     yaw = CMath::normalizeangle0to2pi_(yaw);
-    pitch = MIN_PITCH_ANGLE > pitch ? MIN_PITCH_ANGLE : (MAX_PITCH_ANGLE <= pitch ? MAX_PITCH_ANGLE : pitch);
+    ClampInPlace(pitch, MIN_PITCH_ANGLE, MAX_PITCH_ANGLE);
 
     this->SetFacing(yaw, pitch, roll);
 }
@@ -1603,7 +1603,7 @@ void CGCamera::CheckUnderwater() {
 // VERIFY: 7eba4da4 auto
 // OFFSET: 0x005FF530
 void CGCamera::ClampPitchAndNormalize() {
-    this->m_pitch = MIN_PITCH_ANGLE > this->m_pitch ? MIN_PITCH_ANGLE : (MAX_PITCH_ANGLE <= this->m_pitch ? MAX_PITCH_ANGLE : this->m_pitch);
+    ClampInPlace(this->m_pitch, MIN_PITCH_ANGLE, MAX_PITCH_ANGLE);
     this->m_yaw = CMath::normalizeangle0to2pi_(this->m_yaw);
     this->m_yawOffset = CMath::normalizeangle0to2pi_(this->m_yawOffset);
 }
@@ -1779,7 +1779,7 @@ BOOL CGCamera::IsViewDefault(uint32_t view) {
 // OFFSET: 0x005FF3E0
 void CGCamera::LoadCameraSettings() {
     float distance = s_cvCameraSavedDistance->m_floatValue;
-    distance = MIN_CAMERA_DIST > distance ? MIN_CAMERA_DIST : (MAX_CAMERA_DIST <= distance ? MAX_CAMERA_DIST : distance);
+    ClampInPlace(distance, MIN_CAMERA_DIST, MAX_CAMERA_DIST);
     this->m_distance = distance;
     this->m_smoothDistance.m_target = distance;
 
@@ -3658,7 +3658,7 @@ uint32_t CGCamera::CollideCameraWithWorld(const C3Vector& target, float& distanc
         return STATE_FLAGS::STATE_NONE;
     }
 
-    uint32_t flags = s_cameraWaterCollision->m_intValue ? (WORLD_QUERY_COLLISION_MASK | WORLD_QUERY_WMO_RENDER | WORLD_QUERY_WMO_CAMERA | WORLD_QUERY_LIQUID) : (WORLD_QUERY_COLLISION_MASK | WORLD_QUERY_WMO_RENDER | WORLD_QUERY_WMO_CAMERA);
+    uint32_t flags = CGCamera::GetCollisionQueryFlags();
     float minHeight = 0.83333331f;
     float maxHeight = this->m_height;
 
@@ -3793,7 +3793,7 @@ void CGCamera::UpdateTargetSmoothing(CGObject_C* target, uint32_t time) {
         }
     }
 
-    if (fabsf(this->m_smoothFoV.m_target - this->m_targetFov) < FEQUAL_EPSILON) {
+    if (fequal(this->m_smoothFoV.m_target, this->m_targetFov)) {
         this->m_state &= ~STATE_FLAGS::STATE_SMOOTH_FOV;
         this->m_smoothFoV.m_target = this->m_targetFov;
         this->m_smoothFoV.m_startTimeMs = 0;
@@ -3803,7 +3803,7 @@ void CGCamera::UpdateTargetSmoothing(CGObject_C* target, uint32_t time) {
         this->m_targetFov = t < 1.0f ? OrganicSmooth(this->m_smoothFoV.m_startValue, this->m_smoothFoV.m_target, t) : this->m_smoothFoV.m_target;
     }
 
-    if (fabsf(this->m_smoothDistance.m_target - this->m_distance) < FEQUAL_EPSILON) {
+    if (fequal(this->m_smoothDistance.m_target, this->m_distance)) {
         this->m_state &= ~STATE_FLAGS::STATE_SMOOTH_DISTANCE;
         this->m_smoothDistance.m_target = this->m_distance;
         this->m_smoothDistance.m_startTimeMs = 0;
@@ -3813,7 +3813,7 @@ void CGCamera::UpdateTargetSmoothing(CGObject_C* target, uint32_t time) {
         this->m_distance = t < 1.0f ? OrganicSmooth(this->m_smoothDistance.m_startValue, this->m_smoothDistance.m_target, t) : this->m_smoothDistance.m_target;
     }
 
-    if (fabsf(this->m_smoothHeight.m_target - this->m_height) < FEQUAL_EPSILON) {
+    if (fequal(this->m_smoothHeight.m_target, this->m_height)) {
         this->m_state &= ~STATE_FLAGS::STATE_SMOOTH_HEIGHT;
         this->m_smoothHeight.m_target = this->m_height;
         this->m_smoothHeight.m_startTimeMs = 0;
@@ -3823,7 +3823,7 @@ void CGCamera::UpdateTargetSmoothing(CGObject_C* target, uint32_t time) {
         this->m_height = t < 1.0f ? OrganicSmooth(this->m_smoothHeight.m_startValue, this->m_smoothHeight.m_target, t) : this->m_smoothHeight.m_target;
     }
 
-    if (fabsf(this->m_smoothGroundTilt.m_target - this->m_groundTilt) < FEQUAL_EPSILON) {
+    if (fequal(this->m_smoothGroundTilt.m_target, this->m_groundTilt)) {
         this->m_state &= ~STATE_FLAGS::STATE_SMOOTH_GROUND_TILT;
         this->m_smoothGroundTilt.m_target = this->m_groundTilt;
         this->m_smoothGroundTilt.m_startTimeMs = 0;
@@ -3833,7 +3833,7 @@ void CGCamera::UpdateTargetSmoothing(CGObject_C* target, uint32_t time) {
         this->m_groundTilt = t < 1.0f ? OrganicSmooth(this->m_smoothGroundTilt.m_startValue, this->m_smoothGroundTilt.m_target, t) : this->m_smoothGroundTilt.m_target;
     }
 
-    if (fabsf(this->m_smoothTargetOffset.m_target - this->m_targetOffset) < FEQUAL_EPSILON) {
+    if (fequal(this->m_smoothTargetOffset.m_target, this->m_targetOffset)) {
         if (!(this->m_state & STATE_FLAGS::STATE_TELESCOPE_LEAVING)) {
             this->m_smoothTargetOffset.m_target = this->m_targetOffset;
             this->m_smoothTargetOffset.m_startTimeMs = 0;
@@ -3845,7 +3845,7 @@ void CGCamera::UpdateTargetSmoothing(CGObject_C* target, uint32_t time) {
         this->m_targetOffset = t < 1.0f ? OrganicSmooth(this->m_smoothTargetOffset.m_startValue, this->m_smoothTargetOffset.m_target, t) : this->m_smoothTargetOffset.m_target;
     }
 
-    if (fabsf(this->m_smoothPitch.m_target - this->m_pitch) < FEQUAL_EPSILON) {
+    if (fequal(this->m_smoothPitch.m_target, this->m_pitch)) {
         this->CancelSmoothPitch();
     } else if ((this->m_state & STATE_FLAGS::STATE_SMOOTH_PITCH) && static_cast<int32_t>(time - this->m_smoothPitch.m_startTimeMs) >= 0) {
         float t = (time - this->m_smoothPitch.m_startTimeMs) * 0.001f / this->m_smoothPitch.m_rate;
@@ -3859,7 +3859,7 @@ void CGCamera::UpdateTargetSmoothing(CGObject_C* target, uint32_t time) {
     }
 
     if (!(state & STATE_FLAGS::STATE_FREE_LOOK) && !(state & STATE_FLAGS::STATE_TELESCOPE)) {
-        if (fabsf(this->m_smoothYaw.m_target - this->m_yaw) < FEQUAL_EPSILON) {
+        if (fequal(this->m_smoothYaw.m_target, this->m_yaw)) {
             this->m_smoothYaw.m_target = this->m_yaw;
             this->m_smoothYaw.m_startTimeMs = 0;
             this->m_state = state & ~STATE_FLAGS::STATE_SMOOTH_YAW;
@@ -3872,7 +3872,7 @@ void CGCamera::UpdateTargetSmoothing(CGObject_C* target, uint32_t time) {
 
     this->ClampPitchAndNormalize();
 
-    if (fabsf(this->m_smoothFlyingHeight.m_target - this->m_flyingMountHeight) < FEQUAL_EPSILON) {
+    if (fequal(this->m_smoothFlyingHeight.m_target, this->m_flyingMountHeight)) {
         this->m_state &= ~STATE_FLAGS::STATE_SMOOTH_FLYING_HEIGHT;
         this->m_smoothFlyingHeight.m_target = this->m_flyingMountHeight;
         this->m_smoothFlyingHeight.m_startTimeMs = 0;
@@ -3984,10 +3984,7 @@ int32_t CGCamera::GetCameraDistance(float& distance, const C3Vector& position, c
         up = C3Vector(forward.y * 0.0f - forward.z, forward.z * 0.0f - forward.x * 0.0f, forward.x - forward.y * 0.0f);
     }
 
-    float upInv = 1.0f / CMath::sqrt_(up.z * up.z + up.y * up.y + up.x * up.x);
-    up.x *= upInv;
-    up.y *= upInv;
-    up.z *= upInv;
+    up.Normalize();
 
     C3Vector offset(forward.x * range, forward.y * range, forward.z * range);
     C44Matrix view;
@@ -4067,7 +4064,7 @@ void CGCamera::AddShakeOffset(C3Vector& offset, float facing, float amplitude, f
 // VERIFY: 1bac5159 manual
 // OFFSET: 0x00606970
 void CGCamera::RunShakes(const C3Vector& position, C3Vector& offset) {
-    if (!this->m_cameraShakeList.Head()) {
+    if (this->m_cameraShakeList.IsEmpty()) {
         return;
     }
 

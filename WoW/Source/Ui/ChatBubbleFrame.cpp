@@ -176,7 +176,7 @@ bool CGChatBubbleFrame::Update(CGUnit_C* player, CGUnit_C* unit) {
     C3Vector position = unit->IsInVehicle() ? unit->m_vehiclePassenger->ComputeInterpolatedUnitPosition() : unit->GetPosition();
     C3Vector delta = player->GetPosition() - position;
 
-    if (World::QueryObjectVisible(entity) && delta.y * delta.y + delta.x * delta.x + delta.z * delta.z < 625.0f) {
+    if (World::QueryObjectVisible(entity) && delta.SquaredMag() < 625.0f) {
         if (this->GetEffectiveAlpha() != 255) {
             this->FadeIn();
         }
@@ -390,7 +390,7 @@ void CGChatBubbleFrame::ClearAll() {
 // VERIFY: c2f0f81c manual
 // OFFSET: 0x0056D050
 void CGChatBubbleFrame::OnWorldLayerUpdate() {
-    if (!s_chatBubbles.Head()) {
+    if (s_chatBubbles.IsEmpty()) {
         return;
     }
 
@@ -427,7 +427,7 @@ void CGChatBubbleFrame::OnWorldLayerUpdate() {
         }
     }
 
-    if (!moved.Head()) {
+    if (moved.IsEmpty()) {
         return;
     }
 

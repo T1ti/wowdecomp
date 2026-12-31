@@ -404,7 +404,7 @@ int32_t MovementIdleMoveUnits(const void* data, void* param) {
     if (elapsed > 0) {
         MovementMoveTransports(now, elapsed);
 
-        if (globals->movers.Head()) {
+        if (!globals->movers.IsEmpty()) {
             CMovement_C::MoveUnits(now, globals->GetLastUpdateTime());
         }
 
@@ -1210,7 +1210,7 @@ void CMovement_C::SetCollisionBox(float width, float height, float scale, float 
         this->m_collisionHeight = scale * height;
     }
 
-    this->ValidateWorldPosition(CPassenger::GetPosition(this->m_position));
+    this->ValidateWorldPosition(this->GetPosition());
 }
 
 // VERIFY: 8b6b9a4f manual
@@ -1235,7 +1235,7 @@ void CMovement_C::SnapToSpline(const C3Vector& position, BOOL force) {
         this->StopFallingAlwaysAnchor();
     }
 
-    this->ValidateWorldPosition(CPassenger::GetPosition(this->m_position));
+    this->ValidateWorldPosition(this->GetPosition());
 }
 
 // VERIFY: bec49cf6 auto
@@ -1874,7 +1874,7 @@ int32_t CMovement_C::UpdatePitch(uint32_t time, CPlayerMoveEvent* event) {
 // OFFSET: 0x006E9600
 void CMovement_C::SetCollisionHeight(float height) {
     this->m_collisionHeight = height;
-    this->ValidateWorldPosition(CPassenger::GetPosition(this->m_position));
+    this->ValidateWorldPosition(this->GetPosition());
 }
 
 // VERIFY: 520b8fb1 manual
@@ -1974,7 +1974,7 @@ void CMovement_C::RemoveFromMoversList(BOOL stopSpline) {
         return;
     }
 
-    if (this->m_moveQueue.Head()) {
+    if (!this->m_moveQueue.IsEmpty()) {
         return;
     }
 
@@ -2144,7 +2144,7 @@ uint32_t CMovement_C::RequestMove(uint32_t time, uint32_t elapsed, const C3Vecto
 
     this->m_anchorElapsedMs += elapsed;
     this->m_position = target;
-    this->ValidateWorldPosition(CPassenger::GetPosition(this->m_position));
+    this->ValidateWorldPosition(this->GetPosition());
     return elapsed;
 }
 
@@ -3095,7 +3095,7 @@ void CMovement_C::AddPlayerSpeedEvent(uint32_t eventTime, MoveEventId eventType,
     event->value = value;
     event->needAck = needAck;
     event->ackCounter = ackCounter;
-    bool queued = this->m_moveQueue.Head() != nullptr;
+    bool queued = !this->m_moveQueue.IsEmpty();
 
     if (status) {
         event->FromMoveStatus(*status);
@@ -4045,7 +4045,7 @@ void CMovement_C::AddPlayerMoveEvent(uint32_t eventTime, MoveEventId eventType, 
     event->launchDirY = direction.y;
     event->launchSpeed = speed;
     event->launchVerticalSpeed = verticalSpeed;
-    bool queued = this->m_moveQueue.Head() != nullptr;
+    bool queued = !this->m_moveQueue.IsEmpty();
 
     if (status) {
         event->FromMoveStatus(*status);

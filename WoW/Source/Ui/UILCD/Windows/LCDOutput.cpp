@@ -28,7 +28,7 @@ CLCDOutput::~CLCDOutput() {
 // VERIFY: 89d33d8c auto
 // OFFSET: 0x00959D20
 void CLCDOutput::Close() {
-    if (this->m_hDevice != LGLCD_INVALID_DEVICE) {
+    if (this->IsOpened()) {
         this->OnClosingDevice(this->m_hDevice);
         lgLcdClose(this->m_hDevice);
         this->m_hDevice = LGLCD_INVALID_DEVICE;
@@ -134,7 +134,7 @@ int32_t CLCDOutput::OpenByType(lgLcdOpenByTypeContext& context) {
     this->m_hDevice = context.device;
     this->m_dwButtonState = 0;
 
-    if (this->m_hDevice != LGLCD_INVALID_DEVICE) {
+    if (this->IsOpened()) {
         lgLcdSetAsLCDForegroundApp(this->m_hDevice, this->m_bSetAsForeground);
     }
 
@@ -159,7 +159,7 @@ void CLCDOutput::ShowPage(CLCDPage* page, int32_t activate) {
     if (activate) {
         this->m_pActivePage = page;
 
-        if (this->m_hDevice != LGLCD_INVALID_DEVICE) {
+        if (this->IsOpened()) {
             lgLcdSetAsLCDForegroundApp(this->m_hDevice, this->m_bSetAsForeground);
         }
 
@@ -194,7 +194,7 @@ int32_t CLCDOutput::Draw() {
         this->HandleErrorFromAPI(lgLcdUpdateBitmap(this->m_hDevice, bitmap, priority));
     }
 
-    return this->m_hDevice != LGLCD_INVALID_DEVICE;
+    return this->IsOpened();
 }
 
 // VERIFY: c42cf8f3 manual
@@ -313,7 +313,7 @@ void CLCDOutput::OnUpdate(uint32_t timestamp) {
         if (!page->HasExpired()) {
             this->m_pActivePage = page;
 
-            if (this->m_hDevice != LGLCD_INVALID_DEVICE) {
+            if (this->IsOpened()) {
                 lgLcdSetAsLCDForegroundApp(this->m_hDevice, this->m_bSetAsForeground);
             }
 
@@ -328,7 +328,7 @@ void CLCDOutput::OnUpdate(uint32_t timestamp) {
 
     this->OnEnteringIdle();
 
-    if (this->m_hDevice != LGLCD_INVALID_DEVICE) {
+    if (this->IsOpened()) {
         this->m_pGfx->ClearScreen();
         lgLcdUpdateBitmap(this->m_hDevice, this->m_pGfx->GetLCDScreen(), 0);
     }

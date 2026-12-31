@@ -462,7 +462,7 @@ void PLAYERNAMEDESC::Render() {
 
     C44Matrix world;
     world.Translate(position * view);
-    world *= view.Inverse(view.Determinant());
+    world *= view.Inverse();
 
     GxXformSet(GxXform_World, world);
 

@@ -174,7 +174,7 @@ void CGInstanceEncounter_C::LeaveWorld() {
 // VERIFY: 8b8e61cc manual
 // OFFSET: 0x005EDB70
 void CGInstanceEncounter_C::ClearExpiredTimers() {
-    if (!CGInstanceEncounter_C::m_timers.Head()) {
+    if (CGInstanceEncounter_C::m_timers.IsEmpty()) {
         return;
     }
 

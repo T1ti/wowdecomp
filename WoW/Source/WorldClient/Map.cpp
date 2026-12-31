@@ -508,22 +508,22 @@ void CMap::Destroy() {
         CMap::Unload();
     }
 
-    STORM_ASSERT(areaList.Head() == nullptr); // 12213: "areaList.Head() == __null"
+    STORM_ASSERT(areaList.IsEmpty()); // 12213: "areaList.Head() == __null"
 #if defined(WOWDECOMP_ASSERTIONS)
     for (const CMapAreaMed* areaMed : areaMedArray) {
         STORM_ASSERT(areaMed == nullptr); // 12213: "areaMedList.Head() == __null"
     }
 #endif
-    STORM_ASSERT(chunkList.Head() == nullptr); // 12213: "chunkList.Head() == __null"
-    STORM_ASSERT(entityList.Head() == nullptr); // 12213: "entityList.Head() == __null"
+    STORM_ASSERT(chunkList.IsEmpty()); // 12213: "chunkList.Head() == __null"
+    STORM_ASSERT(entityList.IsEmpty()); // 12213: "entityList.Head() == __null"
     STORM_ASSERT(mapObjDefHash.Head() == nullptr); // 12213: "mapObjDefHash.Head() == __null"
-    STORM_ASSERT(mapObjDefGroupList.Head() == nullptr); // 12213: "mapObjDefGroupList.Head() == __null"
+    STORM_ASSERT(mapObjDefGroupList.IsEmpty()); // 12213: "mapObjDefGroupList.Head() == __null"
     STORM_ASSERT(doodadDefHash.Head() == nullptr); // 12213: "doodadDefHash.Head() == __null"
-    STORM_ASSERT(chunkLiquidList.Head() == nullptr); // 12213: "chunkLiquidList.Head() == __null"
-    STORM_ASSERT(areaLinkList.Head() == nullptr); // 12213: "areaLinkList.Head() == __null"
-    STORM_ASSERT(doodadDefLinkList.Head() == nullptr); // 12213: "doodadDefLinkList.Head() == __null"
-    STORM_ASSERT(mapObjDefLinkList.Head() == nullptr); // 12213: "mapObjDefLinkList.Head() == __null"
-    STORM_ASSERT(destructibleProxies.Head() == nullptr); // 12213: "destructibleProxies.Head() == __null"
+    STORM_ASSERT(chunkLiquidList.IsEmpty()); // 12213: "chunkLiquidList.Head() == __null"
+    STORM_ASSERT(areaLinkList.IsEmpty()); // 12213: "areaLinkList.Head() == __null"
+    STORM_ASSERT(doodadDefLinkList.IsEmpty()); // 12213: "doodadDefLinkList.Head() == __null"
+    STORM_ASSERT(mapObjDefLinkList.IsEmpty()); // 12213: "mapObjDefLinkList.Head() == __null"
+    STORM_ASSERT(destructibleProxies.IsEmpty()); // 12213: "destructibleProxies.Head() == __null"
 
     WaterRipple::Destroy();
     CMapObj::Destroy();
@@ -1243,7 +1243,7 @@ void CMap::LinkIntersectMapObjDefGroup(CMapObjDef* mapObjDef, CMapObjDefGroup* m
 // OFFSET: 0x007C1F20
 void CMap::FreeBaseObjLinksInBounds(CAaBox* box) {
     for (CMapEntity* entity = CMap::entityList.Head(); entity; entity = CMap::entityList.Next(entity)) {
-        if (box->t.x >= entity->bbox.b.x && box->t.y >= entity->bbox.b.y && box->t.z >= entity->bbox.b.z && box->b.x <= entity->bbox.t.x && box->b.y <= entity->bbox.t.y && box->b.z <= entity->bbox.t.z) {
+        if (box->Intersects(entity->bbox)) {
             CMapBaseObjLink* link = entity->m_parentLinkList.Head();
 
             while (link) {

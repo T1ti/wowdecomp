@@ -786,7 +786,7 @@ void NetClient::HandleSuspendComms(WowConnection* connection, CDataStore* msg) {
     uint32_t serial = 0;
     msg->Get(serial);
 
-    if (!msg->IsRead() || msg->m_read > msg->m_size) {
+    if (!msg->IsRead() || !msg->IsValid()) {
         connection->Disconnect();
         return;
     }
@@ -872,7 +872,7 @@ void NetClient::HandleRedirectClient(WowConnection* connection, CDataStore* msg)
     uint8_t proof[20];
     msg->GetData(proof, sizeof(proof));
 
-    if (memcmp(&digest, proof, sizeof(proof)) || !msg->IsRead() || msg->m_read > msg->m_size) {
+    if (memcmp(&digest, proof, sizeof(proof)) || !msg->IsRead() || !msg->IsValid()) {
         connection->Disconnect();
     } else {
         this->m_newConnection->Connect(address, port, -1);

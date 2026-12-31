@@ -1088,7 +1088,7 @@ static int32_t Script_GetTrackedAchievements(lua_State* L) {
 // VERIFY: 8a018839 manual
 // OFFSET: 0x005B1EC0
 static int32_t Script_HasCompletedAnyAchievement(lua_State* L) {
-    lua_pushboolean(L, s_completedAchievements.Head() != nullptr);
+    lua_pushboolean(L, !s_completedAchievements.IsEmpty());
     return 1;
 }
 

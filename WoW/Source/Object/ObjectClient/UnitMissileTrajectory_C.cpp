@@ -993,9 +993,7 @@ int32_t CMissileCollision::Init(const C3Vector* start, const C3Vector* end, floa
 
     if (fabs(this->m_dir.x) >= 0.001f || fabs(this->m_dir.y) >= 0.001f) {
         this->m_length = CMath::sqrt_(this->m_dir.y * this->m_dir.y + this->m_dir.x * this->m_dir.x);
-        float inv = 1.0f / CMath::sqrt_(this->m_dir.x * this->m_dir.x + this->m_dir.y * this->m_dir.y);
-        this->m_dir.x = this->m_dir.x * inv;
-        this->m_dir.y = inv * this->m_dir.y;
+        this->m_dir.Normalize();
 
         float frac;
         int32_t whole;

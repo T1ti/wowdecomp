@@ -960,8 +960,7 @@ C44Matrix CGObject_C::GetModelMatrix() {
     CM2Model* model = this->GetObjectModel();
 
     if (model && (model->m_runtimeFlags & M2_FLAGS::M2_WORLD_TRANSFORM_VALID)) {
-        model->Animate();
-        return model->m_matrixF4 * model->m_scene->m_viewInv;
+        return model->GetAnimatedWorldTransform();
     }
 
     return this->GetMatrix();
@@ -973,8 +972,7 @@ C3Vector CGObject_C::GetModelPosition() {
     CM2Model* model = this->GetObjectModel();
 
     if (model && (model->m_runtimeFlags & M2_FLAGS::M2_WORLD_TRANSFORM_VALID)) {
-        model->Animate();
-        return *reinterpret_cast<const C3Vector*>(&model->m_matrixF4.d0) * model->m_scene->m_viewInv;
+        return model->GetWorldPosition();
     }
 
     return this->GetPosition();
@@ -1076,7 +1074,7 @@ void CGObject_C::ModelChanged() {
     if (loaded) {
         this->m_modelFlags &= ~OBJECT_MODEL_FLAGS::OBJECT_MODEL_FLAG_BOUNDS_DIRTY;
     } else {
-        this->m_modelFlags |= OBJECT_MODEL_FLAGS::OBJECT_MODEL_FLAG_BOUNDS_DIRTY;
+        this->SetBoundsDirty();
     }
 }
 

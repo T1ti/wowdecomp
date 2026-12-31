@@ -89,7 +89,7 @@ CGTabardModelFrame::~CGTabardModelFrame() {
 // VERIFY: 0e4ca341 auto
 // OFFSET: 0x005990D0
 bool CGTabardModelFrame::IsA(int32_t type) {
-    return type == CGTabardModelFrame::s_objectType || type == CGCharacterModelBase::s_objectType || type == CSimpleModel::s_objectType || type == CSimpleFrame::s_objectType || type == CScriptRegion::s_objectType || type == CScriptObject::s_objectType;
+    return type == CGTabardModelFrame::s_objectType || type == CGCharacterModelBase::s_objectType || CSimpleModel::IsA(type);
 }
 
 // VERIFY: 887b43f8 auto

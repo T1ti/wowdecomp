@@ -104,7 +104,7 @@ int32_t CGQuestPOIFrame::GetScriptMetaTable() {
 // VERIFY: 50cca9d9 auto
 // OFFSET: 0x0058FAC0
 bool CGQuestPOIFrame::IsA(int32_t type) {
-    return type == CGQuestPOIFrame::s_objectType || type == CSimpleFrame::s_objectType || type == CScriptRegion::s_objectType || type == CScriptObject::s_objectType;
+    return type == CGQuestPOIFrame::s_objectType || CSimpleFrame::IsA(type);
 }
 
 // VERIFY: 4f27cf4a auto

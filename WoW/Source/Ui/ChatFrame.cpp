@@ -890,7 +890,7 @@ void CGChat::AddChannelThrottled(const char* channel, uint32_t time) {
 // VERIFY: 52f6851f manual
 // OFFSET: 0x005098B0
 void CGChat::ProcessThrottledChat() {
-    if (!CGChat::s_throttledChat.Head()) {
+    if (CGChat::s_throttledChat.IsEmpty()) {
         return;
     }
 

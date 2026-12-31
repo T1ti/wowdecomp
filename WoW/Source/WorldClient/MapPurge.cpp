@@ -223,8 +223,7 @@ void CMapArea::Purge() {
         this->chunkTable[MAP_CHUNKS_PER_AREA_AXIS * chunk->aIndex.y + chunk->aIndex.x] = nullptr;
         this->chunkInfo[MAP_CHUNKS_PER_AREA_AXIS * chunk->aIndex.y + chunk->aIndex.x].flags = 0;
         CMap::FreeBaseObjLink(link);
-        chunk->Purge();
-        CMap::FreeChunk(chunk);
+        CMapArea::PurgeChunk(chunk);
         link = next;
     }
 
@@ -260,9 +259,7 @@ void CMap::PurgeMaps() {
         CMapBaseObjLink* next = CMap::areaLinkList.Next(link);
         CMapArea* area = static_cast<CMapArea*>(link->owner);
         CMap::FreeBaseObjLink(link);
-        CMap::RemoveAreaFromTable(area);
-        area->Purge();
-        CMap::FreeArea(area);
+        CMap::PurgeArea(area);
         link = next;
     }
 

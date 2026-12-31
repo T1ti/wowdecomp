@@ -2736,11 +2736,7 @@ void CGGameUI::ClearTarget(WOWGUID guid, BOOL sendSelection) {
     }
 
     if (sendSelection) {
-        CDataStore msg;
-        msg.Put(static_cast<uint32_t>(CMSG_SET_SELECTION));
-        msg.Put(CGGameUI::m_lockedTarget.m_guid);
-        msg.Finalize();
-        ClientServices::Send2(&msg);
+        CGGameUI::SendTarget(CGGameUI::m_lockedTarget);
         CGSpellBook::UpdateUsable();
         FrameScript_SignalEvent(SCRIPT_EVENT_PLAYER_TARGET_CHANGED, nullptr);
     }
@@ -3794,11 +3790,7 @@ void CGGameUI::EnterWorld() {
     WOWGUID lockedTarget = CGGameUI::m_lockedTarget;
 
     if (lockedTarget) {
-        CDataStore msg;
-        msg.Put(static_cast<uint32_t>(CMSG_SET_SELECTION));
-        msg.Put(lockedTarget.m_guid);
-        msg.Finalize();
-        ClientServices::Send2(&msg);
+        CGGameUI::SendTarget(lockedTarget);
     }
 
     if (player->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_IN_COMBAT) {
@@ -6911,7 +6903,7 @@ void CGGameUI::GetCorpsePosition(C3Vector& position) {
     if (!s_corpseQueryTime || static_cast<int32_t>(time(nullptr) - s_corpseQueryTime) >= 0) {
         WDataStore msg;
         msg.Put(static_cast<uint32_t>(CMSG_CORPSE_MAP_POSITION_QUERY));
-        msg.Put(static_cast<uint32_t>(CGGameUI::m_corpseTransportGUID.m_guid));
+        msg.Put(CGGameUI::m_corpseTransportGUID.GetLow());
         msg.Finalize();
         ClientServices::Send2(&msg);
         s_corpseQueryTime = static_cast<int32_t>(time(nullptr)) + 30;
@@ -12789,7 +12781,7 @@ static int32_t Script_CheckInteractDistance(lua_State* L) {
         C3Vector unitPosition = unit->GetPosition();
         C3Vector delta = player->GetPosition() - unitPosition;
 
-        if (delta.y * delta.y + delta.x * delta.x + delta.z * delta.z < s_interactDistances[index]) {
+        if (delta.SquaredMag() < s_interactDistances[index]) {
             lua_pushnumber(L, 1.0);
             return 1;
         }

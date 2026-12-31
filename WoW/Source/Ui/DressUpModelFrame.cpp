@@ -98,7 +98,7 @@ CGDressUpModelFrame::~CGDressUpModelFrame() {
 
 // OFFSET: 0x00597D20
 bool CGDressUpModelFrame::IsA(int32_t type) {
-    return type == CGDressUpModelFrame::s_objectType || type == CGCharacterModelBase::s_objectType || type == CSimpleModel::s_objectType || type == CSimpleFrame::s_objectType || type == CScriptRegion::s_objectType || type == CScriptObject::s_objectType;
+    return type == CGDressUpModelFrame::s_objectType || type == CGCharacterModelBase::s_objectType || CSimpleModel::IsA(type);
 }
 
 // OFFSET: 0x00597D70

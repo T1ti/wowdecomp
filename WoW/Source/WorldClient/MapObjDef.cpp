@@ -437,7 +437,7 @@ void CMapObjDef::SetSequence(uint32_t sequence, int32_t unknown3, uint16_t dooda
 // VERIFY: 3c60fcab manual
 // OFFSET: [0x007B3BE0, 0x007B3F00]
 CMapObjDefGroup::~CMapObjDefGroup() {
-    STORM_ASSERT(entityLinkList.Head() == nullptr); // 12213: "entityLinkList.Head() == __null"
+    STORM_ASSERT(entityLinkList.IsEmpty()); // 12213: "entityLinkList.Head() == __null"
     STORM_ASSERT(tableLink.IsLinked() == 0);
     STORM_ASSERT(visLink.IsLinked() == 0);
 

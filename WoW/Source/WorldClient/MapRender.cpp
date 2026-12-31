@@ -319,7 +319,7 @@ FVBBList::Block* FVBBList::AllocBlock(Block** owner) {
 // VERIFY: c47a50ff manual
 // OFFSET: 0x007D5DE0
 void FVBBList::AcquireBlock(Block** owner) {
-    if (!this->m_blocks.Head()) {
+    if (this->m_blocks.IsEmpty()) {
         Block* oldest = this->m_usedBlocks.Head();
         Block* newest = this->m_usedBlocks.Head();
 

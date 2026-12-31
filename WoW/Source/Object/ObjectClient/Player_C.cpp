@@ -926,7 +926,7 @@ void CGPlayer_C::HandleRepopRequest(bool automatic) {
 void CGPlayer_C::ChangeStandState(UNITSTANDSTATE standState) {
     STORM_ASSERT_FATAL(standState < UNIT_NUMSTANDSTATES); // 3.0: "standState < UNIT_NUMSTANDSTATES"
 
-    if (this->m_obj->m_guid != ClntObjMgrGetActivePlayer()) {
+    if (!this->IsActivePlayer()) {
         return;
     }
 
@@ -970,7 +970,7 @@ void CGPlayer_C::ChangeStandState(UNITSTANDSTATE standState) {
 // VERIFY: b464ce44 auto
 // OFFSET: 0x006E2B30
 void CGPlayer_C::SetClientStandState(UNITSTANDSTATE standState) {
-    STORM_ASSERT_FATAL(this->m_obj->m_guid == ClntObjMgrGetActivePlayer()); // 3.0: "IsActivePlayer()"
+    STORM_ASSERT_FATAL(this->IsActivePlayer()); // 3.0: "IsActivePlayer()"
 
     if (this->m_clientStandState == standState) {
         return;
@@ -1136,7 +1136,7 @@ bool CGPlayer_C::CanInteract(const CGUnit_C* unit) const {
 // VERIFY: c3ce918a manual
 // OFFSET: 0x004F7310
 uint64_t CGPlayer_C::GetFarSightGuid() const {
-    if (this->m_obj->m_guid != ClntObjMgrGetActivePlayer()) {
+    if (!this->IsActivePlayer()) {
         return 0;
     }
 
@@ -1152,7 +1152,7 @@ void CGPlayer_C::SetFarSightFocus(CGObject_C* object) {
 // VERIFY: ab2cdd89 manual
 // OFFSET: 0x0051A250
 uint32_t CGPlayer_C::GetSkillValue(int32_t index) const {
-    if (this->m_obj->m_guid != ClntObjMgrGetActivePlayer()) {
+    if (!this->IsActivePlayer()) {
         return 0;
     }
 
@@ -1168,7 +1168,7 @@ uint32_t CGPlayer_C::GetSkillValue(int32_t index) const {
 // VERIFY: afe2eea5 auto
 // OFFSET: 0x0051A2B0
 uint32_t CGPlayer_C::GetCoinage() const {
-    if (this->m_obj->m_guid != ClntObjMgrGetActivePlayer()) {
+    if (!this->IsActivePlayer()) {
         return 0;
     }
 
@@ -1210,7 +1210,7 @@ const char* CGPlayer_C::GetFacialHairCustomizationName() {
 // VERIFY: ad2d261f manual
 // OFFSET: 0x00594710
 uint32_t CGPlayer_C::GetSkillMaxRank(int32_t index) const {
-    if (this->m_obj->m_guid != ClntObjMgrGetActivePlayer()) {
+    if (!this->IsActivePlayer()) {
         return 0;
     }
 
@@ -1226,7 +1226,7 @@ uint32_t CGPlayer_C::GetSkillMaxRank(int32_t index) const {
 // VERIFY: 637f9a95 auto
 // OFFSET: 0x0060A5D0
 uint32_t CGPlayer_C::GetCurrentXP() const {
-    if (this->m_obj->m_guid != ClntObjMgrGetActivePlayer()) {
+    if (!this->IsActivePlayer()) {
         return 0;
     }
 
@@ -2069,7 +2069,7 @@ void __stdcall CGPlayer_C::ClearPartyAssignment(uint8_t assignment, WOWGUID guid
 // VERIFY: 42e7c0e2 auto
 // OFFSET: 0x006D7B70
 uint32_t CGPlayer_C::GetCreatureTracking() const {
-    if (this->m_obj->m_guid != ClntObjMgrGetActivePlayer()) {
+    if (!this->IsActivePlayer()) {
         return 0;
     }
 
@@ -2421,7 +2421,7 @@ BOOL CGPlayer_C::IsInMelee() const {
 // VERIFY: 03afa9dc manual
 // OFFSET: 0x00546150
 BOOL CGPlayer_C::HasZoneExplored(int32_t zone) {
-    if (this->m_obj->m_guid != ClntObjMgrGetActivePlayer()) {
+    if (!this->IsActivePlayer()) {
         return 0;
     }
 
@@ -2853,7 +2853,7 @@ void CGPlayer_C::PostInit(uint32_t time, const CClientObjCreate& create, bool re
     this->OnGuildChanged(0);
     CGChat::UpdateGuildStatus();
     this->Animate(0.0f);
-    this->UpdateAmmoModel(this->GetEquippedItemDisplayId(), CGUnit_C::AUTO_AMMO_INVENTORY_TYPE);
+    this->UpdateAmmoModel(this->GetEquippedAmmoDisplayId(), CGUnit_C::AUTO_AMMO_INVENTORY_TYPE);
     CGPartyInfo::EnableMember(this, 1);
     CGRaidInfo::EnableMember(this, 1);
 
@@ -4626,7 +4626,7 @@ void CGPlayer_C::CombatModeEnter(const WOWGUID& target, int32_t queueRanged, BOO
         return;
     }
 
-    if (this->m_obj->m_guid != ClntObjMgrGetActivePlayer() || (this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_PACIFIED) || !CGGameUI::m_hasControl) {
+    if (!this->IsActivePlayer() || (this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_PACIFIED) || !CGGameUI::m_hasControl) {
         return;
     }
 
@@ -4661,7 +4661,7 @@ void CGPlayer_C::CombatModeEnter(const WOWGUID& target, int32_t queueRanged, BOO
 int32_t CGPlayer_C::GetLanguageSkill(uint32_t language, uint32_t& skill) {
     skill = 0;
 
-    if (this->m_obj->m_guid != ClntObjMgrGetActivePlayer()) {
+    if (!this->IsActivePlayer()) {
         return 0;
     }
 
@@ -4675,7 +4675,7 @@ int32_t CGPlayer_C::GetLanguageSkill(uint32_t language, uint32_t& skill) {
         SpellRec spell;
 
         for (uint32_t i = 0; i < this->GetAuraCount(); i++) {
-            if (!g_spellDB.GetRecord(this->m_auraData[i].m_spellId, &spell)) {
+            if (!g_spellDB.GetRecord(this->GetAuraSpellId(i), &spell)) {
                 continue;
             }
 
@@ -4716,7 +4716,7 @@ int32_t CGPlayer_C::GetLanguageSkill(uint32_t language, uint32_t& skill) {
 // VERIFY: e61db75c manual
 // OFFSET: 0x005CD920
 int16_t CGPlayer_C::GetSkillModifier(int32_t index) {
-    if (this->m_obj->m_guid != ClntObjMgrGetActivePlayer()) {
+    if (!this->IsActivePlayer()) {
         return 0;
     }
 
@@ -7150,7 +7150,7 @@ int32_t OnUpdateQuest(WOWGUID guid, uint32_t offset, uint32_t count, const void*
 // VERIFY: 1103b817 manual
 // OFFSET: 0x006E5180
 void CGPlayer_C::SetActiveMirrorHandlers() {
-    STORM_ASSERT_FATAL(this->m_obj->m_guid == ClntObjMgrGetActivePlayer()); // 3.0: "IsActivePlayer()"
+    STORM_ASSERT_FATAL(this->IsActivePlayer()); // 3.0: "IsActivePlayer()"
 
     ClntObjMgrSetObjMirrorHandler(this->m_obj->m_guid, ID_UNIT, 0x10, 8, CritterUpdate, nullptr, HANDLER_PRIORITY_NORMAL, 0);
 
@@ -7243,7 +7243,7 @@ void CGPlayer_C::SetActiveMirrorHandlers() {
 // VERIFY: 7c2e2f8b manual
 // OFFSET: 0x006E5960
 void CGPlayer_C::UnsetActiveMirrorHandlers() {
-    STORM_ASSERT_FATAL(this->m_obj->m_guid == ClntObjMgrGetActivePlayer()); // 3.0: "IsActivePlayer()"
+    STORM_ASSERT_FATAL(this->IsActivePlayer()); // 3.0: "IsActivePlayer()"
 
     ClntObjMgrUnsetObjMirrorHandler(this->m_obj->m_guid, ID_UNIT, 0x10, CritterUpdate, nullptr);
 
@@ -7809,7 +7809,7 @@ int32_t __stdcall CGPlayer_C::OnQuestGiverQuestComplete(CDataStore* msg) {
 // VERIFY: 6f6228c3 manual
 // OFFSET: 0x00518B30
 uint32_t CGItem::GetEnchantmentId(int32_t slot) {
-    if (this->GetItemStaticFlags(0) & ITEM_STATIC_FLAGS::ITEM_FLAG_PETITION) {
+    if (this->IsPetition()) {
         return 0;
     }
 
@@ -7819,7 +7819,7 @@ uint32_t CGItem::GetEnchantmentId(int32_t slot) {
 // VERIFY: 9ac27aa0 manual
 // OFFSET: 0x005CD970
 int32_t CGPlayer_C::GetCharacterPoints(int32_t index) const {
-    if (this->m_obj->m_guid != ClntObjMgrGetActivePlayer()) {
+    if (!this->IsActivePlayer()) {
         return 0;
     }
 
@@ -7829,7 +7829,7 @@ int32_t CGPlayer_C::GetCharacterPoints(int32_t index) const {
 // VERIFY: 970a6a97 manual
 // OFFSET: 0x005E8290
 uint32_t CGItem::GetEnchantmentDuration(int32_t slot) {
-    if (this->GetItemStaticFlags(0) & ITEM_STATIC_FLAGS::ITEM_FLAG_PETITION) {
+    if (this->IsPetition()) {
         return 0;
     }
 
@@ -8154,7 +8154,7 @@ void CGPlayer_C::ToggleSheathe() {
         casting = 1;
     }
 
-    if (this->m_obj->m_guid != ClntObjMgrGetActivePlayer() || !this->IsLocalClientControlled()) {
+    if (!this->IsActivePlayer() || !this->IsLocalClientControlled()) {
         return;
     }
 
@@ -8238,7 +8238,7 @@ void CGPlayer_C::MeleeModeEnter(const WOWGUID& target) {
         return;
     }
 
-    if (this->m_obj->m_guid != ClntObjMgrGetActivePlayer() || (this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_PACIFIED)) {
+    if (!this->IsActivePlayer() || (this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_PACIFIED)) {
         return;
     }
 
@@ -8800,10 +8800,7 @@ void SendQuestGiverStatusMultipleQuery() {
         ClntObjMgrEnumVisibleObjects(InteractUpdateProc, player);
     }
 
-    CDataStore msg;
-    msg.Put(static_cast<uint32_t>(CMSG_QUEST_GIVER_STATUS_MULTIPLE_QUERY));
-    msg.Finalize();
-    ClientServices::Send2(&msg);
+    CGPlayer_C::QueryQuestGiverStatusMultiple();
 }
 
 // VERIFY: d34ef321 manual
@@ -10234,14 +10231,6 @@ void CGPlayer_C::UpdateObjComponentVisualsSlot(const VisibleItem_C* item, int32_
     }
 }
 
-// VERIFY: b088396b manual
-// OFFSET: 0x006DE7E0
-uint32_t CGPlayer_C::GetEquippedItemDisplayId() {
-    int32_t ammo = this->IsActivePlayer() ? this->m_player->m_playerAmmoId : 0;
-    ItemRec* rec = g_itemDB.GetRecord(ammo);
-    return rec ? rec->m_displayInfoID : 0;
-}
-
 // VERIFY: 79a55964 manual
 // OFFSET: 0x006DFEE0
 void CGPlayer_C::AutoEquipItem(WOWGUID container, uint32_t slot, BOOL ignoreBind) {
@@ -10618,7 +10607,7 @@ applyEffects:
 // VERIFY: f9d20eba manual
 // OFFSET: 0x005E82C0
 int32_t CGItem::GetEnchantmentCharges(int32_t slot) {
-    if (this->GetItemStaticFlags(0) & ITEM_STATIC_FLAGS::ITEM_FLAG_PETITION) {
+    if (this->IsPetition()) {
         return 0;
     }
 
@@ -10748,7 +10737,7 @@ const char* CGPlayer_C::GetPlayerGuildNameText() {
 // VERIFY: 00424069 manual
 // OFFSET: 0x00594760
 uint16_t CGPlayer_C::GetSkillStep(int32_t index) const {
-    if (this->m_obj->m_guid != ClntObjMgrGetActivePlayer()) {
+    if (!this->IsActivePlayer()) {
         return 0;
     }
 
@@ -12453,7 +12442,7 @@ static void QuestLootQuestQueryCallback(int32_t id, const WOWGUID& guid, void* p
 // VERIFY: 86cb9fde manual
 // OFFSET: 0x006D7DE0
 void CGPlayer_C::CheckForQuestItemLoot(uint32_t itemId, uint32_t count, uint32_t totalCount) {
-    if (this->m_obj->m_guid != ClntObjMgrGetActivePlayer()) {
+    if (!this->IsActivePlayer()) {
         return;
     }
 
@@ -12545,7 +12534,7 @@ int32_t Packet_SMSG_RESURRECT_REQUEST(void* param, NETMESSAGE msgId, uint32_t ti
 // VERIFY: 97eb027d manual
 // OFFSET: 0x006DC070
 void CGPlayer_C::UpdateRepopTimer() {
-    STORM_ASSERT_FATAL(this->m_obj->m_guid == ClntObjMgrGetActivePlayer()); // 3.0: "IsActivePlayer()"
+    STORM_ASSERT_FATAL(this->IsActivePlayer()); // 3.0: "IsActivePlayer()"
 
     uint8_t bytes = this->m_player->m_playerLocalFlags;
 
@@ -12565,7 +12554,7 @@ void CGPlayer_C::OnDeath() {
         return;
     }
 
-    if (this->m_obj->m_guid != ClntObjMgrGetActivePlayer()) {
+    if (!this->IsActivePlayer()) {
         WOWGUID guid = this->m_obj->m_guid;
 
         if (CGGameUI::IsInParty(guid)) {
@@ -13085,7 +13074,7 @@ void CGPlayer_C::TogglePlayerFlag(uint32_t oldFlags) {
         }
     }
 
-    if (this->m_obj->m_guid != ClntObjMgrGetActivePlayer()) {
+    if (!this->IsActivePlayer()) {
         return;
     }
 
@@ -13372,7 +13361,7 @@ void CGPlayer_C::DanceMoveAnimComplete() {
 // VERIFY: 2c8a74b4 manual
 // OFFSET: 0x006E5090
 void CGPlayer_C::DestructActivePlayer() {
-    STORM_ASSERT_FATAL(this->m_obj->m_guid == ClntObjMgrGetActivePlayer()); // 3.0: "IsActivePlayer()"
+    STORM_ASSERT_FATAL(this->IsActivePlayer()); // 3.0: "IsActivePlayer()"
 
     if (ClntObjMgrGetPlayerType() != PLAYER_BOT) {
         if (this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_IN_COMBAT) {

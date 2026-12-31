@@ -90,7 +90,7 @@ void WowConnectionNet::PlatformRun() {
                 socks[count] = conn;
                 count++;
 
-                if (conn->m_lagTestRecvList.Head()) {
+                if (!conn->m_lagTestRecvList.IsEmpty()) {
                     timeout = 0;
                 }
             }

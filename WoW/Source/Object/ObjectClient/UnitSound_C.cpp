@@ -353,7 +353,7 @@ bool CGUnit_C::GetWeaponSwingType(bool offhand, WEAPONSWING_SOUNDTYPES* swingTyp
 // VERIFY: f4e40cf7 auto
 // OFFSET: 0x007465E0
 void CGUnit_C::PlayStandSound() {
-    if (this->m_obj->m_guid != ClntObjMgrGetActivePlayer()) {
+    if (!this->IsActivePlayer()) {
         this->PlayUnitSound(UNITSOUNDTYPE_STAND, 0);
     }
 }

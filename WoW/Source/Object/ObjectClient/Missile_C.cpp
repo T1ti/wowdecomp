@@ -1689,7 +1689,7 @@ void CMissile::CalcPosition(int32_t advance) {
     uint32_t flags = this->m_flags;
     C3Vector delta(impact.x - this->m_position.x, impact.y - this->m_position.y, impact.z - this->m_position.z);
     uint32_t arrival = this->m_arrivalTime;
-    float distance = CMath::sqrt_(delta.y * delta.y + delta.x * delta.x + delta.z * delta.z);
+    float distance = delta.Mag();
     float timeScale = this->m_timeScale;
     int32_t timed = (flags & MISSILE_FLAGS::MISSILE_FLAG_DESTINATION_TIMING_MASK) == MISSILE_FLAGS::MISSILE_FLAG_FIXED_DESTINATION && elapsed > 0.0f && this->m_duration > 0.0f;
     uint32_t trajectory = flags & MISSILE_FLAGS::MISSILE_FLAG_BALLISTIC_TRAJECTORY;
@@ -1917,7 +1917,7 @@ void CMissile::MissedTarget(CGUnit_C* target, const C3Vector* direction) {
     if (!(flags & MISSILE_FLAGS::MISSILE_FLAG_MISS_FLY_BY)) {
         if (flags & MISSILE_FLAGS::MISSILE_FLAG_MISS_DEFLECT) {
             C3Vector dir(-direction->x, -direction->y, -direction->z);
-            float length = CMath::sqrt_(dir.SquaredMag());
+            float length = dir.Mag();
 
             if (fnotequal(length, 0.0f) && fnotequal(length, fabs(dir.z))) {
                 dir /= length;

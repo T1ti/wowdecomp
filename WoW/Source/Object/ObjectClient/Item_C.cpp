@@ -563,7 +563,7 @@ SHEATHE_TYPE CGItem_C::GetSheatheType() const {
 }
 
 // INLINED
-bool CGItem_C::IsPetition() {
+bool CGItem::IsPetition() const {
     return this->GetItemStaticFlags(0) & ITEM_STATIC_FLAGS::ITEM_FLAG_PETITION;
 }
 
@@ -1219,7 +1219,7 @@ uint32_t CGItem::GetMaxDurability() const {
 // VERIFY: d3247ea5 manual
 // OFFSET: 0x0061DC90
 int32_t CGItem::GetPetitionSignatures() {
-    if (this->GetItemStaticFlags(0) & ITEM_STATIC_FLAGS::ITEM_FLAG_PETITION) {
+    if (this->IsPetition()) {
         return this->m_item->m_itemFieldEnchantment[CGItemData::ENCHANTMENT_SLOT::PETITION].duration;
     }
 

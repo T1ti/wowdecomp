@@ -92,7 +92,7 @@ void ItemStats_C::Unpack(CDataStore* msg) {
 
 #if defined(WOWDECOMP_ARCH_64)
     // Consume excess wire entries so the following fields stay aligned.
-    for (int32_t extra = stat; extra < serializedStatsCount && msg->m_read <= msg->m_size; extra++) {
+    for (int32_t extra = stat; extra < serializedStatsCount && msg->IsValid(); extra++) {
         uint32_t ignored;
         msg->Get(ignored);
         msg->Get(ignored);

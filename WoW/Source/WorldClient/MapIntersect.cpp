@@ -601,7 +601,7 @@ bool CMap::VectorIntersect(C3Vector* start, C3Vector* end, uint32_t flags, uint3
 
         CMapObj* owner = def->mapObj;
 
-        if (!owner || !owner->isGroupLoaded || !CWorldMath::VectorIntersectAABox2(def->bbox, *start, *end)) {
+        if (!owner || !owner->isGroupLoaded || !def->TestAABox(*start, *end)) {
             continue;
         }
 

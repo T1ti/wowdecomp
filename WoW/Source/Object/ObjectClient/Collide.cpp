@@ -1235,7 +1235,7 @@ int32_t CMovement_C::BoxDoesntFit(float height, float radius) {
     uint32_t flags = this->GetFacetQueryFlags();
     s_queryBox.b = C3Vector(-radius, -radius, 0.0f);
     s_queryBox.t = C3Vector(radius, radius, height);
-    C3Vector position = CPassenger::GetPosition(this->m_position);
+    C3Vector position = this->GetPosition();
     s_queryBox.b.x = s_queryBox.b.x + position.x;
     s_queryBox.b.y = position.y + s_queryBox.b.y;
     s_queryBox.b.z = position.z + s_queryBox.b.z;
@@ -2094,7 +2094,7 @@ uint32_t CMovement_C::FallDown(uint32_t time, uint32_t elapsed, C3Vector move, B
     C2Vector savedDir2D = this->m_moveDir2D;
     C3Vector savedDir = this->m_moveDir;
     int32_t landed = 0;
-    float length = CMath::sqrt_(move.y * move.y + move.x * move.x + move.z * move.z);
+    float length = move.Mag();
     float length2D = CMath::sqrt_(move2D.y * move2D.y + move2D.x * move2D.x);
     float savedSpeed = this->m_currentSpeed;
     float vertical = fabs(move.z);
@@ -2208,7 +2208,7 @@ uint32_t CMovement_C::FallDown(uint32_t time, uint32_t elapsed, C3Vector move, B
 
             iterations++;
             this->m_moveDir2D = move2D;
-            length = CMath::sqrt_(move.y * move.y + move.x * move.x + move.z * move.z);
+            length = move.Mag();
             this->m_moveDir = C3Vector(this->m_moveDir2D.x, this->m_moveDir2D.y, 0.0f);
         }
     }
@@ -2973,6 +2973,6 @@ groundNormal:
     }
 
 done:
-    this->ValidateWorldPosition(CPassenger::GetPosition(this->m_position));
+    this->ValidateWorldPosition(this->GetPosition());
     return timeUsed;
 }

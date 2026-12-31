@@ -68,6 +68,8 @@ static TSGrowableArray<EventListInfo*> s_days[CALENDAR_VISIBLE_MONTHS][MAX_DAYS_
 // STATIC: 0x00C20DD8
 static CalendarEventTables s_eventTables;
 
+static bool IsSignUpInvite(const EventListInfo* event);
+
 // STATIC: 0x00C20F38
 TSHashTable<DYNAMICHOLIDAYHASH, HASHKEY_NONE> s_dynamicHolidays;
 
@@ -1386,7 +1388,7 @@ void CGCalendar::CalculateEvents(bool signal) {
     rangeEnd.SetHourAndMinutes(0u, 0u);
     rangeEnd.AddDays(42, false);
 
-    if (!s_holidays.Head()) {
+    if (s_holidays.IsEmpty()) {
         CGCalendar::InitHolidays();
     }
 
@@ -1973,7 +1975,7 @@ void CGCalendar::ContextMenuInviteRSVP(EventListInfo* event, uint32_t status) {
         return;
     }
 
-    if ((event->m_type & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_EVENT) && (event->m_flags & CALENDAR_DAY_EVENT_FLAGS::CALENDAR_DAY_FLAG_GUILD_INVITE)) {
+    if (IsSignUpInvite(event)) {
         return;
     }
 
@@ -3004,7 +3006,7 @@ void CGCalendar::ProcessInviteRemovedAlert(CDataStore* msg) {
     uint32_t key = CGCalendar::GetDateKey(date);
     EventListInfo* event = s_eventTables.GetEvent((flags & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_MASK) != 0, key, eventID);
 
-    if (event && (event->m_type & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_EVENT) && (event->m_flags & CALENDAR_DAY_EVENT_FLAGS::CALENDAR_DAY_FLAG_GUILD_INVITE)) {
+    if (event && IsSignUpInvite(event)) {
         event->m_inviteStatus = CALENDAR_STATUS::CALENDAR_STATUS_NOT_SIGNEDUP;
 
         if (CGCalendar::m_curEvent && CGCalendar::m_curEvent->m_eventID == eventID) {

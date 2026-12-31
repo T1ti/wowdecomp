@@ -307,7 +307,7 @@ void WowConnection::FreeSendList() {
     while (!TSList<WowConnection::SENDNODE>::IsEnd(node)) {
         WowConnection::SENDNODE* next = this->m_sendList.RawNext(node);
         this->m_sendList.UnlinkNode(node);
-        WDataStore::FreeBuffer(node, node->datasize + sizeof(WowConnection::SENDNODE) + 3);
+        this->FreeSendNode(node);
         node = next;
     }
 
@@ -316,7 +316,7 @@ void WowConnection::FreeSendList() {
     while (!TSList<WowConnection::SENDNODE>::IsEnd(node)) {
         WowConnection::SENDNODE* next = this->m_lagTestRecvList.RawNext(node);
         this->m_lagTestRecvList.UnlinkNode(node);
-        WDataStore::FreeBuffer(node, node->datasize + sizeof(WowConnection::SENDNODE) + 3);
+        this->FreeSendNode(node);
         node = next;
     }
 }

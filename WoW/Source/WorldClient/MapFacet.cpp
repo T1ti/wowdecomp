@@ -517,7 +517,7 @@ bool CMap::GetMapObjFacets(CAaBox* queryBox, CAaBox* box, World::FacetData* face
     centered.t = box->t - center;
 
     for (CDestructibleProxy* proxy = CMap::destructibleProxies.Head(); proxy; proxy = CMap::destructibleProxies.Next(proxy)) {
-        C3Vector extent = box->t - box->b;
+        C3Vector extent = box->Diagonal();
         float radius = CMath::sqrt_(extent.x * extent.x + (extent.y * extent.y + extent.z * extent.z)) + proxy->m_sphere.r;
         C3Vector delta = proxy->m_sphere.c - center;
 

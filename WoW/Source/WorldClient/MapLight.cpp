@@ -159,8 +159,7 @@ void CMap::LinkLightToMapObjDefs(CMapLight* light) {
             continue;
         }
 
-        if (light->bbox.t.x >= mapObjDef->bbox.b.x && light->bbox.t.y >= mapObjDef->bbox.b.y && light->bbox.t.z >= mapObjDef->bbox.b.z
-            && light->bbox.b.x <= mapObjDef->bbox.t.x && light->bbox.b.y <= mapObjDef->bbox.t.y && light->bbox.b.z <= mapObjDef->bbox.t.z) {
+        if (light->bbox.Intersects(mapObjDef->bbox)) {
             CMapObj* mapObj = mapObjDef->mapObj;
 
             if (mapObj && mapObj->TestBounds(box)) {

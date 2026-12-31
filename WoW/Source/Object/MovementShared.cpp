@@ -1695,7 +1695,7 @@ void CMovementShared::GetMoveStatus(NETMESSAGE msgId, uint32_t gameTime, CMoveme
 
     status->transportPosition = this->m_position;
     status->transportFacing = this->GetRawFacing();
-    status->position = CPassenger::GetPosition(this->m_position);
+    status->position = this->GetPosition();
     status->facing = this->GetFacing();
     status->pitch = this->GetPitch();
     status->fallTime = this->m_fallTimeMs;

@@ -395,7 +395,7 @@ void CGMinimapFrame::PostLoadXML(XMLNode* node, CStatus* status) {
 // VERIFY: c9d382fd auto
 // OFFSET: 0x0057C540
 bool CGMinimapFrame::IsA(int32_t type) {
-    return type == CGMinimapFrame::s_objectType || type == CSimpleFrame::s_objectType || type == CScriptRegion::s_objectType || type == CScriptObject::s_objectType;
+    return type == CGMinimapFrame::s_objectType || CSimpleFrame::IsA(type);
 }
 
 // VERIFY: af38ff6d auto
@@ -1118,7 +1118,7 @@ void CGMinimapFrame::Render() {
         vehicleColor.a = 0xAA;
         CImVector* playerColor;
 
-        if (param.m_player->m_vehiclePassenger && param.m_player->m_vehiclePassenger->m_state) {
+        if (param.m_player->IsInVehicle()) {
             playerColor = &vehicleColor;
         } else {
             playerColor = &iconColor;
@@ -2100,7 +2100,7 @@ void CGMinimapFrame::MinimapTextureCallback(EGxTexCommand command, uint32_t widt
     uint8_t alpha;
 
     if (CGMinimapFrame::s_minimapFrame) {
-        alpha = CGMinimapFrame::s_minimapFrame->m_alpha * CGMinimapFrame::s_minimapFrame->m_parentAlpha / 255;
+        alpha = CGMinimapFrame::s_minimapFrame->GetEffectiveAlpha();
     } else {
         alpha = 0xFF;
     }

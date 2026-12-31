@@ -1282,7 +1282,7 @@ CGTooltip::~CGTooltip() {
 // VERIFY: 870e83bb auto
 // OFFSET: 0x0061E0E0
 bool CGTooltip::IsA(int32_t type) {
-    return type == CGTooltip::s_objectType || type == CSimpleFrame::s_objectType || type == CScriptRegion::s_objectType || type == CScriptObject::s_objectType;
+    return type == CGTooltip::s_objectType || CSimpleFrame::IsA(type);
 }
 
 // VERIFY: 92061154 auto
@@ -1666,8 +1666,7 @@ void CGTooltip::AddLine(const char* leftText, const char* rightText, const CImVe
         leftString->SetFontObject(this->m_leftStrings.m_data[this->m_maxLines - 1]->m_fontObject);
         CSimpleFontString* previous = this->m_leftStrings.m_data[this->m_maxLines - 1];
         leftString->SetPoint(FRAMEPOINT_TOPLEFT, previous, FRAMEPOINT_BOTTOMLEFT, 0.0f, NDCToDDCWidth(-2.0f / (CoordinateGetAspectCompensation() * 1024.0f)), 0);
-        leftString->m_shown = 0;
-        leftString->HideThis();
+        leftString->Hide();
 
         tooltipName = this->GetName();
         SStrPrintf(name, sizeof(name), "%sTextRight%d", tooltipName ? tooltipName : "<unnamed>", this->m_maxLines + 1);
@@ -1676,8 +1675,7 @@ void CGTooltip::AddLine(const char* leftText, const char* rightText, const CImVe
         rightString->SetName(name);
         rightString->SetFontObject(this->m_rightStrings.m_data[this->m_maxLines - 1]->m_fontObject);
         rightString->SetPoint(FRAMEPOINT_RIGHT, leftString, FRAMEPOINT_LEFT, NDCToDDCWidth(40.0f / (CoordinateGetAspectCompensation() * 1024.0f)), 0.0f, 0);
-        rightString->m_shown = 0;
-        rightString->HideThis();
+        rightString->Hide();
 
         this->AddFontStrings(leftString, rightString);
     }

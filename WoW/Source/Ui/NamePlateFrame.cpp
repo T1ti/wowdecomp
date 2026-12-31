@@ -141,8 +141,7 @@ void CGNamePlateFrame::UpdateEliteIcon(CGUnit_C* unit) {
         this->m_eliteNameplateIcon->m_shown = 1;
         this->m_eliteNameplateIcon->ShowThis();
     } else {
-        this->m_eliteNameplateIcon->m_shown = 0;
-        this->m_eliteNameplateIcon->HideThis();
+        this->m_eliteNameplateIcon->Hide();
     }
 }
 
@@ -162,8 +161,7 @@ void CGNamePlateFrame::UpdateRaidTargetDisplay(uint32_t raidTarget) {
         this->m_raidTargetingIcon->m_shown = 1;
         this->m_raidTargetingIcon->ShowThis();
     } else {
-        this->m_raidTargetingIcon->m_shown = 0;
-        this->m_raidTargetingIcon->HideThis();
+        this->m_raidTargetingIcon->Hide();
     }
 }
 
@@ -175,12 +173,9 @@ void CGNamePlateFrame::HideCastBar() {
     }
 
     this->m_castBar->Hide();
-    this->m_castBarBorder->m_shown = 0;
-    this->m_castBarBorder->HideThis();
-    this->m_castBarShield->m_shown = 0;
-    this->m_castBarShield->HideThis();
-    this->m_castBarIcon->m_shown = 0;
-    this->m_castBarIcon->HideThis();
+    this->m_castBarBorder->Hide();
+    this->m_castBarShield->Hide();
+    this->m_castBarIcon->Hide();
     this->m_castHoldTime = 0.0f;
     this->m_casting = 0;
     this->m_castFadeTime = 0.0f;
@@ -226,8 +221,7 @@ void CGNamePlateFrame::OnGainFocus() {
 // VERIFY: ae366f46 auto
 // OFFSET: 0x0098E980
 void CGNamePlateFrame::OnLoseFocus() {
-    this->m_namePlateGlow->m_shown = 0;
-    this->m_namePlateGlow->HideThis();
+    this->m_namePlateGlow->Hide();
 
     if (this->m_damageFeedbackTime <= 0) {
         CImVector color;
@@ -283,8 +277,7 @@ void CGNamePlateFrame::OnLayerUpdate(float elapsedSec) {
         this->m_targetingFrameFlash->m_shown = 1;
         this->m_targetingFrameFlash->ShowThis();
     } else {
-        this->m_targetingFrameFlash->m_shown = 0;
-        this->m_targetingFrameFlash->HideThis();
+        this->m_targetingFrameFlash->Hide();
     }
 
     if (!g_showVKeyCastbarCVar->m_intValue) {
@@ -388,15 +381,13 @@ void CGNamePlateFrame::UpdateLevelDisplay(CGUnit_C* unit) {
     int32_t level = GetAdjustedLevel(player, unit);
 
     if (unit->IsBossMob() || ((unit->UnitReaction(player) > UNIT_REACTION_HOSTILE || !CGPlayer_C::UnitIsTrivial(unit)) && unit->IsHatedTowards(player) && static_cast<int32_t>(player->m_unit->unitFieldLevel) <= level - 10)) {
-        this->m_levelText->m_shown = 0;
-        this->m_levelText->HideThis();
+        this->m_levelText->Hide();
         this->m_targetingFrameSkull->m_shown = 1;
         this->m_targetingFrameSkull->ShowThis();
     } else {
         this->m_levelText->m_shown = 1;
         this->m_levelText->ShowThis();
-        this->m_targetingFrameSkull->m_shown = 0;
-        this->m_targetingFrameSkull->HideThis();
+        this->m_targetingFrameSkull->Hide();
     }
 
     if (!this->m_levelText->m_shown) {
@@ -450,8 +441,7 @@ void CGNamePlateFrame::SetCastBarValues(float minValue, float maxValue, float va
     float iconOffsetY;
 
     if (notInterruptible) {
-        this->m_castBarBorder->m_shown = 0;
-        this->m_castBarBorder->HideThis();
+        this->m_castBarBorder->Hide();
         this->m_castBarShield->m_shown = 1;
         this->m_castBarShield->ShowThis();
         this->m_castBarShield->SetVertexColor(color);
@@ -461,8 +451,7 @@ void CGNamePlateFrame::SetCastBarValues(float minValue, float maxValue, float va
         this->m_castBarBorder->m_shown = 1;
         this->m_castBarBorder->ShowThis();
         this->m_castBarBorder->SetVertexColor(color);
-        this->m_castBarShield->m_shown = 0;
-        this->m_castBarShield->HideThis();
+        this->m_castBarShield->Hide();
         this->m_castBar->SetPoint(FRAMEPOINT_BOTTOMRIGHT, this->m_castBarBorder, FRAMEPOINT_BOTTOMRIGHT, -0.003125f, 0.003125f, 1);
         iconOffsetY = 0.0071f;
     }
@@ -610,8 +599,7 @@ CGNamePlateFrame::CGNamePlateFrame(CSimpleFrame* parent) : CSimpleFrame(parent),
     this->m_namePlateGlow->SetBlendMode(GxBlend_Add);
     this->m_namePlateGlow->SetTexture("Interface\\Tooltips\\Nameplate-Glow", 0, 0, CSimpleTexture::s_textureFilterMode, ImageMode_Normal);
     this->m_namePlateGlow->SetAllPoints(this, 1);
-    this->m_namePlateGlow->m_shown = 0;
-    this->m_namePlateGlow->HideThis();
+    this->m_namePlateGlow->Hide();
 
     void* nameData = CSimpleFontString::Allocate(sizeof(CSimpleFontString));
     this->m_unitNameText = nameData ? new (nameData) CSimpleFontString(this, 2, 1) : nullptr;
