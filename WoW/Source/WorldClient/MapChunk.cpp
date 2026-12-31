@@ -897,7 +897,7 @@ void CMapChunk::CreateRefs(CMapArea* area, uint32_t* ref, uint32_t doodadCnt, ui
         SMMapObjDef* def = &area->mapObjDef[mapObjRefList[i]];
 
         if (def->flags & SMMapObjDef::F_DESTROYABLE) {
-            if (def->uniqueId != 0x5476ED || CMap::mapObjDefHash.Ptr(0x5476ED, CMap::s_mapObjDefHashKey)) {
+            if (def->uniqueId != DESTRUCTIBLE_BUILDING_UNIQUE_ID || CMap::mapObjDefHash.Ptr(DESTRUCTIBLE_BUILDING_UNIQUE_ID, CMap::s_mapObjDefHashKey)) {
                 continue;
             }
 

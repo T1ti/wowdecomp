@@ -410,7 +410,7 @@ static int32_t Packet_SMSG_TRADE_STATUS_EXTENDED(void* param, NETMESSAGE msgId, 
         msg->Get(item.m_giftCreator.m_guid);
         msg->Get(reinterpret_cast<uint32_t&>(item.m_enchant));
 
-        for (uint32_t i = 0; i < 3; i++) {
+        for (uint32_t i = 0; i < MAX_NUM_SOCKETS; i++) {
             msg->Get(reinterpret_cast<uint32_t&>(item.m_socketEnchants[i]));
         }
 

@@ -526,7 +526,7 @@ void CCharacterSelection::ShowCharacter() {
                         continue;
                     }
                 }
-            } else if (static_cast<int32_t>(slot) >= 19 && static_cast<int32_t>(slot) <= 22) {
+            } else if (static_cast<int32_t>(slot) >= INVSLOT_BAG0 && static_cast<int32_t>(slot) <= INVSLOT_BAG3) {
                 if (*itemRec.m_modelName[0]) {
                     CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_component->AddItem(ITEMSLOT_11, &itemRec, 0);
                 }

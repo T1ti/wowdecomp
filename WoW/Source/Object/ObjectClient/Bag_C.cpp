@@ -150,8 +150,8 @@ uint32_t CGBag_C::GetAvgEquippedDurability() const {
             continue;
         }
 
-        durability += (item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED) != 0 ? 0 : item->m_item->m_itemFieldDurability;
-        maxDurability += (item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED) != 0 ? 0 : item->m_item->m_itemFieldMaxdurability;
+        durability += item->GetDurability();
+        maxDurability += item->GetMaxDurability();
     }
 
     if (!maxDurability) {
@@ -478,8 +478,7 @@ bool CGBag_C::FindTotemCategory(int32_t type, int32_t& mask, bool recurse, uint3
             CGItem_C* item = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(guid, TYPE_ITEM, __FILE__, __LINE__));
 
             if (item && (!this->m_hasBank || slot < BUYBACK_FIRST || slot > BUYBACK_LAST)) {
-                WOWGUID none = { 0 };
-                ItemStats_C* stats = g_itemDBCache.GetRecord(item->m_obj->m_entryID, none, nullptr, nullptr, false);
+                ItemStats_C* stats = item->GetStats();
 
                 if (stats && stats->m_totemCategory) {
                     TotemCategoryRec* category = g_totemCategoryDB.GetRecord(stats->m_totemCategory);
@@ -664,7 +663,7 @@ static int32_t FindItemLinkCallback(const CGItem_C* item, void* param) {
         return 0;
     }
 
-    if (object->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED) {
+    if (object->IsWrapped()) {
         if (link->m_enchants[CGItemData::ENCHANTMENT_SLOT::PERMANENT]) {
             return 0;
         }
@@ -800,7 +799,7 @@ CGItem_C* CGBag_C::FindItem(int32_t (*func)(const CGItem_C* item, void* param), 
 
             if (item
                 && !(item->m_modelFlags & OBJECT_MODEL_FLAGS::OBJECT_MODEL_FLAG_DISABLED)
-                && ((flags & BAG_SEARCH_IGNORE_ITEM_STATE) || (((item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED) || !item->m_item->m_itemFieldMaxdurability || item->m_item->m_itemFieldDurability) && !(item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_UNUSABLE)))
+                && ((flags & BAG_SEARCH_IGNORE_ITEM_STATE) || ((item->IsWrapped() || !item->m_item->m_itemFieldMaxdurability || item->m_item->m_itemFieldDurability) && !(item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_UNUSABLE)))
                 && (!(flags & BAG_SEARCH_REQUIRE_CHARGES) || (item->GetBag() && !(flags & BAG_SEARCH_NO_RECURSE)) || (item->GetEnchantmentSpell(SPELL_EFFECT_NONE) && item->GetCurrentSpellCharges()))) {
                 if (func(item, param)) {
                     container = this->m_guid;
@@ -831,14 +830,14 @@ CGItem_C* CGBag_C::FindItem(int32_t (*func)(const CGItem_C* item, void* param), 
             uint32_t range = 0;
 
             while (s_bagSlotRanges[range].m_last != index) {
-                if (++range >= 8) {
+                if (++range >= ARRSIZE(s_bagSlotRanges)) {
                     break;
                 }
             }
 
-            if (range >= 8) {
+            if (range >= ARRSIZE(s_bagSlotRanges)) {
                 index++;
-            } else if (range >= 7) {
+            } else if (range >= ARRSIZE(s_bagSlotRanges) - 1) {
                 index = numSlots;
             } else {
                 index = s_bagSlotRanges[range + 1].m_first;

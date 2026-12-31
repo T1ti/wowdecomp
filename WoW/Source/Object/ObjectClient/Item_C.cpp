@@ -106,8 +106,7 @@ static int32_t OnUpdateStackCount(WOWGUID guid, uint32_t fieldOffset, uint32_t f
     STORM_ASSERT(item);
 
     if (item->m_item->m_itemFieldOwner == ClntObjMgrGetActivePlayer()) {
-        WOWGUID requester = WOWGUID();
-        ItemStats_C* stats = g_itemDBCache.GetRecord(item->m_obj->m_entryID, requester, nullptr, nullptr, false);
+        ItemStats_C* stats = item->GetStats();
 
         if (stats && static_cast<int32_t>(stats->m_stackable) > 1) {
             CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
@@ -208,7 +207,7 @@ static int32_t OnUpdateDynamicFlags(WOWGUID guid, uint32_t fieldOffset, uint32_t
     if (item && ((*static_cast<const uint8_t*>(oldValue) ^ item->m_item->m_itemFieldFlags) & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_UNUSABLE)) {
         CGPlayer_C* owner = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(item->m_item->m_itemFieldOwner, TYPE_PLAYER, __FILE__, __LINE__));
 
-        if (owner && owner->IsActivePlayer() && static_cast<uint32_t>(owner->GetBag()->FindItemSlot(item->m_obj->m_guid)) <= 18) {
+        if (owner && owner->IsActivePlayer() && static_cast<uint32_t>(owner->GetBag()->FindItemSlot(item->m_obj->m_guid)) <= EQUIPPED_LAST) {
             CGCharacterInfo::UpdateInventoryAlerts();
         }
     }
@@ -227,7 +226,7 @@ static int32_t OnUpdateDurability(WOWGUID guid, uint32_t fieldOffset, uint32_t f
         if (owner) {
             int32_t oldDurability = *static_cast<const int32_t*>(oldValue);
 
-            if ((item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED) || !item->m_item->m_itemFieldDurability) {
+            if (item->IsWrapped() || !item->m_item->m_itemFieldDurability) {
                 int32_t invSlot = -1;
                 int32_t slot = owner->GetBag()->FindItemSlot(item->m_obj->m_guid);
 
@@ -245,7 +244,7 @@ static int32_t OnUpdateDurability(WOWGUID guid, uint32_t fieldOffset, uint32_t f
                     WOWGUID ownerGuid = owner->m_obj->m_guid;
                     CGGameUI::UnitModelUpdate(ownerGuid, UI_MODEL_UPDATE_ALL);
                 }
-            } else if (!(item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED) && item->m_item->m_itemFieldDurability && !oldDurability) {
+            } else if (!item->IsWrapped() && item->m_item->m_itemFieldDurability && !oldDurability) {
                 owner->EquipItem(item);
 
                 WOWGUID ownerGuid = owner->m_obj->m_guid;
@@ -334,20 +333,16 @@ CGItem_C::CGItem_C(uint32_t time, const CClientObjCreate& create) : CGObject_C(t
 
     ClntObjMgrHideObject(this->m_obj->m_guid);
 
+    this->m_virtualItem.m_classID = this->GetClassID();
+
+    this->m_virtualItem.m_subclassID = this->GetSubtypeID();
+
     ItemRec* rec = g_itemDB.GetRecord(this->m_obj->m_entryID);
-    this->m_virtualItem.m_classID = rec ? rec->m_classID : 0;
-
-    rec = g_itemDB.GetRecord(this->m_obj->m_entryID);
-    this->m_virtualItem.m_subclassID = rec ? rec->m_subclassID : 0;
-
-    rec = g_itemDB.GetRecord(this->m_obj->m_entryID);
     this->m_virtualItem.m_material = rec ? rec->m_material : 0;
 
-    rec = g_itemDB.GetRecord(this->m_obj->m_entryID);
-    this->m_virtualItem.m_inventoryType = rec ? rec->m_inventoryType : INVTYPE_NON_EQUIP;
+    this->m_virtualItem.m_inventoryType = this->GetInventoryType();
 
-    rec = g_itemDB.GetRecord(this->m_obj->m_entryID);
-    this->m_virtualItem.m_sheatheType = rec ? rec->m_sheatheType : 0;
+    this->m_virtualItem.m_sheatheType = this->GetSheatheType();
 
     rec = g_itemDB.GetRecord(this->m_obj->m_entryID);
     this->m_virtualItem.m_soundOverrideSubclassID = rec ? rec->m_soundOverrideSubclassID : -1;
@@ -594,8 +589,7 @@ bool CGItem_C::HasSoulboundEnchant() {
 // VERIFY: a5c81637 auto
 // OFFSET: 0x00707500
 int32_t CGItem_C::GetRandomItemSlot() const {
-    ItemRec* rec = g_itemDB.GetRecord(this->m_obj->m_entryID);
-    uint32_t inventoryType = rec ? rec->m_inventoryType : INVTYPE_NON_EQUIP;
+    uint32_t inventoryType = this->GetInventoryType();
 
     switch (inventoryType) {
         case INVTYPE_NON_EQUIP:
@@ -853,8 +847,7 @@ int32_t CGItem_C::GetPageTextID(void (*callback)(int32_t, const WOWGUID&, void*,
 // VERIFY: b12c7a20 auto
 // OFFSET: 0x007071D0
 const char* CGItem_C::GetObjectName() const {
-    WOWGUID guid = WOWGUID();
-    ItemStats_C* stats = g_itemDBCache.GetRecord(this->m_obj->m_entryID, guid, nullptr, nullptr, false);
+    ItemStats_C* stats = this->GetStats();
 
     return stats ? stats->m_name[0] : nullptr;
 }
@@ -862,8 +855,7 @@ const char* CGItem_C::GetObjectName() const {
 // VERIFY: ae01919f auto
 // OFFSET: 0x007072B0
 uint32_t CGItem_C::GetBagFamily() const {
-    WOWGUID guid = WOWGUID();
-    ItemStats_C* stats = g_itemDBCache.GetRecord(this->m_obj->m_entryID, guid, nullptr, nullptr, false);
+    ItemStats_C* stats = this->GetStats();
 
     return stats ? stats->m_bagFamily : 0;
 }
@@ -890,8 +882,7 @@ uint32_t CGItem_C::GetItemStaticFlags(int32_t index) const {
 // VERIFY: 4418573f auto
 // OFFSET: 0x00707460
 bool CGItem_C::IsZoneBound() const {
-    WOWGUID guid = WOWGUID();
-    ItemStats_C* stats = g_itemDBCache.GetRecord(this->m_obj->m_entryID, guid, nullptr, nullptr, false);
+    ItemStats_C* stats = this->GetStats();
 
     return stats && stats->m_area;
 }
@@ -899,8 +890,7 @@ bool CGItem_C::IsZoneBound() const {
 // VERIFY: f1daf4fc auto
 // OFFSET: 0x007074B0
 bool CGItem_C::IsInstanceBound() const {
-    WOWGUID guid = WOWGUID();
-    ItemStats_C* stats = g_itemDBCache.GetRecord(this->m_obj->m_entryID, guid, nullptr, nullptr, false);
+    ItemStats_C* stats = this->GetStats();
 
     return stats && stats->m_map;
 }
@@ -908,7 +898,7 @@ bool CGItem_C::IsInstanceBound() const {
 // VERIFY: b81de831 manual
 // OFFSET: 0x00707C20
 char* CGItem_C::GetFullItemName(char* buffer, uint32_t size) const {
-    int32_t randomPropertiesId = ((this->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED) != 0) ? 0 : this->m_item->m_itemFieldRandomPropertiesId;
+    int32_t randomPropertiesId = this->IsWrapped() ? 0 : this->m_item->m_itemFieldRandomPropertiesId;
 
     return CGItem_C::BuildItemName(buffer, size, this->m_obj->m_entryID, randomPropertiesId);
 }
@@ -924,8 +914,7 @@ void CGItem_C::SetStorage(uint32_t* storage, uint32_t* saved) {
 // VERIFY: a528b6b7 manual
 // OFFSET: 0x007075A0
 int32_t CGItem_C::GetRandomPropertyPoints() const {
-    WOWGUID guid = WOWGUID();
-    ItemStats_C* stats = g_itemDBCache.GetRecord(this->m_obj->m_entryID, guid, nullptr, nullptr, false);
+    ItemStats_C* stats = this->GetStats();
 
     if (!stats) {
         return 0;
@@ -1039,8 +1028,7 @@ bool CGItem_C::IsPermanentlyBoundForTrade() {
 int32_t CGItem_C::GetNumSockets() {
     int32_t sockets = 0;
 
-    WOWGUID guid = WOWGUID();
-    ItemStats_C* stats = g_itemDBCache.GetRecord(this->m_obj->m_entryID, guid, nullptr, nullptr, false);
+    ItemStats_C* stats = this->GetStats();
 
     if (stats) {
         if (stats->m_socketColor[0]) {
@@ -1199,7 +1187,7 @@ void CGItem_C::GetInventoryArtPath(char* buffer, uint32_t size) const {
 // VERIFY: 61c58006 manual
 // OFFSET: 0x00584AC0
 uint32_t CGItem::GetDurability() const {
-    if (this->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED) {
+    if (this->IsWrapped()) {
         return 0;
     }
 
@@ -1209,7 +1197,7 @@ uint32_t CGItem::GetDurability() const {
 // VERIFY: e00bdbda manual
 // OFFSET: 0x00584AE0
 uint32_t CGItem::GetMaxDurability() const {
-    if (this->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED) {
+    if (this->IsWrapped()) {
         return 0;
     }
 
@@ -1386,7 +1374,7 @@ BOOL CGItem_C::IsLocked(const LockRec* lock, int32_t itemLevel, int32_t* spellId
                         continue;
                     }
 
-                    int32_t required = lock->m_Skill[i] ? lock->m_Skill[i] : 5 * itemLevel;
+                    int32_t required = GetLockRequiredSkill(*lock, i, itemLevel);
                     int32_t minPoints;
                     int32_t maxPoints;
                     Spell_C_GetMinMaxPoints(&spell, effect, &minPoints, &maxPoints, 0, 0, 0, 0);
@@ -1571,8 +1559,7 @@ int32_t CGItem_C::UseItem(WOWGUID* target, int32_t confirmed) {
         return 0;
     }
 
-    WOWGUID none = WOWGUID();
-    ItemStats_C* stats = g_itemDBCache.GetRecord(this->m_obj->m_entryID, none, nullptr, nullptr, false);
+    ItemStats_C* stats = this->GetStats();
 
     if (!stats) {
         return 0;
@@ -1619,7 +1606,7 @@ int32_t CGItem_C::UseItem(WOWGUID* target, int32_t confirmed) {
     }
 
     if (stats->m_flags[0] & ITEM_STATIC_FLAGS::ITEM_FLAG_IS_WRAPPER) {
-        if (this->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED) {
+        if (this->IsWrapped()) {
             player->OpenWrappedItem(this);
         } else {
             CGPlayer_C::StartGiftWrap(this);
@@ -1640,7 +1627,7 @@ int32_t CGItem_C::UseItem(WOWGUID* target, int32_t confirmed) {
         uint32_t categoryCooldown;
         uint32_t category;
 
-        if (stats->m_bonding == ITEM_BINDING::ITEM_BINDING_QUEST || (stats->m_flags[0] & ITEM_STATIC_FLAGS::ITEM_FLAG_NOT_USEABLE_IN_ARENA) || (this->GetSpellCooldownInfo(cooldown, categoryCooldown, category), this->GetUsableSpellCharges() < 0) || cooldown > 900000 || categoryCooldown > 900000) {
+        if (stats->m_bonding == ITEM_BINDING::ITEM_BINDING_QUEST || (stats->m_flags[0] & ITEM_STATIC_FLAGS::ITEM_FLAG_NOT_USEABLE_IN_ARENA) || (this->GetSpellCooldownInfo(cooldown, categoryCooldown, category), this->GetUsableSpellCharges() < 0) || cooldown > SPELL_ARENA_COOLDOWN_LIMIT_MS || categoryCooldown > SPELL_ARENA_COOLDOWN_LIMIT_MS) {
             CGGameUI::DisplayError(ERR_CANT_USE_ITEM_IN_ARENA);
             return 0;
         }
@@ -1726,12 +1713,12 @@ int32_t CGItem_C::UseItem(WOWGUID* target, int32_t confirmed) {
         int32_t slot = player->GetBag()->FindItemSlot(this->m_obj->m_guid);
 
         if (slot == INVSLOT_MAINHAND) {
-            if (player->IsDisarmed(0)) {
+            if (player->IsDisarmed(COMBAT_MAINHAND)) {
                 CGGameUI::DisplayError(ERR_CANT_USE_DISARMED);
                 return 0;
             }
         } else if (slot == INVSLOT_OFFHAND) {
-            if (player->IsDisarmed(1)) {
+            if (player->IsDisarmed(COMBAT_OFFHAND)) {
                 CGGameUI::DisplayError(ERR_CANT_USE_DISARMED);
                 return 0;
             }
@@ -1803,7 +1790,7 @@ void CGItem_C::PostInitWithStats() {
     }
 
     char name[1024];
-    CGItem_C::BuildItemName(name, sizeof(name), this->m_obj->m_entryID, (this->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED) ? 0 : this->m_item->m_itemFieldRandomPropertiesId);
+    this->GetFullItemName(name, sizeof(name));
 
     if (!s_itemByName.Ptr(name)) {
         ITEMBYNAME* entry = s_itemByName.New(name, 0, 0);
@@ -1815,8 +1802,7 @@ void CGItem_C::PostInitWithStats() {
     }
 
     if (this->m_item->m_itemFieldOwner == ClntObjMgrGetActivePlayer()) {
-        WOWGUID none = WOWGUID();
-        ItemStats_C* stats = g_itemDBCache.GetRecord(this->m_obj->m_entryID, none, nullptr, nullptr, false);
+        ItemStats_C* stats = this->GetStats();
         CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
         if (stats->m_stackable <= 1) {
@@ -1989,8 +1975,7 @@ void CGItem_C::UpdateEnchantments() {
 // OFFSET: 0x00708040
 int32_t CGItem_C::GetItemEnchantmentVisualID() const {
     ItemDisplayInfoRec displayRec;
-    ItemRec* rec = g_itemDB.GetRecord(this->m_obj->m_entryID);
-    int32_t displayId = rec ? rec->m_displayInfoID : 0;
+    int32_t displayId = this->GetDisplayID();
 
     if (!g_itemDisplayInfoDB.GetRecord(displayId, &displayRec)) {
         return 0;

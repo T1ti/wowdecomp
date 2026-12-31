@@ -43,8 +43,11 @@ static thread_local uint32_t s_localPlayerUpdates;
 // STATIC: 0x00B4B014
 static ObjectMgr* s_savMgr;
 
+// Inferred name: the fields of the largest object, the active player.
+static const uint32_t MAX_OBJECT_FIELDS = OBJECT_FIELDS::OBJECT_END + CGUnitData::FIELD_ID::UNIT_END + CGPlayerLocalData::FIELD_ID::PLAYER_END;
+
 // STATIC: 0x00B4B020
-static TSList<CMirrorHandler, TSGetLink<CMirrorHandler> > s_typeMirrorHandlers[NUM_CLIENT_OBJECT_TYPES][1326];
+static TSList<CMirrorHandler, TSGetLink<CMirrorHandler> > s_typeMirrorHandlers[NUM_CLIENT_OBJECT_TYPES][MAX_OBJECT_FIELDS];
 
 // STATIC: 0x00B4AFF4
 static uint32_t s_objHeapIds[NUM_CLIENT_OBJECT_TYPES];
@@ -447,8 +450,8 @@ static TSList<CMirrorHandler, TSGetLink<CMirrorHandler> >* GetObjectMirrorList(O
                 // 12213: "blockId < sizeof(CGPlayerData)/sizeof(DWORD)"; its CGPlayerData is our CGPlayerLocalData.
                 STORM_ASSERT(blockId < sizeof(CGPlayerLocalData)/sizeof(DWORD));
 
-                if (blockId >= 176) {
-                    list = &player->m_playerLocalMirrorLists[blockId - 176];
+                if (blockId >= ARRSIZE(player->m_playerMirrorLists)) {
+                    list = &player->m_playerLocalMirrorLists[blockId - ARRSIZE(player->m_playerMirrorLists)];
                 } else {
                     list = &player->m_playerMirrorLists[blockId];
                 }
@@ -492,35 +495,35 @@ static TSList<CMirrorHandler, TSGetLink<CMirrorHandler> >* GetObjectMirrorList(O
 static uint32_t GetNumDwordBlocks(uint32_t type, WOWGUID guid) {
     switch (type) {
         case HEIR_TYPE_OBJECT: {
-            return 6;
+            return CGObject::TotalFields();
         }
 
         case HEIR_TYPE_ITEM: {
-            return 64;
+            return CGItem::TotalFields();
         }
 
         case HEIR_TYPE_CONTAINER: {
-            return 138;
+            return CGContainer::TotalFields();
         }
 
         case HEIR_TYPE_UNIT: {
-            return 148;
+            return CGUnit::TotalFields();
         }
 
         case HEIR_TYPE_PLAYER: {
-            return guid == ClntObjMgrGetActivePlayer() ? 1326 : 324;
+            return guid == ClntObjMgrGetActivePlayer() ? CGPlayer::TotalFields() : CGUnit::TotalFields() + sizeof(CGPlayerData) / sizeof(uint32_t);
         }
 
         case HEIR_TYPE_GAMEOBJECT: {
-            return 18;
+            return CGGameObject::TotalFields();
         }
 
         case HEIR_TYPE_DYNAMICOBJECT: {
-            return 12;
+            return CGDynamicObject::TotalFields();
         }
 
         case HEIR_TYPE_CORPSE: {
-            return 36;
+            return CGCorpse::TotalFields();
         }
 
         default: {
@@ -670,52 +673,52 @@ static void SkipSetOfObjects(CDataStore* msg) {
 static uint32_t ObjDescriptorToMirrorOffset(OBJECT_TYPE_ID typeId, int32_t local, uint32_t offset, uint32_t size) {
     switch (typeId) {
         case ID_CONTAINER: {
-            if (offset >= 0x100) {
-                return CGContainer::DescriptorToMirrorOffset(offset, size, 0, 0x100);
+            if (offset >= CGItem::GetDataSize()) {
+                return CGContainer::DescriptorToMirrorOffset(offset, size, 0, CGItem::GetDataSize());
             }
         }
 
         case ID_ITEM: {
-            if (offset >= 0x18) {
-                return CGItem::DescriptorToMirrorOffset(offset, size, 0, 0x18);
+            if (offset >= CGObject::GetDataSize()) {
+                return CGItem::DescriptorToMirrorOffset(offset, size, 0, CGObject::GetDataSize());
             }
 
             break;
         }
 
         case ID_PLAYER: {
-            if (offset >= 0x250) {
-                return CGPlayer::DescriptorToMirrorOffset(offset, size, local, 0x250);
+            if (offset >= CGUnit::GetDataSize()) {
+                return CGPlayer::DescriptorToMirrorOffset(offset, size, local, CGUnit::GetDataSize());
             }
         }
 
         case ID_UNIT: {
-            if (offset >= 0x18) {
-                return CGUnit::DescriptorToMirrorOffset(offset, size, local, 0x18);
+            if (offset >= CGObject::GetDataSize()) {
+                return CGUnit::DescriptorToMirrorOffset(offset, size, local, CGObject::GetDataSize());
             }
 
             break;
         }
 
         case ID_GAMEOBJECT: {
-            if (offset >= 0x18) {
-                return CGGameObject::DescriptorToMirrorOffset(offset, size, 0, 0x18);
+            if (offset >= CGObject::GetDataSize()) {
+                return CGGameObject::DescriptorToMirrorOffset(offset, size, 0, CGObject::GetDataSize());
             }
 
             break;
         }
 
         case ID_DYNAMICOBJECT: {
-            if (offset >= 0x18) {
-                return CGDynamicObject::DescriptorToMirrorOffset(offset, size, 0, 0x18);
+            if (offset >= CGObject::GetDataSize()) {
+                return CGDynamicObject::DescriptorToMirrorOffset(offset, size, 0, CGObject::GetDataSize());
             }
 
             break;
         }
 
         case ID_CORPSE: {
-            if (offset >= 0x18) {
-                return CGCorpse::DescriptorToMirrorOffset(offset, size, 0, 0x18);
+            if (offset >= CGObject::GetDataSize()) {
+                return CGCorpse::DescriptorToMirrorOffset(offset, size, 0, CGObject::GetDataSize());
             }
 
             break;
@@ -1182,7 +1185,7 @@ void ClntObjMgrUnsetObjMirrorHandler(WOWGUID guid, OBJECT_TYPE_ID typeId, uint32
 // OFFSET: 0x004D5C80
 void ClntObjMgrDestroyShared() {
     for (uint32_t typeId = 0; typeId < NUM_CLIENT_OBJECT_TYPES; typeId++) {
-        for (uint32_t i = 0; i < 1326; i++) {
+        for (uint32_t i = 0; i < MAX_OBJECT_FIELDS; i++) {
             TSList<CMirrorHandler, TSGetLink<CMirrorHandler> >* list = &s_typeMirrorHandlers[typeId][i];
 
             for (CMirrorHandler* handler = list->Head(); handler; handler = list->Head()) {

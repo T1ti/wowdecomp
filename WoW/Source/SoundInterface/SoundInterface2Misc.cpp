@@ -23,7 +23,7 @@ SI2_RESULT SndInterfacePlayItemSound(ITEMSOUNDTYPE soundType, CGItem_C* itemPtr)
     STORM_ASSERT(soundType < NUM_ITEMSOUNDS);
     STORM_ASSERT(itemPtr);
 
-    if (itemPtr->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED) {
+    if (itemPtr->IsWrapped()) {
         if (soundType == ITEMSOUND_DROP) {
             return SI2::PlaySoundKit("(DONOTRENAME)WrappedItemDrop", nullptr, nullptr, nullptr);
         }

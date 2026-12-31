@@ -125,6 +125,12 @@
 #include "WoW/Source/Object/GameObject.h"
 #include "CGGameObject_C_Type_Trap.h"
 #include "CGGameObject_C_Type_TrapDoor.h"
+#include "WoW/Common/MapDefs.h"
+
+// Inferred names.
+static const uint32_t NUM_CUSTOM_ANIMS = ANIMSTATE_CUSTOM3 - ANIMSTATE_CUSTOM0 + 1;
+static const int32_t DESTRUCTIBLE_DOODAD_SET_OFFSET = 100; // the doodad sets of a building state that is being replaced
+static const uint32_t MAX_TRANSPORT_UPDATE_STEP = 250; // ms
 
 // STATIC: 0x00A335E8
 static const uint32_t s_oneShotAnims[NUM_ONE_SHOT_ANIMS] = { 0xFFFFFFFF, ANIMSTATE_SPAWN, ANIMSTATE_CUSTOM0, ANIMSTATE_CUSTOM1, ANIMSTATE_CUSTOM2, ANIMSTATE_CUSTOM3, ANIMSTATE_DESPAWN };
@@ -201,7 +207,7 @@ void CGGameObject_C_Type_DestructibleBuilding::PostInitWithStats() {
         SysMsgPrintf(SYSMSG_ERROR, SYSMSG_FILTER_WORLD, "Destructible building - Game object id %d is missing its display record %d", owner->m_obj->m_entryID, owner->m_gameObject->m_displayID);
     }
 
-    this->m_modelData = g_destructibleModelDataDB.GetRecord(this->m_owner->GetPropertyValue(CGameObjectDef::GetPropNum(this->m_owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_DESTRUCTIBLE_DATA)));
+    this->m_modelData = g_destructibleModelDataDB.GetRecord(this->m_owner->GetProperty(CGameObjectDef::PROPERTY_ID::PROP_DESTRUCTIBLE_DATA));
 
     if (this->m_modelData) {
         this->m_states[DESTRUCTIBLE_STATE_DAMAGED].m_displayId = this->m_modelData->m_state1WMO;
@@ -310,17 +316,7 @@ void CGGameObject_C_Type_DestructibleBuilding::PostInitWithStats() {
 int32_t CGGameObject_C::OnStateChanged(WOWGUID guid, uint32_t fieldOffset, uint32_t fieldSize, const void* oldValue, void* param) {
     CGGameObject_C* gameObj = (CGGameObject_C*)ClntObjMgrObjectPtr(guid, TYPE_GAMEOBJECT, __FILE__, __LINE__);
     STORM_ASSERT(gameObj);
-    int32_t state = gameObj->m_gameObject->m_state;
-    int32_t oldState = gameObj->m_displayState;
-
-    if (state != oldState || gameObj->m_gameObject->m_typeID == TYPE_MO_TRANSPORT) {
-        gameObj->m_displayState = state;
-
-        if (gameObj->m_baseObj) {
-            gameObj->m_baseObj->UpdateState(oldState, state);
-        }
-    }
-
+    gameObj->ResetDisplayState();
     return 1;
 }
 
@@ -1016,17 +1012,17 @@ void CGGameObject_C_TypeAnimated::ResetAnimState() {
 
     switch (owner->m_displayState) {
         case GAMEOBJECT_DISPLAY_STATE_OPEN: {
-            state = (owner->m_gameObject->m_pathProgress == 0xFFFF) + ANIMSTATE_OPENING;
+            state = (owner->m_gameObject->m_pathProgress == CGGameObject_C::PATH_PROGRESS_COMPLETE) + ANIMSTATE_OPENING;
             break;
         }
 
         case GAMEOBJECT_DISPLAY_STATE_CLOSED: {
-            state = owner->m_gameObject->m_pathProgress != 0xFFFF ? ANIMSTATE_CLOSING : ANIMSTATE_CLOSED;
+            state = owner->m_gameObject->m_pathProgress != CGGameObject_C::PATH_PROGRESS_COMPLETE ? ANIMSTATE_CLOSING : ANIMSTATE_CLOSED;
             break;
         }
 
         case GAMEOBJECT_DISPLAY_STATE_DESTROYED: {
-            state = (owner->m_gameObject->m_pathProgress == 0xFFFF) + ANIMSTATE_DESTROYING;
+            state = (owner->m_gameObject->m_pathProgress == CGGameObject_C::PATH_PROGRESS_COMPLETE) + ANIMSTATE_DESTROYING;
             break;
         }
     }
@@ -1061,7 +1057,7 @@ void CGGameObject_C_TypeAnimated::UpdateState(int32_t oldState, int32_t newState
 
     switch (newState) {
         case GAMEOBJECT_DISPLAY_STATE_OPEN: {
-            if (oldState == GAMEOBJECT_DISPLAY_STATE_CLOSED || this->m_owner->m_gameObject->m_pathProgress != 0xFFFF) {
+            if (oldState == GAMEOBJECT_DISPLAY_STATE_CLOSED || this->m_owner->m_gameObject->m_pathProgress != CGGameObject_C::PATH_PROGRESS_COMPLETE) {
                 this->UpdateAnimState(ANIMSTATE_OPENING);
             } else {
                 this->UpdateAnimState(ANIMSTATE_OPEN);
@@ -1071,7 +1067,7 @@ void CGGameObject_C_TypeAnimated::UpdateState(int32_t oldState, int32_t newState
         }
 
         case GAMEOBJECT_DISPLAY_STATE_CLOSED: {
-            int32_t state = this->m_owner->m_gameObject->m_pathProgress == 0xFFFF ? oldState : GAMEOBJECT_DISPLAY_STATE_OPEN;
+            int32_t state = this->m_owner->m_gameObject->m_pathProgress == CGGameObject_C::PATH_PROGRESS_COMPLETE ? oldState : GAMEOBJECT_DISPLAY_STATE_OPEN;
 
             switch (state) {
                 case GAMEOBJECT_DISPLAY_STATE_OPEN: {
@@ -1094,7 +1090,7 @@ void CGGameObject_C_TypeAnimated::UpdateState(int32_t oldState, int32_t newState
         }
 
         case GAMEOBJECT_DISPLAY_STATE_DESTROYED: {
-            if (oldState == GAMEOBJECT_DISPLAY_STATE_CLOSED || this->m_owner->m_gameObject->m_pathProgress != 0xFFFF) {
+            if (oldState == GAMEOBJECT_DISPLAY_STATE_CLOSED || this->m_owner->m_gameObject->m_pathProgress != CGGameObject_C::PATH_PROGRESS_COMPLETE) {
                 this->UpdateAnimState(ANIMSTATE_DESTROYING);
             } else {
                 this->UpdateAnimState(ANIMSTATE_DESTROYED);
@@ -1727,7 +1723,7 @@ int32_t Packet_SMSG_GAMEOBJECT_CUSTOM_ANIM(void* param, NETMESSAGE msgId, uint32
 
     CGGameObject_C* object = (CGGameObject_C*)ClntObjMgrObjectPtr(guid, TYPE_GAMEOBJECT, __FILE__, __LINE__);
 
-    if (object && anim < 4) {
+    if (object && anim < NUM_CUSTOM_ANIMS) {
         object->PlayCustomAnim(anim);
     }
 
@@ -2191,15 +2187,13 @@ void CGGameObject_C_Type_TransportBase::PostReenable() {
 // VERIFY: 68c80836 manual
 // OFFSET: 0x007101C0
 void CGGameObject_C_Type_MapObjTransport::UpdateState(int32_t oldState, int32_t newState) {
-    uint32_t allowStoppingPropertyIndex = CGameObjectDef::GetPropNum(this->m_owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_ALLOW_STOPPING);
-    const GameObjectStats* allowStoppingStats = this->m_owner->m_stats;
-    uint32_t allowStopping = (allowStoppingStats && allowStoppingPropertyIndex < GameObjectStats::NUM_PROP_VALUES) ? allowStoppingStats->m_propValue[allowStoppingPropertyIndex] : 0;
+    uint32_t allowStopping = this->m_owner->GetProperty(CGameObjectDef::PROPERTY_ID::PROP_ALLOW_STOPPING);
 
     if (!allowStopping) {
         return;
     }
 
-    bool closed = newState == 1;
+    bool closed = newState == GAMEOBJECT_DISPLAY_STATE_CLOSED;
 
     if (oldState == newState) {
         this->m_shipPath.WaitAtNextPausePoint(this->m_pathTime, !closed);
@@ -2242,7 +2236,7 @@ void CGGameObject_C_Type_DestructibleBuilding::PostInit(bool reenable) {
 
         z = CMath::sqrt_(z);
         this->m_proxy.m_sphere.r = CMath::sqrt_(z * z + y * y + x * x);
-        this->m_proxy.m_uniqueId = reinterpret_cast<const uint32_t&>(this->m_owner->m_gameObject->m_parentRotation.x) == 0x5476ED ? 0x5476ED : 0;
+        this->m_proxy.m_uniqueId = reinterpret_cast<const uint32_t&>(this->m_owner->m_gameObject->m_parentRotation.x) == DESTRUCTIBLE_BUILDING_UNIQUE_ID ? DESTRUCTIBLE_BUILDING_UNIQUE_ID : 0;
 
         if (this->m_proxy.m_sphere.r < 0.001f) {
             this->m_proxy.m_sphere.r = 50.0f;
@@ -2321,7 +2315,7 @@ void CGGameObject_C_Type_DestructibleBuilding::UpdateDestructibleState() {
     }
 
     uint16_t moved[2] = { this->GetImpactEffectDoodadSet(2 * current), this->GetAmbientDoodadSet(2 * current) };
-    uint16_t offset = 100 * (current + 1);
+    uint16_t offset = DESTRUCTIBLE_DOODAD_SET_OFFSET * (current + 1);
 
     for (uint32_t i = 0; i < 2; i++) {
         uint16_t set = moved[i];
@@ -2348,7 +2342,7 @@ void CGGameObject_C_Type_DestructibleBuilding::UpdateDestructibleState() {
                 continue;
             }
 
-            World::ObjectMoveDoodads(this->m_objectId, 100 * (this->m_previousState + 1) + set, this->m_states[this->m_previousState].m_object, set);
+            World::ObjectMoveDoodads(this->m_objectId, DESTRUCTIBLE_DOODAD_SET_OFFSET * (this->m_previousState + 1) + set, this->m_states[this->m_previousState].m_object, set);
             World::ObjectSetSequenceFinishedCallback(this->m_states[this->m_previousState].m_object, nullptr, 0, set);
             World::ObjectSetDoodadsEnabled(this->m_states[this->m_previousState].m_object, 0, set);
             World::ObjectSetSequence(this->m_states[this->m_previousState].m_object, ANIM_GAMEOBJ_STAND, 0, set);
@@ -2651,14 +2645,7 @@ bool CGGameObject_C_Type_GuildBank::Use() {
 // VERIFY: 1f9c8c22 manual
 // OFFSET: 0x0070C9F0
 void CGGameObject_C_Type_GuildBank::StartInteraction() {
-    CGGameObject_C* owner = this->m_owner;
-
-    if (owner->IsObjectModelLoaded()) {
-        owner->GetBaseObject()->ActivateOneShotAnim(ANIMSTATE_CUSTOM0);
-        owner->m_pendingOneShotAnim = ONE_SHOT_ANIM_NONE;
-    } else {
-        owner->m_pendingOneShotAnim = ONE_SHOT_ANIM_CUSTOM0;
-    }
+    this->m_owner->PlayCustomAnim(0);
 }
 
 // VERIFY: cf09afa2 auto
@@ -2803,7 +2790,7 @@ LockRec* CGGameObject_C::GetLockRec() const {
         return nullptr;
     }
 
-    uint32_t lockId = this->GetPropertyValue(CGameObjectDef::GetPropNum(this->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_LOCK));
+    uint32_t lockId = this->GetProperty(CGameObjectDef::PROPERTY_ID::PROP_LOCK);
     return lockId ? g_lockDB.GetRecord(lockId) : nullptr;
 }
 
@@ -2908,13 +2895,13 @@ void CGGameObject_C_Type_TransportBase::AddPassenger(CPassenger* passenger, int3
 // VERIFY: 2c95d1e2 auto
 // OFFSET: 0x007102C0
 int32_t CGGameObject_C::GetPageTextLanguage() const {
-    return this->GetPropertyValue(CGameObjectDef::GetPropNum(this->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_TEXTLANGUAGE));
+    return this->GetProperty(CGameObjectDef::PROPERTY_ID::PROP_TEXTLANGUAGE);
 }
 
 // VERIFY: 1c117624 auto
 // OFFSET: 0x00710300
 int32_t CGGameObject_C::GetPageTextMaterial() const {
-    return this->GetPropertyValue(CGameObjectDef::GetPropNum(this->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_TEXTMATERIAL));
+    return this->GetProperty(CGameObjectDef::PROPERTY_ID::PROP_TEXTMATERIAL);
 }
 
 // VERIFY: b1bd3768 auto
@@ -3011,7 +2998,7 @@ void CGGameObject_C_TypeAnimated::UpdateAnimState(uint32_t newState) {
     if (this->m_owner->IsObjectModelLoaded()) {
         model = this->m_owner->m_worldModel;
 
-        if (model && this->m_owner->m_gameObject->m_pathProgress == 0xFFFF) {
+        if (model && this->m_owner->m_gameObject->m_pathProgress == CGGameObject_C::PATH_PROGRESS_COMPLETE) {
             int32_t current = this->m_animState;
 
             if ((current == ANIMSTATE_OPENING && newState == ANIMSTATE_CLOSING) || (current == ANIMSTATE_CLOSING && newState == ANIMSTATE_OPENING) || (current == ANIMSTATE_DESTROYING && newState == ANIMSTATE_REBUILDING) || (current == ANIMSTATE_REBUILDING && newState == ANIMSTATE_DESTROYING)) {
@@ -3042,22 +3029,14 @@ void CGGameObject_C_TypeAnimated::UpdateAnimState(uint32_t newState) {
 void CGGameObject_C_Type_MapObjTransport::PostInitWithStats() {
     this->CGGameObject_C_Type_TransportBase::PostInitWithStats();
 
-    uint32_t transportPhysicsPropertyIndex = CGameObjectDef::GetPropNum(this->m_owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_TRANSPORTPHYSICS);
-    const GameObjectStats* transportPhysicsStats = this->m_owner->m_stats;
-    int32_t transportPhysicsId = (transportPhysicsStats && transportPhysicsPropertyIndex < GameObjectStats::NUM_PROP_VALUES) ? transportPhysicsStats->m_propValue[transportPhysicsPropertyIndex] : 0;
+    int32_t transportPhysicsId = this->m_owner->GetProperty(CGameObjectDef::PROPERTY_ID::PROP_TRANSPORTPHYSICS);
     TransportPhysicsRec* physics = g_transportPhysicsDB.GetRecord(transportPhysicsId);
 
-    uint32_t accelRatePropertyIndex = CGameObjectDef::GetPropNum(this->m_owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_ACCELRATE);
-    const GameObjectStats* accelRateStats = this->m_owner->m_stats;
-    int32_t accelRate = (accelRateStats && accelRatePropertyIndex < GameObjectStats::NUM_PROP_VALUES) ? accelRateStats->m_propValue[accelRatePropertyIndex] : 0;
+    int32_t accelRate = this->m_owner->GetProperty(CGameObjectDef::PROPERTY_ID::PROP_ACCELRATE);
 
-    uint32_t moveSpeedPropertyIndex = CGameObjectDef::GetPropNum(this->m_owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_MOVESPEED);
-    const GameObjectStats* moveSpeedStats = this->m_owner->m_stats;
-    int32_t moveSpeed = (moveSpeedStats && moveSpeedPropertyIndex < GameObjectStats::NUM_PROP_VALUES) ? moveSpeedStats->m_propValue[moveSpeedPropertyIndex] : 0;
+    int32_t moveSpeed = this->m_owner->GetProperty(CGameObjectDef::PROPERTY_ID::PROP_MOVESPEED);
 
-    uint32_t taxiPathPropertyIndex = CGameObjectDef::GetPropNum(this->m_owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_TAXIPATHID);
-    const GameObjectStats* taxiPathStats = this->m_owner->m_stats;
-    uint32_t taxiPathId = (taxiPathStats && taxiPathPropertyIndex < GameObjectStats::NUM_PROP_VALUES) ? taxiPathStats->m_propValue[taxiPathPropertyIndex] : 0;
+    uint32_t taxiPathId = this->m_owner->GetProperty(CGameObjectDef::PROPERTY_ID::PROP_TAXIPATHID);
 
     this->m_shipPath.Init(taxiPathId, static_cast<float>(moveSpeed), static_cast<float>(accelRate), physics);
     this->m_shipPath.SetTotalPathTime(this->m_owner->m_gameObject->m_level);
@@ -3152,7 +3131,7 @@ effects:
         keepTime = (this->m_owner->m_gameObject->m_flags & CGGameObjectData::FLAG_KEEP_ANIMATION_TIME) != 0;
         uint16_t progress = this->m_owner->m_gameObject->m_pathProgress;
 
-        if (progress != 0xFFFF) {
+        if (progress != CGGameObject_C::PATH_PROGRESS_COMPLETE) {
             startTime = CMath::fint_(static_cast<float>(progress) * 1.5259022e-05f * static_cast<float>(info.m_duration));
             this->m_owner->SetPathProgress(1.0f);
         }
@@ -3185,9 +3164,7 @@ effects:
 // VERIFY: 52c14f17 manual
 // OFFSET: 0x00710410
 bool CGGameObject_C::IsCreatorOnlyUse() const {
-    uint32_t creatorOnlyPropertyIndex = CGameObjectDef::GetPropNum(this->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_ONLYCREATORUSE);
-    const GameObjectStats* creatorOnlyStats = this->m_stats;
-    return creatorOnlyStats && creatorOnlyPropertyIndex < GameObjectStats::NUM_PROP_VALUES && creatorOnlyStats->m_propValue[creatorOnlyPropertyIndex];
+    return this->GetProperty(CGameObjectDef::PROPERTY_ID::PROP_ONLYCREATORUSE) != 0;
 }
 
 // VERIFY: 78a5991c manual
@@ -3337,12 +3314,10 @@ void CGGameObject_C_Type_TransportBase::Disable() {
 void CGGameObject_C_Type_MapObjTransport::InitializeMovement() {
     uint32_t time = OsGetAsyncTimeMs();
     CGGameObject_C* owner = this->m_owner;
-    uint32_t allowStoppingPropertyIndex = CGameObjectDef::GetPropNum(owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_ALLOW_STOPPING);
-    const GameObjectStats* allowStoppingStats = owner->m_stats;
 
-    if (allowStoppingStats && allowStoppingPropertyIndex < GameObjectStats::NUM_PROP_VALUES && allowStoppingStats->m_propValue[allowStoppingPropertyIndex]) {
+    if (owner->GetProperty(CGameObjectDef::PROPERTY_ID::PROP_ALLOW_STOPPING)) {
         uint32_t offsetTime = time + this->m_owner->m_transportTimeOffset;
-        this->m_shipPath.SetTimeOffset(offsetTime, this->m_owner->m_gameObject->m_pathProgress * 0.000015259022f);
+        this->m_shipPath.SetTimeOffset(offsetTime, this->m_owner->GetPathProgress());
         CGGameObjectData* gameObject = this->m_owner->m_gameObject;
 
         if (gameObject->m_dynamicFlags & CGGameObjectData::DYNFLAG_STOP_AT_CURRENT_LOCATION) {
@@ -3716,7 +3691,7 @@ bool CGGameObject_C::IsLocked(int32_t* spellId, int32_t* skillValue, int32_t* re
                         continue;
                     }
 
-                    int32_t required = lock->m_Skill[i] ? lock->m_Skill[i] : 5 * this->m_gameObject->m_level;
+                    int32_t required = GetLockRequiredSkill(*lock, i, this->m_gameObject->m_level);
                     int32_t minPoints;
                     int32_t maxPoints;
                     Spell_C_GetMinMaxPoints(&spell, effect, &minPoints, &maxPoints, 0, 0, 0, 0);
@@ -3753,7 +3728,7 @@ bool CGGameObject_C::IsLocked(int32_t* spellId, int32_t* skillValue, int32_t* re
                             continue;
                         }
 
-                        int32_t required = lock->m_Skill[i] ? lock->m_Skill[i] : 5 * this->m_gameObject->m_level;
+                        int32_t required = GetLockRequiredSkill(*lock, i, this->m_gameObject->m_level);
                         int32_t minPoints;
                         int32_t maxPoints;
                         Spell_C_GetMinMaxPoints(&targeting, effect, &minPoints, &maxPoints, 0, 0, 0, 0);
@@ -3840,7 +3815,7 @@ BOOL CGGameObject_C::CanHighlight() const {
         return 0;
     }
 
-    int32_t questId = static_cast<int32_t>(this->GetPropertyValue(CGameObjectDef::GetPropNum(this->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_QUESTID)));
+    int32_t questId = static_cast<int32_t>(this->GetProperty(CGameObjectDef::PROPERTY_ID::PROP_QUESTID));
 
     if (questId <= 0) {
         return 1;
@@ -3864,7 +3839,7 @@ BOOL CGGameObject_C::CanHighlight() const {
 // VERIFY: cf65be3a auto
 // OFFSET: 0x0070F630
 int32_t CGGameObject_C::FloatingTooltip() const {
-    return this->GetPropertyValue(CGameObjectDef::GetPropNum(this->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_FLOATINGTOOLTIP)) != 0;
+    return this->GetProperty(CGameObjectDef::PROPERTY_ID::PROP_FLOATINGTOOLTIP) != 0;
 }
 
 // VERIFY: 3b7ec338 manual
@@ -4012,13 +3987,13 @@ void CGGameObject_C_TypeAnimated::OnUpdateAnimProgress() {
 // VERIFY: 3078ec2b auto
 // OFFSET: 0x00710280
 int32_t CGGameObject_C::GetPageTextID(void (*callback)(int32_t, const WOWGUID&, void*, bool)) const {
-    return this->GetPropertyValue(CGameObjectDef::GetPropNum(this->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_TEXTID));
+    return this->GetProperty(CGameObjectDef::PROPERTY_ID::PROP_TEXTID);
 }
 
 // VERIFY: 78d5d80c auto
 // OFFSET: 0x00710340
 bool CGGameObject_C::IsUsableInCombat() const {
-    return !this->GetPropertyValue(CGameObjectDef::GetPropNum(this->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_NOTINCOMBAT));
+    return !this->GetProperty(CGameObjectDef::PROPERTY_ID::PROP_NOTINCOMBAT);
 }
 
 // VERIFY: 1e16ed95 auto
@@ -4055,7 +4030,7 @@ void CGGameObject_C_Type_MeetingStone::AddToolTipInfo(CGTooltip* tip) {
     STORM_ASSERT(tip);
 
     CGGameObject_C* owner = this->m_owner;
-    AreaTableRec* area = g_areaTableDB.GetRecord(owner->GetPropertyValue(CGameObjectDef::GetPropNum(owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_AREAID)));
+    AreaTableRec* area = g_areaTableDB.GetRecord(owner->GetProperty(CGameObjectDef::PROPERTY_ID::PROP_AREAID));
 
     if (area) {
         tip->AddLine(area->m_AreaName_lang, nullptr, 0);
@@ -4220,7 +4195,7 @@ bool CGGameObject_C_TypeBase::Use() {
         if (lock->m_type[0] != LOCK_KEY_ITEM) {
             if (lock->m_type[0] == LOCK_KEY_SKILL) {
                 LockTypeRec* lockType = g_lockTypeDB.GetRecord(lock->m_Index[0]);
-                int32_t required = lock->m_Skill[0] ? lock->m_Skill[0] : 5 * owner->m_gameObject->m_level;
+                int32_t required = GetLockRequiredSkill(*lock, 0, owner->m_gameObject->m_level);
 
                 if (spellId) {
                     CGGameUI::DisplayError(ERR_USE_LOCKED_WITH_SPELL_KNOWN_SI, lockType ? lockType->m_name_lang : "UNKNOWN", required);
@@ -4302,7 +4277,7 @@ bool CGGameObject_C_Type_Ritual::CanUseNow(GAME_ERROR_TYPE* error, float* distan
 
     SpellRec spell;
     CGGameObject_C* owner = this->m_owner;
-    int32_t spellId = owner->GetPropertyValue(CGameObjectDef::GetPropNum(owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_SPELL));
+    int32_t spellId = owner->GetProperty(CGameObjectDef::PROPERTY_ID::PROP_SPELL);
 
     if (g_spellDB.GetRecord(spellId, &spell) && (spell.m_attributes & SPELL_ATTR0::SPELL_ATTR0_NOT_IN_COMBAT_ONLY_PEACEFUL) && player->IsInCombat() && !player->IgnoresAuraState(&spell)) {
         return false;
@@ -4326,12 +4301,12 @@ bool CGGameObject_C_Type_Ritual::CanUseNow(GAME_ERROR_TYPE* error, float* distan
 int32_t CGGameObject_C_Type_MeetingStone::CheckUseRange(uint32_t level) const {
     CGGameObject_C* owner = this->m_owner;
 
-    if (level < owner->GetPropertyValue(CGameObjectDef::GetPropNum(owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_MINLEVEL))) {
+    if (level < owner->GetProperty(CGameObjectDef::PROPERTY_ID::PROP_MINLEVEL)) {
         return false;
     }
 
     owner = this->m_owner;
-    return level <= owner->GetPropertyValue(CGameObjectDef::GetPropNum(owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_MAXLEVEL));
+    return level <= owner->GetProperty(CGameObjectDef::PROPERTY_ID::PROP_MAXLEVEL);
 }
 
 // VERIFY: 3fa35c2b manual
@@ -4498,9 +4473,7 @@ CGGameObject_C_Type_CapturePoint::CGGameObject_C_Type_CapturePoint(CGGameObject_
 // VERIFY: 19850204 auto
 // OFFSET: 0x0070FF80
 bool CGGameObject_C_Type_CapturePoint::CanHighlight() const {
-    uint32_t highlightPropertyIndex = CGameObjectDef::GetPropNum(this->m_owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_HIGHLIGHT);
-    const GameObjectStats* highlightStats = this->m_owner->m_stats;
-    uint32_t highlight = (highlightStats && highlightPropertyIndex < GameObjectStats::NUM_PROP_VALUES) ? highlightStats->m_propValue[highlightPropertyIndex] : 0;
+    uint32_t highlight = this->m_owner->GetProperty(CGameObjectDef::PROPERTY_ID::PROP_HIGHLIGHT);
 
     return highlight != 0;
 }
@@ -4514,12 +4487,8 @@ bool CGGameObject_C_Type_CapturePoint::CanUse() const {
 // VERIFY: 9740d5a5 auto
 // OFFSET: 0x00710940
 void CGGameObject_C_Type_CapturePoint::PostInitWithStats() {
-    uint32_t radiusPropertyIndex = CGameObjectDef::GetPropNum(this->m_owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_RADIUS);
-    const GameObjectStats* radiusStats = this->m_owner->m_stats;
-    uint32_t radius = (radiusStats && radiusPropertyIndex < GameObjectStats::NUM_PROP_VALUES) ? radiusStats->m_propValue[radiusPropertyIndex] : 0;
-    uint32_t worldStatePropertyIndex = CGameObjectDef::GetPropNum(this->m_owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_WORLDSTATE1);
-    const GameObjectStats* worldStateStats = this->m_owner->m_stats;
-    uint32_t worldState = (worldStateStats && worldStatePropertyIndex < GameObjectStats::NUM_PROP_VALUES) ? worldStateStats->m_propValue[worldStatePropertyIndex] : 0;
+    uint32_t radius = this->m_owner->GetProperty(CGameObjectDef::PROPERTY_ID::PROP_RADIUS);
+    uint32_t worldState = this->m_owner->GetProperty(CGameObjectDef::PROPERTY_ID::PROP_WORLDSTATE1);
 
     g_capturePointUIManager.AddCapturePoint(this->m_owner, worldState, radius);
 }
@@ -4527,12 +4496,8 @@ void CGGameObject_C_Type_CapturePoint::PostInitWithStats() {
 // VERIFY: f1c33a5b auto
 // OFFSET: 0x00710940
 void CGGameObject_C_Type_CapturePoint::Reenable() {
-    uint32_t radiusPropertyIndex = CGameObjectDef::GetPropNum(this->m_owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_RADIUS);
-    const GameObjectStats* radiusStats = this->m_owner->m_stats;
-    uint32_t radius = (radiusStats && radiusPropertyIndex < GameObjectStats::NUM_PROP_VALUES) ? radiusStats->m_propValue[radiusPropertyIndex] : 0;
-    uint32_t worldStatePropertyIndex = CGameObjectDef::GetPropNum(this->m_owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_WORLDSTATE1);
-    const GameObjectStats* worldStateStats = this->m_owner->m_stats;
-    uint32_t worldState = (worldStateStats && worldStatePropertyIndex < GameObjectStats::NUM_PROP_VALUES) ? worldStateStats->m_propValue[worldStatePropertyIndex] : 0;
+    uint32_t radius = this->m_owner->GetProperty(CGameObjectDef::PROPERTY_ID::PROP_RADIUS);
+    uint32_t worldState = this->m_owner->GetProperty(CGameObjectDef::PROPERTY_ID::PROP_WORLDSTATE1);
 
     g_capturePointUIManager.AddCapturePoint(this->m_owner, worldState, radius);
 }
@@ -4552,9 +4517,7 @@ CGGameObject_C_Type_Chair::CGGameObject_C_Type_Chair(CGGameObject_C* owner) : CG
 // VERIFY: b2eee098 auto
 // OFFSET: 0x00710240
 uint32_t CGGameObject_C_Type_Chair::GetNumSlots() const {
-    uint32_t slotsPropertyIndex = CGameObjectDef::GetPropNum(this->m_owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_CHAIRSLOTS);
-    const GameObjectStats* slotsStats = this->m_owner->m_stats;
-    uint32_t slots = (slotsStats && slotsPropertyIndex < GameObjectStats::NUM_PROP_VALUES) ? slotsStats->m_propValue[slotsPropertyIndex] : 0;
+    uint32_t slots = this->m_owner->GetProperty(CGameObjectDef::PROPERTY_ID::PROP_CHAIRSLOTS);
 
     return slots;
 }
@@ -4673,17 +4636,13 @@ void CGGameObject_C_Type_Door::UpdateAnimState(uint32_t newState) {
 // VERIFY: c1cac2f1 auto
 // OFFSET: 0x0070FD50
 bool CGGameObject_C_Type_Door::CheckPropState() const {
-    uint32_t autoClosePropertyIndex = CGameObjectDef::GetPropNum(this->m_owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_AUTOCLOSE);
-    const GameObjectStats* autoCloseStats = this->m_owner->m_stats;
-    uint32_t autoClose = (autoCloseStats && autoClosePropertyIndex < GameObjectStats::NUM_PROP_VALUES) ? autoCloseStats->m_propValue[autoClosePropertyIndex] : 0;
+    uint32_t autoClose = this->m_owner->GetProperty(CGameObjectDef::PROPERTY_ID::PROP_AUTOCLOSE);
 
     if (!autoClose) {
         return true;
     }
 
-    uint32_t startOpenPropertyIndex = CGameObjectDef::GetPropNum(this->m_owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_STARTOPEN);
-    const GameObjectStats* startOpenStats = this->m_owner->m_stats;
-    uint32_t startOpen = (startOpenStats && startOpenPropertyIndex < GameObjectStats::NUM_PROP_VALUES) ? startOpenStats->m_propValue[startOpenPropertyIndex] : 0;
+    uint32_t startOpen = this->m_owner->GetProperty(CGameObjectDef::PROPERTY_ID::PROP_STARTOPEN);
 
     if (startOpen) {
         return this->m_animState != ANIMSTATE_CLOSED;
@@ -4765,13 +4724,13 @@ void CGGameObject_C_Type_DungeonDifficulty::HandleAnimEvent(uint32_t eventId, ui
 // VERIFY: 2227204f manual
 // OFFSET: 0x007109D0
 int32_t CGGameObject_C_Type_DungeonDifficulty::GetMapID() const {
-    return this->m_owner->GetPropertyValue(CGameObjectDef::GetPropNum(this->m_owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_MAPID));
+    return this->m_owner->GetProperty(CGameObjectDef::PROPERTY_ID::PROP_MAPID);
 }
 
 // VERIFY: e3596c37 manual
 // OFFSET: 0x00710A10
 int32_t CGGameObject_C_Type_DungeonDifficulty::GetDifficulty() const {
-    return this->m_owner->GetPropertyValue(CGameObjectDef::GetPropNum(this->m_owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_DIFFICULTY));
+    return this->m_owner->GetProperty(CGameObjectDef::PROPERTY_ID::PROP_DIFFICULTY);
 }
 
 // VERIFY: 53a12509 manual
@@ -4780,12 +4739,12 @@ void CGGameObject_C_Type_DungeonDifficulty::UpdateDisplay(uint32_t time) {
     int32_t hidden = 1;
     MapRec* map = nullptr;
 
-    if (this->m_owner->GetPropertyValue(CGameObjectDef::GetPropNum(this->m_owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_MAPID))) {
-        map = g_mapDB.GetRecord(this->m_owner->GetPropertyValue(CGameObjectDef::GetPropNum(this->m_owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_MAPID)));
+    if (this->m_owner->GetProperty(CGameObjectDef::PROPERTY_ID::PROP_MAPID)) {
+        map = g_mapDB.GetRecord(this->m_owner->GetProperty(CGameObjectDef::PROPERTY_ID::PROP_MAPID));
     }
 
     if (!map || map->m_instanceType != MAP_INSTANCE_TYPE::MAP_INSTANCE_TYPE_RAID_DUNGEON) {
-        int32_t difficulty = this->m_owner->GetPropertyValue(CGameObjectDef::GetPropNum(this->m_owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_DIFFICULTY));
+        int32_t difficulty = this->m_owner->GetProperty(CGameObjectDef::PROPERTY_ID::PROP_DIFFICULTY);
 
         if (CGGameUI::GetCurrentDungeonDifficulty() == difficulty) {
             hidden = 0;
@@ -4854,9 +4813,7 @@ CGGameObject_C_Type_Generic::CGGameObject_C_Type_Generic(CGGameObject_C* owner) 
 // VERIFY: b7241514 auto
 // OFFSET: 0x0070FF80
 bool CGGameObject_C_Type_Generic::CanHighlight() const {
-    uint32_t highlightPropertyIndex = CGameObjectDef::GetPropNum(this->m_owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_HIGHLIGHT);
-    const GameObjectStats* highlightStats = this->m_owner->m_stats;
-    uint32_t highlight = (highlightStats && highlightPropertyIndex < GameObjectStats::NUM_PROP_VALUES) ? highlightStats->m_propValue[highlightPropertyIndex] : 0;
+    uint32_t highlight = this->m_owner->GetProperty(CGameObjectDef::PROPERTY_ID::PROP_HIGHLIGHT);
 
     return highlight != 0;
 }
@@ -4880,14 +4837,7 @@ CGGameObject_C_Type_Mailbox::CGGameObject_C_Type_Mailbox(CGGameObject_C* owner) 
 // VERIFY: a63603e7 manual
 // OFFSET: 0x0070C9F0
 void CGGameObject_C_Type_Mailbox::StartInteraction() {
-    CGGameObject_C* owner = this->m_owner;
-
-    if (owner->IsObjectModelLoaded()) {
-        owner->GetBaseObject()->ActivateOneShotAnim(ANIMSTATE_CUSTOM0);
-        owner->m_pendingOneShotAnim = ONE_SHOT_ANIM_NONE;
-    } else {
-        owner->m_pendingOneShotAnim = ONE_SHOT_ANIM_CUSTOM0;
-    }
+    this->m_owner->PlayCustomAnim(0);
 }
 
 // VERIFY: a618df81 auto
@@ -4938,9 +4888,7 @@ int32_t CGGameObject_C_Type_QuestGiver::CanChangeCursor() const {
 // VERIFY: 7cce95da auto
 // OFFSET: 0x0070FF20
 void CGGameObject_C_Type_QuestGiver::CloseInteraction() {
-    uint32_t customAnimPropertyIndex = CGameObjectDef::GetPropNum(this->m_owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_CUSTOMANIM);
-    const GameObjectStats* customAnimStats = this->m_owner->m_stats;
-    uint32_t customAnim = (customAnimStats && customAnimPropertyIndex < GameObjectStats::NUM_PROP_VALUES) ? customAnimStats->m_propValue[customAnimPropertyIndex] : 0;
+    uint32_t customAnim = this->m_owner->GetProperty(CGameObjectDef::PROPERTY_ID::PROP_CUSTOMANIM);
 
     if (customAnim) {
         return;
@@ -4954,13 +4902,8 @@ void CGGameObject_C_Type_QuestGiver::CloseInteraction() {
 // VERIFY: 86ad0112 manual
 // OFFSET: 0x0070FE10
 void CGGameObject_C_Type_QuestGiver::StartInteraction() {
-    uint32_t customAnimPropertyIndex = CGameObjectDef::GetPropNum(this->m_owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_CUSTOMANIM);
-    const GameObjectStats* customAnimStats = this->m_owner->m_stats;
-
-    if (customAnimStats && customAnimPropertyIndex < GameObjectStats::NUM_PROP_VALUES && customAnimStats->m_propValue[customAnimPropertyIndex]) {
-        uint32_t playAnimPropertyIndex = CGameObjectDef::GetPropNum(this->m_owner->m_gameObject->m_typeID, CGameObjectDef::PROPERTY_ID::PROP_CUSTOMANIM);
-        const GameObjectStats* playAnimStats = this->m_owner->m_stats;
-        this->m_owner->PlayCustomAnim(playAnimStats && playAnimPropertyIndex < GameObjectStats::NUM_PROP_VALUES ? playAnimStats->m_propValue[playAnimPropertyIndex] - 1 : 0xFFFFFFFF);
+    if (this->m_owner->GetProperty(CGameObjectDef::PROPERTY_ID::PROP_CUSTOMANIM)) {
+        this->m_owner->PlayCustomAnim(this->m_owner->GetProperty(CGameObjectDef::PROPERTY_ID::PROP_CUSTOMANIM) - 1);
         return;
     }
 
@@ -4970,7 +4913,7 @@ void CGGameObject_C_Type_QuestGiver::StartInteraction() {
         return;
     }
 
-    uint32_t anim = CGGameObject_C_TypeAnimated::s_stateAnimSequence[2];
+    uint32_t anim = CGGameObject_C_TypeAnimated::s_stateAnimSequence[ANIMSTATE_OPENING];
 
     if (!model->HasSequence(anim)) {
         M2SequenceInfo info;
@@ -5252,11 +5195,7 @@ void CGGameObject_C_Type_Transport::InitializeMovement() {
     CPassenger& passenger = this->m_owner->m_passenger;
     reinterpret_cast<C4QuaternionCompressed&>(passenger.m_facing) = rotation;
     passenger.m_passengerFlags |= CPassenger::PASSENGER_QUATERNION_FACING;
-    C44Matrix& matrix = this->m_owner->m_matrix;
-    matrix = this->m_owner->GetRotation();
-    matrix.d0 = this->m_position.x;
-    matrix.d1 = this->m_position.y;
-    matrix.d2 = this->m_position.z;
+    this->UpdateOwnerMatrix();
 }
 
 // VERIFY: 89bf86e6 auto
@@ -5281,20 +5220,20 @@ uint32_t CGGameObject_C_Type_Transport::GetStateDuration(int32_t state) {
     return period;
 }
 
+// INLINED
+inline bool CGGameObject_C_Type_Transport::Is2State() const {
+    return this->m_owner->m_gameObject->m_level != 0;
+}
+
 // VERIFY: 5df80093 manual
 // OFFSET: 0x007105D0
 void CGGameObject_C_Type_Transport::InitializeStateChangeTime(uint32_t time) {
     CGGameObjectData* gameObject = this->m_owner->m_gameObject;
 
-    if (gameObject->m_level && this->m_numPosKeys) {
-        float elapsed = this->GetStateDuration(gameObject->m_state) * (gameObject->m_pathProgress * 0.000015259022f);
+    if (this->Is2State() && this->m_numPosKeys) {
+        float elapsed = this->GetStateDuration(gameObject->m_state) * this->m_owner->GetPathProgress();
         this->m_stateChangeTime = time - static_cast<uint32_t>(elapsed);
     }
-}
-
-// INLINED
-inline bool CGGameObject_C_Type_Transport::Is2State() const {
-    return this->m_owner->m_gameObject->m_level != 0;
 }
 
 // VERIFY: 823a6baf manual
@@ -5450,12 +5389,12 @@ void CGGameObject_C_Type_Transport::UpdateMovement(uint32_t time, uint32_t elaps
 
     uint32_t step = elapsed;
 
-    if (elapsed > 250) {
+    if (elapsed > MAX_TRANSPORT_UPDATE_STEP) {
         CGGameObject_C* owner = this->m_owner;
-        uint32_t pathTime = owner->m_transportTimeOffset + time - 250;
+        uint32_t pathTime = owner->m_transportTimeOffset + time - MAX_TRANSPORT_UPDATE_STEP;
         this->m_pathTime = pathTime;
 
-        if (owner->m_gameObject->m_level && static_cast<int32_t>(this->m_stateChangeTime - pathTime) >= 0) {
+        if (this->Is2State() && static_cast<int32_t>(this->m_stateChangeTime - pathTime) >= 0) {
             this->m_pathTime = this->m_stateChangeTime;
         }
 
@@ -5470,7 +5409,7 @@ void CGGameObject_C_Type_Transport::UpdateMovement(uint32_t time, uint32_t elaps
         reinterpret_cast<C4QuaternionCompressed&>(passenger.m_facing) = rotation;
         passenger.m_passengerFlags |= CPassenger::PASSENGER_QUATERNION_FACING;
         C3Vector position = this->m_owner->m_passenger.GetPosition(this->m_owner->m_passenger.m_position);
-        step = 250;
+        step = MAX_TRANSPORT_UPDATE_STEP;
         this->m_position.x = position.x + offset.x;
         this->m_position.y = position.y + offset.y;
         this->m_position.z = position.z + offset.z;
@@ -5508,11 +5447,7 @@ void CGGameObject_C_Type_Transport::UpdateMovement(uint32_t time, uint32_t elaps
         CPassenger& passenger = this->m_owner->m_passenger;
         reinterpret_cast<C4QuaternionCompressed&>(passenger.m_facing) = rotation;
         passenger.m_passengerFlags |= CPassenger::PASSENGER_QUATERNION_FACING;
-        C44Matrix& matrix = this->m_owner->m_matrix;
-        matrix = this->m_owner->GetRotation();
-        matrix.d0 = this->m_position.x;
-        matrix.d1 = this->m_position.y;
-        matrix.d2 = this->m_position.z;
+        this->UpdateOwnerMatrix();
         int32_t moved = time;
         this->MovePassengers(&moved);
     } else {
@@ -5520,11 +5455,7 @@ void CGGameObject_C_Type_Transport::UpdateMovement(uint32_t time, uint32_t elaps
         CPassenger& passenger = this->m_owner->m_passenger;
         reinterpret_cast<C4QuaternionCompressed&>(passenger.m_facing) = rotation;
         passenger.m_passengerFlags |= CPassenger::PASSENGER_QUATERNION_FACING;
-        C44Matrix& matrix = this->m_owner->m_matrix;
-        matrix = this->m_owner->GetRotation();
-        matrix.d0 = this->m_position.x;
-        matrix.d1 = this->m_position.y;
-        matrix.d2 = this->m_position.z;
+        C44Matrix& matrix = this->UpdateOwnerMatrix();
 
         if (this->m_objectId) {
             World::ObjectUpdate(this->m_objectId, matrix);
@@ -5556,7 +5487,7 @@ float CGGameObject_C_Type_Transport::GetStateProgress(uint32_t time, int32_t sta
 void CGGameObject_C_Type_Transport::UpdateState(int32_t oldState, int32_t newState) {
     CGGameObject_C* owner = this->m_owner;
 
-    if (!owner->m_gameObject->m_level || !this->m_numPosKeys || this->m_currentState == newState) {
+    if (!this->Is2State() || !this->m_numPosKeys || this->m_currentState == newState) {
         return;
     }
 

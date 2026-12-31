@@ -64,4 +64,9 @@ class LockRec {
     }
 };
 
+// INLINED (name inferred): a lock without a skill value takes it from the level of the object or item.
+inline int32_t GetLockRequiredSkill(const LockRec& lock, int32_t index, int32_t level) {
+    return lock.m_Skill[index] ? lock.m_Skill[index] : 5 * level;
+}
+
 #endif

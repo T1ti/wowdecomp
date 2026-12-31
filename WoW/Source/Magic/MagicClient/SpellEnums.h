@@ -1206,4 +1206,7 @@ enum PET_ACTION_FEEDBACK : uint8_t {
     PET_FEEDBACK_NO_PATH = 4,
 };
 
+// Spells and items with a longer cooldown cannot be used in an arena.
+constexpr int32_t SPELL_ARENA_COOLDOWN_LIMIT_MS = 900000;
+
 #endif

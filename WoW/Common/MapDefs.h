@@ -1,6 +1,8 @@
 #ifndef WOW_COMMON_MAPDEFS_H
 #define WOW_COMMON_MAPDEFS_H
 
+#include <cstdint>
+
 // The world map is a 64 x 64 grid of areas (ADT tiles).
 static const int MAP_AREAS_PER_AXIS = 64;
 // Area coordinates use the low six bits: 0x3F (63).
@@ -113,5 +115,8 @@ static const float CBDIVISOR = 0.03f;
 
 static const float OO_COORD_TO_SHADOW = 1.92f;
 static const float HALF_SMOLTILE_SIZE = 2.0833333f;
+
+// Inferred name: the map object placement a destructible building game object stands for.
+static const uint32_t DESTRUCTIBLE_BUILDING_UNIQUE_ID = 0x5476ED;
 
 #endif

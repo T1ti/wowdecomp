@@ -234,19 +234,12 @@ void CGObject_C::AddWorldObject() {
 // VERIFY: 8e991786 manual
 // OFFSET: 0x00745DA0
 void CGObject_C::UpdateInteractIcon() {
-    if (this->m_interactIcon) {
-        if (this->m_interactIcon->m_attachParent) {
-            this->m_interactIcon->DetachFromParent();
-        }
-
-        this->m_interactIcon->Release();
-        this->m_interactIcon = nullptr;
-    }
+    this->RemoveInteractIcon();
 
     uint32_t index;
     uint32_t status = this->m_questStatus;
 
-    if (status && (status - QUEST_GIVER_STATUS::QUEST_GIVER_UNKNOWN_2 > 2 || CGMinimapFrame::IsTrackingTrivialQuests())) {
+    if (status && (status - QUEST_GIVER_STATUS::QUEST_GIVER_LOW_LEVEL_AVAILABLE > 2 || CGMinimapFrame::IsTrackingTrivialQuests())) {
         index = CGObject_C::s_questStatusIcons[this->m_questStatus];
     } else {
         index = this->m_interactIconType;
@@ -353,14 +346,7 @@ void CGObject_C::Disable() {
 
     this->Fadeout();
 
-    if (this->m_interactIcon) {
-        if (this->m_interactIcon->m_attachParent) {
-            this->m_interactIcon->DetachFromParent();
-        }
-
-        this->m_interactIcon->Release();
-        this->m_interactIcon = nullptr;
-    }
+    this->RemoveInteractIcon();
 
     this->m_fadeDuration = 0;
     this->m_fadeEndAlpha = 0;
@@ -982,26 +968,26 @@ C3Vector CGObject_C::GetModelPosition() {
 // OFFSET: 0x00744640
 int32_t CGObject_C::GetQuestGiverCursor(int32_t highlighted) {
     switch (this->m_questStatus) {
-        case QUEST_GIVER_STATUS::QUEST_GIVER_UNKNOWN_2:
-        case QUEST_GIVER_STATUS::QUEST_GIVER_UNKNOWN_3:
-        case QUEST_GIVER_STATUS::QUEST_GIVER_UNKNOWN_4:
-        case QUEST_GIVER_STATUS::QUEST_GIVER_UNKNOWN_5:
-        case QUEST_GIVER_STATUS::QUEST_GIVER_UNKNOWN_7:
-        case QUEST_GIVER_STATUS::QUEST_GIVER_UNKNOWN_8:
+        case QUEST_GIVER_STATUS::QUEST_GIVER_LOW_LEVEL_AVAILABLE:
+        case QUEST_GIVER_STATUS::QUEST_GIVER_LOW_LEVEL_REWARD_REPEATABLE:
+        case QUEST_GIVER_STATUS::QUEST_GIVER_LOW_LEVEL_AVAILABLE_REPEATABLE:
+        case QUEST_GIVER_STATUS::QUEST_GIVER_INCOMPLETE:
+        case QUEST_GIVER_STATUS::QUEST_GIVER_AVAILABLE_REPEATABLE:
+        case QUEST_GIVER_STATUS::QUEST_GIVER_AVAILABLE:
             return highlighted ? QUEST_ERROR_CURSOR : QUEST_CURSOR;
 
-        case QUEST_GIVER_STATUS::QUEST_GIVER_UNKNOWN_6:
+        case QUEST_GIVER_STATUS::QUEST_GIVER_REWARD_REPEATABLE:
             return highlighted ? QUEST_REPEATABLE_ERROR_CURSOR : QUEST_REPEATABLE_CURSOR;
 
-        case QUEST_GIVER_STATUS::QUEST_GIVER_UNKNOWN_9:
-        case QUEST_GIVER_STATUS::QUEST_GIVER_UNKNOWN_10:
+        case QUEST_GIVER_STATUS::QUEST_GIVER_REWARD_NO_MINIMAP:
+        case QUEST_GIVER_STATUS::QUEST_GIVER_REWARD:
             return highlighted ? QUEST_TURNIN_ERROR_CURSOR : QUEST_TURNIN_CURSOR;
 
         default:
             STORM_ASSERT(!"Unhandled quest giver status");
             [[fallthrough]];
         case QUEST_GIVER_STATUS::QUEST_GIVER_NONE:
-        case QUEST_GIVER_STATUS::QUEST_GIVER_UNKNOWN_1:
+        case QUEST_GIVER_STATUS::QUEST_GIVER_UNAVAILABLE:
             return NO_CURSOR;
     }
 }

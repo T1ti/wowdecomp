@@ -133,7 +133,6 @@ constexpr float SPELL_RECOVERY_ROUNDING_BIAS = 0.5f;
 constexpr int32_t SPELL_MELEE_TUTORIAL_COUNT_LIMIT = 10;
 constexpr int32_t SPELL_REAGENT_USES_UNSET = 0x7FFFFFFF;
 constexpr int32_t SPELL_DEFAULT_WEAPON_DELAY_MS = 2000;
-constexpr int32_t SPELL_ARENA_COOLDOWN_LIMIT_MS = 900000;
 constexpr int32_t SPELL_HISTORY_CLEANUP_INTERVAL_MS = 120000;
 constexpr int32_t SPELL_ITEM_COOLDOWN_INITIAL_MS = 30000;
 constexpr int32_t SPELL_RECENT_CAST_WINDOW_MS = 1500;
@@ -407,8 +406,7 @@ int32_t Spell_C_GetPowerCost(const SpellRec* srec, const CGUnit_C* unit) {
             const CGItem_C* item = const_cast<CGUnit_C*>(unit)->GetBag()->GetItemPointer(((srec->m_attributesExC & SPELL_ATTR3::SPELL_ATTR3_REQUIRES_OFF_HAND_WEAPON) != 0) + INVSLOT_MAINHAND);
 
             if (item && item->IsUsable() && !unit->IsDisarmed((srec->m_attributesExC & SPELL_ATTR3::SPELL_ATTR3_REQUIRES_OFF_HAND_WEAPON) != 0)) {
-                WOWGUID none = { 0 };
-                ItemStats_C* stats = g_itemDBCache.GetRecord(item->m_obj->m_entryID, none, nullptr, nullptr, false);
+                ItemStats_C* stats = item->GetStats();
 
                 if (stats) {
                     speed = stats->m_delay;
@@ -1463,13 +1461,8 @@ void Spell_C_ModifyCategoryRecovery(int32_t& recovery, const SpellRec* spell, in
     }
 }
 
-// VERIFY: fb43827f manual
-// OFFSET: 0x00805230
-void SpellHistory::AddHistory(int32_t spellId, int32_t itemId, uint32_t time, uint32_t recoveryTime, int32_t category, uint32_t categoryTime, uint32_t categoryRecoveryTime, bool onHold, int32_t startRecoveryCategory, uint32_t startRecoveryTime) {
-    if (!recoveryTime && !categoryRecoveryTime && !onHold && !startRecoveryTime) {
-        return;
-    }
-
+// INLINED (name inferred)
+inline SPELLHISTORY* SpellHistory::NewEntry() {
     SPELLHISTORY* node = this->m_freeList.Head();
 
     if (node) {
@@ -1479,6 +1472,18 @@ void SpellHistory::AddHistory(int32_t spellId, int32_t itemId, uint32_t time, ui
         node = this->m_spellHistory.NewNode(TSLIST_LINK_BEFORE, 0, SMEM_FLAG_ZEROMEMORY);
         STORM_ASSERT(node);
     }
+
+    return node;
+}
+
+// VERIFY: fb43827f manual
+// OFFSET: 0x00805230
+void SpellHistory::AddHistory(int32_t spellId, int32_t itemId, uint32_t time, uint32_t recoveryTime, int32_t category, uint32_t categoryTime, uint32_t categoryRecoveryTime, bool onHold, int32_t startRecoveryCategory, uint32_t startRecoveryTime) {
+    if (!recoveryTime && !categoryRecoveryTime && !onHold && !startRecoveryTime) {
+        return;
+    }
+
+    SPELLHISTORY* node = this->NewEntry();
 
     node->spellID = spellId;
     node->itemID = itemId;
@@ -5733,14 +5738,7 @@ int32_t Packet_SMSG_ITEM_COOLDOWN(void* param, NETMESSAGE msgId, uint32_t time, 
         if (item) {
             int32_t itemId = item->m_obj->m_entryID;
             SpellHistory& history = s_spellHistory[SPELL_HISTORY_PLAYER];
-            SPELLHISTORY* entry = history.m_freeList.Head();
-
-            if (entry) {
-                history.m_freeList.UnlinkNode(entry);
-                history.m_spellHistory.LinkToTail(entry);
-            } else {
-                entry = history.m_spellHistory.NewNode(TSLIST_LINK_BEFORE, 0, SMEM_FLAG_ZEROMEMORY);
-            }
+            SPELLHISTORY* entry = history.NewEntry();
 
             entry->spellID = spellId;
             entry->itemID = itemId;
@@ -6095,14 +6093,7 @@ void Spell_C_SetCooldownLeft(int32_t spellId, uint32_t itemId, uint32_t category
 
     if (recovery || categoryRecovery || onHold) {
         SpellHistory& history = s_spellHistory[pet];
-        SPELLHISTORY* entry = history.m_freeList.Head();
-
-        if (entry) {
-            history.m_freeList.UnlinkNode(entry);
-            history.m_spellHistory.LinkToTail(entry);
-        } else {
-            entry = history.m_spellHistory.NewNode(TSLIST_LINK_BEFORE, 0, SMEM_FLAG_ZEROMEMORY);
-        }
+        SPELLHISTORY* entry = history.NewEntry();
 
         entry->spellID = spellId;
         entry->itemID = itemId;
@@ -6817,14 +6808,7 @@ void Spell_C_PendingItemCooldownCallback(int32_t id, const WOWGUID& guid, void* 
 
                 if (recovery || categoryRecovery || onHold) {
                     SpellHistory& history = s_spellHistory[SPELL_HISTORY_PLAYER];
-                    SPELLHISTORY* entry = history.m_freeList.Head();
-
-                    if (entry) {
-                        history.m_freeList.UnlinkNode(entry);
-                        history.m_spellHistory.LinkToTail(entry);
-                    } else {
-                        entry = history.m_spellHistory.NewNode(TSLIST_LINK_BEFORE, 0, SMEM_FLAG_ZEROMEMORY);
-                    }
+                    SPELLHISTORY* entry = history.NewEntry();
 
                     entry->spellID = spellId;
                     entry->itemID = id;
@@ -7078,8 +7062,7 @@ bool Spell_C_HaveEquippedSpellItems(CGUnit_C* unit, const SpellRec* spell, bool 
         }
     }
 
-    WOWGUID none = { 0 };
-    ItemStats_C* stats = g_itemDBCache.GetRecord(item->m_obj->m_entryID, none, nullptr, nullptr, false);
+    ItemStats_C* stats = item->GetStats();
 
     if (!stats) {
         return true;
@@ -7466,8 +7449,7 @@ static bool CheckItemRequirement(const PendingSpellCast* cast, const SpellRec* s
         return false;
     }
 
-    WOWGUID none = { 0 };
-    ItemStats_C* stats = g_itemDBCache.GetRecord(item->m_obj->m_entryID, none, nullptr, nullptr, false);
+    ItemStats_C* stats = item->GetStats();
 
     if (!stats) {
         return true;

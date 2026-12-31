@@ -110,21 +110,20 @@ inline bool CHashKeyGUID::operator==(const CHashKeyGUID& key) {
     return this->m_guid == key.m_guid;
 }
 
-// Current quest-status indices;the older five-slot meanings are not copied.
-// UNKNOWN_1 triggers the unavailable-quest tutorial;2..4 obey trivial tracking.
-// Other variant causes remain unknown;NUMITEMS is the exclusive table bound.
+// Inferred names, after the icon, cursor and minimap dot of each value and the tutorial of the first;
+// the low level ones obey trivial quest tracking. NUMITEMS is the exclusive table bound.
 enum QUEST_GIVER_STATUS : uint32_t {
     QUEST_GIVER_NONE = 0,
-    QUEST_GIVER_UNKNOWN_1 = 1,
-    QUEST_GIVER_UNKNOWN_2 = 2,
-    QUEST_GIVER_UNKNOWN_3 = 3,
-    QUEST_GIVER_UNKNOWN_4 = 4,
-    QUEST_GIVER_UNKNOWN_5 = 5,
-    QUEST_GIVER_UNKNOWN_6 = 6,
-    QUEST_GIVER_UNKNOWN_7 = 7,
-    QUEST_GIVER_UNKNOWN_8 = 8,
-    QUEST_GIVER_UNKNOWN_9 = 9,
-    QUEST_GIVER_UNKNOWN_10 = 10,
+    QUEST_GIVER_UNAVAILABLE = 1,
+    QUEST_GIVER_LOW_LEVEL_AVAILABLE = 2,
+    QUEST_GIVER_LOW_LEVEL_REWARD_REPEATABLE = 3,
+    QUEST_GIVER_LOW_LEVEL_AVAILABLE_REPEATABLE = 4,
+    QUEST_GIVER_INCOMPLETE = 5,
+    QUEST_GIVER_REWARD_REPEATABLE = 6,
+    QUEST_GIVER_AVAILABLE_REPEATABLE = 7,
+    QUEST_GIVER_AVAILABLE = 8,
+    QUEST_GIVER_REWARD_NO_MINIMAP = 9,
+    QUEST_GIVER_REWARD = 10,
     QUEST_GIVER_NUMITEMS = 11,
 };
 

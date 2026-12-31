@@ -441,6 +441,14 @@ class CGGameObject_C : public CGObject_C, public CGGameObject {
     bool IsValidTargetForSpell(const WOWGUID& item, int32_t spellId) const;
     int32_t CanChangeCursor() const;
     void SetPathProgress(float progress);
+
+    // INLINED (name inferred): how far along the animation or the path is, from 0 to 1.
+    float GetPathProgress() const {
+        return this->m_gameObject->m_pathProgress * 0.000015259022f;
+    }
+
+    // Inferred name.
+    static const uint16_t PATH_PROGRESS_COMPLETE = 0xFFFF;
     void SetStorage(uint32_t* storage, uint32_t* saved);
     void ShowLootEffect();
     void StartInteraction();

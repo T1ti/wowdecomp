@@ -5829,11 +5829,11 @@ bool CGPlayer_C::CanSaveTabardNow() {
 // OFFSET: 0x006DE230
 const CGItem_C* CGPlayer_C::EquippedItemMeetSpellRequirements(const SpellRec* spell, uint32_t slotMask) {
     if ((this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_DISARMED) || (this->m_unit->unitFieldFlags2 & UNIT_FLAGS2::UNIT_FLAG2_DISARM_OFFHAND)) {
-        if (this->IsDisarmed(0)) {
+        if (this->IsDisarmed(COMBAT_MAINHAND)) {
             slotMask &= ~0x8000;
         }
 
-        if (this->IsDisarmed(1)) {
+        if (this->IsDisarmed(COMBAT_OFFHAND)) {
             slotMask &= ~0x10000;
         }
     }
@@ -6504,7 +6504,7 @@ void CGPlayer_C::HandleOnRightClick(CGUnit_C* unit, bool autoInteract) {
         return;
     }
 
-    if (unit->m_questStatus == QUEST_GIVER_STATUS::QUEST_GIVER_UNKNOWN_1) {
+    if (unit->m_questStatus == QUEST_GIVER_STATUS::QUEST_GIVER_UNAVAILABLE) {
         CGTutorial::TriggerTutorial(TUTORIAL::TUTORIAL_UNAVAILABLE_QUEST_GIVERS);
     }
 
@@ -10755,8 +10755,7 @@ uint16_t CGPlayer_C::GetSkillStep(int32_t index) const {
 // VERIFY: 975de1f5 manual
 // OFFSET: 0x006D6560
 static int32_t SoulStoneCompare(const CGItem_C* item, void* param) {
-    WOWGUID none = WOWGUID();
-    ItemStats_C* stats = g_itemDBCache.GetRecord(item->m_obj->m_entryID, none, nullptr, nullptr, false);
+    ItemStats_C* stats = item->GetStats();
 
     if (!stats) {
         return 0;
@@ -13603,13 +13602,13 @@ const CGUnitVirtualItem* CGPlayer_C::GetVirtualItem(VIRTUAL_MONSTER_SLOT slot, b
     VisibleItem_C* item = nullptr;
 
     if (slot == VIRTUAL_MONSTER_SLOT_MAINHAND) {
-        if (!ignoreDisarm && this->IsDisarmed(0)) {
+        if (!ignoreDisarm && this->IsDisarmed(COMBAT_MAINHAND)) {
             return nullptr;
         }
 
         item = &this->m_player->playerVisibleItems[INVSLOT_MAINHAND];
     } else if (slot == VIRTUAL_MONSTER_SLOT_OFFHAND) {
-        if (!ignoreDisarm && this->IsDisarmed(1)) {
+        if (!ignoreDisarm && this->IsDisarmed(COMBAT_OFFHAND)) {
             return nullptr;
         }
 
@@ -13642,13 +13641,13 @@ uint32_t CGPlayer_C::GetVirtualItemDisplayID(VIRTUAL_MONSTER_SLOT slot) const {
     VisibleItem_C* item;
 
     if (slot == VIRTUAL_MONSTER_SLOT_MAINHAND) {
-        if (this->IsDisarmed(0)) {
+        if (this->IsDisarmed(COMBAT_MAINHAND)) {
             return 0;
         }
 
         item = &this->m_player->playerVisibleItems[INVSLOT_MAINHAND];
     } else if (slot == VIRTUAL_MONSTER_SLOT_OFFHAND) {
-        if (this->IsDisarmed(1)) {
+        if (this->IsDisarmed(COMBAT_OFFHAND)) {
             return 0;
         }
 

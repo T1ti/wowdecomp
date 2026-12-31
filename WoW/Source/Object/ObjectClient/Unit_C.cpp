@@ -5756,7 +5756,7 @@ VehicleSeatRec* CGUnit_C::GetVehicleSeatRec(uint8_t seat) const {
 // VERIFY: af7909ae manual
 // OFFSET: 0x006D1DE0
 BOOL __stdcall CGUnit_C::UnitCanGossip(CGUnit_C* unit) {
-    return unit->IsQuestGiver() && unit->m_questStatus >= QUEST_GIVER_STATUS::QUEST_GIVER_UNKNOWN_2;
+    return unit->IsQuestGiver() && unit->m_questStatus >= QUEST_GIVER_STATUS::QUEST_GIVER_LOW_LEVEL_AVAILABLE;
 }
 
 // VERIFY: c178f90d manual
@@ -6506,7 +6506,7 @@ BOOL CGUnit_C::IsDisarmed(int32_t hand) const {
             return item && item->m_classID == ITEM_CLASS::ITEM_CLASS_WEAPON;
         }
 
-        if (!this->IsDisarmed(0)) {
+        if (!this->IsDisarmed(COMBAT_MAINHAND)) {
             const CGUnitVirtualItem* offhand = this->GetVirtualItem(VIRTUAL_MONSTER_SLOT_OFFHAND, true);
 
             if (offhand && offhand->m_classID == ITEM_CLASS::ITEM_CLASS_WEAPON) {
@@ -7668,7 +7668,7 @@ bool __stdcall CGUnit_C::IsSpellAllowedInArena(const SpellRec* spell) {
     if (map && map->m_instanceType == MAP_INSTANCE_TYPE::MAP_INSTANCE_TYPE_ARENA_BATTLEFIELD) {
         SPELL_ATTR4 attributes = spell->m_attributesExD;
 
-        if (!(attributes & SPELL_ATTR4::SPELL_ATTR4_IGNORE_DEFAULT_ARENA_RESTRICTIONS) && (spell->m_recoveryTime > 900000 || spell->m_categoryRecoveryTime > 900000 || (attributes & SPELL_ATTR4::SPELL_ATTR4_NOT_USABLE_IN_ARENA))) {
+        if (!(attributes & SPELL_ATTR4::SPELL_ATTR4_IGNORE_DEFAULT_ARENA_RESTRICTIONS) && (spell->m_recoveryTime > SPELL_ARENA_COOLDOWN_LIMIT_MS || spell->m_categoryRecoveryTime > SPELL_ARENA_COOLDOWN_LIMIT_MS || (attributes & SPELL_ATTR4::SPELL_ATTR4_NOT_USABLE_IN_ARENA))) {
             return false;
         }
     }
@@ -8261,7 +8261,7 @@ const CGUnitVirtualItem* CGUnit_C::GetVirtualItem(VIRTUAL_MONSTER_SLOT slot, boo
         if (this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_DISARMED) {
             this->GetVirtualItem(VIRTUAL_MONSTER_SLOT_MAINHAND, true);
 
-            if (!this->IsDisarmed(0)) {
+            if (!this->IsDisarmed(COMBAT_MAINHAND)) {
                 const CGUnitVirtualItem* offhand = this->GetVirtualItem(VIRTUAL_MONSTER_SLOT_OFFHAND, true);
 
                 if (offhand && offhand->m_classID == ITEM_CLASS::ITEM_CLASS_WEAPON) {
@@ -15932,8 +15932,7 @@ bool CGUnit_C::CheckAndReportSpellInhibitFlags(PendingSpellCast* cast, const Spe
             int32_t learn = spell->m_effectTriggerSpell[i];
 
             if (!learn) {
-                WOWGUID none = { 0 };
-                ItemStats_C* stats = g_itemDBCache.GetRecord(item->m_obj->m_entryID, none, nullptr, nullptr, false);
+                ItemStats_C* stats = item->GetStats();
 
                 if (stats) {
                     for (uint32_t j = 0; j < NUM_ITEM_SPELLS; j++) {
@@ -18589,7 +18588,7 @@ void CGUnit_C::OnFlagChanged(uint32_t oldFlags) {
         if (offHand && offHand->m_classID == ITEM_CLASS::ITEM_CLASS_WEAPON) {
             const CGUnitVirtualItem* item;
 
-            if ((((this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_DISARMED) && (this->GetVirtualItem(VIRTUAL_MONSTER_SLOT_MAINHAND, true), !this->IsDisarmed(0)) && (item = this->GetVirtualItem(VIRTUAL_MONSTER_SLOT_OFFHAND, true)) && item->m_classID == ITEM_CLASS::ITEM_CLASS_WEAPON) || (this->m_unit->unitFieldFlags2 & UNIT_FLAGS2::UNIT_FLAG2_DISARM_OFFHAND)) && this->m_sheatheState == WEAPONMODE_NORMALMODE) {
+            if ((((this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_DISARMED) && (this->GetVirtualItem(VIRTUAL_MONSTER_SLOT_MAINHAND, true), !this->IsDisarmed(COMBAT_MAINHAND)) && (item = this->GetVirtualItem(VIRTUAL_MONSTER_SLOT_OFFHAND, true)) && item->m_classID == ITEM_CLASS::ITEM_CLASS_WEAPON) || (this->m_unit->unitFieldFlags2 & UNIT_FLAGS2::UNIT_FLAG2_DISARM_OFFHAND)) && this->m_sheatheState == WEAPONMODE_NORMALMODE) {
                 CCharacterComponent::RemoveHandItem(this->m_worldModel, INVSLOT_OFFHAND, SHEATHE_NONE, false);
             } else {
                 this->AddHandItem(1);
@@ -19727,7 +19726,7 @@ void CGUnit_C::AddHandItem(int32_t hand) {
         if (this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_DISARMED) {
             this->GetVirtualItem(VIRTUAL_MONSTER_SLOT_MAINHAND, true);
 
-            if (!this->IsDisarmed(0) && (offItem = this->GetVirtualItem(VIRTUAL_MONSTER_SLOT_OFFHAND, true)) && offItem->m_classID == ITEM_CLASS::ITEM_CLASS_WEAPON) {
+            if (!this->IsDisarmed(COMBAT_MAINHAND) && (offItem = this->GetVirtualItem(VIRTUAL_MONSTER_SLOT_OFFHAND, true)) && offItem->m_classID == ITEM_CLASS::ITEM_CLASS_WEAPON) {
                 return;
             }
         }
@@ -23931,7 +23930,7 @@ void CGUnit_C::OnFlag2Changed(uint32_t oldFlags) {
             if ((this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_DISARMED)) {
                 this->GetVirtualItem(VIRTUAL_MONSTER_SLOT_MAINHAND, true);
 
-                if (!this->IsDisarmed(0)) {
+                if (!this->IsDisarmed(COMBAT_MAINHAND)) {
                     const CGUnitVirtualItem* item = this->GetVirtualItem(VIRTUAL_MONSTER_SLOT_OFFHAND, true);
 
                     if (item && item->m_classID == ITEM_CLASS::ITEM_CLASS_WEAPON) {

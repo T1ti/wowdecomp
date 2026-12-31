@@ -30,6 +30,10 @@ class CGItem {
     virtual uint32_t GetItemStaticFlags(int32_t index) const = 0;
     bool IsPetition() const;
 
+    // INLINED (name inferred)
+    bool IsWrapped() const;
+
+
     int32_t GetSpellCharges(int32_t slot) const;
     BOOL IsUsable() const;
     uint32_t GetEnchantmentId(int32_t slot);
@@ -164,6 +168,10 @@ inline int32_t CGItem::GetSpellCharges(int32_t slot) const {
 // INLINED
 inline uint32_t CGItem::GetDataSize() {
     return sizeof(CGObjectData) + sizeof(CGItemData);
+}
+
+inline bool CGItem::IsWrapped() const {
+    return (this->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED) != 0;
 }
 
 #endif

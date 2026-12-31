@@ -277,7 +277,7 @@ CEffect::CEffect() {
     this->m_mountTransition = nullptr;
     this->m_pendingCacheId = 0;
     this->m_displayId = 0;
-    this->m_itemSlot = 12;
+    this->m_itemSlot = NUM_ITEM_SLOT;
     this->m_fadeTime = 0;
     this->m_transportGuid = WOWGUID();
     this->m_startTime = 0;
@@ -314,6 +314,14 @@ void CEffect::Release() {
     }
 }
 
+// INLINED (name inferred): the model keeps a reference to the effect.
+inline void CEffect::SetModelCallbacks(void (*callback)(CM2Model*, uint32_t, uint32_t, int32_t, uint32_t, uint64_t)) {
+    this->m_refCount++;
+    this->m_model->SetLoadedCallback(&CEffect::CreateModelFromEffect, this);
+    this->m_model->SetSequenceCallback(callback, reinterpret_cast<uintptr_t>(this));
+    this->m_model->SetEventCallback(&CEffect::EffectEvent, reinterpret_cast<uintptr_t>(this));
+}
+
 // VERIFY: 07c58fd0 manual
 // OFFSET: 0x006F7C40
 void CEffect::InitFromUnit(C3Vector position, uint32_t time, int32_t spellId, const SpellVisualKitRec* kit, const SpellVisualEffectNameRec* effectName, const WOWGUID* guid, uint32_t flags, void (*callback)(CM2Model*, uint32_t, uint32_t, int32_t, uint32_t, uint64_t), uint32_t fadeTime, const SpellVisualKitModelAttachRec* attach, WOWGUID transport) {
@@ -338,10 +346,7 @@ void CEffect::InitFromUnit(C3Vector position, uint32_t time, int32_t spellId, co
     this->m_model = World::s_m2Scene->CreateModel(this->m_effectRec->m_fileName, 0);
 
     if (this->m_model) {
-        this->m_refCount++;
-        this->m_model->SetLoadedCallback(&CEffect::CreateModelFromEffect, this);
-        this->m_model->SetSequenceCallback(callback, reinterpret_cast<uintptr_t>(this));
-        this->m_model->SetEventCallback(&CEffect::EffectEvent, reinterpret_cast<uintptr_t>(this));
+        this->SetModelCallbacks(callback);
 
         if (this->m_flags & EFFECT_FLAGS::EFFECT_IGNORE_EMISSION_DISTANCE) {
             this->SetEmissionRateIgnoresDistance(1);
@@ -438,10 +443,7 @@ void CEffect::AddEffect(int32_t attachType, int32_t spellId, const SpellVisualKi
     this->m_model = World::s_m2Scene->CreateModel(effectName->m_fileName, 0);
 
     if (this->m_model) {
-        this->m_refCount++;
-        this->m_model->SetLoadedCallback(&CEffect::CreateModelFromEffect, this);
-        this->m_model->SetSequenceCallback(callback, reinterpret_cast<uintptr_t>(this));
-        this->m_model->SetEventCallback(&CEffect::EffectEvent, reinterpret_cast<uintptr_t>(this));
+        this->SetModelCallbacks(callback);
 
         if (this->m_flags & EFFECT_FLAGS::EFFECT_IGNORE_EMISSION_DISTANCE) {
             this->SetEmissionRateIgnoresDistance(1);
@@ -579,10 +581,7 @@ void CEffect::AddSpecialEffect(int32_t type, const WOWGUID& target, void (*callb
     this->m_model = World::s_m2Scene->CreateModel(this->m_effectRec->m_fileName, 0);
 
     if (this->m_model) {
-        this->m_refCount++;
-        this->m_model->SetLoadedCallback(&CEffect::CreateModelFromEffect, this);
-        this->m_model->SetSequenceCallback(callback, reinterpret_cast<uintptr_t>(this));
-        this->m_model->SetEventCallback(&CEffect::EffectEvent, reinterpret_cast<uintptr_t>(this));
+        this->SetModelCallbacks(callback);
     }
 
     this->LinkTo(&unit->m_effectList);
@@ -608,10 +607,7 @@ void CEffect::AddSpecialByPosition(int32_t type, C3Vector position, const WOWGUI
     this->m_model = World::s_m2Scene->CreateModel(this->m_effectRec->m_fileName, 0);
 
     if (this->m_model) {
-        this->m_refCount++;
-        this->m_model->SetLoadedCallback(&CEffect::CreateModelFromEffect, this);
-        this->m_model->SetSequenceCallback(callback, reinterpret_cast<uintptr_t>(this));
-        this->m_model->SetEventCallback(&CEffect::EffectEvent, reinterpret_cast<uintptr_t>(this));
+        this->SetModelCallbacks(callback);
 
         if (this->m_flags & EFFECT_FLAGS::EFFECT_IGNORE_EMISSION_DISTANCE) {
             this->SetEmissionRateIgnoresDistance(1);
@@ -658,7 +654,7 @@ void CEffect::ClearItemVisualEffect() {
         return;
     }
 
-    if (this->m_itemSlot < 12) {
+    if (this->m_itemSlot < NUM_ITEM_SLOT) {
         CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(this->m_sourceGuid, TYPE_UNIT, __FILE__, __LINE__));
 
         if (unit) {
@@ -668,7 +664,7 @@ void CEffect::ClearItemVisualEffect() {
                 CGGameUI::UnitModelUpdate(this->m_sourceGuid, UI_MODEL_UPDATE_ALL);
             }
 
-            this->m_itemSlot = 12;
+            this->m_itemSlot = NUM_ITEM_SLOT;
         }
     }
 
@@ -678,7 +674,7 @@ void CEffect::ClearItemVisualEffect() {
     }
 
     this->m_flags &= EFFECT_FLAGS::EFFECT_ITEM_VISUAL;
-    this->m_itemSlot = 12;
+    this->m_itemSlot = NUM_ITEM_SLOT;
 }
 
 // VERIFY: 9f9c444f manual
@@ -1459,10 +1455,7 @@ void CEffect::InitAtPosition(int32_t spellId, const SpellVisualKitRec* kit, cons
     this->m_model = World::s_m2Scene->CreateModel(effectName->m_fileName, 0);
 
     if (this->m_model) {
-        this->m_refCount++;
-        this->m_model->SetLoadedCallback(&CEffect::CreateModelFromEffect, this);
-        this->m_model->SetSequenceCallback(callback, reinterpret_cast<uintptr_t>(this));
-        this->m_model->SetEventCallback(&CEffect::EffectEvent, reinterpret_cast<uintptr_t>(this));
+        this->SetModelCallbacks(callback);
 
         if (this->m_flags & EFFECT_FLAGS::EFFECT_IGNORE_EMISSION_DISTANCE) {
             this->SetEmissionRateIgnoresDistance(1);
@@ -1538,7 +1531,7 @@ void CEffect::CreateProceduralEffectImpl(int32_t expireTime, float param, uint32
 // VERIFY: fc96753b manual
 // OFFSET: 0x006F82D0
 void CEffect::ApplyItemVisual() {
-    if (!(this->m_flags & EFFECT_FLAGS::EFFECT_ITEM_VISUAL) || this->m_itemSlot >= 12 || !this->m_displayId) {
+    if (!(this->m_flags & EFFECT_FLAGS::EFFECT_ITEM_VISUAL) || this->m_itemSlot >= NUM_ITEM_SLOT || !this->m_displayId) {
         return;
     }
 
