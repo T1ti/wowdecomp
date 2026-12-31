@@ -13,6 +13,9 @@
 #include "PathResources.h"
 #include "PathTerrain.h"
 
+// How far past its border a tile looks at its neighbors' floors: more than the yard that a search looks round one
+static const float PATHTILE_BORDER_REACH = 2.0f;
+
 class CPathTile {
     public:
     const int32_t m_x;

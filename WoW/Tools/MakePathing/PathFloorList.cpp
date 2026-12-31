@@ -4,26 +4,6 @@
 #include "PathingRules.h"
 #include "PathVertexPool.h"
 
-// ---- Rules of the merge
-
-// Corners nearer than this on every axis match.
-static const float JOIN_DISTANCE = 0.005f;
-// The donor's corners have to be this near to the receiver's plane.
-static const float JOIN_PLANE_DISTANCE = 1.0f / 6.0f;
-// A corner is measured by the length of the cross product of its two edges (square yards). A joint that bends inward by
-// more than the first refuses the join; a corner of less than the second, whose square is 0.001, is straight and goes.
-static const double JOIN_MAX_INWARD = 0.001;
-static const double JOIN_STRAIGHT = 0.0316227766016838;
-
-// ---- Rules of the cut
-
-// A corner this near to a plane is on it.
-static const float CUT_EPSILON = 0.05f;
-// What is left of a cutter in the room cuts nothing when one of its edges is shorter; squared.
-static const double CUT_MIN_EDGE_SQUARED = 0.001;
-// How far a joined floor's plane can pass its own corners, rounded up (JOIN_PLANE_DISTANCE)
-static const float CUT_BOX_MARGIN = 1.0f;
-
 CPathFloorList::CPathFloorList(CPathFloorTree::KIND kind, const CAaBox& box, uint8_t joinMask) : m_tree(kind, box) {
     this->m_joinMask = joinMask;
 }

@@ -89,6 +89,8 @@ class CPathMapObj : public TSHashObject<CPathMapObj, HASHKEY_STRI>, public CPath
     static void SetFloorFiles(const char* project);
     // The version of the tool that cuts all WMOs. Before any is loaded
     static void SetVersion(PATHTOOL_VERSION version);
+    // Smallest z of the normal of a walkable face in it
+    static float GetWalkableZ();
 
     struct COUNTS {
         volatile long made; // WMOs whose floors were made

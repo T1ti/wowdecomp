@@ -83,9 +83,6 @@ double GetPolygonNormalZ(const CPathPolygon& polygon) {
 
 // ---- Planes
 
-// A triangle whose cross product is shorter (square yards) does not count for a made polygon's normal.
-static const float FAN_MIN_CROSS = 0.001f;
-
 // The squares are added in the order of the arguments. C3Vector::Normalize has z, y, x.
 static float GetLength(float a, float b, float c) {
     return CMath::sqrt_(a * a + b * b + c * c);

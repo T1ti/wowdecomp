@@ -5,6 +5,7 @@
 //     -g <game>        the game's directory, with Data in it
 //     -o <project>     the project's directory: its files come before the game's, and the new ones go into it, to
 //                      World\Maps\Azeroth\Azeroth_32_48.pm4 and, beside each WMO's name, its floors (.pd4)
+//   MakePathing -c [-v <version>]                          lists the settings and constants (PathConfig.h)
 //   options:
 //     -d <directory>   more files over the game's, laid out as in its archives; several can be given, first one first
 //     -t <x_y>         only this tile, or -t <x_y-x_y> those from corner to corner; several can be given
@@ -29,17 +30,15 @@
 #include "Engine/Source/Os/System.h"
 #include "Engine/Source/Os/Time.h"
 #include "PathBuildings.h"
+#include "PathConfig.h"
 #include "PathMap.h"
 #include "PathMapObj.h"
 #include "WoW/Tools/GameArchives/GameArchives.h"
 
-// Kept of models that no tile needs right now
-static const uint64_t MODEL_MEMORY = 512 * 1024 * 1024;
-static const uint32_t MAX_THREADS = 64;
-
 struct OPTIONS {
     PATHMAPOPTIONS map;
     const char* mapObj = nullptr;
+    bool isConfig = false;
     char game[PATHDATA_MAX_NAME] = {};
     const char* locale = nullptr;
     PATHTOOL_VERSION version = PATHTOOL_3_3_5;
@@ -49,6 +48,7 @@ struct OPTIONS {
 static int32_t Usage() {
     printf("MakePathing <map> -g <game> -o <project> [options]\n"
            "MakePathing -w <wmo> -g <game> -o <project> [options]\n"
+           "MakePathing -c [-v <version>]    lists the settings and constants\n"
            "  -g <game>        the game's directory, with Data in it\n"
            "  -o <project>     the project's directory: read before the game's files, and where the new ones go\n"
            "  -d <directory>   more files over the game's; several can be given\n"
@@ -96,6 +96,11 @@ static bool ParseOptions(int32_t argc, char** argv, OPTIONS& options) {
 
         if (!option[1] || option[2]) {
             return false;
+        }
+
+        if (option[1] == 'c') {
+            options.isConfig = true;
+            continue;
         }
 
         if (option[1] == 'f') {
@@ -161,8 +166,8 @@ static bool ParseOptions(int32_t argc, char** argv, OPTIONS& options) {
         }
     }
 
-    return !options.map.map[0] != !options.mapObj && options.map.project[0] && (options.game[0] || options.directories.Count()) && options.map.threads >= 1
-        && options.map.threads <= MAX_THREADS;
+    return options.isConfig || !options.map.map[0] != !options.mapObj && options.map.project[0] && (options.game[0] || options.directories.Count()) && options.map.threads >= 1
+        && options.map.threads <= PATH_MAX_THREADS;
 }
 
 // ---- The game's files
@@ -248,15 +253,21 @@ int main(int argc, char** argv) {
         return Usage();
     }
 
+    CPathMapObj::SetVersion(options.version);
+
+    if (options.isConfig) {
+        PathConfigPrint(options.map.threads);
+        return 0;
+    }
+
     TSGrowableArray<SArchive*> archives;
     bool isDone = false;
 
     CPathMapObj::SetFloorFiles(options.map.project);
-    CPathMapObj::SetVersion(options.version);
 
     if (OpenDirectories(options, archives) && (!options.game[0] || OpenGame(options, archives))) {
         PathBuildingsLoad();
-        CPathResources resources(MODEL_MEMORY);
+        CPathResources resources(PATH_MODEL_MEMORY);
 
         if (options.mapObj) {
             isDone = MakeMapObj(options.mapObj, resources);

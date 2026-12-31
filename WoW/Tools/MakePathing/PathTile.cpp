@@ -7,8 +7,6 @@
 
 // Floors join over objects, and whatever PATHSURFACE_0x01 is.
 static const uint8_t TILE_JOIN_MASK = PATHSURFACE_EXTERIOR | PATHSURFACE_UNDER_LIQUID;
-// Past a tile's border, more than the yard that a search looks round a floor
-static const float BORDER_REACH = 2.0f;
 
 CPathTile::~CPathTile() {
     delete this->m_floors;
@@ -297,8 +295,8 @@ void CPathTile::MakeFloors() {
 // Whether a floor of a neighbor is within reach of this tile's
 bool CPathTile::IsNear(const CPathFloor* floor) const {
     const CAaBox& box = floor->m_box;
-    return box.t.x >= GetTileBorder(this->m_y, false) - BORDER_REACH && box.b.x <= GetTileBorder(this->m_y, true) + BORDER_REACH
-        && box.t.y >= GetTileBorder(this->m_x, false) - BORDER_REACH && box.b.y <= GetTileBorder(this->m_x, true) + BORDER_REACH;
+    return box.t.x >= GetTileBorder(this->m_y, false) - PATHTILE_BORDER_REACH && box.b.x <= GetTileBorder(this->m_y, true) + PATHTILE_BORDER_REACH
+        && box.t.y >= GetTileBorder(this->m_x, false) - PATHTILE_BORDER_REACH && box.b.y <= GetTileBorder(this->m_x, true) + PATHTILE_BORDER_REACH;
 }
 
 bool CPathTile::SetGround(const CPathTile* const (&neighbors)[3][3], CPathFile& file) {

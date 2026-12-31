@@ -13,10 +13,6 @@
 #include "PathPolygon.h"
 #include "PathingRules.h"
 
-static const float SIGHT_SQUARE_SIZE = 16.0f;
-// Too small to matter: the links of a WMO's own floors
-static const float SIGHT_NO_TOLERANCE = 1e-9f;
-
 static bool IsHit(const C3Ray& ray, const C3Vector* vertices, const uint16_t* indices, float tolerance) {
     float t;
     return NTempest::Intersect(ray, vertices, indices, &t, nullptr, tolerance) && t >= 0.0f && t <= 1.0f;

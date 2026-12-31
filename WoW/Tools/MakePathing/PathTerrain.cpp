@@ -259,17 +259,13 @@ class CPathCover {
         TSGrowableArray<uint32_t> modelTriangles; // for both; by object, in the order of its file
     };
 
-    enum {
-        LEVELS = 6, // squares of 32, 16, 8, 4, 2 and 1 cells
-    };
-
     int32_t m_x;
     int32_t m_y;
     const PATHGROUND& m_ground;
     PATHCELLMAP& m_map;
     TSGrowableArray<TRIANGLE> m_triangles;
     CANDIDATES m_chunks[MAP_CHUNKS_PER_AREA];
-    CANDIDATES m_levels[LEVELS];
+    CANDIDATES m_levels[PATHCELL_TREE_LEVELS];
     CPathPolygon m_polygon; // scratch
     CPathPolygon m_clipped;
     TSGrowableArray<uint16_t> m_faces;

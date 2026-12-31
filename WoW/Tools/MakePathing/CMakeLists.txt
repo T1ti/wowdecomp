@@ -4,6 +4,7 @@ add_executable(MakePathing
     MakePathing.cpp
     PathArea.cpp
     PathBuildings.cpp
+    PathConfig.cpp
     PathContacts.cpp
     PathData.cpp
     PathFile.cpp

@@ -12,6 +12,7 @@ use any of it.
 ```
 MakePathing <map> -g <game> -o <project> [options]     every tile of a map, "Azeroth" as in World\Maps
 MakePathing -w <wmo> -g <game> -o <project> [options]  one WMO's floors alone
+MakePathing -c [-v <version>]                          lists the settings and constants
 ```
 
 | Option | Meaning |
@@ -28,7 +29,13 @@ MakePathing -w <wmo> -g <game> -o <project> [options]  one WMO's floors alone
 Exit code: 0 on success, 1 when a tile failed, 2 on bad usage. What goes wrong is reported on stderr.
 
 In WowEdit: **World > Pathing Tool > Generate PM4** runs it for the tiles round the camera or the whole map, and the
-Pathing view shows the new files at once.
+Pathing view shows the new files at once. Its list has the tool's settings and constants: tree depths, leaf sizes,
+angles, distances and limits, as `-c` prints them. They are the numbers in `PathingRules.h` and in the files that need
+them; changing one means building the tool anew.
+
+The Pathing Tool shows what is in the files, a checkbox for each kind of element, behind it the color it is drawn in:
+the M2s' and the WMOs' floors by their flags, the links by their kind, the path graph, the terrain cells by their type,
+and the ground contacts. Each of these groups has one for all of it.
 
 ### What it writes
 
@@ -77,6 +84,7 @@ All 106 maps of the client together take under three minutes. One WMO needs more
 | `PathFloorLinks`, `PathSight` | Links, lines of sight |
 | `PathTerrain`, `PathContacts` | The ground and its contacts |
 | `PathPolygon`, `PathingRules.h` | Arithmetic, and the numbers of the rules |
+| `PathConfig` | The list of these numbers (`-c`) |
 | `PathFile` | Reading and writing PM4 and PD4 |
 
 The format itself (chunks, structures, flags, versions) is in `WoW/Common/PathingDefs.h`, shared with WowEdit's Pathing

@@ -72,10 +72,6 @@ class CPathContactMaker {
     void AddState(const CPathObjectDef* building, TSGrowableArray<PATHCONTACT>& contacts);
 
     private:
-    enum {
-        SQUARES = 64, // a side: where to look for the floors near a leaf
-    };
-
     struct FLOOR {
         const CPathFloor* floor;
         TSGrowableArray<C4Plane> planes; // of its edges
@@ -107,7 +103,7 @@ class CPathContactMaker {
     const PATHGROUNDBORDER& m_border;
     CPathTileSight& m_sight;
     TSFixedArray<FLOOR> m_floors; // in the file's order
-    TSGrowableArray<uint32_t> m_squares[SQUARES][SQUARES];
+    TSGrowableArray<uint32_t> m_squares[CONTACT_SEARCH_SQUARES][CONTACT_SEARCH_SQUARES];
     const CPathObjectDef* m_building = nullptr;
     TSGrowableArray<uint32_t> m_near; // the floors near the leaf
     uint32_t m_stamp = 0;
@@ -128,7 +124,7 @@ class CPathContactMaker {
 };
 
 int32_t CPathContactMaker::GetSquare(float distance) {
-    return Limit(static_cast<int32_t>(floor(distance * (SQUARES / MD_AREA_POLY_SIZE))), 0, SQUARES - 1);
+    return Limit(static_cast<int32_t>(floor(distance * (CONTACT_SEARCH_SQUARES / MD_AREA_POLY_SIZE))), 0, CONTACT_SEARCH_SQUARES - 1);
 }
 
 CPathContactMaker::CPathContactMaker(int32_t x, int32_t y, const PATHTREE& tree, const PATHGROUND& ground, const PATHGROUNDBORDER& border, CPathFloorList& floors, CPathTileSight& sight)

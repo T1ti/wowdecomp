@@ -243,8 +243,6 @@ bool CPathMapObjGroup::Load(const char* name, CPathCrc& crc, const char*& error)
 // Blizzard's files do not have that: development_54_21 lacks a link whose line of sight dips 0.0009 yards into its
 // group's box and meets a face there, and on 46_51 a cell is covered by such a face.
 void CPathMapObjGroup::QueryNode(uint32_t index, const C3Segment& segment, TSGrowableArray<uint16_t>& faces) const {
-    static const float ON_PLANE = 0.01f;
-
     if (index == CAaBspNode::Flag_NoChild) {
         return;
     }
@@ -267,7 +265,7 @@ void CPathMapObjGroup::QueryNode(uint32_t index, const C3Segment& segment, TSGro
     float start = (&segment.start.x)[axis] - node.planeDist;
     float end = (&segment.end.x)[axis] - node.planeDist;
 
-    if (fabsf(start) <= ON_PLANE || fabsf(end) <= ON_PLANE) {
+    if (fabsf(start) <= WMO_BSP_ON_PLANE || fabsf(end) <= WMO_BSP_ON_PLANE) {
         this->QueryNode(node.posChild, segment, faces);
         this->QueryNode(node.negChild, segment, faces);
     } else if (start > 0.0f && end > 0.0f) {
@@ -420,6 +418,10 @@ void CPathMapObj::SetFloorFiles(const char* project) {
 
 void CPathMapObj::SetVersion(PATHTOOL_VERSION version) {
     s_walkableZ = version == PATHTOOL_1_0 ? PATH_WALKABLE_Z_1_0 : PATH_WALKABLE_Z;
+}
+
+float CPathMapObj::GetWalkableZ() {
+    return s_walkableZ;
 }
 
 // The part of a face over (side 1) or under (-1) a level; none is left on the wrong side.

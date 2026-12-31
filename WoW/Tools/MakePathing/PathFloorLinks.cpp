@@ -4,19 +4,6 @@
 #include "PathingRules.h"
 #include "PathObjectDef.h"
 
-// The other's edge is collinear when it is this near to the plane of the floor's edge.
-static const float LINK_COLLINEAR_DISTANCE = 0.1f;
-// Over a gap, how far in front of the edge the other's may be
-static const float LINK_MAX_GAP = 1.0f;
-// The sight of a floor starts one foot over its point ...
-static const float LINK_EYE_HEIGHT = 0.33f;
-// ... and an opening is a step when less than two of its corners are within two feet of the floor's plane.
-static const float LINK_STEP_HEIGHT = 2.0f / 3.0f;
-// A portal covers another one's middle that is this near to its edge's plane, and inside it, or outside by a cross
-// product (square yards) of no more than this.
-static const float LINK_COVER_DISTANCE = 0.05f;
-static const double LINK_COVER_TOLERANCE = 0.01;
-
 // A floor as its links see it. A wall stands on each of its edges, PATH_ROOM tall, under a liquid up to the surface;
 // what of a neighbor's wall shows in the room over the floor is the opening between the two.
 struct PATHLINKFLOOR {
@@ -344,11 +331,10 @@ bool CPathFloorLinker::GetGapPortal(const PATHLINKFLOOR& from, uint32_t edge, co
     }
 
     // To where a line of 10 yards square to the plane crosses it
-    static const float LINE_LENGTH = 10.0f;
 
     for (uint32_t i = 0; i < this->m_portal.Count(); i++) {
         C3Vector& p = this->m_portal[i];
-        C3Vector end(p.x + plane.n.x * LINE_LENGTH, p.y + plane.n.y * LINE_LENGTH, p.z);
+        C3Vector end(p.x + plane.n.x * LINK_LINE_LENGTH, p.y + plane.n.y * LINK_LINE_LENGTH, p.z);
         C3Vector crossing = GetCrossing(p, GetPlaneDistance(plane, p), end, GetPlaneDistance(plane, end));
         p.x = crossing.x;
         p.y = crossing.y;
@@ -398,13 +384,12 @@ void CPathFloorLinker::AddLink(const PATHLINKFLOOR& from, uint32_t edge, const P
 
 // Those with something between LINK_MAX_GAP in front of the edge's plane and the tolerance of a collinear link behind it
 void CPathFloorLinker::FindFloorsAtEdge(const C4Plane& plane) {
-    static const float MARGIN = 0.05f; // of these boxes, against rounding
     this->m_atEdge.SetCount(0);
 
     for (uint32_t i = 0; i < this->m_near.Count(); i++) {
         const CAaBox& box = this->m_near[i]->floor->m_box;
         C3Vector middle((box.b.x + box.t.x) * 0.5f, (box.b.y + box.t.y) * 0.5f, 0.0f);
-        float reach = fabsf(plane.n.x) * (box.t.x - box.b.x) * 0.5f + fabsf(plane.n.y) * (box.t.y - box.b.y) * 0.5f + MARGIN;
+        float reach = fabsf(plane.n.x) * (box.t.x - box.b.x) * 0.5f + fabsf(plane.n.y) * (box.t.y - box.b.y) * 0.5f + LINK_BOX_MARGIN;
         float distance = GetPlaneDistance(plane, middle);
 
         if (distance - reach <= LINK_COLLINEAR_DISTANCE && distance + reach >= -LINK_MAX_GAP) {

@@ -1,4 +1,5 @@
 #include "PathFloorTree.h"
+#include "PathingRules.h"
 #include <cstring>
 
 CPathFloorTree::CPathFloorTree(KIND kind, const CAaBox& box) {
@@ -16,12 +17,12 @@ CPathFloorTree::~CPathFloorTree() {
 }
 
 CPathFloorTree::CELLS CPathFloorTree::GetCells(const CAaBox& box) {
-    // A yard more, then cut to whole yards toward zero
+    // The margin more, then cut to whole yards toward zero
     CELLS cells;
 
     for (int32_t axis = 0; axis < 3; axis++) {
-        cells.low[axis] = static_cast<int32_t>((&box.b.x)[axis] - 1.0f);
-        cells.high[axis] = static_cast<int32_t>((&box.t.x)[axis] + 1.0f);
+        cells.low[axis] = static_cast<int32_t>((&box.b.x)[axis] - FLOOR_SEARCH_MARGIN);
+        cells.high[axis] = static_cast<int32_t>((&box.t.x)[axis] + FLOOR_SEARCH_MARGIN);
     }
 
     return cells;
