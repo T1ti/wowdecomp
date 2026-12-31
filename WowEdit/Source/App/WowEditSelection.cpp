@@ -240,7 +240,7 @@ bool WowEditTakeGroundClick(float* point) {
 // ---- The drag
 
 static const float DRAG_TURN_STEP = 0.2617994f; // 15 degrees
-static const float DRAG_TURN_FINE_STEP = 0.017453292f; // 1 degree
+static const float DRAG_TURN_FINE_STEP = DEG_TO_RAD;
 // How long after its last notch a turn with the wheel alone ends, in milliseconds.
 static const uint32_t WHEEL_TURN_END_MS = 750;
 

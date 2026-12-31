@@ -421,7 +421,7 @@ uint32_t GxuFontGetMaxCharsWithinWidthAndHeight(CGxFont* face, const char* text,
 
         numLines++;
 
-        if (blockHeight + numLines * 0.00000095367431640625 < height + fontHeight) {
+        if (blockHeight + numLines * static_cast<double>(FEQUAL8_EPSILON) < height + fontHeight) {
             break;
         }
 

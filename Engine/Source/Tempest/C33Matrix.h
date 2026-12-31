@@ -37,6 +37,9 @@ class C33Matrix {
     void Scale(const C3Vector& scale);
     void Scale(float scale);
     void Scale(float x, float y, float z);
+    C3Vector Row0() const;
+    C3Vector Row1() const;
+    C3Vector Row2() const;
     bool ToEulerAnglesZYX(float& yaw, float& pitch, float& roll) const;
 
 #if defined(WOWDECOMP_TOOL_FEATURES)
@@ -71,5 +74,18 @@ C3Vector operator*=(C3Vector& v, const C33Matrix& m);
 C3Vector operator*(const C33Matrix& m, const C3Vector& v);
 C33Matrix operator/(const C33Matrix& l, float s);
 #endif
+
+// INLINED: 0.9.1 names the three (CSimpleCamera's Forward, Right and Up).
+inline C3Vector C33Matrix::Row0() const {
+    return C3Vector(this->a0, this->a1, this->a2);
+}
+
+inline C3Vector C33Matrix::Row1() const {
+    return C3Vector(this->b0, this->b1, this->b2);
+}
+
+inline C3Vector C33Matrix::Row2() const {
+    return C3Vector(this->c0, this->c1, this->c2);
+}
 
 #endif

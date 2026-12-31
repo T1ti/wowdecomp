@@ -18,19 +18,19 @@ float CSimpleCamera::FOV() const {
 // VERIFY: 98278b28 auto
 // OFFSET: 0x005FEE80
 C3Vector CSimpleCamera::Forward() const {
-    return C3Vector(this->m_facing.a0, this->m_facing.a1, this->m_facing.a2);
+    return this->m_facing.Row0();
 }
 
 // VERIFY: 8b1f5f49 auto
 // OFFSET: 0x005FEEA0
 C3Vector CSimpleCamera::Right() const {
-    return C3Vector(this->m_facing.b0, this->m_facing.b1, this->m_facing.b2);
+    return this->m_facing.Row1();
 }
 
 // VERIFY: 8ec84a54 auto
 // OFFSET: 0x005FEEC0
 C3Vector CSimpleCamera::Up() const {
-    return C3Vector(this->m_facing.c0, this->m_facing.c1, this->m_facing.c2);
+    return this->m_facing.Row2();
 }
 
 // VERIFY: 24a464c0 manual
@@ -99,14 +99,14 @@ void CSimpleCamera::SetScreenAspect(const CRect& rect) {
 // VERIFY: 6c76bf00 auto
 // OFFSET: 0x00607DF0
 static void FaceDirection(const C3Vector& direction, C3Vector& right, C3Vector& forward, C3Vector& up) {
-    if (fabs(direction.SquaredMag()) < 0.00000023841858f) {
+    if (fabs(direction.SquaredMag()) < FEQUAL_EPSILON) {
         SErrSetLastError(STORM_ERROR_INVALID_PARAMETER);
         return;
     }
 
     forward = direction;
 
-    if (fabs(forward.x * forward.x + forward.y * forward.y) < 0.00000023841858f) {
+    if (fabs(forward.x * forward.x + forward.y * forward.y) < FEQUAL_EPSILON) {
         right.x = 1.0f;
         right.y = 0.0f;
         right.z = 0.0f;
@@ -145,14 +145,14 @@ static void BuildBillboardMatrix(C33Matrix& matrix, const C3Vector& direction) {
 // VERIFY: 80ae91cc manual
 // OFFSET: 0x00607F40
 static void FaceDirectionWithRoll(const C3Vector& direction, const C3Vector& upHint, C3Vector& right, C3Vector& forward, C3Vector& up) {
-    if (fabs(direction.SquaredMag()) < 0.00000023841858f) {
+    if (fabs(direction.SquaredMag()) < FEQUAL_EPSILON) {
         SErrSetLastError(STORM_ERROR_INVALID_PARAMETER);
         return;
     }
 
     forward = direction;
 
-    if (fabs(fabs(upHint.y * forward.y + upHint.x * forward.x + upHint.z * forward.z) - 1.0f) < 0.00000023841858f) {
+    if (fabs(fabs(upHint.y * forward.y + upHint.x * forward.x + upHint.z * forward.z) - 1.0f) < FEQUAL_EPSILON) {
         right.x = 1.0f;
         right.y = 0.0f;
         right.z = 0.0f;

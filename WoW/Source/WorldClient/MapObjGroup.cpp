@@ -1660,7 +1660,7 @@ bool CMapObjGroup::VectorIntersectLiquid(const C3Segment& seg, float* t, uint32_
 
     float lengthSq = dir.z * dir.z + dir.y * dir.y + dir.x * dir.x;
 
-    if (lengthSq > 2.3841858e-7f) {
+    if (lengthSq > FEQUAL_EPSILON) {
         float invLength = 1.0f / CMath::sqrt_(lengthSq);
         dir.x *= invLength;
         dir.y *= invLength;
@@ -1712,9 +1712,9 @@ bool CMapObjGroup::VectorIntersectLiquid(const C3Segment& seg, float* t, uint32_
 
     STORM_ASSERT(liquidTiles.x<256 && liquidTiles.y<256);
 
-    if (deltaY < 2.3841858e-7f) {
+    if (deltaY < FEQUAL_EPSILON) {
         this->VectorIntersectLiquidSX(startPoint, endPoint, tileCount, tiles, sizeof(tiles));
-    } else if (fabs(deltaX) < 2.3841858e-7f) {
+    } else if (fabs(deltaX) < FEQUAL_EPSILON) {
         this->VectorIntersectLiquidSY(startPoint, endPoint, tileCount, tiles, sizeof(tiles));
     } else if (deltaY >= fabs(deltaX)) {
         this->VectorIntersectLiquidDY(startPoint, endPoint, tileCount, tiles, sizeof(tiles));

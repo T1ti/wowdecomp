@@ -11035,17 +11035,17 @@ int32_t CGPlayer_C::UpdateUnitCollisionBox(int32_t skipFitCheck, BOOL force) {
     float modelScale;
     float scale = this->GetScaledModelScale(displayInfo, modelData, &modelScale);
 
-    if (fabsf(modelData->m_collisionWidth) < 0.00000095367432f || fabsf(modelData->m_collisionHeight) < 0.00000095367432f) {
+    if (fabsf(modelData->m_collisionWidth) < FEQUAL8_EPSILON || fabsf(modelData->m_collisionHeight) < FEQUAL8_EPSILON) {
         SysMsgPrintf(SYSMSG_ERROR, SYSMSG_FILTER_MODELS, "NOCOLLISIONBOX|%s", modelData->m_ModelName);
         return 1;
     }
 
-    if (CMath::fequal(scale, 0.0f)) {
+    if (CMath::fequal8_(scale, 0.0f)) {
         SysMsgPrintf(SYSMSG_ERROR, SYSMSG_FILTER_WORLD, "ZEROSCALEUNIT|%d|%s", this->m_obj->m_entryID, this->GetUnitName(nullptr, 1));
         return 1;
     }
 
-    if (modelData->m_collisionWidth + 0.00000011920929f < 0.4167f) {
+    if (modelData->m_collisionWidth + FLT_EPSILON < 0.4167f) {
         SysMsgPrintf(SYSMSG_ERROR, SYSMSG_FILTER_WORLD, "CreatureModelData record %d (%s) collision width is too small.", displayInfo->m_modelID, modelData->m_ModelName);
     }
 

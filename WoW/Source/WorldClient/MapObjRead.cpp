@@ -233,7 +233,7 @@ CMapObjGroup* CMapObj::AttenTransVerts(CMapObjGroup* group) {
                 SMOPortalRef& ref = this->portalRefList[p + group->portalStart];
                 SMOPortal& portal = this->portalList[ref.portalIndex];
                 C3Vector onPlane = vert;
-                float side = portal.plane.n.z * vert.z + portal.plane.n.y * vert.y + portal.plane.n.x * vert.x + portal.plane.d;
+                float side = portal.plane.DistSigned(vert);
 
                 if (side > 0.001f) {
                     C3Vector end(vert.x - portal.plane.n.x, vert.y - portal.plane.n.y, vert.z - portal.plane.n.z);
@@ -247,7 +247,7 @@ CMapObjGroup* CMapObj::AttenTransVerts(CMapObjGroup* group) {
                 float dist;
 
                 if (NTempest::Intersect(onPlane, portalVerts, portal.count, portal.plane.n.MajorAxis())) {
-                    dist = portal.plane.n.z * vert.z + portal.plane.n.y * vert.y + portal.plane.n.x * vert.x + portal.plane.d;
+                    dist = portal.plane.DistSigned(vert);
 
                     if (ref.side != 1) {
                         dist = dist * -1.0f;

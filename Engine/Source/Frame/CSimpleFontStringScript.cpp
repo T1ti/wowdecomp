@@ -287,7 +287,7 @@ static int32_t Script_SetFont(lua_State* L) {
     float height = static_cast<float>(lua_tonumber(L, 3));
     float fontHeight = NDCToDDCWidth(height / (CoordinateGetAspectCompensation() * 1024.0f));
 
-    if (fontHeight <= 0.00000011920929f) {
+    if (fontHeight <= FLT_EPSILON) {
         const char* name = string->GetName();
         luaL_error(L, "ERROR: %s:SetFont(): invalid fontHeight: %f, height must be > 0", name ? name : "<unnamed>", fontHeight);
         return 0;
@@ -487,7 +487,7 @@ static int32_t Script_SetTextHeight(lua_State* L) {
     if (lua_isnumber(L, 2)) {
         float height = static_cast<float>(lua_tonumber(L, 2));
 
-        if (!(height > 0.00000011920929f)) {
+        if (!(height > FLT_EPSILON)) {
             const char* name = string->GetName();
             luaL_error(L, "%s:SetTextHeight(): invalid texHeight: %f, height must be > 0", name ? name : "<unnamed>", height);
             return 0;

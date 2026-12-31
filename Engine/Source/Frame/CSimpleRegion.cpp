@@ -450,7 +450,7 @@ static void GetOriginOffset(FRAMEPOINT origin, const C3Vector* positions, const 
             break;
     }
 
-    if (offset.x * offset.x + offset.y * offset.y > 0.00000011920929f) {
+    if (offset.x * offset.x + offset.y * offset.y > FLT_EPSILON) {
         C3Vector edge;
         edge.x = positions[3].x - positions[1].x;
         edge.y = positions[3].y - positions[1].y;
@@ -458,7 +458,7 @@ static void GetOriginOffset(FRAMEPOINT origin, const C3Vector* positions, const 
         C2Vector direction(edge);
         float length = direction.y * direction.y + direction.x * direction.x;
 
-        if (length > 0.00000023841858f) {
+        if (length > FEQUAL_EPSILON) {
             float scale = 1.0f / CMath::sqrt_(length);
             direction.x = direction.x * scale;
             direction.y = direction.y * scale;

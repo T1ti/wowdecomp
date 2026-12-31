@@ -465,7 +465,7 @@ static void Blit_Argb8888_Argb8888_A8(const C2iVector& size, const void* in, uin
 
         for (int32_t x = 0; x < size.x; x++) {
             if ((*reinterpret_cast<const uint32_t*>(&srcRow[x]) & 0xFF000000) && srcRow[x].a) {
-                dstRow[x].InterpColor(srcRow[x].a, &srcRow[x]);
+                dstRow[x].BlendRGB255_(srcRow[x].a, &srcRow[x]);
             }
         }
 

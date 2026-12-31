@@ -21,7 +21,7 @@ C2Vector::C2Vector(float x, float y) {
 void C2Vector::NormalizeSafe() {
     float length = this->y * this->y + this->x * this->x;
 
-    if (length > 0.00000023841858f) {
+    if (length > FEQUAL_EPSILON) {
         float scale = 1.0f / CMath::sqrt_(length);
         this->x = this->x * scale;
         this->y = scale * this->y;

@@ -256,7 +256,7 @@ void CSimpleSlider::SetValue(float value) {
     value = maxValue < value + this->m_valueStep ? maxValue : value;
     value = value - this->m_valueStep < this->m_baseValue ? this->m_baseValue : value;
 
-    if (this->m_valueSet && fabsf(value - this->m_value) < 0.00000023841858f) {
+    if (this->m_valueSet && fabsf(value - this->m_value) < FEQUAL_EPSILON) {
         return;
     }
 
@@ -278,7 +278,7 @@ void CSimpleSlider::SetValueStep(float step) {
 
     step = std::max(step, FLT_EPSILON);
 
-    if (fabsf(step - this->m_valueStep) < 0.00000023841858f) {
+    if (fabsf(step - this->m_valueStep) < FEQUAL_EPSILON) {
         return;
     }
 
@@ -359,7 +359,7 @@ void CSimpleSlider::SetMinMaxValues(float min, float max) {
 
     float range = max - min;
 
-    if (this->m_rangeSet && fabsf(range - this->m_range) < 0.00000023841858f && fabsf(this->m_baseValue - min) < 0.00000023841858f) {
+    if (this->m_rangeSet && fabsf(range - this->m_range) < FEQUAL_EPSILON && fabsf(this->m_baseValue - min) < FEQUAL_EPSILON) {
         return;
     }
 

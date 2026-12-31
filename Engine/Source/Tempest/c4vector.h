@@ -14,6 +14,7 @@ class C4Vector {
     /* 000C */ float w;
 
     C4Vector() = default;
+    C4Vector(float x, float y, float z, float w) : x(x), y(y), z(z), w(w) {}
     C4Vector(const CImVector& color);
     void NormalizeSafe();
 };

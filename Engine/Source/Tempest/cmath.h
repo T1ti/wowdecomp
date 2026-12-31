@@ -12,7 +12,15 @@ static const float HALF_PI = 1.5707964f;
 static const float TWO_PI = 6.2831855f;
 static const float DEG_TO_RAD = 0.017453292f; // PI / 180
 static const float RAD_TO_DEG = 57.29578f; // 180 / PI
+static const float ONE_OVER_PI = 0.31830987f; // 1 / PI
+static const float LN_2 = 0.69314718f; // log2 to the natural logarithm
 static const float ONE_OVER_255 = 0.0039215689f; // Scales a byte (color channel, progress) to 0..1
+
+// How near is equal, in float steps at 1.0: two of them for fequal_, eight for fequal8_ (0.5.3, 0.9.1; names of the
+// constants inferred). Lengths under the first count as none.
+static const float FEQUAL_EPSILON = 2.0f * FLT_EPSILON;
+static const float FEQUAL4_EPSILON = 4.0f * FLT_EPSILON;
+static const float FEQUAL8_EPSILON = 8.0f * FLT_EPSILON;
 
 enum : uint32_t {
     rexp = 0x3F800000, // Float exponent bias, encoded as the bits of 1.0f.
@@ -26,7 +34,7 @@ class CMath {
     static float cos_(float x);
     static double exp_(float x);
     static double exp2_(double x);
-    static bool fequal(float a, float b);
+    static bool fequal8_(float a, float b); // name from 0.9.1
     static bool finite_(float x) {
         return std::isfinite(x);
     }
@@ -43,7 +51,7 @@ class CMath {
     static uint32_t fuint_(float r);
     static uint32_t fuint_n(float r);
     static double log2_(double x);
-    static bool fnotequal(float a, float b);
+    static bool fnotequal8_(float a, float b); // name inferred, after fequal8_
     static bool fequal_(float a, float b);
     static bool fequalz_(float a, float b, float z);
     static bool fnotequal_(float a, float b);
@@ -58,6 +66,50 @@ class CMath {
     static float sqrt_(float x);
     static uint32_t sqrt_(uint32_t n);
     static float sqrtinv_(float x);
+#if defined(WOWDECOMP_TOOL_FEATURES)
+    // Not in the 3.3.5a binary: the rest of 0.5.3's toolbox (0x0049A1B0-0x0049B140), atan2_ and clamp_ from 0.9.1.
+    static float atan2_(float y, float x);
+    static float clamp_(float x, float min, float max);
+    // The smallest, middle, largest and mean value, and largest less smallest
+    static int32_t min_(int32_t a, int32_t b, int32_t c);
+    static int32_t med_(int32_t a, int32_t b, int32_t c);
+    static int32_t max_(int32_t a, int32_t b, int32_t c);
+    static int32_t span_(int32_t a, int32_t b, int32_t c);
+    static int32_t mean_(int32_t a, int32_t b, int32_t c);
+    static int32_t min_(int32_t a, int32_t b, int32_t c, int32_t d, int32_t e);
+    static int32_t med_(int32_t a, int32_t b, int32_t c, int32_t d, int32_t e);
+    static int32_t max_(int32_t a, int32_t b, int32_t c, int32_t d, int32_t e);
+    static int32_t span_(int32_t a, int32_t b, int32_t c, int32_t d, int32_t e);
+    static int32_t mean_(int32_t a, int32_t b, int32_t c, int32_t d, int32_t e);
+    static void normalize_(float& x, float& y);
+    static void normalize_(float& x, float& y, float& z);
+    static void normalize_(double& x, double& y);
+    static void normalize_(double& x, double& y, double& z);
+    // split_, but a whole negative number comes out one lower, with a fraction of 1.
+    static void splitr_(float r, float& frac, float& whole);
+    static void splitr_(double lr, double& frac, double& whole);
+    // From 0 to 1: at a, between a and b, straight from a to b, and smoothly
+    static float step_(float x, float a);
+    static float pulse_(float x, float a, float b);
+    static float bstep_(float x, float a, float b);
+    static float smoothstep_(float x, float a, float b);
+    static double gammai_(float x, float g);
+    static double gamma_(float x, float g);
+    // Bend x from 0 to 1: bias_ to g at a half, gain_ on both sides of it. 0.5 changes nothing.
+    static double bias_(float x, float g);
+    static double gain_(float x, float g);
+    // sin(pi * x) / (pi * x)
+    static float sinc_(float x);
+    static float sinc_(float x, float a);
+    static double sinc_(double x);
+    static double sinc_(double x, double a);
+    // A Catmull-Rom curve through n knots, at x from 0 (the second one) to 1 (the last but one)
+    static float spline_(float x, const float* knot, uint32_t n);
+    static double spline_(double x, const double* knot, uint32_t n);
+    // Whether a ray from (x, y, z) along the unit vector (dx, dy, dz) meets a sphere around the origin; r2: its squared
+    // radius
+    static bool xsectunitsphere_(double x, double y, double z, double dx, double dy, double dz, double r2);
+#endif
 #if defined(WOWDECOMP_ASSERTIONS)
     // Assertion builds only (12213 and 3.0.2 keep it, the 3.3.5a Windows release compiles it out). Name from the 4.1
     // Mac symbols (CMath::checkfloats(float*, unsigned int, char*, float, float)).
@@ -111,7 +163,7 @@ inline bool CMath::fnotequal_(float a, float b) {
 inline float CMath::cos_(float x) {
     float frac;
     int32_t whole;
-    CMath::split_(x * 0.31830987f, &frac, &whole);
+    CMath::split_(x * ONE_OVER_PI, &frac, &whole);
 
     float result = 1.0f - frac * ((6.0f - 4.0f * frac) * frac);
 

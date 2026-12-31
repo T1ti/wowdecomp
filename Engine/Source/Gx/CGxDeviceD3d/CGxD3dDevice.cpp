@@ -16,6 +16,7 @@
 #include "Engine/Source/Storm/H/storm.h"
 #include "ThirdParty/nvapi/nvapi.h"
 #include "Engine/Source/ShaderEffect/Types.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "GameVersion.h"
 
 typedef IDirect3D9* (WINAPI* Direct3DCreate9Proc)(UINT sdkVersion);
@@ -784,7 +785,7 @@ void CGxDeviceD3d::XformSetProjection(const C44Matrix& matrix) {
 
     C44Matrix projNative = matrix;
 
-    if (!(fabs(projNative.c3 - 1.0f) < 0.00000023841858f) && !(fabs(projNative.c3) < 0.00000023841858f)) {
+    if (!(fabs(projNative.c3 - 1.0f) < FEQUAL_EPSILON) && !(fabs(projNative.c3) < FEQUAL_EPSILON)) {
         projNative *= 1.0f / projNative.c3;
     }
 

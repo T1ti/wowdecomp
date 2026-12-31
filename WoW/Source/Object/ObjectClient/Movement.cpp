@@ -341,7 +341,7 @@ int32_t CMovement_C::Interpolate(uint32_t now, uint32_t elapsed, C3Vector* posit
         float dy = interpolated.y - this->m_position.y;
         float maxDistance = elapsed * 0.001f * 60.0f;
 
-        if (dx * dx + dy * dy + 0.00000095367432f <= maxDistance * maxDistance) {
+        if (dx * dx + dy * dy + FEQUAL8_EPSILON <= maxDistance * maxDistance) {
             *position = interpolated;
         } else {
             this->m_moveFlags2 &= ~MOVEFLAG2_INTERPOLATED_MOVEMENT;
@@ -486,11 +486,11 @@ void CMovement_C::SetInterpolation(uint32_t time) {
         this->m_moveFlags2 |= MOVEFLAG2_INTERPOLATED_MOVEMENT;
     }
 
-    if (CMath::fnotequal(this->m_facing, next->facing)) {
+    if (CMath::fnotequal8_(this->m_facing, next->facing)) {
         this->m_moveFlags2 |= MOVEFLAG2_INTERPOLATED_TURNING;
     }
 
-    if ((this->m_flags & MOVEMENTFLAG_SWIMMING_OR_FLYING_MASK) && CMath::fnotequal(this->m_pitch, next->pitch)) {
+    if ((this->m_flags & MOVEMENTFLAG_SWIMMING_OR_FLYING_MASK) && CMath::fnotequal8_(this->m_pitch, next->pitch)) {
         this->m_moveFlags2 |= MOVEFLAG2_INTERPOLATED_PITCHING;
     }
 
@@ -1199,7 +1199,7 @@ void CMovement_C::OnChangeSeatsOnControlledVehicleLocal(uint32_t eventTime, WOWG
 void CMovement_C::SetCollisionBox(float width, float height, float scale, float referenceScale, BOOL force) {
     float stepUpScale = 1.0f;
 
-    if (!(fabs(referenceScale) < 2.3841858e-7f)) {
+    if (!(fabs(referenceScale) < FEQUAL_EPSILON)) {
         stepUpScale = scale / referenceScale;
     }
 
@@ -1550,7 +1550,7 @@ void CMovement_C::Launch(const C2Vector& direction, float speed, float verticalS
 
         float lengthSq = this->m_moveDir2D.y * this->m_moveDir2D.y + this->m_moveDir2D.x * this->m_moveDir2D.x;
 
-        if (lengthSq > 2.3841858e-7f) {
+        if (lengthSq > FEQUAL_EPSILON) {
             float scale = 1.0f / CMath::sqrt_(lengthSq);
             this->m_moveDir2D.x = this->m_moveDir2D.x * scale;
             this->m_moveDir2D.y = scale * this->m_moveDir2D.y;
@@ -1981,7 +1981,7 @@ void CMovement_C::RemoveFromMoversList(BOOL stopSpline) {
     if (this->m_flags & MOVEMENTFLAG_HOVER) {
         float height;
 
-        if (!this->GetCurrentHoverHeight(&height, nullptr, nullptr) || CMath::fnotequal(height, this->m_hoverHeight)) {
+        if (!this->GetCurrentHoverHeight(&height, nullptr, nullptr) || CMath::fnotequal8_(height, this->m_hoverHeight)) {
             return;
         }
     }

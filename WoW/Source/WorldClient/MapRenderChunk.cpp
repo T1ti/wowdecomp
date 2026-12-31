@@ -315,7 +315,7 @@ void CMapRenderChunk::AddBatch(CMapChunk* chunk1, CMapChunk* chunk2, C3Vector* p
         box |= chunk2->bbox;
     }
 
-    C3Vector diagonal = box.t - box.b;
+    C3Vector diagonal = box.Diagonal();
     this->m_sphere.r = CMath::sqrt_(diagonal.SquaredMag()) * 0.5f;
     C3Vector center = box.t + box.b;
     center *= 0.5f;

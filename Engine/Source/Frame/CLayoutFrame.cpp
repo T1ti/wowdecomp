@@ -728,7 +728,7 @@ bool CLayoutFrame::SetLayoutScale(float scale, bool force) {
         return false;
     }
 
-    if ((force || fabs(scale - this->m_layoutScale) >= 0.00000023841858f) && scale > 0.00000011920929f) {
+    if ((force || fabs(scale - this->m_layoutScale) >= FEQUAL_EPSILON) && scale > FLT_EPSILON) {
         this->m_layoutScale = scale;
         this->m_rect = { 0.0f, 0.0f, 0.0f, 0.0f };
         this->m_layoutFlags &= ~LayoutFlags::LAYOUT_RECT_VALID;
@@ -742,7 +742,7 @@ bool CLayoutFrame::SetLayoutScale(float scale, bool force) {
 // VERIFY: f0599e98 auto
 // OFFSET: 0x00489F20
 bool CLayoutFrame::SetLayoutDepth(float depth, bool force) {
-    if (!force && fabs(depth - this->m_layoutDepth) < 0.00000023841858f) {
+    if (!force && fabs(depth - this->m_layoutDepth) < FEQUAL_EPSILON) {
         return false;
     }
 

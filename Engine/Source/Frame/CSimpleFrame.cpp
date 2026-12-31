@@ -30,6 +30,7 @@
 #include "Engine/Source/Tempest/CRect.h"
 #include "Engine/Source/lua-5.1/src/lauxlib.h"
 #include "Engine/Source/lua-5.1/src/lua.h"
+#include "Engine/Source/Tempest/cmath.h"
 
 // STATIC: 0x00AC154C
 int32_t CSimpleFrame::s_metatable = LUA_NOREF;
@@ -776,7 +777,7 @@ void CSimpleFrame::NotifyDelayedLoad() {
 // VERIFY: 4b524082 auto
 // OFFSET: 0x0048F580
 bool CSimpleFrame::SetFrameScale(float scale, bool force) {
-    if ((!force && fabs(scale - this->m_frameScale) < 0.00000023841858f) || scale == 0.0f) {
+    if ((!force && fabs(scale - this->m_frameScale) < FEQUAL_EPSILON) || scale == 0.0f) {
         return false;
     }
 
@@ -787,7 +788,7 @@ bool CSimpleFrame::SetFrameScale(float scale, bool force) {
 // VERIFY: 00115b9e auto
 // OFFSET: 0x0048F5D0
 bool CSimpleFrame::SetFrameDepth(float depth, bool force) {
-    if (!force && fabs(depth - this->m_depth) < 0.00000023841858f) {
+    if (!force && fabs(depth - this->m_depth) < FEQUAL_EPSILON) {
         return false;
     }
 
@@ -961,7 +962,7 @@ void CSimpleFrame::OnFrameSizeChanged(const CRect& rect) {
     this->m_hitRect.minY = this->m_hitRectInsets.minY * this->m_layoutScale + this->m_rect.minY;
     this->m_hitRect.maxY = this->m_rect.maxY - this->m_hitRectInsets.maxY * this->m_layoutScale;
 
-    if (fabs(rect.maxX - rect.minX - (this->m_rect.maxX - this->m_rect.minX)) >= 0.00000023841858f || fabs(rect.maxY - rect.minY - (this->m_rect.maxY - this->m_rect.minY)) >= 0.00000023841858f) {
+    if (fabs(rect.maxX - rect.minX - (this->m_rect.maxX - this->m_rect.minX)) >= FEQUAL_EPSILON || fabs(rect.maxY - rect.minY - (this->m_rect.maxY - this->m_rect.minY)) >= FEQUAL_EPSILON) {
         if (this->m_backdropGenerator) {
             this->m_backdropGenerator->Generate(&this->m_rect);
         }
@@ -1806,7 +1807,7 @@ bool CSimpleFrame::UpdateScale(bool force) {
         scale *= this->m_parent->m_layoutScale;
     }
 
-    if ((!force && fabs(scale - this->m_layoutScale) < 0.00000023841858f) || scale == 0.0f) {
+    if ((!force && fabs(scale - this->m_layoutScale) < FEQUAL_EPSILON) || scale == 0.0f) {
         return false;
     }
 
@@ -1847,7 +1848,7 @@ void CSimpleFrame::UpdateAlpha() {
 bool CSimpleFrame::UpdateDepth(bool force) {
     float depth = this->m_parentDepth + this->m_depth;
 
-    if (!force && fabs(depth - this->m_layoutDepth) < 0.00000023841858f) {
+    if (!force && fabs(depth - this->m_layoutDepth) < FEQUAL_EPSILON) {
         return false;
     }
 
@@ -1860,7 +1861,7 @@ bool CSimpleFrame::UpdateDepth(bool force) {
     for (SIMPLEFRAMENODE* node = this->m_children.Head(); node; node = this->m_children.Next(node)) {
         CSimpleFrame* child = node->frame;
 
-        if (force || fabs(depth - child->m_parentDepth) >= 0.00000023841858f) {
+        if (force || fabs(depth - child->m_parentDepth) >= FEQUAL_EPSILON) {
             child->m_parentDepth = depth;
             child->UpdateDepth(force);
         }

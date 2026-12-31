@@ -2268,7 +2268,7 @@ uint32_t World::TriDataToFacetData(void* unused, FacetData* facets, WOWGUID guid
                 facet->plane.n.z *= scale;
             }
 
-            facet->plane.d = -(facet->vertices[0].z * facet->plane.n.z + facet->vertices[0].y * facet->plane.n.y + facet->vertices[0].x * facet->plane.n.x);
+            facet->plane.d = -(C3Vector::Dot(facet->vertices[0], facet->plane.n));
 
 #if defined(WOWDECOMP_ASSERTIONS)
             // Assertion builds only. 12213 builds the facets in two loops and checks each (World.cpp:2726 on d alone,

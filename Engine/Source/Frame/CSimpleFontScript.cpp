@@ -10,6 +10,7 @@
 #include "Engine/Source/FrameXML/LoadXML.h"
 #include "Engine/Source/lua-5.1/src/lauxlib.h"
 #include "Engine/Source/lua-5.1/src/lua.h"
+#include "Engine/Source/Tempest/cmath.h"
 
 // VERIFY: 5882a621 auto
 // OFFSET: 0x004A3940
@@ -272,7 +273,7 @@ int32_t CSimpleFont_SetSpacing(const char* name, CSimpleFont* font, lua_State* L
         float value = static_cast<float>(lua_tonumber(L, 2));
         float spacing = NDCToDDCWidth(value / (CoordinateGetAspectCompensation() * 1024.0f));
 
-        if (!(fabsf(spacing - font->m_spacing) < 0.00000023841858f) || !(font->m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_SPACING_PRESENT)) {
+        if (!(fabsf(spacing - font->m_spacing) < FEQUAL_EPSILON) || !(font->m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_SPACING_PRESENT)) {
             font->m_flags |= FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_SPACING_PRESENT | FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_SPACING_UPDATE;
             font->m_spacing = spacing;
         }

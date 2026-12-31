@@ -617,7 +617,7 @@ void CGMailInfo::UpdatePendingMail(float elapsed) {
             float remaining = sender.m_timeLeft - elapsed;
             sender.m_timeLeft = remaining > 0.0f ? remaining : 0.0f;
 
-            if (fabs(sender.m_timeLeft) < 0.00000023841858f) {
+            if (fabs(sender.m_timeLeft) < FEQUAL_EPSILON) {
                 FrameScript_SignalEvent(SCRIPT_EVENT_UPDATE_PENDING_MAIL, nullptr);
             }
         }
@@ -627,7 +627,7 @@ void CGMailInfo::UpdatePendingMail(float elapsed) {
         float remaining = CGMailInfo::m_nextMailTime - elapsed;
         CGMailInfo::m_nextMailTime = remaining > 0.0f ? remaining : 0.0f;
 
-        if (fabs(CGMailInfo::m_nextMailTime) < 0.00000023841858f) {
+        if (fabs(CGMailInfo::m_nextMailTime) < FEQUAL_EPSILON) {
             FrameScript_SignalEvent(SCRIPT_EVENT_UPDATE_PENDING_MAIL, nullptr);
         }
     }
@@ -1053,7 +1053,7 @@ void CGMailInfo::MarkAsRead(uint32_t index) {
     CGMailInfo::m_inbox.m_data[index]->m_flags |= MailboxMessageInfo::FLAGS::READ;
     CGMailInfo::UpdateRecentSenders();
 
-    if (fabs(CGMailInfo::m_nextMailTime) < 0.00000023841858f) {
+    if (fabs(CGMailInfo::m_nextMailTime) < FEQUAL_EPSILON) {
         uint32_t i;
 
         for (i = 0; i < CGMailInfo::m_numInboxItems; i++) {
@@ -1559,7 +1559,7 @@ static int32_t Script_GetSendMailCOD(lua_State* L) {
 // VERIFY: 8c50aec0 manual
 // OFFSET: 0x0056F350
 static int32_t Script_HasNewMail(lua_State* L) {
-    if (fabsf(CGMailInfo::m_nextMailTime) >= 2.3841858e-7f) {
+    if (fabsf(CGMailInfo::m_nextMailTime) >= FEQUAL_EPSILON) {
         lua_pushnil(L);
     } else {
         lua_pushnumber(L, 1.0);

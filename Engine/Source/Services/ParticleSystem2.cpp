@@ -353,7 +353,7 @@ void CParticleEmitter2::SetZsource(float zsource) {
 void CParticleEmitter2::SetFollowParams(float speed1, float scale1, float speed2, float scale2) {
     float speedDelta = speed2 - speed1;
 
-    if (fabs(speedDelta) < 0.00000023841858f) {
+    if (fabs(speedDelta) < FEQUAL_EPSILON) {
         this->m_followSlope = 0.0f;
         this->m_followIntercept = 0.0f;
         return;
@@ -548,7 +548,7 @@ void CParticleEmitter2::CreateParticle(CParticle2_Model& particle, float time, c
         C3Vector axis(rotation.a0, rotation.a1, rotation.a2);
         float lengthSq = axis.y * axis.y + axis.z * axis.z + axis.x * axis.x;
 
-        if (lengthSq > 0.00000023841858f) {
+        if (lengthSq > FEQUAL_EPSILON) {
             float scale = CMath::sqrtinv_(lengthSq);
             rotation.a0 = axis.x * scale;
             rotation.a1 = axis.y * scale;
@@ -827,7 +827,7 @@ void CParticleEmitter2::RenderParticlesPrep(const C44Matrix* frameOfReference, c
 
     s_billboardXform = C33Matrix(s_particleXform);
 
-    if ((this->m_flags & CParticleEmitter2::RUNTIME_FLAGS::LOCAL_SPACE) && fabs(this->m_xformScale) >= 0.00000023841858f) {
+    if ((this->m_flags & CParticleEmitter2::RUNTIME_FLAGS::LOCAL_SPACE) && fabs(this->m_xformScale) >= FEQUAL_EPSILON) {
         s_billboardXform.Scale(1.0f / this->m_xformScale);
     }
 
@@ -837,7 +837,7 @@ void CParticleEmitter2::RenderParticlesPrep(const C44Matrix* frameOfReference, c
 
     float lengthSq = this->m_billboardAxis.z * this->m_billboardAxis.z + this->m_billboardAxis.y * this->m_billboardAxis.y + this->m_billboardAxis.x * this->m_billboardAxis.x;
 
-    if (lengthSq > 0.00000023841858f) {
+    if (lengthSq > FEQUAL_EPSILON) {
         float scale = 1.0f / CMath::sqrt_(lengthSq);
         this->m_billboardAxis.x = this->m_billboardAxis.x * scale;
         this->m_billboardAxis.y = this->m_billboardAxis.y * scale;
@@ -1594,7 +1594,7 @@ int32_t CParticleEmitter2::BuildVertex(const CParticle2& particle, ParticleVerte
         int32_t row = headCell >> this->m_textureCellShift;
         float v = row * this->m_textureCellHeight;
 
-        if ((flags & CParticleEmitter2::RUNTIME_FLAGS::VELOCITY_ALIGNED_HEAD) && particle.m_velocity.z * particle.m_velocity.z + particle.m_velocity.y * particle.m_velocity.y + particle.m_velocity.x * particle.m_velocity.x > 0.00000023841858f) {
+        if ((flags & CParticleEmitter2::RUNTIME_FLAGS::VELOCITY_ALIGNED_HEAD) && particle.m_velocity.z * particle.m_velocity.z + particle.m_velocity.y * particle.m_velocity.y + particle.m_velocity.x * particle.m_velocity.x > FEQUAL_EPSILON) {
             C3Vector reverse(-particle.m_velocity.x, -particle.m_velocity.y, -particle.m_velocity.z);
             C3Vector direction = TransformDirection(reverse, s_particleXform);
             C2Vector flat(direction);
@@ -1603,7 +1603,7 @@ int32_t CParticleEmitter2::BuildVertex(const CParticle2& particle, ParticleVerte
             float directionSq = direction.y * direction.y + direction.z * direction.z + direction.x * direction.x;
             float inv = 0.0f;
 
-            if (flatSq > 0.00000023841858f) {
+            if (flatSq > FEQUAL_EPSILON) {
                 inv = 1.0f / CMath::sqrt_(flatSq);
             }
 
@@ -1611,7 +1611,7 @@ int32_t CParticleEmitter2::BuildVertex(const CParticle2& particle, ParticleVerte
             float axisY = flat.y * inv;
             C2Vector size = scale;
 
-            if (0.00000023841858f < inv) {
+            if (FEQUAL_EPSILON < inv) {
                 size.x = 1.0f / CMath::sqrt_(directionSq) / inv * scale.x;
             }
 
@@ -1800,7 +1800,7 @@ void CParticleEmitter2::DetermineIfSimple() {
     }
 
     for (uint32_t i = 0; i < scaleTrack->m_values.count; i++) {
-        if (CMath::fnotequal(scaleTrack->m_values[i].x, scaleTrack->m_values[i].y)) {
+        if (CMath::fnotequal8_(scaleTrack->m_values[i].x, scaleTrack->m_values[i].y)) {
             return;
         }
     }
@@ -2406,7 +2406,7 @@ void CParticleEmitter2::Update(float deltaTime, const C44Matrix& transform, cons
         this->m_childEmitters[i]->UpdateXform(transform, viewPos, frameOfReference);
     }
 
-    if (fabs(deltaTime) < 0.00000023841858f) {
+    if (fabs(deltaTime) < FEQUAL_EPSILON) {
         this->m_flags |= CParticleEmitter2::RUNTIME_FLAGS::UNKNOWN_00000100;
         return;
     }
@@ -2844,7 +2844,7 @@ void CSphereParticleEmitter::CreateParticle(CParticle2& particle, float time, co
         direction = C3Vector(particle.m_position.x, particle.m_position.y, particle.m_position.z - this->m_particle.zsource);
         float lengthSq = direction.y * direction.y + direction.x * direction.x + direction.z * direction.z;
 
-        if (lengthSq > 0.00000023841858f) {
+        if (lengthSq > FEQUAL_EPSILON) {
             float scale = CMath::sqrtinv_(lengthSq);
             direction.x = direction.x * scale;
             direction.y = direction.y * scale;
@@ -2909,7 +2909,7 @@ void CSplineParticleEmitter::SetHeight(float height) {
         }
     }
 
-    if (fabs(end - this->m_end) >= 0.00000023841858f) {
+    if (fabs(end - this->m_end) >= FEQUAL_EPSILON) {
         this->m_end = end;
         this->m_emitAtEnd = 1;
         this->m_particle.emissionRate = end * this->m_requestedEmissionRate;

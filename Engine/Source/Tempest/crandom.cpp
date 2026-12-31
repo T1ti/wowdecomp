@@ -96,7 +96,7 @@ float CRandom::realg_(CRndSeed& seed) {
     float angle = CRandom::ufloat_(seed) * TWO_PI;
     float s = sinf(angle);
     float c = cosf(angle);
-    float r = CMath::sqrt_(static_cast<float>(CMath::log2_(u)) * 0.69314718f * -2.0f);
+    float r = CMath::sqrt_(static_cast<float>(CMath::log2_(u)) * LN_2 * -2.0f);
 
     s_spare = s * r;
     return r * c;
@@ -165,6 +165,11 @@ float __stdcall CRandom::ufloat_(float range, CRndSeed& seed) {
 // Not in the 3.3.5a binary: names, signatures and bodies from 0.5.3. Most are still in Blizzard's Tempest in 2019 (the
 // Warcraft III World Editor): the library had them all along, the linker left them out of the client.
 
+static const double LTWO_PI = 6.28318530718; // 0.5.3 has no more digits
+static const double LLN_2 = 0.6931471805599453;
+
+static const uint32_t SEED_MULTIPLIER = 31277; // (name inferred)
+
 uint32_t CRandom::Seed(const char* password) {
     STORM_ASSERT(password != nullptr);
 
@@ -172,7 +177,7 @@ uint32_t CRandom::Seed(const char* password) {
     uint32_t result = static_cast<uint8_t>(password[0]);
 
     for (uint32_t i = 1; i < length; i++) {
-        result = (result ^ (31277 * result)) + static_cast<uint8_t>(password[i]);
+        result = (result ^ (SEED_MULTIPLIER * result)) + static_cast<uint8_t>(password[i]);
     }
 
     return result;
@@ -195,7 +200,7 @@ static float RandomMantissaF(CRndSeed& seed) { // (name inferred)
 }
 
 float CRandom::reale_(CRndSeed& seed) {
-    return static_cast<float>(CMath::log2_(2.0f - RandomMantissaF(seed)) * -0.69314718f);
+    return static_cast<float>(CMath::log2_(2.0f - RandomMantissaF(seed)) * -LN_2);
 }
 
 float CRandom::reale_(float mean, CRndSeed& seed) {
@@ -203,7 +208,7 @@ float CRandom::reale_(float mean, CRndSeed& seed) {
 }
 
 double CRandom::lreale_(CRndSeed& seed) {
-    return CMath::log2_(2.0 - RandomMantissa(seed)) * -0.6931471805599453;
+    return CMath::log2_(2.0 - RandomMantissa(seed)) * -LLN_2;
 }
 
 double CRandom::lreale_(double mean, CRndSeed& seed) {
@@ -220,8 +225,8 @@ double CRandom::lrealg_(CRndSeed& seed) {
     }
 
     double u = 2.0 - RandomMantissa(seed);
-    double angle = (RandomMantissa(seed) - 1.0) * 6.28318530718;
-    double r = sqrt(CMath::log2_(u) * -1.386294361119891);
+    double angle = (RandomMantissa(seed) - 1.0) * LTWO_PI;
+    double r = sqrt(CMath::log2_(u) * (-2.0 * LLN_2));
 
     cache = sin(angle) * r;
     return r * cos(angle);
@@ -421,10 +426,19 @@ void CRandom::shuffle_(double* buf, uint32_t count, CRndSeed& seed) {
     Shuffle(buf, count, seed);
 }
 
+static const uint32_t RNDTABLE_BITS = 6; // of an index into s_rndTable
+static const uint32_t RNDTABLE_MASK = ARRSIZE(s_rndTable) - 1;
+
 uint32_t CRandom::lattice_(int32_t x) {
     uint32_t v = static_cast<uint32_t>(x);
     v ^= _rotl(v, 11) ^ _rotl(v, 21);
-    return s_rndTable[v & 0x3F] ^ _rotl(s_rndTable[(v >> 6) & 0x3F], 1) ^ _rotl(s_rndTable[(v >> 12) & 0x3F], 2) ^ _rotl(s_rndTable[(v >> 18) & 0x3F], 3);
+    uint32_t result = 0;
+
+    for (int32_t i = 0; i < 4; i++) {
+        result ^= _rotl(s_rndTable[(v >> (RNDTABLE_BITS * i)) & RNDTABLE_MASK], i);
+    }
+
+    return result;
 }
 
 uint32_t CRandom::lattice_(int32_t x, int32_t y) {
@@ -537,7 +551,9 @@ struct SNoiseEdge {
     float slopeAB;
 };
 
-// What each four bits of a lattice number are, by the lowest one.
+// What each four bits of a lattice number are in three dimensions, by the lowest one.
+static const uint32_t NOISE_MASK = 0xF;
+
 enum NOISE_BITS {
     NOISE_XYZ = 0,
     NOISE_YZ = 4,
@@ -550,15 +566,15 @@ enum NOISE_BITS {
 };
 
 static float BlendSlope(uint32_t v0, uint32_t v1, uint32_t bits, uint32_t slopeBits, const SNoiseCurve& curve) {
-    uint32_t s0 = (v0 >> bits) & 0xF;
-    uint32_t s1 = (v1 >> bits) & 0xF;
-    return fr4d[static_cast<int32_t>(s1 - s0)] * curve.p + fr4s[(v0 >> slopeBits) & 0xF] * curve.d0 + fr4s[(v1 >> slopeBits) & 0xF] * curve.d1 + fr4s[s0];
+    uint32_t s0 = (v0 >> bits) & NOISE_MASK;
+    uint32_t s1 = (v1 >> bits) & NOISE_MASK;
+    return fr4d[static_cast<int32_t>(s1 - s0)] * curve.p + fr4s[(v0 >> slopeBits) & NOISE_MASK] * curve.d0 + fr4s[(v1 >> slopeBits) & NOISE_MASK] * curve.d1 + fr4s[s0];
 }
 
 static float BlendValue(uint32_t v0, uint32_t v1, uint32_t slopeBits, const SNoiseCurve& curve) {
     uint32_t s0 = v0 >> NOISE_VALUE;
     uint32_t s1 = v1 >> NOISE_VALUE;
-    return fr4u[static_cast<int32_t>(s1 - s0)] * curve.p + fr4s[(v0 >> slopeBits) & 0xF] * curve.d0 + fr4s[(v1 >> slopeBits) & 0xF] * curve.d1 + fr4u[s0];
+    return fr4u[static_cast<int32_t>(s1 - s0)] * curve.p + fr4s[(v0 >> slopeBits) & NOISE_MASK] * curve.d0 + fr4s[(v1 >> slopeBits) & NOISE_MASK] * curve.d1 + fr4u[s0];
 }
 
 static SNoiseEdge EdgeAlongX(uint32_t v0, uint32_t v1, const SNoiseCurve& x) {
@@ -569,7 +585,12 @@ static SNoiseEdge EdgeAlongZ(uint32_t v0, uint32_t v1, const SNoiseCurve& z) {
     return { BlendValue(v0, v1, NOISE_Z, z), BlendSlope(v0, v1, NOISE_X, NOISE_XZ, z), BlendSlope(v0, v1, NOISE_Y, NOISE_YZ, z), BlendSlope(v0, v1, NOISE_XY, NOISE_XYZ, z) };
 }
 
-static float SmoothNoise(float n) {
+// What a sum is scaled by around the middle, to stay from 0 to 1 (names inferred).
+static const float NOISE1_SCALE = 0.75f;
+static const float NOISE3_SCALE = 0.625f;
+
+static float SmoothNoise(float n, float scale) {
+    n = n * scale + (1.0f - scale) * 0.5f;
     return (3.0f - (n + n)) * (n * n);
 }
 
@@ -584,9 +605,28 @@ static float SplitNoise(double x, int32_t& whole) {
     return static_cast<float>(x - static_cast<double>(whole));
 }
 
-// bits as a float from 2 to 4, less 3: a slope. 0.5.3 leaves the 3 in and takes it off the sum.
-static float SlopeFromBits(uint32_t bits) {
-    bits = (bits & rmant) | 0x40000000;
+// In one and two dimensions a lattice number has its value in the high bits and slopes of equal size below.
+enum {
+    NOISE1_VALUE_BITS = 16,
+    NOISE1_SLOPE_BITS = 16,
+    NOISE2_VALUE_BITS = 11,
+    NOISE2_SLOPE_BITS = 7,
+    NOISE2_XY = 0,
+    NOISE2_X = 7,
+    NOISE2_Y = 14
+};
+
+static const uint32_t FLOAT_MANT_BITS = 23; // rmant's
+static const uint32_t FLOAT_EXP_2 = 0x40000000; // the exponent of the floats from 2 to 4, as rexp is from 1 to 2
+
+// The high bits, 0 to 1
+static float ValueFromBits(uint32_t v, uint32_t count) {
+    return static_cast<float>(v >> (32 - count)) * (1.0f / static_cast<float>(1 << count));
+}
+
+// The bits from the first one up as a float from 2 to 4, less 3: a slope. 0.5.3 leaves the 3 in and takes it off the sum.
+static float SlopeFromBits(uint32_t v, uint32_t first, uint32_t count) {
+    uint32_t bits = (((v >> first) << (FLOAT_MANT_BITS - count)) & rmant) | FLOAT_EXP_2;
     return *reinterpret_cast<float*>(&bits) - 3.0f;
 }
 
@@ -596,10 +636,10 @@ float CRandom::noise_(double x) {
     uint32_t vtx[2];
     CRandom::lattice2_(xi, vtx);
 
-    float v0 = static_cast<float>(vtx[0] >> 16) * (1.0f / 65536.0f);
-    float v1 = static_cast<float>(vtx[1] >> 16) * (1.0f / 65536.0f);
+    float n = curve.Blend(ValueFromBits(vtx[0], NOISE1_VALUE_BITS), ValueFromBits(vtx[1], NOISE1_VALUE_BITS),
+        SlopeFromBits(vtx[0], 0, NOISE1_SLOPE_BITS), SlopeFromBits(vtx[1], 0, NOISE1_SLOPE_BITS));
 
-    return SmoothNoise(curve.Blend(v0, v1, SlopeFromBits((vtx[0] & 0xFFFF) << 7), SlopeFromBits((vtx[1] & 0xFFFF) << 7)) * 0.75f + 0.125f);
+    return SmoothNoise(n, NOISE1_SCALE);
 }
 
 float CRandom::noise_(double x, double y) {
@@ -616,13 +656,18 @@ float CRandom::noise_(double x, double y) {
     for (int32_t i = 0; i < 2; i++) {
         uint32_t v0 = vtx[2 * i];
         uint32_t v1 = vtx[2 * i + 1];
-        value[i] = curveX.Blend((v0 >> 21) * (1.0f / 2048.0f), (v1 >> 21) * (1.0f / 2048.0f), SlopeFromBits((v0 & 0x3F80) << 9), SlopeFromBits((v1 & 0x3F80) << 9));
-        slope[i] = curveX.Blend(SlopeFromBits((v0 & 0x1FC000) << 2), SlopeFromBits((v1 & 0x1FC000) << 2), SlopeFromBits((v0 & 0x7F) << 16), SlopeFromBits((v1 & 0x7F) << 16));
+        value[i] = curveX.Blend(ValueFromBits(v0, NOISE2_VALUE_BITS), ValueFromBits(v1, NOISE2_VALUE_BITS),
+            SlopeFromBits(v0, NOISE2_X, NOISE2_SLOPE_BITS), SlopeFromBits(v1, NOISE2_X, NOISE2_SLOPE_BITS));
+        slope[i] = curveX.Blend(SlopeFromBits(v0, NOISE2_Y, NOISE2_SLOPE_BITS), SlopeFromBits(v1, NOISE2_Y, NOISE2_SLOPE_BITS),
+            SlopeFromBits(v0, NOISE2_XY, NOISE2_SLOPE_BITS), SlopeFromBits(v1, NOISE2_XY, NOISE2_SLOPE_BITS));
     }
 
-    // SmoothNoise(n * 0.625f), with the constants multiplied in.
-    float n = curveY.Blend(value[0], value[1], slope[0], slope[1]) + 0.3f;
-    return (1.17188f - n * 0.48828f) * (n * n);
+    // SmoothNoise with NOISE3_SCALE, but multiplied into its constants and rounded, as 0.5.3 has it.
+    static const float OFFSET = 0.3f; // (1 - scale) / (2 * scale)
+    static const float SQUARE = 1.17188f; // 3 * scale^2
+    static const float CUBE = 0.48828f; // 2 * scale^3
+    float n = curveY.Blend(value[0], value[1], slope[0], slope[1]) + OFFSET;
+    return (SQUARE - n * CUBE) * (n * n);
 }
 
 float CRandom::noise_(double x, double y, double z) {
@@ -646,7 +691,7 @@ float CRandom::noise_(double x, double y, double z) {
     float slope0 = curveZ.Blend(edge[0].slopeA, edge[2].slopeA, edge[0].slopeAB, edge[2].slopeAB);
     float slope1 = curveZ.Blend(edge[1].slopeA, edge[3].slopeA, edge[1].slopeAB, edge[3].slopeAB);
 
-    return SmoothNoise(curveY.Blend(value0, value1, slope0, slope1) * 0.625f + 0.1875f);
+    return SmoothNoise(curveY.Blend(value0, value1, slope0, slope1), NOISE3_SCALE);
 }
 
 // The slope of a SNoiseCurve::Blend at p (name inferred: 0.5.3 writes it out).
@@ -693,14 +738,16 @@ float CRandom::noise_(double x, double y, double z, C3Vector& d) {
         curveY.Blend(edgeX[0].slopeB, edgeX[1].slopeB, edgeX[0].slopeAB, edgeX[1].slopeAB),
         curveY.Blend(edgeX[2].slopeB, edgeX[3].slopeB, edgeX[2].slopeAB, edgeX[3].slopeAB));
 
-    return SmoothNoise(curveY.Blend(value0, value1, slope0, slope1) * 0.625f + 0.1875f);
+    return SmoothNoise(curveY.Blend(value0, value1, slope0, slope1), NOISE3_SCALE);
 }
 
 float CRandom::turbulence_(double x, double y, double z, C3Vector& d, uint32_t unused) {
+    static const double MAX_SCALE = 16.0; // of the last octave
+    static const float TOTAL_WEIGHT = 1.0f + 1.0f / 2 + 1.0f / 4 + 1.0f / 8 + 1.0f / 16;
     float n = CRandom::noise_(x, y, z, d);
     float weight = 0.5f;
 
-    for (double scale = 2.0; scale <= 16.0; scale += scale) {
+    for (double scale = 2.0; scale <= MAX_SCALE; scale += scale) {
         C3Vector td;
         n += CRandom::noise_(x * scale, y * scale, z * scale, td) * weight;
         d.x += td.x;
@@ -709,7 +756,7 @@ float CRandom::turbulence_(double x, double y, double z, C3Vector& d, uint32_t u
         weight *= 0.5f;
     }
 
-    return n * 0.51612902f;
+    return n * (1.0f / TOTAL_WEIGHT);
 }
 
 #endif

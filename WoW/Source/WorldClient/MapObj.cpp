@@ -1261,7 +1261,7 @@ bool CMapObj::VectorIntersectPortals(uint32_t groupNum, C3Segment& seg, float* t
         found = true;
         maxT = portalT;
 
-        float side = portal.plane.n.z * seg.start.z + portal.plane.n.y * seg.start.y + seg.start.x * portal.plane.n.x + portal.plane.d;
+        float side = portal.plane.DistSigned(seg.start);
 
         if ((side >= 0.0f && ref->side > 0) || (side < 0.0f && ref->side <= 0)) {
             outGroups[0] = groupNum;
@@ -1352,7 +1352,7 @@ bool CMapObj::VectorIntersect(C3Vector& start, C3Vector& end, uint32_t flags, ui
 
     float length = CMath::sqrt_(normal.z * normal.z + normal.y * normal.y + normal.x * normal.x);
 
-    if (fabs(length) < 0.00000023841858f) {
+    if (fabs(length) < FEQUAL_EPSILON) {
         return hit;
     }
 

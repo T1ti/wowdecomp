@@ -499,7 +499,7 @@ void ShipPath::GetRollAndPitch(uint32_t time, float speed, float turn, C3Vector*
         damp = scale * ((1.0f - physics->m_speedDamp) * scale) + physics->m_speedDamp;
     }
 
-    if (fabsf(physics->m_waveTimeScale) >= 0.00000023841858f) {
+    if (fabsf(physics->m_waveTimeScale) >= FEQUAL_EPSILON) {
         uint32_t period = static_cast<uint32_t>(6283.1855f / physics->m_waveTimeScale);
         position->z = sinf(static_cast<float>(time % period) * TWO_PI / static_cast<float>(period)) * physics->m_waveAmp * damp + position->z;
     }
@@ -514,14 +514,14 @@ void ShipPath::GetRollAndPitch(uint32_t time, float speed, float turn, C3Vector*
 
     float bank = bankTurn * (physics->m_maxBank / physics->m_maxBankTurnSpeed);
 
-    if (fabsf(physics->m_rollTimeScale) < 0.00000023841858f) {
+    if (fabsf(physics->m_rollTimeScale) < FEQUAL_EPSILON) {
         *roll = 0.0f;
     } else {
         uint32_t period = static_cast<uint32_t>(6283.1855f / physics->m_rollTimeScale);
         *roll = (bank + sinf(static_cast<float>(time % period) * TWO_PI / static_cast<float>(period) + 0.5f) * physics->m_rollAmp) * damp;
     }
 
-    if (fabsf(physics->m_pitchTimeScale) < 0.00000023841858f) {
+    if (fabsf(physics->m_pitchTimeScale) < FEQUAL_EPSILON) {
         *pitch = 0.0f;
     } else {
         uint32_t period = static_cast<uint32_t>(6283.1855f / physics->m_pitchTimeScale);
@@ -564,7 +564,7 @@ void ShipPath::ComputeRollAndPitch(float speed, float facing, float distance, ui
             pathLeg->m_spline.Vel(u, vel, C3Spline::EVAL_ARCLENGTH);
             float lengthSq = vel.z * vel.z + vel.y * vel.y + vel.x * vel.x;
 
-            if (lengthSq > 0.00000023841858f) {
+            if (lengthSq > FEQUAL_EPSILON) {
                 float inv = CMath::sqrtinv_(lengthSq);
                 vel.x *= inv;
                 vel.y *= inv;
@@ -695,7 +695,7 @@ frame:
     float y = -frame.a1;
     float lengthSq = y * y + x * x;
 
-    if (lengthSq > 0.00000023841858f) {
+    if (lengthSq > FEQUAL_EPSILON) {
         float inv = CMath::sqrtinv_(lengthSq);
         x *= inv;
         y *= inv;

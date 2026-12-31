@@ -3395,8 +3395,8 @@ float CalculateFacingTo(const C3Vector* from, const C3Vector* to) {
     float dx = to->x - from->x;
     float dy = to->y - from->y;
 
-    if (2.3841858e-7f <= fabsf(dx)) {
-        if (fabsf(dy) < 2.3841858e-7f) {
+    if (FEQUAL_EPSILON <= fabsf(dx)) {
+        if (fabsf(dy) < FEQUAL_EPSILON) {
             return from->x <= to->x ? 0.0f : PI;
         }
 
@@ -4286,7 +4286,7 @@ void CGUnit_C::ProcessAnimationEvent(M2BoneSequenceInfo* slot, uint32_t currentA
     uint32_t bone = torso ? this->m_splitBone : M2_KEY_BONE_NONE;
 
     if (currentAnim == playing) {
-        if (!(fabsf(this->m_worldModel->GetBoneSequenceSpeed(bone) - slot->m_speed) < 2.3841858e-7f)) {
+        if (!(fabsf(this->m_worldModel->GetBoneSequenceSpeed(bone) - slot->m_speed) < FEQUAL_EPSILON)) {
             this->SetKeyBoneSequenceSpeed(this->m_worldModel, bone, slot->m_speed, 0);
         }
 
@@ -7633,7 +7633,7 @@ float CGUnit_C::GetTorsoAnimProgress() const {
 
     float duration = static_cast<float>(static_cast<int32_t>(info.m_endTime - info.m_startTime));
 
-    if (duration < 0.00000011920929f) {
+    if (duration < FLT_EPSILON) {
         return 0.0f;
     }
 
@@ -8530,7 +8530,7 @@ void CGUnit_C::UpdateSelectionRadius() {
     float dx = box.t.x - box.b.x;
     float dy = box.t.y - box.b.y;
 
-    if (fabs(dx) < 0.00000023841858f && fabs(dy) < 0.00000023841858f) {
+    if (fabs(dx) < FEQUAL_EPSILON && fabs(dy) < FEQUAL_EPSILON) {
         this->m_selectionRadius = 1.2f;
         return;
     }
@@ -9111,7 +9111,7 @@ bool CGUnit_C::GetFlashColor(uint32_t time, CImVector& color) {
     CImVector flash = this->m_flashColor;
 
     if (t) {
-        color.InterpColor(t, &flash);
+        color.BlendRGB255_(t, &flash);
     }
 
     return true;
@@ -12839,9 +12839,9 @@ C3Vector* ComputeTransportRelativeMovement(const C3Vector& position, C3Vector* p
 
     for (; i < segments; i++) {
         C3Vector dir = points[i + 1] - points[i];
-        float d = -(dir.z * pos.z + dir.y * pos.y + dir.x * pos.x);
-        float start = dir.z * points[i].z + dir.y * points[i].y + dir.x * points[i].x + d;
-        float end = dir.z * points[i + 1].z + dir.y * points[i + 1].y + dir.x * points[i + 1].x + d;
+        float d = -(C3Vector::Dot(dir, pos));
+        float start = C3Vector::Dot(dir, points[i]) + d;
+        float end = C3Vector::Dot(dir, points[i + 1]) + d;
 
         if (start >= 0.0f && end >= 0.0f) {
             ahead++;
@@ -12886,8 +12886,8 @@ C3Vector* ComputeTransportRelativeMovement(const C3Vector& position, C3Vector* p
         dir.x *= scale;
         dir.y *= scale;
         dir.z *= scale;
-        float d = -(pos.z * dir.z + dir.y * pos.y + dir.x * pos.x);
-        float start = dir.z * points[i].z + dir.y * points[i].y + dir.x * points[i].x + d;
+        float d = -(C3Vector::Dot(pos, dir));
+        float start = C3Vector::Dot(dir, points[i]) + d;
         float end = dir.x * points[i + 1].x + (dir.y * points[i + 1].y + dir.z * points[i + 1].z) + d;
 
         if (start > 0.0f || end < 0.0f) {
@@ -13216,7 +13216,7 @@ void CGUnit_C::OnMonsterMove(CDataStore* msg, NETMESSAGE msgId, uint64_t transpo
                 }
             }
 
-            if (speed > 0.00000095367432f) {
+            if (speed > FEQUAL8_EPSILON) {
                 float time = length / speed * 1000.0f;
                 duration = CMath::fint_(time) > 1 ? CMath::fint_(time) : 1;
 
@@ -17997,7 +17997,7 @@ void CGUnit_C::DoPowerRegen(POWER_TYPE powerType, uint32_t elapsed) {
 
     float regen = this->GetPowerRegen(powerType, interrupted);
 
-    if (fabs(regen) < 0.00000023841858f) {
+    if (fabs(regen) < FEQUAL_EPSILON) {
         return;
     }
 

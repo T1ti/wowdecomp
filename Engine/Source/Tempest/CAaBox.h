@@ -28,6 +28,11 @@ class CAaBox {
     void Expand(float amount);
     void Expand(const C3Vector& amount);
     C3Vector Center() const;
+    C3Vector Diagonal() const;
+#if defined(WOWDECOMP_TOOL_FEATURES)
+    void Enclose(const C3Vector& d); // grows to hold it: from 0.5.3 (0x0069AC00)
+    CAaBox Unite(const CAaBox& r); // operator|= under its name in 0.9.1
+#endif
     void Set(float min, float max);
     CAaBox& operator*=(float scale);
     void operator+=(const C3Vector& v);
@@ -35,5 +40,21 @@ class CAaBox {
 };
 
 CAaBox operator|(const CAaBox& l, const CAaBox& r);
+
+// INLINED: 0.9.1 names it.
+inline C3Vector CAaBox::Diagonal() const {
+    return this->t - this->b;
+}
+
+#if defined(WOWDECOMP_TOOL_FEATURES)
+inline void CAaBox::Enclose(const C3Vector& d) {
+    this->b.Minimize(d);
+    this->t.Maximize(d);
+}
+
+inline CAaBox CAaBox::Unite(const CAaBox& r) {
+    return *this |= r;
+}
+#endif
 
 #endif

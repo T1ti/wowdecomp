@@ -6295,7 +6295,7 @@ static int32_t AutoMouseOverProc(WOWGUID guid, void* param) {
     C3Vector dir = objectPos - moverPos;
     float distSq = dir.SquaredMag();
     dir.NormalizeSafe();
-    float dot = data->m_facing.z * dir.z + data->m_facing.y * dir.y + data->m_facing.x * dir.x;
+    float dot = C3Vector::Dot(data->m_facing, dir);
 
     if (dot < data->m_bestDot) {
         return 1;

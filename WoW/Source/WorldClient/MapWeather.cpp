@@ -720,7 +720,7 @@ void Weather::Update() {
         this->m_grid->UpdateOriginCell(&CWorldScene::s_activeWorldView);
     }
 
-    bool changed = fabsf(this->m_intensity - this->m_targetIntensity) >= 0.00000023841858f || fabsf(this->m_fogIntensity - this->m_targetFogIntensity) >= 0.00000023841858f || fabsf(this->m_densityBlend - this->m_targetDensityBlend) >= 0.00000023841858f;
+    bool changed = fabsf(this->m_intensity - this->m_targetIntensity) >= FEQUAL_EPSILON || fabsf(this->m_fogIntensity - this->m_targetFogIntensity) >= FEQUAL_EPSILON || fabsf(this->m_densityBlend - this->m_targetDensityBlend) >= FEQUAL_EPSILON;
 
     if ((changed && !stormUpdated) || this->m_densityChanged) {
         this->SetStormIntensity(this->m_startIntensity, this->m_targetIntensity);
@@ -920,7 +920,7 @@ void Weather::UpdatePosDeltas() {
     this->m_transportVelocityY = transportSum.y * transportScale;
     this->m_transportVelocityZ = transportSum.z * transportScale;
 
-    if (fabs(playerVelocity.x) < 2.3841858e-07f && fabs(playerVelocity.y) < 2.3841858e-07f && fabs(playerVelocity.z) < 2.3841858e-07f && this->m_transportVelocityX * this->m_transportVelocityX + this->m_transportVelocityY * this->m_transportVelocityY + this->m_transportVelocityZ * this->m_transportVelocityZ <= 2.0f) {
+    if (fabs(playerVelocity.x) < FEQUAL_EPSILON && fabs(playerVelocity.y) < FEQUAL_EPSILON && fabs(playerVelocity.z) < FEQUAL_EPSILON && this->m_transportVelocityX * this->m_transportVelocityX + this->m_transportVelocityY * this->m_transportVelocityY + this->m_transportVelocityZ * this->m_transportVelocityZ <= 2.0f) {
         this->m_playerVelocityX = 0.0f;
         this->m_playerVelocityY = 0.0f;
         this->m_playerVelocityZ = 0.0f;

@@ -456,7 +456,7 @@ C44Matrix C44Matrix::AffineInverse() const {
 // VERIFY: 61be4e70 manual
 // OFFSET: 0x004C30A0
 C44Matrix C44Matrix::AffineInverse(float scale) const {
-    if (fabs(scale - 1.0f) < 0.00000095367432f) {
+    if (fabs(scale - 1.0f) < FEQUAL8_EPSILON) {
         return this->AffineInverse();
     }
 
@@ -730,6 +730,22 @@ C44Matrix::C44Matrix(const C3Vector& x, const C3Vector& y, const C3Vector& z, co
 
 float C44Matrix::Det(float a, float b, float c, float d, float e, float f, float g, float h, float i) {
     return b * f * g + c * d * h + a * e * i - c * e * g - b * d * i - a * f * h;
+}
+
+C4Vector C44Matrix::Col0() const {
+    return C4Vector(this->a0, this->b0, this->c0, this->d0);
+}
+
+C4Vector C44Matrix::Col1() const {
+    return C4Vector(this->a1, this->b1, this->c1, this->d1);
+}
+
+C4Vector C44Matrix::Col2() const {
+    return C4Vector(this->a2, this->b2, this->c2, this->d2);
+}
+
+C4Vector C44Matrix::Col3() const {
+    return C4Vector(this->a3, this->b3, this->c3, this->d3);
 }
 
 C44Matrix C44Matrix::Cofactors() const {

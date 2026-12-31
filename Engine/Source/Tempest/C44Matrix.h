@@ -63,6 +63,11 @@ class C44Matrix {
     C44Matrix& operator=(const C4Quaternion& q);
 
 #if defined(WOWDECOMP_TOOL_FEATURES)
+    // From 0.5.3 (0x005BD470, 0x005BD4A0) and 0.9.1.
+    C4Vector Col0() const;
+    C4Vector Col1() const;
+    C4Vector Col2() const;
+    C4Vector Col3() const;
     C44Matrix Cofactors() const;
     C44Matrix& operator+=(const C44Matrix& m);
     C44Matrix& operator-=(const C44Matrix& m);

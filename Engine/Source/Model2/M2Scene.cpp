@@ -329,7 +329,7 @@ uint32_t CM2Scene::SphereTestModels(const C3Vector& start, const C3Vector& dir, 
         M2Data* data = model->m_shared->m_data;
         const M2Bounds* bounds = model->m_hitTestMode == CM2Model::HIT_TEST_COLLISION ? &data->collisionBounds : &data->sequences[model->m_bones->sequence.m_sequenceIndex].bounds;
 
-        if (fabsf(bounds->m_radius) < 0.00000023841858f) {
+        if (fabsf(bounds->m_radius) < FEQUAL_EPSILON) {
             continue;
         }
 
@@ -541,7 +541,7 @@ void CM2Scene::TransformHitTestVerticesBlendSSE(const CM2Model* model, const M2S
             p.z = vertex->m_normal.z * matrix.c2 + vertex->m_normal.y * matrix.b2 + vertex->m_normal.x * matrix.a2 + p.z;
         }
 
-        float dist = dir.z * p.z + dir.y * p.y + dir.x * p.x - d;
+        float dist = C3Vector::Dot(dir, p) - d;
         out->x = p.x - dir.x * dist;
         out->y = p.y - dir.y * dist;
         out->z = dist;
@@ -576,7 +576,7 @@ void CM2Scene::TransformHitTestVerticesBlend(const CM2Model* model, const M2Skin
             p.z = vertex->m_normal.z * matrix.c2 + vertex->m_normal.y * matrix.b2 + vertex->m_normal.x * matrix.a2 + p.z;
         }
 
-        float dist = dir.z * p.z + dir.y * p.y + dir.x * p.x - d;
+        float dist = C3Vector::Dot(dir, p) - d;
         out->x = p.x - dir.x * dist;
         out->y = p.y - dir.y * dist;
         out->z = dist;
@@ -602,7 +602,7 @@ void CM2Scene::TransformHitTestVertices(const CM2Model* model, const M2SkinProfi
             p.z = matrix.c2 * vertex->m_normal.z + matrix.b2 * vertex->m_normal.y + matrix.a2 * vertex->m_normal.x + p.z;
         }
 
-        float dist = dir.z * p.z + dir.y * p.y + dir.x * p.x - d;
+        float dist = C3Vector::Dot(dir, p) - d;
         out->x = p.x - dir.x * dist;
         out->y = p.y - dir.y * dist;
         out->z = dist;
@@ -733,7 +733,7 @@ void* CM2Scene::EndHitTest(const C3Vector& start, const C3Vector& end, float& t,
     M2HeapSort(&CM2Scene::SortHitNear, this->m_hitOrder, count, this->m_hitRecs);
 
     M2HitRec* best = nullptr;
-    float d = start.z * dir.z + start.y * dir.y + start.x * dir.x;
+    float d = C3Vector::Dot(start, dir);
     float tMax = length;
 
     if (t < 1.0f) {
@@ -1942,7 +1942,7 @@ int32_t CM2Scene::Animate(const C3Vector& cameraPos) {
                     C3Vector normal = position;
                     float lengthSq = position.x * position.x + position.z * position.z + position.y * position.y;
 
-                    if (lengthSq > 0.00000023841858f) {
+                    if (lengthSq > FEQUAL_EPSILON) {
                         float inv = 1.0f / CMath::sqrt_(lengthSq);
                         normal.x = position.x * inv;
                         normal.y = inv * position.y;

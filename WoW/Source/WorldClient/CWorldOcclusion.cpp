@@ -486,7 +486,7 @@ void CWorldOcclusion::UpdateBuffer(const C3Vector* points, int32_t count, uint32
 // VERIFY: a0f63ed4 manual
 // OFFSET: 0x0078FC40
 uint32_t CWorldOcclusion::QueryBuffer(const C3Vector& center, float radius, uint8_t flags) {
-    if (!(CWorld::enables & Enables::Enable_Culling) || fabs(radius) < 2.3841858e-07f || CWorldScene::camVec.z < -0.9f || CWorldScene::camVec.z > 0.9f) {
+    if (!(CWorld::enables & Enables::Enable_Culling) || fabs(radius) < FEQUAL_EPSILON || CWorldScene::camVec.z < -0.9f || CWorldScene::camVec.z > 0.9f) {
         return 0;
     }
 
@@ -836,7 +836,7 @@ void CWorldOcclusion::AddVolume(const C3Vector* eye, const C3Vector* verts, int3
     cap->From3Pos(verts[0], verts[1], verts[2]);
     planeCount++;
 
-    if (cap->n.z * eye->z + cap->n.y * eye->y + eye->x * cap->n.x + cap->d < 0.0f) {
+    if (cap->DistSigned(*eye) < 0.0f) {
         for (uint32_t i = 0; i < planeCount; i++) {
             C4Plane& plane = CWorldOcclusion::planeArray.m_data[planeStart + i];
             plane.d = -plane.d;

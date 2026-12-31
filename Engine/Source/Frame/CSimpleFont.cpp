@@ -9,6 +9,7 @@
 #include "Engine/Source/FrameXML/XMLTree.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/lua-5.1/src/lauxlib.h"
+#include "Engine/Source/Tempest/cmath.h"
 
 // STATIC: 0x00B499B4
 static TSHashTable<SIMPLEFONT, HASHKEY_STRI> s_fontList;
@@ -263,7 +264,7 @@ void CSimpleFont::LoadXML(XMLNode* node, CStatus* status) {
         float spacing = SStrToFloat(spacingAttr);
         float ddcSpacing = NDCToDDCWidth(spacing / (CoordinateGetAspectCompensation() * 1024.0f));
 
-        if (fabsf(ddcSpacing - this->m_spacing) >= 0.00000023841858f || !(this->m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_SPACING_PRESENT)) {
+        if (fabsf(ddcSpacing - this->m_spacing) >= FEQUAL_EPSILON || !(this->m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_SPACING_PRESENT)) {
             this->m_flags |= FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_SPACING_PRESENT | FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_SPACING_UPDATE;
             this->m_spacing = ddcSpacing;
         }

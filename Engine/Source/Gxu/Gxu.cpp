@@ -151,7 +151,7 @@ void GxuXformCalcFrustumCorners(const C44Matrix& view, const C44Matrix& proj, C3
     C44Matrix toWorld = invProj * invView;
     C4Vector v;
 
-    if (fabs(proj.d3 - 1.0f) >= 0.00000023841858f) {
+    if (fabs(proj.d3 - 1.0f) >= FEQUAL_EPSILON) {
         float zMin = -proj.d2 / (proj.c2 + 1.0f);
         float zMax = -proj.d2 / (proj.c2 - 1.0f);
         STORM_ASSERT_FLOAT(CMath::finite_(zMin), zMin); // Names from the 12213 asserts.

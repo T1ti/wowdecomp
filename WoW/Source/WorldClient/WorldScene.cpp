@@ -803,7 +803,7 @@ bool World::NDCXform(CFrustum* frustum, C44Matrix* out, bool includeTranslation)
 
     float det = out->Determinant();
 
-    if (fabs(det) < 0.00000023841858f) {
+    if (fabs(det) < FEQUAL_EPSILON) {
         *out = C44Matrix();
         return false;
     }
@@ -957,7 +957,7 @@ void CBarrier::AddBarrierConvexPoly(C3Vector* verts, uint32_t count, float radiu
         up = C3Vector(0.0f, 1.0f, 0.0f);
     }
 
-    float planeDist = contact.m_plane.n.z * this->m_viewerPos.z + this->m_viewerPos.y * contact.m_plane.n.y + this->m_viewerPos.x * contact.m_plane.n.x + contact.m_plane.d;
+    float planeDist = contact.m_plane.DistSigned(this->m_viewerPos);
 
     if (flip) {
         planeDist *= -1.0f;
@@ -4041,10 +4041,10 @@ void CBarrier::Render(const C3Vector& viewerPos, float elapsedSec) {
 
                 if (odd) {
                     vertices->m_t1x = source->m_t1x * 0.05f + 0.5f;
-                    vertices->m_t1y = 0.05f * source->m_t1y - static_cast<float>(fmod(s_patternPhase, 3.1415927410125732)) * 1.5915494f;
+                    vertices->m_t1y = 0.05f * source->m_t1y - static_cast<float>(fmod(s_patternPhase, static_cast<double>(PI))) * 1.5915494f;
                 } else {
                     vertices->m_t1x = source->m_t1x * 0.1f;
-                    vertices->m_t1y = 0.1f * source->m_t1y - static_cast<float>(fmod(s_patternPhase, 3.1415927410125732)) * 1.5915494f;
+                    vertices->m_t1y = 0.1f * source->m_t1y - static_cast<float>(fmod(s_patternPhase, static_cast<double>(PI))) * 1.5915494f;
                 }
 
                 vertices++;

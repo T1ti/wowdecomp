@@ -352,7 +352,7 @@ static bool __stdcall IntersectLines(const C3Vector& a0, const C3Vector& a1, con
     float bx = b0.x - b1.x;
     float denom = (b0.y - b1.y) * ax - (a0.y - a1.y) * bx;
 
-    if (fabs(denom) < 0.00000023841858f) {
+    if (fabs(denom) < FEQUAL_EPSILON) {
         return false;
     }
 
@@ -523,7 +523,7 @@ void CGQuestPOIFrame::BuildBlobRenderData(QuestPOIRenderData* data, CGQuestLog::
         float nz = 0.0f;
         float length = ny * ny + nx * nx;
 
-        if (length > 0.00000023841858f) {
+        if (length > FEQUAL_EPSILON) {
             float inverse = CMath::sqrtinv_(length);
             nx *= inverse;
             ny *= inverse;

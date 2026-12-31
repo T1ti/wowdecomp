@@ -410,7 +410,7 @@ inline CImVector InterpColor(const CImVector& a, const CImVector& b, float t) {
     uint8_t fraction = CMath::ftol_round_0_255_(t * 255.0f);
 
     if (fraction) {
-        color.InterpColor(fraction, &b);
+        color.BlendRGB255_(fraction, &b);
     }
 
     return color;

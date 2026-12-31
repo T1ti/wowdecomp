@@ -265,7 +265,7 @@ void CWorldScene::RenderStreamingRequestDecal(CM2Model* model, const CAaBox* box
     float halfX = (box->t.x - box->b.x) * 0.5f;
     float halfY = 0.5f * (box->t.y - box->b.y);
 
-    if (fabs(halfX) < 0.00000023841858f || fabs(halfY) < 0.00000023841858f || fabs(box->t.z - box->b.z) < 0.00000023841858f) {
+    if (fabs(halfX) < FEQUAL_EPSILON || fabs(halfY) < FEQUAL_EPSILON || fabs(box->t.z - box->b.z) < FEQUAL_EPSILON) {
         return;
     }
 

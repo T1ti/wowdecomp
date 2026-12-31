@@ -9,6 +9,7 @@
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Tempest/C44Matrix.h"
 #include "Engine/Source/Tempest/CImVector.h"
+#include "Engine/Source/Tempest/cmath.h"
 
 // STATIC: 0x00AF59D4
 static float s_lightGridScale = 0.05f;
@@ -285,7 +286,7 @@ void CM2Lighting::CameraSpace() {
             this->m_liquidPlane.n.NormalizeSafe();
 
             C3Vector viewPoint = point * this->m_scene->m_view;
-            this->m_liquidPlane.d = -(viewPoint.z * this->m_liquidPlane.n.z + viewPoint.y * this->m_liquidPlane.n.y + this->m_liquidPlane.n.x * viewPoint.x);
+            this->m_liquidPlane.d = -(C3Vector::Dot(viewPoint, this->m_liquidPlane.n));
         }
     }
 
@@ -307,9 +308,9 @@ void CM2Lighting::SetupSunlight() {
         this->m_sunDir.NormalizeSafe();
     }
 
-    float red = this->m_sunDir.z * this->m_redDirectionSum.z + this->m_sunDir.y * this->m_redDirectionSum.y + this->m_sunDir.x * this->m_redDirectionSum.x;
-    float green = this->m_sunDir.z * this->m_greenDirectionSum.z + this->m_sunDir.y * this->m_greenDirectionSum.y + this->m_sunDir.x * this->m_greenDirectionSum.x;
-    float blue = this->m_blueDirectionSum.z * this->m_sunDir.z + this->m_blueDirectionSum.y * this->m_sunDir.y + this->m_blueDirectionSum.x * this->m_sunDir.x;
+    float red = C3Vector::Dot(this->m_sunDir, this->m_redDirectionSum);
+    float green = C3Vector::Dot(this->m_sunDir, this->m_greenDirectionSum);
+    float blue = C3Vector::Dot(this->m_blueDirectionSum, this->m_sunDir);
 
     this->m_sunDiffuse = C3Vector(red * 1.25f - this->m_diffuseColorSum.x * 0.25f, green * 1.25f - this->m_diffuseColorSum.y * 0.25f, 1.25f * blue - this->m_diffuseColorSum.z * 0.25f);
     this->m_sunAmbient += C3Vector((this->m_diffuseColorSum.x - red) * 0.25f, (this->m_diffuseColorSum.y - green) * 0.25f, (this->m_diffuseColorSum.z - blue) * 0.25f);
@@ -426,7 +427,7 @@ void CM2Light::SetVisible(BOOL visible) {
 // VERIFY: 530853de manual
 // OFFSET: 0x00835750
 void CM2Lighting::SetupGxFog() {
-    if (fabs(this->m_fogScale) < 0.00000023841858f) {
+    if (fabs(this->m_fogScale) < FEQUAL_EPSILON) {
         GxRsSet(GxRs_Fog, 0);
         return;
     }

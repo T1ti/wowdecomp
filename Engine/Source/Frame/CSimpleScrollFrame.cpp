@@ -19,6 +19,7 @@
 #include "Engine/Source/Tempest/CRect.h"
 #include "Engine/Source/lua-5.1/src/lauxlib.h"
 #include "Engine/Source/lua-5.1/src/lua.h"
+#include "Engine/Source/Tempest/cmath.h"
 
 // STATIC: 0x00B2CED8
 int32_t CSimpleScrollFrame::s_metatable = LUA_NOREF;
@@ -203,7 +204,7 @@ void CSimpleScrollFrame::SetScrollChild(CSimpleFrame* child) {
 // VERIFY: 502c3b17 auto
 // OFFSET: 0x0096B440
 void CSimpleScrollFrame::SetHorizontalScroll(float offset) {
-    if (fabsf(offset - this->m_scrollOffset.x) >= 0.00000095367432f) {
+    if (fabsf(offset - this->m_scrollOffset.x) >= FEQUAL8_EPSILON) {
         this->m_scrollOffset.x = offset;
         this->UpdateScrollChild();
         this->RunOnHorizontalScrollScript();
@@ -213,7 +214,7 @@ void CSimpleScrollFrame::SetHorizontalScroll(float offset) {
 // VERIFY: 698f3f61 auto
 // OFFSET: 0x0096B480
 void CSimpleScrollFrame::SetVerticalScroll(float offset) {
-    if (fabsf(offset - this->m_scrollOffset.y) >= 0.00000095367432f) {
+    if (fabsf(offset - this->m_scrollOffset.y) >= FEQUAL8_EPSILON) {
         this->m_scrollOffset.y = offset;
         this->UpdateScrollChild();
         this->RunOnVerticalScrollScript();
@@ -243,7 +244,7 @@ void CSimpleScrollFrame::UpdateScrollChildRect(float w, float h) {
     float rangeY = rect.maxY - rect.minY - h;
     this->m_scrollRange.y = (rangeY > 0.0f ? rangeY : 0.0f) * scale;
 
-    if (!(fabsf(this->m_scrollRange.x - lastRange.x) < 0.00000095367432f) || !(fabsf(this->m_scrollRange.y - lastRange.y) < 0.00000095367432f)) {
+    if (!(fabsf(this->m_scrollRange.x - lastRange.x) < FEQUAL8_EPSILON) || !(fabsf(this->m_scrollRange.y - lastRange.y) < FEQUAL8_EPSILON)) {
         this->RunOnScrollRangeChangedScript();
     }
 }

@@ -33,6 +33,7 @@
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/lua-5.1/src/lauxlib.h"
 #include "Engine/Source/lua-5.1/src/lua.h"
+#include "Engine/Source/Tempest/cmath.h"
 
 // STATIC: 0x00B2D3E0
 int32_t CSimpleEditBox::s_metatable = LUA_NOREF;
@@ -1797,7 +1798,7 @@ void CSimpleEditBox::UpdateHighlightArea(CSimpleRegion* area, int32_t left, int3
     area->SetWidth(width);
     area->Resize(1);
 
-    if (static_cast<uint32_t>(left) >= static_cast<uint32_t>(right) || fabs(width) < 0.00000023841858f) {
+    if (static_cast<uint32_t>(left) >= static_cast<uint32_t>(right) || fabs(width) < FEQUAL_EPSILON) {
         area->Hide();
     } else {
         area->m_shown = 1;

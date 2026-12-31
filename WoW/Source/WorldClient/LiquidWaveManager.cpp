@@ -75,7 +75,7 @@ void Liquid::CWaveManager::PrepareRenderTransform(const C3Vector* camPos) {
             float toTargetZ = target->z - camPos->z;
             float lengthSq = toTargetZ * toTargetZ + toTargetX * toTargetX + toTargetY * toTargetY;
 
-            if (lengthSq > 0.00000023841858f) {
+            if (lengthSq > FEQUAL_EPSILON) {
                 float inv = 1.0f / CMath::sqrt_(lengthSq);
                 toTargetX = toTargetX * inv;
                 toTargetY = inv * toTargetY;
@@ -92,7 +92,7 @@ void Liquid::CWaveManager::PrepareRenderTransform(const C3Vector* camPos) {
             float dirY = camPos->y - y;
             float dirLengthSq = dirX * dirX + dirY * dirY;
 
-            if (dirLengthSq > 0.00000023841858f) {
+            if (dirLengthSq > FEQUAL_EPSILON) {
                 float inv = 1.0f / CMath::sqrt_(dirLengthSq);
                 dirX = dirX * inv;
                 dirY = dirY * inv;

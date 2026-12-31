@@ -49,14 +49,17 @@ C4Quaternion::C4Quaternion(const C4QuaternionCompressed& compressed) {
     this->z = 0.0f;
     this->w = 0.0f;
 
+    // 22 bits for x, 21 for y and z, each from -1 to 1
+    static const float X_SCALE = 1.0f / (1 << 21);
+    static const float YZ_SCALE = 1.0f / (1 << 20);
     int64_t packed = compressed.m_packed;
-    this->x = static_cast<int32_t>(packed >> 42) * 0.00000047683716f;
-    this->y = (static_cast<int32_t>(packed >> 10) >> 11) * 0.00000095367432f;
-    this->z = static_cast<int32_t>((packed << 43) >> 43) * 0.00000095367432f;
+    this->x = static_cast<int32_t>(packed >> 42) * X_SCALE;
+    this->y = (static_cast<int32_t>(packed >> 10) >> 11) * YZ_SCALE;
+    this->z = static_cast<int32_t>((packed << 43) >> 43) * YZ_SCALE;
 
     float length = this->z * this->z + this->x * this->x + this->y * this->y;
 
-    if (fabs(length - 1.0f) >= 0.00000095367432f) {
+    if (fabs(length - 1.0f) >= FEQUAL8_EPSILON) {
         this->w = CMath::sqrt_(1.0f - length);
     } else {
         this->w = 0.0f;
@@ -95,7 +98,7 @@ C4Quaternion C4Quaternion::Slerp(float t, const C4Quaternion& a, const C4Quatern
 
     C4Quaternion result;
 
-    if (fabs(sine) < 0.00000047683716f) {
+    if (fabs(sine) < FEQUAL4_EPSILON) {
         result.x = a.x;
         result.y = a.y;
         result.z = a.z;
@@ -226,7 +229,7 @@ C4Quaternion C4Quaternion::Exp() const {
     float s = sin(angle);
     float c = cos(angle);
 
-    if (fabs(s) < 0.00000047683716f) {
+    if (fabs(s) < FEQUAL4_EPSILON) {
         return C4Quaternion(c, this->x, this->y, this->z);
     }
 
@@ -240,7 +243,7 @@ C4Quaternion C4Quaternion::Log() const {
         float angle = acos(this->w);
         float s = sin(angle);
 
-        if (fabs(s) >= 0.00000047683716f) {
+        if (fabs(s) >= FEQUAL4_EPSILON) {
             float coeff = angle / s;
             return C4Quaternion(0.0f, coeff * this->x, coeff * this->y, coeff * this->z);
         }

@@ -21,6 +21,7 @@ class C3Vector {
 
     static C3Vector Cross(const C3Vector& a, const C3Vector& b);
     static float Distance(const C3Vector& a, const C3Vector& b);
+    static float Dot(const C3Vector& l, const C3Vector& r);
     static C3Vector Max(const C3Vector& a, const C3Vector& b);
     static C3Vector Min(const C3Vector& a, const C3Vector& b);
 
@@ -68,6 +69,11 @@ inline C3Vector::C3Vector(float x, float y, float z) {
     this->x = x;
     this->y = y;
     this->z = z;
+}
+
+// INLINED: 0.5.3 (0x00436AE0) and 0.9.1 name it. The sum in the order that 3.3.5a mostly has.
+inline float C3Vector::Dot(const C3Vector& l, const C3Vector& r) {
+    return l.z * r.z + l.y * r.y + l.x * r.x;
 }
 
 #endif

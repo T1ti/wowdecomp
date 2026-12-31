@@ -149,7 +149,7 @@ bool CMath::solvequad_(float a, float b, float c, float& r0, float& r1) {
 // VERIFY: f11908d7 auto
 // OFFSET: 0x004C5090
 float CMath::normalizeangle0to2pi_(float angle) {
-    double result = fmod(angle, 6.2831854820251465);
+    double result = fmod(angle, static_cast<double>(TWO_PI));
 
     if (result < 0.0) {
         result = result + TWO_PI;
@@ -161,7 +161,7 @@ float CMath::normalizeangle0to2pi_(float angle) {
 // VERIFY: fc69d5aa auto
 // OFFSET: 0x004C50C0
 float CMath::normalizeAngleNegPiToPi_(float angle) {
-    double result = fmod(angle, 6.2831854820251465);
+    double result = fmod(angle, static_cast<double>(TWO_PI));
 
     if (result < -PI) {
         return static_cast<float>(result + TWO_PI);
@@ -189,7 +189,7 @@ int32_t fequalz(float a, float b, float z) {
 // VERIFY: 20bdea3e auto
 // OFFSET: 0x00482890
 bool fequal(float a, float b) {
-    return fabsf(a - b) < 0.00000023841858f;
+    return fabsf(a - b) < FEQUAL_EPSILON;
 }
 
 // VERIFY: c85c4f7f manual
@@ -211,7 +211,7 @@ int32_t FloatToInt64(float value) {
 // VERIFY: 334b4c2a manual
 // OFFSET: 0x00482900
 bool fnotequal(float a, float b) {
-    return !(fabsf(a - b) < 0.00000023841858f);
+    return !(fabsf(a - b) < FEQUAL_EPSILON);
 }
 
 // VERIFY: f84f50e9 manual
@@ -268,14 +268,14 @@ void ClampInPlace(float& value, float min, float max) {
 
 // VERIFY: 6b3260e6 auto
 // OFFSET: 0x004C1CF0
-bool CMath::fequal(float a, float b) {
-    return fabsf(a - b) < 0.00000095367432f;
+bool CMath::fequal8_(float a, float b) {
+    return fabsf(a - b) < FEQUAL8_EPSILON;
 }
 
 // VERIFY: 5575931b manual
 // OFFSET: 0x006E9320
-bool CMath::fnotequal(float a, float b) {
-    return !(fabsf(a - b) < 0.00000095367432f);
+bool CMath::fnotequal8_(float a, float b) {
+    return !(fabsf(a - b) < FEQUAL8_EPSILON);
 }
 
 // VERIFY: cc462220 auto
@@ -315,7 +315,7 @@ void CMath::split_(float x, float* frac, int32_t* whole) {
 float CMath::sin_(float x) {
     float frac;
     int32_t whole;
-    CMath::split_(x * 0.31830987f - 0.5f, &frac, &whole);
+    CMath::split_(x * ONE_OVER_PI - 0.5f, &frac, &whole);
 
     float result = 1.0f - frac * ((6.0f - 4.0f * frac) * frac);
 
@@ -331,7 +331,7 @@ float OrganicSmooth(float from, float to, float progress) {
 // VERIFY: 0fa97e20 auto
 // OFFSET: 0x006F7A60
 void CMath::sincos_(float x, float* s, float* c) {
-    float turns = x * 0.31830987f;
+    float turns = x * ONE_OVER_PI;
     float frac;
     int32_t whole;
     CMath::split_(turns - 0.5f, &frac, &whole);
@@ -383,4 +383,224 @@ int32_t CMath::checkfloats(const float* values, uint32_t count, const char* name
     SErrDisplayErrorFmt(STORM_ERROR_ASSERTION, __FILE__, __LINE__, 0, 1, "\"%s\", %s = \"%s\"", "false", "report", report);
     return 0;
 }
+#endif
+
+#if defined(WOWDECOMP_TOOL_FEATURES)
+
+// Names, signatures and bodies from 0.5.3 (0x0049A1B0-0x0049B140), but for the first two, from 0.9.1.
+
+float CMath::atan2_(float y, float x) {
+    return static_cast<float>(atan2(static_cast<double>(y), static_cast<double>(x)));
+}
+
+float CMath::clamp_(float x, float min, float max) {
+    return x < min ? min : x > max ? max : x;
+}
+
+int32_t CMath::min_(int32_t a, int32_t b, int32_t c) {
+    a = a < b ? a : b;
+    return a < c ? a : c;
+}
+
+int32_t CMath::med_(int32_t a, int32_t b, int32_t c) {
+    if (((a - b) ^ (c - b)) < 0) {
+        return b;
+    }
+
+    return ((a - b) ^ (a - c)) < 0 ? a : c;
+}
+
+int32_t CMath::max_(int32_t a, int32_t b, int32_t c) {
+    a = a > b ? a : b;
+    return a > c ? a : c;
+}
+
+int32_t CMath::span_(int32_t a, int32_t b, int32_t c) {
+    return CMath::max_(a, b, c) - CMath::min_(a, b, c);
+}
+
+int32_t CMath::mean_(int32_t a, int32_t b, int32_t c) {
+    return (a + b + c) / 3;
+}
+
+int32_t CMath::min_(int32_t a, int32_t b, int32_t c, int32_t d, int32_t e) {
+    return CMath::min_(CMath::min_(a, b, c), d, e);
+}
+
+int32_t CMath::med_(int32_t a, int32_t b, int32_t c, int32_t d, int32_t e) {
+    // The smallest and the largest of the two pairs are not it.
+    int32_t low1 = a < b ? a : b;
+    int32_t high1 = a < b ? b : a;
+    int32_t low2 = d < e ? d : e;
+    int32_t high2 = d < e ? e : d;
+    return CMath::med_(high1 < high2 ? high1 : high2, c, low1 > low2 ? low1 : low2);
+}
+
+int32_t CMath::max_(int32_t a, int32_t b, int32_t c, int32_t d, int32_t e) {
+    return CMath::max_(CMath::max_(a, b, c), d, e);
+}
+
+int32_t CMath::span_(int32_t a, int32_t b, int32_t c, int32_t d, int32_t e) {
+    return CMath::max_(a, b, c, d, e) - CMath::min_(a, b, c, d, e);
+}
+
+int32_t CMath::mean_(int32_t a, int32_t b, int32_t c, int32_t d, int32_t e) {
+    return (a + b + c + d + e) / 5;
+}
+
+void CMath::normalize_(float& x, float& y) {
+    float scale = 1.0f / CMath::sqrt_(x * x + y * y);
+    x *= scale;
+    y *= scale;
+}
+
+void CMath::normalize_(float& x, float& y, float& z) {
+    float scale = 1.0f / CMath::sqrt_(x * x + y * y + z * z);
+    x *= scale;
+    y *= scale;
+    z *= scale;
+}
+
+void CMath::normalize_(double& x, double& y) {
+    double scale = 1.0 / sqrt(x * x + y * y);
+    x *= scale;
+    y *= scale;
+}
+
+void CMath::normalize_(double& x, double& y, double& z) {
+    double scale = 1.0 / sqrt(x * x + y * y + z * z);
+    x *= scale;
+    y *= scale;
+    z *= scale;
+}
+
+void CMath::splitr_(float r, float& frac, float& whole) {
+    whole = static_cast<float>(static_cast<int32_t>(r));
+
+    if (r < 0.0f) {
+        whole -= 1.0f;
+    }
+
+    frac = r - whole;
+}
+
+void CMath::splitr_(double lr, double& frac, double& whole) {
+    whole = static_cast<double>(static_cast<int32_t>(lr));
+
+    if (lr < 0.0) {
+        whole -= 1.0;
+    }
+
+    frac = lr - whole;
+}
+
+float CMath::step_(float x, float a) {
+    return x >= a ? 1.0f : 0.0f;
+}
+
+float CMath::pulse_(float x, float a, float b) {
+    return CMath::step_(x, a) - CMath::step_(x, b);
+}
+
+float CMath::bstep_(float x, float a, float b) {
+    return CMath::clamp_((x - a) / (b - a), 0.0f, 1.0f);
+}
+
+float CMath::smoothstep_(float x, float a, float b) {
+    if (x < a) {
+        return 0.0f;
+    }
+
+    if (x >= b) {
+        return 1.0f;
+    }
+
+    x = (x - a) / (b - a);
+    return x * x * (3.0f - (x + x));
+}
+
+double CMath::gammai_(float x, float g) {
+    return pow(static_cast<double>(x), static_cast<double>(g));
+}
+
+double CMath::gamma_(float x, float g) {
+    return CMath::gammai_(x, 1.0f / g);
+}
+
+double CMath::bias_(float x, float g) {
+    return pow(static_cast<double>(x), -CMath::log2_(g));
+}
+
+double CMath::gain_(float x, float g) {
+    if (x < 0.5f) {
+        return CMath::bias_(x + x, 1.0f - g) * 0.5;
+    }
+
+    return 1.0 - CMath::bias_(2.0f - (x + x), 1.0f - g) * 0.5;
+}
+
+float CMath::sinc_(float x) {
+    x *= PI;
+    return static_cast<float>(sin(x) / x);
+}
+
+float CMath::sinc_(float x, float a) {
+    return CMath::sinc_(x * a);
+}
+
+static const double LPI = 3.141592653589793;
+
+double CMath::sinc_(double x) {
+    x *= LPI;
+    return sin(x) / x;
+}
+
+double CMath::sinc_(double x, double a) {
+    return CMath::sinc_(x * a);
+}
+
+// 0.5.3 writes it out for each type (name inferred).
+template <class T>
+static T Spline(T x, const T* knot, uint32_t n) {
+    static const uint32_t SPLINE_KNOTS = 4; // of a span
+
+    STORM_ASSERT(n >= SPLINE_KNOTS);
+    uint32_t spans = n - (SPLINE_KNOTS - 1);
+    x = (x < 0 ? 0 : x > 1 ? 1 : x) * static_cast<T>(spans);
+    uint32_t span = static_cast<uint32_t>(x);
+
+    // At 1, the end of the last span. 0.5.3 goes one too far there, and reads past the last knot.
+    if (span >= spans) {
+        span = spans - 1;
+    }
+
+    x -= static_cast<T>(span);
+    knot += span;
+
+    const T half = static_cast<T>(0.5);
+    T c3 = -half * knot[0] + 3 * half * knot[1] - 3 * half * knot[2] + half * knot[3];
+    T c2 = knot[0] - 5 * half * knot[1] + 2 * knot[2] - half * knot[3];
+    T c1 = half * knot[2] - half * knot[0];
+    return ((c3 * x + c2) * x + c1) * x + knot[1];
+}
+
+float CMath::spline_(float x, const float* knot, uint32_t n) {
+    return Spline(x, knot, n);
+}
+
+double CMath::spline_(double x, const double* knot, uint32_t n) {
+    return Spline(x, knot, n);
+}
+
+bool CMath::xsectunitsphere_(double x, double y, double z, double dx, double dy, double dz, double r2) {
+    double distSq = x * x + y * y + z * z;
+
+    if (distSq < r2) {
+        return true;
+    }
+
+    double along = -(x * dx + y * dy + z * dz);
+    return along >= 0.0 && distSq - along * along < r2;
+}
+
 #endif

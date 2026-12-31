@@ -594,7 +594,7 @@ void C3Spline_CatmullRom::IFrameArclength(float t, C44Matrix& frame) {
     C3Vector dir(b.x - a.x, b.y - a.y, b.z - a.z);
     float dirSq = dir.z * dir.z + dir.y * dir.y + dir.x * dir.x;
 
-    if (dirSq > 0.00000023841858f) {
+    if (dirSq > FEQUAL_EPSILON) {
         float inv = CMath::sqrtinv_(dirSq);
         dir.x = dir.x * inv;
         dir.y = dir.y * inv;
@@ -635,7 +635,7 @@ void C3Spline_CatmullRom::IFrameArclength(float t, C44Matrix& frame) {
 
     float sideSq = frame.b1 * frame.b1 + frame.b0 * frame.b0;
 
-    if (sideSq > 0.00000023841858f) {
+    if (sideSq > FEQUAL_EPSILON) {
         float inv = CMath::sqrtinv_(sideSq);
         frame.b0 = inv * frame.b0;
         frame.b1 = inv * frame.b1;

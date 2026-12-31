@@ -15,8 +15,10 @@ class CImVector {
 
     CImVector();
     CImVector(uint8_t b, uint8_t g, uint8_t r, uint8_t a);
-    void InterpColor(int32_t t, const CImVector* src);
-    void InterpColorRGB(uint32_t t, const CImVector* src);
+    // src over this one, but for the alpha: t from 0 to 256, and to 255, which is all of src. Names from 0.5.3 (0x0052CED0,
+    // 0x006BDFD0).
+    void BlendRGB255_(int32_t t, const CImVector* src);
+    void BlendRGB_(uint32_t t, const CImVector* src);
     void Set(float a, float r, float g, float b);
     CImVector& operator=(const C3Vector& color);
 };

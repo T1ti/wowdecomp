@@ -871,9 +871,9 @@ bool CMap::VectorIntersectTerrain(C3Vector* start, C3Vector* end, float* t, uint
 
     CMap::cCount = 0;
 
-    if (fabsf(dX) < 0.00000023841858f || sRect.minX == sRect.maxX) {
+    if (fabsf(dX) < FEQUAL_EPSILON || sRect.minX == sRect.maxX) {
         CMap::VectorIntersectSY(sRect);
-    } else if (fabsf(dY) < 0.00000023841858f || sRect.minY == sRect.maxY) {
+    } else if (fabsf(dY) < FEQUAL_EPSILON || sRect.minY == sRect.maxY) {
         CMap::VectorIntersectSX(sRect);
     } else {
         C3Vector e(endX, endY, 0.0f);

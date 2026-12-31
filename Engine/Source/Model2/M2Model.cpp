@@ -510,7 +510,7 @@ static void __fastcall ComputeWorldTransformBasis(C44Matrix* matrix, const C3Vec
 
     float length = matrix->b2 * matrix->b2 + matrix->b1 * matrix->b1 + matrix->b0 * matrix->b0;
 
-    if (length > 0.00000023841858f) {
+    if (length > FEQUAL_EPSILON) {
         float scale = 1.0f / CMath::sqrt_(length);
         matrix->b0 = matrix->b0 * scale;
         matrix->b1 = scale * matrix->b1;
@@ -2802,7 +2802,7 @@ int32_t CM2Model::GetRegionBounds(M2SkinSection* section, CAaBox& box, C44Matrix
 
     uint32_t mid = 3 - high - low;
 
-    if (fabsf(positions[low].y - positions[high].y) < 0.00000023841858f) {
+    if (fabsf(positions[low].y - positions[high].y) < FEQUAL_EPSILON) {
         return 0;
     }
 
@@ -2833,7 +2833,7 @@ int32_t CM2Model::GetRegionBounds(M2SkinSection* section, CAaBox& box, C44Matrix
 
     mid = 3 - high - low;
 
-    if (fabsf(positions[low].x - positions[high].x) < 0.00000023841858f) {
+    if (fabsf(positions[low].x - positions[high].x) < FEQUAL_EPSILON) {
         return 0;
     }
 
@@ -4035,7 +4035,7 @@ CAaSphere CM2Model::GetCurrentBoundingSphere() {
     spheres[1].c.z = (box.t.z + box.b.z) * 0.5f;
     spheres[1].r = 0.5f * CMath::sqrt_((box.t.x - box.b.x) * (box.t.x - box.b.x) + (box.t.z - box.b.z) * (box.t.z - box.b.z) + (box.t.y - box.b.y) * (box.t.y - box.b.y));
 
-    if (fabsf(spheres[0].r) >= 0.00000023841858f) {
+    if (fabsf(spheres[0].r) >= FEQUAL_EPSILON) {
         return CAaSphere::BoundingAccurate(spheres, 2);
     }
 
@@ -4959,7 +4959,7 @@ void CM2Model::GetCollisionFacets(const CAaBox& box, const C44Matrix& transform,
     C33Matrix rotation(transform);
     float length = rotation.a1 * rotation.a1 + rotation.a2 * rotation.a2 + rotation.a0 * rotation.a0;
 
-    if (length > 0.00000023841858f) {
+    if (length > FEQUAL_EPSILON) {
         float scale = CMath::sqrtinv_(length);
         rotation.a0 = rotation.a0 * scale;
         rotation.a1 = rotation.a1 * scale;
@@ -4968,7 +4968,7 @@ void CM2Model::GetCollisionFacets(const CAaBox& box, const C44Matrix& transform,
 
     length = rotation.b2 * rotation.b2 + rotation.b1 * rotation.b1 + rotation.b0 * rotation.b0;
 
-    if (length > 0.00000023841858f) {
+    if (length > FEQUAL_EPSILON) {
         float scale = CMath::sqrtinv_(length);
         rotation.b0 = rotation.b0 * scale;
         rotation.b1 = rotation.b1 * scale;
@@ -4977,7 +4977,7 @@ void CM2Model::GetCollisionFacets(const CAaBox& box, const C44Matrix& transform,
 
     length = rotation.c2 * rotation.c2 + rotation.c1 * rotation.c1 + rotation.c0 * rotation.c0;
 
-    if (0.00000023841858f < length) {
+    if (FEQUAL_EPSILON < length) {
         float scale = CMath::sqrtinv_(length);
         rotation.c0 = rotation.c0 * scale;
         rotation.c1 = rotation.c1 * scale;
@@ -5035,7 +5035,7 @@ void CM2Model::GetCollisionFacets(const CAaBox& box, const C44Matrix& transform,
         }
 #endif
 
-        facet->plane.d = -(facet->vertices[0].z * facet->plane.n.z + facet->vertices[0].y * facet->plane.n.y + facet->vertices[0].x * facet->plane.n.x);
+        facet->plane.d = -(C3Vector::Dot(facet->vertices[0], facet->plane.n));
 
 #if defined(WOWDECOMP_ASSERTIONS)
         // Assertion builds only (12213 M2Model.cpp:5163).
@@ -6525,7 +6525,7 @@ int32_t CM2Model::ProcessCallbacks() {
                 M2Sequence* sequence = &data->sequences[sequenceIndex];
                 uint32_t duration;
 
-                if (fabsf(speed - 1.0f) >= 0.00000023841858f) {
+                if (fabsf(speed - 1.0f) >= FEQUAL_EPSILON) {
                     duration = static_cast<uint32_t>(speed * sequence->duration);
                 } else {
                     duration = sequence->duration;

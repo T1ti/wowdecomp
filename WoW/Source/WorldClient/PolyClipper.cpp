@@ -1,5 +1,6 @@
 #include "PolyClipper.h"
 #include "Engine/Source/Storm/H/storm.h"
+#include <cfloat>
 #include <cmath>
 #include "Engine/Source/Tempest/C4Plane.h"
 
@@ -150,12 +151,12 @@ int32_t PolyClipper::Clip(const C4Plane& plane, int32_t side) {
         PCVertex& b = this->m_verts[edge.m_verts[1]];
 
         if (a.m_stamp != this->m_stamp) {
-            a.m_dist = (a.m_pos.z * plane.n.z + a.m_pos.y * plane.n.y + plane.n.x * a.m_pos.x + plane.d) * side;
+            a.m_dist = (plane.DistSigned(a.m_pos)) * side;
             a.m_stamp = this->m_stamp;
         }
 
         if (b.m_stamp != this->m_stamp) {
-            b.m_dist = (b.m_pos.z * plane.n.z + b.m_pos.y * plane.n.y + b.m_pos.x * plane.n.x + plane.d) * side;
+            b.m_dist = (plane.DistSigned(b.m_pos)) * side;
             b.m_stamp = this->m_stamp;
         }
 
@@ -171,7 +172,7 @@ int32_t PolyClipper::Clip(const C4Plane& plane, int32_t side) {
         float distA = fabs(a.m_dist);
         float sum = fabs(b.m_dist) + distA;
 
-        if (sum <= 1.1920929e-7f) {
+        if (sum <= FLT_EPSILON) {
             continue;
         }
 

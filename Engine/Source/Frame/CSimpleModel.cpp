@@ -458,7 +458,7 @@ void CSimpleModel::RenderModel(void* arg) {
     viewRect.minY = viewRect.minY >= 1.0f ? 1.0f : (viewRect.minY <= 0.0f ? 0.0f : viewRect.minY);
     viewRect.maxY = viewRect.maxY >= 1.0f ? 1.0f : (viewRect.maxY <= 0.0f ? 0.0f : viewRect.maxY);
 
-    if (fabs(viewRect.minX - viewRect.maxX) < 0.00000023841858f || fabs(viewRect.minY - viewRect.maxY) < 0.00000023841858f) {
+    if (fabs(viewRect.minX - viewRect.maxX) < FEQUAL_EPSILON || fabs(viewRect.minY - viewRect.maxY) < FEQUAL_EPSILON) {
         g_theGxDevicePtr->XformSetProjection(projection);
         g_theGxDevicePtr->XformSetView(view);
         GxXformSetViewport(minX, maxX, minY, maxY, minZ, maxZ);

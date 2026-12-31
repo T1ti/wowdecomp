@@ -1669,7 +1669,7 @@ void DayNight::DNSky::SetColors() {
             CImVector glow = s_glowColor;
 
             if (fraction) {
-                info.bands.skyColors[i].InterpColor(fraction, &glow);
+                info.bands.skyColors[i].BlendRGB255_(fraction, &glow);
             }
         }
     }
@@ -1709,7 +1709,7 @@ void DayNight::DNSky::SetColors() {
 
             if (info.flashBlend) {
                 CImVector flash = info.flashColor;
-                color.InterpColor(info.flashBlend, &flash);
+                color.BlendRGB255_(info.flashBlend, &flash);
             }
 
             *colors++ = color;
@@ -1721,7 +1721,7 @@ void DayNight::DNSky::SetColors() {
 
     if (info.flashBlend) {
         CImVector flash = info.flashColor;
-        fog.InterpColor(info.flashBlend, &flash);
+        fog.BlendRGB255_(info.flashBlend, &flash);
     }
 
     for (int32_t i = 0; i < static_cast<int32_t>(this->m_sphThetaTess); i++) {
@@ -1732,7 +1732,7 @@ void DayNight::DNSky::SetColors() {
 
     if (info.flashBlend) {
         CImVector flash = info.flashColor;
-        fog.InterpColor(info.flashBlend, &flash);
+        fog.BlendRGB255_(info.flashBlend, &flash);
     }
 
     *colors = fog;
@@ -2303,7 +2303,7 @@ void DayNight::DNClouds::GenSphere(float radius) {
         float texRadius = 0.5f * (row * 0.090909094f);
         float z = radius * cos(theta) + zOffset;
         uint16_t rowStart = static_cast<uint16_t>(verts - this->m_verts.m_data);
-        bool top = CMath::fequal(theta, 0.0f);
+        bool top = CMath::fequal8_(theta, 0.0f);
         float phi = 0.0f;
 
         for (uint32_t i = 0; ; ) {
@@ -2321,7 +2321,7 @@ void DayNight::DNClouds::GenSphere(float radius) {
             texCoords->y = cosPhi * texRadius + 0.5f;
             texCoords++;
 
-            if (top || CMath::fequal(theta, TWO_PI) || ++i >= 16) {
+            if (top || CMath::fequal8_(theta, TWO_PI) || ++i >= 16) {
                 break;
             }
 
@@ -2329,8 +2329,8 @@ void DayNight::DNClouds::GenSphere(float radius) {
         }
 
         if (row) {
-            bool prevPole = CMath::fequal(prevTheta, 0.0f);
-            bool pole = CMath::fequal(theta, TWO_PI);
+            bool prevPole = CMath::fequal8_(prevTheta, 0.0f);
+            bool pole = CMath::fequal8_(theta, TWO_PI);
 
             for (uint32_t i = 0; i < 17; i++) {
                 *indices++ = (prevPole ? 0 : i & 0xF) + prevRowStart;
@@ -2366,7 +2366,7 @@ void DayNight::DNSky::GenSphere(float sphRadius) {
         float sinTheta = CMath::sin_(theta);
         float z = sphRadius * cosTheta + zOffset;
         uint16_t rowStart = static_cast<uint16_t>(verts - this->m_geoVerts.m_data);
-        bool top = CMath::fequal(theta, 0.0f);
+        bool top = CMath::fequal8_(theta, 0.0f);
 
         for (int32_t i = 0; ; ) {
             float angle = i * 0.041666668f * TWO_PI;
@@ -2375,14 +2375,14 @@ void DayNight::DNSky::GenSphere(float sphRadius) {
             verts->z = z;
             verts++;
 
-            if (top || CMath::fequal(theta, PI) || ++i >= 24) {
+            if (top || CMath::fequal8_(theta, PI) || ++i >= 24) {
                 break;
             }
         }
 
         if (row > 0) {
-            bool prevPole = CMath::fequal(prevTheta, 0.0f);
-            bool pole = CMath::fequal(theta, PI);
+            bool prevPole = CMath::fequal8_(prevTheta, 0.0f);
+            bool pole = CMath::fequal8_(theta, PI);
 
             for (uint32_t i = 0; i < 25; i++) {
                 *indices++ = (prevPole ? 0 : i % 24) + prevRowStart;
@@ -2627,30 +2627,30 @@ void DayNight::SetColors() {
         CImVector flash = info.flashColor;
 
         if (info.flashBlend) {
-            info.fog.color.InterpColor(info.flashBlend, &flash);
+            info.fog.color.BlendRGB255_(info.flashBlend, &flash);
         }
 
         flash = info.flashColor;
 
         if (info.flashBlend) {
-            info.light1.ambient.InterpColor(info.flashBlend, &flash);
+            info.light1.ambient.BlendRGB255_(info.flashBlend, &flash);
         }
 
         flash = info.flashColor;
 
         if (info.flashBlend) {
-            info.light1.diffuse.InterpColor(info.flashBlend, &flash);
+            info.light1.diffuse.BlendRGB255_(info.flashBlend, &flash);
         }
 
         flash = info.flashColor;
         uint8_t blend = info.flashBlend;
 
         if (blend) {
-            DayNight::g_planets.m_sun.m_color.InterpColor(blend, &flash);
+            DayNight::g_planets.m_sun.m_color.BlendRGB255_(blend, &flash);
         }
 
         if (blend) {
-            DayNight::g_planets.m_moon.m_color.InterpColor(blend, &flash);
+            DayNight::g_planets.m_moon.m_color.BlendRGB255_(blend, &flash);
         }
     }
 

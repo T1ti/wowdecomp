@@ -15,6 +15,7 @@
 #include "Engine/Source/FrameXML/XMLTree.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/lua-5.1/src/lauxlib.h"
+#include "Engine/Source/Tempest/cmath.h"
 
 // STATIC: 0x00DCE490
 CDataAllocator CSimpleMessageFrame::s_simpleMessageHeap(sizeof(CSimpleMessageFrame), 5);
@@ -300,7 +301,7 @@ void CSimpleMessageFrame::UpdateRect() {
         uint32_t rows = static_cast<uint32_t>((this->m_messageFrameArea.maxY - this->m_messageFrameArea.minY) / lineHeight);
         this->m_rows = rows;
 
-        if (fabs(lineHeight * static_cast<float>(rows + 1) - (this->m_messageFrameArea.maxY - this->m_messageFrameArea.minY)) < 0.00000023841858f) {
+        if (fabs(lineHeight * static_cast<float>(rows + 1) - (this->m_messageFrameArea.maxY - this->m_messageFrameArea.minY)) < FEQUAL_EPSILON) {
             this->m_rows = rows + 1;
         }
     }

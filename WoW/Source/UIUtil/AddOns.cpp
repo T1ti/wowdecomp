@@ -1078,7 +1078,7 @@ bool LoadAddOn(const char* name, bool demandLoad, CStatus* status) {
             FrameScript_LoadVariables(path, &addonStatus);
         }
 
-        if (FrameXML_GetDebugLevel() > 0 || addonStatus.m_highestSeverity > STATUS_INFO) {
+        if (FrameXML_GetDebugLevel() > 0 || addonStatus.GetHighestSeverity() > STATUS_INFO) {
             addonStatus.Prepend(STATUS_INFO, "Loading add-on %s", addonName);
         }
 

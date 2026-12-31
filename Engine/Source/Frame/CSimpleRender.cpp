@@ -1314,7 +1314,7 @@ int32_t CSimpleFontString::SetFont(const char* fontName, float fontHeight, uint3
 void CSimpleFontString::SetTextHeight(float height) {
     STORM_ASSERT(height > 0);
 
-    if (fabsf(height - this->m_fontHeight) >= 0.00000023841858f) {
+    if (fabsf(height - this->m_fontHeight) >= FEQUAL_EPSILON) {
         this->m_fontHeight = height;
         this->m_styleFlags &= ~TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_FIXED_SIZE;
         this->ClearString();
@@ -1741,7 +1741,7 @@ void CSimpleFontString::SetSpacing(float spacing) {
         spacing = 0.0f;
     }
 
-    if (fabsf(spacing - this->m_spacing) >= 0.00000023841858f) {
+    if (fabsf(spacing - this->m_spacing) >= FEQUAL_EPSILON) {
         this->m_spacing = spacing;
         this->m_cachedHeight = 0.0f;
 
@@ -1935,7 +1935,7 @@ void CSimpleFontString::LoadXML(XMLNode* node, CStatus* status) {
                 LoadXML_Value(heightNode, fontHeight, status);
             }
 
-            if (fontHeight <= 0.00000011920929f) {
+            if (fontHeight <= FLT_EPSILON) {
                 status->Add(STATUS_WARNING, "FontString %s: invalid font height %f in %s element", this->GetDisplayName(), fontHeight, node->m_name.m_str);
                 return;
             }
@@ -2430,7 +2430,7 @@ int32_t CSimpleTexture::SetTexture(const char* fileName, int32_t wrapU, int32_t 
         CStatus status;
         texture = TextureCreate(fileName, CGxTexFlags(filter, wrapU, wrapV, 0, 0, 0, 1), &status, 0x17);
 
-        if (status.m_highestSeverity >= STATUS_ERROR) {
+        if (status.GetHighestSeverity() >= STATUS_ERROR) {
             HandleClose(reinterpret_cast<HOBJECT>(texture));
             SysMsgAdd(&status);
             return 0;

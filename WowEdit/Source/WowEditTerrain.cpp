@@ -114,7 +114,6 @@ static void UpdateBrushTexture(EGxTexCommand command, uint32_t width, uint32_t h
     }
 
     const float texel = 2.0f / static_cast<float>(BRUSH_TEXTURE_SIZE); // one texel, in brush radii
-    const float pi = 3.14159265f;
 
     for (uint32_t y = 0; y < BRUSH_TEXTURE_SIZE; y++) {
         for (uint32_t x = 0; x < BRUSH_TEXTURE_SIZE; x++) {
@@ -127,9 +126,9 @@ static void UpdateBrushTexture(EGxTexCommand command, uint32_t width, uint32_t h
             float band = Ramp(r, BRUSH_RING_INNER - texel, BRUSH_RING_INNER) * (1.0f - Ramp(r, BRUSH_RING_OUTER, BRUSH_RING_OUTER + texel));
 
             // The dashes: the angle around the center in dash periods, each dash's ends smoothed over a texel of arc.
-            float period = (atan2f(dy, dx) / (2.0f * pi) + 0.5f) * BRUSH_DASHES;
+            float period = (atan2f(dy, dx) / (2.0f * PI) + 0.5f) * BRUSH_DASHES;
             float phase = period - floorf(period);
-            float end = texel * BRUSH_DASHES / (2.0f * pi * (r > 0.5f ? r : 0.5f)); // a texel of arc, in periods
+            float end = texel * BRUSH_DASHES / (2.0f * PI * (r > 0.5f ? r : 0.5f)); // a texel of arc, in periods
             float dash = Ramp(phase, 0.0f, end) * (1.0f - Ramp(phase, BRUSH_DASH_DUTY - end, BRUSH_DASH_DUTY));
 
             float alpha = band * dash;

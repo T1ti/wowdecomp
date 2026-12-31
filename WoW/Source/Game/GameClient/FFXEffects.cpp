@@ -434,7 +434,7 @@ static float s_netherBlurPhase;
 void PassNetherBlur::Execute() {
     float scale = 8.0f;
     float elapsed = FrameTime::s_tickTimeSec;
-    s_netherBlurPhase = static_cast<float>(fmod(elapsed + elapsed + s_netherBlurPhase, 6.2831854820251465));
+    s_netherBlurPhase = static_cast<float>(fmod(elapsed + elapsed + s_netherBlurPhase, static_cast<double>(TWO_PI)));
 
     const C44Matrix* view = FFX::GetOldViewMtx();
     float x = (view->c0 + view->b0) * 0.0f + view->a0;
@@ -633,7 +633,7 @@ static C2Vector PolarCoord(float u, float v) {
     result.y = radius;
 
     float c = radius == 0.0f ? 1.0f : 1.0f / radius * dy;
-    result.x = acos(c) * 0.31830987f;
+    result.x = acos(c) * ONE_OVER_PI;
     return result;
 }
 

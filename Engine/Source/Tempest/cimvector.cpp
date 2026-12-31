@@ -14,7 +14,7 @@ void CImVector::Set(float a, float r, float g, float b) {
 
 // VERIFY: abf2e53e auto
 // OFFSET: 0x006ACC50
-void CImVector::InterpColor(int32_t t, const CImVector* src) {
+void CImVector::BlendRGB255_(int32_t t, const CImVector* src) {
     uint32_t& value = *reinterpret_cast<uint32_t*>(this);
 
     if (t == 255) {
@@ -41,7 +41,7 @@ CImVector& CImVector::operator=(const C3Vector& color) {
 
 // VERIFY: 6899672e manual
 // OFFSET: 0x0057E480
-void CImVector::InterpColorRGB(uint32_t t, const CImVector* src) {
+void CImVector::BlendRGB_(uint32_t t, const CImVector* src) {
     uint8_t r = this->r + ((t * (src->r - this->r)) >> 8);
     uint8_t g = this->g + ((t * (src->g - this->g)) >> 8);
     uint8_t b = this->b + ((t * (src->b - this->b)) >> 8);

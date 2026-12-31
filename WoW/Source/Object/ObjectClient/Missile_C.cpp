@@ -345,7 +345,7 @@ int32_t CMissile::ApplyMotionScriptFunctionTranslation(const SimpleScriptIO& io,
     C3Vector dir(impact.x - this->m_launchPos.x, impact.y - this->m_launchPos.y, 0.0f);
     float lengthSq = dir.y * dir.y + dir.x * dir.x;
 
-    if (lengthSq > 2.3841858e-7f) {
+    if (lengthSq > FEQUAL_EPSILON) {
         float scale = 1.0f / CMath::sqrt_(lengthSq);
         dir.x = dir.x * scale;
         dir.y = dir.y * scale;
@@ -620,14 +620,14 @@ void CMissile::UpdateImpactPos() {
         C3Vector delta(position.x - this->m_position.x, position.y - this->m_position.y, position.z - this->m_position.z);
         float length = CMath::sqrt_(delta.z * delta.z + delta.y * delta.y + delta.x * delta.x);
 
-        if (fabs(length) < 2.3841858e-7f) {
+        if (fabs(length) < FEQUAL_EPSILON) {
             return;
         }
 
         float inv = 1.0f / length;
         C3Vector dir(inv * delta.x, delta.y * inv, inv * delta.z);
 
-        if (fabs(fabs(dir.z) - 1.0f) < 2.3841858e-7f) {
+        if (fabs(fabs(dir.z) - 1.0f) < FEQUAL_EPSILON) {
             return;
         }
 
@@ -659,7 +659,7 @@ void CMissile::UpdateImpactPos() {
 
         C3Vector half(velocity.x * 0.5f, velocity.y * 0.5f, velocity.z * 0.5f);
         float a = half.z * half.z + half.y * half.y + half.x * half.x - speedSq;
-        float dot = half.z * toTarget.z + half.y * toTarget.y + half.x * toTarget.x;
+        float dot = C3Vector::Dot(half, toTarget);
         float b = dot + dot;
         float c = (toTarget.y * toTarget.y + toTarget.z * toTarget.z + toTarget.x * toTarget.x) * a;
         float discriminant = b * b - c * 4.0f;
@@ -1420,7 +1420,7 @@ void CMissile::ComputeModelMatrix(C44Matrix* matrix, const C3Vector* position, c
             C3Vector delta(matrix->d0 - this->m_lastModelPos.x, matrix->d1 - this->m_lastModelPos.y, matrix->d2 - this->m_lastModelPos.z);
             float length = CMath::sqrt_(delta.y * delta.y + delta.z * delta.z + delta.x * delta.x);
 
-            if (length > 2.3841858e-7f) {
+            if (length > FEQUAL_EPSILON) {
                 if (length < 0.01f && (this->m_flags & MISSILE_FLAGS::MISSILE_FLAG_HAS_SMOOTH_DIRECTION)) {
                     float weight = length * 100.0f;
 
@@ -1580,7 +1580,7 @@ void CMissile::ReachedTarget(CGUnit_C* target, const C3Vector* direction) {
     C3Vector dir = *direction;
     float length = CMath::sqrt_(dir.z * dir.z + dir.y * dir.y + dir.x * dir.x);
 
-    if (fabs(length) < 2.3841858e-7f) {
+    if (fabs(length) < FEQUAL_EPSILON) {
         dir = C3Vector(0.0f, 0.0f, 1.0f);
     } else {
         float inv = 1.0f / length;
@@ -1722,7 +1722,7 @@ void CMissile::CalcPosition(int32_t advance) {
 
     C3Vector dir = delta;
 
-    if (fabs(distance) < 2.3841858e-7f) {
+    if (fabs(distance) < FEQUAL_EPSILON) {
         dir = C3Vector(0.0f, 0.0f, 1.0f);
     } else {
         float inv = 1.0f / distance;

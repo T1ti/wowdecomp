@@ -647,8 +647,8 @@ bool CMapEntity::QueryInteriorLighting(CMapObjDef* mapObjDef, int32_t groupNum, 
     uint8_t alpha = color.a;
 
     if (alpha) {
-        this->m2DiffuseColor.InterpColor(alpha, &info->light1.diffuse);
-        this->targetAmbientColor.InterpColor(alpha, &info->light1.ambient);
+        this->m2DiffuseColor.BlendRGB255_(alpha, &info->light1.diffuse);
+        this->targetAmbientColor.BlendRGB255_(alpha, &info->light1.ambient);
     }
 
     this->staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_BLEND_OUTDOOR_LIGHT;

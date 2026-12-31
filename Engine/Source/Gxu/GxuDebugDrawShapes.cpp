@@ -8,12 +8,11 @@
 #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
 #include "Engine/Source/Gx/CGxDevice/Types.h"
 #include "Engine/Source/Gx/Gx.h"
+#include "Engine/Source/Tempest/cmath.h"
 
 // Tool features: Gxu debug shapes (4.1 Engine/Source/Gxu/GxuDebugDrawShapes.cpp, see GxuDebugDraw.h).
 // 4.1 addresses are the 13850 Mac build's. Geometry, LOD tables and render states are 4.1's; the draw loop is this
 // port's (4.1 retail kept no caller of the factories).
-
-static const float PI = 3.14159265f;
 
 // 4.1 0x012E7EA4..0x012E7EC0
 GxuDebugShapeRenderStateBlock* GxuDebugShapeDrawer::s_renderStateBlockSolid;

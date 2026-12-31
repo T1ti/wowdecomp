@@ -16,6 +16,15 @@ class CAaSphere {
 
     CAaSphere();
     CAaBox Box() const;
+#if defined(WOWDECOMP_TOOL_FEATURES)
+    float SquaredD(const C3Vector& p) const; // from the center to p: from 0.5.3 (0x00688A90)
+#endif
 };
+
+#if defined(WOWDECOMP_TOOL_FEATURES)
+inline float CAaSphere::SquaredD(const C3Vector& p) const {
+    return (p - this->c).SquaredMag();
+}
+#endif
 
 #endif

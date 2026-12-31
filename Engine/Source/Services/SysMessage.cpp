@@ -47,7 +47,7 @@ int32_t SysMsgAdd(CStatus* status) {
     }
 
     char* text = status->GetErrorStrAlloc(STATUS_INFO, nullptr);
-    int32_t result = SysMsgAdd(text, status->m_highestSeverity);
+    int32_t result = SysMsgAdd(text, status->GetHighestSeverity());
     SMemFree(text, __FILE__, __LINE__, 0);
 
     return result;

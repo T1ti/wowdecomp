@@ -929,9 +929,9 @@ void CGMinimapFrame::Render() {
     }
 
     CImVector target2 = white;
-    ambient.InterpColorRGB(luminance, &target2);
+    ambient.BlendRGB_(luminance, &target2);
     target2 = ambient;
-    diffuse.InterpColorRGB(192, &target2);
+    diffuse.BlendRGB_(192, &target2);
     diffuse.a = this->GetEffectiveAlpha();
 
     if (s_indoor.m_active) {
@@ -2867,7 +2867,7 @@ static int32_t Script_SetMaskTexture(lua_State* L) {
 
     s_minimapMaskTexture = TextureCreate(lua_tolstring(L, 2, nullptr), CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, 3);
 
-    if (status.m_highestSeverity >= STATUS_ERROR) {
+    if (status.GetHighestSeverity() >= STATUS_ERROR) {
         const char* name = minimap->GetName();
         luaL_error(L, "%s:SetMaskTexture(): Couldn't load the file %s", name ? name : "<unnamed>", lua_tolstring(L, 2, nullptr));
     }
@@ -2893,7 +2893,7 @@ static int32_t Script_SetPOIArrowTexture(lua_State* L) {
 
     s_arrowPOITexture = TextureCreate(lua_tolstring(L, 2, nullptr), CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, 3);
 
-    if (status.m_highestSeverity >= STATUS_ERROR) {
+    if (status.GetHighestSeverity() >= STATUS_ERROR) {
         const char* name = minimap->GetName();
         luaL_error(L, "%s:SetPOITexture(): Couldn't load the file %s", name ? name : "<unnamed>", lua_tolstring(L, 2, nullptr));
     }
@@ -2919,7 +2919,7 @@ static int32_t Script_SetStaticPOIArrowTexture(lua_State* L) {
 
     s_arrowStaticTexture = TextureCreate(lua_tolstring(L, 2, nullptr), CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, 3);
 
-    if (status.m_highestSeverity >= STATUS_ERROR) {
+    if (status.GetHighestSeverity() >= STATUS_ERROR) {
         const char* name = minimap->GetName();
         luaL_error(L, "%s:SetStaticPOITexture(): Couldn't load the file %s", name ? name : "<unnamed>", lua_tolstring(L, 2, nullptr));
     }
@@ -2945,7 +2945,7 @@ static int32_t Script_SetCorpsePOIArrowTexture(lua_State* L) {
 
     s_arrowCorpseTexture = TextureCreate(lua_tolstring(L, 2, nullptr), CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, 3);
 
-    if (status.m_highestSeverity >= STATUS_ERROR) {
+    if (status.GetHighestSeverity() >= STATUS_ERROR) {
         const char* name = minimap->GetName();
         luaL_error(L, "%s:SetCorspePOITexture(): Couldn't load the file %s", name ? name : "<unnamed>", lua_tolstring(L, 2, nullptr));
     }
@@ -2971,7 +2971,7 @@ static int32_t Script_SetIconTexture(lua_State* L) {
 
     s_iconTexture = TextureCreate(lua_tolstring(L, 2, nullptr), CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, 3);
 
-    if (status.m_highestSeverity >= STATUS_ERROR) {
+    if (status.GetHighestSeverity() >= STATUS_ERROR) {
         const char* name = minimap->GetName();
         luaL_error(L, "%s:SetIconTexture(): Couldn't load the file %s", name ? name : "<unnamed>", lua_tolstring(L, 2, nullptr));
     }
@@ -3004,7 +3004,7 @@ static int32_t Script_SetBlipTexture(lua_State* L) {
 
     s_objectBlipTexture = TextureCreate(fileName, CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, 3);
 
-    if (status.m_highestSeverity >= STATUS_ERROR) {
+    if (status.GetHighestSeverity() >= STATUS_ERROR) {
         const char* name = minimap->GetName();
         luaL_error(L, "%s:SetBlipTexture(): Couldn't load the file %s", name ? name : "<unnamed>", fileName);
     }
@@ -3030,7 +3030,7 @@ static int32_t Script_SetClassBlipTexture(lua_State* L) {
 
     s_classBlipTexture = TextureCreate(lua_tolstring(L, 2, nullptr), CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, 3);
 
-    if (status.m_highestSeverity >= STATUS_ERROR) {
+    if (status.GetHighestSeverity() >= STATUS_ERROR) {
         const char* name = minimap->GetName();
         luaL_error(L, "%s:SetClassBlipTexture(): Couldn't load the file %s", name ? name : "<unnamed>", lua_tolstring(L, 2, nullptr));
     }

@@ -21,6 +21,7 @@
 #include "WoW/Source/DB/Rec/TaxiPathNodeRec.h"
 #include "WoW/Source/DB/Rec/TaxiNodesRec.h"
 #include "Engine/Source/Tempest/C3Spline_CatmullRom.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "WoW/Source/WorldClient/CMap.h"
 #include "WoW/Source/WorldClient/CMapArea.h"
 #include "WoW/Source/WorldClient/CMapChunk.h"
@@ -109,7 +110,7 @@ static void DrawDot(const C3Vector& position, const C3Vector& camera, float radi
 
     if (!s_circleReady) {
         for (uint32_t i = 0; i < LAYER_DOT_SEGMENTS; i++) {
-            const float angle = static_cast<float>(i) / static_cast<float>(LAYER_DOT_SEGMENTS) * 6.2831853f;
+            const float angle = static_cast<float>(i) / static_cast<float>(LAYER_DOT_SEGMENTS) * TWO_PI;
             s_circle[i] = C3Vector(cosf(angle), sinf(angle), 0.0f);
         }
 
@@ -644,7 +645,7 @@ static void DrawCone(const C44Matrix& transform, const CImVector& color) {
 
     if (!s_circleReady) {
         for (uint32_t i = 0; i < TAXI_CONE_SEGMENTS; i++) {
-            const float angle = static_cast<float>(i) / static_cast<float>(TAXI_CONE_SEGMENTS) * 6.2831853f;
+            const float angle = static_cast<float>(i) / static_cast<float>(TAXI_CONE_SEGMENTS) * TWO_PI;
             s_circle[i][0] = cosf(angle);
             s_circle[i][1] = sinf(angle);
         }

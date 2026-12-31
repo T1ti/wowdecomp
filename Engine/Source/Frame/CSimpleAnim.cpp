@@ -255,7 +255,7 @@ bool CSimpleAnim::IsDelaying() {
 
     float total = this->m_endDelay + this->m_duration + this->m_startDelay;
 
-    if (fabsf(total) < 0.00000023841858f) {
+    if (fabsf(total) < FEQUAL_EPSILON) {
         return false;
     }
 
@@ -318,7 +318,7 @@ float CSimpleAnim::UpdateProgress(float elapsedSec) {
             this->m_progressWithDelay = 1.0f;
         }
 
-        if (fabsf(this->m_duration) < 0.00000023841858f) {
+        if (fabsf(this->m_duration) < FEQUAL_EPSILON) {
             this->m_progress = 1.0f;
         } else {
             this->m_frameElapsed += elapsedSec;
@@ -983,7 +983,7 @@ void CSimpleAnimGroup::Finish() {
 // VERIFY: 2facc1a9 manual
 // OFFSET: 0x004985A0
 void CSimpleAnimGroup::SetInitialOffset(const C2Vector& offset) {
-    if (offset.y * offset.y + offset.x * offset.x <= 0.00000023841858f) {
+    if (offset.y * offset.y + offset.x * offset.x <= FEQUAL_EPSILON) {
         this->m_initialOffset.x = 0.0f;
         this->m_initialOffset.y = 0.0f;
     } else {
@@ -1898,7 +1898,7 @@ int32_t CSimpleControlPoint::GetScriptMetaTable() {
 // VERIFY: 78d7041d manual
 // OFFSET: 0x004981F0
 void CSimpleControlPoint::SetOffset(const C2Vector& offset) {
-    if (offset.y * offset.y + offset.x * offset.x <= 0.00000023841858f) {
+    if (offset.y * offset.y + offset.x * offset.x <= FEQUAL_EPSILON) {
         this->m_offset.x = 0.0f;
         this->m_offset.y = 0.0f;
     } else {
@@ -2648,8 +2648,8 @@ void CSimpleScaleAnim::ApplyInverse(float progress) {
     if (region) {
         float x = this->m_scaleChange.x * progress;
         float y = progress * this->m_scaleChange.y;
-        float inverseY = fabsf(y) >= 0.00000023841858f ? 1.0f / y : 1.0f;
-        float inverseX = fabsf(x) >= 0.00000023841858f ? 1.0f / x : 1.0f;
+        float inverseY = fabsf(y) >= FEQUAL_EPSILON ? 1.0f / y : 1.0f;
+        float inverseX = fabsf(x) >= FEQUAL_EPSILON ? 1.0f / x : 1.0f;
 
         C2Vector scale;
         scale.x = 1.0f - inverseX;
@@ -2761,7 +2761,7 @@ void CSimpleTranslationAnim::ApplyInverse(float progress) {
 // VERIFY: d5cfbfce manual
 // OFFSET: 0x00497FF0
 void CSimpleTranslationAnim::SetOffset(const C2Vector& offset) {
-    if (offset.y * offset.y + offset.x * offset.x <= 0.00000023841858f) {
+    if (offset.y * offset.y + offset.x * offset.x <= FEQUAL_EPSILON) {
         this->m_offset.x = 0.0f;
         this->m_offset.y = 0.0f;
     } else {

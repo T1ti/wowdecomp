@@ -1082,7 +1082,7 @@ int32_t CGWorldFrame::HitTest(const C3Vector& start, const C3Vector& end, uint32
     C3Vector direction = point - start;
     float length = direction.SquaredMag();
 
-    if (fabs(length) >= 0.00000023841858f) {
+    if (fabs(length) >= FEQUAL_EPSILON) {
         length = CMath::sqrt_(length);
         float inverse = 1.0f / length;
         direction.x *= inverse;

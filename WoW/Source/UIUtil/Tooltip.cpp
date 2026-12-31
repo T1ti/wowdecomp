@@ -1298,7 +1298,7 @@ void CGTooltip::SetOwner(CSimpleFrame* owner, TOOLTIP_ANCHORPOINT anchorType, fl
     this->SetFrameAlpha(255);
     this->m_fading = 0;
 
-    if (owner == this->m_owner && anchorType == this->m_anchorType && fabs(offsetX - this->m_offsetX) < 0.00000023841858f && fabs(offsetY - this->m_offsetY) < 0.00000023841858f) {
+    if (owner == this->m_owner && anchorType == this->m_anchorType && fabs(offsetX - this->m_offsetX) < FEQUAL_EPSILON && fabs(offsetY - this->m_offsetY) < FEQUAL_EPSILON) {
         return;
     }
 
@@ -7036,7 +7036,7 @@ int32_t CGTooltip::SetItemDelta(const CGItemStatsSummary* summary, BOOL append) 
     int32_t first = 1;
     char text[1024];
 
-    if (fabs(summary->m_dps) > 0.00000011920929f) {
+    if (fabs(summary->m_dps) > FLT_EPSILON) {
         this->AddDeltaHeader(&first);
         char sign = summary->m_dps <= 0.0f ? '-' : '+';
         const char* color = summary->m_dps <= 0.0f ? s_negativeDeltaColor : s_colorStrings[3];

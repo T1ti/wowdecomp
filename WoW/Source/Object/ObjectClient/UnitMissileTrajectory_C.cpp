@@ -999,7 +999,7 @@ int32_t CMissileCollision::Init(const C3Vector* start, const C3Vector* end, floa
 
         float frac;
         int32_t whole;
-        CMath::split_(pitch * 0.31830987f, &frac, &whole);
+        CMath::split_(pitch * ONE_OVER_PI, &frac, &whole);
         float cosine = 1.0f - frac * ((6.0f - 4.0f * frac) * frac);
 
         if (whole & 0x1) {

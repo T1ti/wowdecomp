@@ -578,7 +578,7 @@ int32_t FrameXML_ProcessFile(const char* filename, const char* wrapper, MD5_CTX*
 
     XMLTree_Free(tree);
 
-    if (s_debugLevel > 0 || fileStatus.m_highestSeverity > STATUS_INFO) {
+    if (s_debugLevel > 0 || fileStatus.GetHighestSeverity() > STATUS_INFO) {
         fileStatus.Prepend(STATUS_INFO, "++ Loading file %s", filename);
     }
 
@@ -666,7 +666,7 @@ int32_t FrameXML_CreateFrames(const char* tocFile, const char* wrapper, MD5_CTX*
     XMLTree_Cleanup();
     SFile::Unload(data);
 
-    if (s_debugLevel > 0 || tocStatus.m_highestSeverity > STATUS_INFO) {
+    if (s_debugLevel > 0 || tocStatus.GetHighestSeverity() > STATUS_INFO) {
         tocStatus.Prepend(STATUS_INFO, "** Loading table of contents %s", tocFile);
     }
 

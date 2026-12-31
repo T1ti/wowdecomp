@@ -4631,7 +4631,7 @@ static int32_t Script_GetUnitHealthRegenRateFromSpirit(lua_State* L) {
 static int32_t PushItemStatsTable(lua_State* L, const CGItemStatsSummary* summary) {
     float dps = summary->m_dps;
 
-    if (dps > 0.00000011920929f || dps < -0.00000011920929f) {
+    if (dps > FLT_EPSILON || dps < -FLT_EPSILON) {
         lua_pushstring(L, "ITEM_MOD_DAMAGE_PER_SECOND_SHORT");
         lua_pushnumber(L, dps);
         lua_settable(L, -3);

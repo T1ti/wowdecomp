@@ -106,7 +106,7 @@ C34Matrix C34Matrix::AffineInverse() const {
 
 // Of a matrix with the same scale on every axis.
 C34Matrix C34Matrix::AffineInverse(float scale) const {
-    if (fabs(scale - 1.0f) < 0.00000095367432f) {
+    if (CMath::fequal8_(scale, 1.0f)) {
         return this->AffineInverse();
     }
 
