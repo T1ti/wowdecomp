@@ -62,6 +62,7 @@ class CGUnit {
     int32_t GetSpellCostModifier(int32_t schoolMask) const;
     float GetSpellCostMultiplier(int32_t schoolMask) const;
     float GetMeleeRange(const CGUnit* target) const;
+    int32_t GetStat(int32_t statNumber) const; // (name inferred)
     int32_t GetEffectiveStat(int32_t statNumber) const;
     BOOL HasAuraState(int32_t state) const;
     BOOL IsOnFlyingSpline() const;
@@ -353,6 +354,12 @@ inline bool CGUnit::IsDisconnected() const {
 // INLINED
 inline bool CGUnit::IsClientLocked() const {
     return !this->IsSpawning() && (this->GetUnitFlags() & (UNIT_FLAGS::UNIT_FLAG_REMOVE_CLIENT_CONTROL | UNIT_FLAGS::UNIT_FLAG_CONFUSED | UNIT_FLAGS::UNIT_FLAG_FLEEING));
+}
+
+// INLINED (name inferred): 12213 asserts from Unit.h
+inline int32_t CGUnit::GetStat(int32_t statNumber) const {
+    STORM_ASSERT(static_cast<uint32_t>(statNumber) < ARRSIZE(this->m_unit->unitFieldStat)); // 12213: "statNumber < ARRSIZE(m_unit->stats)"
+    return this->m_unit->unitFieldStat[statNumber];
 }
 
 #endif

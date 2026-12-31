@@ -73,6 +73,7 @@ inline void CMoveSpline::Skip(CDataStore* msg) {
     uint32_t count = 0;
     msg->Get(count);
     msg->GetDataInSitu(data, 12 * count + 13);
+    STORM_ASSERT(msg->IsValid()); // 12213: "packet->IsValid()"
 }
 
 // VERIFY: 7eee1825 manual

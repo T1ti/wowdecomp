@@ -73,6 +73,8 @@ int32_t CGBag_C::FindItemSlot(const CGItem_C* item) const {
 // VERIFY: 121306f8 manual
 // OFFSET: 0x00754390
 const CGItem_C* CGBag_C::GetItemPointer(int32_t slot) const {
+    STORM_ASSERT(slot >= 0);
+
     if ((this->m_hasBank && ((slot >= BANKGENERIC_FIRST && slot <= BANKGENERIC_LAST) || static_cast<uint32_t>(slot - BANKBAG_FIRST) <= BANKBAG_LAST - BANKBAG_FIRST) && !CGBankInfo::m_banker) || slot >= this->m_numSlots) {
         return nullptr;
     }
@@ -85,6 +87,8 @@ const CGItem_C* CGBag_C::GetItemPointer(int32_t slot) const {
 // VERIFY: 6a3b7079 manual
 // OFFSET: 0x00754400
 CGItem_C* CGBag_C::GetItemPointer(int32_t slot) {
+    STORM_ASSERT(slot >= 0);
+
     if ((this->m_hasBank && ((slot >= BANKGENERIC_FIRST && slot <= BANKGENERIC_LAST) || static_cast<uint32_t>(slot - BANKBAG_FIRST) <= BANKBAG_LAST - BANKBAG_FIRST) && !CGBankInfo::m_banker) || slot >= this->m_numSlots) {
         return nullptr;
     }

@@ -88,6 +88,8 @@ void CGCorpse_C::PostInit(uint32_t time, const CClientObjCreate& create, bool re
     this->CGObject_C::PostInit(time, create, reenable);
 
     CM2Model* model = this->m_worldModel;
+    STORM_ASSERT(model);
+
     BOOL useComponent = 1;
     CreatureDisplayInfoRec* displayInfo = g_creatureDisplayInfoDB.GetRecord(this->m_corpse->m_corpseFieldDisplayId);
     CreatureModelDataRec* modelData = nullptr;
@@ -175,13 +177,8 @@ void CGCorpse_C::PostInit(uint32_t time, const CClientObjCreate& create, bool re
         }
     }
 
-    if ((this->CanBeLooted()) && !this->m_lootEffect) {
-        const SpellVisualEffectNameRec* effect = GetSpecialSpellVisualEffectNameRec(SPECIALEFFECT_LOOTART);
-        this->m_lootEffect = this->m_worldModel->m_scene->CreateModel(effect->m_fileName, 0);
-
-        if (this->m_lootEffect) {
-            this->m_lootEffect->AttachToParent(this->m_worldModel, MODEL_ATTACHMENT_ID::ATTACH_UNITEFFECT_BASE, nullptr, 0);
-        }
+    if (this->CanBeLooted()) {
+        this->ShowLootEffect();
     }
 
     if (!this->IsClaimed() && this->m_corpse->m_corpseFieldOwner == ClntObjMgrGetActivePlayer()) {
@@ -282,8 +279,10 @@ void CGCorpse_C::ShowLootEffect() {
         return;
     }
 
-    const SpellVisualEffectNameRec* effect = GetSpecialSpellVisualEffectNameRec(SPECIALEFFECT_LOOTART);
-    this->m_lootEffect = this->m_worldModel->m_scene->CreateModel(effect->m_fileName, 0);
+    const SpellVisualEffectNameRec* effectRec = GetSpecialSpellVisualEffectNameRec(SPECIALEFFECT_LOOTART);
+    STORM_ASSERT(effectRec);
+
+    this->m_lootEffect = this->m_worldModel->m_scene->CreateModel(effectRec->m_fileName, 0);
 
     if (this->m_lootEffect) {
         this->m_lootEffect->AttachToParent(this->m_worldModel, MODEL_ATTACHMENT_ID::ATTACH_UNITEFFECT_BASE, nullptr, 0);

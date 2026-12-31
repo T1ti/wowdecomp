@@ -210,6 +210,8 @@ int32_t CVehicle_C::GetVirtualSeatCount() const {
 
     for (CPassenger* passenger = const_cast<CVehicle_C*>(this)->m_passengers.Head(); passenger; passenger = const_cast<CVehicle_C*>(this)->m_passengers.Next(passenger)) {
         CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(*passenger->m_ownerGuid, TYPE_UNIT, __FILE__, __LINE__));
+        STORM_ASSERT(unit);
+
         CVehicle_C* vehicle = unit->m_vehicle;
 
         if (vehicle && vehicle->m_vehicleRec && !unit->IsA(TYPE_PLAYER)) {
@@ -231,6 +233,8 @@ int32_t CVehicle_C::GetVehicleAndSeatFromVirtualSeatsRemaining(int32_t& remainin
 
     for (CPassenger* passenger = const_cast<CVehicle_C*>(this)->m_passengers.Head(); passenger; passenger = const_cast<CVehicle_C*>(this)->m_passengers.Next(passenger)) {
         CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(*passenger->m_ownerGuid, TYPE_UNIT, __FILE__, __LINE__));
+        STORM_ASSERT(unit);
+
         CVehicle_C* unitVehicle = unit->m_vehicle;
 
         if (unitVehicle && unitVehicle->m_vehicleRec && !unit->IsA(TYPE_PLAYER)) {
@@ -262,6 +266,7 @@ int32_t CVehicle_C::GetVehicleAndSeatFromVirtualSeatsRemaining(int32_t& remainin
 CGUnit_C* CVehicle_C::FindPassengerUnit(uint8_t seat) {
     for (CPassenger* passenger = this->m_passengers.Head(); passenger; passenger = this->m_passengers.Next(passenger)) {
         CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(*passenger->m_ownerGuid, TYPE_UNIT, __FILE__, __LINE__));
+        STORM_ASSERT(unit);
 
         if (static_cast<uint8_t>(unit->m_movementData.m_transportSeat) == seat) {
             return unit;
@@ -332,7 +337,10 @@ void CVehicle_C::BuildWorldMatrix(const C44Matrix* parent) {
         WOWGUID guid = *passenger->m_ownerGuid;
 
         if (guid.IsVehicle() || guid.IsPlayer()) {
-            CVehicle_C* vehicle = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(guid, TYPE_UNIT, __FILE__, __LINE__))->m_vehicle;
+            CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(guid, TYPE_UNIT, __FILE__, __LINE__));
+            STORM_ASSERT(unit);
+
+            CVehicle_C* vehicle = unit->m_vehicle;
 
             if (vehicle && vehicle->m_vehicleRec) {
                 vehicle->BuildWorldMatrix(matrix);
@@ -352,6 +360,8 @@ void CVehicle_C::UpdateLargestPassengerBoundsRadius() {
 
         for (CPassenger* passenger = vehicle->m_passengers.Head(); passenger; passenger = vehicle->m_passengers.Next(passenger)) {
             CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(*passenger->m_ownerGuid, TYPE_UNIT, __FILE__, __LINE__));
+            STORM_ASSERT(unit);
+
             CM2Model* model = unit->GetObjectModel();
 
             if (model && model->IsLoaded(0, 0)) {
@@ -720,7 +730,11 @@ void CVehicle_C::BoneAnimEndHandler(CM2Model* model, uint32_t boneId, uint32_t s
         CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(listener.m_guid, TYPE_UNIT, __FILE__, __LINE__));
         BOOL keepListening = 0;
 
-        if (unit && listener.m_callback && (listener.m_callback(unit, keepListening, passengers), keepListening)) {
+        if (unit && listener.m_callback) {
+            listener.m_callback(unit, keepListening, passengers);
+        }
+
+        if (keepListening) {
             handled = 1;
         } else {
             listener.m_guid = WOWGUID{ 0 };

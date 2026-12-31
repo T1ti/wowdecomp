@@ -51,6 +51,7 @@ static void FreeRequest(CAsyncObject* object) {
 // OFFSET: 0x004F2B70
 static void LoadSuccessCallback(void* param) {
     CACHEENTRY* entry = static_cast<CACHEENTRY*>(param);
+    STORM_ASSERT(entry);
 
     AsyncFileReadDestroyObject(entry->m_asyncObject);
     BLPHeader* header = entry->m_data;
@@ -235,6 +236,8 @@ CACHEENTRY::~CACHEENTRY() {
 
     this->m_size = 0;
     this->m_data = nullptr;
+    STORM_ASSERT(m_refCount == 0);
+
     this->m_fileName[0] = '\0';
 }
 
@@ -296,6 +299,8 @@ void TextureCacheDestroyTexture(HTEXTURECACHE handle) {
 // VERIFY: 1e1d17fd auto
 // OFFSET: 0x004F3930
 HTEXTURECACHE TextureCacheCreateTexture(const char* fileName) {
+    STORM_ASSERT(fileName);
+
     uint32_t hashval = SStrHash(fileName, 0, 0);
     CACHEENTRY* entry = s_cacheTable.Ptr(hashval, s_cacheKey);
 

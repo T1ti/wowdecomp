@@ -256,7 +256,7 @@ class CGObject_C : public CGObject, public TSHashObject<CGObject_C, CHashKeyGUID
     virtual void RenderPetTargetSelection() const;
     virtual void Render();
     private:
-    virtual int32_t GetSelectionHighlightColor(CImVector* color) const;
+    virtual int32_t GetSelectionHighlightColor(CImVector* outPtr) const;
     public:
     virtual float GetTrueScale() const;
     virtual void ModelLoaded(CM2Model* model);

@@ -1,5 +1,6 @@
 #include "WoW/Source/ObjectMgrClient/Mirror.h"
 #include <cstring>
+#include "Engine/Source/Storm/H/storm.h"
 #include "WoW/Source/ObjectMgrClient/ObjectMgrClient.h"
 
 // STATIC: 0xAC5C48
@@ -433,36 +434,38 @@ CGFieldDescriptor s_objectDescriptors[sizeof(CGObjectData) / sizeof(uint32_t)];
 
 // VERIFY: 1619cd13 manual
 // OFFSET: 0x004F56C0
-void CopyAndExpandDescriptors(const CGFieldDescriptor* descriptors, CGFieldDescriptor* expanded, uint32_t count) {
-    uint32_t index = 0;
+void CopyAndExpandDescriptors(const CGFieldDescriptor* descriptors, CGFieldDescriptor* expanded, uint32_t count, uint32_t destArraySize) {
+    uint32_t d = 0;
 
     for (uint32_t i = 0; i < count; i++) {
         const CGFieldDescriptor& descriptor = descriptors[i];
 
         for (uint32_t j = 0; j < descriptor.m_count; j++) {
-            expanded[index + j] = descriptor;
+            expanded[d + j] = descriptor;
         }
 
-        index += descriptor.m_count;
+        d += descriptor.m_count;
     }
+
+    STORM_ASSERT(d == destArraySize);
 }
 
 // VERIFY: ec13bbe4 auto
 // OFFSET: 0x004F5720
 void MirrorInitialize() {
-    CopyAndExpandDescriptors(OBJECT_DISCRIPTORS, s_objectDescriptors, sizeof(OBJECT_DISCRIPTORS) / sizeof(OBJECT_DISCRIPTORS[0]));
+    CopyAndExpandDescriptors(OBJECT_DISCRIPTORS, s_objectDescriptors, sizeof(OBJECT_DISCRIPTORS) / sizeof(OBJECT_DISCRIPTORS[0]), ARRSIZE(s_objectDescriptors));
     memcpy(s_itemDescriptors, s_objectDescriptors, sizeof(s_objectDescriptors));
-    CopyAndExpandDescriptors(ITEM_DESCRIPTORS, &s_itemDescriptors[sizeof(s_objectDescriptors) / sizeof(s_objectDescriptors[0])], sizeof(ITEM_DESCRIPTORS) / sizeof(ITEM_DESCRIPTORS[0]));
+    CopyAndExpandDescriptors(ITEM_DESCRIPTORS, &s_itemDescriptors[sizeof(s_objectDescriptors) / sizeof(s_objectDescriptors[0])], sizeof(ITEM_DESCRIPTORS) / sizeof(ITEM_DESCRIPTORS[0]), ARRSIZE(s_itemDescriptors) - ARRSIZE(s_objectDescriptors));
     memcpy(s_containerDescriptors, s_itemDescriptors, sizeof(s_itemDescriptors));
-    CopyAndExpandDescriptors(CONTAINER_DESCRIPTORS, &s_containerDescriptors[sizeof(s_itemDescriptors) / sizeof(s_itemDescriptors[0])], sizeof(CONTAINER_DESCRIPTORS) / sizeof(CONTAINER_DESCRIPTORS[0]));
+    CopyAndExpandDescriptors(CONTAINER_DESCRIPTORS, &s_containerDescriptors[sizeof(s_itemDescriptors) / sizeof(s_itemDescriptors[0])], sizeof(CONTAINER_DESCRIPTORS) / sizeof(CONTAINER_DESCRIPTORS[0]), ARRSIZE(s_containerDescriptors) - ARRSIZE(s_itemDescriptors));
     memcpy(s_unitDescriptors, s_objectDescriptors, sizeof(s_objectDescriptors));
-    CopyAndExpandDescriptors(UNIT_DESCRIPTORS, &s_unitDescriptors[sizeof(s_objectDescriptors) / sizeof(s_objectDescriptors[0])], sizeof(UNIT_DESCRIPTORS) / sizeof(UNIT_DESCRIPTORS[0]));
+    CopyAndExpandDescriptors(UNIT_DESCRIPTORS, &s_unitDescriptors[sizeof(s_objectDescriptors) / sizeof(s_objectDescriptors[0])], sizeof(UNIT_DESCRIPTORS) / sizeof(UNIT_DESCRIPTORS[0]), ARRSIZE(s_unitDescriptors) - ARRSIZE(s_objectDescriptors));
     memcpy(s_playerDescriptors, s_unitDescriptors, sizeof(s_unitDescriptors));
-    CopyAndExpandDescriptors(PLAYER_DESCRIPTORS, &s_playerDescriptors[sizeof(s_unitDescriptors) / sizeof(s_unitDescriptors[0])], sizeof(PLAYER_DESCRIPTORS) / sizeof(PLAYER_DESCRIPTORS[0]));
+    CopyAndExpandDescriptors(PLAYER_DESCRIPTORS, &s_playerDescriptors[sizeof(s_unitDescriptors) / sizeof(s_unitDescriptors[0])], sizeof(PLAYER_DESCRIPTORS) / sizeof(PLAYER_DESCRIPTORS[0]), ARRSIZE(s_playerDescriptors) - ARRSIZE(s_unitDescriptors));
     memcpy(s_gameObjectDescriptors, s_objectDescriptors, sizeof(s_objectDescriptors));
-    CopyAndExpandDescriptors(GAMEOBJECT_DESCRIPTORS, &s_gameObjectDescriptors[sizeof(s_objectDescriptors) / sizeof(s_objectDescriptors[0])], sizeof(GAMEOBJECT_DESCRIPTORS) / sizeof(GAMEOBJECT_DESCRIPTORS[0]));
+    CopyAndExpandDescriptors(GAMEOBJECT_DESCRIPTORS, &s_gameObjectDescriptors[sizeof(s_objectDescriptors) / sizeof(s_objectDescriptors[0])], sizeof(GAMEOBJECT_DESCRIPTORS) / sizeof(GAMEOBJECT_DESCRIPTORS[0]), ARRSIZE(s_gameObjectDescriptors) - ARRSIZE(s_objectDescriptors));
     memcpy(s_dynamicObjectDescriptors, s_objectDescriptors, sizeof(s_objectDescriptors));
-    CopyAndExpandDescriptors(DYNAMICOBJECT_DESCRIPTORS, &s_dynamicObjectDescriptors[sizeof(s_objectDescriptors) / sizeof(s_objectDescriptors[0])], sizeof(DYNAMICOBJECT_DESCRIPTORS) / sizeof(DYNAMICOBJECT_DESCRIPTORS[0]));
+    CopyAndExpandDescriptors(DYNAMICOBJECT_DESCRIPTORS, &s_dynamicObjectDescriptors[sizeof(s_objectDescriptors) / sizeof(s_objectDescriptors[0])], sizeof(DYNAMICOBJECT_DESCRIPTORS) / sizeof(DYNAMICOBJECT_DESCRIPTORS[0]), ARRSIZE(s_dynamicObjectDescriptors) - ARRSIZE(s_objectDescriptors));
     memcpy(s_corpseDescriptors, s_objectDescriptors, sizeof(s_objectDescriptors));
-    CopyAndExpandDescriptors(CORPSE_DESCRIPTORS, &s_corpseDescriptors[sizeof(s_objectDescriptors) / sizeof(s_objectDescriptors[0])], sizeof(CORPSE_DESCRIPTORS) / sizeof(CORPSE_DESCRIPTORS[0]));
+    CopyAndExpandDescriptors(CORPSE_DESCRIPTORS, &s_corpseDescriptors[sizeof(s_objectDescriptors) / sizeof(s_objectDescriptors[0])], sizeof(CORPSE_DESCRIPTORS) / sizeof(CORPSE_DESCRIPTORS[0]), ARRSIZE(s_corpseDescriptors) - ARRSIZE(s_objectDescriptors));
 }

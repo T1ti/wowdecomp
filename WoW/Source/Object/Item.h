@@ -161,6 +161,7 @@ class CGItemData {
 
 // INLINED (name inferred)
 inline int32_t CGItem::GetSpellCharges(int32_t slot) const {
+    STORM_ASSERT(slot >= 0);
     STORM_ASSERT(slot < NUM_ITEM_SPELLS);
     return this->m_item->m_itemFieldSpellCharges[slot];
 }

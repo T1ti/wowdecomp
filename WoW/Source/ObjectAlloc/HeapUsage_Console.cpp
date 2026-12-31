@@ -14,6 +14,8 @@ static int32_t HeapUsage(const char* command, const char* arguments) {
     char line[2048];
 
     OBJALLOCGLOBALS* globals = GetObjAllocGlobals();
+    STORM_ASSERT(globals);
+
     uint32_t count = globals->objects.Count();
     uint32_t objectBytes = 0;
     uint32_t heapBytes = 0;

@@ -70,7 +70,7 @@ class CLightning {
     void BuildPoint(C3Vector& point, const C3Vector& base, float t, LightningJoint& joint, float scale);
     void BuildPoints();
     void BuildPointsUsingHierarchy();
-    void Init(const SpellChainEffectsRec* chainEffects);
+    void Init(const SpellChainEffectsRec* rec);
     void PrecomputeBeamValues();
     void RandomizeJoint(LightningJoint& joint, float radius);
     void Reset();

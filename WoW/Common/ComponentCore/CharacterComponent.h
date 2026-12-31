@@ -242,7 +242,7 @@ class CCharacterComponent {
     ~CCharacterComponent();
     void AddCape();
     void AddHelm(int32_t itemVisual);
-    void AddItem(ITEM_SLOT itemSlot, const ItemDisplayInfoRec* displayRec, int32_t itemVisual);
+    void AddItem(ITEM_SLOT itemSlot, const ItemDisplayInfoRec* rec, int32_t itemVisual);
     void AddItem(ITEM_SLOT itemSlot, int32_t displayID, int32_t itemVisual);
     void AddItemBySlot(INVENTORY_SLOTS invSlot, int32_t itemDisplayInfoID, int32_t itemVisual);
     void AddItemByType(INVENTORY_TYPES invType, int32_t displayID);

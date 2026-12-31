@@ -213,6 +213,8 @@ inline InvalidatedName::InvalidatedName() : m_name(nullptr) {
 
 // INLINED
 inline InvalidatedName::~InvalidatedName() {
+    STORM_ASSERT(m_name); // 12213: "name"
+
     SMemFree(this->m_name, __FILE__, __LINE__, 0);
 }
 
@@ -689,14 +691,14 @@ uint32_t GetCombatLogFlags(const WOWGUID& guid) {
     bool inGroup = inRaid || CGPartyInfo::GetNumPartyMembers();
     WOWGUID owner = guid;
     CGObject_C* object = ClntObjMgrObjectPtr(guid, TYPE_OBJECT, __FILE__, __LINE__);
-    CGUnit_C* unit = nullptr;
+    CGUnit_C* unitPtr = nullptr;
 
     if (object) {
         if (object->IsA(TYPE_UNIT)) {
-            unit = static_cast<CGUnit_C*>(object);
+            unitPtr = static_cast<CGUnit_C*>(object);
 
-            if (unit->GetOwnerGUID()->m_guid) {
-                owner = *unit->GetOwnerGUID();
+            if (unitPtr->GetOwnerGUID()->m_guid) {
+                owner = *unitPtr->GetOwnerGUID();
             }
         } else if (object->IsA(TYPE_GAMEOBJECT)) {
             owner = static_cast<CGGameObject_C*>(object)->m_gameObject->m_createdBy;
@@ -723,7 +725,8 @@ uint32_t GetCombatLogFlags(const WOWGUID& guid) {
                 flags = type == WOWGUID_TYPE_PET ? COMBATLOG_OBJECT::COMBATLOG_OBJECT_TYPE_PET : COMBATLOG_OBJECT::COMBATLOG_OBJECT_TYPE_NPC;
             }
         } else {
-            const WOWGUID& controller = unit->GetCharmerOrSummoner();
+            STORM_ASSERT(unitPtr);
+            const WOWGUID& controller = unitPtr->GetCharmerOrSummoner();
             flags = controller.m_guid ? COMBATLOG_OBJECT::COMBATLOG_OBJECT_TYPE_PET : COMBATLOG_OBJECT::COMBATLOG_OBJECT_TYPE_GUARDIAN;
         }
     } else {
@@ -742,11 +745,11 @@ uint32_t GetCombatLogFlags(const WOWGUID& guid) {
     } else {
         bool hostile = false;
 
-        if (unit) {
+        if (unitPtr) {
             CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
             if (player) {
-                UNIT_REACTION reaction = unit->UnitReaction(player);
+                UNIT_REACTION reaction = unitPtr->UnitReaction(player);
 
                 if (reaction >= UNIT_REACTION_FRIENDLY) {
                     flags |= COMBATLOG_OBJECT::COMBATLOG_OBJECT_REACTION_FRIENDLY;
@@ -1165,13 +1168,15 @@ void UnitCombatLogInstakill(const WOWGUID& casterGuid, const WOWGUID& targetGuid
 
 // VERIFY: 80058a0f auto
 // OFFSET: 0x00752860
-void UnitCombatLogAuraDose(CGUnit_C* unit, const AuraData* aura, int32_t spellId, int32_t oldDoses, int32_t newDoses, uint8_t auraType) {
+void UnitCombatLogAuraDose(CGUnit_C* unitPtr, const AuraData* aura, int32_t spellId, int32_t oldDoses, int32_t newDoses, uint8_t auraType) {
+    STORM_ASSERT(unitPtr);
+
     SpellRec spell;
 
     if (g_spellDB.GetRecord(spellId, &spell) && !(spell.m_attributes & (SPELL_ATTR0::SPELL_ATTR0_DO_NOT_DISPLAY_SPELLBOOK_AURA_ICON_COMBAT_LOG | SPELL_ATTR0::SPELL_ATTR0_DO_NOT_LOG)) && *spell.m_name_lang && spell.m_cumulativeAura > 1) {
         STORM_ASSERT(newDoses != oldDoses);
 
-        WOWGUID guid = unit->m_obj->m_guid;
+        WOWGUID guid = unitPtr->m_obj->m_guid;
         CombatLogEntry* entry = GetCombatLogEntry(aura->m_creator, guid, newDoses <= oldDoses ? COMBAT_LOG_EVENT::COMBAT_LOG_EVENT_SPELL_AURA_REMOVED_DOSE : COMBAT_LOG_EVENT::COMBAT_LOG_EVENT_SPELL_AURA_APPLIED_DOSE, &spell);
         entry->m_infoFlags |= (COMBAT_LOG_INFO_FLAGS::COMBAT_LOG_INFO_FLAG_AURA_TYPE | COMBAT_LOG_INFO_FLAGS::COMBAT_LOG_INFO_FLAG_AURA_STACK_COUNT);
         entry->m_info.m_values[2] = newDoses;
@@ -1855,8 +1860,10 @@ void UnitCombatLogEnergize(const WOWGUID& casterGuid, const WOWGUID& targetGuid,
 
 // VERIFY: 013ab8d4 manual
 // OFFSET: 0x00752710
-void UnitCombatLogAuraAddedOrRemoved(CGUnit_C* unit, AuraData* aura, const SpellRec* spell, uint8_t harmful, int32_t added) {
-    if (unit->m_unit->unitFieldHealth <= 0 && !added) {
+void UnitCombatLogAuraAddedOrRemoved(CGUnit_C* unitPtr, AuraData* aura, const SpellRec* spell, uint8_t harmful, int32_t added) {
+    STORM_ASSERT(unitPtr);
+
+    if (unitPtr->m_unit->unitFieldHealth <= 0 && !added) {
         return;
     }
 
@@ -1864,18 +1871,18 @@ void UnitCombatLogAuraAddedOrRemoved(CGUnit_C* unit, AuraData* aura, const Spell
         return;
     }
 
-    WOWGUID guid = unit->m_obj->m_guid;
+    WOWGUID guid = unitPtr->m_obj->m_guid;
     CombatLogEntry* entry = GetCombatLogEntry(aura->m_creator, guid, added ? COMBAT_LOG_EVENT::COMBAT_LOG_EVENT_SPELL_AURA_APPLIED : COMBAT_LOG_EVENT::COMBAT_LOG_EVENT_SPELL_AURA_REMOVED, spell);
     entry->m_infoFlags |= COMBAT_LOG_INFO_FLAGS::COMBAT_LOG_INFO_FLAG_AURA_TYPE;
     reinterpret_cast<uint8_t&>(entry->m_info.m_values[1]) = harmful;
     QueueCombatLogEntry(entry, 0);
 
     if (added) {
-        WOWGUID unitGuid = unit->m_obj->m_guid;
+        WOWGUID unitGuid = unitPtr->m_obj->m_guid;
         UnitCombatLogSpellMechanic(unitGuid, aura, spell);
     }
 
-    if (!IsCombatTextActiveUnit(unit->m_obj->m_guid)) {
+    if (!IsCombatTextActiveUnit(unitPtr->m_obj->m_guid)) {
         return;
     }
 
@@ -2358,20 +2365,22 @@ void CombatLog::AddSpellRemoveEntry(const WOWGUID& source, const WOWGUID& dest, 
 
 // VERIFY: 6403f90e auto
 // OFFSET: 0x00752BA0
-void UnitCombatLogAuraRefreshed(CGUnit_C* unit, const AuraData* aura, int32_t spellId, uint8_t auraType) {
+void UnitCombatLogAuraRefreshed(CGUnit_C* unitPtr, const AuraData* aura, int32_t spellId, uint8_t auraType) {
+    STORM_ASSERT(unitPtr);
+
     SpellRec spell;
 
     if (!g_spellDB.GetRecord(spellId, &spell) || (spell.m_attributes & (SPELL_ATTR0::SPELL_ATTR0_DO_NOT_DISPLAY_SPELLBOOK_AURA_ICON_COMBAT_LOG | SPELL_ATTR0::SPELL_ATTR0_DO_NOT_LOG)) || !*spell.m_name_lang || (spell.m_attributes & SPELL_ATTR0::SPELL_ATTR0_PASSIVE) || (spell.m_attributesExF & SPELL_ATTR6::SPELL_ATTR6_NO_AURA_LOG)) {
         return;
     }
 
-    WOWGUID guid = unit->m_obj->m_guid;
+    WOWGUID guid = unitPtr->m_obj->m_guid;
     CombatLogEntry* entry = GetCombatLogEntry(aura->m_creator, guid, COMBAT_LOG_EVENT::COMBAT_LOG_EVENT_SPELL_AURA_REFRESH, &spell);
     entry->m_infoFlags |= COMBAT_LOG_INFO_FLAGS::COMBAT_LOG_INFO_FLAG_AURA_TYPE;
     reinterpret_cast<uint8_t&>(entry->m_info.m_values[1]) = auraType;
     QueueCombatLogEntry(entry, 0);
 
-    WOWGUID unitGuid = unit->m_obj->m_guid;
+    WOWGUID unitGuid = unitPtr->m_obj->m_guid;
     UnitCombatLogSpellMechanic(unitGuid, aura, &spell);
 }
 

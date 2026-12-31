@@ -687,8 +687,10 @@ void CGObject_C::Render() {
 
 // VERIFY: edc3c913 auto
 // OFFSET: 0x004D5F70
-int32_t CGObject_C::GetSelectionHighlightColor(CImVector* color) const {
-    *reinterpret_cast<uint32_t*>(color) = COLOR_WHITE_ARGB;
+int32_t CGObject_C::GetSelectionHighlightColor(CImVector* outPtr) const {
+    STORM_ASSERT(outPtr);
+
+    *reinterpret_cast<uint32_t*>(outPtr) = COLOR_WHITE_ARGB;
     return 1;
 }
 

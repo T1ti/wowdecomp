@@ -1914,12 +1914,19 @@ void CVehiclePassenger_C::UpdateModel() {
         VehicleSeatRec* oldSeat;
         CM2Model* oldModel;
 
-        if (this->m_vehicleGuid && (oldVehicle = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(this->m_vehicleGuid, TYPE_UNIT, __FILE__, __LINE__))) != nullptr && ((oldSeat = oldVehicle->GetVehicleSeatRec(this->m_seat)), (oldModel = oldVehicle->GetObjectModel()), oldSeat) && oldSeat->m_attachmentID >= 0 && oldModel && oldModel->IsLoaded(0, 0)) {
-            attachment = static_cast<uint32_t>(seatRec->m_attachmentID) >= 22 ? MODEL_ATTACHMENT_ID::ATTACH_NONE : s_seatAttachments[oldSeat->m_attachmentID];
-            this->ComputeModelTransform(matrix, oldModel, vehicle, oldSeat, attachment, this->m_startTargetFacing);
-            parent = oldModel;
-            useMatrix = 1;
-        } else {
+        if (this->m_vehicleGuid && (oldVehicle = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(this->m_vehicleGuid, TYPE_UNIT, __FILE__, __LINE__))) != nullptr) {
+            oldSeat = oldVehicle->GetVehicleSeatRec(this->m_seat);
+            oldModel = oldVehicle->GetObjectModel();
+
+            if (oldSeat && oldSeat->m_attachmentID >= 0 && oldModel && oldModel->IsLoaded(0, 0)) {
+                attachment = static_cast<uint32_t>(seatRec->m_attachmentID) >= 22 ? MODEL_ATTACHMENT_ID::ATTACH_NONE : s_seatAttachments[oldSeat->m_attachmentID];
+                this->ComputeModelTransform(matrix, oldModel, vehicle, oldSeat, attachment, this->m_startTargetFacing);
+                parent = oldModel;
+                useMatrix = 1;
+            }
+        }
+
+        if (!useMatrix) {
             facing = this->m_startFacing;
             position = start;
             scale = this->m_unit->GetTrueScale();

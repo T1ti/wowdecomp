@@ -323,6 +323,8 @@ int32_t CGGameObject_C::OnStateChanged(WOWGUID guid, uint32_t fieldOffset, uint3
 // VERIFY: 39a16e63 manual
 // OFFSET: 0x0070BE30
 int32_t Packet_SMSG_GAMEOBJECT_PAGETEXT(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg) {
+    STORM_ASSERT(msg);
+
     WOWGUID guid;
     msg->Get(guid.m_guid);
     CGObject_C* object = ClntObjMgrObjectPtr(guid, TYPE_GAMEOBJECT, __FILE__, __LINE__);
@@ -338,9 +340,14 @@ int32_t Packet_SMSG_GAMEOBJECT_PAGETEXT(void* param, NETMESSAGE msgId, uint32_t 
 // VERIFY: 77bd799e manual
 // OFFSET: 0x00711210
 void CGGameObject_C::CheckForPassiveHighlight() {
-    CGPlayer_C* player;
+    bool highlight = (this->m_gameObject->m_dynamicFlags & CGGameObjectData::DYNFLAG_PASSIVE_HIGHLIGHT) != 0;
 
-    if ((this->m_gameObject->m_dynamicFlags & CGGameObjectData::DYNFLAG_PASSIVE_HIGHLIGHT) || ((player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__))) != nullptr && player->CanTrackObject(this))) {
+    if (!highlight) {
+        CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
+        highlight = player && player->CanTrackObject(this);
+    }
+
+    if (highlight) {
         this->m_modelFlags |= OBJECT_MODEL_FLAGS::OBJECT_MODEL_FLAG_PASSIVE_HIGHLIGHT;
         this->ShowLootEffect();
     } else {
@@ -857,6 +864,8 @@ void CGGameObject_C::UpdateInteractIconAttach() {
 // INLINED
 CGGameObject_C_TypeBase::CGGameObject_C_TypeBase(CGGameObject_C* owner) {
     this->m_owner = owner;
+    STORM_ASSERT(m_owner);
+
     this->m_useErrorType = ERR_USE_LOCKED;
     this->m_interactDistance = MAX_LOOT_DISTANCE;
 }
@@ -1422,6 +1431,8 @@ float CGGameObject_C_Type_TransportBase::UpdateCurrentVelocity(uint32_t elapsed,
 // VERIFY: 1b4606a4 manual
 // OFFSET: 0x0070BEF0
 int32_t Packet_SMSG_GAMEOBJECT_DESPAWN_ANIM(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg) {
+    STORM_ASSERT(msg);
+
     WOWGUID guid;
     msg->Get(guid.m_guid);
 
@@ -1716,6 +1727,8 @@ C3Vector CGGameObject_C::GetPosition() const {
 // VERIFY: ca51d521 manual
 // OFFSET: 0x0070BE90
 int32_t Packet_SMSG_GAMEOBJECT_CUSTOM_ANIM(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg) {
+    STORM_ASSERT(msg);
+
     WOWGUID guid;
     uint32_t anim;
     msg->Get(guid.m_guid);
@@ -2970,6 +2983,8 @@ void CGGameObject_C::AddWorldHealingText(int32_t amount, const SpellRec* spell) 
 // VERIFY: c0bf3ae0 manual
 // OFFSET: 0x00712400
 void CGGameObject_C::LoadBaseObject(GameObjectStats_C* stats) {
+    STORM_ASSERT(stats);
+
     this->m_stats = stats;
     this->m_baseObj->PostInitWithStats();
 
@@ -3607,6 +3622,8 @@ void CGGameObject_C_Type_TransportBase::MovePassengers(int32_t* foundCameraTarge
         }
 
         CGObject_C* object = static_cast<CGObject_C*>(ClntObjMgrObjectPtr(*passenger->m_ownerGuid, TYPE_OBJECT, __FILE__, __LINE__));
+        STORM_ASSERT(object);
+
         if (passenger->m_ownerGuid->IsVehicle() || passenger->m_ownerGuid->IsPlayer()) {
             CVehicle_C* vehicle = static_cast<CGUnit_C*>(object)->m_vehicle;
 
@@ -4312,6 +4329,8 @@ int32_t CGGameObject_C_Type_MeetingStone::CheckUseRange(uint32_t level) const {
 // VERIFY: 3fa35c2b manual
 // OFFSET: 0x00712270
 bool CGGameObject_C_Type_MeetingStone::Use() {
+    STORM_ASSERT(m_owner);
+
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
     if (!player) {
@@ -4518,6 +4537,7 @@ CGGameObject_C_Type_Chair::CGGameObject_C_Type_Chair(CGGameObject_C* owner) : CG
 // OFFSET: 0x00710240
 uint32_t CGGameObject_C_Type_Chair::GetNumSlots() const {
     uint32_t slots = this->m_owner->GetProperty(CGameObjectDef::PROPERTY_ID::PROP_CHAIRSLOTS);
+    STORM_ASSERT(slots && (slots <= MAX_CHAIR_SLOTS));
 
     return slots;
 }
@@ -4547,6 +4567,8 @@ bool CGGameObject_C_Type_Chair::CanUse() const {
     }
 
     CGUnit_C* player = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
+    STORM_ASSERT(player);
+
     uint8_t standState = player->m_unit->standState;
 
     if (standState < UNIT_FIRSTCHAIRSIT || standState > UNIT_LASTCHAIRSIT) {

@@ -309,6 +309,8 @@ void CGUnit_C::ShowBloodSpurt(const WOWGUID& attacker, int32_t large) {
 // VERIFY: 5b00631f auto
 // OFFSET: 0x007555E0
 void CGUnit_C::ShakeCameraOnHit() {
+    STORM_ASSERT(m_modelData);
+
     if (this->m_unit->unitFieldPetnumber) {
         return;
     }

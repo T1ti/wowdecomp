@@ -2744,9 +2744,11 @@ int32_t DayNight::GetFogOverride() {
 
 // VERIFY: cfbe1734 manual
 // OFFSET: 0x007EE300
-void DayNight::SetFlashColor(CImVector color, float blend) {
+void DayNight::SetFlashColor(CImVector color, float amount) {
+    STORM_ASSERT(amount >= 0.0f && amount <= 1.0f);
+
     DayNight::g_dnInfo.flashColor = color;
-    DayNight::g_dnInfo.flashBlend = static_cast<uint8_t>(blend * 255.0f);
+    DayNight::g_dnInfo.flashBlend = static_cast<uint8_t>(amount * 255.0f);
 }
 
 // VERIFY: 8f429e9d auto

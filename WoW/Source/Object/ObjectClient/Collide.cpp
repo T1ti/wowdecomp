@@ -1948,74 +1948,70 @@ uint32_t CMovement_C::Swim(uint32_t time, uint32_t elapsed, float distance, C3Ve
             if (facetIndex == facets->facets.m_count) {
                 C3Vector move(direction.x * moveDist, direction.y * moveDist, moveDist * direction.z);
                 this->m_position += move;
-                goto done;
+                break;
             }
         }
 
-        {
-            this->m_position.x = direction.x * moveDist + this->m_position.x;
-            this->m_position.y = direction.y * moveDist + this->m_position.y;
-            this->m_position.z = direction.z * moveDist + this->m_position.z;
-            float progress = (total - consumed) * (moveDist / remaining);
-            float left = remaining - moveDist;
+        this->m_position.x = direction.x * moveDist + this->m_position.x;
+        this->m_position.y = direction.y * moveDist + this->m_position.y;
+        this->m_position.z = direction.z * moveDist + this->m_position.z;
+        float progress = (total - consumed) * (moveDist / remaining);
+        float left = remaining - moveDist;
 
-            if (progress + FEQUAL8_EPSILON <= 1.0f) {
-                if (++stuck > 5) {
-                    goto anchors;
-                }
-            } else {
-                stuck = 1;
-                consumed = consumed + progress;
+        if (progress + FEQUAL8_EPSILON <= 1.0f) {
+            if (++stuck > 5) {
+                moved = 1;
+                break;
+            }
+        } else {
+            stuck = 1;
+            consumed = consumed + progress;
+        }
+
+        if (!hitSolid && (this->m_flags & MOVEMENTFLAG_ASCENDING)) {
+            if (CMath::fnotequal8_(total, consumed)) {
+                moved = 1;
             }
 
-            if (!hitSolid && (this->m_flags & MOVEMENTFLAG_ASCENDING)) {
-                if (CMath::fnotequal8_(total, consumed)) {
-                    moved = 1;
-                }
+            this->Jump(1);
+            break;
+        }
 
-                this->Jump(1);
-                goto done;
+        if (total - consumed < 1.0f) {
+            if (CMath::fnotequal8_(total, consumed)) {
+                moved = 1;
             }
 
-            if (total - consumed < 1.0f) {
-                if (CMath::fnotequal8_(total, consumed)) {
-                    goto anchors;
-                }
+            break;
+        }
 
-                goto done;
-            }
+        const CFacet& facet = facets->facets.m_data[facetIndex];
+        moved = 1;
+        float push = (-facet.plane.n.y * direction.y + -facet.plane.n.z * direction.z + -facet.plane.n.x * direction.x) * left + 0.001f;
+        float x = direction.x * left + facet.plane.n.x * push;
+        float y = facet.plane.n.y * push + direction.y * left;
+        float z = facet.plane.n.z * push + left * direction.z;
+        direction = C3Vector(x, y, z);
+        remaining = CMath::sqrt_(y * y + z * z + x * x);
 
-            const CFacet& facet = facets->facets.m_data[facetIndex];
-            moved = 1;
-            float push = (-facet.plane.n.y * direction.y + -facet.plane.n.z * direction.z + -facet.plane.n.x * direction.x) * left + 0.001f;
-            float x = direction.x * left + facet.plane.n.x * push;
-            float y = facet.plane.n.y * push + direction.y * left;
-            float z = facet.plane.n.z * push + left * direction.z;
-            direction = C3Vector(x, y, z);
-            remaining = CMath::sqrt_(y * y + z * z + x * x);
+        if (fabs(remaining) < FEQUAL8_EPSILON) {
+            break;
+        }
 
-            if (fabs(remaining) < FEQUAL8_EPSILON) {
-                goto anchors;
-            }
+        float scale = 1.0f / remaining;
+        direction.x = x * scale;
+        direction.y = scale * direction.y;
+        direction.z = scale * direction.z;
 
-            float scale = 1.0f / remaining;
-            direction.x = x * scale;
-            direction.y = scale * direction.y;
-            direction.z = scale * direction.z;
-
-            if (!this->DistanceToMove(&s_moveFacets, direction, remaining, &facetIndex, planes, &planeCount, &moveDist, nullptr)) {
-                return elapsed;
-            }
+        if (!this->DistanceToMove(&s_moveFacets, direction, remaining, &facetIndex, planes, &planeCount, &moveDist, nullptr)) {
+            return elapsed;
         }
     }
 
-done:
-    if (!moved) {
-        return elapsed;
+    if (moved) {
+        this->UpdateAnchors(0);
     }
 
-anchors:
-    this->UpdateAnchors(0);
     return elapsed;
 }
 
@@ -2107,117 +2103,116 @@ uint32_t CMovement_C::FallDown(uint32_t time, uint32_t elapsed, C3Vector move, B
     while (true) {
         if (fabs(length) < FEQUAL8_EPSILON) {
             endTime = totalTime;
-            goto finish;
+            break;
         }
 
-        {
-            float distance = length;
-            float scale = 1.0f / length;
-            C3Vector direction(move.x * scale, move.y * scale, move.z * scale);
-            float fallTime = startTime + timeFallen;
-            FALL_RESULT result = this->TryFallingDown(fallTime, &move, &distance, &push, &transport, &onSlope, &landed);
+        float distance = length;
+        float scale = 1.0f / length;
+        C3Vector direction(move.x * scale, move.y * scale, move.z * scale);
+        float fallTime = startTime + timeFallen;
+        FALL_RESULT result = this->TryFallingDown(fallTime, &move, &distance, &push, &transport, &onSlope, &landed);
 
-            if (result == FALL_RESULT_BLOCKED) {
-                uint32_t skip = static_cast<uint32_t>((totalTime - timeFallen) * 1000.0f);
-                this->m_anchorElapsedMs -= skip;
-                this->m_fallTimeMs -= skip;
-                this->SkipTime(skip);
-                endTime = totalTime;
-                goto finish;
-            }
+        if (result == FALL_RESULT_BLOCKED) {
+            uint32_t skip = static_cast<uint32_t>((totalTime - timeFallen) * 1000.0f);
+            this->m_anchorElapsedMs -= skip;
+            this->m_fallTimeMs -= skip;
+            this->SkipTime(skip);
+            endTime = totalTime;
+            break;
+        }
 
-            float dt = result ? this->GetTimeJustFallen(totalTime - timeFallen, fallTime, &move, &distance, landed, length2D) : totalTime - timeFallen;
-            this->m_position.x = this->m_position.x + move.x;
-            this->m_position.y = this->m_position.y + move.y;
-            this->m_position.z = this->m_position.z + move.z;
-            timeFallen = timeFallen + dt;
+        float dt = result ? this->GetTimeJustFallen(totalTime - timeFallen, fallTime, &move, &distance, landed, length2D) : totalTime - timeFallen;
+        this->m_position.x = this->m_position.x + move.x;
+        this->m_position.y = this->m_position.y + move.y;
+        this->m_position.z = this->m_position.z + move.z;
+        timeFallen = timeFallen + dt;
 
-            if (landed) {
-                this->m_flags |= MOVEMENTFLAG_FALLING_FAR;
+        if (landed) {
+            this->m_flags |= MOVEMENTFLAG_FALLING_FAR;
+            endTime = timeFallen;
+            this->m_fallTimeMs = 0;
+            this->m_fallVelocity = 0.0f;
+            this->m_fallStartZ = this->m_position.z;
+            break;
+        }
+
+        if (onSlope) {
+            this->StopFalling();
+            endTime = timeFallen;
+            break;
+        }
+
+        if (timeFallen + 0.0005f >= totalTime) {
+            endTime = totalTime;
+            break;
+        }
+
+        slid = 1;
+        float left = length - distance;
+
+        if (dt > 0.0005f) {
+            stuck = 1;
+        } else if (++stuck > 5) {
+            if (flattened || !CMath::fnotequal8_(length2D, 0.0f)) {
+                this->StopFalling();
                 endTime = timeFallen;
-                this->m_fallTimeMs = 0;
-                this->m_fallVelocity = 0.0f;
-                this->m_fallStartZ = this->m_position.z;
-                goto finish;
+                break;
             }
 
-            if (onSlope) {
-                goto stop;
-            }
-
-            if (timeFallen + 0.0005f >= totalTime) {
-                endTime = totalTime;
-                goto finish;
-            }
-
-            slid = 1;
-            float left = length - distance;
-
-            if (dt > 0.0005f) {
-                stuck = 1;
-            } else if (++stuck > 5) {
-                if (flattened || !CMath::fnotequal8_(length2D, 0.0f)) {
-                    goto stop;
-                }
-
-                stuck = 0;
-                iterations++;
-                this->m_currentSpeed = 0.0f;
-                flattened = 1;
-                move.x = 0.0f;
-                move.y = 0.0f;
-                move.z = direction.z * left;
-                length = fabs(move.z);
-                continue;
-            }
-
-            move.x = direction.x * left + push.x;
-            move.y = direction.y * left + push.y;
-            move.z = left * direction.z;
-
-            if (iterations) {
-                C2Vector position(this->m_position);
-                float tx = position.x - start.x;
-                float ty = position.y - start.y;
-                C2Vector next(move);
-                float dy = next.y + ty;
-                float dx = next.x + tx;
-                float distSq = dx * dx + dy * dy;
-
-                if ((startLength2D + FEQUAL8_EPSILON) * (startLength2D + FEQUAL8_EPSILON) < distSq && vertical * 1.1866661f * (vertical * 1.1866661f) < distSq) {
-                    goto stop;
-                }
-            }
-
-            move2D = C2Vector(move);
-            length2D = CMath::sqrt_(move2D.y * move2D.y + move2D.x * move2D.x);
-
-            if (fabs(length2D) < FEQUAL8_EPSILON) {
-                this->m_currentSpeed = 0.0f;
-            } else {
-                float inverse = 1.0f / length2D;
-                move2D.x = move2D.x * inverse;
-                move2D.y = move2D.y * inverse;
-                float speed = (move2D.x * this->m_moveDir2D.x + move2D.y * this->m_moveDir2D.y) * this->m_currentSpeed;
-                this->m_currentSpeed = speed;
-
-                if (!(speed > 0.0f) && !(0.0f == speed)) {
-                    this->m_currentSpeed = 0.0f;
-                }
-            }
-
+            stuck = 0;
             iterations++;
-            this->m_moveDir2D = move2D;
-            length = move.Mag();
-            this->m_moveDir = C3Vector(this->m_moveDir2D.x, this->m_moveDir2D.y, 0.0f);
+            this->m_currentSpeed = 0.0f;
+            flattened = 1;
+            move.x = 0.0f;
+            move.y = 0.0f;
+            move.z = direction.z * left;
+            length = fabs(move.z);
+            continue;
         }
+
+        move.x = direction.x * left + push.x;
+        move.y = direction.y * left + push.y;
+        move.z = left * direction.z;
+
+        if (iterations) {
+            C2Vector position(this->m_position);
+            float tx = position.x - start.x;
+            float ty = position.y - start.y;
+            C2Vector next(move);
+            float dy = next.y + ty;
+            float dx = next.x + tx;
+            float distSq = dx * dx + dy * dy;
+
+            if ((startLength2D + FEQUAL8_EPSILON) * (startLength2D + FEQUAL8_EPSILON) < distSq && vertical * 1.1866661f * (vertical * 1.1866661f) < distSq) {
+                this->StopFalling();
+                endTime = timeFallen;
+                break;
+            }
+        }
+
+        move2D = C2Vector(move);
+        length2D = CMath::sqrt_(move2D.y * move2D.y + move2D.x * move2D.x);
+
+        if (fabs(length2D) < FEQUAL8_EPSILON) {
+            this->m_currentSpeed = 0.0f;
+        } else {
+            float inverse = 1.0f / length2D;
+            move2D.x = move2D.x * inverse;
+            move2D.y = move2D.y * inverse;
+            float speed = (move2D.x * this->m_moveDir2D.x + move2D.y * this->m_moveDir2D.y) * this->m_currentSpeed;
+            this->m_currentSpeed = speed;
+
+            if (!(speed > 0.0f) && !(0.0f == speed)) {
+                this->m_currentSpeed = 0.0f;
+            }
+        }
+
+        iterations++;
+        this->m_moveDir2D = move2D;
+        length = move.Mag();
+        this->m_moveDir = C3Vector(this->m_moveDir2D.x, this->m_moveDir2D.y, 0.0f);
     }
 
-stop:
-    this->StopFalling();
-    endTime = timeFallen;
-
-finish:
     uint32_t used = static_cast<uint32_t>(endTime * 1000.0f);
 
     if (!landed) {
@@ -2520,48 +2515,46 @@ uint32_t CMovement_C::TraceSurface(uint32_t time, uint32_t elapsed, float distan
                 dir2D = direction;
                 remaining = left / total * distance;
                 moveDir = C3Vector(direction.x, direction.y, 0.0f);
-                goto next;
-            }
-
-            C3Vector down(0.0f, 0.0f, -1.0f);
-            float downDist;
-
-            if (!this->DistanceToMove(&s_moveFacets, down, distance * 1.849399f, &facetIndex, planes, &planeCount, &downDist, nullptr)) {
-                return elapsed;
-            }
-
-            this->m_position.z = this->m_position.z - downDist;
-
-            if (facetIndex == s_moveFacets.facets.m_count) {
-                transport = WOWGUID();
-
-                if (this->m_flags & MOVEMENTFLAG_SPLINE_ELEVATION) {
-                    goto finish;
-                }
             } else {
-                transport.m_guid = s_moveFacets.facetIds.m_data[facetIndex];
+                C3Vector down(0.0f, 0.0f, -1.0f);
+                float downDist;
 
-                if (!IsSurfaceTooSteep(facetIndex)) {
-                    this->m_flags &= ~MOVEMENTFLAG_SPLINE_ELEVATION;
-                    goto finish;
+                if (!this->DistanceToMove(&s_moveFacets, down, distance * 1.849399f, &facetIndex, planes, &planeCount, &downDist, nullptr)) {
+                    return elapsed;
                 }
+
+                this->m_position.z = this->m_position.z - downDist;
+
+                if (facetIndex == s_moveFacets.facets.m_count) {
+                    transport = WOWGUID();
+
+                    if (this->m_flags & MOVEMENTFLAG_SPLINE_ELEVATION) {
+                        break;
+                    }
+                } else {
+                    transport.m_guid = s_moveFacets.facetIds.m_data[facetIndex];
+
+                    if (!IsSurfaceTooSteep(facetIndex)) {
+                        this->m_flags &= ~MOVEMENTFLAG_SPLINE_ELEVATION;
+                        break;
+                    }
 
 #ifdef WOWDECOMP_DEBUG_FEATURES
-                // Debug feature: 0.5.3 CheckSurfaceObstacles colored too-steep facets as blocking.
-                CollisionInfoColorFace(facetIndex, FACET_BLOCKING);
+                    // Debug feature: 0.5.3 CheckSurfaceObstacles colored too-steep facets as blocking.
+                    CollisionInfoColorFace(facetIndex, FACET_BLOCKING);
 #endif
 
-                const CFacet& facet = s_moveFacets.facets.m_data[facetIndex];
+                    const CFacet& facet = s_moveFacets.facets.m_data[facetIndex];
 
-                if ((this->m_flags & MOVEMENTFLAG_SPLINE_ELEVATION) && facet.plane.n.y * dir2D.y + facet.plane.n.x * dir2D.x <= -0.0000099999997f) {
-                    goto finish;
+                    if ((this->m_flags & MOVEMENTFLAG_SPLINE_ELEVATION) && facet.plane.n.y * dir2D.y + facet.plane.n.x * dir2D.x <= -0.0000099999997f) {
+                        break;
+                    }
                 }
+
+                this->StartFalling(0.0f);
+                return elapsed;
             }
-
-            goto fall;
-        }
-
-        {
+        } else {
             transport.m_guid = s_moveFacets.facetIds.m_data[facetIndex];
             float timeStep = moveDist / remaining * timeLeft;
             remaining = remaining - moveDist;
@@ -2571,7 +2564,7 @@ uint32_t CMovement_C::TraceSurface(uint32_t time, uint32_t elapsed, float distan
             if (timeStep < 1.0f) {
                 if (++stuck > 5) {
                     moved = 1;
-                    goto finish;
+                    break;
                 }
             } else {
                 stuck = 1;
@@ -2585,13 +2578,14 @@ uint32_t CMovement_C::TraceSurface(uint32_t time, uint32_t elapsed, float distan
                     moved = 1;
                 }
 
-                goto finish;
+                break;
             }
 
             C3Vector normal = s_moveFacets.facets.m_data[facetIndex].plane.n;
             C3Vector push;
             C3Vector boxNormal;
             int32_t hasBox;
+            bool pushedBack = false;
 
             if (this->UseWalkableRedirection(facetIndex, &cleared)) {
                 hasBox = GetBoxPushNormal(planes, planeCount, boxNormal);
@@ -2602,7 +2596,8 @@ uint32_t CMovement_C::TraceSurface(uint32_t time, uint32_t elapsed, float distan
 #endif
 
                 if (cleared) {
-                    goto fall;
+                    this->StartFalling(0.0f);
+                    return elapsed;
                 }
 
                 moved = 1;
@@ -2615,21 +2610,20 @@ uint32_t CMovement_C::TraceSurface(uint32_t time, uint32_t elapsed, float distan
 
                 if (!(this->m_flags & MOVEMENTFLAG_SPLINE_ELEVATION)) {
                     if (wasStepping) {
-                        goto fall;
+                        this->StartFalling(0.0f);
+                        return elapsed;
                     }
 
                     push = this->CalcRunWalkBlockingObstaclePush(moveDir, remaining, length2D, normal);
-                    goto slide;
+                    pushedBack = true;
                 }
             }
 
-            {
+            if (!pushedBack) {
                 float before = remaining;
                 push = this->CalcRunWalkWalkableObstaclePush(moveDir, &remaining, normal, hasBox, boxNormal);
                 timeLeft = remaining / before * timeLeft;
             }
-
-        slide:
 
             C3Vector next(moveDir.x * remaining + push.x, moveDir.y * remaining + push.y, remaining * moveDir.z + push.z);
             moveDir = next;
@@ -2637,7 +2631,7 @@ uint32_t CMovement_C::TraceSurface(uint32_t time, uint32_t elapsed, float distan
 
             if (remaining < 0.001f) {
                 moved = 1;
-                goto finish;
+                break;
             }
 
             dir2D = C2Vector(moveDir);
@@ -2670,21 +2664,21 @@ uint32_t CMovement_C::TraceSurface(uint32_t time, uint32_t elapsed, float distan
                     }
 
                     if (remaining < 0.001f) {
-                        goto fall;
+                        this->StartFalling(0.0f);
+                        return elapsed;
                     }
                 }
             }
         }
 
-    next:
         if (!this->DistanceToMove(&s_moveFacets, moveDir, remaining, &facetIndex, planes, &planeCount, &moveDist, nullptr)) {
             return elapsed;
         }
     }
 
-finish:
     if (cleared) {
-        goto fall;
+        this->StartFalling(0.0f);
+        return elapsed;
     }
 
     if (facetIndex >= s_moveFacets.facets.m_count) {
@@ -2692,7 +2686,8 @@ finish:
             return elapsed;
         }
 
-        goto fall;
+        this->StartFalling(0.0f);
+        return elapsed;
     }
 
     if (moved) {
@@ -2700,10 +2695,6 @@ finish:
     }
 
     this->SetTransport(transport);
-    return elapsed;
-
-fall:
-    this->StartFalling(0.0f);
     return elapsed;
 }
 
@@ -2781,81 +2772,76 @@ uint32_t CMovement_C::HoverMove(uint32_t time, uint32_t elapsed, float distance,
         if (facetIndex >= s_moveFacets.facets.m_count) {
             C3Vector move(direction.x * moveDist, direction.y * moveDist, moveDist * direction.z);
             this->m_position += move;
-            goto done;
+            break;
         }
 
-        {
-            if (s_moveFacets.facetIds.m_data[facetIndex]) {
-                facetId = s_moveFacets.facetIds.m_data[facetIndex];
+        if (s_moveFacets.facetIds.m_data[facetIndex]) {
+            facetId = s_moveFacets.facetIds.m_data[facetIndex];
+        }
+
+        this->m_position.x = direction.x * moveDist + this->m_position.x;
+        this->m_position.y = direction.y * moveDist + this->m_position.y;
+        this->m_position.z = direction.z * moveDist + this->m_position.z;
+        float left = distance - moveDist;
+        float progress = (total - consumed) * (moveDist / distance);
+        distance = left;
+
+        if (progress + FEQUAL8_EPSILON <= 1.0f) {
+            if (++stuck > 5) {
+                moved = 1;
+                break;
+            }
+        } else {
+            stuck = 1;
+            consumed = consumed + progress;
+        }
+
+        if (total - consumed < 1.0f) {
+            if (CMath::fnotequal8_(total, consumed)) {
+                moved = 1;
             }
 
-            this->m_position.x = direction.x * moveDist + this->m_position.x;
-            this->m_position.y = direction.y * moveDist + this->m_position.y;
-            this->m_position.z = direction.z * moveDist + this->m_position.z;
-            float left = distance - moveDist;
-            float progress = (total - consumed) * (moveDist / distance);
-            distance = left;
+            break;
+        }
 
-            if (progress + FEQUAL8_EPSILON <= 1.0f) {
-                if (++stuck > 5) {
-                    goto anchors;
-                }
-            } else {
-                stuck = 1;
-                consumed = consumed + progress;
-            }
+        C3Vector slide(direction.x * left, direction.y * left, left * direction.z);
+        C3Vector normal = s_moveFacets.facets.m_data[facetIndex].plane.n;
+        C3Vector push;
 
-            if (total - consumed < 1.0f) {
-                if (CMath::fnotequal8_(total, consumed)) {
-                    goto anchors;
-                }
+        if (this->UseWalkableRedirection(facetIndex, nullptr)) {
+            const CFacet& facet = s_moveFacets.facets.m_data[facetIndex];
+            float p = (-facet.plane.n.y * direction.y + -facet.plane.n.z * direction.z + -facet.plane.n.x * direction.x) * left + 0.001f;
+            push = C3Vector(facet.plane.n.x * p, facet.plane.n.y * p, p * facet.plane.n.z);
+        } else {
+            push = this->CalcRunWalkBlockingObstaclePush(direction, left, CMath::sqrt_(slide.y * slide.y + slide.x * slide.x), normal);
+        }
 
-                goto done;
-            }
+        moved = 1;
+        float x = slide.x + push.x;
+        float y = slide.y + push.y;
+        float z = slide.z + push.z;
+        direction = C3Vector(x, y, z);
+        distance = CMath::sqrt_(y * y + z * z + x * x);
 
-            C3Vector slide(direction.x * left, direction.y * left, left * direction.z);
-            C3Vector normal = s_moveFacets.facets.m_data[facetIndex].plane.n;
-            C3Vector push;
-
-            if (this->UseWalkableRedirection(facetIndex, nullptr)) {
-                const CFacet& facet = s_moveFacets.facets.m_data[facetIndex];
-                float p = (-facet.plane.n.y * direction.y + -facet.plane.n.z * direction.z + -facet.plane.n.x * direction.x) * left + 0.001f;
-                push = C3Vector(facet.plane.n.x * p, facet.plane.n.y * p, p * facet.plane.n.z);
-            } else {
-                push = this->CalcRunWalkBlockingObstaclePush(direction, left, CMath::sqrt_(slide.y * slide.y + slide.x * slide.x), normal);
-            }
-
+        if (fabs(distance) < FEQUAL8_EPSILON) {
             moved = 1;
-            float x = slide.x + push.x;
-            float y = slide.y + push.y;
-            float z = slide.z + push.z;
-            direction = C3Vector(x, y, z);
-            distance = CMath::sqrt_(y * y + z * z + x * x);
+            break;
+        }
 
-            if (fabs(distance) < FEQUAL8_EPSILON) {
-                goto anchors;
-            }
+        float scale = 1.0f / distance;
+        direction.x = x * scale;
+        direction.y = scale * direction.y;
+        direction.z = scale * direction.z;
 
-            float scale = 1.0f / distance;
-            direction.x = x * scale;
-            direction.y = scale * direction.y;
-            direction.z = scale * direction.z;
-
-            if (!this->DistanceToMove(&s_moveFacets, direction, distance, &facetIndex, planes, &planeCount, &moveDist, nullptr)) {
-                return elapsed;
-            }
+        if (!this->DistanceToMove(&s_moveFacets, direction, distance, &facetIndex, planes, &planeCount, &moveDist, nullptr)) {
+            return elapsed;
         }
     }
 
-done:
-    if (!moved) {
-        goto transport;
+    if (moved) {
+        this->UpdateAnchors(0);
     }
 
-anchors:
-    this->UpdateAnchors(0);
-
-transport:
     WOWGUID guid;
     guid.m_guid = facetId;
     this->SetTransport(guid);
@@ -2888,20 +2874,28 @@ uint32_t CMovement_C::CollideRequestMove(uint32_t time, uint32_t timeElapsed, C3
 
     uint32_t timeUsed = 0;
     int32_t onSpline = 0;
-    uint32_t step;
 
     while (true) {
         uint32_t flags = this->m_flags;
 
         if (!(flags & (MOVEMENTFLAG_MOVING_MASK | MOVEMENTFLAG_HOVER)) || (flags & MOVEMENTFLAG_ROOT)) {
-            goto groundNormal;
+            break;
         }
 
-        step = timeElapsed - timeUsed;
+        uint32_t step = timeElapsed - timeUsed;
         uint32_t stepTime = time + timeUsed;
         float stepDist = step * 0.001f * speed;
 
         if (!this->GetMoveFacets(stepDist, step, direction)) {
+            if (this->IsSplineMover()) {
+                this->MoveSplineMoverWithoutCollision(target, time, timeElapsed);
+                onSpline = 1;
+            } else {
+                this->SkipTime(step);
+                this->m_anchorElapsedMs -= step;
+            }
+
+            timeUsed = timeElapsed;
             break;
         }
 
@@ -2935,12 +2929,12 @@ uint32_t CMovement_C::CollideRequestMove(uint32_t time, uint32_t timeElapsed, C3
                 this->m_anchorElapsedMs = 0;
             }
 
-            goto groundNormal;
+            break;
         }
 
         if (!this->IsSplineMover() && this->m_currentSpeed != oldSpeed) {
             this->CalcCurrentSpeed(0);
-            goto groundNormal;
+            break;
         }
 
         if (!this->m_anchorElapsedMs && (this->m_flags & MOVEMENTFLAG_HORIZONTAL_MOVE_MASK)) {
@@ -2949,30 +2943,14 @@ uint32_t CMovement_C::CollideRequestMove(uint32_t time, uint32_t timeElapsed, C3
         }
 
         if (timeUsed >= timeElapsed) {
-            goto groundNormal;
+            break;
         }
     }
 
-    if (this->IsSplineMover()) {
-        this->MoveSplineMoverWithoutCollision(target, time, timeElapsed);
-        onSpline = 1;
-    } else {
-        this->SkipTime(step);
-        this->m_anchorElapsedMs -= step;
-    }
-
-    timeUsed = timeElapsed;
-
-    if (onSpline) {
-        goto done;
-    }
-
-groundNormal:
-    if (!this->IsSplineFlyer()) {
+    if (!onSpline && !this->IsSplineFlyer()) {
         this->GroundNormal();
     }
 
-done:
     this->ValidateWorldPosition(this->GetPosition());
     return timeUsed;
 }

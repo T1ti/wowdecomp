@@ -246,6 +246,8 @@ CGObject_C* ClntObjMgrObjectPtr(WOWGUID guid, OBJECT_TYPE mask, const char* file
 // VERIFY: a72ee853 manual
 // OFFSET: 0x004D4B30
 int32_t ClntObjMgrEnumVisibleObjects(OBJECTENUMFUNC func, void* param) {
+    STORM_ASSERT(s_curMgr);
+
     for (CGObject_C* object = s_curMgr->m_visibleObjects.Head(); object; object = s_curMgr->m_visibleObjects.Next(object)) {
         if (!func(object->m_key.m_guid, param)) {
             return 0;
@@ -294,6 +296,8 @@ uint32_t ClntObjMgrGetPlayerType() {
 // VERIFY: de0acdd8 manual
 // OFFSET: 0x004D4CA0
 void ClntObjMgrHideObject(WOWGUID guid) {
+    STORM_ASSERT(s_curMgr);
+
     ObjectMgr* mgr = s_curMgr;
     CGObject_C* object = mgr->m_objects.Ptr(guid.GetLow(), CHashKeyGUID(guid.m_guid));
 
@@ -341,6 +345,8 @@ void ClntObjMgrSetTypeMirrorHandler(OBJECT_TYPE_ID type, uint32_t fieldOffset, u
 // VERIFY: df93f0c4 manual
 // OFFSET: 0x004D4D00
 void ClntObjMgrShowObject(WOWGUID guid) {
+    STORM_ASSERT(s_curMgr);
+
     ObjectMgr* mgr = s_curMgr;
     CGObject_C* object = mgr->m_objects.Ptr(guid.GetLow(), CHashKeyGUID(guid.m_guid));
 
@@ -352,6 +358,8 @@ void ClntObjMgrShowObject(WOWGUID guid) {
 // VERIFY: 4c96b67b auto
 // OFFSET: 0x004D5C40
 void ClntObjMgrUnsetTypeMirrorHandler(OBJECT_TYPE_ID typeId, uint32_t fieldOffset, MIRRORHANDLERFUNC function, void* param) {
+    STORM_ASSERT(typeId < NUM_CLIENT_OBJECT_TYPES);
+
     UnassignMirrorHandler(&s_typeMirrorHandlers[typeId][fieldOffset >> 2], function, param);
 }
 
@@ -532,8 +540,10 @@ static uint32_t GetNumDwordBlocks(uint32_t type, WOWGUID guid) {
     }
 }
 
-// Update packets carry at most 42 dirty-mask words (1344 fields); PLAYER_END needs 37.
-static const uint32_t MAX_DIRTY_MASK_BLOCKS = 42;
+// One dirty-mask word per 32 bytes of mask: the largest object's field count in mask bytes, in words (42).
+static const uint32_t MAX_DIRTY_MASK_BLOCKS = (((sizeof(CGObjectData) + sizeof(CGItemData) + sizeof(CGContainerData) > sizeof(CGObjectData) + sizeof(CGUnitData) + sizeof(CGPlayerLocalData)
+    ? sizeof(CGObjectData) + sizeof(CGItemData) + sizeof(CGContainerData)
+    : sizeof(CGObjectData) + sizeof(CGUnitData) + sizeof(CGPlayerLocalData)) / sizeof(uint32_t) + 7) / 8 + sizeof(uint32_t) - 1) / sizeof(uint32_t);
 
 // INLINED: one dirty bit per update field.
 static bool IsFieldDirty(const uint32_t* masks, uint32_t field) {
@@ -543,17 +553,18 @@ static bool IsFieldDirty(const uint32_t* masks, uint32_t field) {
 // VERIFY: 09b26427 manual
 // OFFSET: 0x004D3F10
 static int32_t ExtractDirtyMasks(CDataStore* msg, uint8_t* blockCount, uint32_t* masks) {
-    uint8_t count;
-    msg->Get(count);
-    *blockCount = count;
+    uint8_t updateMaskBlocks;
+    msg->Get(updateMaskBlocks);
+    *blockCount = updateMaskBlocks;
+    STORM_ASSERT(updateMaskBlocks <= MAX_DIRTY_MASK_BLOCKS);
 
-    if (count > MAX_DIRTY_MASK_BLOCKS) {
+    if (updateMaskBlocks > MAX_DIRTY_MASK_BLOCKS) {
         return 0;
     }
 
     int32_t i = 0;
 
-    for (; i < count; i++) {
+    for (; i < updateMaskBlocks; i++) {
         msg->Get(masks[i]);
     }
 
@@ -567,6 +578,8 @@ static int32_t ExtractDirtyMasks(CDataStore* msg, uint8_t* blockCount, uint32_t*
 // VERIFY: 3918bd3a manual
 // OFFSET: 0x004D3F80
 static int32_t SkipPartialObjectUpdate(CDataStore* msg) {
+    STORM_ASSERT(msg);
+
     uint32_t masks[MAX_DIRTY_MASK_BLOCKS];
     uint8_t blockCount;
 
@@ -587,6 +600,8 @@ static int32_t SkipPartialObjectUpdate(CDataStore* msg) {
 // VERIFY: 3b1806d2 auto
 // OFFSET: 0x004D3FF0
 static void InitObject(CGObject_C* object, const CClientObjCreate& create, uint32_t time) {
+    STORM_ASSERT(object);
+
     switch (object->GetTypeID()) {
         case ID_ITEM: {
             new (object) CGItem_C(time, create);
@@ -1019,6 +1034,8 @@ static int32_t FillInPartialObjectData(CGObject_C* obj, WOWGUID guid, CDataStore
 // VERIFY: 3cbc372a manual
 // OFFSET: 0x004D5550
 static int32_t CallMirrorHandlers(CDataStore* msg, bool postInit, WOWGUID guid) {
+    STORM_ASSERT(msg);
+
     if (!postInit) {
         SmartGUID smartGuid;
         *msg >> smartGuid;
@@ -1368,10 +1385,11 @@ static int32_t CreateObject(CDataStore* msg, uint32_t time) {
     SmartGUID guid;
     *msg >> guid;
 
-    uint8_t typeId;
-    msg->Get(typeId);
+    uint8_t btype;
+    msg->Get(btype);
+    STORM_ASSERT(btype < NUM_CLIENT_OBJECT_TYPES);
 
-    if (typeId >= NUM_CLIENT_OBJECT_TYPES) {
+    if (btype >= NUM_CLIENT_OBJECT_TYPES) {
         return 0;
     }
 
@@ -1402,9 +1420,11 @@ static int32_t CreateObject(CDataStore* msg, uint32_t time) {
         s_curMgr->m_playerGuid = guid;
     }
 
-    object = ClntObjMgrAllocObject(static_cast<OBJECT_TYPE_ID>(typeId), guid);
-    SetupObjectStorage(object, static_cast<OBJECT_TYPE_ID>(typeId), guid);
-    object->SetTypeID(static_cast<OBJECT_TYPE_ID>(typeId));
+    object = ClntObjMgrAllocObject(static_cast<OBJECT_TYPE_ID>(btype), guid);
+    STORM_ASSERT(object);
+
+    SetupObjectStorage(object, static_cast<OBJECT_TYPE_ID>(btype), guid);
+    object->SetTypeID(static_cast<OBJECT_TYPE_ID>(btype));
 
     if (!FillInPartialObjectData(object, guid, msg, true, false)) {
         return 0;
@@ -1418,6 +1438,8 @@ static int32_t CreateObject(CDataStore* msg, uint32_t time) {
 // VERIFY: 09701ca8 auto
 // OFFSET: 0x004D6DA0
 static void PostMovementUpdate(CDataStore* msg) {
+    STORM_ASSERT(msg);
+
     SmartGUID guid;
     *msg >> guid;
 
@@ -1446,6 +1468,8 @@ static void PostMovementUpdate(CDataStore* msg) {
 // VERIFY: fdb8eb0f auto
 // OFFSET: 0x004D6E80
 static int32_t PartialUpdateFromFullUpdate(CDataStore* msg) {
+    STORM_ASSERT(msg);
+
     SmartGUID guid;
     *msg >> guid;
 

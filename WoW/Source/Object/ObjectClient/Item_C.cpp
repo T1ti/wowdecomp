@@ -1366,8 +1366,10 @@ BOOL CGItem_C::IsLocked(const LockRec* lock, int32_t itemLevel, int32_t* spellId
         if (type == LOCK_KEY_SKILL) {
             locked = 1;
 
-            for (uint32_t j = 0; j < s_openLockSpells.m_count; j++) {
-                g_spellDB.GetRecord(s_openLockSpells.m_data[j], &spell);
+            auto& spells = s_openLockSpells;
+            for (uint32_t j = 0; j < spells.Count(); j++) {
+                STORM_ASSERT(g_spellDB.RecordExists(spells[j]));
+                g_spellDB.GetRecord(spells[j], &spell);
 
                 for (uint32_t effect = 0; effect < NUM_SPELL_EFFECTS; effect++) {
                     if (spell.m_effect[effect] != SPELL_EFFECT_OPEN_LOCK || spell.m_effectMiscValue[effect] != lock->m_Index[i]) {
@@ -1380,7 +1382,7 @@ BOOL CGItem_C::IsLocked(const LockRec* lock, int32_t itemLevel, int32_t* spellId
                     Spell_C_GetMinMaxPoints(&spell, effect, &minPoints, &maxPoints, 0, 0, 0, 0);
 
                     if (spellId) {
-                        *spellId = s_openLockSpells.m_data[j];
+                        *spellId = spells[j];
                     }
 
                     if (skillValue) {
@@ -1627,7 +1629,14 @@ int32_t CGItem_C::UseItem(WOWGUID* target, int32_t confirmed) {
         uint32_t categoryCooldown;
         uint32_t category;
 
-        if (stats->m_bonding == ITEM_BINDING::ITEM_BINDING_QUEST || (stats->m_flags[0] & ITEM_STATIC_FLAGS::ITEM_FLAG_NOT_USEABLE_IN_ARENA) || (this->GetSpellCooldownInfo(cooldown, categoryCooldown, category), this->GetUsableSpellCharges() < 0) || cooldown > SPELL_ARENA_COOLDOWN_LIMIT_MS || categoryCooldown > SPELL_ARENA_COOLDOWN_LIMIT_MS) {
+        bool restricted = stats->m_bonding == ITEM_BINDING::ITEM_BINDING_QUEST || (stats->m_flags[0] & ITEM_STATIC_FLAGS::ITEM_FLAG_NOT_USEABLE_IN_ARENA);
+
+        if (!restricted) {
+            this->GetSpellCooldownInfo(cooldown, categoryCooldown, category);
+            restricted = this->GetUsableSpellCharges() < 0 || cooldown > SPELL_ARENA_COOLDOWN_LIMIT_MS || categoryCooldown > SPELL_ARENA_COOLDOWN_LIMIT_MS;
+        }
+
+        if (restricted) {
             CGGameUI::DisplayError(ERR_CANT_USE_ITEM_IN_ARENA);
             return 0;
         }

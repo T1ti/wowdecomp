@@ -762,7 +762,7 @@ class CGUnit_C : public CGObject_C, public CGUnit {
     int32_t GetAuraIndex(int32_t spellId);
     bool IsVehiclePreventingTurning() const;
     bool IsAlteredFormTransitionPreventingMovement() const;
-    void SetImpactKitEffect(bool offhand, const ATTACKROUNDINFO* info, const C3Vector* position);
+    void SetImpactKitEffect(bool offhand, const ATTACKROUNDINFO* roundInfo, const C3Vector* position);
     bool IsPetBarUsed() const;
     void ConvertVehicleCameraRelativeFacingToTransportRelativeFacing(float& facing);
     void ResetSmoothFacing();
@@ -1001,7 +1001,7 @@ class CGUnit_C : public CGObject_C, public CGUnit {
     void ShowHandItemSpellEffects(BOOL show, BOOL force);
     void SetHandItemSpellEffectsVisible(BOOL visible);
     void PropagateSmoothFacing(float facing);
-    static int32_t UpdateObjectNameStringForUnit(CGUnit_C* unit, int32_t flags, char* buffer, uint32_t size, BOOL resolveMirrorImage);
+    static int32_t UpdateObjectNameStringForUnit(CGUnit_C* unit, int32_t flags, char* buffer, uint32_t bufferSize, BOOL resolveMirrorImage);
     void RenderAutoTrackCursor();
     void UpdateChannelEffects();
     void CreateOrDestroyObjectEffectManager();

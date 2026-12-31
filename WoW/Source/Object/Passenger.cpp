@@ -30,7 +30,12 @@ void CPassenger::Reenable() {
     WOWGUID transport = this->m_transportGUID;
 
     if (transport) {
+#if defined(WOWDECOMP_ASSERTIONS)
+        auto success = MovementAddToTransport(this, transport, 1);
+        STORM_ASSERT(success);
+#else
         MovementAddToTransport(this, transport, 1);
+#endif
     }
 }
 
@@ -85,6 +90,8 @@ C3Vector CPassenger::GetRawPosition(const C3Vector& position) const {
 // VERIFY: 1a28fbc2 manual
 // OFFSET: 0x004F45B0
 C4Quaternion CPassenger::GetRotation() const {
+    STORM_ASSERT(UsesQuat());
+
     C4Quaternion rotation(*reinterpret_cast<const C4QuaternionCompressed*>(&this->m_facing));
 
     if (this->m_transportGUID.m_guid) {

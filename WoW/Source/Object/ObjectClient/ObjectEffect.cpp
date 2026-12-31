@@ -303,35 +303,38 @@ void ObjectEffectSystem_Initialize() {
     int32_t packageCount = g_objectEffectPackageDB.GetNumRecords();
 
     for (int32_t i = 0; i < packageCount; i++) {
-        ObjectEffectPackageRec* rec = g_objectEffectPackageDB.GetRecordByIndex(i);
-        OBJ_EFFECT_PACKAGE_DEF_LOOKUP* packageLookup = s_packageDefLookup.New(rec->m_id, s_hashKeyNone, 0, 0);
-        packageLookup->m_objectEffectPackageDef.m_id = rec->m_id;
+        ObjectEffectPackageRec* pRec = g_objectEffectPackageDB.GetRecordByIndex(i);
+        STORM_ASSERT(pRec);
+        OBJ_EFFECT_PACKAGE_DEF_LOOKUP* packageLookup = s_packageDefLookup.New(pRec->m_id, s_hashKeyNone, 0, 0);
+        packageLookup->m_objectEffectPackageDef.m_id = pRec->m_id;
     }
 
     int32_t groupCount = g_objectEffectGroupDB.GetNumRecords();
 
     for (int32_t i = 0; i < groupCount; i++) {
-        ObjectEffectGroupRec* rec = g_objectEffectGroupDB.GetRecordByIndex(i);
-        OBJ_EFFECT_GROUP_DEF_LOOKUP* groupLookup = s_groupDefLookup.New(rec->m_id, s_hashKeyNone, 0, 0);
-        groupLookup->m_objectEffectGroupDef.m_id = rec->m_id;
+        ObjectEffectGroupRec* pRec = g_objectEffectGroupDB.GetRecordByIndex(i);
+        STORM_ASSERT(pRec);
+        OBJ_EFFECT_GROUP_DEF_LOOKUP* groupLookup = s_groupDefLookup.New(pRec->m_id, s_hashKeyNone, 0, 0);
+        groupLookup->m_objectEffectGroupDef.m_id = pRec->m_id;
     }
 
     int32_t elemCount = g_objectEffectPackageElemDB.GetNumRecords();
 
     for (int32_t i = 0; i < elemCount; i++) {
-        ObjectEffectPackageElemRec* rec = g_objectEffectPackageElemDB.GetRecordByIndex(i);
-        OBJ_EFFECT_PACKAGE_DEF_LOOKUP* packageLookup = s_packageDefLookup.Ptr(rec->m_objectEffectPackageID, s_hashKeyNone);
+        ObjectEffectPackageElemRec* pRec = g_objectEffectPackageElemDB.GetRecordByIndex(i);
+        STORM_ASSERT(pRec);
+        OBJ_EFFECT_PACKAGE_DEF_LOOKUP* packageLookup = s_packageDefLookup.Ptr(pRec->m_objectEffectPackageID, s_hashKeyNone);
 
         if (!packageLookup) {
             continue;
         }
 
-        OBJ_EFFECT_GROUP_DEF_LOOKUP* pGroupDefLookup = s_groupDefLookup.Ptr(rec->m_objectEffectGroupID, s_hashKeyNone);
+        OBJ_EFFECT_GROUP_DEF_LOOKUP* pGroupDefLookup = s_groupDefLookup.Ptr(pRec->m_objectEffectGroupID, s_hashKeyNone);
         STORM_ASSERT(pGroupDefLookup);
-        OBJ_EFFECT_GROUP_DEF_REF_LIST_LOOKUP* refList = packageLookup->m_objectEffectPackageDef.m_stateGroupRefs.Ptr(rec->m_stateType, s_hashKeyNone);
+        OBJ_EFFECT_GROUP_DEF_REF_LIST_LOOKUP* refList = packageLookup->m_objectEffectPackageDef.m_stateGroupRefs.Ptr(pRec->m_stateType, s_hashKeyNone);
 
         if (!refList) {
-            refList = packageLookup->m_objectEffectPackageDef.m_stateGroupRefs.New(rec->m_stateType, s_hashKeyNone, 0, 0);
+            refList = packageLookup->m_objectEffectPackageDef.m_stateGroupRefs.New(pRec->m_stateType, s_hashKeyNone, 0, 0);
         }
 
         CObjectEffectGroupDefRef* pNewGroupDefRef = new (SMemAlloc(sizeof(CObjectEffectGroupDefRef), __FILE__, __LINE__, 0)) CObjectEffectGroupDefRef();
@@ -354,15 +357,19 @@ void ObjectEffectSystem_Initialize() {
         pEffectDefLookup->m_objectEffectDef.m_offset.y = pEffectRec->m_offset[1];
         pEffectDefLookup->m_objectEffectDef.m_offset.z = pEffectRec->m_offset[2];
 
-        ObjectEffectModifierRec* modifierRec = pEffectRec->m_objectEffectModifierID ? g_objectEffectModifierDB.GetRecord(pEffectRec->m_objectEffectModifierID) : nullptr;
+        ObjectEffectModifierRec* pModifierRec = pEffectRec->m_objectEffectModifierID ? g_objectEffectModifierDB.GetRecord(pEffectRec->m_objectEffectModifierID) : nullptr;
 
-        if (pEffectRec->m_objectEffectModifierID && modifierRec->m_inputType > CObjectEffectModifier::INPUT_NONE && modifierRec->m_mapType > CObjectEffectModifier::MAP_NONE && modifierRec->m_outputType > CObjectEffectModifier::OUTPUT_NONE) {
+        if (pEffectRec->m_objectEffectModifierID) {
+            STORM_ASSERT(pModifierRec);
+        }
+
+        if (pEffectRec->m_objectEffectModifierID && pModifierRec->m_inputType > CObjectEffectModifier::INPUT_NONE && pModifierRec->m_mapType > CObjectEffectModifier::MAP_NONE && pModifierRec->m_outputType > CObjectEffectModifier::OUTPUT_NONE) {
             pEffectDefLookup->m_objectEffectDef.m_pModifier = new (SMemAlloc(sizeof(CObjectEffectModifier), __FILE__, __LINE__, 0)) CObjectEffectModifier();
             STORM_ASSERT(pEffectDefLookup->m_objectEffectDef.m_pModifier);
-            pEffectDefLookup->m_objectEffectDef.m_pModifier->Init(modifierRec);
+            pEffectDefLookup->m_objectEffectDef.m_pModifier->Init(pModifierRec);
 
             for (int32_t param = 0; param < pEffectDefLookup->m_objectEffectDef.m_pModifier->m_nNumParams; param++) {
-                pEffectDefLookup->m_objectEffectDef.m_pModifier->SetParam(param, modifierRec->m_param[param]);
+                pEffectDefLookup->m_objectEffectDef.m_pModifier->SetParam(param, pModifierRec->m_param[param]);
             }
         } else {
             pEffectDefLookup->m_objectEffectDef.m_pModifier = nullptr;

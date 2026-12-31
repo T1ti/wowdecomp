@@ -1031,6 +1031,9 @@ void CCharacterComponent::PasteTransparent1Bit(HTEXTURECACHE texture, const BlpP
 // VERIFY: d1dc9035 manual
 // OFFSET: 0x004E8660
 void CCharacterComponent::PasteTransparent4Bit(HTEXTURECACHE texture, const BlpPalPixel* pal, MipBits* dstMips, C2iVector& dstPos, uint32_t dstStride, C2iVector& srcPos, C2iVector& srcSize, TCTEXTUREINFO& srcInfo, uint32_t srcMipLevel, int32_t dstMipOffset) {
+    STORM_ASSERT(srcPos.x == 0);
+    STORM_ASSERT(srcPos.y == 0);
+
     uint32_t srcWidth = srcInfo.width;
     uint32_t width = srcSize.x;
     uint32_t height = srcSize.y;
@@ -1074,6 +1077,9 @@ void CCharacterComponent::PasteTransparent4Bit(HTEXTURECACHE texture, const BlpP
 // VERIFY: 4d979816 manual
 // OFFSET: 0x004E8840
 void CCharacterComponent::PasteTransparent8Bit(HTEXTURECACHE texture, const BlpPalPixel* pal, MipBits* dstMips, C2iVector& dstPos, uint32_t dstStride, C2iVector& srcPos, C2iVector& srcSize, TCTEXTUREINFO& srcInfo, uint32_t srcMipLevel, int32_t dstMipOffset) {
+    STORM_ASSERT(srcPos.x == 0);
+    STORM_ASSERT(srcPos.y == 0);
+
     uint32_t srcWidth = srcInfo.width;
     uint32_t width = srcSize.x;
     uint32_t height = srcSize.y;
@@ -1745,7 +1751,10 @@ void CCharacterComponent::ReplaceExtraSkinTexture(const char* debug) {
         return;
     }
 
-    const char* textureName = CCharacterComponent::s_chrVarArray[this->m_data.preferences.m_raceID * 2 + this->m_data.preferences.m_sexID].sections[CHARTEXTUREVAR_SKIN].variationArray[0].color[this->m_data.preferences.m_skinID]->m_textureName[CharSectionsRec::TEXTURE_INDEX::SKIN_EXTRA];
+    CharSectionsRec* rec = CCharacterComponent::s_chrVarArray[this->m_data.preferences.m_raceID * 2 + this->m_data.preferences.m_sexID].sections[CHARTEXTUREVAR_SKIN].variationArray[0].color[this->m_data.preferences.m_skinID];
+    STORM_ASSERT(rec);
+
+    const char* textureName = rec->m_textureName[CharSectionsRec::TEXTURE_INDEX::SKIN_EXTRA];
 
     if (!*textureName) {
         return;
@@ -1767,7 +1776,10 @@ void CCharacterComponent::ReplaceHairTexture(int32_t hairStyleID, const char* de
         return;
     }
 
-    const char* textureName = CCharacterComponent::s_chrVarArray[this->m_data.preferences.m_raceID * 2 + this->m_data.preferences.m_sexID].sections[CHARTEXTUREVAR_HAIR].variationArray[hairStyleID].color[this->m_data.preferences.m_hairColorId]->m_textureName[CharSectionsRec::TEXTURE_INDEX::HAIR_SCALP];
+    CharSectionsRec* rec = CCharacterComponent::s_chrVarArray[this->m_data.preferences.m_raceID * 2 + this->m_data.preferences.m_sexID].sections[CHARTEXTUREVAR_HAIR].variationArray[hairStyleID].color[this->m_data.preferences.m_hairColorId];
+    STORM_ASSERT(rec);
+
+    const char* textureName = rec->m_textureName[CharSectionsRec::TEXTURE_INDEX::HAIR_SCALP];
 
     if (!*textureName) {
         return;
@@ -1795,7 +1807,10 @@ void CCharacterComponent::LoadBaseVariation(CHARTEXTUREVARIATIONS variation, uin
         return;
     }
 
-    const char* textureName = CCharacterComponent::s_chrVarArray[this->m_data.preferences.m_raceID * 2 + this->m_data.preferences.m_sexID].sections[variation].variationArray[variationIndex].color[colorIndex]->m_textureName[index];
+    CharSectionsRec* rec = CCharacterComponent::s_chrVarArray[this->m_data.preferences.m_raceID * 2 + this->m_data.preferences.m_sexID].sections[variation].variationArray[variationIndex].color[colorIndex];
+    STORM_ASSERT(rec);
+
+    const char* textureName = rec->m_textureName[index];
 
     if (*textureName) {
         strcpy(s_pathEnd, textureName);
@@ -1817,9 +1832,10 @@ void CCharacterComponent::SetHairColor(int32_t hairColorID, bool loadHair, const
     }
 
     this->m_data.preferences.m_hairColorId = hairColorID;
-    ChrRacesRec* raceRec = g_chrRacesDB.GetRecord(this->m_data.preferences.m_raceID);
+    ChrRacesRec* rec = g_chrRacesDB.GetRecord(this->m_data.preferences.m_raceID);
+    STORM_ASSERT(rec);
 
-    if (!this->m_data.preferences.m_sexID && !this->m_data.preferences.m_hairStyleId && (raceRec->m_flags & ChrRacesRec::RACE_FLAGS::HAS_BALD)) {
+    if (!this->m_data.preferences.m_sexID && !this->m_data.preferences.m_hairStyleId && (rec->m_flags & ChrRacesRec::RACE_FLAGS::HAS_BALD)) {
         this->ReplaceHairTexture(1, debug);
     }
 
@@ -1975,12 +1991,7 @@ void CCharacterComponent::SetSkinColor(int32_t skinID, bool loadHair, bool rende
 
     this->m_dirtySections = 0xFFFFFFFF;
 
-    if (this->m_componentRequest) {
-        this->m_componentRequest->m_flags &= ~CComponentRequest::REQUEST_FLAGS::IN_USE;
-        this->m_componentRequest = nullptr;
-    }
-
-    this->m_flags &= ~FLAGS::UNKNOWN_8;
+    this->InvalidateComponentRequest();
 }
 
 // VERIFY: 0266cc45 manual
@@ -2937,6 +2948,9 @@ void CCharacterComponent::Paste(HTEXTURECACHE texture, MipBits* dstMips, const C
 // VERIFY: 4a30e6aa manual
 // OFFSET: 0x004EC690
 void CCharacterComponent::PasteTransparent1BitScale(HTEXTURECACHE texture, MipBits* dstMips, C2iVector& dstPos, uint32_t dstStride, C2iVector& srcPos, C2iVector& srcSize, TCTEXTUREINFO& srcInfo) {
+    STORM_ASSERT(srcPos.x == 0);
+    STORM_ASSERT(srcPos.y == 0);
+
     uint32_t srcRowPitch = srcInfo.width;
     uint32_t copyWidth = srcSize.x;
     uint32_t copyHeight = srcSize.y;
@@ -3623,12 +3637,7 @@ void CCharacterComponent::RenderPrepAll() {
     this->SetTexturesDirty();
     this->m_dirtySections = 0xFFFFFFFF;
 
-    if (this->m_componentRequest) {
-        this->m_componentRequest->m_flags &= ~CComponentRequest::REQUEST_FLAGS::IN_USE;
-        this->m_componentRequest = nullptr;
-    }
-
-    this->m_flags &= ~FLAGS::UNKNOWN_8;
+    this->InvalidateComponentRequest();
     this->VariationsLoaded(1);
     this->ItemsLoaded(1);
 
@@ -5117,6 +5126,8 @@ uint32_t STORMAPI CCharacterComponent::ThreadProc(void* param) {
 // VERIFY: 39b04695 auto
 // OFFSET: 0x004F14A0
 void CCharacterComponent::RenderPrepSections() {
+    STORM_ASSERT(m_componentRequest == NULL);
+
     CCharacterComponent::s_bInRenderPrep = 1;
 
     if (this->m_flags & FLAGS::GEOSETS_DIRTY) {
@@ -5595,8 +5606,10 @@ bool CCharacterComponent::Init(ComponentData* data, const char* debug) {
         this->m_gxTexFormat = CCharacterComponent::s_gxFormatHigh;
     }
 
-    ChrRacesRec* raceRec = g_chrRacesDB.GetRecord(this->m_data.preferences.m_raceID);
-    this->m_flags = (this->m_flags & ~FLAGS::BARE_FEET) | (((raceRec->m_flags & ChrRacesRec::RACE_FLAGS::BARE_FEET) != 0) << CCharacterComponent::FLAG_BITS::BARE_FEET_BIT_INDEX);
+    ChrRacesRec* rec = g_chrRacesDB.GetRecord(this->m_data.preferences.m_raceID);
+    STORM_ASSERT(rec);
+
+    this->m_flags = (this->m_flags & ~FLAGS::BARE_FEET) | (((rec->m_flags & ChrRacesRec::RACE_FLAGS::BARE_FEET) != 0) << CCharacterComponent::FLAG_BITS::BARE_FEET_BIT_INDEX);
 
     if (dataFlags & ComponentData::DATA_FLAGS::NPC_SKIN) {
         this->SkinNpc(debug);
@@ -5611,9 +5624,11 @@ bool CCharacterComponent::Init(ComponentData* data, const char* debug) {
 
 // VERIFY: 474cb696 manual
 // OFFSET: 0x004F2640
-void CCharacterComponent::AddItem(ITEM_SLOT itemSlot, const ItemDisplayInfoRec* displayRec, int32_t itemVisual) {
+void CCharacterComponent::AddItem(ITEM_SLOT itemSlot, const ItemDisplayInfoRec* rec, int32_t itemVisual) {
+    STORM_ASSERT(rec);
+
     this->m_flags |= FLAGS::GEOSETS_DIRTY;
-    this->m_itemDisplayID[itemSlot] = displayRec->m_ID;
+    this->m_itemDisplayID[itemSlot] = rec->m_ID;
 
     switch (itemSlot) {
         case ITEMSLOT_HEAD:
@@ -5657,7 +5672,7 @@ void CCharacterComponent::AddItem(ITEM_SLOT itemSlot, const ItemDisplayInfoRec* 
         default:
             if (itemSlot == ITEMSLOT_CHEST) {
                 this->m_flags = (this->m_flags & ~FLAGS::HIDE_PANTS_AND_BELT) |
-                    ((displayRec->m_flags & ItemDisplayInfoRec::DISPLAY_FLAGS::HIDE_PANTS_AND_BELT) ? FLAGS::HIDE_PANTS_AND_BELT : 0);
+                    ((rec->m_flags & ItemDisplayInfoRec::DISPLAY_FLAGS::HIDE_PANTS_AND_BELT) ? FLAGS::HIDE_PANTS_AND_BELT : 0);
             }
 
             if (this->m_data.flags & ComponentData::DATA_FLAGS::NPC_SKIN) {
@@ -5665,8 +5680,8 @@ void CCharacterComponent::AddItem(ITEM_SLOT itemSlot, const ItemDisplayInfoRec* 
             }
 
             for (int32_t section = 0; section < 8; section++) {
-                if (*displayRec->m_texture[section] && s_itemPriority[itemSlot][section] != -1) {
-                    (this->*CCharacterComponent::m_itemFunc[section])(itemSlot, displayRec, true);
+                if (*rec->m_texture[section] && s_itemPriority[itemSlot][section] != -1) {
+                    (this->*CCharacterComponent::m_itemFunc[section])(itemSlot, rec, true);
                 }
             }
 

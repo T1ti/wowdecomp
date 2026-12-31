@@ -340,12 +340,14 @@ CLightning::~CLightning() {
 
 // VERIFY: f0e8bc20 manual
 // OFFSET: 0x009A9900
-void CLightning::Init(const SpellChainEffectsRec* chainEffects) {
-    this->mRec = chainEffects;
-    this->mColor.a = chainEffects->m_alpha;
-    this->mColor.r = chainEffects->m_red;
-    this->mColor.g = chainEffects->m_green;
-    this->mColor.b = chainEffects->m_blue;
+void CLightning::Init(const SpellChainEffectsRec* rec) {
+    STORM_ASSERT(rec);
+
+    this->mRec = rec;
+    this->mColor.a = rec->m_alpha;
+    this->mColor.r = rec->m_red;
+    this->mColor.g = rec->m_green;
+    this->mColor.b = rec->m_blue;
 
     if (!(this->mRec->m_flags & SpellChainEffectsRec::CHAIN_EFFECT_FLAGS::PULSE)) {
         for (uint32_t i = 0; i < this->mColors.Count(); i++) {

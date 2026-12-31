@@ -1462,25 +1462,41 @@ void CMissile::ComputeModelMatrix(C44Matrix* matrix, const C3Vector* position, c
             matrix->c0 = -(side.y * matrix->a2);
             matrix->c1 = side.x * matrix->a2;
             matrix->c2 = matrix->a0 * side.y - matrix->a1 * side.x;
-        } else if (this->m_model && (this->m_flags & MISSILE_FLAGS::MISSILE_FLAG_ORIENT_TO_MOVEMENT) && (matrix->a0 = direction->x, matrix->a1 = direction->y, matrix->a2 = direction->z, matrix->b0 = -direction->y, matrix->b1 = direction->x, matrix->b2 = 0.0f, matrix->b1 * matrix->b1 + matrix->b0 * matrix->b0 > 0.0000099999997f)) {
-            C2Vector side(matrix->b0, matrix->b1);
-            side.Normalize();
-            matrix->b0 = side.x;
-            matrix->b1 = side.y;
-            C3Vector up = C3Vector(matrix->a0, matrix->a1, matrix->a2) % C2Vector(matrix->b0, matrix->b1);
-            matrix->c0 = up.x;
-            matrix->c1 = up.y;
-            matrix->c2 = up.z;
         } else {
-            matrix->a0 = 0.0f;
-            matrix->a1 = 0.0f;
-            matrix->a2 = 1.0f;
-            matrix->b0 = 1.0f;
-            matrix->b1 = 0.0f;
-            matrix->b2 = 0.0f;
-            matrix->c0 = 0.0f;
-            matrix->c2 = 0.0f;
-            matrix->c1 = 1.0f;
+            bool oriented = false;
+
+            if (this->m_model && (this->m_flags & MISSILE_FLAGS::MISSILE_FLAG_ORIENT_TO_MOVEMENT)) {
+                matrix->a0 = direction->x;
+                matrix->a1 = direction->y;
+                matrix->a2 = direction->z;
+                matrix->b0 = -direction->y;
+                matrix->b1 = direction->x;
+                matrix->b2 = 0.0f;
+
+                if (matrix->b1 * matrix->b1 + matrix->b0 * matrix->b0 > 0.0000099999997f) {
+                    C2Vector side(matrix->b0, matrix->b1);
+                    side.Normalize();
+                    matrix->b0 = side.x;
+                    matrix->b1 = side.y;
+                    C3Vector up = C3Vector(matrix->a0, matrix->a1, matrix->a2) % C2Vector(matrix->b0, matrix->b1);
+                    matrix->c0 = up.x;
+                    matrix->c1 = up.y;
+                    matrix->c2 = up.z;
+                    oriented = true;
+                }
+            }
+
+            if (!oriented) {
+                matrix->a0 = 0.0f;
+                matrix->a1 = 0.0f;
+                matrix->a2 = 1.0f;
+                matrix->b0 = 1.0f;
+                matrix->b1 = 0.0f;
+                matrix->b2 = 0.0f;
+                matrix->c0 = 0.0f;
+                matrix->c2 = 0.0f;
+                matrix->c1 = 1.0f;
+            }
         }
     }
 
@@ -2103,10 +2119,15 @@ void CMissile::FireMissiles(const C3Vector* position) {
                 float speedScale;
                 M2SequenceInfo info;
 
-                if (this->m_model->IsLoaded(0, 0) && this->m_model->HasSequence(ANIM_ITEM_INFLIGHT) && (info.Clear(), this->m_model->GetSequenceInfo(ANIM_ITEM_INFLIGHT, 0, info), info.m_flags & M2Sequence::FLAGS::NON_LOOPING)) {
-                    speedScale = info.m_duration * this->m_speed * TIME_SECONDS_PER_MILLISECOND_FLOAT / distance;
-                } else {
-                    speedScale = 1.0f;
+                speedScale = 1.0f;
+
+                if (this->m_model->IsLoaded(0, 0) && this->m_model->HasSequence(ANIM_ITEM_INFLIGHT)) {
+                    info.Clear();
+                    this->m_model->GetSequenceInfo(ANIM_ITEM_INFLIGHT, 0, info);
+
+                    if (info.m_flags & M2Sequence::FLAGS::NON_LOOPING) {
+                        speedScale = info.m_duration * this->m_speed * TIME_SECONDS_PER_MILLISECOND_FLOAT / distance;
+                    }
                 }
 
                 this->m_model->SetBoneSequence(M2_KEY_BONE_NONE, ANIM_ITEM_INFLIGHT, 0, 0, speedScale, 1, 1);

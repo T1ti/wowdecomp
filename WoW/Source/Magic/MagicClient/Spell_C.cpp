@@ -5029,14 +5029,16 @@ bool Spell_C_SpellVisualHasChainEffect(const SpellVisualRec* visRec) {
 
 // VERIFY: 2d56a1b9 manual
 // OFFSET: 0x00800D00
-SpellVisualKitRec* Spell_C_GetAppropriateImpactKit(const SpellVisualRec* visual, int32_t caster) {
-    SpellVisualKitRec* kit = g_spellVisualKitDB.GetRecord(caster ? visual->m_casterImpactKit : visual->m_targetImpactKit);
+SpellVisualKitRec* Spell_C_GetAppropriateImpactKit(const SpellVisualRec* visRec, int32_t caster) {
+    STORM_ASSERT(visRec);
+
+    SpellVisualKitRec* kit = g_spellVisualKitDB.GetRecord(caster ? visRec->m_casterImpactKit : visRec->m_targetImpactKit);
 
     if (kit) {
         return kit;
     }
 
-    return g_spellVisualKitDB.GetRecord(visual->m_impactKit);
+    return g_spellVisualKitDB.GetRecord(visRec->m_impactKit);
 }
 
 // VERIFY: 50dd76ca manual
@@ -8545,6 +8547,7 @@ bool Spell_C_CastSpell(CGUnit_C* caster, int32_t spellId, const CGItem_C* item, 
             return false;
         }
 
+        STORM_ASSERT(s_needTargets);
         s_targetingSpell = cast;
         CursorSetResetMode(CAST_CURSOR);
         CursorSetMode(CAST_ERROR_CURSOR);
