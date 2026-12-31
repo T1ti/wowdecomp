@@ -992,6 +992,12 @@ static int32_t s_corpseQueryTime;
 // STATIC: 0x00BCFB88
 static uint32_t s_accountDataPending;
 
+// Inferred names: the low word of the load callback's parameter, above it the generation.
+enum ACCOUNT_DATA_PENDING_FLAGS : uint32_t {
+    ACCOUNT_DATA_PENDING_GLOBAL_CONFIG = 0x10,
+    ACCOUNT_DATA_PENDING_CHARACTER_CONFIG = 0x20,
+};
+
 // STATIC: 0x00BD0AC8
 CinematicInfo CGGameUI::m_cinematic;
 
@@ -2756,8 +2762,7 @@ void CGGameUI::DeleteCursorItem() {
         return;
     }
 
-    WOWGUID none = { 0 };
-    ItemStats_C* stats = g_itemDBCache.GetRecord(item->m_obj->m_entryID, none, nullptr, nullptr, false);
+    ItemStats_C* stats = item->GetStats();
 
     if (stats) {
         FrameScript_SignalEvent(SCRIPT_EVENT_DELETE_ITEM_CONFIRM, "%s%d", stats->m_name[0], stats->m_quality);
@@ -2857,7 +2862,7 @@ void CGGameUI::Target(WOWGUID guid) {
                     CGTutorial::TriggerTutorial(TUTORIAL::TUTORIAL_TARGETING_ENEMY);
                 } else if (unit->IsTaxiNode()) {
                     CGTutorial::TriggerTutorial(TUTORIAL::TUTORIAL_TRAVEL);
-                } else if (unit->m_questStatus == QUEST_GIVER_STATUS::QUEST_GIVER_UNKNOWN_1) {
+                } else if (unit->m_questStatus == QUEST_GIVER_STATUS::QUEST_GIVER_UNAVAILABLE) {
                     CGTutorial::TriggerTutorial(TUTORIAL::TUTORIAL_UNAVAILABLE_QUEST_GIVERS);
                 }
             }
@@ -2975,7 +2980,7 @@ int32_t CGGameUI::OnSpriteLeftClick(WOWGUID guid) {
                             goto npc;
                         }
 
-                        if (static_cast<uint32_t>(player->GetBag()->FindItemSlot(item) - 19) <= 3) {
+                        if (static_cast<uint32_t>(player->GetBag()->FindItemSlot(item) - INVSLOT_BAG0) <= INVSLOT_BAG3 - INVSLOT_BAG0) {
                             CGGameUI::DisplayError(ERR_TRADE_EQUIPPED_BAG);
                             goto npc;
                         }
@@ -4840,8 +4845,7 @@ void CGGameUI::CastItemSpell(WOWGUID guid, int32_t confirmed) {
             return;
         }
 
-        WOWGUID none = { 0 };
-        ItemStats_C* stats = g_itemDBCache.GetRecord(item->m_obj->m_entryID, none, nullptr, nullptr, false);
+        ItemStats_C* stats = item->GetStats();
 
         if (stats) {
             CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
@@ -6218,14 +6222,14 @@ static void AccountVariablesLoadedCallback(HOSFILE localFile, HOSFILE cacheFile,
 // VERIFY: f9923385 auto
 // OFFSET: 0x00518C80
 void LoadAccountVariables() {
-    s_accountDataPending = 0x30;
+    s_accountDataPending = ACCOUNT_DATA_PENDING_GLOBAL_CONFIG | ACCOUNT_DATA_PENDING_CHARACTER_CONFIG;
 
     if (!CGGameUI::m_accountDataGeneration) {
         SErrDisplayAppFatalMessage("", "", 0);
     }
 
-    LoadAccountData(ACCOUNT_DATA_TYPE::ACCOUNT_DATA_GLOBAL_CONFIG, AccountVariablesLoadedCallback, reinterpret_cast<void*>(static_cast<uintptr_t>((CGGameUI::m_accountDataGeneration << 16) | 0x10)));
-    LoadAccountData(ACCOUNT_DATA_TYPE::ACCOUNT_DATA_CHARACTER_CONFIG, AccountVariablesLoadedCallback, reinterpret_cast<void*>(static_cast<uintptr_t>((CGGameUI::m_accountDataGeneration << 16) | 0x20)));
+    LoadAccountData(ACCOUNT_DATA_TYPE::ACCOUNT_DATA_GLOBAL_CONFIG, AccountVariablesLoadedCallback, reinterpret_cast<void*>(static_cast<uintptr_t>((CGGameUI::m_accountDataGeneration << 16) | ACCOUNT_DATA_PENDING_GLOBAL_CONFIG)));
+    LoadAccountData(ACCOUNT_DATA_TYPE::ACCOUNT_DATA_CHARACTER_CONFIG, AccountVariablesLoadedCallback, reinterpret_cast<void*>(static_cast<uintptr_t>((CGGameUI::m_accountDataGeneration << 16) | ACCOUNT_DATA_PENDING_CHARACTER_CONFIG)));
 }
 
 // VERIFY: b84f77ba manual
@@ -10218,7 +10222,7 @@ static int32_t Script_ArenaTeamInviteByName(lua_State* L) {
 
     uint32_t index = static_cast<uint32_t>(lua_tonumber(L, 1)) - 1;
     const char* playerName = lua_tolstring(L, 2, nullptr);
-    uint32_t teamId = index >= 3 ? 0 : CGArenaTeamInfo::m_arenaTeams[index].m_teamId;
+    uint32_t teamId = index >= MAX_ARENA_TEAMS ? 0 : CGArenaTeamInfo::m_arenaTeams[index].m_teamId;
 
     if (!playerName || !*playerName) {
         return 0;
@@ -10247,7 +10251,7 @@ static int32_t Script_ArenaTeamLeave(lua_State* L) {
     }
 
     uint32_t index = static_cast<uint32_t>(lua_tonumber(L, 1)) - 1;
-    uint32_t teamId = index >= 3 ? 0 : CGArenaTeamInfo::m_arenaTeams[index].m_teamId;
+    uint32_t teamId = index >= MAX_ARENA_TEAMS ? 0 : CGArenaTeamInfo::m_arenaTeams[index].m_teamId;
     CDataStore msg;
     msg.Put(static_cast<uint32_t>(CMSG_ARENA_TEAM_LEAVE));
     msg.Put(teamId);
@@ -10272,7 +10276,7 @@ static int32_t Script_ArenaTeamUninviteByName(lua_State* L) {
         return 0;
     }
 
-    uint32_t teamId = index >= 3 ? 0 : CGArenaTeamInfo::m_arenaTeams[index].m_teamId;
+    uint32_t teamId = index >= MAX_ARENA_TEAMS ? 0 : CGArenaTeamInfo::m_arenaTeams[index].m_teamId;
     CDataStore msg;
     msg.Put(static_cast<uint32_t>(CMSG_ARENA_TEAM_REMOVE));
     msg.Put(teamId);
@@ -10298,7 +10302,7 @@ static int32_t Script_ArenaTeamSetLeaderByName(lua_State* L) {
         return 0;
     }
 
-    uint32_t teamId = index >= 3 ? 0 : CGArenaTeamInfo::m_arenaTeams[index].m_teamId;
+    uint32_t teamId = index >= MAX_ARENA_TEAMS ? 0 : CGArenaTeamInfo::m_arenaTeams[index].m_teamId;
     CDataStore msg;
     msg.Put(static_cast<uint32_t>(CMSG_ARENA_TEAM_LEADER));
     msg.Put(teamId);
@@ -10317,7 +10321,7 @@ static int32_t Script_ArenaTeamDisband(lua_State* L) {
     }
 
     uint32_t index = static_cast<uint32_t>(lua_tonumber(L, 1)) - 1;
-    uint32_t teamId = index >= 3 ? 0 : CGArenaTeamInfo::m_arenaTeams[index].m_teamId;
+    uint32_t teamId = index >= MAX_ARENA_TEAMS ? 0 : CGArenaTeamInfo::m_arenaTeams[index].m_teamId;
     CDataStore msg;
     msg.Put(static_cast<uint32_t>(CMSG_ARENA_TEAM_DISBAND));
     msg.Put(teamId);
@@ -10623,16 +10627,23 @@ static int32_t Script_GetCurrentTitle(lua_State* L) {
     return 1;
 }
 
+// INLINED (name inferred): the item argument of the script functions, an id or a name.
+static int32_t GetLuaItemID(lua_State* L) {
+    if (lua_isnumber(L, 1)) {
+        return lua_tointeger(L, 1);
+    }
+
+    if (lua_isstring(L, 1)) {
+        return GetItemIDByName(lua_tolstring(L, 1, nullptr));
+    }
+
+    return 0;
+}
+
 // VERIFY: c9010307 manual
 // OFFSET: 0x00510FC0
 static int32_t Script_GetItemCooldown(lua_State* L) {
-    int32_t itemId = 0;
-
-    if (lua_isnumber(L, 1)) {
-        itemId = lua_tointeger(L, 1);
-    } else if (lua_isstring(L, 1)) {
-        itemId = GetItemIDByName(lua_tolstring(L, 1, nullptr));
-    }
+    int32_t itemId = GetLuaItemID(L);
 
     uint32_t start = 0;
     uint32_t duration = 0;
@@ -10728,13 +10739,7 @@ static int32_t Script_GetItemInfo(lua_State* L) {
 // OFFSET: 0x00517100
 static int32_t Script_GetItemSpell(lua_State* L) {
     SpellRec spell;
-    int32_t itemId = 0;
-
-    if (lua_isnumber(L, 1)) {
-        itemId = lua_tointeger(L, 1);
-    } else if (lua_isstring(L, 1)) {
-        itemId = GetItemIDByName(lua_tolstring(L, 1, nullptr));
-    }
+    int32_t itemId = GetLuaItemID(L);
 
     CGItem_C* item = CGActionBar::FindUseEnchantItemPtr(itemId);
     int32_t spellId = item ? item->GetEnchantmentSpell(SPELL_EFFECT_NONE) : CGItem_C::GetUseSpell(itemId);
@@ -11518,13 +11523,7 @@ static int32_t Script_ConfirmBindOnUse(lua_State* L) {
 // OFFSET: 0x00510F20
 static int32_t Script_GetItemFamily(lua_State* L) {
     WOWGUID none = WOWGUID();
-    int32_t itemId = 0;
-
-    if (lua_isnumber(L, 1)) {
-        itemId = lua_tointeger(L, 1);
-    } else if (lua_isstring(L, 1)) {
-        itemId = GetItemIDByName(lua_tolstring(L, 1, nullptr));
-    }
+    int32_t itemId = GetLuaItemID(L);
 
     ItemStats_C* stats = g_itemDBCache.GetRecord(itemId, none, nullptr, nullptr, false);
 
@@ -11564,13 +11563,7 @@ static int32_t Script_IsCurrentItem(lua_State* L) {
 // VERIFY: 0fed2788 auto
 // OFFSET: 0x00511150
 static int32_t Script_IsEquippableItem(lua_State* L) {
-    int32_t itemId = 0;
-
-    if (lua_isnumber(L, 1)) {
-        itemId = lua_tointeger(L, 1);
-    } else if (lua_isstring(L, 1)) {
-        itemId = GetItemIDByName(lua_tolstring(L, 1, nullptr));
-    }
+    int32_t itemId = GetLuaItemID(L);
 
     WOWGUID none = WOWGUID();
     ItemStats_C* stats = g_itemDBCache.GetRecord(itemId, none, nullptr, nullptr, false);
@@ -12197,13 +12190,7 @@ static int32_t Script_GetItemUniqueness(lua_State* L) {
 // VERIFY: e6c83734 auto
 // OFFSET: 0x00517020
 static int32_t Script_GetItemIcon(lua_State* L) {
-    int32_t itemId = 0;
-
-    if (lua_isnumber(L, 1)) {
-        itemId = lua_tointeger(L, 1);
-    } else if (lua_isstring(L, 1)) {
-        itemId = GetItemIDByName(lua_tolstring(L, 1, nullptr));
-    }
+    int32_t itemId = GetLuaItemID(L);
 
     ItemRec* item = g_itemDB.GetRecord(itemId);
 
@@ -12220,13 +12207,7 @@ static int32_t Script_GetItemIcon(lua_State* L) {
 // VERIFY: 3714ecc3 auto
 // OFFSET: 0x005171F0
 static int32_t Script_IsHelpfulItem(lua_State* L) {
-    int32_t itemId = 0;
-
-    if (lua_isnumber(L, 1)) {
-        itemId = lua_tointeger(L, 1);
-    } else if (lua_isstring(L, 1)) {
-        itemId = GetItemIDByName(lua_tolstring(L, 1, nullptr));
-    }
+    int32_t itemId = GetLuaItemID(L);
 
     CGItem_C* item = CGActionBar::FindUseEnchantItemPtr(itemId);
     int32_t spellId = item ? item->GetEnchantmentSpell(SPELL_EFFECT_NONE) : CGItem_C::GetUseSpell(itemId);
@@ -12244,13 +12225,7 @@ static int32_t Script_IsHelpfulItem(lua_State* L) {
 // VERIFY: c3430e02 auto
 // OFFSET: 0x005172E0
 static int32_t Script_IsHarmfulItem(lua_State* L) {
-    int32_t itemId = 0;
-
-    if (lua_isnumber(L, 1)) {
-        itemId = lua_tointeger(L, 1);
-    } else if (lua_isstring(L, 1)) {
-        itemId = GetItemIDByName(lua_tolstring(L, 1, nullptr));
-    }
+    int32_t itemId = GetLuaItemID(L);
 
     CGItem_C* item = CGActionBar::FindUseEnchantItemPtr(itemId);
     int32_t spellId = item ? item->GetEnchantmentSpell(SPELL_EFFECT_NONE) : CGItem_C::GetUseSpell(itemId);
@@ -12268,13 +12243,7 @@ static int32_t Script_IsHarmfulItem(lua_State* L) {
 // VERIFY: 2c64e850 auto
 // OFFSET: 0x005173E0
 static int32_t Script_IsConsumableItem(lua_State* L) {
-    int32_t itemId = 0;
-
-    if (lua_isnumber(L, 1)) {
-        itemId = lua_tointeger(L, 1);
-    } else if (lua_isstring(L, 1)) {
-        itemId = GetItemIDByName(lua_tolstring(L, 1, nullptr));
-    }
+    int32_t itemId = GetLuaItemID(L);
 
     WOWGUID none = WOWGUID();
     ItemStats_C* stats = g_itemDBCache.GetRecord(itemId, none, nullptr, nullptr, false);
@@ -12337,13 +12306,7 @@ static int32_t GetItemSpell(int32_t itemId) {
 // VERIFY: bc910484 auto
 // OFFSET: 0x00517530
 static int32_t Script_IsDressableItem(lua_State* L) {
-    int32_t itemId = 0;
-
-    if (lua_isnumber(L, 1)) {
-        itemId = lua_tointeger(L, 1);
-    } else if (lua_isstring(L, 1)) {
-        itemId = GetItemIDByName(lua_tolstring(L, 1, nullptr));
-    }
+    int32_t itemId = GetLuaItemID(L);
 
     WOWGUID none = WOWGUID();
     ItemStats_C* stats = g_itemDBCache.GetRecord(itemId, none, nullptr, nullptr, false);
@@ -12620,21 +12583,21 @@ static int32_t Script_InviteUnit(lua_State* L) {
         return 0;
     }
 
-    uint32_t flags = 0;
+    uint32_t roles = 0;
 
     if (StringToBOOL(L, 2, 0)) {
-        flags = 2;
+        roles = ROLE_FLAGS::TANK;
     }
 
     if (StringToBOOL(L, 3, 0)) {
-        flags |= 4;
+        roles |= ROLE_FLAGS::HEALER;
     }
 
     if (StringToBOOL(L, 4, 0)) {
-        flags |= 8;
+        roles |= ROLE_FLAGS::DAMAGER;
     }
 
-    player->GroupInvite(name, flags);
+    player->GroupInvite(name, roles);
     return 0;
 }
 
@@ -12970,13 +12933,7 @@ static int32_t Script_GetItemGem(lua_State* L) {
 static int32_t Script_GetItemCount(lua_State* L) {
     int32_t includeBank = StringToBOOL(L, 2, 0);
     int32_t includeCharges = StringToBOOL(L, 3, 0);
-    int32_t itemId = 0;
-
-    if (lua_isnumber(L, 1)) {
-        itemId = lua_tointeger(L, 1);
-    } else if (lua_isstring(L, 1)) {
-        itemId = GetItemIDByName(lua_tolstring(L, 1, nullptr));
-    }
+    int32_t itemId = GetLuaItemID(L);
 
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
     double count;
@@ -12985,11 +12942,11 @@ static int32_t Script_GetItemCount(lua_State* L) {
         uint32_t flags = 0;
 
         if (includeBank) {
-            flags = 8;
+            flags = BAG_SEARCH_BANK;
         }
 
         if (includeCharges) {
-            flags |= 0x80;
+            flags |= BAG_SEARCH_IGNORE_ITEM_STATE;
         }
 
         int32_t total = player->m_bag.GetItemTypeCount(itemId, flags);
@@ -13027,13 +12984,7 @@ static int32_t Script_GetItemCount(lua_State* L) {
 // VERIFY: dab459ea manual
 // OFFSET: 0x0051C450
 static int32_t Script_IsUsableItem(lua_State* L) {
-    int32_t itemId = 0;
-
-    if (lua_isnumber(L, 1)) {
-        itemId = lua_tointeger(L, 1);
-    } else if (lua_isstring(L, 1)) {
-        itemId = GetItemIDByName(lua_tolstring(L, 1, nullptr));
-    }
+    int32_t itemId = GetLuaItemID(L);
 
     bool usable = false;
     bool noMana = false;
@@ -13062,7 +13013,7 @@ static int32_t Script_IsUsableItem(lua_State* L) {
                     CGItem_C::GetCooldowns(itemId, cooldown, categoryCooldown, category);
                 }
 
-                if (charges < 0 || static_cast<int32_t>(cooldown) > 900000 || static_cast<int32_t>(categoryCooldown) > 900000) {
+                if (charges < 0 || static_cast<int32_t>(cooldown) > SPELL_ARENA_COOLDOWN_LIMIT_MS || static_cast<int32_t>(categoryCooldown) > SPELL_ARENA_COOLDOWN_LIMIT_MS) {
                     check = false;
                 }
             }
@@ -13102,8 +13053,7 @@ static int32_t Script_IsUsableItem(lua_State* L) {
 // VERIFY: 35e2d9c5 auto
 // OFFSET: 0x005176F0
 BOOL CanEquipInSlotCallback(const CGItem_C* item, void* param) {
-    WOWGUID none = WOWGUID();
-    ItemStats_C* stats = g_itemDBCache.GetRecord(item->m_obj->m_entryID, none, nullptr, nullptr, false);
+    ItemStats_C* stats = item->GetStats();
     return stats && static_cast<int32_t>(stats->m_inventoryType) == *static_cast<int32_t*>(param);
 }
 
@@ -13111,8 +13061,7 @@ BOOL CanEquipInSlotCallback(const CGItem_C* item, void* param) {
 // OFFSET: 0x00517740
 int32_t FindItemClassTypeCallback(const CGItem_C* item, void* param) {
     const char* type = static_cast<const char*>(param);
-    WOWGUID none = WOWGUID();
-    ItemStats_C* stats = g_itemDBCache.GetRecord(item->m_obj->m_entryID, none, nullptr, nullptr, false);
+    ItemStats_C* stats = item->GetStats();
 
     if (!stats) {
         return 0;
@@ -13222,13 +13171,7 @@ static int32_t Script_IsEquippedItemType(lua_State* L) {
 // VERIFY: aded2148 manual
 // OFFSET: 0x0051C870
 static int32_t Script_ItemHasRange(lua_State* L) {
-    int32_t itemId = 0;
-
-    if (lua_isnumber(L, 1)) {
-        itemId = lua_tointeger(L, 1);
-    } else if (lua_isstring(L, 1)) {
-        itemId = GetItemIDByName(lua_tolstring(L, 1, nullptr));
-    }
+    int32_t itemId = GetLuaItemID(L);
 
     SpellRec spell;
 
@@ -13254,13 +13197,7 @@ static int32_t Script_ItemHasRange(lua_State* L) {
 // VERIFY: e5d340e5 manual
 // OFFSET: 0x0051C9C0
 static int32_t Script_IsItemInRange(lua_State* L) {
-    int32_t itemId = 0;
-
-    if (lua_isnumber(L, 1)) {
-        itemId = lua_tointeger(L, 1);
-    } else if (lua_isstring(L, 1)) {
-        itemId = GetItemIDByName(lua_tolstring(L, 1, nullptr));
-    }
+    int32_t itemId = GetLuaItemID(L);
 
     SpellRec spell;
 
@@ -13749,13 +13686,7 @@ static int32_t Script_CancelAreaSpiritHeal(lua_State* L) {
 // VERIFY: a8811188 manual
 // OFFSET: 0x00522FB0
 static int32_t Script_PickupItem(lua_State* L) {
-    int32_t itemId = 0;
-
-    if (lua_isnumber(L, 1)) {
-        itemId = lua_tointeger(L, 1);
-    } else if (lua_isstring(L, 1)) {
-        itemId = GetItemIDByName(lua_tolstring(L, 1, nullptr));
-    }
+    int32_t itemId = GetLuaItemID(L);
 
     ItemRec* rec = g_itemDB.GetRecord(itemId);
     int32_t displayId = rec ? rec->m_displayInfoID : 0;

@@ -46,6 +46,7 @@
 #include "WoW/Source/UIUtil/Tooltip.h"
 #include "WoW/Source/Ui/ContainerFrame.h"
 #include "Engine/Source/Frame/CSimpleTexture.h"
+#include "WoW/Source/Ui/EquipmentManager.h"
 
 // STATIC: 0x00A1CE4C
 static const int32_t s_inventoryAlertSlots[12] = { 0, 2, 4, 5, 6, 7, 8, 9, 15, 16, 17, -1 };
@@ -141,7 +142,7 @@ void CGCharacterInfo::UpdateInventoryAlerts() {
 
     bool changed = false;
 
-    for (uint32_t i = 0; i < 12; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(s_inventoryAlertSlots); i++) {
         int32_t status = CGCharacterInfo::CalculateInventoryAlertStatus(player, i);
 
         if (status != CGCharacterInfo::m_invAlertStatus.m_data[i]) {
@@ -161,7 +162,7 @@ void CGCharacterInfo::UpdateInventoryAlerts() {
 // OFFSET: 0x005EAF30
 void CGCharacterInfo::EnterWorld() {
     CGCharacterInfo::RegisterMirrorHandlers(ClntObjMgrGetActivePlayer());
-    CGCharacterInfo::m_invAlertStatus.SetCount(12);
+    CGCharacterInfo::m_invAlertStatus.SetCount(ARRSIZE(s_inventoryAlertSlots));
     CGCharacterInfo::UpdateInventoryAlerts();
 }
 
@@ -314,7 +315,7 @@ void CGCharacterInfo::UpdateItem(WOWGUID guid) {
 
     if (static_cast<uint32_t>(slot) > 22) {
         if ((slot >= BANKGENERIC_FIRST && slot <= BANKGENERIC_LAST) || (slot >= BANKBAG_FIRST && slot <= BANKBAG_LAST)) {
-            FrameScript_SignalEvent(SCRIPT_EVENT_PLAYERBANKSLOTS_CHANGED, "%d", slot - 38);
+            FrameScript_SignalEvent(SCRIPT_EVENT_PLAYERBANKSLOTS_CHANGED, "%d", slot - BACKPACK_LAST);
         }
 
         if (!item || item->m_obj->m_entryID != CGCharacterInfo::GetActivePlayerAmmoID(player)) {
@@ -702,8 +703,7 @@ bool CGCharacterInfo::CanEquipItemInSlot(const ItemStats_C* stats, uint32_t slot
 // VERIFY: a84d2b4c manual
 // OFFSET: 0x005E9570
 bool CGCharacterInfo::CanEquipItem(CGItem_C* item, uint32_t slot) {
-    WOWGUID none = WOWGUID();
-    ItemStats_C* stats = g_itemDBCache.GetRecord(item->m_obj->m_entryID, none, nullptr, nullptr, false);
+    ItemStats_C* stats = item->GetStats();
 
     if (stats) {
         return CGCharacterInfo::CanEquipItemInSlot(stats, slot);
@@ -829,11 +829,11 @@ int32_t CGCharacterInfo::CalculateInventoryAlertStatus(CGPlayer_C* player, uint3
         return 2;
     }
 
-    if ((item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED) || !item->m_item->m_itemFieldMaxdurability) {
+    if (item->IsWrapped() || !item->m_item->m_itemFieldMaxdurability) {
         return 0;
     }
 
-    if (!(item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED) && item->m_item->m_itemFieldDurability) {
+    if (!item->IsWrapped() && item->m_item->m_itemFieldDurability) {
         if (item->GetDurability() > 5) {
             return 0;
         }
@@ -1125,7 +1125,7 @@ static int32_t Script_GetInventoryItemBroken(lua_State* L) {
     CGPlayer_C* unit = static_cast<CGPlayer_C*>(GetUnitFromName(unitName));
     CGItem_C* item;
 
-    if (!CGCharacterInfo::CanInspect(unit) || slot == INVSLOT_AMMO || !(item = unit->m_bag.GetItemPointer(slot)) || (item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED) || !item->m_item->m_itemFieldMaxdurability || item->GetDurability()) {
+    if (!CGCharacterInfo::CanInspect(unit) || slot == INVSLOT_AMMO || !(item = unit->m_bag.GetItemPointer(slot)) || item->IsWrapped() || !item->m_item->m_itemFieldMaxdurability || item->GetDurability()) {
         lua_pushnil(L);
         return 1;
     }
@@ -1473,7 +1473,7 @@ static int32_t Script_GetInventoryItemsForSlot(lua_State* L) {
 
         if (item && item->CanGoInSlot(slot, bypass) && CGCharacterInfo::CanEquipItem(item, slot)) {
             lua_checkstack(L, 2);
-            lua_pushnumber(L, i + 0x100001);
+            lua_pushnumber(L, i + 1 + ITEM_INVENTORY_LOCATION_PLAYER);
             lua_pushnumber(L, static_cast<int32_t>(item->m_obj->m_entryID));
             lua_settable(L, -3);
         }
@@ -1488,14 +1488,14 @@ static int32_t Script_GetInventoryItemsForSlot(lua_State* L) {
 
             if (stats && CGCharacterInfo::CanEquipItemInSlot(stats, slot)) {
                 lua_checkstack(L, 2);
-                lua_pushnumber(L, i + 0x2FFFEA);
+                lua_pushnumber(L, i - BACKPACK_FIRST + 1 + (ITEM_INVENTORY_LOCATION_PLAYER | ITEM_INVENTORY_LOCATION_BAGS));
                 lua_pushnumber(L, static_cast<int32_t>(item->m_obj->m_entryID));
                 lua_settable(L, -3);
             }
         }
     }
 
-    for (uint32_t bagIndex = 0; bagIndex < 4; bagIndex++) {
+    for (uint32_t bagIndex = 0; bagIndex < NUM_BAG_SLOTS; bagIndex++) {
         CGObject_C* container = ClntObjMgrObjectPtr(GetBagAtIndex(bagIndex), TYPE_CONTAINER, __FILE__, __LINE__);
 
         if (!container) {
@@ -1503,7 +1503,7 @@ static int32_t Script_GetInventoryItemsForSlot(lua_State* L) {
         }
 
         CGBag_C* bag = container->GetBag();
-        int32_t location = ((bagIndex + 1) << 8) | 0x300000;
+        int32_t location = ((bagIndex + 1) << ITEM_INVENTORY_BAG_BIT_OFFSET) | ITEM_INVENTORY_LOCATION_PLAYER | ITEM_INVENTORY_LOCATION_BAGS;
 
         for (int32_t i = 0; i <= bag->m_numSlots; i++) {
             CGItem_C* item = bag->GetItemPointer(i);
@@ -1535,14 +1535,14 @@ static int32_t Script_GetInventoryItemsForSlot(lua_State* L) {
 
             if (stats && CGCharacterInfo::CanEquipItemInSlot(stats, slot)) {
                 lua_checkstack(L, 2);
-                lua_pushnumber(L, i + 0x400001);
+                lua_pushnumber(L, i + 1 + ITEM_INVENTORY_LOCATION_BANK);
                 lua_pushnumber(L, static_cast<int32_t>(item->m_obj->m_entryID));
                 lua_settable(L, -3);
             }
         }
     }
 
-    for (uint32_t bagIndex = 4; bagIndex < 11; bagIndex++) {
+    for (uint32_t bagIndex = NUM_BAG_SLOTS; bagIndex < TOTAL_BAG_SLOTS; bagIndex++) {
         CGObject_C* container = ClntObjMgrObjectPtr(GetBagAtIndex(bagIndex), TYPE_CONTAINER, __FILE__, __LINE__);
 
         if (!container) {
@@ -1560,7 +1560,7 @@ static int32_t Script_GetInventoryItemsForSlot(lua_State* L) {
 
                 if (stats && CGCharacterInfo::CanEquipItemInSlot(stats, slot)) {
                     lua_checkstack(L, 2);
-                    lua_pushnumber(L, static_cast<int32_t>((((bagIndex - 3) | 0x6000) << 8) + i + 1));
+                    lua_pushnumber(L, static_cast<int32_t>((((bagIndex - NUM_BAG_SLOTS + 1) << ITEM_INVENTORY_BAG_BIT_OFFSET) | ITEM_INVENTORY_LOCATION_BANK | ITEM_INVENTORY_LOCATION_BAGS) + i + 1));
                     lua_pushnumber(L, static_cast<int32_t>(item->m_obj->m_entryID));
                     lua_settable(L, -3);
                 }
@@ -1598,8 +1598,7 @@ static int32_t Script_GetInventoryItemQuality(lua_State* L) {
             return 1;
         }
 
-        WOWGUID none = WOWGUID();
-        stats = g_itemDBCache.GetRecord(item->m_obj->m_entryID, none, nullptr, nullptr, false);
+        stats = item->GetStats();
     } else {
         if (!unit->IsActivePlayer()) {
             lua_pushnil(L);
@@ -1793,7 +1792,7 @@ static int32_t Script_GetInventoryItemGems(lua_State* L) {
     }
 
     for (int32_t i = 0; i < 3; i++) {
-        SpellItemEnchantmentRec* enchant = g_spellItemEnchantmentDB.GetRecord(item->GetEnchantmentId(i + 2));
+        SpellItemEnchantmentRec* enchant = g_spellItemEnchantmentDB.GetRecord(item->GetEnchantmentId(CGItemData::ENCHANTMENT_SLOT::SOCKET_1 + i));
 
         if (enchant && enchant->m_srcItemID) {
             lua_pushnumber(L, enchant->m_srcItemID);

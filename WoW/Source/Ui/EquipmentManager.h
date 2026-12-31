@@ -14,6 +14,15 @@ struct lua_State;
 // FrameXML MAX_EQUIPMENT_SETS_PER_PLAYER.
 constexpr int32_t MAX_EQUIPMENT_SETS_PER_PLAYER = 10;
 
+// Inferred name: the item guid of a slot the set leaves alone (0 is an empty slot).
+constexpr uint64_t EQUIPMENT_SET_IGNORED_ITEM = 1;
+
+// FrameXML PaperDollFrame.lua: where an equipment flyout item is.
+constexpr int32_t ITEM_INVENTORY_LOCATION_PLAYER = 0x00100000;
+constexpr int32_t ITEM_INVENTORY_LOCATION_BAGS = 0x00200000;
+constexpr int32_t ITEM_INVENTORY_LOCATION_BANK = 0x00400000;
+constexpr int32_t ITEM_INVENTORY_BAG_BIT_OFFSET = 8;
+
 struct EQUIPMENT_SET {
     /* 0000 */ uint32_t m_handle;
     /* 0004 */ uint32_t unused_0004;

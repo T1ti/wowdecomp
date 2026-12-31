@@ -314,7 +314,7 @@ int32_t CGActionBar::UpdateUsableAction(uint32_t slot, int32_t& noMana) {
                     CGItem_C::GetCooldowns(itemId, cooldown, categoryCooldown, category);
                 }
 
-                if (charges < 0 || cooldown > 900000 || categoryCooldown > 900000) {
+                if (charges < 0 || cooldown > SPELL_ARENA_COOLDOWN_LIMIT_MS || categoryCooldown > SPELL_ARENA_COOLDOWN_LIMIT_MS) {
                     return 0;
                 }
             }
@@ -660,7 +660,7 @@ const char* CGActionBar::GetAttackTexture() {
         }
     }
 
-    if (player->IsDisarmed(0)) {
+    if (player->IsDisarmed(COMBAT_MAINHAND)) {
         return "Interface\\Buttons\\Spell-Reset";
     }
 
@@ -1000,7 +1000,7 @@ void CGActionBar::RemoveMacroActions(uint32_t macroId) {
 // VERIFY: bd659b06 manual
 // OFFSET: 0x005AAE20
 void CGActionBar::RemoveEquipmentSet(uint32_t id) {
-    if (id > 9) {
+    if (id >= static_cast<uint32_t>(MAX_EQUIPMENT_SETS_PER_PLAYER)) {
         return;
     }
 
@@ -1666,7 +1666,7 @@ void CGActionBar::RemoveMacro(int32_t spellId) {
 // VERIFY: 751f1f9d manual
 // OFFSET: 0x005AAA00
 void CGActionBar::UpdateEquipmentSet(uint32_t id) {
-    if (id > 9) {
+    if (id >= static_cast<uint32_t>(MAX_EQUIPMENT_SETS_PER_PLAYER)) {
         return;
     }
 
@@ -1978,12 +1978,12 @@ void CGActionBar::UpdateItem(int32_t itemId) {
         uint32_t reagent = 0;
 
         while (!spell.m_reagent[reagent] || spell.m_reagentCount[reagent] <= 0) {
-            if (++reagent >= 8) {
+            if (++reagent >= sizeof(spell.m_reagent) / sizeof(spell.m_reagent[0])) {
                 break;
             }
         }
 
-        if (reagent < 8 && Spell_C_SpellUsesReagent(&spell, itemId)) {
+        if (reagent < sizeof(spell.m_reagent) / sizeof(spell.m_reagent[0]) && Spell_C_SpellUsesReagent(&spell, itemId)) {
             CGActionBar::m_slotItemCount[i] = Spell_C_GetSpellReagentUses(&spell);
             int32_t noMana;
             CGActionBar::m_slotUsable[i] = CGActionBar::UpdateUsableAction(i, noMana);
@@ -2433,8 +2433,8 @@ static int32_t Script_PlaceAction(lua_State* L) {
 static int32_t Script_ChangeActionBarPage(lua_State* L) {
     int32_t page = static_cast<int32_t>(lua_tonumber(L, 1)) - 1;
 
-    if (page < 0 || static_cast<uint32_t>(page) >= 6) {
-        luaL_error(L, "ChangeActionBarPage() needs a page in the range 1 to %d", 6);
+    if (page < 0 || static_cast<uint32_t>(page) >= CGActionBar::NUM_ACTIONBAR_PAGES) {
+        luaL_error(L, "ChangeActionBarPage() needs a page in the range 1 to %d", CGActionBar::NUM_ACTIONBAR_PAGES);
         return 0;
     }
 

@@ -2171,7 +2171,7 @@ static int32_t Script_GetBindingAction(lua_State* L) {
     if (lua_isnumber(L, 3)) {
         uint32_t value = static_cast<uint32_t>(lua_tonumber(L, 3)) - 1;
 
-        if (value <= 3) {
+        if (value < NUM_BINDING_MODES) {
             mode = static_cast<BINDING_MODE>(value);
         }
     }
@@ -2226,7 +2226,7 @@ static int32_t Script_GetBindingByKey(lua_State* L) {
     if (lua_isnumber(L, 2)) {
         uint32_t value = static_cast<uint32_t>(lua_tonumber(L, 2)) - 1;
 
-        if (value <= 3) {
+        if (value < NUM_BINDING_MODES) {
             mode = static_cast<BINDING_MODE>(value);
         }
     }
@@ -2284,7 +2284,7 @@ static int32_t Script_SetBinding(lua_State* L) {
     if (lua_isnumber(L, 3)) {
         uint32_t value = static_cast<uint32_t>(lua_tonumber(L, 3)) - 1;
 
-        if (value <= 3) {
+        if (value < NUM_BINDING_MODES) {
             mode = static_cast<BINDING_MODE>(value);
         }
     }
@@ -2322,7 +2322,7 @@ static int32_t Script_GetBinding(lua_State* L) {
     if (lua_isnumber(L, 2)) {
         uint32_t value = static_cast<uint32_t>(lua_tonumber(L, 2)) - 1;
 
-        if (value <= 3) {
+        if (value < NUM_BINDING_MODES) {
             mode = static_cast<BINDING_MODE>(value);
         }
     }
@@ -2382,7 +2382,7 @@ static int32_t Script_SetBindingSpell(lua_State* L) {
     if (lua_isnumber(L, 3)) {
         uint32_t value = static_cast<uint32_t>(lua_tonumber(L, 3)) - 1;
 
-        if (value <= 3) {
+        if (value < NUM_BINDING_MODES) {
             mode = static_cast<BINDING_MODE>(value);
         }
     }
@@ -2418,7 +2418,7 @@ static int32_t Script_SetBindingItem(lua_State* L) {
     if (lua_isnumber(L, 3)) {
         uint32_t value = static_cast<uint32_t>(lua_tonumber(L, 3)) - 1;
 
-        if (value <= 3) {
+        if (value < NUM_BINDING_MODES) {
             mode = static_cast<BINDING_MODE>(value);
         }
     }
@@ -2454,7 +2454,7 @@ static int32_t Script_SetBindingMacro(lua_State* L) {
     if (lua_isnumber(L, 3)) {
         uint32_t value = static_cast<uint32_t>(lua_tonumber(L, 3)) - 1;
 
-        if (value <= 3) {
+        if (value < NUM_BINDING_MODES) {
             mode = static_cast<BINDING_MODE>(value);
         }
     }
@@ -2490,7 +2490,7 @@ static int32_t Script_SetBindingClick(lua_State* L) {
     if (lua_isnumber(L, 4)) {
         uint32_t value = static_cast<uint32_t>(lua_tonumber(L, 4)) - 1;
 
-        if (value <= 3) {
+        if (value < NUM_BINDING_MODES) {
             mode = static_cast<BINDING_MODE>(value);
         }
     }

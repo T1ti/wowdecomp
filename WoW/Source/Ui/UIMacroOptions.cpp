@@ -123,11 +123,7 @@ int32_t EvaluateButton(const WOWGUID* unit, const TSGrowableArray<MacroSubstring
         char name[1024];
 
         if (*arg.m_start >= '0' && *arg.m_start <= '9') {
-            uint32_t index = 0;
-
-            for (const char* c = arg.m_start; c < arg.m_end && *c >= '0' && *c <= '9'; c++) {
-                index = *c + 10 * index - '0';
-            }
+            uint32_t index = arg.ToNumber();
 
             SStrCopy(name, GetMouseButtonName(IndexToMouseButton(index)), sizeof(name));
         } else {
@@ -158,11 +154,7 @@ int32_t EvaluateActionBar(const WOWGUID* unit, const TSGrowableArray<MacroSubstr
 
     for (uint32_t i = args->m_count; i; i--) {
         const MacroSubstring& arg = args->m_data[i - 1];
-        uint32_t page = 0;
-
-        for (const char* c = arg.m_start; c < arg.m_end && *c >= '0' && *c <= '9'; c++) {
-            page = *c + 10 * page - '0';
-        }
+        uint32_t page = arg.ToNumber();
 
         if (page == CGActionBar::m_currentPage + 1) {
             return 1;
@@ -181,11 +173,7 @@ int32_t EvaluateBonusBar(const WOWGUID* unit, const TSGrowableArray<MacroSubstri
 
     for (uint32_t i = args->m_count; i; i--) {
         const MacroSubstring& arg = args->m_data[i - 1];
-        int32_t offset = 0;
-
-        for (const char* c = arg.m_start; c < arg.m_end && *c >= '0' && *c <= '9'; c++) {
-            offset = *c + 10 * offset - '0';
-        }
+        int32_t offset = arg.ToNumber();
 
         if (offset == CGActionBar::GetBonusBarOffset()) {
             return 1;
@@ -206,11 +194,7 @@ int32_t EvaluateSpec(const WOWGUID* unit, const TSGrowableArray<MacroSubstring>*
 
     for (uint32_t i = args->m_count; i; i--) {
         const MacroSubstring& arg = args->m_data[i - 1];
-        uint32_t spec = 0;
-
-        for (const char* c = arg.m_start; c < arg.m_end && *c >= '0' && *c <= '9'; c++) {
-            spec = *c + 10 * spec - '0';
-        }
+        uint32_t spec = arg.ToNumber();
 
         if (spec == group) {
             return 1;
@@ -948,11 +932,7 @@ int32_t EvaluateStance(const WOWGUID* unit, const TSGrowableArray<MacroSubstring
 
     for (uint32_t i = args->m_count; i; i--) {
         const MacroSubstring& arg = args->m_data[i - 1];
-        uint32_t value = 0;
-
-        for (const char* c = arg.m_start; c < arg.m_end && *c >= '0' && *c <= '9'; c++) {
-            value = *c + 10 * value - '0';
-        }
+        uint32_t value = arg.ToNumber();
 
         if (value == form) {
             return 1;

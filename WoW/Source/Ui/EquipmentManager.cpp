@@ -402,7 +402,7 @@ int32_t CGEquipmentManager::SetContainsLockedItems(const EQUIPMENT_SET* set) {
     }
 
     for (uint32_t i = EQUIPPED_FIRST; i <= EQUIPPED_LAST; i++) {
-        if (set->m_items[i].m_guid > 1) {
+        if (set->m_items[i].m_guid > EQUIPMENT_SET_IGNORED_ITEM) {
             CGItem_C* item = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(set->m_items[i], TYPE_ITEM, __FILE__, __LINE__));
 
             if (item && (item->m_itemFlags & CGItem_C::ITEM_CLIENT_FLAGS::ITEM_CLIENT_LOCKED) && !CGMerchantInfo::IsBuybackItem(set->m_items[i])) {
@@ -428,7 +428,7 @@ int32_t CGEquipmentManager::SetUsesLockedSlots(const EQUIPMENT_SET* set) {
     }
 
     for (int32_t slot = 0; slot <= EQUIPPED_LAST; slot++) {
-        if (set->m_items[slot].m_guid == 1) {
+        if (set->m_items[slot].m_guid == EQUIPMENT_SET_IGNORED_ITEM) {
             continue;
         }
 
@@ -568,11 +568,11 @@ bool CGEquipmentManager::UseEquipmentSet(const EQUIPMENT_SET* set) {
     for (uint32_t slot = 0; slot <= EQUIPPED_LAST; slot++) {
         WOWGUID guid = set->m_items[slot];
         SmartGUID itemGuid;
-        itemGuid.m_guid = 1;
+        itemGuid.m_guid = EQUIPMENT_SET_IGNORED_ITEM;
         uint8_t bag = 0;
         uint8_t bagSlot = 0;
 
-        if ((inCombat && slot != INVSLOT_MAINHAND && slot != INVSLOT_OFFHAND && slot != INVSLOT_RANGED) || guid.m_guid == 1) {
+        if ((inCombat && slot != INVSLOT_MAINHAND && slot != INVSLOT_OFFHAND && slot != INVSLOT_RANGED) || guid.m_guid == EQUIPMENT_SET_IGNORED_ITEM) {
             if (inCombat && !combatWarned && guid.m_guid != 1 && guid.m_guid != player->m_bag.GetItemGuid(slot)) {
                 SStrPrintf(buffer, sizeof(buffer), FrameScript_GetText("EQUIPMENT_MANAGER_COMBAT_SWAP", -1, GENDER_NOT_APPLICABLE), set->m_name);
                 FrameScript_SignalEvent(SCRIPT_EVENT_UI_ERROR_MESSAGE, "%s", buffer);
@@ -608,7 +608,7 @@ bool CGEquipmentManager::UseEquipmentSet(const EQUIPMENT_SET* set) {
                         }
                     }
 
-                    if (itemGuid.m_guid == 1 && CGBankInfo::m_banker) {
+                    if (itemGuid.m_guid == EQUIPMENT_SET_IGNORED_ITEM && CGBankInfo::m_banker) {
                         for (uint32_t i = BANKBAG_FIRST; i <= BANKBAG_LAST; i++) {
                             WOWGUID container = GetBagAtIndex(i - BANKBAG_FIRST + NUM_BAG_SLOTS);
 
@@ -626,7 +626,7 @@ bool CGEquipmentManager::UseEquipmentSet(const EQUIPMENT_SET* set) {
                 }
             }
 
-            if (itemGuid.m_guid == 1 && !missingWarned) {
+            if (itemGuid.m_guid == EQUIPMENT_SET_IGNORED_ITEM && !missingWarned) {
                 SStrPrintf(buffer, sizeof(buffer), FrameScript_GetText("EQUIPMENT_MANAGER_MISSING_ITEM", -1, GENDER_NOT_APPLICABLE), set->m_name);
                 FrameScript_SignalEvent(SCRIPT_EVENT_UI_ERROR_MESSAGE, "%s", buffer);
                 missingWarned = true;
@@ -664,7 +664,7 @@ void CGEquipmentManager::SaveSet(EQUIPMENT_SET* set, const char* name, const cha
 
     for (uint32_t slot = 0; slot <= EQUIPPED_LAST; slot++) {
         if (CGEquipmentManager::m_ignoredSlots[slot]) {
-            set->m_items[slot].m_guid = 1;
+            set->m_items[slot].m_guid = EQUIPMENT_SET_IGNORED_ITEM;
         } else {
             CGItem_C* item = player->m_bag.GetItemPointer(slot);
             set->m_items[slot] = item ? item->m_obj->m_guid : WOWGUID();
@@ -818,14 +818,14 @@ static int32_t Script_GetEquipmentSetLocations(lua_State* L) {
         lua_createtable(L, 0, 0);
     }
 
-    int32_t pending[19];
+    int32_t pending[EQUIPPED_LAST + 1];
     int32_t count = 0;
 
     for (int32_t slot = 0; slot <= EQUIPPED_LAST; slot++) {
         WOWGUID guid = set->m_items[slot];
 
         if (guid) {
-            if (guid.m_guid > 1) {
+            if (guid.m_guid > EQUIPMENT_SET_IGNORED_ITEM) {
                 pending[count++] = slot;
                 continue;
             }
@@ -855,7 +855,7 @@ static int32_t Script_GetEquipmentSetLocations(lua_State* L) {
             if (set->m_items[pending[j]] == item->m_obj->m_guid) {
                 lua_checkstack(L, 2);
                 lua_pushnumber(L, pending[j] + 1);
-                lua_pushnumber(L, i + 0x100001);
+                lua_pushnumber(L, i + 1 + ITEM_INVENTORY_LOCATION_PLAYER);
                 lua_settable(L, -3);
 
                 if (j + 1 < count) {
@@ -883,7 +883,7 @@ static int32_t Script_GetEquipmentSetLocations(lua_State* L) {
             if (set->m_items[pending[j]] == item->m_obj->m_guid) {
                 lua_checkstack(L, 2);
                 lua_pushnumber(L, pending[j] + 1);
-                lua_pushnumber(L, i + 0x2FFFEA);
+                lua_pushnumber(L, i - BACKPACK_FIRST + 1 + (ITEM_INVENTORY_LOCATION_PLAYER | ITEM_INVENTORY_LOCATION_BAGS));
                 lua_settable(L, -3);
 
                 if (j + 1 < count) {
@@ -900,7 +900,7 @@ static int32_t Script_GetEquipmentSetLocations(lua_State* L) {
         return 1;
     }
 
-    for (uint32_t bagIndex = 0; bagIndex < 4; bagIndex++) {
+    for (uint32_t bagIndex = 0; bagIndex < NUM_BAG_SLOTS; bagIndex++) {
         CGObject_C* container = ClntObjMgrObjectPtr(GetBagAtIndex(bagIndex), TYPE_CONTAINER, __FILE__, __LINE__);
 
         if (!container) {
@@ -908,7 +908,7 @@ static int32_t Script_GetEquipmentSetLocations(lua_State* L) {
         }
 
         CGBag_C* bag = container->GetBag();
-        int32_t location = ((bagIndex + 1) << 8) | 0x300000;
+        int32_t location = ((bagIndex + 1) << ITEM_INVENTORY_BAG_BIT_OFFSET) | ITEM_INVENTORY_LOCATION_PLAYER | ITEM_INVENTORY_LOCATION_BAGS;
 
         for (int32_t k = 0; k <= bag->m_numSlots; k++) {
             CGItem_C* item = bag->GetItemPointer(k);
@@ -951,7 +951,7 @@ static int32_t Script_GetEquipmentSetLocations(lua_State* L) {
                 if (set->m_items[pending[j]] == item->m_obj->m_guid) {
                     lua_checkstack(L, 2);
                     lua_pushnumber(L, pending[j] + 1);
-                    lua_pushnumber(L, i + 0x400001);
+                    lua_pushnumber(L, i + 1 + ITEM_INVENTORY_LOCATION_BANK);
                     lua_settable(L, -3);
 
                     if (j + 1 < count) {
@@ -964,7 +964,7 @@ static int32_t Script_GetEquipmentSetLocations(lua_State* L) {
             }
         }
 
-        for (uint32_t bagIndex = 4; bagIndex < 11; bagIndex++) {
+        for (uint32_t bagIndex = NUM_BAG_SLOTS; bagIndex < TOTAL_BAG_SLOTS; bagIndex++) {
             CGObject_C* container = ClntObjMgrObjectPtr(GetBagAtIndex(bagIndex), TYPE_CONTAINER, __FILE__, __LINE__);
 
             if (!container) {
@@ -980,7 +980,7 @@ static int32_t Script_GetEquipmentSetLocations(lua_State* L) {
                     continue;
                 }
 
-                int32_t location = ((bagIndex - 3) | 0x6000) << 8;
+                int32_t location = ((bagIndex - NUM_BAG_SLOTS + 1) << ITEM_INVENTORY_BAG_BIT_OFFSET) | ITEM_INVENTORY_LOCATION_BANK | ITEM_INVENTORY_LOCATION_BAGS;
 
                 for (int32_t j = 0; j < count; j++) {
                     if (set->m_items[pending[j]] == item->m_obj->m_guid) {
@@ -1037,7 +1037,7 @@ static int32_t Script_GetEquipmentSetItemIDs(lua_State* L) {
             lua_checkstack(L, 2);
             lua_pushnumber(L, slot + 1);
             value = 0.0;
-        } else if (guid.m_guid <= 1) {
+        } else if (guid.m_guid <= EQUIPMENT_SET_IGNORED_ITEM) {
             lua_checkstack(L, 2);
             lua_pushnumber(L, slot + 1);
             value = static_cast<int32_t>(guid.m_guid);

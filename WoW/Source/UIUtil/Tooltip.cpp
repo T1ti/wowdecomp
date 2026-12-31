@@ -371,10 +371,10 @@ static const int32_t s_gemColorIndices[5] = { -1, 0, 1, 2, 3 };
 static const char* s_tooltipRedColorString = "|cffff2020";
 
 // STATIC: 0x00AD2EA0
-static const char* s_powerCostTokens[7] = { "MANA_COST", "RAGE_COST", "FOCUS_COST", "ENERGY_COST", "HAPPINESS_COST", "RUNE_COST", "RUNIC_POWER_COST" };
+static const char* s_powerCostTokens[NUM_POWER_TYPES] = { "MANA_COST", "RAGE_COST", "FOCUS_COST", "ENERGY_COST", "HAPPINESS_COST", "RUNE_COST", "RUNIC_POWER_COST" };
 
 // STATIC: 0x00AD2E84
-static const char* s_useAllPowerTokens[7] = { "SPELL_USE_ALL_MANA", "SPELL_USE_ALL_RAGE", "SPELL_USE_ALL_FOCUS", "SPELL_USE_ALL_ENERGY", "SPELL_USE_ALL_HAPPINESS", "SPELL_USE_ALL_RUNE", nullptr };
+static const char* s_useAllPowerTokens[NUM_POWER_TYPES] = { "SPELL_USE_ALL_MANA", "SPELL_USE_ALL_RAGE", "SPELL_USE_ALL_FOCUS", "SPELL_USE_ALL_ENERGY", "SPELL_USE_ALL_HAPPINESS", "SPELL_USE_ALL_RUNE", nullptr };
 
 // STATIC: 0x00C5CF50
 static char s_itemLink[1024];
@@ -1708,8 +1708,7 @@ void CGTooltip::AddLine(const char* leftText, const char* rightText, const CImVe
 // OFFSET: 0x006206D0
 int32_t CGItemStatsSummary::Create(CGItem_C* item, int32_t level) {
     this->Create();
-    WOWGUID none = WOWGUID();
-    ItemStats_C* stats = g_itemDBCache.GetRecord(item->m_obj->m_entryID, none, nullptr, nullptr, false);
+    ItemStats_C* stats = item->GetStats();
 
     if (stats->m_scalingStatValue) {
         this->FillOutScalingItem(stats, level);
@@ -2434,7 +2433,7 @@ const char* CGTooltip::GetItemHyperlinkString(CGItem_C* item) {
     }
 
     ItemStats_C* stats = g_itemDBCache.GetRecord(item->m_obj->m_entryID, WOWGUID(), nullptr, nullptr, false);
-    uint32_t wrapped = (item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED) != 0;
+    uint32_t wrapped = item->IsWrapped();
     int32_t gems[MAX_NUM_SOCKETS];
 
     for (uint32_t i = 0; i < MAX_NUM_SOCKETS; i++) {
@@ -2717,7 +2716,7 @@ static int32_t SetSpellPowerCost(char* cost, const SpellRec* spell, const CGUnit
     int32_t costPerSecond = Spell_C_GetPowerCostPerSecond(spell, caster);
     powerCost = static_cast<uint32_t>(powerCost) / Spell_C_GetPowerDisplayMod(static_cast<POWER_TYPE>(spell->m_powerType));
     costPerSecond = static_cast<uint32_t>(costPerSecond) / Spell_C_GetPowerDisplayMod(static_cast<POWER_TYPE>(spell->m_powerType));
-    const char* token = static_cast<uint32_t>(spell->m_powerType) > 6 ? "HEALTH_COST" : s_powerCostTokens[spell->m_powerType];
+    const char* token = static_cast<uint32_t>(spell->m_powerType) >= NUM_POWER_TYPES ? "HEALTH_COST" : s_powerCostTokens[spell->m_powerType];
 
     if (spell->m_powerType == POWER_TYPE_RUNES) {
         SpellRuneCostRec* runes = g_spellRuneCostDB.GetRecord(spell->m_runeCostID);
@@ -2921,7 +2920,7 @@ static void AddSpellToolLine(CGTooltip* tooltip, const SpellRec* spell, CGPlayer
             continue;
         }
 
-        WOWGUID guid = { (static_cast<uint64_t>(0x1FE00000) << 32) | static_cast<uint32_t>(spell->m_ID) };
+        WOWGUID guid = { WOWGUID_SPELL_QUERY_TAG | static_cast<uint32_t>(spell->m_ID) };
         ItemStats_C* stats = g_itemDBCache.GetRecord(itemId, guid, &TooltipSpellCallback, tooltip, true);
 
         if (!stats) {
@@ -3004,7 +3003,7 @@ static void AddSpellEquippedItemLine(CGTooltip* tooltip, const SpellRec* spell, 
 
     BOOL first = 1;
     int32_t equipped = 1;
-    uint32_t slotMask = (spell->m_attributesExC & SPELL_ATTR3::SPELL_ATTR3_REQUIRES_MAIN_HAND_WEAPON) ? 0x8000 : (spell->m_attributesExC & SPELL_ATTR3::SPELL_ATTR3_REQUIRES_OFF_HAND_WEAPON) ? 0x10000 : 0xFFFFFFFF;
+    uint32_t slotMask = (spell->m_attributesExC & SPELL_ATTR3::SPELL_ATTR3_REQUIRES_MAIN_HAND_WEAPON) ? static_cast<uint32_t>(INVSLOT_MASK_MAINHAND) : (spell->m_attributesExC & SPELL_ATTR3::SPELL_ATTR3_REQUIRES_OFF_HAND_WEAPON) ? static_cast<uint32_t>(INVSLOT_MASK_OFFHAND) : 0xFFFFFFFF;
 
     if (!player->EquippedItemMeetSpellRequirements(spell, slotMask)) {
         equipped = 0;
@@ -3137,7 +3136,7 @@ static void AddSpellReagentLine(CGTooltip* tooltip, const SpellRec* spell, CGPla
             continue;
         }
 
-        WOWGUID guid = { (static_cast<uint64_t>(0x1FE00000) << 32) | static_cast<uint32_t>(spell->m_ID) };
+        WOWGUID guid = { WOWGUID_SPELL_QUERY_TAG | static_cast<uint32_t>(spell->m_ID) };
         ItemStats_C* stats = g_itemDBCache.GetRecord(itemId, guid, &TooltipSpellCallback, tooltip, true);
 
         if (!stats) {
@@ -3228,7 +3227,7 @@ static void AddSpellUseAllPowerLine(CGTooltip* tooltip, const SpellRec* spell, c
         SStrPrintf(power, sizeof(power), FrameScript_GetText(display->m_globalStringBaseTag, -1, GENDER_NOT_APPLICABLE));
         SStrPrintf(text, sizeof(text), FrameScript_GetText("SPELL_USE_ALL_POWER_DISPLAY", -1, GENDER_NOT_APPLICABLE), power);
     } else {
-        const char* token = static_cast<uint32_t>(spell->m_powerType) > 6 ? "SPELL_USE_ALL_HEALTH" : s_useAllPowerTokens[spell->m_powerType];
+        const char* token = static_cast<uint32_t>(spell->m_powerType) >= NUM_POWER_TYPES ? "SPELL_USE_ALL_HEALTH" : s_useAllPowerTokens[spell->m_powerType];
         SStrCopy(text, FrameScript_GetText(token, -1, GENDER_NOT_APPLICABLE), sizeof(text));
     }
 
@@ -3656,7 +3655,7 @@ int32_t GetFeralAttackPower(const ItemStats_C* stats, float damage) {
     }
 #endif
 
-    if (stats->m_class == ITEM_CLASS::ITEM_CLASS_WEAPON && (s_inventoryTypeSlots[stats->m_inventoryType] & 0x8000)) {
+    if (stats->m_class == ITEM_CLASS::ITEM_CLASS_WEAPON && (s_inventoryTypeSlots[stats->m_inventoryType] & INVSLOT_MASK_MAINHAND)) {
         double dps = damage / (stats->m_delay * TIME_SECONDS_PER_MILLISECOND_FLOAT);
 
         if (dps > 54.81f) {
@@ -3994,7 +3993,7 @@ void CGTooltip::AddSpellReagents(const SpellRec* spell, const char* token, void 
             continue;
         }
 
-        WOWGUID guid = { (static_cast<uint64_t>(0x1FE00000) << 32) | static_cast<uint32_t>(spell->m_ID) };
+        WOWGUID guid = { WOWGUID_SPELL_QUERY_TAG | static_cast<uint32_t>(spell->m_ID) };
         ItemStats_C* stats = g_itemDBCache.GetRecord(itemId, guid, callback, this, true);
 
         if (!stats) {
@@ -5350,21 +5349,21 @@ static int32_t AddItemDurabilityLines(CGTooltip* tooltip, const ItemStats_C* sta
             link.m_maxDurability = stats->m_maxDurability;
         }
 
-        if ((item && !(item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED) && item->m_item->m_itemFieldMaxdurability) || (useLinkInfo && link.m_maxDurability)) {
+        if ((item && !item->IsWrapped() && item->m_item->m_itemFieldMaxdurability) || (useLinkInfo && link.m_maxDurability)) {
             SStrCopy(format, FrameScript_GetText("DURABILITY_TEMPLATE", -1, GENDER_NOT_APPLICABLE), sizeof(format));
             uint32_t durability;
             uint32_t maxDurability;
 
-            if (item && !(item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED) && item->m_item->m_itemFieldMaxdurability) {
-                durability = (item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED) ? 0 : item->m_item->m_itemFieldDurability;
+            if (item && !item->IsWrapped() && item->m_item->m_itemFieldMaxdurability) {
+                durability = item->GetDurability();
             } else if (tooltip->m_itemUseLinkInfo && link.m_maxDurability) {
                 durability = link.m_durability;
             } else {
                 durability = stats->m_maxDurability;
             }
 
-            if (item && !(item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED) && item->m_item->m_itemFieldMaxdurability) {
-                maxDurability = (item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED) ? 0 : item->m_item->m_itemFieldMaxdurability;
+            if (item && !item->IsWrapped() && item->m_item->m_itemFieldMaxdurability) {
+                maxDurability = item->GetMaxDurability();
             } else if (!tooltip->m_itemUseLinkInfo || (maxDurability = link.m_maxDurability) == 0) {
                 maxDurability = stats->m_maxDurability;
             }
@@ -6356,7 +6355,7 @@ static void AddItemCreatorLines(CGTooltip* tooltip, const ItemStats_C* stats, CG
 
     uint32_t flags = stats->m_flags[0];
 
-    if (!tooltip->m_itemUseLinkInfo && (((flags & ITEM_STATIC_FLAGS::ITEM_FLAG_HAS_LOOT) && (!stats->m_lockId || (item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_UNLOCKED))) || ((flags & ITEM_STATIC_FLAGS::ITEM_FLAG_IS_WRAPPER) && (item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED)))) {
+    if (!tooltip->m_itemUseLinkInfo && (((flags & ITEM_STATIC_FLAGS::ITEM_FLAG_HAS_LOOT) && (!stats->m_lockId || (item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_UNLOCKED))) || ((flags & ITEM_STATIC_FLAGS::ITEM_FLAG_IS_WRAPPER) && item->IsWrapped()))) {
         tooltip->AddLine(FrameScript_GetText("ITEM_OPENABLE", -1, GENDER_NOT_APPLICABLE), nullptr, greenColor, greenColor, 0);
     } else if (item->GetPageTextID(nullptr) || (item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_HAS_ITEM_TEXT)) {
         tooltip->AddLine(FrameScript_GetText("ITEM_READABLE", -1, GENDER_NOT_APPLICABLE), nullptr, greenColor, greenColor, 0);
@@ -6568,7 +6567,7 @@ int32_t CGTooltip::SetItem(int32_t itemId, const WOWGUID* requester, const WOWGU
 
     CGItem_C* item = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(*itemGuid, TYPE_ITEM, __FILE__, __LINE__));
     int32_t needsUpdate = 0;
-    int32_t wrapped = (item && (item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED)) || (this->m_itemUseLinkInfo && this->m_itemLinkInfo.m_wrapped);
+    int32_t wrapped = (item && item->IsWrapped()) || (this->m_itemUseLinkInfo && this->m_itemLinkInfo.m_wrapped);
     int32_t randomPropertiesId = 0;
     int32_t useSpell = 0;
     int32_t useCharges = 0;
@@ -6797,7 +6796,7 @@ int32_t CGTooltip::SetItem(int32_t itemId, const WOWGUID* requester, const WOWGU
 // VERIFY: 223b2ae6 auto
 // OFFSET: 0x0061E360
 const char* CGTooltip::GetItemHyperlinkString(int32_t itemId, uint32_t quality, int32_t enchant, int32_t randomPropertiesId, int32_t seed) {
-    int32_t gems[3] = { 0 };
+    int32_t gems[MAX_NUM_SOCKETS] = { 0 };
     return CGTooltip::CreateItemLink(itemId, quality, enchant, gems, randomPropertiesId, seed);
 }
 
@@ -8962,7 +8961,7 @@ static int32_t Script_SetInventoryItem(lua_State* L) {
         link.Clear();
         link.m_randomPropertiesId = inspected->m_randomPropertiesId;
 
-        for (uint32_t i = 0; i < 12; i++) {
+        for (uint32_t i = 0; i < CGItemData::NUM_ENCHANTMENTS; i++) {
             link.m_enchants[i] = inspected->m_enchants[i];
             link.m_enchantDurations[i] = 0;
             link.m_enchantCharges[i] = 0;
@@ -9076,7 +9075,7 @@ static int32_t Script_SetBagItem(lua_State* L) {
         ItemLinkInfo& link = tooltip->m_itemLinkInfo;
         link.Clear();
 
-        for (uint32_t i = 0; i < 12; i++) {
+        for (uint32_t i = 0; i < CGItemData::NUM_ENCHANTMENTS; i++) {
             link.m_enchants[i] = 0;
             link.m_enchantDurations[i] = 0;
             link.m_enchantCharges[i] = 0;
@@ -9085,7 +9084,7 @@ static int32_t Script_SetBagItem(lua_State* L) {
         link.m_cooldown = duration + start - OsGetAsyncTimeMs();
         link.m_proposedEnchant = 0;
         link.m_creator = item->m_item->m_itemFieldCreator;
-        link.m_wrapped = (item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED) != 0;
+        link.m_wrapped = item->IsWrapped();
         link.m_giftCreator = item->m_item->m_itemFieldGiftcreator;
         link.m_spellCharges = item->GetCurrentSpellCharges();
         WOWGUID requester = item->m_obj->m_guid;
@@ -9491,7 +9490,7 @@ static int32_t Script_GetItem(lua_State* L) {
 
     CGItem_C* item = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(tooltip->m_itemGuid, TYPE_ITEM, __FILE__, __LINE__));
     ItemLinkInfo* link = tooltip->m_itemUseLinkInfo ? &tooltip->m_itemLinkInfo : nullptr;
-    bool wrapped = (item && (item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED)) || (link && link->m_wrapped);
+    bool wrapped = (item && item->IsWrapped()) || (link && link->m_wrapped);
     int32_t randomPropertiesId = 0;
 
     if (!wrapped) {
@@ -9516,7 +9515,7 @@ static int32_t Script_GetItem(lua_State* L) {
     uint32_t quality = stats ? stats->m_quality : 1;
 
     if (!link || wrapped) {
-        int32_t gems[3] = { 0, 0, 0 };
+        int32_t gems[MAX_NUM_SOCKETS] = { 0, 0, 0 };
         lua_pushstring(L, CGTooltip::CreateItemLink(tooltip->m_itemId, quality, 0, gems, 0, 0));
         return 2;
     }
@@ -10229,7 +10228,7 @@ static int32_t Script_SetTradePlayerItem(lua_State* L) {
     memset(link.m_enchantDurations, 0, sizeof(link.m_enchantDurations));
     memset(link.m_enchantCharges, 0, sizeof(link.m_enchantCharges));
 
-    for (uint32_t i = 0; i < 12; i++) {
+    for (uint32_t i = 0; i < CGItemData::NUM_ENCHANTMENTS; i++) {
         link.m_enchants[i] = 0;
         link.m_enchantDurations[i] = 0;
         link.m_enchantCharges[i] = 0;
@@ -10377,7 +10376,7 @@ static int32_t Script_SetInboxItem(lua_State* L) {
         ItemLinkInfo& link = tooltip->m_itemLinkInfo;
         link.Clear();
 
-        for (uint32_t i = 0; i < 12; i++) {
+        for (uint32_t i = 0; i < CGItemData::NUM_ENCHANTMENTS; i++) {
             if (i >= MailAttachmentInfo::NUM_ENCHANTMENTS) {
                 link.m_enchants[i] = 0;
                 link.m_enchantDurations[i] = 0;
@@ -10463,8 +10462,8 @@ static int32_t Script_SetAuctionItem(lua_State* L) {
         ItemLinkInfo& link = tooltip->m_itemLinkInfo;
         link.Clear();
 
-        for (uint32_t i = 0; i < 12; i++) {
-            if (i >= 7) {
+        for (uint32_t i = 0; i < CGItemData::NUM_ENCHANTMENTS; i++) {
+            if (i >= AuctionItemInfo::NUM_ENCHANTMENTS) {
                 link.m_enchants[i] = 0;
                 link.m_enchantDurations[i] = 0;
                 link.m_enchantCharges[i] = 0;
@@ -10553,7 +10552,7 @@ static int32_t Script_SetExistingSocketGem(lua_State* L) {
     CGItem_C* item = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(CGItemSocketInfo::m_socketItem, TYPE_ITEM, __FILE__, __LINE__));
 
     if (item && index < 3) {
-        SpellItemEnchantmentRec* enchant = g_spellItemEnchantmentDB.GetRecord(item->GetEnchantmentId(index + 2));
+        SpellItemEnchantmentRec* enchant = g_spellItemEnchantmentDB.GetRecord(item->GetEnchantmentId(CGItemData::ENCHANTMENT_SLOT::SOCKET_1 + index));
 
         if (enchant && enchant->m_srcItemID) {
             WOWGUID itemGuid = WOWGUID();

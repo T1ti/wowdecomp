@@ -3654,7 +3654,7 @@ uint32_t BuildPartyDisplayList() {
     s_pendingUsers.SetCount(CGPartyInfo::GetNumPartyMembers() + 1);
     PENDINGUSERLIST* self = s_pendingUsers.m_data;
     WOWGUID guid = player->m_obj->m_guid;
-    UpdateVoiceMemberFlags(self, guid == CGPartyInfo::m_leader ? 5 : 4, guid, 2, "");
+    UpdateVoiceMemberFlags(self, guid == CGPartyInfo::m_leader ? CGChat::CHANNEL_MEMBER_FLAGS::OWNER | CGChat::CHANNEL_MEMBER_FLAGS::VOICE : CGChat::CHANNEL_MEMBER_FLAGS::VOICE, guid, 2, "");
     s_activeDisplayChannelFlags = self->flags;
     uint32_t count = 1;
 
@@ -3697,12 +3697,12 @@ uint32_t BuildRaidDisplayList(int32_t type) {
         }
 
         PENDINGUSERLIST* user = &s_pendingUsers.m_data[i];
-        uint8_t flags = 4;
+        uint8_t flags = CGChat::CHANNEL_MEMBER_FLAGS::VOICE;
 
         if (member->m_rank == CGRaidMember::RANK::LEADER) {
-            flags = 7;
+            flags = CGChat::CHANNEL_MEMBER_FLAGS::OWNER | CGChat::CHANNEL_MEMBER_FLAGS::MODERATOR | CGChat::CHANNEL_MEMBER_FLAGS::VOICE;
         } else if (member->m_rank == CGRaidMember::RANK::ASSISTANT) {
-            flags = 6;
+            flags = CGChat::CHANNEL_MEMBER_FLAGS::MODERATOR | CGChat::CHANNEL_MEMBER_FLAGS::VOICE;
         }
 
         UpdateVoiceMemberFlags(user, flags, member->m_guid, type, "");

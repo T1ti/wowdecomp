@@ -1362,11 +1362,11 @@ int32_t CGMinimapFrame::ObjectEnumProc(WOWGUID guid, void* param) {
         } else {
             uint32_t status = gameObject->m_questStatus;
 
-            if (status == QUEST_GIVER_STATUS::QUEST_GIVER_UNKNOWN_10) {
+            if (status == QUEST_GIVER_STATUS::QUEST_GIVER_REWARD) {
                 type = MINIMAP_QUEST_COMPLETE;
-            } else if (status == QUEST_GIVER_STATUS::QUEST_GIVER_UNKNOWN_8 || (status == QUEST_GIVER_STATUS::QUEST_GIVER_UNKNOWN_2 && CGMinimapFrame::IsTrackingTrivialQuests())) {
+            } else if (status == QUEST_GIVER_STATUS::QUEST_GIVER_AVAILABLE || (status == QUEST_GIVER_STATUS::QUEST_GIVER_LOW_LEVEL_AVAILABLE && CGMinimapFrame::IsTrackingTrivialQuests())) {
                 type = MINIMAP_QUEST_AVAILABLE;
-            } else if (status == QUEST_GIVER_STATUS::QUEST_GIVER_UNKNOWN_7 || (status == QUEST_GIVER_STATUS::QUEST_GIVER_UNKNOWN_4 && CGMinimapFrame::IsTrackingTrivialQuests())) {
+            } else if (status == QUEST_GIVER_STATUS::QUEST_GIVER_AVAILABLE_REPEATABLE || (status == QUEST_GIVER_STATUS::QUEST_GIVER_LOW_LEVEL_AVAILABLE_REPEATABLE && CGMinimapFrame::IsTrackingTrivialQuests())) {
                 type = MINIMAP_QUEST_REPEATABLE;
             } else {
                 if (!player->CanTrackObject(gameObject)) {
@@ -1407,11 +1407,11 @@ int32_t CGMinimapFrame::ObjectEnumProc(WOWGUID guid, void* param) {
             } else {
                 uint32_t status = unit->m_questStatus;
 
-                if (status == QUEST_GIVER_STATUS::QUEST_GIVER_UNKNOWN_10) {
+                if (status == QUEST_GIVER_STATUS::QUEST_GIVER_REWARD) {
                     type = MINIMAP_QUEST_COMPLETE;
-                } else if (status == QUEST_GIVER_STATUS::QUEST_GIVER_UNKNOWN_8 || (status == QUEST_GIVER_STATUS::QUEST_GIVER_UNKNOWN_2 && CGMinimapFrame::IsTrackingTrivialQuests())) {
+                } else if (status == QUEST_GIVER_STATUS::QUEST_GIVER_AVAILABLE || (status == QUEST_GIVER_STATUS::QUEST_GIVER_LOW_LEVEL_AVAILABLE && CGMinimapFrame::IsTrackingTrivialQuests())) {
                     type = MINIMAP_QUEST_AVAILABLE;
-                } else if (status == QUEST_GIVER_STATUS::QUEST_GIVER_UNKNOWN_7 || (status == QUEST_GIVER_STATUS::QUEST_GIVER_UNKNOWN_4 && CGMinimapFrame::IsTrackingTrivialQuests())) {
+                } else if (status == QUEST_GIVER_STATUS::QUEST_GIVER_AVAILABLE_REPEATABLE || (status == QUEST_GIVER_STATUS::QUEST_GIVER_LOW_LEVEL_AVAILABLE_REPEATABLE && CGMinimapFrame::IsTrackingTrivialQuests())) {
                     type = MINIMAP_QUEST_REPEATABLE;
                 } else if (unit->m_interactIconType) {
                     type = MINIMAP_FLIGHTMASTER;
@@ -2167,7 +2167,7 @@ void CGMinimapFrame::RenderInside(float scale, const C2Vector* center, const CIm
 static int32_t UpdateObjectInteractIcon(WOWGUID guid, void* param) {
     CGObject_C* object = ClntObjMgrObjectPtr(guid, TYPE_OBJECT, __FILE__, __LINE__);
 
-    if (object && (object->m_questStatus == QUEST_GIVER_STATUS::QUEST_GIVER_UNKNOWN_2 || object->m_questStatus == QUEST_GIVER_STATUS::QUEST_GIVER_UNKNOWN_3 || object->m_questStatus == QUEST_GIVER_STATUS::QUEST_GIVER_UNKNOWN_4)) {
+    if (object && (object->m_questStatus == QUEST_GIVER_STATUS::QUEST_GIVER_LOW_LEVEL_AVAILABLE || object->m_questStatus == QUEST_GIVER_STATUS::QUEST_GIVER_LOW_LEVEL_REWARD_REPEATABLE || object->m_questStatus == QUEST_GIVER_STATUS::QUEST_GIVER_LOW_LEVEL_AVAILABLE_REPEATABLE)) {
         object->UpdateInteractIcon();
     }
 

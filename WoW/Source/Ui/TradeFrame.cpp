@@ -700,8 +700,7 @@ bool CGTradeInfo::AddPlayerItem(WOWGUID item, WOWGUID container, uint8_t slot) {
     }
 
     if (object->IsBound()) {
-        WOWGUID none = WOWGUID();
-        ItemStats_C* stats = g_itemDBCache.GetRecord(object->m_obj->m_entryID, none, nullptr, nullptr, false);
+        ItemStats_C* stats = object->GetStats();
 
         if (stats && stats->m_bonding == ITEM_BINDING::ITEM_BINDING_QUEST) {
             CGGameUI::DisplayError(ERR_TRADE_QUEST_ITEM);
@@ -732,7 +731,7 @@ bool CGTradeInfo::AddPlayerItem(WOWGUID item, WOWGUID container, uint8_t slot) {
 
             CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-            if (static_cast<uint32_t>(player->GetBag()->FindItemSlot(object) - 19) <= 3) {
+            if (static_cast<uint32_t>(player->GetBag()->FindItemSlot(object) - INVSLOT_BAG0) < NUM_BAG_SLOTS) {
                 CGGameUI::DisplayError(ERR_TRADE_EQUIPPED_BAG);
                 return false;
             }
@@ -807,7 +806,7 @@ static int32_t Script_GetTradeTargetItemLink(lua_State* L) {
         return 0;
     }
 
-    int32_t gems[3];
+    int32_t gems[MAX_NUM_SOCKETS];
 
     for (uint32_t i = 0; i < 3; i++) {
         gems[i] = CGTradeInfo::m_targetSocketEnchants[index][i];
@@ -976,8 +975,7 @@ static int32_t Script_ClickTradeButton(lua_State* L) {
 
     if (slot < NUM_TRADED_ITEM_SLOTS && item) {
         if (item->IsPermanentlyBoundForTrade()) {
-            WOWGUID none = WOWGUID();
-            ItemStats_C* stats = g_itemDBCache.GetRecord(item->m_obj->m_entryID, none, nullptr, nullptr, false);
+            ItemStats_C* stats = item->GetStats();
 
             if (stats && stats->m_bonding == ITEM_BINDING::ITEM_BINDING_QUEST) {
                 CGGameUI::DisplayError(ERR_TRADE_QUEST_ITEM);
@@ -1004,7 +1002,7 @@ static int32_t Script_ClickTradeButton(lua_State* L) {
 
                 CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-                if (static_cast<uint32_t>(player->GetBag()->FindItemSlot(item) - 19) <= 3) {
+                if (static_cast<uint32_t>(player->GetBag()->FindItemSlot(item) - INVSLOT_BAG0) < NUM_BAG_SLOTS) {
                     CGGameUI::DisplayError(ERR_TRADE_EQUIPPED_BAG);
                     return 0;
                 }

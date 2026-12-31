@@ -698,11 +698,7 @@ void CGTradeSkillInfo::Close() {
     CGTradeSkillInfo::m_spellID = 0;
     CGTradeSkillInfo::m_skillLineID = 0;
 
-    if (CGTradeSkillInfo::m_recastSpellID || CGTradeSkillInfo::m_pendingRecastSpellID) {
-        CGTradeSkillInfo::m_recastSpellID = 0;
-        CGTradeSkillInfo::m_pendingRecastSpellID = 0;
-        FrameScript_SignalEvent(SCRIPT_EVENT_UPDATE_TRADESKILL_RECAST, nullptr);
-    }
+    CGTradeSkillInfo::StopRecast();
 
     FrameScript_SignalEvent(SCRIPT_EVENT_TRADE_SKILL_CLOSE, nullptr);
 }
@@ -1361,11 +1357,7 @@ void CGTradeSkillInfo::SetTradeSkill(int32_t spellId, const WOWGUID& guid, const
         }
     }
 
-    if (CGTradeSkillInfo::m_recastSpellID || CGTradeSkillInfo::m_pendingRecastSpellID) {
-        CGTradeSkillInfo::m_recastSpellID = 0;
-        CGTradeSkillInfo::m_pendingRecastSpellID = 0;
-        FrameScript_SignalEvent(SCRIPT_EVENT_UPDATE_TRADESKILL_RECAST, nullptr);
-    }
+    CGTradeSkillInfo::StopRecast();
 
     CGTradeSkillInfo::ClearItemCallbacks();
 
@@ -1469,11 +1461,7 @@ static int32_t Script_GetTradeSkillItemNameFilter(lua_State* L) {
 // VERIFY: 992ebdfa manual
 // OFFSET: 0x005DA2E0
 static int32_t Script_StopTradeSkillRepeat(lua_State* L) {
-    if (CGTradeSkillInfo::m_recastSpellID || CGTradeSkillInfo::m_pendingRecastSpellID) {
-        CGTradeSkillInfo::m_recastSpellID = 0;
-        CGTradeSkillInfo::m_pendingRecastSpellID = 0;
-        FrameScript_SignalEvent(SCRIPT_EVENT_UPDATE_TRADESKILL_RECAST, nullptr);
-    }
+    CGTradeSkillInfo::StopRecast();
 
     return 0;
 }
@@ -1493,11 +1481,7 @@ static int32_t Script_CloseTradeSkill(lua_State* L) {
     CGTradeSkillInfo::m_spellID = 0;
     CGTradeSkillInfo::m_skillLineID = 0;
 
-    if (CGTradeSkillInfo::m_recastSpellID || CGTradeSkillInfo::m_pendingRecastSpellID) {
-        CGTradeSkillInfo::m_recastSpellID = 0;
-        CGTradeSkillInfo::m_pendingRecastSpellID = 0;
-        FrameScript_SignalEvent(SCRIPT_EVENT_UPDATE_TRADESKILL_RECAST, nullptr);
-    }
+    CGTradeSkillInfo::StopRecast();
 
     FrameScript_SignalEvent(SCRIPT_EVENT_TRADE_SKILL_CLOSE, nullptr);
     return 0;

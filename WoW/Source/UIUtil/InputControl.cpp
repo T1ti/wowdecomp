@@ -877,7 +877,7 @@ int32_t CGInputControl::SetControlBit(uint32_t bit, uint32_t time) {
         CGGameUI::OnMouseModeRelative();
     }
 
-    if (!wasBothButtons && (this->m_flags & INPUT_TURN_PLAYER) && (this->m_flags & INPUT_TURN_CAMERA)) {
+    if (!wasBothButtons && this->IsTurningPlayerAndCamera()) {
         CGUnit_C* mover = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGUnit_C::s_activeMover, TYPE_UNIT, __FILE__, __LINE__));
 
         if (this->CanSyncFreeLookFacing(mover)) {
@@ -892,7 +892,7 @@ int32_t CGInputControl::SetControlBit(uint32_t bit, uint32_t time) {
         camera->UpdateTrackingState(this->m_flags & INPUT_TRACKING_MASK);
     }
 
-    if ((bit & INPUT_BOBBING_MASK) || (!wasBothButtons && (this->m_flags & INPUT_TURN_PLAYER) && (this->m_flags & INPUT_TURN_CAMERA)) || (!wasMouseTurn && (this->m_flags & INPUT_PLAYER_LOOK_MASK) && (this->m_flags & INPUT_TURN_PLAYER_MASK))) {
+    if ((bit & INPUT_BOBBING_MASK) || (!wasBothButtons && this->IsTurningPlayerAndCamera()) || (!wasMouseTurn && (this->m_flags & INPUT_PLAYER_LOOK_MASK) && (this->m_flags & INPUT_TURN_PLAYER_MASK))) {
         uint32_t newFlags = this->m_flags;
         camera->UpdateBobbingState((newFlags & INPUT_BOBBING_MASK) || ((newFlags & INPUT_TURN_PLAYER) && (newFlags & INPUT_TURN_CAMERA)) || ((newFlags & INPUT_PLAYER_LOOK_MASK) && (newFlags & INPUT_TURN_PLAYER_MASK)));
     }
@@ -909,7 +909,7 @@ int32_t CGInputControl::SetControlBit(uint32_t bit, uint32_t time) {
         this->m_flags &= ~INPUT_MOVE_PLAYER_AUTORUN;
     }
 
-    if (!wasBothButtons && (this->m_flags & INPUT_TURN_PLAYER) && (this->m_flags & INPUT_TURN_CAMERA)) {
+    if (!wasBothButtons && this->IsTurningPlayerAndCamera()) {
         this->m_flags &= ~INPUT_MOVE_PLAYER_AUTORUN;
     }
 
@@ -1326,7 +1326,7 @@ void CGInputControl::ToggleControlBit(uint32_t bit, BOOL enable, uint32_t time, 
         return;
     }
 
-    if (enable && ((bit & INPUT_MOVE_AND_STRAFE_MASK) || ((bit & INPUT_MOUSE_LOOK_MASK) && (this->m_flags & INPUT_TURN_PLAYER) && (this->m_flags & INPUT_TURN_CAMERA)))) {
+    if (enable && ((bit & INPUT_MOVE_AND_STRAFE_MASK) || ((bit & INPUT_MOUSE_LOOK_MASK) && this->IsTurningPlayerAndCamera()))) {
         CheckToCancelCurrentChannelSpell();
     }
 
@@ -1721,7 +1721,7 @@ static int32_t Script_TurnOrActionStart(lua_State* L) {
         }
 
         if (input->SetControlBit(INPUT_TURN_PLAYER, time)) {
-            if ((input->m_flags & INPUT_TURN_PLAYER) && (input->m_flags & INPUT_TURN_CAMERA)) {
+            if (input->IsTurningPlayerAndCamera()) {
                 CheckToCancelCurrentChannelSpell();
             }
 
@@ -1762,7 +1762,7 @@ static int32_t Script_CameraOrSelectOrMoveStart(lua_State* L) {
         }
 
         if (input->SetControlBit(INPUT_TURN_CAMERA, time)) {
-            if ((input->m_flags & INPUT_TURN_PLAYER) && (input->m_flags & INPUT_TURN_CAMERA)) {
+            if (input->IsTurningPlayerAndCamera()) {
                 CheckToCancelCurrentChannelSpell();
             }
 
@@ -1812,7 +1812,7 @@ static int32_t Script_MouselookStart(lua_State* L) {
     input->m_pendingDefaultAction = INPUT_RELEASE_NONE;
 
     if (input->SetControlBit(INPUT_TURN_PLAYER, time)) {
-        if ((input->m_flags & INPUT_TURN_PLAYER) && (input->m_flags & INPUT_TURN_CAMERA)) {
+        if (input->IsTurningPlayerAndCamera()) {
             CheckToCancelCurrentChannelSpell();
         }
 
@@ -2151,7 +2151,7 @@ static int32_t Script_MoveAndSteerStart(lua_State* L) {
     }
 
     if (input->SetControlBit(INPUT_TURN_CAMERA, time)) {
-        if ((input->m_flags & INPUT_TURN_PLAYER) && (input->m_flags & INPUT_TURN_CAMERA)) {
+        if (input->IsTurningPlayerAndCamera()) {
             CheckToCancelCurrentChannelSpell();
         }
 
@@ -2164,7 +2164,7 @@ static int32_t Script_MoveAndSteerStart(lua_State* L) {
     }
 
     if (input->SetControlBit(INPUT_TURN_PLAYER, time)) {
-        if ((input->m_flags & INPUT_TURN_PLAYER) && (input->m_flags & INPUT_TURN_CAMERA)) {
+        if (input->IsTurningPlayerAndCamera()) {
             CheckToCancelCurrentChannelSpell();
         }
 

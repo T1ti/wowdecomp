@@ -18,6 +18,9 @@ constexpr uint32_t MAX_WATCHABLE_QUESTS = 25;
 constexpr uint32_t MAX_QUESTLOG_SORT_TYPES = 25;
 constexpr uint32_t MAX_QUESTLOG_ENTRIES = MAX_QUESTLOG_QUESTS + MAX_QUESTLOG_SORT_TYPES;
 
+// Inferred name: the objective mask of a finished quest, whose point of interest is where it is turned in.
+constexpr uint32_t QUEST_POI_OBJECTIVES_COMPLETE = 0xFFFFFFFF;
+
 class CGItem_C;
 class CDataStore;
 

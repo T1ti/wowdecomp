@@ -82,6 +82,12 @@ class CGInputControl {
     BOOL IsIdle() const;
     BOOL IsMouseDrag(uint32_t time) const;
     BOOL IsMouseDragMoving() const;
+
+    // INLINED (name inferred): both mouse buttons held, which moves the player forward.
+    BOOL IsTurningPlayerAndCamera() const {
+        return (this->m_flags & INPUT_TURN_PLAYER) && (this->m_flags & INPUT_TURN_CAMERA);
+    }
+
     void OnPitchToAngleStop();
     void SetMouselookOverrideBinding(const char* key, const char* binding);
     void SetMouseCVarHandler(bool enable);

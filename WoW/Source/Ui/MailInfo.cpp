@@ -1097,8 +1097,7 @@ bool CGMailInfo::AddItemToOutgoingMail(uint32_t index, WOWGUID item, WOWGUID con
         return false;
     }
 
-    WOWGUID none = WOWGUID();
-    ItemStats_C* stats = g_itemDBCache.GetRecord(object->m_obj->m_entryID, none, nullptr, nullptr, false);
+    ItemStats_C* stats = object->GetStats();
 
     if (!stats) {
         CGGameUI::DisplayError(ERR_ITEM_NOT_FOUND);

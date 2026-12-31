@@ -63,6 +63,15 @@ static TSList<CALENDARRAIDRESETNODE, TSGetLink<CALENDARRAIDRESETNODE> > s_raidRe
 static const uint32_t CALENDAR_VISIBLE_MONTHS = 3;
 static const uint32_t MAX_DAYS_PER_MONTH = 31;
 
+// Inferred names. The calendar runs from October 23, year 4 (2004, a month before the release), up to
+// year 31, the first one a packed WowTime cannot hold.
+static const int32_t CALENDAR_MIN_YEAR = 4;
+static const int32_t CALENDAR_MIN_MONTH = 10;
+static const int32_t CALENDAR_MIN_MONTH_DAY = 23;
+static const int32_t CALENDAR_MAX_YEAR = 30;
+static const int32_t CALENDAR_END_YEAR = CALENDAR_MAX_YEAR + 1;
+static const int32_t CALENDAR_ALARM_LEAD_MINUTES = 15;
+
 static TSGrowableArray<EventListInfo*> s_days[CALENDAR_VISIBLE_MONTHS][MAX_DAYS_PER_MONTH];
 
 // STATIC: 0x00C20DD8
@@ -217,8 +226,7 @@ void CGCalendar::CalendarError(const char* error, uintptr_t arg) {
     }
 
     FrameScript_SignalEvent(SCRIPT_EVENT_CALENDAR_UPDATE_ERROR, "%s", buffer);
-    CGCalendar::m_actionPending = 0;
-    FrameScript_SignalEvent(SCRIPT_EVENT_CALENDAR_ACTION_PENDING, "%b", 0);
+    CGCalendar::SetActionPending(0);
 }
 
 // VERIFY: de197260 manual
@@ -233,8 +241,7 @@ void CGCalendar::QueryPendingInvites() {
 // VERIFY: 9ea81fd7 manual
 // OFFSET: 0x005BE2A0
 void CGCalendar::EnterWorld() {
-    CGCalendar::m_actionPending = 0;
-    FrameScript_SignalEvent(SCRIPT_EVENT_CALENDAR_ACTION_PENDING, "%b", 0);
+    CGCalendar::SetActionPending(0);
 
     if (!CGCalendar::m_initialize) {
         return;
@@ -439,8 +446,7 @@ int32_t PH_CALENDAR_GROUP(void* param, NETMESSAGE msgId, uint32_t time, CDataSto
             break;
     }
 
-    CGCalendar::m_actionPending = 0;
-    FrameScript_SignalEvent(SCRIPT_EVENT_CALENDAR_ACTION_PENDING, "%b", 0);
+    CGCalendar::SetActionPending(0);
     return 1;
 }
 
@@ -524,7 +530,7 @@ void CGCalendar::UpdatePendingInvites(CDataStore* msg) {
 int32_t CGCalendar::m_absMonth = -1;
 
 // STATIC: 0x00ACFF90
-int32_t CGCalendar::m_absYear = 4;
+int32_t CGCalendar::m_absYear = CALENDAR_MIN_YEAR;
 
 // STATIC: 0x00C20800
 int32_t CGCalendar::m_absMonthDays;
@@ -583,18 +589,18 @@ int32_t CGCalendar::GetMonth(int32_t offset, int32_t* month, int32_t* year, int3
 
     int32_t clampedYear = *year;
 
-    if (clampedYear >= 30) {
-        clampedYear = 30;
+    if (clampedYear >= CALENDAR_MAX_YEAR) {
+        clampedYear = CALENDAR_MAX_YEAR;
     }
 
     *year = clampedYear;
 
-    if (clampedYear <= 4) {
-        *year = 4;
+    if (clampedYear <= CALENDAR_MIN_YEAR) {
+        *year = CALENDAR_MIN_YEAR;
         int32_t clampedMonth = *month;
 
-        if (clampedMonth <= 10) {
-            clampedMonth = 10;
+        if (clampedMonth <= CALENDAR_MIN_MONTH) {
+            clampedMonth = CALENDAR_MIN_MONTH;
         }
 
         *month = clampedMonth;
@@ -619,14 +625,14 @@ int32_t CGCalendar::ClampAbsMonthDay(int32_t month, int32_t year, int32_t* outMo
 
     int32_t clampedYear = *outYear;
 
-    if (clampedYear >= 30) {
-        clampedYear = 30;
+    if (clampedYear >= CALENDAR_MAX_YEAR) {
+        clampedYear = CALENDAR_MAX_YEAR;
     }
 
     *outYear = clampedYear;
 
-    if (clampedYear < 4) {
-        *outYear = 4;
+    if (clampedYear < CALENDAR_MIN_YEAR) {
+        *outYear = CALENDAR_MIN_YEAR;
     }
 
     *outMonth = abs(month % 12);
@@ -705,8 +711,8 @@ bool GameCalendarGetMaxCreateDate(WowTime* date) {
     date->AddDays(-1, false);
     int32_t year = date->m_year;
 
-    if (year >= 31) {
-        year = 31;
+    if (year >= CALENDAR_END_YEAR) {
+        year = CALENDAR_END_YEAR;
     }
 
     date->m_year = year;
@@ -827,8 +833,8 @@ static bool ComputeEventOccurrence(const WowTime* now, const WowTime* rangeStart
                 CGCalendar::m_absYear = year;
 
                 if (year < 0) {
-                    year = 4;
-                    CGCalendar::m_absYear = 4;
+                    year = CALENDAR_MIN_YEAR;
+                    CGCalendar::m_absYear = CALENDAR_MIN_YEAR;
                 }
             }
 
@@ -1031,19 +1037,19 @@ void CGCalendar::UpdateDisplayList(bool signal) {
         CGCalendar::m_absMonth = month;
         CGCalendar::m_absYear = year;
 
-        if (year < 30) {
-            if (year <= 4) {
-                year = 4;
-                CGCalendar::m_absYear = 4;
+        if (year < CALENDAR_MAX_YEAR) {
+            if (year <= CALENDAR_MIN_YEAR) {
+                year = CALENDAR_MIN_YEAR;
+                CGCalendar::m_absYear = CALENDAR_MIN_YEAR;
 
-                if (g_clientGameTime.m_month <= 10) {
-                    month = 10;
-                    CGCalendar::m_absMonth = 10;
+                if (g_clientGameTime.m_month <= CALENDAR_MIN_MONTH) {
+                    month = CALENDAR_MIN_MONTH;
+                    CGCalendar::m_absMonth = CALENDAR_MIN_MONTH;
                 }
             }
         } else {
-            year = 30;
-            CGCalendar::m_absYear = 30;
+            year = CALENDAR_MAX_YEAR;
+            CGCalendar::m_absYear = CALENDAR_MAX_YEAR;
         }
 
         int32_t weekDay;
@@ -1102,7 +1108,7 @@ void CGCalendar::UpdateDisplayList(bool signal) {
 
         month = (month + 1) % 12;
 
-        if (!month && ++year >= 31) {
+        if (!month && ++year >= CALENDAR_END_YEAR) {
             break;
         }
     }
@@ -1169,7 +1175,7 @@ void CGCalendar::SetFilter(CVar* var, int32_t value) {
 
         month = (month + 1) % 12;
 
-        if (!month && ++year >= 31) {
+        if (!month && ++year >= CALENDAR_END_YEAR) {
             break;
         }
     }
@@ -1286,7 +1292,7 @@ void CGCalendar::InsertEvent(EventListInfo* eventInfo, int32_t table) {
         WowTime::WowDecodeTime(eventInfo->m_endTime, &end);
 
         if (end.m_year == -1) {
-            end.m_year = 31;
+            end.m_year = CALENDAR_END_YEAR;
         }
     } else {
         end = start;
@@ -1433,14 +1439,14 @@ void CGCalendar::CalculateEvents(bool signal) {
             WowTime::WowDecodeTime(node->m_endTime, &end);
 
             if (end.m_year == -1) {
-                end.m_year = 31;
+                end.m_year = CALENDAR_END_YEAR;
             }
 
             if (!(start < rangeEnd)) {
                 continue;
             }
 
-            while (start.m_year < 31) {
+            while (start.m_year < CALENDAR_END_YEAR) {
                 uint32_t startTime;
                 uint32_t endTime;
                 WowTime::WowEncodeTime(startTime, &start);
@@ -1483,7 +1489,7 @@ void CGCalendar::CalculateEvents(bool signal) {
         WowTime::WowDecodeTime(node->m_startTime, &reset);
         reset.AddHolidayDuration(node->m_interval);
 
-        while (reset < rangeEnd && reset.m_year < 31) {
+        while (reset < rangeEnd && reset.m_year < CALENDAR_END_YEAR) {
             if (reset > rangeStart) {
                 void* mem = SMemAlloc(sizeof(EventListInfo), __FILE__, __LINE__, 0);
                 EventListInfo* event = mem ? new (mem) EventListInfo() : nullptr;
@@ -1508,9 +1514,9 @@ bool CGCalendar::ValidateDate(const WowTime* date) {
     check.m_tzHours = date->m_tzHours;
 
     WowTime limit;
-    limit.m_month = 10;
-    limit.m_monthDay = 23;
-    limit.m_year = 4;
+    limit.m_month = CALENDAR_MIN_MONTH;
+    limit.m_monthDay = CALENDAR_MIN_MONTH_DAY;
+    limit.m_year = CALENDAR_MIN_YEAR;
     limit.AddDays(0, false);
     limit.SetHourAndMinutes(0u, 0u);
     check.SetHourAndMinutes(limit.m_hour, limit.m_minute);
@@ -1521,7 +1527,7 @@ bool CGCalendar::ValidateDate(const WowTime* date) {
 
     limit.m_month = 0;
     limit.m_monthDay = 0;
-    limit.m_year = 31;
+    limit.m_year = CALENDAR_END_YEAR;
     limit.AddDays(-1, false);
     limit.SetHourAndMinutes(23u, 59u);
     check.SetHourAndMinutes(limit.m_hour, limit.m_minute);
@@ -1531,7 +1537,7 @@ bool CGCalendar::ValidateDate(const WowTime* date) {
 // VERIFY: 06530d5a auto
 // OFFSET: 0x005B91A0
 bool CGCalendar::GetDayEvent(uint32_t offset, uint32_t day) {
-    if (offset + 1 > 2 || day >= 31) {
+    if (offset + 1 >= CALENDAR_VISIBLE_MONTHS || day >= MAX_DAYS_PER_MONTH) {
         return false;
     }
 
@@ -1596,7 +1602,7 @@ void EventListInfo::ScheduleAlarm() {
     WowTime alarm;
     WowTime::WowDecodeTime(this->m_startTime, &alarm);
     alarm.m_tzHours = 0;
-    alarm.AddMinutes(-15);
+    alarm.AddMinutes(-CALENDAR_ALARM_LEAD_MINUTES);
     WowTime::WowEncodeTime(this->m_alarmTime, &alarm);
     this->m_alarmCallback = g_clientGameTime.GameTimeRegisterCallback(&alarm, FireEventAlarm, this);
 }
@@ -1764,7 +1770,7 @@ EventListInfo* CGCalendar::GetDayEvent(uint32_t offset, uint32_t day, uint32_t i
 // VERIFY: 9bc3f579 auto
 // OFFSET: 0x005B9310
 void CGCalendar::GetEvent(uint32_t offset, uint32_t day, uint32_t index) {
-    if (CGCalendar::m_actionPending || offset + 1 > 2 || day >= 31 || index >= s_days[offset + 1][day].Count()) {
+    if (CGCalendar::m_actionPending || offset + 1 >= CALENDAR_VISIBLE_MONTHS || day >= MAX_DAYS_PER_MONTH || index >= s_days[offset + 1][day].Count()) {
         return;
     }
 
@@ -1950,11 +1956,7 @@ void CGCalendar::RemoveInvite(uint32_t index) {
 // VERIFY: 783bd655 auto
 // OFFSET: 0x005B97D0
 void CGCalendar::SelectContextEvent(uint32_t offset, uint32_t day, uint32_t index) {
-    if (!CGCalendar::GetDayEvent(offset, day) || index >= s_days[offset + 1][day].Count()) {
-        return;
-    }
-
-    EventListInfo* event = s_days[offset + 1][day].m_data[index];
+    EventListInfo* event = CGCalendar::GetDayEvent(offset, day, index);
 
     if (!event) {
         return;
@@ -1990,8 +1992,7 @@ void CGCalendar::ContextMenuInviteRSVP(EventListInfo* event, uint32_t status) {
     msg.Put(status);
     msg.Finalize();
     ClientServices::Send2(&msg);
-    CGCalendar::m_actionPending = 1;
-    FrameScript_SignalEvent(SCRIPT_EVENT_CALENDAR_ACTION_PENDING, "%b", 1);
+    CGCalendar::SetActionPending(1);
 }
 
 // VERIFY: 148806d4 manual
@@ -2312,8 +2313,7 @@ void CGCalendar::ContextMenuInviteRemove(EventListInfo* event) {
     msg.Put(event->m_eventID);
     msg.Finalize();
     ClientServices::Send2(&msg);
-    CGCalendar::m_actionPending = 1;
-    FrameScript_SignalEvent(SCRIPT_EVENT_CALENDAR_ACTION_PENDING, "%b", 1);
+    CGCalendar::SetActionPending(1);
 }
 
 // VERIFY: 3bea9afb manual
@@ -2333,8 +2333,7 @@ void CGCalendar::ContextMenuEventSignUp(EventListInfo* event, uint8_t tentative)
     msg.Put(tentative);
     msg.Finalize();
     ClientServices::Send2(&msg);
-    CGCalendar::m_actionPending = 1;
-    FrameScript_SignalEvent(SCRIPT_EVENT_CALENDAR_ACTION_PENDING, "%b", 1);
+    CGCalendar::SetActionPending(1);
 }
 
 // VERIFY: 4ead8e12 manual
@@ -2355,8 +2354,7 @@ void CGCalendar::ContextMenuEventRemove(EventListInfo* event) {
     msg.Put(event->m_type);
     msg.Finalize();
     ClientServices::Send2(&msg);
-    CGCalendar::m_actionPending = 1;
-    FrameScript_SignalEvent(SCRIPT_EVENT_CALENDAR_ACTION_PENDING, "%b", 1);
+    CGCalendar::SetActionPending(1);
 }
 
 // VERIFY: aab52edd auto
@@ -2468,8 +2466,7 @@ void CGCalendar::Complain(EventListInfo* event) {
         ClientServices::Send2(&msg);
     }
 
-    CGCalendar::m_actionPending = 1;
-    FrameScript_SignalEvent(SCRIPT_EVENT_CALENDAR_ACTION_PENDING, "%b", 1);
+    CGCalendar::SetActionPending(1);
 }
 
 // VERIFY: 46672b96 manual
@@ -3246,7 +3243,7 @@ void PH_SMSG_CALENDAR_SEND_CALENDAR(CDataStore* msg) {
             WowTime alarm;
             WowTime::WowDecodeTime(copy->m_startTime, &alarm);
             alarm.m_tzHours = 0;
-            alarm.AddMinutes(-15);
+            alarm.AddMinutes(-CALENDAR_ALARM_LEAD_MINUTES);
             WowTime::WowEncodeTime(copy->m_alarmTime, &alarm);
             copy->m_alarmCallback = g_clientGameTime.GameTimeRegisterCallback(&alarm, FireEventAlarm, copy);
             copy->m_creatorGUID = creator;
@@ -3306,7 +3303,7 @@ void PH_SMSG_CALENDAR_SEND_CALENDAR(CDataStore* msg) {
         WowTime alarm;
         WowTime::WowDecodeTime(copy->m_startTime, &alarm);
         alarm.m_tzHours = 0;
-        alarm.AddMinutes(-15);
+        alarm.AddMinutes(-CALENDAR_ALARM_LEAD_MINUTES);
         WowTime::WowEncodeTime(copy->m_alarmTime, &alarm);
         copy->m_alarmCallback = g_clientGameTime.GameTimeRegisterCallback(&alarm, FireEventAlarm, copy);
         CGCalendar::InsertEvent(copy, (event.m_type & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_MASK) != 0);
@@ -3764,9 +3761,9 @@ static const int32_t s_expansionMaxLevels[NUM_EXPANSIONS] = { 60, 70, 80 };
 // OFFSET: 0x005B81F0
 static int32_t Script_CalendarGetMinDate(lua_State* L) {
     WowTime date;
-    date.m_month = 10;
-    date.m_monthDay = 23;
-    date.m_year = 4;
+    date.m_month = CALENDAR_MIN_MONTH;
+    date.m_monthDay = CALENDAR_MIN_MONTH_DAY;
+    date.m_year = CALENDAR_MIN_YEAR;
     date.AddDays(0, false);
     date.SetHourAndMinutes(0u, 0u);
     lua_pushnumber(L, date.m_weekDay + 1);
@@ -3908,8 +3905,8 @@ static int32_t Script_CalendarSetAbsMonth(lua_State* L) {
         CGCalendar::m_absYear = year;
 
         if (year < 0) {
-            year = 4;
-            CGCalendar::m_absYear = 4;
+            year = CALENDAR_MIN_YEAR;
+            CGCalendar::m_absYear = CALENDAR_MIN_YEAR;
         }
     }
 
@@ -4045,7 +4042,7 @@ static int32_t Script_CalendarGetMaxDate(lua_State* L) {
     WowTime date;
     date.m_month = 0;
     date.m_monthDay = 0;
-    date.m_year = 31;
+    date.m_year = CALENDAR_END_YEAR;
     date.AddDays(-1, false);
     date.SetHourAndMinutes(23u, 59u);
     lua_pushnumber(L, date.m_weekDay + 1);
@@ -4316,8 +4313,8 @@ static int32_t Script_CalendarGetAbsMonth(lua_State* L) {
         CGCalendar::m_absYear = year;
 
         if (year < 0) {
-            year = 4;
-            CGCalendar::m_absYear = 4;
+            year = CALENDAR_MIN_YEAR;
+            CGCalendar::m_absYear = CALENDAR_MIN_YEAR;
         }
     }
 
@@ -4675,11 +4672,10 @@ static int32_t Script_CalendarContextInviteAvailable(lua_State* L) {
         msg.Put(static_cast<uint32_t>(CMSG_CALENDAR_EVENT_RSVP));
         msg.Put(event->m_eventID);
         msg.Put(event->m_inviteID);
-        msg.Put(static_cast<uint32_t>(1));
+        msg.Put(static_cast<uint32_t>(CALENDAR_STATUS_ACCEPTED));
         msg.Finalize();
         ClientServices::Send2(&msg);
-        CGCalendar::m_actionPending = 1;
-        FrameScript_SignalEvent(SCRIPT_EVENT_CALENDAR_ACTION_PENDING, "%b", 1);
+        CGCalendar::SetActionPending(1);
     }
 
     return 0;
@@ -4713,11 +4709,10 @@ static int32_t Script_CalendarContextInviteDecline(lua_State* L) {
         msg.Put(static_cast<uint32_t>(CMSG_CALENDAR_EVENT_RSVP));
         msg.Put(event->m_eventID);
         msg.Put(event->m_inviteID);
-        msg.Put(static_cast<uint32_t>(2));
+        msg.Put(static_cast<uint32_t>(CALENDAR_STATUS_DECLINED));
         msg.Finalize();
         ClientServices::Send2(&msg);
-        CGCalendar::m_actionPending = 1;
-        FrameScript_SignalEvent(SCRIPT_EVENT_CALENDAR_ACTION_PENDING, "%b", 1);
+        CGCalendar::SetActionPending(1);
     }
 
     return 0;
@@ -5210,7 +5205,7 @@ static int32_t Script_CalendarContextInviteTentative(lua_State* L) {
     if (IsSignUpInvite(event)) {
         CGCalendar::ContextMenuEventSignUp(event, 1);
     } else {
-        CGCalendar::ContextMenuInviteRSVP(event, 8);
+        CGCalendar::ContextMenuInviteRSVP(event, CALENDAR_STATUS_TENTATIVE);
     }
 
     return 0;
@@ -5415,7 +5410,7 @@ static int32_t Script_CalendarEventAvailable(lua_State* L) {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
     if (player && !CGCalendar::m_actionPending && CGCalendar::m_curEvent && (!(CGCalendar::m_curEvent->m_flags & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_EVENT) || CGCalendar::m_curEvent->m_guildID != player->m_player->playerGuildid)) {
-        if (CGCalendar::m_curEvent->InviteRSVP(1)) {
+        if (CGCalendar::m_curEvent->InviteRSVP(CALENDAR_STATUS_ACCEPTED)) {
             CGCalendar::SetActionPending(1);
         }
     }
@@ -5426,7 +5421,7 @@ static int32_t Script_CalendarEventAvailable(lua_State* L) {
 // VERIFY: 2d764a19 auto
 // OFFSET: 0x005BD750
 static int32_t Script_CalendarEventTentative(lua_State* L) {
-    CGCalendar::InviteRSVP(8);
+    CGCalendar::InviteRSVP(CALENDAR_STATUS_TENTATIVE);
     return 0;
 }
 
@@ -5436,7 +5431,7 @@ static int32_t Script_CalendarEventDecline(lua_State* L) {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
     if (player && !CGCalendar::m_actionPending && CGCalendar::m_curEvent && (!(CGCalendar::m_curEvent->m_flags & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_EVENT) || CGCalendar::m_curEvent->m_guildID != player->m_player->playerGuildid)) {
-        if (CGCalendar::m_curEvent->InviteRSVP(2)) {
+        if (CGCalendar::m_curEvent->InviteRSVP(CALENDAR_STATUS_DECLINED)) {
             CGCalendar::SetActionPending(1);
         }
     }

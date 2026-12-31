@@ -834,8 +834,7 @@ static int32_t Script_UseContainerItem(lua_State* L) {
         return 0;
     }
 
-    WOWGUID none = WOWGUID();
-    ItemStats_C* stats = g_itemDBCache.GetRecord(item->m_obj->m_entryID, none, nullptr, nullptr, false);
+    ItemStats_C* stats = item->GetStats();
 
     if (item->GetInventoryType() && (!stats || !stats->m_startQuest)) {
         if (CGGameUI::m_hasControl || (player->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_ON_TAXI)) {
@@ -1094,9 +1093,7 @@ static int32_t Script_GetContainerItemQuestInfo(lua_State* L) {
     int32_t bank;
     CGItem_C* item;
     ItemStats_C* stats;
-    WOWGUID none = WOWGUID();
-
-    if (!CGContainerInfo::GetLuaBagAndSlot(L, &bag, &slot, &bank) || !(item = bag->GetItemPointer(slot)) || !(stats = g_itemDBCache.GetRecord(item->m_obj->m_entryID, none, nullptr, nullptr, false))) {
+    if (!CGContainerInfo::GetLuaBagAndSlot(L, &bag, &slot, &bank) || !(item = bag->GetItemPointer(slot)) || !(stats = item->GetStats())) {
         lua_pushnil(L);
         lua_pushnil(L);
         lua_pushnil(L);
@@ -1435,8 +1432,8 @@ static int32_t Script_GetContainerItemDurability(lua_State* L) {
         return 0;
     }
 
-    uint32_t maxDurability = (item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED) ? 0 : item->m_item->m_itemFieldMaxdurability;
-    uint32_t durability = (item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED) ? 0 : item->m_item->m_itemFieldDurability;
+    uint32_t maxDurability = item->GetMaxDurability();
+    uint32_t durability = item->GetDurability();
 
     if (!maxDurability) {
         return 0;

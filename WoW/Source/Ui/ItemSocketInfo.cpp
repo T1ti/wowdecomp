@@ -55,8 +55,7 @@ void CGItemSocketInfo::SetItem(WOWGUID item) {
     CGItem_C* object = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(item, TYPE_ITEM, __FILE__, __LINE__));
 
     if (object) {
-        WOWGUID none = WOWGUID();
-        CGItemSocketInfo::m_socketItemStats = g_itemDBCache.GetRecord(object->m_obj->m_entryID, none, nullptr, nullptr, false);
+        CGItemSocketInfo::m_socketItemStats = object->GetStats();
     }
 
     if (CGItemSocketInfo::m_socketItemStats && item) {
@@ -86,8 +85,7 @@ int32_t CGItemSocketInfo::SetGem(uint32_t slot, WOWGUID item, WOWGUID container,
         return 0;
     }
 
-    WOWGUID none = WOWGUID();
-    ItemStats_C* stats = g_itemDBCache.GetRecord(gem->m_obj->m_entryID, none, nullptr, nullptr, false);
+    ItemStats_C* stats = gem->GetStats();
 
     if (!stats || !stats->m_gemProperties) {
         return 0;
@@ -387,8 +385,7 @@ static int32_t Script_GetNewSocketInfo(lua_State* L) {
     ItemStats_C* stats = nullptr;
 
     if (gem) {
-        WOWGUID none = WOWGUID();
-        stats = g_itemDBCache.GetRecord(gem->m_obj->m_entryID, none, nullptr, nullptr, false);
+        stats = gem->GetStats();
     }
 
     if (!stats) {

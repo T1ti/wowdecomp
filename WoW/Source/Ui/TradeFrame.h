@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <windows.h>
 #include "WoW/Source/Object/WGUID.h"
+#include "WoW/Common/ItemTypes.h"
 
 // Native slots 0..5 transfer items; slot 6 is retained for services such as enchanting.
 constexpr int32_t NUM_TRADED_ITEM_SLOTS = 6;
@@ -58,7 +59,7 @@ struct TRADE_ITEM {
     /* 0004 */ int32_t m_displayID;
     /* 0008 */ int32_t m_count;
     /* 000C */ int32_t m_enchant;
-    /* 0010 */ int32_t m_socketEnchants[3];
+    /* 0010 */ int32_t m_socketEnchants[MAX_NUM_SOCKETS];
     /* 001C */ uint32_t unused_001C;
     /* 0020 */ WOWGUID m_creator;
     /* 0028 */ int32_t m_wrapped;

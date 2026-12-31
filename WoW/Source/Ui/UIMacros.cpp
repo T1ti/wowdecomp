@@ -81,6 +81,11 @@ static uint16_t s_initCounter;
 // STATIC: 0x00BEAF64
 static uint32_t s_pendingLoads;
 
+// Inferred names: the high word of the load callback's parameter, below it s_initCounter.
+static const uint32_t MACRO_LOAD_ACCOUNT = 0x10000;
+static const uint32_t MACRO_LOAD_CHARACTER = 0x20000;
+static const uint32_t MACRO_LOAD_MASK = 0xFFFF0000;
+
 // VERIFY: 395f9dc1 auto
 // OFFSET: 0x00564AB0
 int32_t CGUIMacros::GetMacroIndexByID(uint32_t id) {
@@ -276,9 +281,9 @@ void CGUIMacros::Initialize() {
 void CGUIMacros::LoadMacros() {
     STORM_ASSERT(s_initCounter);
 
-    s_pendingLoads = 0x30000;
-    LoadAccountData(ACCOUNT_DATA_TYPE::ACCOUNT_DATA_GLOBAL_MACROS, CGUIMacros::LoadMacrosCallback, reinterpret_cast<void*>(static_cast<uintptr_t>(s_initCounter | 0x10000)));
-    LoadAccountData(ACCOUNT_DATA_TYPE::ACCOUNT_DATA_CHARACTER_MACROS, CGUIMacros::LoadMacrosCallback, reinterpret_cast<void*>(static_cast<uintptr_t>(s_initCounter | 0x20000)));
+    s_pendingLoads = MACRO_LOAD_ACCOUNT | MACRO_LOAD_CHARACTER;
+    LoadAccountData(ACCOUNT_DATA_TYPE::ACCOUNT_DATA_GLOBAL_MACROS, CGUIMacros::LoadMacrosCallback, reinterpret_cast<void*>(static_cast<uintptr_t>(s_initCounter | MACRO_LOAD_ACCOUNT)));
+    LoadAccountData(ACCOUNT_DATA_TYPE::ACCOUNT_DATA_CHARACTER_MACROS, CGUIMacros::LoadMacrosCallback, reinterpret_cast<void*>(static_cast<uintptr_t>(s_initCounter | MACRO_LOAD_CHARACTER)));
 }
 
 // VERIFY: 1a2a9c35 auto
@@ -763,7 +768,7 @@ void CGUIMacros::LoadMacrosCallback(HOSFILE localFile, HOSFILE cacheFile, void* 
         return;
     }
 
-    uint32_t flag = value & 0xFFFF0000;
+    uint32_t flag = value & MACRO_LOAD_MASK;
 
     if (!(flag & s_pendingLoads)) {
         return;

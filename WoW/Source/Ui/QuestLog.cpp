@@ -294,14 +294,14 @@ int32_t GetQuestItemRewards(const char* type, int32_t index) {
     }
 
     if (!SStrCmpI(type, "reward", STORM_MAX_STR)) {
-        if (index < 4) {
+        if (index < static_cast<int32_t>(QUEST_REWARD_ITEMS)) {
             return quest->m_rewardItem[index];
         }
 
         return 0;
     }
 
-    if (SStrCmpI(type, "choice", STORM_MAX_STR) || index >= 6) {
+    if (SStrCmpI(type, "choice", STORM_MAX_STR) || index >= static_cast<int32_t>(QUEST_REWARD_CHOICE_ITEMS)) {
         return 0;
     }
 
@@ -680,7 +680,7 @@ bool CGQuestLog::GetQuestPOIIcon(int32_t questId, bool* complete, int32_t* mapId
         QuestPOIInfo* poi = &CGQuestLog::m_questPOIs[i];
 
         if (poi->m_questId == questId) {
-            *complete = poi->m_objectiveMask == 0xFFFFFFFF;
+            *complete = poi->m_objectiveMask == QUEST_POI_OBJECTIVES_COMPLETE;
             *mapId = poi->m_iconMapId;
             *mapFloor = poi->m_iconMapFloor;
             *x = poi->m_iconX;
@@ -1465,7 +1465,7 @@ int32_t CGQuestLog::GetQuestLeaderBoardByID(int32_t questId, QuestLogLeaderBoard
         return 1;
     }
 
-    for (uint32_t i = 0; i < 6 && found < params->m_index; i++) {
+    for (uint32_t i = 0; i < QUEST_COLLECT_ITEMS && found < params->m_index; i++) {
         int32_t itemId = quest->m_collectItemId[i];
 
         if (itemId <= 0 || (static_cast<uint32_t>(itemId) == quest->m_startingItemId && static_cast<int32_t>(quest->m_collectItemCount[i]) <= 1)) {
@@ -1743,7 +1743,7 @@ int32_t CGQuestLog::GetQuestLeaderBoardForObject(int32_t questId, int32_t object
     uint32_t i;
 
     for (i = 0; static_cast<int32_t>(quest->m_objectiveId[i]) != objectId; i++) {
-        if (i + 1 >= 4) {
+        if (i + 1 >= QUEST_OBJECTIVES) {
             return 0;
         }
     }
@@ -2079,7 +2079,7 @@ int32_t CGQuestLog::UpdateAllQuestPOI() {
         for (int32_t j = 0; j < static_cast<int32_t>(poi.m_blobs.Count()); j++) {
             CGQuestLog::QUESTPOIBLOB& blob = poi.m_blobs.m_data[j];
 
-            if (poi.m_objectiveMask == 0xFFFFFFFF) {
+            if (poi.m_objectiveMask == QUEST_POI_OBJECTIVES_COMPLETE) {
                 if (blob.m_objectiveIndex != -1) {
                     continue;
                 }
@@ -2151,7 +2151,7 @@ uint32_t CGQuestLog::ComputeBlobQuestObjectives(int32_t questId) {
     }
 
     if (CGQuestLog::IsQuestCompleteEx(index, 0)) {
-        return 0xFFFFFFFF;
+        return QUEST_POI_OBJECTIVES_COMPLETE;
     }
 
     for (uint32_t i = 0; i < QUEST_OBJECTIVES; i++) {
@@ -2283,7 +2283,7 @@ void CGQuestLog::UpdatePOIIcons() {
             CGQuestLog::QUESTPOIBLOB* blob = &poi->m_blobs.m_data[j];
             int32_t floor = blob->m_objectiveIndex;
 
-            if (!((floor == -1 && poi->m_objectiveMask == 0xFFFFFFFF) || (poi->m_objectiveMask != 0xFFFFFFFF && ((1 << floor) & poi->m_objectiveMask)))) {
+            if (!((floor == -1 && poi->m_objectiveMask == QUEST_POI_OBJECTIVES_COMPLETE) || (poi->m_objectiveMask != QUEST_POI_OBJECTIVES_COMPLETE && ((1 << floor) & poi->m_objectiveMask)))) {
                 continue;
             }
 
@@ -2623,7 +2623,7 @@ int32_t CGQuestLog::GetQuestLeaderBoardForItem(int32_t questId, int32_t itemId, 
     uint32_t i;
 
     for (i = 0; static_cast<int32_t>(quest->m_collectItemId[i]) != itemId || (quest->m_collectItemId[i] == quest->m_startingItemId && static_cast<int32_t>(quest->m_collectItemCount[i]) <= 1); i++) {
-        if (i + 1 >= 6) {
+        if (i + 1 >= QUEST_COLLECT_ITEMS) {
             return 0;
         }
     }
@@ -2679,7 +2679,7 @@ int32_t CGQuestLog::GetQuestWorldMapAreaID(int32_t questId, int32_t* floor) {
             for (int32_t i = 0; i < static_cast<int32_t>(poi->m_blobs.m_count); i++) {
                 CGQuestLog::QUESTPOIBLOB* blob = &poi->m_blobs.m_data[i];
 
-                if (objectives == 0xFFFFFFFF) {
+                if (objectives == QUEST_POI_OBJECTIVES_COMPLETE) {
                     if (blob->m_objectiveIndex != -1) {
                         continue;
                     }
@@ -2831,7 +2831,7 @@ static float GetQuestPOIDistance(int32_t questId) {
     for (int32_t i = 0; i < static_cast<int32_t>(poi->m_blobs.m_count); i++) {
         CGQuestLog::QUESTPOIBLOB* blob = &poi->m_blobs.m_data[i];
 
-        if (objectives == 0xFFFFFFFF) {
+        if (objectives == QUEST_POI_OBJECTIVES_COMPLETE) {
             if (blob->m_objectiveIndex != -1) {
                 continue;
             }
@@ -3261,9 +3261,9 @@ static int32_t Script_GetQuestLogItemLink(lua_State* L) {
         int32_t itemId = 0;
         bool valid = true;
 
-        if (!SStrCmpI(type, "choice", STORM_MAX_STR) && index < 6) {
+        if (!SStrCmpI(type, "choice", STORM_MAX_STR) && index < static_cast<int32_t>(QUEST_REWARD_CHOICE_ITEMS)) {
             itemId = quest->m_rewardChoiceItem[index];
-        } else if (!SStrCmpI(type, "reward", STORM_MAX_STR) && index < 4) {
+        } else if (!SStrCmpI(type, "reward", STORM_MAX_STR) && index < static_cast<int32_t>(QUEST_REWARD_ITEMS)) {
             itemId = quest->m_rewardItem[index];
         } else {
             valid = false;
@@ -3320,7 +3320,7 @@ static int32_t Script_GetQuestLogRequiredMoney(lua_State* L) {
 
     if (lua_isnumber(L, 1)) {
         int32_t index = static_cast<int32_t>(static_cast<int64_t>(lua_tonumber(L, 1)) - 1);
-        questId = index < 0 || index >= CGQuestLog::m_numQuest || CGQuestLog::m_quests[index].m_isHeader ? 0 : CGQuestLog::m_quests[index].m_questId;
+        questId = CGQuestLog::GetQuestAt(index);
     } else {
         questId = CGQuestLog::m_selectedQuest;
     }
@@ -3387,7 +3387,7 @@ static int32_t Script_GetQuestLogCompletionText(lua_State* L) {
 
     if (lua_isnumber(L, 1)) {
         int32_t index = static_cast<int32_t>(static_cast<int64_t>(lua_tonumber(L, 1)) - 1);
-        questId = index < 0 || index >= CGQuestLog::m_numQuest || CGQuestLog::m_quests[index].m_isHeader ? 0 : CGQuestLog::m_quests[index].m_questId;
+        questId = CGQuestLog::GetQuestAt(index);
     } else {
         questId = CGQuestLog::m_selectedQuest;
     }
@@ -3490,7 +3490,7 @@ static int32_t Script_GetAbandonQuestItems(lua_State* L) {
             return 0;
         }
 
-        int32_t questId = i < 0 || i >= CGQuestLog::m_numQuest || CGQuestLog::m_quests[i].m_isHeader ? 0 : CGQuestLog::m_quests[i].m_questId;
+        int32_t questId = CGQuestLog::GetQuestAt(i);
         QuestCache* quest = g_questDBCache.GetRecord(questId, none, nullptr, nullptr, false);
 
         if (!quest || quest == abandon) {
@@ -3566,7 +3566,7 @@ static int32_t Script_GetNumQuestLeaderBoards(lua_State* L) {
 
         if (lua_isnumber(L, 1)) {
             int32_t index = static_cast<int32_t>(lua_tonumber(L, 1)) - 1;
-            questId = index < 0 || index >= CGQuestLog::m_numQuest || CGQuestLog::m_quests[index].m_isHeader ? 0 : CGQuestLog::m_quests[index].m_questId;
+            questId = CGQuestLog::GetQuestAt(index);
         } else {
             questId = CGQuestLog::m_selectedQuest;
         }
@@ -3588,7 +3588,7 @@ static int32_t Script_GetNumQuestItemDrops(lua_State* L) {
 
         if (lua_isnumber(L, 1)) {
             int32_t index = static_cast<int32_t>(lua_tonumber(L, 1)) - 1;
-            questId = index < 0 || index >= CGQuestLog::m_numQuest || CGQuestLog::m_quests[index].m_isHeader ? 0 : CGQuestLog::m_quests[index].m_questId;
+            questId = CGQuestLog::GetQuestAt(index);
         } else {
             questId = CGQuestLog::m_selectedQuest;
         }
@@ -3615,7 +3615,7 @@ static int32_t Script_GetQuestLogRewardInfo(lua_State* L) {
     QuestCache* quest = g_questDBCache.GetRecord(CGQuestLog::m_selectedQuest, none, nullptr, nullptr, false);
     ItemStats_C* stats;
 
-    if (!quest || index > 3 || !(stats = g_itemDBCache.GetRecord(quest->m_rewardItem[index], none, ItemQueryCallback, nullptr, false))) {
+    if (!quest || index >= QUEST_REWARD_ITEMS || !(stats = g_itemDBCache.GetRecord(quest->m_rewardItem[index], none, ItemQueryCallback, nullptr, false))) {
         lua_pushnil(L);
         lua_pushnil(L);
         lua_pushnumber(L, 1.0);
@@ -3657,7 +3657,7 @@ static int32_t Script_GetQuestLogChoiceInfo(lua_State* L) {
     QuestCache* quest = g_questDBCache.GetRecord(CGQuestLog::m_selectedQuest, none, nullptr, nullptr, false);
     ItemStats_C* stats;
 
-    if (!quest || index > 5 || !(stats = g_itemDBCache.GetRecord(quest->m_rewardChoiceItem[index], none, ItemQueryCallback, nullptr, false))) {
+    if (!quest || index >= QUEST_REWARD_CHOICE_ITEMS || !(stats = g_itemDBCache.GetRecord(quest->m_rewardChoiceItem[index], none, ItemQueryCallback, nullptr, false))) {
         lua_pushnil(L);
         lua_pushnil(L);
         lua_pushnumber(L, 1.0);
@@ -3888,7 +3888,7 @@ static int32_t Script_AddQuestWatch(lua_State* L) {
 
     if (lua_isnumber(L, 1)) {
         int32_t index = static_cast<int32_t>(lua_tonumber(L, 1)) - 1;
-        questId = index < 0 || index >= CGQuestLog::m_numQuest || CGQuestLog::m_quests[index].m_isHeader ? 0 : CGQuestLog::m_quests[index].m_questId;
+        questId = CGQuestLog::GetQuestAt(index);
     } else {
         questId = CGQuestLog::m_selectedQuest;
     }
@@ -3913,7 +3913,7 @@ static int32_t Script_RemoveQuestWatch(lua_State* L) {
 
     if (lua_isnumber(L, 1)) {
         int32_t index = static_cast<int32_t>(lua_tonumber(L, 1)) - 1;
-        questId = index < 0 || index >= CGQuestLog::m_numQuest || CGQuestLog::m_quests[index].m_isHeader ? 0 : CGQuestLog::m_quests[index].m_questId;
+        questId = CGQuestLog::GetQuestAt(index);
     } else {
         questId = CGQuestLog::m_selectedQuest;
     }
@@ -4192,7 +4192,7 @@ static int32_t Script_QuestLogPushQuest(lua_State* L) {
 
     if (value) {
         int32_t index = static_cast<int32_t>(value - 1);
-        questId = index < 0 || index >= CGQuestLog::m_numQuest || CGQuestLog::m_quests[index].m_isHeader ? 0 : CGQuestLog::m_quests[index].m_questId;
+        questId = CGQuestLog::GetQuestAt(index);
     } else {
         questId = CGQuestLog::m_selectedQuest;
     }
@@ -4396,7 +4396,7 @@ static int32_t Script_GetQuestLogTitle(lua_State* L) {
         lua_pushnil(L);
     }
 
-    int32_t questId = index < 0 || index >= CGQuestLog::m_numQuest || CGQuestLog::m_quests[index].m_isHeader ? 0 : CGQuestLog::m_quests[index].m_questId;
+    int32_t questId = CGQuestLog::GetQuestAt(index);
     lua_pushnumber(L, questId);
     CVar* displayQuestId = CVar::Lookup("displayQuestID");
 
@@ -4439,7 +4439,7 @@ static int32_t Script_GetQuestLogLeaderBoard(lua_State* L) {
     QuestLogLeaderBoardParams params;
     params.m_index = static_cast<int32_t>(lua_tonumber(L, 1)) - 1;
     params.m_requireLogEntry = 1;
-    int32_t questId = index < 0 || index >= CGQuestLog::m_numQuest || CGQuestLog::m_quests[index].m_isHeader ? 0 : CGQuestLog::m_quests[index].m_questId;
+    int32_t questId = CGQuestLog::GetQuestAt(index);
 
     if (!CGQuestLog::GetQuestLeaderBoardByID(questId, &params)) {
         lua_pushnil(L);
@@ -4538,7 +4538,7 @@ static int32_t Script_GetQuestLogItemDrop(lua_State* L) {
     QuestLogLeaderBoardParams params;
     params.m_index = static_cast<int32_t>(lua_tonumber(L, 1)) - 1;
     params.m_requireLogEntry = 1;
-    int32_t questId = index < 0 || index >= CGQuestLog::m_numQuest || CGQuestLog::m_quests[index].m_isHeader ? 0 : CGQuestLog::m_quests[index].m_questId;
+    int32_t questId = CGQuestLog::GetQuestAt(index);
 
     if (!CGQuestLog::GetQuestLogItemDropByID(questId, &params)) {
         lua_pushnil(L);
@@ -4571,7 +4571,7 @@ static int32_t Script_GetQuestPOILeaderBoard(lua_State* L) {
     QuestLogLeaderBoardParams params;
     params.m_index = static_cast<int32_t>(lua_tonumber(L, 1));
     params.m_requireLogEntry = 1;
-    int32_t questId = index < 0 || index >= CGQuestLog::m_numQuest || CGQuestLog::m_quests[index].m_isHeader ? 0 : CGQuestLog::m_quests[index].m_questId;
+    int32_t questId = CGQuestLog::GetQuestAt(index);
 
     if (!CGQuestLog::GetQuestPOILeaderBoardByID(questId, &params)) {
         lua_pushnil(L);

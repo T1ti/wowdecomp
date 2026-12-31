@@ -2,6 +2,7 @@
 #define WOW_SOURCE_UIUTIL_TOOLTIP_H
 
 #include "WoW/Common/ComponentCore/Types.h"
+#include "WoW/Source/Object/Item.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -30,9 +31,9 @@ struct lua_State;
 class ItemLinkInfo {
     public:
     /* 0000 */ uint32_t m_itemId;
-    /* 0004 */ uint32_t m_enchants [12];
-    /* 0034 */ uint32_t m_enchantDurations [12];
-    /* 0064 */ int32_t m_enchantCharges [12];
+    /* 0004 */ uint32_t m_enchants [CGItemData::NUM_ENCHANTMENTS];
+    /* 0034 */ uint32_t m_enchantDurations [CGItemData::NUM_ENCHANTMENTS];
+    /* 0064 */ int32_t m_enchantCharges [CGItemData::NUM_ENCHANTMENTS];
     /* 0094 */ uint32_t m_cooldown;
     /* 0098 */ int32_t m_proposedEnchant;
     /* 009C */ uint32_t unused_009C;

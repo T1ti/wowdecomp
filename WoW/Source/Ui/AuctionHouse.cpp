@@ -1205,8 +1205,7 @@ void CGAuctionHouse::SortBidderList(int32_t column) {
 // OFFSET: 0x0059D0B0
 bool CGAuctionHouse::IsSellItemValid(CGItem_C* item, BOOL showError) {
     UIErrors error;
-    WOWGUID none = WOWGUID();
-    ItemStats_C* stats = g_itemDBCache.GetRecord(item->m_obj->m_entryID, none, nullptr, nullptr, false);
+    ItemStats_C* stats = item->GetStats();
 
     if (!stats) {
         error = ERR_ITEM_NOT_FOUND;
@@ -1229,7 +1228,7 @@ bool CGAuctionHouse::IsSellItemValid(CGItem_C* item, BOOL showError) {
 
         if (item->IsA(TYPE_CONTAINER) && (bag = static_cast<const CGItem_C*>(item)->GetBag()) && bag->GetNumItems()) {
             error = ERR_AUCTION_BAG;
-        } else if (item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED) {
+        } else if (item->IsWrapped()) {
             error = ERR_AUCTION_WRAPPED_ITEM;
         } else if (item->GetItemStaticFlags(0) & ITEM_STATIC_FLAGS::ITEM_FLAG_HAS_LOOT) {
             error = ERR_AUCTION_LOOT_ITEM;
@@ -3330,8 +3329,7 @@ static int32_t Script_StartAuction(lua_State* L) {
         return 0;
     }
 
-    WOWGUID none = WOWGUID();
-    ItemStats_C* stats = g_itemDBCache.GetRecord(item->m_obj->m_entryID, none, nullptr, nullptr, false);
+    ItemStats_C* stats = item->GetStats();
 
     if (!stats) {
         return 0;

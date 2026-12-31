@@ -61,7 +61,7 @@ void MacroSubstring::GetText(char* buffer, uint32_t size) {
 
 // VERIFY: a4778381 manual
 // OFFSET: 0x005EEB00
-int32_t MacroSubstring::ToNumber() {
+int32_t MacroSubstring::ToNumber() const {
     int32_t value = 0;
 
     for (const char* c = this->m_start; c < this->m_end; c++) {

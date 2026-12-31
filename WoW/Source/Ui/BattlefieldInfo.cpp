@@ -254,7 +254,7 @@ uint32_t GetArenaPetGUIDCount() {
 // VERIFY: 4d274096 manual
 // OFFSET: 0x00608180
 WOWGUID CGBattlefieldInfo::GetArenaOpponent(uint32_t index) {
-    if (index >= 5) {
+    if (index >= MAX_ARENA_ENEMIES) {
         return WOWGUID{ 0 };
     }
 
@@ -264,7 +264,7 @@ WOWGUID CGBattlefieldInfo::GetArenaOpponent(uint32_t index) {
 // VERIFY: 7a2896de manual
 // OFFSET: 0x0060A2F0
 WOWGUID CGBattlefieldInfo::GetArenaOpponentPet(uint32_t index) {
-    if (index >= 5) {
+    if (index >= MAX_ARENA_ENEMIES) {
         return WOWGUID();
     }
 
