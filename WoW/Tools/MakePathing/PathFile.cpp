@@ -1,6 +1,7 @@
 #include "PathFile.h"
 #include "PathFloorLinks.h"
 #include "PathVertexPool.h"
+#include "WoW/Common/IffFile.h"
 
 // ---- Surfaces
 
@@ -20,7 +21,7 @@ class CPathVertexSet {
         }
 
         this->m_hash.Add(hash);
-        *NewElement(this->m_vertices) = vertex;
+        *TSNewElement(this->m_vertices) = vertex;
         return this->m_vertices.Count() - 1;
     }
 
@@ -37,7 +38,7 @@ class CPathVertexSet {
 };
 
 static uint32_t GetWholeYards(float low, float high) {
-    return static_cast<int32_t>(static_cast<double>(high) - low) + 1;
+    return static_cast<int32_t>(high - low) + 1;
 }
 
 bool CPathFile::SetSurfaces(CPathFloorList& floors, const CAaBox& box) {
@@ -55,7 +56,7 @@ bool CPathFile::SetSurfaces(CPathFloorList& floors, const CAaBox& box) {
     CPathVertexPool connections(floors.GetTree());
 
     for (CPathFloor* floor = floors.Head(); floor; floor = floors.Next(floor)) {
-        SMPathSurface* surface = NewElement(this->m_surfaces);
+        SMPathSurface* surface = TSNewElement(this->m_surfaces);
         surface->flags = floor->m_flags;
         surface->vertexCount = static_cast<uint8_t>(floor->m_vertices.Count());
         surface->linkCount = static_cast<uint8_t>(floor->m_links.Count() < PATHSURFACE_MAX_LINKS ? floor->m_links.Count() : PATHSURFACE_MAX_LINKS);
@@ -65,10 +66,10 @@ bool CPathFile::SetSurfaces(CPathFloorList& floors, const CAaBox& box) {
         surface->firstIndex = this->m_indices.Count();
         surface->firstLink = this->m_links.Count();
         surface->height = floor->m_height;
-        *NewElement(this->m_graphPoints) = floor->m_point;
+        *TSNewElement(this->m_graphPoints) = floor->m_point;
 
         for (uint32_t i = 0; i < floor->m_vertices.Count(); i++) {
-            *NewElement(this->m_indices) = vertices.Add(floor->m_vertices[i]);
+            *TSNewElement(this->m_indices) = vertices.Add(floor->m_vertices[i]);
         }
 
         portals.SetFloor(floor);
@@ -76,7 +77,7 @@ bool CPathFile::SetSurfaces(CPathFloorList& floors, const CAaBox& box) {
 
         for (uint32_t i = 0; i < surface->linkCount; i++) {
             const PATHFLOORLINK& from = floor->m_links[i];
-            SMPathLink* link = NewElement(this->m_links);
+            SMPathLink* link = TSNewElement(this->m_links);
             memset(link, 0, sizeof(*link));
             link->flags = from.flags;
             link->edge = from.edge;
@@ -87,7 +88,7 @@ bool CPathFile::SetSurfaces(CPathFloorList& floors, const CAaBox& box) {
             link->unknown_0012 = 0x8000;
 
             for (uint32_t j = 0; j < from.portal.Count(); j++) {
-                *NewElement(this->m_portalIndices) = portals.Add(from.portal[j]);
+                *TSNewElement(this->m_portalIndices) = portals.Add(from.portal[j]);
             }
 
             link->connection = connections.Add(GetLinkPoint(floor, from));
@@ -112,66 +113,53 @@ static bool HasCrc(uint32_t version) {
     return version == PATHINGVERSION_6_0;
 }
 
-static void AddBytes(TSGrowableArray<uint8_t>& data, const void* bytes, uint32_t size) {
-    if (data.UnusedCount() < size) {
-        data.Reserve(size > data.Count() ? size : data.Count(), 0);
-    }
-
-    data.Add(size, static_cast<const uint8_t*>(bytes));
-}
-
-static void AddChunk(TSGrowableArray<uint8_t>& data, uint32_t token, const void* bytes, uint32_t size) {
-    const uint32_t header[2] = { token, size };
-    AddBytes(data, header, sizeof(header));
-    AddBytes(data, bytes, size);
-}
-
 template <class T>
-static void AddChunk(TSGrowableArray<uint8_t>& data, uint32_t token, const TSGrowableArray<T>& entries) {
-    AddChunk(data, token, entries.m_data, entries.m_count * sizeof(T));
+static void WriteArray(CIffWriter& writer, uint32_t token, const TSGrowableArray<T>& entries) {
+    writer.WriteChunk(token, entries.m_data, entries.m_count * sizeof(T));
 }
 
 void CPathFile::Write(TSGrowableArray<uint8_t>& data) const {
-    AddChunk(data, PATHINGTOKEN_MVER, &this->m_version, sizeof(this->m_version));
+    CIffWriter writer(data);
+    writer.WriteChunk(PATHINGTOKEN_MVER, &this->m_version, sizeof(this->m_version));
 
     if (HasCrc(this->m_version)) {
-        AddChunk(data, PATHINGTOKEN_MCRC, &this->m_crc, sizeof(this->m_crc));
+        writer.WriteChunk(PATHINGTOKEN_MCRC, &this->m_crc, sizeof(this->m_crc));
     }
 
     if (this->m_isTile) {
-        AddChunk(data, PATHINGTOKEN_MPRL, this->m_contacts);
-        AddChunk(data, PATHINGTOKEN_MPRR, this->m_cells);
+        WriteArray(writer, PATHINGTOKEN_MPRL, this->m_contacts);
+        WriteArray(writer, PATHINGTOKEN_MPRR, this->m_cells);
 
-        AddChunk(data, PATHINGTOKEN_MDBH, &this->m_buildings.m_count, sizeof(uint32_t));
+        writer.WriteChunk(PATHINGTOKEN_MDBH, &this->m_buildings.m_count, sizeof(uint32_t));
 
         for (uint32_t i = 0; i < this->m_buildings.m_count; i++) {
             const PATHBUILDING& building = this->m_buildings.m_data[i];
-            AddChunk(data, PATHINGTOKEN_MDBI, &building.uniqueId, sizeof(building.uniqueId));
+            writer.WriteChunk(PATHINGTOKEN_MDBI, &building.uniqueId, sizeof(building.uniqueId));
 
             for (uint32_t j = 0; j < ARRSIZE(building.states); j++) {
                 uint32_t length = static_cast<uint32_t>(SStrLen(building.states[j]));
-                AddChunk(data, PATHINGTOKEN_MDBF, building.states[j], length ? length + 1 : 0);
+                writer.WriteChunk(PATHINGTOKEN_MDBF, building.states[j], length ? length + 1 : 0);
             }
         }
     }
 
-    AddChunk(data, PATHINGTOKEN_MSHD, &this->m_header, sizeof(this->m_header));
-    AddChunk(data, PATHINGTOKEN_MSPV, this->m_portalVertices);
-    AddChunk(data, PATHINGTOKEN_MSPI, this->m_portalIndices);
-    AddChunk(data, PATHINGTOKEN_MSCN, this->m_graphPoints);
-    AddChunk(data, PATHINGTOKEN_MSLK, this->m_links);
-    AddChunk(data, PATHINGTOKEN_MSVT, this->m_vertices);
-    AddChunk(data, PATHINGTOKEN_MSVI, this->m_indices);
-    AddChunk(data, PATHINGTOKEN_MSUR, this->m_surfaces);
+    writer.WriteChunk(PATHINGTOKEN_MSHD, &this->m_header, sizeof(this->m_header));
+    WriteArray(writer, PATHINGTOKEN_MSPV, this->m_portalVertices);
+    WriteArray(writer, PATHINGTOKEN_MSPI, this->m_portalIndices);
+    WriteArray(writer, PATHINGTOKEN_MSCN, this->m_graphPoints);
+    WriteArray(writer, PATHINGTOKEN_MSLK, this->m_links);
+    WriteArray(writer, PATHINGTOKEN_MSVT, this->m_vertices);
+    WriteArray(writer, PATHINGTOKEN_MSVI, this->m_indices);
+    WriteArray(writer, PATHINGTOKEN_MSUR, this->m_surfaces);
 
     if (this->m_isTile) {
-        AddChunk(data, PATHINGTOKEN_MDOS, this->m_buildingStates);
-        AddChunk(data, PATHINGTOKEN_MDSF, this->m_buildingSurfaces);
+        WriteArray(writer, PATHINGTOKEN_MDOS, this->m_buildingStates);
+        WriteArray(writer, PATHINGTOKEN_MDSF, this->m_buildingSurfaces);
     }
 }
 
 template <class T>
-static bool SetEntries(const PATHCHUNK& chunk, TSGrowableArray<T>& entries) {
+static bool SetEntries(const IFFCHUNK& chunk, TSGrowableArray<T>& entries) {
     entries.SetCount(0);
     entries.Reserve(chunk.size / sizeof(T), 0);
     entries.Add(chunk.size / sizeof(T), reinterpret_cast<const T*>(chunk.data));
@@ -179,7 +167,7 @@ static bool SetEntries(const PATHCHUNK& chunk, TSGrowableArray<T>& entries) {
 }
 
 template <class T>
-static bool SetEntry(const PATHCHUNK& chunk, T& entry) {
+static bool SetEntry(const IFFCHUNK& chunk, T& entry) {
     if (chunk.size == sizeof(T)) {
         entry = *chunk.Get<T>(0);
     }
@@ -188,8 +176,8 @@ static bool SetEntry(const PATHCHUNK& chunk, T& entry) {
 }
 
 bool CPathFile::ReadSurfaces(const uint8_t* data, uint32_t size) {
-    CPathChunkReader reader(data, size);
-    PATHCHUNK chunk;
+    CIffReader reader(data, size);
+    IFFCHUNK chunk;
     bool isSound = size != 0;
 
     while (isSound && reader.Next(chunk)) {

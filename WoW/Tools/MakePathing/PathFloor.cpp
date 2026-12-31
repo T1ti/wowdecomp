@@ -16,6 +16,12 @@ bool CPathFloor::IsSameState(const CPathFloor& other) const {
     return building == otherBuilding || (building && otherBuilding && building->IsSame(*otherBuilding));
 }
 
+bool CPathFloor::IsOtherState(const CPathFloor& other) const {
+    const CPathObjectDef* building = this->GetBuilding();
+    const CPathObjectDef* otherBuilding = other.GetBuilding();
+    return building && otherBuilding && building->m_uniqueId == otherBuilding->m_uniqueId && building->m_state != otherBuilding->m_state;
+}
+
 bool CPathFloor::HasLinkTo(const CPathFloor* target) const {
     for (uint32_t i = 0; i < this->m_links.m_count; i++) {
         if (this->m_links.m_data[i].target == target) {
@@ -69,4 +75,12 @@ void CPathFloor::UpdatePlane() {
         this->m_plane = MakePlane(0.0f, 0.0f, 1.0f, -this->m_polygon[0].z);
         this->m_point = this->m_polygon[0];
     }
+}
+
+C4Plane CPathFloor::GetCeiling(const C3Vector& normal) const {
+    if (this->IsUnderLiquid()) {
+        return MakePlane(0.0f, 0.0f, -1.0f, this->m_liquidHeight + PATH_ROOM_OVER_LIQUID);
+    }
+
+    return GetRoomCeiling(normal, this->m_polygon[0]);
 }

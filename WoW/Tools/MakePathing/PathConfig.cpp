@@ -84,10 +84,10 @@ void PathConfigPrint(uint32_t threads) {
     PRINT(PATHCELLS_PER_ADT_CELL, "cells", "On the side of an ADT cell");
     PRINT(PATHCELLS_PER_CHUNK_AXIS, "cells", "On the side of a chunk: the largest leaf");
     PRINT(PATHCELLS_PER_AREA_AXIS, "cells", "On the side of a tile");
-    Print("PATH_AREA_SIZE / PATHCELLS_PER_AREA_AXIS", PATH_AREA_SIZE / PATHCELLS_PER_AREA_AXIS, "yards", "Side of a cell: the smallest leaf");
+    PRINT(PATHCELL_SIZE, "yards", "Side of a cell: the smallest leaf");
     PRINT(PATHCELL_TREE_LEVELS, "levels", "Squares of 32, 16, 8, 4, 2 and 1 cells, each split in four");
     Print("MAP_CHUNKS_PER_AREA", MAP_CHUNKS_PER_AREA, "trees", "One for each chunk of a tile");
-    PRINT(PATH_AREA_SIZE, "yards", "Side of a tile");
+    PRINT(MD_AREA_POLY_SIZE, "yards", "Side of a tile");
 
     PrintSection("Cover of the terrain");
     PRINT(COVER_M2_MIN_HEIGHT, "yards", "An M2 reaches this far over the ground beside it to cover it");

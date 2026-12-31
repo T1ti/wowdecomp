@@ -5,6 +5,7 @@
 #include "Engine/Source/Tempest/C3Ray.h"
 #include "Engine/Source/Tempest/C3Segment.h"
 #include "Engine/Source/Tempest/NTempest.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "PathingRules.h"
 #include "PathPolygon.h"
 #include "WoW/Source/WorldClient/CMapChunk.h"
@@ -74,16 +75,9 @@ void MakePathGround(const PATHTERRAIN& terrain, PATHGROUND& ground) {
 
 // The z of a triangle's normal, whichever way it faces
 static float GetSlopeZ(const C3Vector& a, const C3Vector& b, const C3Vector& c) {
-    float ux = b.x - a.x;
-    float uy = b.y - a.y;
-    float uz = b.z - a.z;
-    float vx = c.x - a.x;
-    float vy = c.y - a.y;
-    float vz = c.z - a.z;
-    double x = uy * vz - uz * vy;
-    double y = uz * vx - ux * vz;
-    double z = ux * vy - uy * vx;
-    return static_cast<float>(fabs(z / sqrt(x * x + y * y + z * z)));
+    C4Plane plane;
+    plane.From3Pos(a, b, c);
+    return fabsf(plane.n.z);
 }
 
 // The four triangles of an ADT cell, by the side they stand on
@@ -101,10 +95,6 @@ float GetTileBorder(int32_t tile, bool isHigh) {
     return isHigh ? low + MD_AREA_POLY_SIZE : low;
 }
 
-static int32_t LimitTile(int32_t tile) {
-    return tile < 0 ? 0 : tile < MAP_AREAS_PER_AXIS ? tile : MAP_AREAS_PER_AXIS - 1;
-}
-
 bool GetTileRange(const CAaBox& box, float reach, PATHTILERANGE& range) {
     // The frame's x runs over the rows of tiles, its y over the columns.
     range.firstX = static_cast<int32_t>(floorf((box.b.y - reach) / MD_AREA_POLY_SIZE));
@@ -116,15 +106,15 @@ bool GetTileRange(const CAaBox& box, float reach, PATHTILERANGE& range) {
         return false;
     }
 
-    range.firstX = LimitTile(range.firstX);
-    range.firstY = LimitTile(range.firstY);
-    range.lastX = LimitTile(range.lastX);
-    range.lastY = LimitTile(range.lastY);
+    range.firstX = Clamp(range.firstX, 0, MAP_AREAS_PER_AXIS - 1);
+    range.firstY = Clamp(range.firstY, 0, MAP_AREAS_PER_AXIS - 1);
+    range.lastX = Clamp(range.lastX, 0, MAP_AREAS_PER_AXIS - 1);
+    range.lastY = Clamp(range.lastY, 0, MAP_AREAS_PER_AXIS - 1);
     return true;
 }
 
 void GetCellRange(int32_t tile, int32_t first, int32_t size, float& low, float& high) {
-    static const float s_chunkSize = static_cast<float>(PATH_AREA_SIZE / MAP_CHUNKS_PER_AREA_AXIS);
+    static const float s_chunkSize = MD_AREA_POLY_SIZE / MAP_CHUNKS_PER_AREA_AXIS;
     int32_t chunk = first / CHUNK_CELLS;
     int32_t start = chunk * CHUNK_CELLS;
     low = static_cast<float>(tile) * MD_AREA_POLY_SIZE + static_cast<float>(chunk) * s_chunkSize;
@@ -143,11 +133,10 @@ void GetCellRange(int32_t tile, int32_t first, int32_t size, float& low, float& 
 }
 
 float GetCellCenter(int32_t tile, int32_t cell, int32_t first, int32_t size) {
-    static const float s_cellSize = static_cast<float>(PATH_AREA_SIZE / CELLS);
     float low;
     float high;
     GetCellRange(tile, first, size, low, high);
-    return low + static_cast<float>(cell - first) * s_cellSize + s_cellSize * 0.5f;
+    return low + static_cast<float>(cell - first) * PATHCELL_SIZE + PATHCELL_SIZE * 0.5f;
 }
 
 struct PATHSQUARE {
@@ -375,13 +364,13 @@ void CPathCover::AddTriangle(const CPathObjectDef* objectDef, const C3Vector (&v
     for (int32_t row = firstRow < 0 ? 0 : firstRow; row <= lastRow && row < MAP_CHUNKS_PER_AREA_AXIS; row++) {
         for (int32_t column = firstColumn < 0 ? 0 : firstColumn; column <= lastColumn && column < MAP_CHUNKS_PER_AREA_AXIS; column++) {
             CANDIDATES& chunk = this->m_chunks[row * MAP_CHUNKS_PER_AREA_AXIS + column];
-            *NewElement(objectDef->m_mapObj ? chunk.mapObjTriangles : chunk.modelTriangles) = index;
+            *TSNewElement(objectDef->m_mapObj ? chunk.mapObjTriangles : chunk.modelTriangles) = index;
             isOnTile = true;
         }
     }
 
     if (isOnTile) {
-        TRIANGLE* triangle = NewElement(this->m_triangles);
+        TRIANGLE* triangle = TSNewElement(this->m_triangles);
         memcpy(static_cast<void*>(triangle->vertices), vertices, sizeof(triangle->vertices));
         triangle->box = box;
         triangle->objectDef = objectDef;
@@ -443,7 +432,7 @@ void CPathCover::Visit(const PATHSQUARE& square, const CANDIDATES& around, int32
         uint32_t index = around.mapObjTriangles.m_data[i];
 
         if (this->m_triangles[index].box.Intersects(square.box)) {
-            *NewElement(candidates.mapObjTriangles) = index;
+            *TSNewElement(candidates.mapObjTriangles) = index;
         }
     }
 
@@ -452,7 +441,7 @@ void CPathCover::Visit(const PATHSQUARE& square, const CANDIDATES& around, int32
         const CAaBox& box = this->m_triangles[index].box;
 
         if (box.IntersectsXY(square.box) && box.t.z >= square.box.b.z) {
-            *NewElement(candidates.modelTriangles) = index;
+            *TSNewElement(candidates.modelTriangles) = index;
         }
     }
 
@@ -522,19 +511,13 @@ bool CPathCover::IsNear(const PATHSQUARE& square, const TRIANGLE& triangle, floa
     polygon.SetVertices(3, triangle.vertices);
 
     for (uint32_t i = 0; i < ARRSIZE(sides); i++) {
-        PATHCLIP_RESULT result = ClipPolygon(polygon, sides[i], CLIP_EPSILON, this->m_clipped);
-
-        if (result == PATHCLIP_OUTSIDE) {
+        if (ClipPolygonTo(polygon, sides[i], CLIP_EPSILON, this->m_clipped) == PATHCLIP_OUTSIDE) {
             return false;
-        }
-
-        if (result == PATHCLIP_CUT) {
-            polygon.Swap(this->m_clipped);
         }
     }
 
     for (uint32_t i = 0; i < polygon.Count(); i++) {
-        if (minHeight <= 0.0f || static_cast<double>(polygon[i].z) >= static_cast<double>(box.b.z) + minHeight) {
+        if (minHeight <= 0.0f || polygon[i].z >= box.b.z + minHeight) {
             return true;
         }
     }
@@ -597,6 +580,8 @@ bool CPathCover::IsInsideModel(const PATHSQUARE& square, const CANDIDATES& candi
 // orders, as the bake does.
 static float GetPlaneCrossing(const C3Vector& a, const C3Vector& b, const C3Vector& c, const C3Segment& segment) {
     C3Vector normal = C3Vector::Cross(b - a, c - a);
+    // The length alone is not rounded on the way. In float, whatever the order of its sum, or left out, it covers other
+    // cells where two faces lie on each other.
     double x = normal.x;
     double y = normal.y;
     double z = normal.z;
@@ -695,7 +680,7 @@ class CPathTreeBuilder {
 
     bool IsUniform(int32_t row, int32_t column, int32_t size) const;
     // The mean over the leaf's ADT cells, times scale, which is applied to every term
-    float GetLiquidHeight(int32_t row, int32_t column, int32_t size, double scale) const;
+    float GetLiquidHeight(int32_t row, int32_t column, int32_t size, float scale) const;
 };
 
 bool CPathTreeBuilder::IsUniform(int32_t row, int32_t column, int32_t size) const {
@@ -712,7 +697,7 @@ bool CPathTreeBuilder::IsUniform(int32_t row, int32_t column, int32_t size) cons
     return true;
 }
 
-float CPathTreeBuilder::GetLiquidHeight(int32_t row, int32_t column, int32_t size, double scale) const {
+float CPathTreeBuilder::GetLiquidHeight(int32_t row, int32_t column, int32_t size, float scale) const {
     int32_t cells = size > PATHCELLS_PER_ADT_CELL ? size / PATHCELLS_PER_ADT_CELL : 1;
     int32_t firstRow = row / PATHCELLS_PER_ADT_CELL;
     int32_t firstColumn = column / PATHCELLS_PER_ADT_CELL;
@@ -720,7 +705,7 @@ float CPathTreeBuilder::GetLiquidHeight(int32_t row, int32_t column, int32_t siz
 
     for (int32_t i = firstRow; i < firstRow + cells; i++) {
         for (int32_t j = firstColumn; j < firstColumn + cells; j++) {
-            total = static_cast<float>(total + scale * this->m_terrain->liquidHeight[i][j]);
+            total += scale * this->m_terrain->liquidHeight[i][j];
         }
     }
 
@@ -734,19 +719,19 @@ void CPathTreeBuilder::Build(uint32_t node, int32_t row, int32_t column, int32_t
         SMPathCell::Leaf leaf = {};
         leaf.type = type;
         // Quarter yards, cut toward 0
-        leaf.liquidHeight = liquid ? static_cast<int16_t>(static_cast<int32_t>(this->GetLiquidHeight(row, column, size, 4.0))) : int16_t(-1);
+        leaf.liquidHeight = liquid ? static_cast<int16_t>(static_cast<int32_t>(this->GetLiquidHeight(row, column, size, 4.0f))) : int16_t(-1);
         leaf.firstX = static_cast<uint16_t>(column);
         leaf.firstY = static_cast<uint16_t>(row);
         leaf.lastX = static_cast<uint16_t>(column + size - 1);
         leaf.lastY = static_cast<uint16_t>(row + size - 1);
         this->m_tree.nodes[node].leaf = leaf;
-        PATHLEAF* entry = NewElement(this->m_tree.leaves);
+        PATHLEAF* entry = TSNewElement(this->m_tree.leaves);
         entry->node = node;
         entry->type = type;
         entry->firstX = column;
         entry->firstY = row;
         entry->size = size;
-        entry->liquidHeight = liquid ? this->GetLiquidHeight(row, column, size, 1.0) : 0.0f;
+        entry->liquidHeight = liquid ? this->GetLiquidHeight(row, column, size, 1.0f) : 0.0f;
         return;
     }
 
@@ -756,7 +741,7 @@ void CPathTreeBuilder::Build(uint32_t node, int32_t row, int32_t column, int32_t
     // Each child is followed by all that is under it.
     for (int32_t i = 0; i < 4; i++) {
         uint32_t child = this->m_tree.nodes.Count();
-        NewElement(this->m_tree.nodes);
+        TSNewElement(this->m_tree.nodes);
         this->m_tree.nodes[node].children[i] = child;
         this->Build(child, row + s_quadrants[i][0] * half, column + s_quadrants[i][1] * half, half);
     }

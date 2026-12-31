@@ -49,4 +49,17 @@ enum WMOTOKEN : uint32_t {
 // The only WMO version the 3.3.5 client reads.
 static const uint32_t WMO_FILE_VERSION = 17;
 
+// MLIQ starts with this, 30 bytes without padding; an SMOLVert for each vertex and an SMOLTile for each tile follow.
+// The client reads it field by field (CMapObjGroup::CreateOptionalDataPointers); the structure's name is inferred.
+#pragma pack(push, 1)
+struct SMOLiquidHeader {
+    /* 0000 */ uint32_t vertexColumns;
+    /* 0004 */ uint32_t vertexRows;
+    /* 0008 */ uint32_t tileColumns;
+    /* 000C */ uint32_t tileRows;
+    /* 0010 */ float corner[3];
+    /* 001C */ uint16_t materialId;
+};
+#pragma pack(pop)
+
 #endif

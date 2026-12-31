@@ -4,15 +4,6 @@
 #include "Engine/Source/Tempest/cmath.h"
 #include "WoW/Source/WorldClient/CMap.h"
 
-static CAaBox MakeEmptyBox() {
-    return CAaBox(C3Vector(FLT_MAX, FLT_MAX, FLT_MAX), C3Vector(-FLT_MAX, -FLT_MAX, -FLT_MAX));
-}
-
-static void AddPoint(CAaBox& box, const C3Vector& point) {
-    box.b.Minimize(point);
-    box.t.Maximize(point);
-}
-
 // C44Matrix::RotationAroundX and its two companions, but with the cosine and sine in double precision: that is what
 // their cosf and sinf are in a 32-bit build, and those of a 64-bit one now and then end one bit away.
 static C44Matrix GetRotation(float angle, int32_t axis) {
@@ -65,14 +56,14 @@ CPathObjectDef::CPathObjectDef(CPathResources& resources, CPathMapObj* mapObj, c
     this->m_box = CAaBox(C3Vector(def.extents.b.z, def.extents.b.x, def.extents.b.y), C3Vector(def.extents.t.z, def.extents.t.x, def.extents.t.y));
     this->m_bottom = this->m_box.b.z;
     this->m_top = this->m_box.t.z;
-    this->m_collisionBox = MakeEmptyBox();
+    this->m_collisionBox.Set(FLT_MAX, -FLT_MAX);
 
     for (uint32_t i = 0; i < mapObj->m_groups.Count(); i++) {
         const CPathMapObjGroup& group = mapObj->m_groups[i];
 
         for (uint32_t face = 0; face < group.m_polys.m_count; face++) {
             for (uint32_t corner = 0; corner < 3 && group.IsCollidable(face); corner++) {
-                AddPoint(this->m_collisionBox, group.GetVertex(face, corner) * this->m_mat);
+                this->m_collisionBox.Enclose(group.GetVertex(face, corner) * this->m_mat);
             }
         }
     }
@@ -88,14 +79,14 @@ CPathObjectDef::CPathObjectDef(CPathResources& resources, CPathModel* model, con
     this->m_model = model;
     this->m_uniqueId = def.uniqueId;
     this->SetMatrix(def.pos, def.rot, GetScale(def.scale));
-    this->m_box = this->PlaceModelBox(model->m_box);
-    CAaBox collision = this->PlaceModelBox(model->m_collisionBox);
+    this->m_box = CAaBox::Transform(model->m_box, this->m_mat);
+    CAaBox collision = CAaBox::Transform(model->m_collisionBox, this->m_mat);
     this->m_bottom = collision.b.z;
     this->m_top = collision.t.z;
-    this->m_collisionBox = MakeEmptyBox();
+    this->m_collisionBox.Set(FLT_MAX, -FLT_MAX);
 
     for (uint32_t i = 0; i < model->m_indices.Count(); i++) {
-        AddPoint(this->m_collisionBox, this->PlaceModelVertex(model->m_vertices[model->m_indices[i]], true));
+        this->m_collisionBox.Enclose(this->PlaceModelVertex(model->m_vertices[model->m_indices[i]], true));
     }
 }
 
@@ -123,37 +114,12 @@ C3Vector CPathObjectDef::PlaceModelVertex(const C3Vector& vertex, bool isLateHei
         (isLateHeight ? y + z + x : x + y + z) + mat.d2);
 }
 
-static C3Vector GetCorner(const CAaBox& box, int32_t corner) {
-    return C3Vector(corner & 4 ? box.t.x : box.b.x, corner & 2 ? box.t.y : box.b.y, corner & 1 ? box.t.z : box.b.z);
-}
-
-// Round the eight corners of a box of the model, as they stand on the tile
-CAaBox CPathObjectDef::PlaceModelBox(const CAaBox& box) const {
-    CAaBox placed = MakeEmptyBox();
-
-    for (int32_t i = 0; i < 8; i++) {
-        AddPoint(placed, this->PlaceModelVertex(GetCorner(box, i), false));
-    }
-
-    return placed;
-}
-
-static CAaBox PlaceCorners(const CAaBox& box, const C44Matrix& mat) {
-    CAaBox placed = MakeEmptyBox();
-
-    for (int32_t i = 0; i < 8; i++) {
-        AddPoint(placed, GetCorner(box, i) * mat);
-    }
-
-    return placed;
-}
-
 CAaBox CPathObjectDef::PlaceBox(const CAaBox& box, const SMMapObjDef& def) {
-    return PlaceCorners(box, GetPlacement(def.pos, def.rot, 1.0f));
+    return CAaBox::Transform(box, GetPlacement(def.pos, def.rot, 1.0f));
 }
 
 CAaBox CPathObjectDef::PlaceBox(const CAaBox& box, const SMDoodadDef& def) {
-    return PlaceCorners(box, GetPlacement(def.pos, def.rot, GetScale(def.scale)));
+    return CAaBox::Transform(box, GetPlacement(def.pos, def.rot, GetScale(def.scale)));
 }
 
 C3Vector CPathObjectDef::ToModel(const C3Vector& point) const {

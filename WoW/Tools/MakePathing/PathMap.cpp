@@ -126,15 +126,14 @@ bool CPathMap::FindMapObjTiles() {
 
     // Its box as an ADT has it, but from the model: the one in WailingCaverns.wdt is 94 yards off.
     CPathObjectDef objectDef(this->m_resources, mapObj, this->m_header.m_mapObjDef);
-    CAaBox box(C3Vector(FLT_MAX, FLT_MAX, FLT_MAX), C3Vector(-FLT_MAX, -FLT_MAX, -FLT_MAX));
+    CAaBox box;
+    box.Set(FLT_MAX, -FLT_MAX);
 
     for (uint32_t i = 0; i < mapObj->m_groups.Count(); i++) {
         const CPathMapObjGroup& group = mapObj->m_groups[i];
 
         for (uint32_t j = 0; j < group.m_vertices.m_count; j++) {
-            C3Vector vertex = group.m_vertices.m_data[j] * objectDef.m_mat;
-            box.b.Minimize(vertex);
-            box.t.Maximize(vertex);
+            box.Enclose(group.m_vertices.m_data[j] * objectDef.m_mat);
         }
     }
 

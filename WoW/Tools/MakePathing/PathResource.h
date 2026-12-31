@@ -15,11 +15,6 @@ struct PATHRESOURCEINFO {
     // Round its collision, in the model: a box for each group of a WMO that has any, one for an M2. All its floors and all
     // that blocks are inside.
     TSGrowableArray<CAaBox> boxes;
-
-    // Starts with the box of a vertex and grows with the next ones.
-    static void AddVertex(CAaBox& box, const C3Vector& vertex, bool isFirst) {
-        box = isFirst ? CAaBox(vertex, vertex) : box | CAaBox(vertex, vertex);
-    }
 };
 
 // Its entry in CPathResources stays; what it holds goes when no tile uses it and memory is short.

@@ -6,10 +6,10 @@
 // Every operation is rounded to float, and the order of a sum's terms is part of the result: Blizzard's files are
 // reproduced to the last bit only this way (docs/PM4.md). Where a sum has the order of a Tempest function, that is what
 // is called; the ones written out here have another. The tool is built for SSE, without contraction (/fp:precise).
-// Tests that only decide (areas, lengths, slopes) are in double.
 //
 // x, y and z are a file's (WoW/Common/PathingDefs.h): z is the height.
 
+#include <cmath>
 #include <cstdint>
 #include "Engine/Source/Storm/H/stpl.h"
 #include "Engine/Source/Tempest/C3Vector.h"
@@ -64,17 +64,6 @@ class CPathPolygon : public TSGrowableArray<C3Vector> {
     void Swap(CPathPolygon& other);
 };
 
-// TSGrowableArray grows by a fixed step. Arrays that can get long double instead, or filling them copies them over and
-// over.
-template <class T>
-inline T* NewElement(TSGrowableArray<T>& array) {
-    if (array.m_count == array.m_alloc) {
-        array.Reserve(array.m_alloc > 4 ? array.m_alloc : 4, 0);
-    }
-
-    return array.New();
-}
-
 // The three products added as the names say
 inline float DotXYZ(const C3Vector& a, const C3Vector& b) {
     return a.x * b.x + a.y * b.y + a.z * b.z;
@@ -95,16 +84,26 @@ inline C4Plane MakePlane(float x, float y, float z, float distance) {
     return plane;
 }
 
+// The top of the room over a floor, facing down
+C4Plane GetRoomCeiling(const C3Vector& normal, const C3Vector& corner);
+
 inline C4Plane GetOpposite(const C4Plane& plane) {
     return MakePlane(-plane.n.x, -plane.n.y, -plane.n.z, -plane.d);
 }
 
 // ---- Tests
 
-double GetPolygonArea(const CPathPolygon& polygon);
-double GetVertexDistance(const C3Vector& a, const C3Vector& b);
+// The cross products of its triangles added up: along its normal, twice its area long
+C3Vector GetPolygonCross(const CPathPolygon& polygon);
+float GetPolygonArea(const CPathPolygon& polygon);
+
+// Nearer than distance on every axis
+inline bool IsNearVertex(const C3Vector& a, const C3Vector& b, float distance) {
+    return fabsf(a.x - b.x) < distance && fabsf(a.y - b.y) < distance && fabsf(a.z - b.z) < distance;
+}
+
 // The z of its unit normal, by all its corners
-double GetPolygonNormalZ(const CPathPolygon& polygon);
+float GetPolygonNormalZ(const CPathPolygon& polygon);
 
 // ---- Planes
 
@@ -145,13 +144,24 @@ enum PATHCLIP_RESULT {
 
 // Where the edge from p to q crosses a plane, by their distances from it
 inline C3Vector GetCrossing(const C3Vector& p, float distanceP, const C3Vector& q, float distanceQ) {
-    float t = distanceP / (distanceP - distanceQ);
-    return C3Vector(p.x + (q.x - p.x) * t, p.y + (q.y - p.y) * t, p.z + (q.z - p.z) * t);
+    return p + (q - p) * (distanceP / (distanceP - distanceQ));
 }
 
-// Sutherland-Hodgman: the part of a polygon in front of a plane, which goes to result only when it is cut. A corner
-// within epsilon is on the plane.
+// The part of a polygon in front of a plane, which goes to result only when it is cut. A corner within epsilon is on the
+// plane. These are the steps of the client's CWorldMath::ClipVertexListToPlane (0x007F9650) one by one, so most likely the
+// bake had that routine; the client's adds a distance up in another order (z, x, y) and holds 32 corners in static memory.
 PATHCLIP_RESULT ClipPolygon(const CPathPolygon& polygon, const C4Plane& plane, float epsilon, CPathPolygon& result);
+
+// The same in place; scratch takes what the polygon was.
+inline PATHCLIP_RESULT ClipPolygonTo(CPathPolygon& polygon, const C4Plane& plane, float epsilon, CPathPolygon& scratch) {
+    PATHCLIP_RESULT result = ClipPolygon(polygon, plane, epsilon, scratch);
+
+    if (result == PATHCLIP_CUT) {
+        polygon.Swap(scratch);
+    }
+
+    return result;
+}
 
 // Every polygon goes through this: a model's face, a part of a cut, an output floor. An edge under POLYGON_MIN_EDGE
 // loses its end, in one loop round the polygon. False when what is left is no polygon or under POLYGON_MIN_AREA; of a

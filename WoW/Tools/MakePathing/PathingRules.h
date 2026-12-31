@@ -6,9 +6,6 @@
 
 #include <cstdint>
 
-// The bake's own size of a tile, where it has it in double precision; in float MD_AREA_POLY_SIZE
-static const double PATH_AREA_SIZE = 533.33333;
-
 // ---- The character the floors are for
 
 // Free height over a floor: what is lower over it cuts it, a neighbor's opening that shows in it is a link, and a way
@@ -64,7 +61,7 @@ static const float FLOOR_SEARCH_MARGIN = 1.0f;
 // A corner this near to a plane is on it.
 static const float CUT_EPSILON = 0.05f;
 // What is left of a cutter in the room cuts nothing when one of its edges is shorter; squared.
-static const double CUT_MIN_EDGE_SQUARED = 0.001;
+static const float CUT_MIN_EDGE_SQUARED = 0.001f;
 // How far a joined floor's plane can pass its own corners, rounded up (JOIN_PLANE_DISTANCE)
 static const float CUT_BOX_MARGIN = 1.0f;
 
@@ -76,8 +73,8 @@ static const float JOIN_DISTANCE = 0.005f;
 static const float JOIN_PLANE_DISTANCE = 1.0f / 6.0f;
 // A corner is measured by the length of the cross product of its two edges (square yards). A joint that bends inward by
 // more than the first refuses the join; a corner of less than the second, whose square is 0.001, is straight and goes.
-static const double JOIN_MAX_INWARD = 0.001;
-static const double JOIN_STRAIGHT = 0.0316227766016838;
+static const float JOIN_MAX_INWARD = 0.001f;
+static const float JOIN_STRAIGHT = 0.031622777f;
 
 // ---- The links
 
@@ -92,7 +89,7 @@ static const float LINK_STEP_HEIGHT = 2.0f / 3.0f;
 // A portal covers another one's middle that is this near to its edge's plane, and inside it, or outside by a cross
 // product (square yards) of no more than this.
 static const float LINK_COVER_DISTANCE = 0.05f;
-static const double LINK_COVER_TOLERANCE = 0.01;
+static const float LINK_COVER_TOLERANCE = 0.01f;
 // Of the line that goes square from an edge to where it crosses the other's plane
 static const float LINK_LINE_LENGTH = 10.0f;
 // Of the portals' boxes, against rounding
@@ -115,7 +112,7 @@ static const float CONTACT_AIM_HEIGHT = 1.0f; // the way to a contact ends this 
 static const float CONTACT_MERGE_DISTANCE = 0.1f;
 static const uint32_t CONTACT_MAX_CROSSED_FLOORS = 3;
 static const float CONTACT_MIN_WAY = 0.0005f; // a shorter way has no direction
-static const double CONTACT_REDUNDANT_COS = 0.86602540378443871; // cos 30 degrees
+static const float CONTACT_REDUNDANT_COS = 0.8660254f; // cos 30 degrees
 static const int32_t CONTACT_SEARCH_SQUARES = 64; // a side: where to look for the floors near a leaf; for speed alone
 
 #endif

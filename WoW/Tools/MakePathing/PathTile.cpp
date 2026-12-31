@@ -1,5 +1,4 @@
 #include "PathTile.h"
-#include <cfloat>
 #include "PathBuildings.h"
 #include "PathFloorLinks.h"
 #include "PathingRules.h"
@@ -169,12 +168,12 @@ bool CPathTile::ClipToTile(CPathPolygon& polygon) const {
     CPathPolygon left;
 
     for (uint32_t i = 0; i < polygon.Count(); i++) {
-        if (!left.Count() || GetVertexDistance(polygon[i], left[left.Count() - 1]) >= POLYGON_MIN_EDGE) {
+        if (!left.Count() || C3Vector::Distance(polygon[i], left[left.Count() - 1]) >= POLYGON_MIN_EDGE) {
             left.AddVertex(polygon[i]);
         }
     }
 
-    while (left.Count() > 1 && GetVertexDistance(left[left.Count() - 1], left[0]) < POLYGON_MIN_EDGE) {
+    while (left.Count() > 1 && C3Vector::Distance(left[left.Count() - 1], left[0]) < POLYGON_MIN_EDGE) {
         left.RemoveVertex(left.Count() - 1);
     }
 
@@ -184,7 +183,7 @@ bool CPathTile::ClipToTile(CPathPolygon& polygon) const {
 
     // No diagonal of its fan is short either.
     for (uint32_t i = 2; i + 1 < left.Count(); i++) {
-        if (GetVertexDistance(left[0], left[i]) < POLYGON_MIN_EDGE) {
+        if (C3Vector::Distance(left[0], left[i]) < POLYGON_MIN_EDGE) {
             return false;
         }
     }
@@ -339,7 +338,7 @@ bool CPathTile::SetGround(const CPathTile* const (&neighbors)[3][3], CPathFile& 
         }
 
         leaf.contactCount++;
-        SMPathContact* entry = NewElement(file.m_contacts);
+        SMPathContact* entry = TSNewElement(file.m_contacts);
         entry->tile = PathTileId(this->m_x, this->m_y);
         entry->unknown_0002 = -1;
         entry->surface = static_cast<uint16_t>(contact.floor->m_surface);
@@ -379,7 +378,7 @@ void CPathTile::SetBuildings(CPathFile& file) const {
             entry->state = building->m_state;
         }
 
-        SMPathBuildingSurface* surface = NewElement(file.m_buildingSurfaces);
+        SMPathBuildingSurface* surface = TSNewElement(file.m_buildingSurfaces);
         surface->surface = floor->m_surface;
         surface->state = state;
     }
@@ -402,7 +401,7 @@ bool CPathTile::MakeFile(const CPathTile* const (&neighbors)[3][3], CPathFile& f
 
         for (CPathFloor* floor = neighbor->m_floors->Head(); floor; floor = neighbor->m_floors->Next(floor)) {
             if (this->IsNear(floor)) {
-                *NewElement(borderFloors) = floor;
+                *TSNewElement(borderFloors) = floor;
             }
         }
 

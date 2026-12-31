@@ -107,13 +107,30 @@ All 106 maps of the client together take under three minutes. One WMO needs more
 | `PathConfig` | The list of these numbers (`-c`) |
 | `PathFile` | Reading and writing PM4 and PD4 |
 
-The format itself (chunks, structures, flags, versions) is in `WoW/Common/PathingDefs.h`, shared with WowEdit's Pathing
-view. Structures of the ADT, WDT, WMO, M2 and DBC files, vectors, matrices, the ray test and the archives are the
-client's own; where the bake adds up a sum in another order than the client's function, the code says so.
+### What it shares
 
-**The last bit counts.** A merge or a cut that is one bit off can change a whole floor, so every operation rounds as it
-is written (`/fp:precise`, SSE). Two things to keep: `cos` and `sin` of a placement are in double precision, as the
-32-bit build's `cosf` was, and searches are cut off at 4096 floors.
+Blizzard's tool most likely stood on the client's libraries: its files show their arithmetic. So does this one:
+
+| Shared | For |
+| --- | --- |
+| `WoW/Common/PathingDefs.h` | The format: chunks, structures, flags, versions. WowEdit's Pathing view has the same |
+| `WoW/Common/IffFile.h` | Reading and writing chunks, with the WMO writer and WowEdit |
+| The client's headers | Structures of the ADT, WDT, WMO, M2 and DBC files, `MapDefs.h` |
+| Tempest | Vectors, boxes, matrices, `C4Plane::From3Pos`, `C3Segment::Lerp`, `CAaBox::Transform`, `NTempest::Intersect` |
+| `CWorldMath::VectorIntersectAABox2` | Which groups of a WMO a line enters, as `CMapObj::VectorIntersect` asks |
+| Storm, Os, `SFile`, `GameArchives`, `WowClientDB` | Lists, hash tables, locks, files, archives, tables |
+
+Three routines of the client are written out again, as the files show another variant:
+
+- **The polygon clip** goes through the steps of `CWorldMath::ClipVertexListToPlane`, but adds a distance up in the order
+  x, y, z. The client's also holds only 32 corners, in static memory, which several threads cannot share.
+- **The walk through a WMO's BSP tree** is that of `CAaBsp_Query_Segment` without its test of the node's box.
+- **A few sums** (`DotXYZ`, `DotXZY`, `CPathObjectDef::ToModel`) have their terms in another order than Tempest's.
+
+**The last bit counts.** A merge or a cut that is one bit off can change a whole floor, so every operation is in float
+and rounds as it is written (`/fp:precise`, SSE). Double precision decides only where the files show it: `cos` and `sin`
+of a placement, as the 32-bit build's `cosf` was, and the length of a face's normal under the cover's rays. (The hash of
+`PathVertexPool` has it too, for safety; it decides nothing.) Searches are cut off at 4096 floors.
 
 **Threads.** A tile's file does not depend on the number of threads or on which other tiles are made. Threads are
 `Blizzard::Thread`: with `SThread`, many threads that used archives can hang the end of the program.

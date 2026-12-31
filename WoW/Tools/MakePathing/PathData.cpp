@@ -4,12 +4,14 @@
 #include <windows.h>
 #include "Engine/Source/BlizzardCore/SFile2-Core.h"
 #include "Engine/Source/Os/OsFile.h"
+#include "Engine/Source/Os/Path.h"
+#include "Engine/Source/Storm/H/SInterlocked.h"
 
 void PathReport(const char* format, ...) {
     char text[1024];
     va_list args;
     va_start(args, format);
-    vsnprintf(text, sizeof(text), format, args);
+    SStrVPrintf(text, sizeof(text), format, args);
     va_end(args);
     fprintf(stderr, "MakePathing: %s\n", text);
 }
@@ -49,6 +51,7 @@ bool PathSaveFile(const char* project, const char* name, const void* data, uint3
     static volatile long s_count;
     char path[PATHDATA_MAX_NAME * 2];
     char partial[PATHDATA_MAX_NAME * 2 + 32];
+    char folder[PATHDATA_MAX_NAME * 2];
 
     // The names come from the maps: none may lead out of the project.
     if (SStrStr(name, "..") || SStrChr(name, ':') || name[0] == '\\') {
@@ -57,11 +60,10 @@ bool PathSaveFile(const char* project, const char* name, const void* data, uint3
     }
 
     SStrPrintf(path, sizeof(path), "%s\\%s", project, name);
-    SStrPrintf(partial, sizeof(partial), "%s.%u-%u.tmp", path, static_cast<uint32_t>(GetCurrentProcessId()), static_cast<uint32_t>(InterlockedIncrement(&s_count)));
-    char* last = SStrChrR(path, '\\');
-    *last = 0;
-    OsCreateDirectory(path, 1);
-    *last = '\\';
+    SStrPrintf(partial, sizeof(partial), "%s.%u-%u.tmp", path, static_cast<uint32_t>(GetCurrentProcessId()), static_cast<uint32_t>(SInterlockedIncrement(&s_count)));
+    SStrCopy(folder, path, sizeof(folder));
+    OsPathStripFilename(folder);
+    OsCreateDirectory(folder, 1);
 
     HOSFILE file = OsCreateFile(partial, OS_GENERIC_WRITE, 0, OS_CREATE_ALWAYS, OS_FILE_ATTRIBUTE_NORMAL, OS_FILE_TYPE_ANY);
     uint32_t written = 0;
@@ -106,25 +108,4 @@ void PathDeleteFile(const char* project, const char* name) {
     char path[PATHDATA_MAX_NAME * 2];
     SStrPrintf(path, sizeof(path), "%s\\%s", project, name);
     OsDeleteFile(path);
-}
-
-bool CPathChunkReader::Next(PATHCHUNK& chunk) {
-    const uint32_t headerSize = offsetof(SIffChunk, data);
-
-    if (static_cast<size_t>(this->m_end - this->m_data) < headerSize) {
-        return false;
-    }
-
-    const SIffChunk* header = reinterpret_cast<const SIffChunk*>(this->m_data);
-    chunk.token = header->token;
-    chunk.size = header->size;
-    chunk.data = this->m_data + headerSize;
-
-    if (chunk.size > static_cast<size_t>(this->m_end - chunk.data)) {
-        this->m_whole = false;
-        return false;
-    }
-
-    this->m_data = chunk.data + chunk.size;
-    return true;
 }

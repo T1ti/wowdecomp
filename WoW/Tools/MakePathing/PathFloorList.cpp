@@ -41,7 +41,7 @@ void CPathFloorList::Make() {
 // ---- Merge
 
 static bool IsMatching(const C3Vector& a, const C3Vector& b) {
-    return fabsf(a.x - b.x) < JOIN_DISTANCE && fabsf(a.y - b.y) < JOIN_DISTANCE && fabsf(a.z - b.z) < JOIN_DISTANCE;
+    return IsNearVertex(a, b, JOIN_DISTANCE);
 }
 
 // The corners of a joined polygon are measured laid straight down on the receiver's plane.
@@ -50,12 +50,12 @@ static C3Vector LayOnPlane(const C4Plane& plane, const C3Vector& p) {
 }
 
 // The length of the cross product of a corner's two edges, negative when it bends inward
-static double MeasureCorner(const CPathPolygon& polygon, uint32_t corner, const C4Plane& plane) {
+static float MeasureCorner(const CPathPolygon& polygon, uint32_t corner, const C4Plane& plane) {
     C3Vector p = LayOnPlane(plane, polygon.GetPrevious(corner));
     C3Vector q = LayOnPlane(plane, polygon[corner]);
     C3Vector r = LayOnPlane(plane, polygon.GetNext(corner));
     C3Vector cross = C3Vector::Cross(q - p, r - q);
-    double length = sqrt(static_cast<double>(cross.x) * cross.x + static_cast<double>(cross.y) * cross.y + static_cast<double>(cross.z) * cross.z);
+    float length = cross.Mag();
     return DotXYZ(cross, plane.n) < 0.0f ? -length : length;
 }
 
@@ -262,22 +262,11 @@ CPathFloorRoom::CPathFloorRoom(const CPathFloor* floor) {
     }
 
     GetEdgePlanes(polygon, RAISED_CORNER_FIRST, this->m_edges);
-
-    if (floor->IsUnderLiquid()) {
-        this->m_ceiling = MakePlane(0.0f, 0.0f, -1.0f, floor->m_liquidHeight + PATH_ROOM_OVER_LIQUID);
-    } else {
-        C3Vector raised(polygon[0].x, polygon[0].y, polygon[0].z + PATH_ROOM);
-        this->m_ceiling = MakePlane(-this->m_plane.n.x, -this->m_plane.n.y, -this->m_plane.n.z, DotXZY(this->m_plane.n, raised));
-    }
+    this->m_ceiling = floor->GetCeiling(this->m_plane.n);
 }
 
 bool CPathFloorRoom::ClipShadow(const C4Plane& plane) {
-    PATHCLIP_RESULT result = ClipPolygon(this->m_shadow, plane, CUT_EPSILON, this->m_clipped);
-
-    if (result == PATHCLIP_CUT) {
-        this->m_shadow.Swap(this->m_clipped);
-    }
-
+    PATHCLIP_RESULT result = ClipPolygonTo(this->m_shadow, plane, CUT_EPSILON, this->m_clipped);
     return result == PATHCLIP_CUT || result == PATHCLIP_INSIDE;
 }
 
@@ -295,9 +284,7 @@ bool CPathFloorRoom::GetShadow(const CPathPolygon& cutter) {
     }
 
     for (uint32_t i = 0; i < this->m_shadow.Count(); i++) {
-        double length = GetVertexDistance(this->m_shadow.GetNext(i), this->m_shadow[i]);
-
-        if (length * length < CUT_MIN_EDGE_SQUARED) {
+        if ((this->m_shadow.GetNext(i) - this->m_shadow[i]).SquaredMag() < CUT_MIN_EDGE_SQUARED) {
             return false;
         }
     }

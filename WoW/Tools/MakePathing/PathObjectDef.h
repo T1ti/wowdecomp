@@ -24,7 +24,7 @@ class CPathObjectDef {
     C44Matrix m_mat;
     C44Matrix m_invMat;
     CAaBox m_box; // what it draws: a WMO's MODF extents, the box round an M2's placed header box
-    CAaBox m_collisionBox; // round the placed collision triangles; b over t without any
+    CAaBox m_collisionBox; // round the placed collision triangles; inverted without any
     float m_bottom = 0.0f; // where it covers ground: a WMO's box, the box round an M2's placed collision box
     float m_top = 0.0f;
 
@@ -57,7 +57,6 @@ class CPathObjectDef {
     C3Vector m_coverOffset;
 
     void SetMatrix(const C3Vector& pos, const C3Vector& rot, float scale);
-    CAaBox PlaceModelBox(const CAaBox& box) const;
 };
 
 #endif

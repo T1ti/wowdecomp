@@ -22,7 +22,7 @@
 #include "WoW/Source/WorldClient/Types.h"
 
 // Counts up with every change of what the tool makes: files of another one are made anew.
-static const uint32_t PATH_GENERATOR_VERSION = 1;
+static const uint32_t PATH_GENERATOR_VERSION = 2;
 
 // The versions of the tool, by the client they were for. They differ in the slope limit of a WMO's faces, and in the
 // rounding of its cut, which is that of 3.3.5 here (docs/PM4.md, "tool-versions", "three-arithmetics").
@@ -31,7 +31,7 @@ enum PATHTOOL_VERSION {
     PATHTOOL_3_3_5, // 53 degrees
 };
 
-// Whether a line comes into a box, its sides included
+// Whether a line comes into a box, its sides included: what the client asks a WMO's groups with (CMapObj::VectorIntersect)
 bool IsSegmentInBox(const C3Segment& segment, const CAaBox& box);
 
 class CPathMapObjGroup {

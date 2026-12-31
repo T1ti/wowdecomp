@@ -95,7 +95,7 @@ void CPathFloorTree::Insert(NODE* node, const CELLS& cells, int32_t depth, uint3
     // Last, but for one that moved
     TSGrowableArray<uint32_t>& floors = static_cast<LEAF*>(node)->floors;
     uint32_t place = floors.Count();
-    NewElement(floors);
+    TSNewElement(floors);
 
     for (; place && floors[place - 1] > number; place--) {
         floors[place] = floors[place - 1];
@@ -140,7 +140,7 @@ void CPathFloorTree::Erase(NODE* node, uint32_t number) {
 
 uint32_t CPathFloorTree::Add(CPathFloor* floor) {
     uint32_t number = this->m_entries.Count();
-    ENTRY* entry = NewElement(this->m_entries);
+    ENTRY* entry = TSNewElement(this->m_entries);
     entry->floor = floor;
     entry->cells = GetCells(floor->m_box);
     entry->stamp = 0;

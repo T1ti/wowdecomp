@@ -1,12 +1,11 @@
 #ifndef WOW_TOOLS_MAKEPATHING_PATHDATA_H
 #define WOW_TOOLS_MAKEPATHING_PATHDATA_H
 
-// The game's files (SFile) and the chunks in them.
+// The game's files (SFile), the project's, and what they add up to.
 
 #include <cstdint>
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Storm/H/stpl.h"
-#include "WoW/Source/WorldClient/Types.h"
 
 // The names of files, and room for them
 static const uint32_t PATHDATA_MAX_NAME = 260;
@@ -37,37 +36,6 @@ bool PathSaveFile(const char* project, const char* name, const void* data, uint3
 // The project's own file, whatever the game has under that name
 bool PathLoadFile(const char* project, const char* name, TSGrowableArray<uint8_t>& data);
 void PathDeleteFile(const char* project, const char* name);
-
-struct PATHCHUNK {
-    uint32_t token = 0;
-    uint32_t size = 0;
-    const uint8_t* data = nullptr;
-
-    // The structure at an offset, null when it is not all inside
-    template <class T>
-    const T* Get(uint32_t offset, uint32_t count = 1) const {
-        return static_cast<uint64_t>(offset) + static_cast<uint64_t>(count) * sizeof(T) <= this->size ? reinterpret_cast<const T*>(this->data + offset) : nullptr;
-    }
-};
-
-// Walks the chunks of a file, or those in a chunk.
-class CPathChunkReader {
-    public:
-    CPathChunkReader(const uint8_t* data, uint32_t size) : m_data(data), m_end(data + size) {
-    }
-
-    bool Next(PATHCHUNK& chunk);
-
-    // At the end: nothing is cut off.
-    bool IsWhole() const {
-        return this->m_whole;
-    }
-
-    private:
-    const uint8_t* m_data;
-    const uint8_t* m_end;
-    bool m_whole = true;
-};
 
 // Storm's CRC over several pieces: what a file was made from
 class CPathCrc {

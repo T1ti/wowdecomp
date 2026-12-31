@@ -51,9 +51,13 @@ class CPathFloor : public TSLinkedNode<CPathFloor> {
     const CPathObjectDef* GetBuilding() const;
     // Whether both are of the same state of a building, or of none
     bool IsSameState(const CPathFloor& other) const;
+    // Whether they are of two states of one building, which are never there together
+    bool IsOtherState(const CPathFloor& other) const;
     bool HasLinkTo(const CPathFloor* target) const;
     // Those to floors that have no place in the file, and those without flags
     void DropDeadLinks();
+    // The top of the room over it, facing down. normal: of its plane as the caller has it
+    C4Plane GetCeiling(const C3Vector& normal) const;
     // A new floor with all but the polygon of this one
     CPathFloor* MakeLike() const;
     void UpdateBox();

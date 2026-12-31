@@ -1,15 +1,12 @@
 #include "PathFloorLinks.h"
 #include <cmath>
-#include "Engine/Source/Tempest/C2Vector.h"
 #include "PathingRules.h"
-#include "PathObjectDef.h"
 
 // A floor as its links see it. A wall stands on each of its edges, PATH_ROOM tall, under a liquid up to the surface;
 // what of a neighbor's wall shows in the room over the floor is the opening between the two.
 struct PATHLINKFLOOR {
     CPathFloor* floor;
     TSGrowableArray<C4Plane> planes; // of its edges
-    TSGrowableArray<C2Vector> outward; // of each edge, a unit vector
     C4Plane plane; // GetPolygonPlane, with the file's normal
     C4Plane ceiling; // facing down
 
@@ -24,31 +21,7 @@ void PATHLINKFLOOR::Set(CPathFloor* source) {
     this->floor = source;
     GetEdgePlanes(polygon, RAISED_CORNER_FIRST, this->planes);
     this->plane = MakePlane(normal.x, normal.y, normal.z, -DotXZY(normal, origin));
-
-    if (source->IsUnderLiquid()) {
-        this->ceiling = MakePlane(0.0f, 0.0f, -1.0f, source->m_liquidHeight + PATH_ROOM_OVER_LIQUID);
-    } else {
-        this->ceiling = MakePlane(-normal.x, -normal.y, -normal.z, DotXZY(normal, C3Vector(origin.x, origin.y, origin.z + PATH_ROOM)));
-    }
-
-    double turn = 0.0;
-
-    for (uint32_t i = 0; i < polygon.Count(); i++) {
-        const C3Vector& p = polygon[i];
-        const C3Vector& q = polygon.GetNext(i);
-        turn += (static_cast<double>(p.x) - origin.x) * (static_cast<double>(q.y) - origin.y) - (static_cast<double>(q.x) - origin.x) * (static_cast<double>(p.y) - origin.y);
-    }
-
-    this->outward.SetCount(polygon.Count());
-
-    for (uint32_t i = 0; i < polygon.Count(); i++) {
-        double x = static_cast<double>(polygon.GetNext(i).x) - polygon[i].x;
-        double y = static_cast<double>(polygon.GetNext(i).y) - polygon[i].y;
-        double length = sqrt(x * x + y * y);
-        double scale = (turn < 0.0 ? -1.0 : 1.0) / (length > 1e-9 ? length : 1e-9);
-        this->outward[i].x = static_cast<float>(y * scale);
-        this->outward[i].y = static_cast<float>(-x * scale);
-    }
+    this->ceiling = source->GetCeiling(normal);
 }
 
 void PATHLINKFLOOR::GetWall(uint32_t edge, CPathPolygon& wall) const {
@@ -78,21 +51,21 @@ class CPathPortalCover {
     private:
     // Seen along the larger axis of the plane
     struct SIDE {
-        double u;
-        double z;
-        double du;
-        double dz;
+        float u;
+        float z;
+        float du;
+        float dz;
     };
 
     struct PORTAL {
         C4Plane plane;
         const CPathFloor* target;
         bool isAlongX;
-        double sign;
+        float sign;
         uint32_t firstSide;
         uint32_t sideCount;
 
-        double GetU(const C3Vector& p) const {
+        float GetU(const C3Vector& p) const {
             return this->isAlongX ? p.x : p.y;
         }
     };
@@ -108,18 +81,18 @@ void CPathPortalCover::Add(const CPathPolygon& portal, const C4Plane& plane, con
     entry->isAlongX = fabsf(plane.n.x) < fabsf(plane.n.y);
     entry->firstSide = this->m_sides.Count();
     entry->sideCount = portal.Count();
-    double turn = 0.0;
+    float turn = 0.0f;
 
     for (uint32_t i = 0; i < portal.Count(); i++) {
         SIDE* side = this->m_sides.New();
         side->u = entry->GetU(portal[i]);
         side->z = portal[i].z;
         side->du = entry->GetU(portal.GetNext(i)) - side->u;
-        side->dz = static_cast<double>(portal.GetNext(i).z) - side->z;
+        side->dz = portal.GetNext(i).z - side->z;
         turn += (side->u - entry->GetU(portal[0])) * side->dz - (side->z - portal[0].z) * side->du;
     }
 
-    entry->sign = turn >= 0.0 ? 1.0 : -1.0;
+    entry->sign = turn >= 0.0f ? 1.0f : -1.0f;
 }
 
 bool CPathPortalCover::IsCovered(const C3Vector& middle, const CPathFloor* from, const CPathFloor* to) const {
@@ -331,7 +304,6 @@ bool CPathFloorLinker::GetGapPortal(const PATHLINKFLOOR& from, uint32_t edge, co
     }
 
     // To where a line of 10 yards square to the plane crosses it
-
     for (uint32_t i = 0; i < this->m_portal.Count(); i++) {
         C3Vector& p = this->m_portal[i];
         C3Vector end(p.x + plane.n.x * LINK_LINE_LENGTH, p.y + plane.n.y * LINK_LINE_LENGTH, p.z);
@@ -364,10 +336,6 @@ static bool IsStep(const PATHLINKFLOOR& from, const CPathPolygon& portal) {
     }
 
     return level < 2;
-}
-
-static bool IsSamePoint(const C3Vector& a, const C3Vector& b) {
-    return fabsf(a.x - b.x) < VERTEX_MERGE_DISTANCE && fabsf(a.y - b.y) < VERTEX_MERGE_DISTANCE && fabsf(a.z - b.z) < VERTEX_MERGE_DISTANCE;
 }
 
 void CPathFloorLinker::AddLink(const PATHLINKFLOOR& from, uint32_t edge, const PATHLINKFLOOR& to, uint8_t flags, const CPathPolygon& portal) {
@@ -407,7 +375,7 @@ bool CPathFloorLinker::LinkSharedEdge(const PATHLINKFLOOR& from, uint32_t edge) 
         const CPathPolygon& other = to.floor->m_polygon;
 
         for (uint32_t j = 0; j < other.Count() && from.floor->IsSameState(*to.floor); j++) {
-            if (HasEdgePlane(to.planes.m_data[j]) && IsSamePoint(other[j], b) && IsSamePoint(other.GetNext(j), a)) {
+            if (HasEdgePlane(to.planes.m_data[j]) && IsNearVertex(other[j], b, VERTEX_MERGE_DISTANCE) && IsNearVertex(other.GetNext(j), a, VERTEX_MERGE_DISTANCE)) {
                 // Two floors have one link, also in the odd case that they share two edges.
                 if (!from.floor->HasLinkTo(to.floor)) {
                     this->AddLink(from, edge, to, PATHLINK_SHARED_EDGE, CPathPolygon());
@@ -447,7 +415,7 @@ bool CPathFloorLinker::TryPortal(const PATHLINKFLOOR& from, uint32_t edge, const
 }
 
 void CPathFloorLinker::LinkCollinearEdges(const PATHLINKFLOOR& from, uint32_t edge) {
-    const C2Vector& out = from.outward.m_data[edge];
+    const C4Plane& plane = from.planes.m_data[edge];
 
     for (uint32_t i = 0; i < this->m_atEdge.Count(); i++) {
         const PATHLINKFLOOR& to = *this->m_atEdge[i];
@@ -458,17 +426,17 @@ void CPathFloorLinker::LinkCollinearEdges(const PATHLINKFLOOR& from, uint32_t ed
 
         // The largest first; of equal ones the first edge's
         TSGrowableArray<CPathPolygon> portals;
-        TSGrowableArray<double> areas;
+        TSGrowableArray<float> areas;
 
         for (uint32_t j = 0; j < to.planes.m_count; j++) {
-            const C2Vector& other = to.outward.m_data[j];
+            const C4Plane& other = to.planes.m_data[j];
 
             // Against the edge or square to it
-            if (!HasEdgePlane(to.planes.m_data[j]) || !(out.x * other.x + out.y * other.y <= 1e-6f) || !this->GetCollinearPortal(from, edge, to, j)) {
+            if (!HasEdgePlane(other) || !(plane.n.x * other.n.x + plane.n.y * other.n.y <= 1e-6f) || !this->GetCollinearPortal(from, edge, to, j)) {
                 continue;
             }
 
-            double area = GetPolygonArea(this->m_portal);
+            float area = GetPolygonArea(this->m_portal);
             uint32_t place = portals.Count();
             portals.New();
             areas.New();
@@ -493,17 +461,13 @@ void CPathFloorLinker::LinkCollinearEdges(const PATHLINKFLOOR& from, uint32_t ed
 }
 
 void CPathFloorLinker::LinkOverGap(const PATHLINKFLOOR& from, uint32_t edge) {
-    const C2Vector& out = from.outward.m_data[edge];
+    const C4Plane& plane = from.planes.m_data[edge];
     bool hasFront = false;
 
     for (uint32_t i = 0; i < this->m_atEdge.Count(); i++) {
         const PATHLINKFLOOR& to = *this->m_atEdge[i];
 
-        const CPathObjectDef* building = from.floor->GetBuilding();
-        const CPathObjectDef* otherBuilding = to.floor->GetBuilding();
-
-        // None between two states of a building
-        if (from.floor->HasLinkTo(to.floor) || (building && otherBuilding && building->m_uniqueId == otherBuilding->m_uniqueId && building->m_state != otherBuilding->m_state)) {
+        if (from.floor->HasLinkTo(to.floor) || from.floor->IsOtherState(*to.floor)) {
             continue;
         }
 
@@ -512,9 +476,10 @@ void CPathFloorLinker::LinkOverGap(const PATHLINKFLOOR& from, uint32_t edge) {
         float least = 0.0f;
 
         for (uint32_t j = 0; j < to.planes.m_count; j++) {
-            float dot = out.x * to.outward.m_data[j].x + out.y * to.outward.m_data[j].y;
+            const C4Plane& other = to.planes.m_data[j];
+            float dot = plane.n.x * other.n.x + plane.n.y * other.n.y;
 
-            if (HasEdgePlane(to.planes.m_data[j]) && dot < least) {
+            if (HasEdgePlane(other) && dot < least) {
                 least = dot;
                 opposed = j;
             }

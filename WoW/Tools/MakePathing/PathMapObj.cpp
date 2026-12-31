@@ -1,11 +1,14 @@
 #include "PathMapObj.h"
+#include <cfloat>
 #include <cmath>
-#include <windows.h>
+#include "Engine/Source/Storm/H/SInterlocked.h"
 #include "PathData.h"
 #include "PathFloorLinks.h"
 #include "PathingRules.h"
 #include "PathSight.h"
+#include "WoW/Common/IffFile.h"
 #include "WoW/Source/WorldClient/CMapObj.h"
+#include "WoW/Source/WorldClient/CWorldMath.h"
 #include "WoW/Source/WorldClient/MapObjRead.h"
 
 // The files' layouts, whatever the build
@@ -15,18 +18,6 @@ static_assert(sizeof(SMOGroupHeader) == 0x44, "MOGP");
 static_assert(sizeof(SMOPoly) == 2, "MOPY");
 static_assert(sizeof(SMOLVert) == 8 && sizeof(SMOLTile) == 1, "MLIQ");
 static_assert(sizeof(CAaBspNode) == 0x10, "MOBN");
-
-// MLIQ starts with this, 30 bytes without padding; vertices and tiles follow (CMapObjGroup::CreateOptionalDataPointers).
-#pragma pack(push, 1)
-struct SMOLiquidHeader {
-    /* 0000 */ uint32_t vertexColumns;
-    /* 0004 */ uint32_t vertexRows;
-    /* 0008 */ uint32_t tileColumns;
-    /* 000C */ uint32_t tileRows;
-    /* 0010 */ float corner[3];
-    /* 001C */ uint16_t materialId;
-};
-#pragma pack(pop)
 
 static const uint32_t MAX_LIQUID_TILES = 1024; // a side; far more than any has
 // Floors of a model join when they agree in all of these.
@@ -38,40 +29,13 @@ static float s_walkableZ = PATH_WALKABLE_Z;
 CPathMapObj::COUNTS CPathMapObj::s_counts;
 
 bool IsSegmentInBox(const C3Segment& segment, const CAaBox& box) {
-    const float* from = &segment.start.x;
-    const float* to = &segment.end.x;
-    const float* low = &box.b.x;
-    const float* high = &box.t.x;
-    double enter = 0.0;
-    double leave = 1.0;
-
-    for (int32_t axis = 0; axis < 3; axis++) {
-        double origin = from[axis];
-        double way = to[axis] - origin;
-
-        if (way == 0.0) {
-            if (origin < low[axis] || origin > high[axis]) {
-                return false;
-            }
-
-            continue;
-        }
-
-        double first = (low[axis] - origin) / way;
-        double second = (high[axis] - origin) / way;
-        double nearer = first < second ? first : second;
-        double farther = first < second ? second : first;
-        enter = nearer > enter ? nearer : enter;
-        leave = farther < leave ? farther : leave;
-    }
-
-    return enter <= leave;
+    return CWorldMath::VectorIntersectAABox2(const_cast<CAaBox&>(box), const_cast<C3Vector&>(segment.start), const_cast<C3Vector&>(segment.end));
 }
 
 // ---- Groups
 
 template <class T>
-static void SetArray(TSFixedArray<T>& array, const PATHCHUNK& chunk) {
+static void SetArray(TSFixedArray<T>& array, const IFFCHUNK& chunk) {
     array.Set(chunk.size / sizeof(T), reinterpret_cast<const T*>(chunk.data));
 }
 
@@ -158,8 +122,8 @@ const char* CPathMapObjGroup::Check() const {
     return nullptr;
 }
 
-static bool HasVersion(CPathChunkReader& reader) {
-    PATHCHUNK chunk;
+static bool HasVersion(CIffReader& reader) {
+    IFFCHUNK chunk;
     return reader.Next(chunk) && chunk.token == WMOTOKEN_MVER && chunk.Get<uint32_t>(0) && *chunk.Get<uint32_t>(0) == WMO_FILE_VERSION;
 }
 
@@ -173,7 +137,7 @@ bool CPathMapObjGroup::Load(const char* name, CPathCrc& crc, const char*& error)
     }
 
     crc.Add(file.m_data, file.m_size);
-    CPathChunkReader versionReader(file.m_data, file.m_size);
+    CIffReader versionReader(file.m_data, file.m_size);
 
     if (!HasVersion(versionReader)) {
         error = "not a WMO of version 17";
@@ -194,8 +158,8 @@ bool CPathMapObjGroup::Load(const char* name, CPathCrc& crc, const char*& error)
     const SMOGroupHeader* header = reinterpret_cast<const SMOGroupHeader*>(file.m_data + groupPosition + chunkHeaderSize);
     this->m_flags = header->flags;
     this->m_box = header->boundingBox;
-    CPathChunkReader reader(file.m_data + firstChunk, file.m_size - firstChunk);
-    PATHCHUNK chunk;
+    CIffReader reader(file.m_data + firstChunk, file.m_size - firstChunk);
+    IFFCHUNK chunk;
 
     while (reader.Next(chunk)) {
         switch (chunk.token) {
@@ -254,7 +218,7 @@ void CPathMapObjGroup::QueryNode(uint32_t index, const C3Segment& segment, TSGro
             uint16_t face = this->m_nodeFaceIndices.m_data[node.faceStart + i];
 
             if (this->IsCollidable(face)) {
-                *NewElement(faces) = face;
+                *TSNewElement(faces) = face;
             }
         }
 
@@ -292,7 +256,7 @@ void CPathMapObjGroup::QueryFaces(const C3Segment& segment, TSGrowableArray<uint
 
     for (uint32_t face = 0; face < this->m_polys.m_count; face++) {
         if (this->IsCollidable(face)) {
-            *NewElement(faces) = static_cast<uint16_t>(face);
+            *TSNewElement(faces) = static_cast<uint16_t>(face);
         }
     }
 }
@@ -300,8 +264,8 @@ void CPathMapObjGroup::QueryFaces(const C3Segment& segment, TSGrowableArray<uint
 bool CPathMapObjGroup::FindLiquidOver(const CPathPolygon& polygon, float& height) const {
     for (uint32_t i = 0; i < polygon.Count(); i++) {
         const C3Vector& p = polygon[i];
-        int32_t column = static_cast<int32_t>(floor((static_cast<double>(p.x) - this->m_liquidCorner.x) / SMOLTILE_SIZE));
-        int32_t row = static_cast<int32_t>(floor((static_cast<double>(p.y) - this->m_liquidCorner.y) / SMOLTILE_SIZE));
+        int32_t column = static_cast<int32_t>(floor((p.x - this->m_liquidCorner.x) / SMOLTILE_SIZE));
+        int32_t row = static_cast<int32_t>(floor((p.y - this->m_liquidCorner.y) / SMOLTILE_SIZE));
 
         if (column < 0 || row < 0 || column >= this->m_liquidTileColumns || row >= this->m_liquidTileRows
             || (this->m_liquidTiles.m_data[row * this->m_liquidTileColumns + column].flags & SMOLTile::LIQUID_TYPE_MASK) == SMOLTile::LIQUID_TYPE_NONE) {
@@ -310,7 +274,7 @@ bool CPathMapObjGroup::FindLiquidOver(const CPathPolygon& polygon, float& height
 
         height = this->m_liquidVerts.m_data[row * (this->m_liquidTileColumns + 1) + column].m_waterVert.height;
 
-        if (static_cast<double>(height) - p.z > PATH_WADE_DEPTH) {
+        if (height - p.z > PATH_WADE_DEPTH) {
             return true;
         }
     }
@@ -335,8 +299,8 @@ bool CPathMapObj::Load() {
     }
 
     crc.Add(file.m_data, file.m_size);
-    CPathChunkReader reader(file.m_data, file.m_size);
-    PATHCHUNK chunk;
+    CIffReader reader(file.m_data, file.m_size);
+    IFFCHUNK chunk;
     const SMOHeader* header = nullptr;
     const SMOGroupInfo* infos = nullptr;
     uint32_t infoCount = 0;
@@ -402,16 +366,15 @@ bool CPathMapObj::Load() {
     for (uint32_t i = 0; i < this->m_groups.Count(); i++) {
         const CPathMapObjGroup& group = this->m_groups[i];
         CAaBox box;
-        bool isSolid = false;
+        box.Set(FLT_MAX, -FLT_MAX);
 
         for (uint32_t face = 0; face < group.m_polys.Count(); face++) {
             for (uint32_t corner = 0; corner < 3 && group.IsCollidable(face); corner++) {
-                PATHRESOURCEINFO::AddVertex(box, group.GetVertex(face, corner), !isSolid);
-                isSolid = true;
+                box.Enclose(group.GetVertex(face, corner));
             }
         }
 
-        if (isSolid) {
+        if (!box.IsInverted()) {
             *this->m_info.boxes.New() = box;
         }
     }
@@ -511,7 +474,7 @@ void CPathMapObj::AddFaces(const CPathMapObjGroup& group, CPathFloorList& floors
 
         float height;
 
-        if (!group.m_liquidTiles.m_count || GetPolygonNormalZ(polygon) <= 0.0 || !group.FindLiquidOver(polygon, height)) {
+        if (!group.m_liquidTiles.m_count || GetPolygonNormalZ(polygon) <= 0.0f || !group.FindLiquidOver(polygon, height)) {
             AddFace(floors, polygon, flags, 0.0f);
             continue;
         }
@@ -591,10 +554,10 @@ const CPathFile* CPathMapObj::GetFloors() {
     }
 
     if (file) {
-        InterlockedIncrement(&s_counts.read);
+        SInterlockedIncrement(&s_counts.read);
     } else {
         file = this->MakeFloors();
-        InterlockedIncrement(&s_counts.made);
+        SInterlockedIncrement(&s_counts.made);
 
         if (!file) {
             PathReport("%s: it has too many floors", this->m_name);

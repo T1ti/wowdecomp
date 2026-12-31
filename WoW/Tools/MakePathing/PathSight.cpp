@@ -6,6 +6,7 @@
 #include "Engine/Source/Tempest/C3Segment.h"
 #include "Engine/Source/Tempest/CAaBox.h"
 #include "Engine/Source/Tempest/NTempest.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "PathFloor.h"
 #include "PathMapObj.h"
 #include "PathModel.h"
@@ -58,20 +59,18 @@ void CPathTileSight::AddObjects(const TSGrowableArray<CPathObjectDef*>& objects)
     for (uint32_t i = 0; i < objects.m_count; i++) {
         const CPathObjectDef* objectDef = objects.m_data[i];
 
-        if (objectDef->m_collisionBox.b.x <= objectDef->m_collisionBox.t.x) {
-            NewElement(this->m_entries)->objectDef = objectDef;
+        if (!objectDef->m_collisionBox.IsInverted()) {
+            TSNewElement(this->m_entries)->objectDef = objectDef;
         }
     }
 }
 
 int32_t CPathTileSight::GetColumn(float x) const {
-    int32_t column = static_cast<int32_t>(floor((x - this->m_corner.x) / SIGHT_SQUARE_SIZE));
-    return column < 0 ? 0 : column < this->m_columns ? column : this->m_columns - 1;
+    return Clamp(static_cast<int32_t>(floor((x - this->m_corner.x) / SIGHT_SQUARE_SIZE)), 0, this->m_columns - 1);
 }
 
 int32_t CPathTileSight::GetRow(float y) const {
-    int32_t row = static_cast<int32_t>(floor((y - this->m_corner.y) / SIGHT_SQUARE_SIZE));
-    return row < 0 ? 0 : row < this->m_rows ? row : this->m_rows - 1;
+    return Clamp(static_cast<int32_t>(floor((y - this->m_corner.y) / SIGHT_SQUARE_SIZE)), 0, this->m_rows - 1);
 }
 
 void CPathTileSight::Build() {
@@ -106,8 +105,7 @@ void CPathTileSight::Build() {
     CAaBox box = this->m_entries[0].objectDef->m_collisionBox;
 
     for (uint32_t i = 1; i < left; i++) {
-        box.b.Minimize(this->m_entries[i].objectDef->m_collisionBox.b);
-        box.t.Maximize(this->m_entries[i].objectDef->m_collisionBox.t);
+        box |= this->m_entries[i].objectDef->m_collisionBox;
     }
 
     this->m_corner = box.b;
@@ -148,7 +146,7 @@ bool CPathTileSight::IsThere(const CPathObjectDef* objectDef) const {
 // A triangle with a short edge does not block (M2_MIN_SIGHT_EDGE).
 static bool HasShortEdge(const C3Vector* vertices, const uint16_t* indices) {
     for (uint32_t i = 0; i < 3; i++) {
-        if (GetVertexDistance(vertices[indices[i]], vertices[indices[(i + 1) % 3]]) < M2_MIN_SIGHT_EDGE) {
+        if (C3Vector::Distance(vertices[indices[i]], vertices[indices[(i + 1) % 3]]) < M2_MIN_SIGHT_EDGE) {
             return true;
         }
     }

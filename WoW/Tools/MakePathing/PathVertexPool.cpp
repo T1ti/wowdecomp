@@ -10,7 +10,7 @@ CPathVertexHash::CPathVertexHash() {
 void CPathVertexHash::Add(uint32_t hash) {
     uint32_t& slot = this->m_slots[hash % SLOTS];
     uint32_t index = this->m_next.Count();
-    *NewElement(this->m_next) = slot;
+    *TSNewElement(this->m_next) = slot;
     slot = index;
 }
 
@@ -62,15 +62,14 @@ uint32_t CPathVertexPool::Add(const C3Vector& vertex) {
         for (; entry != CPathVertexHash::END; entry = this->m_hash.Next(entry)) {
             const ENTRY& other = this->m_entries.m_data[entry];
 
-            if (other.floor != this->m_floor && fabsf(other.vertex.x - vertex.x) < VERTEX_MERGE_DISTANCE && fabsf(other.vertex.y - vertex.y) < VERTEX_MERGE_DISTANCE
-                && fabsf(other.vertex.z - vertex.z) < VERTEX_MERGE_DISTANCE) {
+            if (other.floor != this->m_floor && IsNearVertex(other.vertex, vertex, VERTEX_MERGE_DISTANCE)) {
                 *this->m_near.New() = entry;
             }
         }
     }
 
     uint32_t first = this->m_near.Count() ? this->FindFirst() : CPathVertexHash::END;
-    ENTRY* entry = NewElement(this->m_entries);
+    ENTRY* entry = TSNewElement(this->m_entries);
     entry->vertex = vertex;
     entry->floor = this->m_floor;
 
@@ -78,7 +77,7 @@ uint32_t CPathVertexPool::Add(const C3Vector& vertex) {
         entry->place = this->m_entries[first].place;
     } else {
         entry->place = this->m_vertices.Count();
-        *NewElement(this->m_vertices) = vertex;
+        *TSNewElement(this->m_vertices) = vertex;
     }
 
     this->m_hash.Add(CPathVertexHash::Hash(x, y, z));

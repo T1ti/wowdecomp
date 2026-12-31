@@ -2,12 +2,12 @@
 #include <cfloat>
 #include <cmath>
 #include <cstdlib>
+#include "Engine/Source/Tempest/cmath.h"
 #include "PathingRules.h"
 #include "PathObjectDef.h"
 #include "PathVertexPool.h"
 
 static const int32_t CELLS = PATHCELLS_PER_AREA_AXIS;
-static const double CELL_SIZE = PATH_AREA_SIZE / CELLS;
 
 // ---- The ground around the tile
 
@@ -31,10 +31,6 @@ void PATHGROUNDEDGES::AddTo(CPathCrc& crc, int32_t row, int32_t column) const {
     }
 }
 
-static int32_t Limit(int32_t value, int32_t low, int32_t high) {
-    return value < low ? low : value > high ? high : value;
-}
-
 void PATHGROUNDBORDER::Set(const PATHGROUND& ground, const PATHGROUNDEDGES* const (&neighbors)[3][3]) {
     for (int32_t side = 0; side < 2; side++) {
         // Beyond a high side lies the neighbor's first row or column, beyond a low one its last.
@@ -45,7 +41,7 @@ void PATHGROUNDBORDER::Set(const PATHGROUND& ground, const PATHGROUNDEDGES* cons
         for (int32_t i = -1; i <= CELLS; i++) {
             int32_t along = i < 0 ? 0 : i < CELLS ? 1 : 2; // the tile beside, or one of the two at the corners
             int32_t there = (i + CELLS) % CELLS;
-            int32_t nearest = Limit(i, 0, CELLS - 1);
+            int32_t nearest = Clamp(i, 0, CELLS - 1);
             const PATHGROUNDEDGES* rowNeighbor = neighbors[beyond][along];
             const PATHGROUNDEDGES* columnNeighbor = neighbors[along][beyond];
             this->rows[side][i + 1] = rowNeighbor ? rowNeighbor->rows[facing][there] : ground.height[own][nearest];
@@ -87,7 +83,7 @@ class CPathContactMaker {
         const CPathFloor* floor;
         TSGrowableArray<C4Plane> planes; // of its edges
         bool hasAllPlanes;
-        float ceiling; // n . p of its plane, raised by its room
+        C4Plane ceiling; // of the room over it
         uint32_t stamp; // the last leaf it is near to
     };
 
@@ -102,8 +98,8 @@ class CPathContactMaker {
         bool isMarked; // it goes
         bool isOut; // ... and does not count for those after it
 
-        double GetWayLength() const {
-            return sqrt(static_cast<double>(this->wayX) * this->wayX + static_cast<double>(this->wayY) * this->wayY);
+        float GetWayLength() const {
+            return CMath::sqrt_(this->wayX * this->wayX + this->wayY * this->wayY);
         }
     };
 
@@ -135,7 +131,7 @@ class CPathContactMaker {
 };
 
 int32_t CPathContactMaker::GetSquare(float distance) {
-    return Limit(static_cast<int32_t>(floor(distance * (CONTACT_SEARCH_SQUARES / MD_AREA_POLY_SIZE))), 0, CONTACT_SEARCH_SQUARES - 1);
+    return Clamp(static_cast<int32_t>(floor(distance * (CONTACT_SEARCH_SQUARES / MD_AREA_POLY_SIZE))), 0, CONTACT_SEARCH_SQUARES - 1);
 }
 
 CPathContactMaker::CPathContactMaker(int32_t x, int32_t y, const PATHTREE& tree, const PATHGROUND& ground, const PATHGROUNDBORDER& border, CPathFloorList& floors, CPathTileSight& sight)
@@ -146,12 +142,11 @@ CPathContactMaker::CPathContactMaker(int32_t x, int32_t y, const PATHTREE& tree,
     this->m_floors.SetCount(floors.Count());
 
     for (CPathFloor* source = floors.Head(); source; source = floors.Next(source), index++) {
-        const C3Vector& first = source->m_polygon[0];
         const CAaBox& box = source->m_box;
         FLOOR& floor = this->m_floors[index];
         floor.floor = source;
         floor.hasAllPlanes = true;
-        floor.ceiling = DotXZY(source->m_plane.n, C3Vector(first.x, first.y, first.z + PATH_ROOM));
+        floor.ceiling = GetRoomCeiling(source->m_plane.n, source->m_polygon[0]);
         floor.stamp = 0;
         GetEdgePlanes(source->m_polygon, RAISED_CORNER_FIRST, floor.planes);
 
@@ -161,7 +156,7 @@ CPathContactMaker::CPathContactMaker(int32_t x, int32_t y, const PATHTREE& tree,
 
         for (int32_t row = GetSquare(box.b.x - cornerX); row <= GetSquare(box.t.x - cornerX); row++) {
             for (int32_t column = GetSquare(box.b.y - cornerY); column <= GetSquare(box.t.y - cornerY); column++) {
-                *NewElement(this->m_squares[row][column]) = index;
+                *TSNewElement(this->m_squares[row][column]) = index;
             }
         }
     }
@@ -177,7 +172,7 @@ float CPathContactMaker::GetGround(int32_t row, int32_t column) const {
     }
 
     if (row < 0 || row >= CELLS) {
-        return this->m_border.rows[row < 0 ? 0 : 1][Limit(column, -1, CELLS) + 1];
+        return this->m_border.rows[row < 0 ? 0 : 1][Clamp(column, -1, CELLS) + 1];
     }
 
     return this->m_border.columns[column < 0 ? 0 : 1][row + 1];
@@ -211,7 +206,7 @@ void CPathContactMaker::FindNear(const CAaBox& box) {
                 }
 
                 floor.stamp = this->m_stamp;
-                *NewElement(this->m_near) = square.m_data[i];
+                *TSNewElement(this->m_near) = square.m_data[i];
             }
         }
     }
@@ -235,7 +230,7 @@ void CPathContactMaker::AddState(const CPathObjectDef* building, TSGrowableArray
 
     for (uint32_t i = 0; i < this->m_candidates.Count(); i++) {
         if (this->m_candidates[i].contact.floor->GetBuilding() == building) {
-            *NewElement(contacts) = this->m_candidates[i].contact;
+            *TSNewElement(contacts) = this->m_candidates[i].contact;
         }
     }
 }
@@ -271,21 +266,17 @@ void CPathContactMaker::AddLeaf(uint32_t index) {
         // From the leaf's cell nearest to the floor's graph point
         const CPathFloor* floor = this->m_floors[this->m_near[place]].floor;
         const C3Vector& point = floor->m_point;
-        double nearest = DBL_MAX;
+        float nearest = FLT_MAX;
         C3Vector from;
 
         for (int32_t i = 0; i < leaf.size; i++) {
-            double x = static_cast<double>(centersX[i]) - point.x;
-
             for (int32_t j = 0; j < leaf.size; j++) {
-                float height = this->m_ground.height[leaf.firstY + i][leaf.firstX + j];
-                double y = static_cast<double>(centersY[j]) - point.y;
-                double z = static_cast<double>(height) - point.z;
-                double distance = x * x + y * y + z * z;
+                C3Vector center(centersX[i], centersY[j], this->m_ground.height[leaf.firstY + i][leaf.firstX + j]);
+                float distance = (center - point).SquaredMag();
 
                 if (distance < nearest) {
                     nearest = distance;
-                    from = C3Vector(centersX[i], centersY[j], height);
+                    from = center;
                 }
             }
         }
@@ -302,7 +293,7 @@ void CPathContactMaker::AddLeaf(uint32_t index) {
         if (this->MeetFloor(leaf, square, from, candidate)) {
             candidate.wayX = candidate.contact.position.x - middleX;
             candidate.wayY = candidate.contact.position.y - middleY;
-            *NewElement(this->m_candidates) = candidate;
+            *TSNewElement(this->m_candidates) = candidate;
         }
     }
 }
@@ -337,7 +328,7 @@ bool CPathContactMaker::MeetFloor(const PATHLEAF& leaf, const CAaBox& square, co
         // The only place where the bake multiplies by the reciprocal
         float height = -(plane.n.x * from.x + plane.n.y * from.y + plane.d) * (1.0f / plane.n.z);
 
-        if (!(fabs(static_cast<double>(from.z) - height) <= CONTACT_MAX_HEIGHT)) {
+        if (!(fabsf(from.z - height) <= CONTACT_MAX_HEIGHT)) {
             return false;
         }
 
@@ -364,16 +355,16 @@ bool CPathContactMaker::MeetFloor(const PATHLEAF& leaf, const CAaBox& square, co
         return false;
     }
 
-    int32_t row = static_cast<int32_t>(::floor((position.x - this->m_y * PATH_AREA_SIZE) / CELL_SIZE));
-    int32_t column = static_cast<int32_t>(::floor((position.y - this->m_x * PATH_AREA_SIZE) / CELL_SIZE));
+    // The map's cell, as the client finds its own; from the tile's corner a point on a cell's side can get the other one.
+    int32_t row = static_cast<int32_t>(floorf(position.x * OO_COORD_TO_PATHCELL)) - this->m_y * CELLS;
+    int32_t column = static_cast<int32_t>(floorf(position.y * OO_COORD_TO_PATHCELL)) - this->m_x * CELLS;
     float height = GetPlaneHeight(plane, position.x, position.y);
     float ground = this->GetGround(row, column);
     position.z = ground > height ? ground : height;
     candidate.contact.edge = edge;
 
     // How far the point is counts along one axis only, most likely an oversight.
-    if (!(fabs(static_cast<double>(height) - from.z) <= CONTACT_MAX_STEP && static_cast<double>(position.z) - from.z <= CONTACT_MAX_STEP
-            && fabs(static_cast<double>(position.y) - from.y) <= CONTACT_MAX_SIDE)) {
+    if (!(fabsf(height - from.z) <= CONTACT_MAX_STEP && position.z - from.z <= CONTACT_MAX_STEP && fabsf(position.y - from.y) <= CONTACT_MAX_SIDE)) {
         return false;
     }
 
@@ -408,14 +399,8 @@ bool CPathContactMaker::FindWaterline(const PATHLEAF& leaf, const CAaBox& square
     CPathPolygon clipped;
 
     for (uint32_t i = 0; i < ARRSIZE(sides); i++) {
-        PATHCLIP_RESULT result = ClipPolygon(polygon, sides[i], CLIP_EPSILON, clipped);
-
-        if (result == PATHCLIP_OUTSIDE) {
+        if (ClipPolygonTo(polygon, sides[i], CLIP_EPSILON, clipped) == PATHCLIP_OUTSIDE) {
             return false;
-        }
-
-        if (result == PATHCLIP_CUT) {
-            polygon.Swap(clipped);
         }
     }
 
@@ -423,7 +408,7 @@ bool CPathContactMaker::FindWaterline(const PATHLEAF& leaf, const CAaBox& square
     const C3Vector* last = nullptr;
 
     for (uint32_t i = 0; i < polygon.Count(); i++) {
-        if (fabs(static_cast<double>(polygon[i].z) - leaf.liquidHeight) <= CLIP_EPSILON) {
+        if (fabsf(polygon[i].z - leaf.liquidHeight) <= CLIP_EPSILON) {
             first = first ? first : &polygon[i];
             last = &polygon[i];
         }
@@ -454,7 +439,7 @@ bool CPathContactMaker::IsCrossing(const FLOOR& floor, const C3Vector& start, co
     }
 
     const C4Plane& plane = floor.floor->m_plane;
-    return ClipLine(line, floor.ceiling - DotXYZ(plane.n, line[0]), floor.ceiling - DotXYZ(plane.n, line[1]))
+    return ClipLine(line, GetPlaneDistance(floor.ceiling, line[0]), GetPlaneDistance(floor.ceiling, line[1]))
         && ClipLine(line, GetPlaneDistance(plane, line[0]), GetPlaneDistance(plane, line[1]));
 }
 
@@ -496,7 +481,7 @@ void CPathContactMaker::KeepOnePerPlace() {
             for (; other != CPathVertexHash::END; other = places.Next(other)) {
                 const CANDIDATE& there = this->m_candidates[other];
 
-                if (other < first && !there.isOut && GetVertexDistance(position, there.contact.position) < CONTACT_MERGE_DISTANCE && this->IsTouching(candidate.contact.leaf, there.contact.leaf)) {
+                if (other < first && !there.isOut && C3Vector::Distance(position, there.contact.position) < CONTACT_MERGE_DISTANCE && this->IsTouching(candidate.contact.leaf, there.contact.leaf)) {
                     first = other;
                 }
             }
@@ -524,8 +509,8 @@ void CPathContactMaker::DropRedundant() {
     };
 
     struct DIRECTION {
-        double x;
-        double y;
+        float x;
+        float y;
         STATE state;
         uint32_t next; // of the same floor
     };
@@ -544,7 +529,7 @@ void CPathContactMaker::DropRedundant() {
     for (uint32_t i = count; i; i--) {
         const CANDIDATE& candidate = this->m_candidates[i - 1];
         DIRECTION& direction = directions[i - 1];
-        double length = candidate.GetWayLength();
+        float length = candidate.GetWayLength();
         direction.state = STATE_NONE;
 
         if (length > CONTACT_MIN_WAY) {

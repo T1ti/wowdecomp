@@ -1,4 +1,5 @@
 #include "PathModel.h"
+#include <cfloat>
 #include <cstddef>
 #include "Engine/Source/Model2/M2Data.h"
 #include "PathData.h"
@@ -7,8 +8,8 @@
 static_assert(offsetof(M2Data, bounds) == 0xA0 && offsetof(M2Data, collisionBounds) == 0xBC && offsetof(M2Data, collisionIndices) == 0xD8, "MD20");
 
 bool CPathModel::IsNarrow() const {
-    // In double precision: a width just under the limit must not round up to it.
-    return static_cast<double>(this->m_box.t.x) - this->m_box.b.x < M2_MIN_WIDTH || static_cast<double>(this->m_box.t.y) - this->m_box.b.y < M2_MIN_WIDTH;
+    C3Vector size = this->m_box.Diagonal();
+    return size.x < M2_MIN_WIDTH || size.y < M2_MIN_WIDTH;
 }
 
 template <class T>
@@ -55,9 +56,10 @@ bool CPathModel::Load() {
 
     if (this->m_indices.Count()) {
         CAaBox& box = *this->m_info.boxes.New();
+        box.Set(FLT_MAX, -FLT_MAX);
 
         for (uint32_t i = 0; i < this->m_indices.Count(); i++) {
-            PATHRESOURCEINFO::AddVertex(box, this->m_vertices[this->m_indices[i]], !i);
+            box.Enclose(this->m_vertices[this->m_indices[i]]);
         }
     }
 

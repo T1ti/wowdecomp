@@ -15,14 +15,12 @@ static_assert(sizeof(SMLiquidChunkDesc) == 12 && sizeof(SMLiquidInstance) == 24,
 
 // Later than 3.3.5: the chunk's holes are an 8 x 8 mask in place of its height and normal offsets.
 static const uint32_t MCNK_HIGH_RESOLUTION_HOLES = 0x10000;
-static const int32_t HOLES_PER_CHUNK_AXIS = 4;
-static const int32_t CELLS_PER_HOLE = TERRAIN_TILES_PER_CHUNK_AXIS / HOLES_PER_CHUNK_AXIS;
 // The legacy liquids of a chunk: water, ocean, magma, slime (SMChunk::LIQUID_WATER and the three bits after it)
 static const uint32_t MCLQ_LIQUID_TYPES = 4;
 
 // ---- Names
 
-static bool ReadName(const PATHCHUNK& names, uint32_t offset, char* name) {
+static bool ReadName(const IFFCHUNK& names, uint32_t offset, char* name) {
     if (offset >= names.size) {
         return false;
     }
@@ -73,8 +71,8 @@ struct PATHCHUNKLIQUIDS {
 
     // tileHeights: the tile's first vertex, in rows of stride
     void AddTile(int32_t row, int32_t column, const float* tileHeights, int32_t stride);
-    bool ReadLegacy(const PATHCHUNK& mcnk, const SMChunk& header);
-    bool Read(const PATHCHUNK& mh2o, int32_t chunkX, int32_t chunkY);
+    bool ReadLegacy(const IFFCHUNK& mcnk, const SMChunk& header);
+    bool Read(const IFFCHUNK& mh2o, int32_t chunkX, int32_t chunkY);
     void SetTerrain(int32_t chunkX, int32_t chunkY, PATHTERRAIN& terrain) const;
 };
 
@@ -90,7 +88,7 @@ void PATHCHUNKLIQUIDS::AddTile(int32_t row, int32_t column, const float* tileHei
 
 // CMapChunk::CreateLiquids: a chunk has an SMLiquidChunk for each of its flags, back to back. Oceans have their
 // heights in the vertices like the others.
-bool PATHCHUNKLIQUIDS::ReadLegacy(const PATHCHUNK& mcnk, const SMChunk& header) {
+bool PATHCHUNKLIQUIDS::ReadLegacy(const IFFCHUNK& mcnk, const SMChunk& header) {
     // Without liquid some files have an empty MCLQ, some none.
     if (header.sizeLiquid <= offsetof(SIffChunk, data)) {
         return true;
@@ -132,7 +130,7 @@ bool PATHCHUNKLIQUIDS::ReadLegacy(const PATHCHUNK& mcnk, const SMChunk& header) 
     return true;
 }
 
-bool PATHCHUNKLIQUIDS::Read(const PATHCHUNK& mh2o, int32_t chunkX, int32_t chunkY) {
+bool PATHCHUNKLIQUIDS::Read(const IFFCHUNK& mh2o, int32_t chunkX, int32_t chunkY) {
     if (!mh2o.data) {
         return true;
     }
@@ -203,7 +201,7 @@ void PATHCHUNKLIQUIDS::SetTerrain(int32_t chunkX, int32_t chunkY, PATHTERRAIN& t
                 continue;
             }
 
-            double sum = 0.0;
+            float sum = 0.0f;
             int32_t count = 0;
 
             for (int32_t i = 0; i < 4; i++) {
@@ -225,7 +223,7 @@ void PATHCHUNKLIQUIDS::SetTerrain(int32_t chunkX, int32_t chunkY, PATHTERRAIN& t
 // ---- Terrain
 
 // Null when it is sound
-static const char* ReadTerrainChunk(const PATHCHUNK& mcnk, int32_t chunkX, int32_t chunkY, const PATHCHUNK& mh2o, bool isSplit, PATHTERRAIN& terrain) {
+static const char* ReadTerrainChunk(const IFFCHUNK& mcnk, int32_t chunkX, int32_t chunkY, const IFFCHUNK& mh2o, bool isSplit, PATHTERRAIN& terrain) {
     const SMChunk* header = mcnk.Get<SMChunk>(0);
 
     if (!header) {
@@ -233,8 +231,8 @@ static const char* ReadTerrainChunk(const PATHCHUNK& mcnk, int32_t chunkX, int32
     }
 
     // MCVT is the first of its chunks; the sizes of some after it are wrong.
-    CPathChunkReader reader(mcnk.data + sizeof(SMChunk), mcnk.size - sizeof(SMChunk));
-    PATHCHUNK mcvt;
+    CIffReader reader(mcnk.data + sizeof(SMChunk), mcnk.size - sizeof(SMChunk));
+    IFFCHUNK mcvt;
 
     while (reader.Next(mcvt) && mcvt.token != SIffChunk::TOKEN_MCVT) {
     }
@@ -265,7 +263,7 @@ static const char* ReadTerrainChunk(const PATHCHUNK& mcnk, int32_t chunkX, int32
     if (!isSplit || !(header->flags & MCNK_HIGH_RESOLUTION_HOLES)) {
         for (int32_t row = 0; row < TERRAIN_TILES_PER_CHUNK_AXIS; row++) {
             for (int32_t column = 0; column < TERRAIN_TILES_PER_CHUNK_AXIS; column++) {
-                int32_t hole = row / CELLS_PER_HOLE * HOLES_PER_CHUNK_AXIS + column / CELLS_PER_HOLE;
+                int32_t hole = row / TERRAIN_TILES_PER_HOLE_AXIS * TERRAIN_HOLES_PER_CHUNK_AXIS + column / TERRAIN_TILES_PER_HOLE_AXIS;
                 terrain.holes[firstRow + row][firstColumn + column] = (header->holes >> hole & 1) != 0;
             }
         }
@@ -294,9 +292,9 @@ PATHTERRAIN* CPathArea::TakeTerrain() {
 }
 
 // mcnks: room for an area's, null when they do not matter
-bool CPathArea::ReadChunks(const CPathData& file, PATHCHUNK* mcnks, uint32_t& mcnkCount, PATHCHUNK& mh2o) {
-    CPathChunkReader reader(file.m_data, file.m_size);
-    PATHCHUNK chunk;
+bool CPathArea::ReadChunks(const CPathData& file, IFFCHUNK* mcnks, uint32_t& mcnkCount, IFFCHUNK& mh2o) {
+    CIffReader reader(file.m_data, file.m_size);
+    IFFCHUNK chunk;
     mcnkCount = 0;
 
     while (reader.Next(chunk)) {
@@ -344,9 +342,9 @@ bool CPathArea::ReadChunks(const CPathData& file, PATHCHUNK* mcnks, uint32_t& mc
 
 PATHAREA_RESULT CPathArea::Load(const char* map, int32_t x, int32_t y) {
     char name[PATHDATA_MAX_NAME];
-    PATHCHUNK mcnks[MAP_CHUNKS_PER_AREA];
-    PATHCHUNK mh2o;
-    PATHCHUNK unused;
+    IFFCHUNK mcnks[MAP_CHUNKS_PER_AREA];
+    IFFCHUNK mh2o;
+    IFFCHUNK unused;
     uint32_t mcnkCount = 0;
     uint32_t unusedCount;
 
@@ -415,9 +413,9 @@ bool CPathMapHeader::Load(const char* map) {
     CPathCrc crc;
     crc.Add(file.m_data, file.m_size);
     this->m_crc = crc.Get();
-    CPathChunkReader reader(file.m_data, file.m_size);
-    PATHCHUNK chunk;
-    PATHCHUNK names;
+    CIffReader reader(file.m_data, file.m_size);
+    IFFCHUNK chunk;
+    IFFCHUNK names;
     const SMMapHeader* header = nullptr;
     const SMAreaInfo* infos = nullptr;
     const SMMapObjDef* def = nullptr;

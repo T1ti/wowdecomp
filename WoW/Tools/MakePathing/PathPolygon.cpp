@@ -19,66 +19,32 @@ void CPathPolygon::RemoveVertex(uint32_t index) {
 }
 
 void CPathPolygon::Swap(CPathPolygon& other) {
-    uint32_t alloc = this->m_alloc;
-    uint32_t count = this->m_count;
-    C3Vector* data = this->m_data;
-    this->m_alloc = other.m_alloc;
-    this->m_count = other.m_count;
-    this->m_data = other.m_data;
-    other.m_alloc = alloc;
-    other.m_count = count;
-    other.m_data = data;
+    TSSwap(this->m_alloc, other.m_alloc);
+    TSSwap(this->m_count, other.m_count);
+    TSSwap(this->m_data, other.m_data);
 }
 
 // ---- Tests
 
-double GetPolygonArea(const CPathPolygon& polygon) {
+C3Vector GetPolygonCross(const CPathPolygon& polygon) {
     // From the first corner: the coordinates of a map are large.
-    const C3Vector& origin = polygon[0];
-    double x = 0.0;
-    double y = 0.0;
-    double z = 0.0;
+    C3Vector sum;
 
     for (uint32_t i = 1; i + 1 < polygon.Count(); i++) {
-        const C3Vector& p = polygon[i];
-        const C3Vector& q = polygon[i + 1];
-        double ax = static_cast<double>(p.x) - origin.x;
-        double ay = static_cast<double>(p.y) - origin.y;
-        double az = static_cast<double>(p.z) - origin.z;
-        double bx = static_cast<double>(q.x) - origin.x;
-        double by = static_cast<double>(q.y) - origin.y;
-        double bz = static_cast<double>(q.z) - origin.z;
-        x += ay * bz - az * by;
-        y += az * bx - ax * bz;
-        z += ax * by - ay * bx;
+        sum += C3Vector::Cross(polygon[i] - polygon[0], polygon[i + 1] - polygon[0]);
     }
 
-    return 0.5 * sqrt(x * x + y * y + z * z);
+    return sum;
 }
 
-double GetVertexDistance(const C3Vector& a, const C3Vector& b) {
-    double x = static_cast<double>(a.x) - b.x;
-    double y = static_cast<double>(a.y) - b.y;
-    double z = static_cast<double>(a.z) - b.z;
-    return sqrt(x * x + y * y + z * z);
+float GetPolygonArea(const CPathPolygon& polygon) {
+    return GetPolygonCross(polygon).Mag() * 0.5f;
 }
 
-double GetPolygonNormalZ(const CPathPolygon& polygon) {
-    double x = 0.0;
-    double y = 0.0;
-    double z = 0.0;
-
-    // Newell's sums
-    for (uint32_t i = 0; i < polygon.Count(); i++) {
-        const C3Vector& p = polygon[i];
-        const C3Vector& q = polygon.GetNext(i);
-        x += (static_cast<double>(p.y) - q.y) * (static_cast<double>(p.z) + q.z);
-        y += (static_cast<double>(p.z) - q.z) * (static_cast<double>(p.x) + q.x);
-        z += (static_cast<double>(p.x) - q.x) * (static_cast<double>(p.y) + q.y);
-    }
-
-    double length = sqrt(x * x + y * y + z * z);
-    return length > 1e-30 ? z / length : 0.0;
+float GetPolygonNormalZ(const CPathPolygon& polygon) {
+    C3Vector cross = GetPolygonCross(polygon);
+    float length = cross.Mag();
+    return length > 0.0f ? cross.z / length : 0.0f;
 }
 
 // ---- Planes
@@ -202,17 +168,13 @@ bool GetSurfacePoint(const CPathPolygon& polygon, bool made, C3Vector& point) {
     return true;
 }
 
+C4Plane GetRoomCeiling(const C3Vector& normal, const C3Vector& corner) {
+    return MakePlane(-normal.x, -normal.y, -normal.z, DotXZY(normal, C3Vector(corner.x, corner.y, corner.z + PATH_ROOM)));
+}
+
 void GetEdgePlanes(const CPathPolygon& polygon, RAISED_CORNER raised, TSGrowableArray<C4Plane>& planes) {
     uint32_t count = polygon.Count();
-    double turn = 0.0;
-
-    for (uint32_t i = 0; i < count; i++) {
-        const C3Vector& p = polygon.GetPrevious(i);
-        const C3Vector& q = polygon[i];
-        turn += static_cast<double>(p.x) * q.y - static_cast<double>(q.x) * p.y;
-    }
-
-    float sign = turn > 0.0 ? 1.0f : -1.0f;
+    float sign = GetPolygonCross(polygon).z > 0.0f ? 1.0f : -1.0f;
     planes.SetCount(count);
 
     for (uint32_t i = 0; i < count; i++) {
@@ -223,7 +185,7 @@ void GetEdgePlanes(const CPathPolygon& polygon, RAISED_CORNER raised, TSGrowable
         float ex = b.x - a.x;
         float ey = b.y - a.y;
 
-        if (static_cast<double>(ex) * ex + static_cast<double>(ey) * ey <= 1e-12) {
+        if (ex * ex + ey * ey <= 1e-12f) {
             continue;
         }
 
@@ -283,7 +245,7 @@ PATHCLIP_RESULT ClipPolygon(const CPathPolygon& polygon, const C4Plane& plane, f
         }
     }
 
-    return result.Count() >= 3 && GetPolygonArea(result) > 1e-9 ? PATHCLIP_CUT : PATHCLIP_OUTSIDE;
+    return result.Count() >= 3 && GetPolygonArea(result) > 1e-9f ? PATHCLIP_CUT : PATHCLIP_OUTSIDE;
 }
 
 bool FinishPolygon(CPathPolygon& polygon, bool isCutPart) {
@@ -293,7 +255,7 @@ bool FinishPolygon(CPathPolygon& polygon, bool isCutPart) {
 
     // The edge there is after a corner went is tested next; a short closing edge loses the first corner.
     for (uint32_t i = 0; i < polygon.Count() && polygon.Count() >= 3;) {
-        if (GetVertexDistance(polygon[i], polygon.GetNext(i)) < POLYGON_MIN_EDGE) {
+        if (C3Vector::Distance(polygon[i], polygon.GetNext(i)) < POLYGON_MIN_EDGE) {
             polygon.RemoveVertex(i + 1 == polygon.Count() ? 0 : i + 1);
         } else {
             i++;

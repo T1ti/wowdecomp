@@ -6,6 +6,7 @@
 
 #include <cstdint>
 #include "PathData.h"
+#include "WoW/Common/IffFile.h"
 #include "WoW/Common/MapDefs.h"
 #include "WoW/Source/WorldClient/CMap.h"
 
@@ -20,7 +21,7 @@ struct PATHTERRAIN {
     bool wet[AREA_CELLS][AREA_CELLS];
     // A wet cell's: the mean of its vertices, but for those whose own cell (the one they are the first vertex of) is
     // dry. A vertex on a chunk's far sides always counts.
-    double liquidHeight[AREA_CELLS][AREA_CELLS];
+    float liquidHeight[AREA_CELLS][AREA_CELLS];
 };
 
 enum PATHAREA_RESULT {
@@ -33,9 +34,9 @@ enum PATHAREA_RESULT {
 template <class T>
 class CPathDefs {
     public:
-    PATHCHUNK m_names; // MWMO, MMDX
-    PATHCHUNK m_nameOffsets; // MWID, MMID
-    PATHCHUNK m_defs;
+    IFFCHUNK m_names; // MWMO, MMDX
+    IFFCHUNK m_nameOffsets; // MWID, MMID
+    IFFCHUNK m_defs;
 
     uint32_t Count() const {
         return this->m_defs.size / sizeof(T);
@@ -68,7 +69,7 @@ class CPathArea {
     CPathData m_objects; // _obj0
     PATHTERRAIN* m_terrain = nullptr;
 
-    bool ReadChunks(const CPathData& file, PATHCHUNK* mcnks, uint32_t& mcnkCount, PATHCHUNK& mh2o);
+    bool ReadChunks(const CPathData& file, IFFCHUNK* mcnks, uint32_t& mcnkCount, IFFCHUNK& mh2o);
 };
 
 class CPathMapHeader {
