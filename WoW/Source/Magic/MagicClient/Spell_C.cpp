@@ -899,7 +899,7 @@ bool PendingSpellCast::IsCharmedUnitCast() const {
     }
 
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
-    const WOWGUID& controlled = player->GetCharm().m_guid ? player->GetCharm() : player->GetSummon();
+    const WOWGUID& controlled = player->GetCharmOrSummon();
     return controlled == this->m_data.m_caster;
 }
 
@@ -1547,12 +1547,7 @@ int32_t Packet_SMSG_SPELL_FAILURE(void* param, NETMESSAGE msgId, uint32_t time, 
         unit->SpellInterrupted(cast->m_data.m_castCount, cast->m_data.m_spellId);
     }
 
-    CGUnit_C* casterUnit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(cast->m_data.m_caster, TYPE_UNIT, __FILE__, __LINE__));
-
-    if (casterUnit) {
-        HandleSpellFailedOrGo(casterUnit, cast, &spell, reason);
-        FinishPendingSpellCast(cast, &spell, casterUnit);
-    }
+    Spell_C_FailPendingCast(cast, &spell, reason);
 
     return 1;
 }
@@ -1564,7 +1559,7 @@ int32_t Packet_SMSG_PET_CAST_FAILED(void* param, NETMESSAGE msgId, uint32_t time
     WOWGUID pet;
 
     if (player) {
-        pet = player->GetCharm().m_guid ? player->GetCharm() : player->GetSummon();
+        pet = player->GetCharmOrSummon();
     } else {
         pet = WOWGUID();
     }
@@ -2403,7 +2398,7 @@ void PendingSpellCast::OnSpellGo(CDataStore* msg) {
     }
 
     if (unit) {
-        const WOWGUID& controller = unit->IsCharmed() ? unit->GetCharmedBy() : unit->m_unit->unitFieldSummonedby;
+        const WOWGUID& controller = unit->GetCharmerOrSummoner();
 
         if (controller == ClntObjMgrGetActivePlayer()) {
             int32_t recovery = spell.m_recoveryTime;
@@ -3554,11 +3549,7 @@ int32_t SpellRec::GetCastTime(const SpellRec* spell, BOOL isPet, BOOL isUnit, BO
 
     if (!(spell->m_attributes & (SPELL_ATTR0::SPELL_ATTR0_IS_ABILITY | SPELL_ATTR0::SPELL_ATTR0_IS_TRADESKILL)) && !(spell->m_attributesExC & SPELL_ATTR3::SPELL_ATTR3_IGNORE_CASTER_MODIFIERS)) {
         if (isPet && unit) {
-            const WOWGUID* guid = &unit->GetCharm();
-
-            if (!*guid) {
-                guid = &unit->GetSummon();
-            }
+            const WOWGUID* guid = &unit->GetCharmOrSummon();
 
             unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(*guid, TYPE_UNIT, __FILE__, __LINE__));
         }
@@ -5362,11 +5353,7 @@ void Spell_C_CancelAura(const SpellRec* spell, CGUnit_C* unit, int32_t auraIndex
             continue;
         }
 
-        const WOWGUID* controlled = &unit->GetCharm();
-
-        if (!*controlled) {
-            controlled = &unit->GetSummon();
-        }
+        const WOWGUID* controlled = &unit->GetCharmOrSummon();
 
         if (controlled->m_guid == unit->GetTransportGUID()) {
             WOWGUID transport = { unit->GetTransportGUID() };
@@ -5598,12 +5585,7 @@ void Spell_C_CancelSpell(PendingSpellCast* cast, bool stopRecast, bool notifySer
         }
     }
 
-    CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(cast->m_data.m_caster, TYPE_UNIT, __FILE__, __LINE__));
-
-    if (unit) {
-        HandleSpellFailedOrGo(unit, cast, &spell, reason);
-        FinishPendingSpellCast(cast, &spell, unit);
-    }
+    Spell_C_FailPendingCast(cast, &spell, reason);
 
     if (stopRecast) {
         CGTradeSkillInfo::StopRecast();
@@ -5731,12 +5713,7 @@ int32_t Packet_SMSG_SPELL_FAILED_OTHER(void* param, NETMESSAGE msgId, uint32_t t
 
     PendingSpellCast local;
     PendingSpellCast* cast = FindPendingSpellCast(caster, &local, castCount, spellId, caster);
-    CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(cast->m_data.m_caster, TYPE_UNIT, __FILE__, __LINE__));
-
-    if (unit) {
-        HandleSpellFailedOrGo(unit, cast, &spell, reason);
-        FinishPendingSpellCast(cast, &spell, unit);
-    }
+    Spell_C_FailPendingCast(cast, &spell, reason);
 
     return 1;
 }
@@ -6476,12 +6453,7 @@ void Spell_C_SpellFailed(PendingSpellCast* cast, const SpellRec* spell, int32_t 
     }
 
     if (reason == SPELL_FAILED_DONT_REPORT) {
-        CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(cast->m_data.m_caster, TYPE_UNIT, __FILE__, __LINE__));
-
-        if (unit) {
-            HandleSpellFailedOrGo(unit, cast, spell, SpellCastResult::SPELL_FAILED_DONT_REPORT);
-            FinishPendingSpellCast(cast, spell, unit);
-        }
+        Spell_C_FailPendingCast(cast, spell, SpellCastResult::SPELL_FAILED_DONT_REPORT);
 
         return;
     }
@@ -7845,7 +7817,7 @@ void Spell_C::SendPendingCast(PendingSpellCast* cast, bool hideVisuals) {
     }
 
     if (caster->m_movement->m_flags & MOVEMENTFLAG_FLYING) {
-        if ((static_cast<int32_t>(caster->m_unit->unitFieldMountdisplayid) > 0 && (caster->m_mountDisplayId <= 0 || (caster->m_clientFlags & UNIT_CLIENT_FLAGS::UNIT_CLIENT_FLAG_DISMOUNT_PENDING))) || caster->m_shapeshiftSuppressed) {
+        if ((static_cast<int32_t>(caster->m_unit->unitFieldMountdisplayid) > 0 && !caster->IsMounted()) || caster->m_shapeshiftSuppressed) {
             if ((spell.m_attributesEx & (SPELL_ATTR1::SPELL_ATTR1_IS_CHANNELLED | SPELL_ATTR1::SPELL_ATTR1_IS_SELF_CHANNELLED)) && (spell.m_channelInterruptFlags & SpellRec::ChannelInterruptFlags::CHANNEL_MOVEMENT_OR_TURN_MASK)) {
                 Spell_C_SpellFailed(cast, &spell, SPELL_FAILED_MOVING, -1, -1, false);
                 return;
@@ -9492,7 +9464,7 @@ int32_t Spell_C_SendDelayedMissileTrajectoryCast(CGUnit_C* unit) {
         return 0;
     }
 
-    if (unit->m_obj->m_guid != CGUnit_C::s_activeMover) {
+    if (!unit->IsActiveMover()) {
         s_delayedMissileTrajectoryCast = nullptr;
         return 0;
     }

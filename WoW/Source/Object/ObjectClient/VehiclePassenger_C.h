@@ -180,6 +180,7 @@ class CVehiclePassenger_C {
     CGUnit_C* GetUnit() const { return this->m_unit; }
     void StartMirroringVehicleAnims();
     void Uninit();
+    bool StopMirroringVehicleAnims();
     void Update(uint32_t time);
     void UpdateBlend(uint32_t time, VehicleSeatRec* seatRec);
     int32_t UpdateState(CGUnit_C* vehicle, VehicleSeatRec* seatRec, uint32_t time);

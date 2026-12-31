@@ -1075,7 +1075,7 @@ void CVehicleCamera_C::Update(uint32_t time) {
         return;
     }
 
-    if ((this->m_flags & CAMERA_FLAGS::FLAG_FACING_INTERPOLATION) && this->m_unit->m_obj->m_guid == CGUnit_C::s_activeMover) {
+    if ((this->m_flags & CAMERA_FLAGS::FLAG_FACING_INTERPOLATION) && this->m_unit->IsActiveMover()) {
         CGCamera* camera = CGWorldFrame::GetActiveCamera();
         CGInputControl* input = CGInputControl::GetActive();
 

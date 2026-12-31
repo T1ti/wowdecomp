@@ -1406,7 +1406,7 @@ void CGCamera::UpdateTargetFacing(CGObject_C* target, float& yaw, float& pitch, 
         unit->UpdateSmoothFacing(nullptr);
         facing = this->GetChaseFacing(unit);
 
-        if (unit->m_obj->m_guid != CGUnit_C::s_activeMover && !this->m_vehicleCamera) {
+        if (!unit->IsActiveMover() && !this->m_vehicleCamera) {
             facing = this->SmoothTargetFacing(facing, moved);
         }
     } else {
@@ -2060,7 +2060,7 @@ void CGCamera::SetVehicleZoomEnabled(BOOL enabled, float duration, int32_t anima
 BOOL CGCamera::ShouldSmoothPitch(float minPitch, float maxPitch) {
     CGObject_C* target = ClntObjMgrObjectPtr(this->m_targetGUID, TYPE_UNIT, __FILE__, __LINE__);
 
-    return target && !(this->m_state & STATE_FLAGS::STATE_FREE_LOOK) && s_cvCameraSmoothPitch->m_intValue && !(static_cast<CGUnit_C*>(target)->m_movement->m_flags & MOVEMENTFLAG_SWIMMING_OR_FLYING_MASK) && (minPitch > this->m_pitch || maxPitch < this->m_pitch);
+    return target && !(this->m_state & STATE_FLAGS::STATE_FREE_LOOK) && s_cvCameraSmoothPitch->m_intValue && !static_cast<CGUnit_C*>(target)->m_movement->IsSwimmingOrFlying() && (minPitch > this->m_pitch || maxPitch < this->m_pitch);
 }
 
 // VERIFY: d2778348 manual
@@ -2376,8 +2376,7 @@ void CGCamera::CalcTargetCamera(CGObject_C* target, uint32_t time) {
 
         swimming = unit->m_movement->m_flags & MOVEMENTFLAG_SWIMMING;
 
-        CMoveSpline* spline = unit->m_movement->m_spline;
-        int32_t splineControlled = spline && !(spline->flags & SPLINEFLAG_NO_SPLINE) ? 1 : 0;
+        int32_t splineControlled = unit->IsOnSpline() ? 1 : 0;
 
         unitPitch = unit->GetPitch();
         this->UpdateMountHeightOrOffset(unit);

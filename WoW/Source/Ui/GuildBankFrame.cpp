@@ -31,6 +31,7 @@
 #include "WoW/Source/UIUtil/Tooltip.h"
 #include "WoW/Common/ComponentCore/CharacterComponent.h"
 #include "WoW/Source/Net/Types.h"
+#include "Engine/Source/Os/TimeManager.h"
 
 // STATIC: 0x00C1DC10
 WOWGUID CGGuildBankInfo::m_banker;
@@ -1049,8 +1050,8 @@ static int32_t Script_GetGuildBankMoneyTransaction(lua_State* L) {
 
     lua_pushnumber(L, entry->m_money);
     int32_t age = static_cast<int32_t>(static_cast<uint32_t>(::time(nullptr)) - entry->m_time);
-    int32_t years = age / 3600 / 8760;
-    int32_t hours = age / 3600 % 8760;
+    int32_t years = age / TIME_SECONDS_PER_HOUR / 8760;
+    int32_t hours = age / TIME_SECONDS_PER_HOUR % 8760;
     int32_t months = hours / 720;
     hours %= 720;
     int32_t days = hours / 24;
@@ -1573,8 +1574,8 @@ static int32_t Script_GetGuildBankTransaction(lua_State* L) {
     }
 
     int32_t age = static_cast<int32_t>(static_cast<uint32_t>(::time(nullptr)) - entry->m_time);
-    int32_t years = age / 3600 / 8760;
-    int32_t hours = age / 3600 % 8760;
+    int32_t years = age / TIME_SECONDS_PER_HOUR / 8760;
+    int32_t hours = age / TIME_SECONDS_PER_HOUR % 8760;
     int32_t months = hours / 720;
     hours %= 720;
     int32_t days = hours / 24;

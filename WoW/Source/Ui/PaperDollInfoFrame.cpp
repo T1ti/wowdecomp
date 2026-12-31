@@ -806,7 +806,7 @@ int32_t CGCharacterInfo::PutItemInBag(uint32_t slot) {
 // OFFSET: 0x005E8FE0
 int32_t CGCharacterInfo::CalculateInventoryAlertStatus(CGPlayer_C* player, uint32_t slot) {
     if (s_inventoryAlertSlots[slot] == -1) {
-        if (player->m_obj->m_guid != ClntObjMgrGetActivePlayer()) {
+        if (!player->IsActivePlayer()) {
             return 0;
         }
 
@@ -1601,7 +1601,7 @@ static int32_t Script_GetInventoryItemQuality(lua_State* L) {
         WOWGUID none = WOWGUID();
         stats = g_itemDBCache.GetRecord(item->m_obj->m_entryID, none, nullptr, nullptr, false);
     } else {
-        if (unit->m_obj->m_guid != ClntObjMgrGetActivePlayer()) {
+        if (!unit->IsActivePlayer()) {
             lua_pushnil(L);
             return 1;
         }

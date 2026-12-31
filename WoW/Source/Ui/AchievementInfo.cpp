@@ -28,6 +28,7 @@
 #include "WoW/Source/Ui/ChatFrame.h"
 #include "WoW/Source/UIUtil/Tooltip.h"
 #include "WoW/Common/WowTime.h"
+#include "Engine/Source/Os/TimeManager.h"
 
 // STATIC: 0x00ACFD98
 TSList<CLIENT_ACHIEVEMENT_CRITERIA, TSGetLink<CLIENT_ACHIEVEMENT_CRITERIA>> s_criteria;
@@ -789,7 +790,7 @@ uint64_t CGAchievementInfo::BuildOutputString(char* buffer, int32_t size, uint64
         result = sum;
 
         if (criteria && (flags & ACHIEVEMENT_FLAGS::ACHIEVEMENT_FLAG_AVERAGE_PER_DAY)) {
-            uint32_t days = static_cast<uint32_t>(::time(nullptr) - criteria->m_timer2) / 86400;
+            uint32_t days = static_cast<uint32_t>(::time(nullptr) - criteria->m_timer2) / TIME_SECONDS_PER_DAY;
 
             if (days) {
                 perDay = static_cast<float>(sum) / static_cast<float>(days);
@@ -847,7 +848,7 @@ uint64_t CGAchievementInfo::BuildOutputString(char* buffer, int32_t size, uint64
         }
 
         if (flags & ACHIEVEMENT_FLAGS::ACHIEVEMENT_FLAG_AVERAGE_PER_DAY) {
-            uint32_t days = static_cast<uint32_t>(::time(nullptr) - criteria->m_timer2) / 86400;
+            uint32_t days = static_cast<uint32_t>(::time(nullptr) - criteria->m_timer2) / TIME_SECONDS_PER_DAY;
 
             if (days) {
                 perDay = static_cast<float>(result) / static_cast<float>(days);

@@ -369,7 +369,7 @@ BOOL CGRaidInfo::IsPetInRaid(const WOWGUID& guid, int32_t* index) {
         bool match;
 
         if (player) {
-            const WOWGUID& pet = player->GetCharm() ? player->GetCharm() : player->GetSummon();
+            const WOWGUID& pet = player->GetCharmOrSummon();
             match = pet == guid;
         } else {
             match = (member->m_stats.m_flags & CGPartyMemberState::MEMBER_FLAG_CONNECTED) && member->m_stats.m_pet.m_guid == guid;
@@ -842,7 +842,7 @@ void CGRaidInfo::UpdateRoster(const WOWGUID* guids, const uint32_t* subgroups, c
             continue;
         }
 
-        const WOWGUID& petGuid = unit->GetCharm().m_guid ? unit->GetCharm() : unit->GetSummon();
+        const WOWGUID& petGuid = unit->GetCharmOrSummon();
 
         if (petGuid) {
             CGUnit_C* pet = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(petGuid, TYPE_UNIT, __FILE__, __LINE__));
@@ -862,7 +862,7 @@ void CGRaidInfo::UpdateRoster(const WOWGUID* guids, const uint32_t* subgroups, c
 
         if (unit) {
             unit->RegisterScript(CGUnit_C::SCRIPT_REGISTRATION_RAID);
-            const WOWGUID& petGuid = unit->GetCharm().m_guid ? unit->GetCharm() : unit->GetSummon();
+            const WOWGUID& petGuid = unit->GetCharmOrSummon();
             CGUnit_C* pet = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(petGuid, TYPE_UNIT, __FILE__, __LINE__));
 
             if (pet) {
@@ -976,7 +976,7 @@ BOOL CGRaidInfo::IsPlayerOrPetInRaid(const WOWGUID& guid) {
         CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(member->m_guid, TYPE_PLAYER, __FILE__, __LINE__));
 
         if (player) {
-            const WOWGUID& pet = player->GetCharm() ? player->GetCharm() : player->GetSummon();
+            const WOWGUID& pet = player->GetCharmOrSummon();
 
             if (pet == guid) {
                 return 1;

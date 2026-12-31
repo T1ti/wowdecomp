@@ -351,7 +351,7 @@ bool CGUnit_C::IsAlteredFormTransitionPreventingMovement() const {
         return true;
     }
 
-    if (!this->IsPossessed() && this->m_obj->m_guid != ClntObjMgrGetActivePlayer()) {
+    if (!this->IsPossessed() && !this->IsActivePlayer()) {
         return true;
     }
 
@@ -722,7 +722,7 @@ uint32_t CGUnit_C::IsVehicleCurrentlyUnstoppable() const {
         return 0;
     }
 
-    return vehicle->m_flags & ((this->m_movement->m_flags & MOVEMENTFLAG_SWIMMING_OR_FLYING_MASK) ? VehicleRec::FLAGS::UNSTOPPABLE_SWIMMING_OR_FLYING : VehicleRec::FLAGS::UNSTOPPABLE_GROUND);
+    return vehicle->m_flags & (this->m_movement->IsSwimmingOrFlying() ? VehicleRec::FLAGS::UNSTOPPABLE_SWIMMING_OR_FLYING : VehicleRec::FLAGS::UNSTOPPABLE_GROUND);
 }
 
 // VERIFY: 2533cf6d auto
@@ -952,7 +952,7 @@ void CGUnit_C::DestroyVehicleData(int32_t removePassengers) {
 void CGUnit_C::VehicleExit() {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if (this->m_obj->m_guid == CGUnit_C::s_activeMover && player && player->GetTransportGUID() == this->m_obj->m_guid.m_guid) {
+    if (this->IsActiveMover() && player && player->GetTransportGUID() == this->m_obj->m_guid.m_guid) {
         CGPetInfo::PetDismiss();
         return;
     }
@@ -1063,7 +1063,7 @@ void CGUnit_C::CheckVehicleExitOnCast() {
 
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if (this->m_obj->m_guid != CGUnit_C::s_activeMover || !player || player->GetTransportGUID() != this->m_obj->m_guid.m_guid) {
+    if (!this->IsActiveMover() || !player || player->GetTransportGUID() != this->m_obj->m_guid.m_guid) {
         this->VehicleExit();
     }
 }

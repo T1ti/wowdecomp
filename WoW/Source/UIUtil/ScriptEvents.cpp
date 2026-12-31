@@ -130,7 +130,7 @@ static bool ParseTrailingTokens(const char* token, WOWGUID& guid, CGPlayer_C* pl
             CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(guid, TYPE_UNIT, __FILE__, __LINE__));
 
             if (unit) {
-                guid = unit->GetCharm() != WOWGUID() ? unit->GetCharm() : unit->GetSummon();
+                guid = unit->GetCharmOrSummon();
             } else {
                 guid = WOWGUID();
             }
@@ -170,7 +170,7 @@ bool Script_GetGUIDFromToken(const char* token, WOWGUID& guid, bool defaultToTar
         token += 3;
 
         if (player) {
-            guid = player->GetCharm() != WOWGUID() ? player->GetCharm() : player->GetSummon();
+            guid = player->GetCharmOrSummon();
         } else {
             guid = WOWGUID();
         }
@@ -278,10 +278,10 @@ void Script_SendUniqueSignalToAllUnits(int32_t signal) {
         WOWGUID guid = player->m_obj->m_guid;
         Script_SendUniqueSignal(guid, signal);
 
-        const WOWGUID& pet = player->GetCharm() ? player->GetCharm() : player->GetSummon();
+        const WOWGUID& pet = player->GetCharmOrSummon();
 
         if (pet) {
-            const WOWGUID& target = player->GetCharm() ? player->GetCharm() : player->GetSummon();
+            const WOWGUID& target = player->GetCharmOrSummon();
             Script_SendUniqueSignal(target, signal);
         }
     }
@@ -324,7 +324,7 @@ void Script_SendUniqueSignalToAllUnits(int32_t signal) {
         WOWGUID pet;
 
         if (unit) {
-            const WOWGUID& unitPet = unit->GetCharm() ? unit->GetCharm() : unit->GetSummon();
+            const WOWGUID& unitPet = unit->GetCharmOrSummon();
             pet = unitPet;
         } else {
             pet = CGBattlefieldInfo::m_arenaOpponentPets[i][0];
@@ -335,7 +335,7 @@ void Script_SendUniqueSignalToAllUnits(int32_t signal) {
             WOWGUID petGuid;
 
             if (unit) {
-                const WOWGUID& unitPet = unit->GetCharm() ? unit->GetCharm() : unit->GetSummon();
+                const WOWGUID& unitPet = unit->GetCharmOrSummon();
                 petGuid = unitPet;
             } else {
                 petGuid = CGBattlefieldInfo::m_arenaOpponentPets[i][0];
@@ -594,7 +594,7 @@ bool Script_GetGUIDFromString(const char** name, WOWGUID& guid) {
 
     if (Script_GetNameFromToken("pet", &unitName, false, withRealm) && unitName && !SStrCmpUTF8I(buffer, unitName, STORM_MAX_STR)) {
         if (player) {
-            guid = player->GetCharm() != WOWGUID() ? player->GetCharm() : player->GetSummon();
+            guid = player->GetCharmOrSummon();
         } else {
             guid = WOWGUID();
         }
@@ -657,7 +657,7 @@ const char* Script_GetTokenFromGUID(const WOWGUID* guid) {
         return "vehicle";
     }
 
-    if (*guid == (player->GetCharm().m_guid ? player->GetCharm() : player->GetSummon())) {
+    if (*guid == player->GetCharmOrSummon()) {
         return "pet";
     }
 
@@ -744,7 +744,7 @@ const char* Script_GetAuraTokenFromGUID(const WOWGUID* guid) {
         return "vehicle";
     }
 
-    if (*guid == (player->GetCharm() ? player->GetCharm() : player->GetSummon())) {
+    if (*guid == player->GetCharmOrSummon()) {
         return "pet";
     }
 
@@ -807,7 +807,7 @@ const char* Script_GetAuraTokenFromGUID(const WOWGUID* guid) {
     }
 
     WOWGUID owner = *unit->GetOwnerGUID();
-    WOWGUID charm = unit->GetCharm() ? unit->GetCharm() : unit->GetSummon();
+    WOWGUID charm = unit->GetCharmOrSummon();
 
     if (owner) {
         if (owner == player->m_obj->m_guid) {
@@ -831,7 +831,7 @@ const char* Script_GetAuraTokenFromGUID(const WOWGUID* guid) {
         }
     }
 
-    WOWGUID playerPet = player->GetCharm() ? player->GetCharm() : player->GetSummon();
+    WOWGUID playerPet = player->GetCharmOrSummon();
 
     if (owner && owner == playerPet) {
         return "pet";
@@ -931,7 +931,7 @@ char** Script_GetTokenIDsFromGUID(const WOWGUID& guid, int32_t* numtokens) {
         SStrCopy(s_unitTokens[(*numtokens)++], "vehicle", sizeof(s_tokenBuffers[0]));
     }
 
-    if (guid == (player->GetCharm() != WOWGUID() ? player->GetCharm() : player->GetSummon())) {
+    if (guid == player->GetCharmOrSummon()) {
         SStrCopy(s_unitTokens[(*numtokens)++], "pet", sizeof(s_tokenBuffers[0]));
     }
 
@@ -1427,9 +1427,7 @@ static int32_t Script_UnitClass(lua_State* L) {
 // VERIFY: 33f0f651 manual
 // OFFSET: 0x0060C350
 static int32_t Script_UnitIsVisible(lua_State* L) {
-    WOWGUID guid;
-
-    if (Script_GetGUIDFromToken(lua_tolstring(L, 1, nullptr), guid, false) && ClntObjMgrObjectPtr(guid, TYPE_UNIT, __FILE__, __LINE__)) {
+    if (GetUnitFromName(lua_tolstring(L, 1, nullptr))) {
         lua_pushnumber(L, 1.0);
         return 1;
     }
@@ -1472,10 +1470,9 @@ static int32_t Script_UnitIsCorpse(lua_State* L) {
 // VERIFY: 3c39c5f7 manual
 // OFFSET: 0x0060CBA0
 static int32_t Script_UnitPlayerControlled(lua_State* L) {
-    WOWGUID guid;
     CGUnit_C* unit;
 
-    if (Script_GetGUIDFromToken(lua_tolstring(L, 1, nullptr), guid, false) && (unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(guid, TYPE_UNIT, __FILE__, __LINE__))) && (unit->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED)) {
+    if ((unit = GetUnitFromName(lua_tolstring(L, 1, nullptr))) && (unit->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED)) {
         lua_pushnumber(L, 1.0);
         return 1;
     }
@@ -1487,10 +1484,9 @@ static int32_t Script_UnitPlayerControlled(lua_State* L) {
 // VERIFY: acc75bfe manual
 // OFFSET: 0x0060D7D0
 static int32_t Script_UnitIsCharmed(lua_State* L) {
-    WOWGUID guid;
     CGUnit_C* unit;
 
-    if (Script_GetGUIDFromToken(lua_tolstring(L, 1, nullptr), guid, false) && (unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(guid, TYPE_UNIT, __FILE__, __LINE__))) && unit->IsCharmed()) {
+    if ((unit = GetUnitFromName(lua_tolstring(L, 1, nullptr))) && unit->IsCharmed()) {
         lua_pushnumber(L, 1.0);
         return 1;
     }
@@ -1502,10 +1498,9 @@ static int32_t Script_UnitIsCharmed(lua_State* L) {
 // VERIFY: b79b1a6b manual
 // OFFSET: 0x0060D860
 static int32_t Script_UnitIsPossessed(lua_State* L) {
-    WOWGUID guid;
     CGUnit_C* unit;
 
-    if (Script_GetGUIDFromToken(lua_tolstring(L, 1, nullptr), guid, false) && (unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(guid, TYPE_UNIT, __FILE__, __LINE__))) && unit->IsPossessed()) {
+    if ((unit = GetUnitFromName(lua_tolstring(L, 1, nullptr))) && unit->IsPossessed()) {
         lua_pushnumber(L, 1.0);
         return 1;
     }
@@ -1517,10 +1512,9 @@ static int32_t Script_UnitIsPossessed(lua_State* L) {
 // VERIFY: a95a418f manual
 // OFFSET: 0x0060D970
 static int32_t Script_UnitClassification(lua_State* L) {
-    WOWGUID guid;
-    CGUnit_C* unit;
+    CGUnit_C* unit = GetUnitFromName(lua_tolstring(L, 1, nullptr));
 
-    if (Script_GetGUIDFromToken(lua_tolstring(L, 1, nullptr), guid, false) && (unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(guid, TYPE_UNIT, __FILE__, __LINE__)))) {
+    if (unit) {
         lua_pushstring(L, s_unitClassificationTokens[unit->GetCreatureClassification()]);
         return 1;
     }
@@ -2605,7 +2599,7 @@ static int32_t Script_IsFalling(lua_State* L) {
 static int32_t Script_IsMounted(lua_State* L) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-    if (!player || player->m_mountDisplayId <= 0 || (player->m_clientFlags & UNIT_CLIENT_FLAGS::UNIT_CLIENT_FLAG_DISMOUNT_PENDING)) {
+    if (!player || !player->IsMounted()) {
         lua_pushnil(L);
     } else {
         lua_pushnumber(L, 1.0);
@@ -2635,9 +2629,8 @@ static int32_t Script_UnitInParty(lua_State* L) {
 // OFFSET: 0x0060D8F0
 static int32_t Script_PlayerCanTeleport(lua_State* L) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
-    uint32_t flags = player->GetUnitFlags();
 
-    if ((flags & UNIT_FLAGS::UNIT_FLAG_STUNNED) || (flags & UNIT_FLAGS::UNIT_FLAG_FLEEING) || (flags & UNIT_FLAGS::UNIT_FLAG_CONFUSED)) {
+    if (!player->IsControllable()) {
         lua_pushboolean(L, 0);
     } else {
         lua_pushboolean(L, 1);
@@ -2790,10 +2783,9 @@ static int32_t Script_UnitIsPartyLeader(lua_State* L) {
 // OFFSET: 0x0060CF20
 static int32_t Script_UnitIsPVPSanctuary(lua_State* L) {
     const char* token = lua_tolstring(L, 1, nullptr);
-    WOWGUID guid;
     CGUnit_C* unit;
 
-    if (Script_GetGUIDFromToken(token, guid, false) && (unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(guid, TYPE_UNIT, __FILE__, __LINE__))) && (unit->m_unit->pvpFlags & UNIT_PVP_FLAG_SANCTUARY)) {
+    if ((unit = GetUnitFromName(token)) && (unit->m_unit->pvpFlags & UNIT_PVP_FLAG_SANCTUARY)) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
@@ -2994,14 +2986,10 @@ static int32_t Script_GetUnitPitch(lua_State* L) {
 static int32_t Script_UnitControllingVehicle(lua_State* L) {
     const char* token = lua_tolstring(L, 1, nullptr);
     int32_t controlling = 0;
-    WOWGUID guid;
+    CGUnit_C* unit = GetUnitFromName(token);
 
-    if (Script_GetGUIDFromToken(token, guid, false)) {
-        CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(guid, TYPE_UNIT, __FILE__, __LINE__));
-
-        if (unit && unit->IsSeatedInVehicle() && unit->GetTransportGUID() == unit->GetCharm().m_guid) {
-            controlling = 1;
-        }
+    if (unit && unit->IsSeatedInVehicle() && unit->GetTransportGUID() == unit->GetCharm().m_guid) {
+        controlling = 1;
     }
 
     lua_pushboolean(L, controlling);
@@ -3012,11 +3000,10 @@ static int32_t Script_UnitControllingVehicle(lua_State* L) {
 // OFFSET: 0x00613830
 static int32_t Script_UnitVehicleSeatCount(lua_State* L) {
     const char* token = lua_tolstring(L, 1, nullptr);
-    WOWGUID guid;
     CGUnit_C* unit;
     CGUnit_C* root;
 
-    if (Script_GetGUIDFromToken(token, guid, false) && (unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(guid, TYPE_UNIT, __FILE__, __LINE__))) && (root = unit->FindRootVehicle(nullptr)) && root->m_vehicle && root->m_vehicle->m_vehicleRec) {
+    if ((unit = GetUnitFromName(token)) && (root = unit->FindRootVehicle(nullptr)) && root->m_vehicle && root->m_vehicle->m_vehicleRec) {
         lua_pushnumber(L, root->m_vehicle->GetVirtualSeatCount());
     } else {
         lua_pushnumber(L, 0.0);
@@ -3029,16 +3016,12 @@ static int32_t Script_UnitVehicleSeatCount(lua_State* L) {
 // OFFSET: 0x00613C90
 static int32_t Script_UnitIsControlling(lua_State* L) {
     const char* token = lua_tolstring(L, 1, nullptr);
-    WOWGUID guid;
+    CGUnit_C* unit = GetUnitFromName(token);
 
-    if (Script_GetGUIDFromToken(token, guid, false)) {
-        CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(guid, TYPE_UNIT, __FILE__, __LINE__));
-
-        if (unit) {
-            if (unit->GetCharm() ? unit->GetCharm() : unit->GetSummon()) {
-                lua_pushnumber(L, 1.0);
-                return 1;
-            }
+    if (unit) {
+        if (unit->GetCharmOrSummon()) {
+            lua_pushnumber(L, 1.0);
+            return 1;
         }
     }
 
@@ -3282,7 +3265,7 @@ static int32_t Script_UnitInVehicle(lua_State* L) {
     CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(guid, TYPE_UNIT, __FILE__, __LINE__));
 
     if (unit) {
-        if (!unit->m_vehiclePassenger || unit->m_vehiclePassenger->m_state != CVehiclePassenger_C::TRANSITION_STATE::STATE_RIDING) {
+        if (!unit->IsSeatedInVehicle()) {
             lua_pushnil(L);
             return 1;
         }
@@ -3555,7 +3538,7 @@ static int32_t Script_UnitDefense(lua_State* L) {
     int32_t rank = 0;
     int32_t bonus = 0;
 
-    if (unit && (unit->IsActivePlayer() || unit->m_unit->unitFieldSummonedby == ClntObjMgrGetActivePlayer())) {
+    if (unit && (unit->IsActivePlayer() || unit->GetSummonedBy() == ClntObjMgrGetActivePlayer())) {
         unit->GetDefenseSkillRank(rank, bonus);
     }
 
@@ -3581,7 +3564,7 @@ static int32_t Script_UnitAttackBothHands(lua_State* L) {
 
     CGUnit_C* unit = GetUnitFromName(lua_tolstring(L, 1, nullptr));
 
-    if (unit && (unit->IsActivePlayer() || unit->m_unit->unitFieldSummonedby == ClntObjMgrGetActivePlayer())) {
+    if (unit && (unit->IsActivePlayer() || unit->GetSummonedBy() == ClntObjMgrGetActivePlayer())) {
         for (int32_t i = 0; i < 2; i++) {
             unit->GetAttackSkillRank(i, rank[i], bonus[i]);
 
@@ -4756,22 +4739,7 @@ static int32_t Script_UnitIsInMyGuild(lua_State* L) {
         return 1;
     }
 
-    WOWGUID guid = WOWGUID();
-
-    if (Script_GetGUIDFromToken(name, guid, true)) {
-        CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(guid, TYPE_UNIT, __FILE__, __LINE__));
-
-        if (unit) {
-            name = unit->GetUnitName(nullptr, 1);
-        } else {
-            WOWGUID none = WOWGUID();
-            NameCache* record = g_nameDBCache.GetRecord(guid.m_guid, none, nullptr, nullptr, false);
-
-            if (record) {
-                name = record->m_name;
-            }
-        }
-    }
+    Script_GetNameFromToken(name, &name, true, false);
 
     if (name) {
         for (uint32_t i = 0; i < CGGuildInfo::m_numMembers; i++) {
@@ -5489,13 +5457,7 @@ static int32_t Script_GetVehicleUIIndicatorSeat(lua_State* L) {
 // VERIFY: bab8f924 manual
 // OFFSET: 0x006138C0
 static int32_t Script_UnitVehicleSeatInfo(lua_State* L) {
-    WOWGUID guid;
-    CGUnit_C* unit = nullptr;
-
-    if (Script_GetGUIDFromToken(lua_tolstring(L, 1, nullptr), guid, false)) {
-        unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(guid, TYPE_UNIT, __FILE__, __LINE__));
-    }
-
+    CGUnit_C* unit = GetUnitFromName(lua_tolstring(L, 1, nullptr));
     int32_t seat = static_cast<int32_t>(lua_tonumber(L, 2)) - 1;
 
     if (!unit) {
@@ -5530,16 +5492,10 @@ static int32_t Script_UnitVehicleSeatInfo(lua_State* L) {
 // VERIFY: 041cd8dd manual
 // OFFSET: 0x006139B0
 static int32_t Script_UnitSwitchToVehicleSeat(lua_State* L) {
-    WOWGUID guid;
-    CGUnit_C* unit = nullptr;
-
-    if (Script_GetGUIDFromToken(lua_tolstring(L, 1, nullptr), guid, false)) {
-        unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(guid, TYPE_UNIT, __FILE__, __LINE__));
-    }
-
+    CGUnit_C* unit = GetUnitFromName(lua_tolstring(L, 1, nullptr));
     double seat = lua_tonumber(L, 2);
 
-    if (!unit || unit->m_obj->m_guid != ClntObjMgrGetActivePlayer() || !unit->m_vehiclePassenger) {
+    if (!unit || !unit->IsActivePlayer() || !unit->m_vehiclePassenger) {
         return 0;
     }
 

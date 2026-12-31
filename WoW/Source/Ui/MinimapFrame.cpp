@@ -1386,7 +1386,7 @@ int32_t CGMinimapFrame::ObjectEnumProc(WOWGUID guid, void* param) {
         }
 
         CGUnit_C* unit = static_cast<CGUnit_C*>(object);
-        const WOWGUID& controller = unit->IsCharmed() ? unit->GetCharmedBy() : unit->m_unit->unitFieldSummonedby;
+        const WOWGUID& controller = unit->GetCharmerOrSummoner();
 
         if (controller == ClntObjMgrGetActivePlayer()) {
             type = MINIMAP_PET;

@@ -40,6 +40,7 @@
 #include "WoW/Source/Object/Movement.h"
 #include "WoW/Source/Ui/WorldFrame.h"
 #include "WoW/Source/UIUtil/Camera.h"
+#include "WoW/Common/MapDefs.h"
 
 static const float MAX_SHORT_RANGE_TELEPORT_SQUARED = 22500.0f;
 
@@ -273,11 +274,11 @@ float CMovement_C::GetStepUpHeight() const {
 // VERIFY: 7f04ce16 manual
 // OFFSET: 0x006E9F50
 uint32_t CMovement_C::GetMoveStartTime(uint32_t elapsed) {
-    if (this->m_unit->m_obj->m_guid == CGUnit_C::s_activeMover) {
+    if (this->m_unit->IsActiveMover()) {
         return this->m_anchorElapsedMs;
     }
 
-    if (!(this->m_flags & MOVEMENTFLAG_MOVING_MASK)) {
+    if (!this->IsTranslating()) {
         return this->m_anchorElapsedMs;
     }
 
@@ -482,7 +483,7 @@ void CMovement_C::SetInterpolation(uint32_t time) {
         return;
     }
 
-    if (this->m_flags & MOVEMENTFLAG_MOVING_MASK) {
+    if (this->IsTranslating()) {
         this->m_moveFlags2 |= MOVEFLAG2_INTERPOLATED_MOVEMENT;
     }
 
@@ -490,7 +491,7 @@ void CMovement_C::SetInterpolation(uint32_t time) {
         this->m_moveFlags2 |= MOVEFLAG2_INTERPOLATED_TURNING;
     }
 
-    if ((this->m_flags & MOVEMENTFLAG_SWIMMING_OR_FLYING_MASK) && CMath::fnotequal8_(this->m_pitch, next->pitch)) {
+    if (this->IsSwimmingOrFlying() && CMath::fnotequal8_(this->m_pitch, next->pitch)) {
         this->m_moveFlags2 |= MOVEFLAG2_INTERPOLATED_PITCHING;
     }
 
@@ -648,7 +649,7 @@ int32_t CMovement_C::UpdateTransportStatus(WOWGUID transport, uint8_t seat) {
     }
 
     if (transport) {
-        int32_t reason = !(this->m_unit->m_modelFlags & OBJECT_MODEL_FLAGS::OBJECT_MODEL_FLAG_POST_INITED) && (!this->m_spline || (this->m_spline->flags & SPLINEFLAG_NO_SPLINE));
+        int32_t reason = !(this->m_unit->m_modelFlags & OBJECT_MODEL_FLAGS::OBJECT_MODEL_FLAG_POST_INITED) && !this->IsSplineMover();
 
         if (!MovementAddToTransport(this, transport, reason)) {
             return 0;
@@ -732,7 +733,7 @@ void CMovement_C::SetUpdateInfo(uint32_t time, const CClientMoveUpdate& init, in
         this->RemoveFromMoversList(1);
     }
 
-    if ((this->m_flags & MOVEMENTFLAG_MOVING_MASK) && this->m_unit->m_obj->m_guid == CGUnit_C::s_activeMover) {
+    if (this->IsTranslating() && this->m_unit->IsActiveMover()) {
         MovementGetGlobals()->SetNextHeartBeatTime(time + HEARTBEAT_INTERVAL_MS);
     }
 
@@ -1124,7 +1125,7 @@ void CMovement_C::OnWaterWalkLocal(uint32_t eventTime, uint32_t ackCounter, int3
 // VERIFY: 181a5182 auto
 // OFFSET: 0x006ECD50
 void CMovement_C::QueueFallEvent(uint32_t eventTime) {
-    this->AddPlayerMoveEvent(eventTime, PMOVE_FALL, this->m_unit->m_obj->m_guid == CGUnit_C::s_activeMover, 0, 0.0f, 0.0f, 0);
+    this->AddPlayerMoveEvent(eventTime, PMOVE_FALL, this->m_unit->IsActiveMover(), 0, 0.0f, 0.0f, 0);
 }
 
 // VERIFY: 2b0fe832 auto
@@ -1260,7 +1261,7 @@ int32_t CMovement_C::DisplayAssertion(const char* expression, const char* fileNa
         simTime = static_cast<int32_t>(globals->currUpdateTime - globals->GetLastUpdateTime());
     }
 
-    const char* mover = this->m_unit->m_obj->m_guid == CGUnit_C::s_activeMover ? "active mover" : "not active mover";
+    const char* mover = this->m_unit->IsActiveMover() ? "active mover" : "not active mover";
 
     if (this->m_spline) {
         return SErrDisplayErrorFmt(
@@ -1340,7 +1341,7 @@ int32_t CMovement_C::DisplayAssertion(const char* expression, const char* fileNa
 // CMovement_C::DisplayVectorAssertion(char const*, unsigned int, C3Vector const&, unsigned int, C3Vector const&) const.
 // The "sim time" line prints the time argument here, not the globals' clock.
 int32_t CMovement_C::DisplayVectorAssertion(const char* fileName, int32_t lineNumber, const C3Vector& position, uint32_t time, const C3Vector& move) const {
-    const char* mover = this->m_unit->m_obj->m_guid == CGUnit_C::s_activeMover ? "active mover" : "not active mover";
+    const char* mover = this->m_unit->IsActiveMover() ? "active mover" : "not active mover";
 
     if (this->m_spline) {
         return SErrDisplayErrorFmt(
@@ -1438,10 +1439,10 @@ void CMovement_C::CheckMoveVector(const char* fileName, int32_t lineNumber, cons
         return;
     }
 
-    float gridY = -(y - 17066.666f);
-    float gridX = -(x - 17066.666f);
+    float gridY = -(y - HALF_WORLD_SIZE);
+    float gridX = -(x - HALF_WORLD_SIZE);
 
-    if (gridY < 0.0f || gridY >= 34133.332f || gridX < 0.0f || gridX >= 34133.332f) {
+    if (gridY < 0.0f || gridY >= WORLD_SIZE || gridX < 0.0f || gridX >= WORLD_SIZE) {
         this->DisplayVectorAssertion(fileName, lineNumber, position, time, move);
     }
 }
@@ -1494,7 +1495,7 @@ int32_t CMovement_C::HandlePendingActions() {
     if (oldFlags & MOVEMENTFLAG_PENDING_STOP) {
         this->ForceStopMove(1);
 
-        if (this->m_unit->m_obj->m_guid == CGUnit_C::s_activeMover && !this->m_moveQueue.HasEventBetween(PMOVE_MOVE_START_FWD, PMOVE_MOVE_START_BWD)) {
+        if (this->m_unit->IsActiveMover() && !this->m_moveQueue.HasEventBetween(PMOVE_MOVE_START_FWD, PMOVE_MOVE_START_BWD)) {
             CGInputControl::GetActive()->UpdateMoveStopped();
         }
     }
@@ -1537,7 +1538,7 @@ void CMovement_C::Launch(const C2Vector& direction, float speed, float verticalS
 
     WOWGUID transport = *(const WOWGUID*)&this->m_transportGUID;
 
-    if (transport && this->m_unit->m_obj->m_guid == CGUnit_C::s_activeMover) {
+    if (transport && this->m_unit->IsActiveMover()) {
         C44Matrix matrix;
         MovementGetTransportMtxX(transport, &matrix, *this->m_ownerGuid, __FILE__, __LINE__);
         C44Matrix inverse = matrix.AffineInverse();
@@ -1576,7 +1577,7 @@ void CMovement_C::SplineToggleEnableFlying(BOOL enable) {
 // VERIFY: 6e48f367 auto
 // OFFSET: 0x006E9B70
 void CMovement_C::UpdateHeartbeatTimerA(uint32_t time) {
-    if (this->m_unit->m_obj->m_guid == CGUnit_C::s_activeMover) {
+    if (this->m_unit->IsActiveMover()) {
         MovementGetGlobals()->SetNextHeartBeatTime(time + HEARTBEAT_INTERVAL_MS);
     }
 }
@@ -1717,7 +1718,7 @@ void CMovement_C::SendFallReset(uint32_t time) {
 // VERIFY: 19cf6d99 auto
 // OFFSET: 0x006EC7B0
 int32_t CMovement_C::SetTransport(WOWGUID transport) {
-    if (this->m_unit->m_obj->m_guid != CGUnit_C::s_activeMover) {
+    if (!this->m_unit->IsActiveMover()) {
         return 0;
     }
 
@@ -1748,7 +1749,7 @@ void CMovement_C::OnSplineStop(uint32_t eventTime) {
     this->SetJumpSplineInAir(0);
     CGUnit_C* unit = this->m_unit;
 
-    if (unit->m_obj->m_guid != CGUnit_C::s_activeMover) {
+    if (!unit->IsActiveMover()) {
         return;
     }
 
@@ -1773,7 +1774,7 @@ void CMovement_C::OnSplineStop(uint32_t eventTime) {
 // VERIFY: c68d5a1e auto
 // OFFSET: 0x006E9B20
 void CMovement_C::SkipTime(uint32_t time) {
-    if (this->m_unit->m_obj->m_guid != CGUnit_C::s_activeMover) {
+    if (!this->m_unit->IsActiveMover()) {
         return;
     }
 
@@ -1825,12 +1826,12 @@ void CMovement_C::CallMoveEventHandlers(uint32_t time, uint32_t remaining, uint3
     if ((this->m_flags & MOVEMENTFLAG_FALLING) || !(oldFlags & MOVEMENTFLAG_FALLING) || !this->m_unit->OnCollideFallLandNotify(time, oldFlags, oldFlags2, jumping)) {
         CGUnit_C* unit = this->m_unit;
 
-        if (transportChanged && unit->m_obj->m_guid == CGUnit_C::s_activeMover && !this->IsSplineMover()) {
+        if (transportChanged && unit->IsActiveMover() && !this->IsSplineMover()) {
             unit->SendMovementUpdate(time, CMSG_MOVE_CHANGE_TRANSPORT, 0.0f, 0, 0, 255);
         } else if ((oldFlags ^ this->m_flags) & MOVEMENTFLAG_HORIZONTAL_MOVE_MASK) {
             unit = this->m_unit;
 
-            if (unit->m_obj->m_guid == CGUnit_C::s_activeMover && !this->IsSplineMover()) {
+            if (unit->IsActiveMover() && !this->IsSplineMover()) {
                 unit->SendMovementUpdate(time, this->GetMoveEventMsgId(oldFlags, jumping), 0.0f, 0, 0, 255);
             }
         }
@@ -1845,7 +1846,7 @@ void CMovement_C::CallMoveEventHandlers(uint32_t time, uint32_t remaining, uint3
     if (!(this->m_flags & MOVEMENTFLAG_SWIMMING) && (oldFlags & MOVEMENTFLAG_SWIMMING)) {
         CGUnit_C* unit = this->m_unit;
 
-        if (unit->m_obj->m_guid == CGUnit_C::s_activeMover && !this->IsSplineMover()) {
+        if (unit->IsActiveMover() && !this->IsSplineMover()) {
             unit->ProcessLocalMoveEvent(time, MSG_MOVE_JUMP, true, 0.0f, 0, 0, 255);
         }
     }
@@ -1988,7 +1989,7 @@ void CMovement_C::RemoveFromMoversList(BOOL stopSpline) {
 
     CMoveSpline* spline = this->m_spline;
 
-    if (spline && !(spline->flags & SPLINEFLAG_NO_SPLINE)) {
+    if (this->IsSplineMover()) {
         if (stopSpline) {
             this->OnSplineStop(MovementGetGlobals()->currUpdateTime);
 
@@ -2008,11 +2009,11 @@ void CMovement_C::RemoveFromMoversList(BOOL stopSpline) {
 void CMovement_C::GravityStateChanged() {
     CMoveSpline* spline = this->m_spline;
 
-    if (spline && !(spline->flags & SPLINEFLAG_NO_SPLINE) && (spline->flags & SPLINEFLAG_FALLING)) {
+    if (this->IsOnFallingSpline()) {
         goto falling;
     }
 
-    if ((spline && !(spline->flags & SPLINEFLAG_NO_SPLINE) && (spline->flags & SPLINEFLAG_FLYING)) || (this->m_moveFlags2 & MOVEFLAG2_DISABLE_GRAVITY) || (this->m_flags & MOVEMENTFLAG_DISABLE_GRAVITY)) {
+    if (this->IsSplineFlyer() || (this->m_moveFlags2 & MOVEFLAG2_DISABLE_GRAVITY) || (this->m_flags & MOVEMENTFLAG_DISABLE_GRAVITY)) {
         uint32_t flags = this->m_flags;
         int32_t jumping = (flags & MOVEMENTFLAG_FALLING) && 0.0f != this->m_fallVelocity;
         uint32_t oldFlags = flags & ~MOVEMENTFLAG_DISABLE_GRAVITY;
@@ -2127,7 +2128,7 @@ uint32_t CMovement_C::RequestMove(uint32_t time, uint32_t elapsed, const C3Vecto
     C3Vector target(move.x + this->m_anchorPos.x, this->m_anchorPos.y + move.y, this->m_anchorPos.z + move.z);
     CGUnit_C* unit = this->m_unit;
 
-    if (unit->m_obj->m_guid == CGUnit_C::s_activeMover || !this->m_spline || (unit->m_modelFlags & OBJECT_MODEL_FLAGS::OBJECT_MODEL_FLAG_COLLIDE_MOVEMENT)) {
+    if (unit->IsActiveMover() || !this->m_spline || (unit->m_modelFlags & OBJECT_MODEL_FLAGS::OBJECT_MODEL_FLAG_COLLIDE_MOVEMENT)) {
         C3Vector delta(target.x - this->m_position.x, target.y - this->m_position.y, target.z - this->m_position.z);
 #if defined(WOWDECOMP_ASSERTIONS)
         // Assertion builds only: 12213 checks the delta here (Movement.cpp:1215).
@@ -2564,7 +2565,7 @@ int32_t CMovement_C::UpdatePlayerMovement(uint32_t time) {
                     break;
             }
 
-            if (event->needAck && !sent && (this->m_flags & MOVEMENTFLAG_MOVING_MASK) && !(oldFlags & MOVEMENTFLAG_MOVING_MASK)) {
+            if (event->needAck && !sent && this->IsTranslating() && !(oldFlags & MOVEMENTFLAG_MOVING_MASK)) {
                 this->UpdateHeartbeatTimerA(time);
             }
 
@@ -2657,9 +2658,7 @@ void CMovement_C::ApplyMovement(uint32_t time, uint32_t elapsed) {
     }
 
     if (this->IsValidPosition()) {
-        CMoveSpline* spline = this->m_spline;
-
-        if (spline && !(spline->flags & SPLINEFLAG_NO_SPLINE)) {
+        if (this->IsSplineMover()) {
             this->SnapToSpline(destination, 0);
         }
 
@@ -2705,7 +2704,7 @@ void CMovement_C::ExecuteMovement(uint32_t time, uint32_t lastTime) {
             }
         }
 
-        if (this->m_unit->m_obj->m_guid == CGUnit_C::s_activeMover && !this->IsSplineMover() && (this->m_flags & MOVEMENTFLAG_MOVING_MASK)) {
+        if (this->m_unit->IsActiveMover() && !this->IsSplineMover() && this->IsTranslating()) {
 #if defined(WOWDECOMP_ASSERTIONS)
             // Assertion builds only: 12213 Movement.cpp:789, 3.0.2 Movement.cpp:779 (without the move flags line).
             if (static_cast<int32_t>(cursor - globals->GetNextHeartBeatTime()) >= 0) {
@@ -2741,7 +2740,7 @@ void CMovement_C::ExecuteMovement(uint32_t time, uint32_t lastTime) {
                 } else {
                     this->ApplyMovement(cursor, step);
 
-                    if (this->m_unit->m_obj->m_guid == CGUnit_C::s_activeMover && (this->m_flags & MOVEMENTFLAG_MOVING_MASK) && !this->IsSplineMover() && static_cast<int32_t>(cursor - globals->GetNextHeartBeatTime()) >= 0) {
+                    if (this->m_unit->IsActiveMover() && this->IsTranslating() && !this->IsSplineMover() && static_cast<int32_t>(cursor - globals->GetNextHeartBeatTime()) >= 0) {
                         this->m_unit->SendMovementUpdate(cursor, MSG_MOVE_HEARTBEAT, 0.0f, 0, 0, 255);
                     }
                 }
@@ -2764,7 +2763,7 @@ void CMovement_C::ExecuteMovement(uint32_t time, uint32_t lastTime) {
     }
 
     if (result) {
-        if (this->m_unit->m_obj->m_guid == CGUnit_C::s_activeMover) {
+        if (this->m_unit->IsActiveMover()) {
             globals->SetNextHeartBeatTime(globals->GetNextHeartBeatTime() + (total - processed));
         }
     } else {
@@ -2975,7 +2974,7 @@ void CMovement_C::Teleport(WOWGUID transport, const C3Vector& position, float fa
     this->CMovementShared::Teleport(position, facing, removeSpline);
     this->RemoveFromMoversList(1);
 
-    if ((!needAck || this->m_unit->m_obj->m_guid == CGUnit_C::s_activeMover) && this->TryStartFalling()) {
+    if ((!needAck || this->m_unit->IsActiveMover()) && this->TryStartFalling()) {
         this->AddToMoversList();
     }
 
@@ -2989,7 +2988,7 @@ void CMovement_C::Teleport(WOWGUID transport, const C3Vector& position, float fa
 // VERIFY: 930c3840 manual
 // OFFSET: 0x006EB730
 int32_t CMovement_C::UpdateStatusInternal(uint32_t time, const CMovementStatus& status, int32_t& timeOffset, int32_t local, BOOL force) {
-    if ((!this->m_spline || (this->m_spline->flags & SPLINEFLAG_NO_SPLINE))
+    if (!this->IsSplineMover()
         && this->m_unit->m_vehiclePassenger
         && (this->m_unit->m_vehiclePassenger->m_flags & VEHICLE_PASSENGER_FLAGS::VEHICLE_PASSENGER_FLAG_WAITING_FOR_TRANSITION_ANIM)) {
         return 0;
@@ -3287,7 +3286,7 @@ void CMovement_C::FlushMoveQueue(BOOL removeSpline, BOOL halt) {
         this->FlushMoveEvent(this->m_moveQueue.Head(), removeSpline);
     }
 
-    if (halt || !this->m_spline || (this->m_spline->flags & SPLINEFLAG_NO_SPLINE)) {
+    if (halt || !this->IsSplineMover()) {
         this->Halt();
     }
 
@@ -3779,7 +3778,7 @@ int32_t CMovement_C::OnTeleport(uint32_t time, const CMovementStatus& status) {
         this->Teleport(WOWGUID{ 0 }, status.position, status.facing, 1, 0, 0xFF);
     }
 
-    if (this->m_flags & MOVEMENTFLAG_MOVING_MASK) {
+    if (this->IsTranslating()) {
         this->UpdateHeartbeatTimerA(MovementGetGlobals()->currUpdateTime);
     }
 
@@ -3857,7 +3856,7 @@ void CMovement_C::OnSplineStartSwim() {
 // OFFSET: 0x006E96C0
 void CMovement_C::SetSplineParabolic(float verticalAcceleration, uint32_t effectStartTime) {
     CMOVEMENT_ASSERT(IsSplineMover());
-    STORM_ASSERT(m_spline->flags & 0x00000800);
+    STORM_ASSERT(m_spline->flags & SPLINEFLAG_PARABOLIC);
 
     this->m_spline->verticalAcceleration = verticalAcceleration;
     this->m_spline->effectStartTime = effectStartTime;
@@ -3880,7 +3879,7 @@ void CMovement_C::SetSplineParabolic(float verticalAcceleration, uint32_t effect
 // OFFSET: 0x006E9780
 void CMovement_C::SetSplineAnimation(uint8_t animType, uint32_t effectStartTime) {
     CMOVEMENT_ASSERT(IsSplineMover());
-    STORM_ASSERT(m_spline->flags & 0x00200000);
+    STORM_ASSERT(m_spline->flags & SPLINEFLAG_ANIMATION);
 
     this->m_spline->flags = (this->m_spline->flags & ~(SPLINEFLAG_ANIMATION_ID_MASK)) | animType;
     this->m_spline->effectStartTime = effectStartTime;
@@ -3950,7 +3949,7 @@ void CMovement_C::SetFacingAndFlush(float facing, int32_t flush) {
 // VERIFY: 1d0f2200 auto
 // OFFSET: 0x006F0C70
 void CMovement_C::ForceSetTransport(WOWGUID transport, uint8_t seat, BOOL force) {
-    if (this->ForceSetTransportInt(transport, seat, force) && this->m_unit->m_obj->m_guid == CGUnit_C::s_activeMover) {
+    if (this->ForceSetTransportInt(transport, seat, force) && this->m_unit->IsActiveMover()) {
         this->m_unit->SendMovementUpdate(MovementGetGlobals()->GetLastUpdateTime(), CMSG_MOVE_CHANGE_TRANSPORT, 0.0f, 0, 0, 0xFF);
     }
 }
@@ -3998,7 +3997,7 @@ void CPlayerMoveEvent::FromMoveStatus(const CMovementStatus& status) {
 // VERIFY: 90a2e8c4 manual
 // OFFSET: 0x006EA550
 void CMovement_C::Extrapolate(uint32_t time, uint32_t elapsed) {
-    if (!elapsed || !(this->m_flags & MOVEMENTFLAG_MOVING_MASK) || this->IsSplineMover()) {
+    if (!elapsed || !this->IsTranslating() || this->IsSplineMover()) {
         return;
     }
 
@@ -4145,7 +4144,7 @@ void CMovement_C::OnSetActiveMover() {
 
     this->m_flags &= ~MOVEMENTFLAG_STATUS_APPLIED;
 
-    if (!this->m_spline || (this->m_spline->flags & SPLINEFLAG_NO_SPLINE)) {
+    if (!this->IsSplineMover()) {
         this->OnFallLocal(globals->GetLastUpdateTime());
         STORM_ASSERT(!IsTranslating() || int32_t(globals->GetLastUpdateTime() - globals->GetNextHeartBeatTime()) < 0);
         // 12213: "!IsTranslating() || !(!(int((globals->GetLastUpdateTime())-(globals->GetNextHeartBeatTime())) < 0))"

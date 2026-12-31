@@ -271,7 +271,7 @@ WOWGUID CGBattlefieldInfo::GetArenaOpponentPet(uint32_t index) {
     CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGBattlefieldInfo::m_arenaOpponents[index], TYPE_UNIT, __FILE__, __LINE__));
 
     if (unit) {
-        return unit->GetCharm() ? unit->GetCharm() : unit->GetSummon();
+        return unit->GetCharmOrSummon();
     }
 
     return CGBattlefieldInfo::m_arenaOpponentPets[index][0];
@@ -397,7 +397,7 @@ void CGBattlefieldInfo::OnArenaUnitDestroyed(const WOWGUID& guid) {
             CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(opponent, TYPE_UNIT, __FILE__, __LINE__));
 
             if (unit) {
-                const WOWGUID& pet = unit->GetCharm().m_guid ? unit->GetCharm() : unit->GetSummon();
+                const WOWGUID& pet = unit->GetCharmOrSummon();
 
                 if (pet == guid) {
                     SStrPrintf(token, sizeof(token), "arenapet%d", i + 1);
@@ -1545,7 +1545,7 @@ void CGBattlefieldInfo::OnArenaUnitOutOfRange(const WOWGUID& guid) {
             CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(opponent, TYPE_UNIT, __FILE__, __LINE__));
 
             if (unit) {
-                const WOWGUID& pet = unit->GetCharm() ? unit->GetCharm() : unit->GetSummon();
+                const WOWGUID& pet = unit->GetCharmOrSummon();
 
                 if (pet == guid) {
                     SStrPrintf(token, sizeof(token), "arenapet%d", i + 1);

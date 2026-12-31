@@ -1593,7 +1593,7 @@ static int32_t Script_GetGuildEventInfo(lua_State* L) {
         }
     }
 
-    int32_t hours = (static_cast<int32_t>(time(nullptr)) - static_cast<int32_t>(entry->m_time)) / 3600;
+    int32_t hours = (static_cast<int32_t>(time(nullptr)) - static_cast<int32_t>(entry->m_time)) / TIME_SECONDS_PER_HOUR;
     int32_t years = hours / 8760;
     int32_t remainder = hours % 8760;
     int32_t months = remainder / 720;

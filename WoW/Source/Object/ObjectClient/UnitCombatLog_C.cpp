@@ -723,7 +723,7 @@ uint32_t GetCombatLogFlags(const WOWGUID& guid) {
                 flags = type == WOWGUID_TYPE_PET ? COMBATLOG_OBJECT::COMBATLOG_OBJECT_TYPE_PET : COMBATLOG_OBJECT::COMBATLOG_OBJECT_TYPE_NPC;
             }
         } else {
-            const WOWGUID& controller = unit->IsCharmed() ? unit->GetCharmedBy() : unit->m_unit->unitFieldSummonedby;
+            const WOWGUID& controller = unit->GetCharmerOrSummoner();
             flags = controller.m_guid ? COMBATLOG_OBJECT::COMBATLOG_OBJECT_TYPE_PET : COMBATLOG_OBJECT::COMBATLOG_OBJECT_TYPE_GUARDIAN;
         }
     } else {
@@ -1180,17 +1180,22 @@ void UnitCombatLogAuraDose(CGUnit_C* unit, const AuraData* aura, int32_t spellId
     }
 }
 
+// INLINED (name inferred)
+static void PredictDamage(const WOWGUID& guid, int32_t damage) {
+    CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(guid, TYPE_UNIT, __FILE__, __LINE__));
+
+    if (unit) {
+        unit->ModifyPredictedHealth(-damage);
+    }
+}
+
 // VERIFY: 7035a324 manual
 // OFFSET: 0x00752C90
 void UnitCombatLogDamageShield(const WOWGUID& victimGuid, const WOWGUID& casterGuid, int32_t spellId, int32_t damage, uint32_t overkill, uint32_t schoolMask) {
     SpellRec spell;
 
     if (g_spellDB.GetRecord(spellId, &spell) && !(spell.m_attributes & (SPELL_ATTR0::SPELL_ATTR0_DO_NOT_DISPLAY_SPELLBOOK_AURA_ICON_COMBAT_LOG | SPELL_ATTR0::SPELL_ATTR0_DO_NOT_LOG)) && *spell.m_name_lang) {
-        CGUnit_C* caster = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(casterGuid, TYPE_UNIT, __FILE__, __LINE__));
-
-        if (caster) {
-            caster->ModifyPredictedHealth(-damage);
-        }
+        PredictDamage(casterGuid, damage);
 
         CombatLogEntry* entry = GetCombatLogEntry(victimGuid, casterGuid, COMBAT_LOG_EVENT::COMBAT_LOG_EVENT_DAMAGE_SHIELD, &spell);
         entry->m_infoFlags |= COMBAT_LOG_INFO_FLAGS::COMBAT_LOG_INFO_FLAG_DAMAGE;
@@ -2374,11 +2379,7 @@ void UnitCombatLogAuraRefreshed(CGUnit_C* unit, const AuraData* aura, int32_t sp
 // OFFSET: 0x00750660
 void SendDamageEvent(int32_t event, const WOWGUID& source, const WOWGUID& dest, const SpellRec* spell, int32_t damage, int32_t overkill, uint32_t school, int32_t resisted, int32_t blocked, int32_t absorbed, bool crit, bool glancing, bool crushing, uint32_t timeOffset) {
     if (event != COMBAT_LOG_EVENT::COMBAT_LOG_EVENT_SWING_DAMAGE) {
-        CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(dest, TYPE_UNIT, __FILE__, __LINE__));
-
-        if (unit) {
-            unit->ModifyPredictedHealth(-damage);
-        }
+        PredictDamage(dest, damage);
     }
 
     CombatLogEntry* entry = GetCombatLogEntry(source, dest, event, spell);

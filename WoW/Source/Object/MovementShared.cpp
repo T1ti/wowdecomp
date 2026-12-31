@@ -341,7 +341,7 @@ BOOL CMovementShared::CanCollideWhileFlying() const {
 
     CMoveSpline* spline = this->m_spline;
 
-    if ((this->m_moveFlags2 & MOVEFLAG2_JUMP_SPLINE_IN_AIR) && spline && !(spline->flags & SPLINEFLAG_NO_SPLINE) && (spline->flags & SPLINEFLAG_PARABOLIC)) {
+    if ((this->m_moveFlags2 & MOVEFLAG2_JUMP_SPLINE_IN_AIR) && this->IsOnParabolicSpline()) {
         return 1;
     }
 
@@ -523,7 +523,7 @@ float CMovementShared::GetBaseSpeed(int32_t walk) const {
 
     CMoveSpline* spline = this->m_spline;
 
-    if (spline && !(spline->flags & SPLINEFLAG_NO_SPLINE)) {
+    if (this->IsSplineMover()) {
         if (!spline->duration) {
             return 0.0f;
         }
@@ -1687,7 +1687,7 @@ void CMovementShared::GetMoveStatus(NETMESSAGE msgId, uint32_t gameTime, CMoveme
         status->transportTime2 = 0;
     }
 
-    if (!this->m_spline || (this->m_spline->flags & SPLINEFLAG_NO_SPLINE)) {
+    if (!this->IsSplineMover()) {
         status->moveFlags &= ~MOVEMENTFLAG_SPLINE_ENABLED;
     } else {
         status->moveFlags |= MOVEMENTFLAG_SPLINE_ENABLED;

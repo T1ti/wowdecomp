@@ -14,7 +14,7 @@
 // OFFSET: 0x007634F0
 uint32_t CGPlayer_C::GetImpactType() const {
     const CGBag_C* bag = this->GetBag();
-    WOWGUID guid = static_cast<uint32_t>(bag->m_numSlots) > 4 ? bag->m_slots[4] : WOWGUID();
+    WOWGUID guid = WOWGUID{ bag->GetItemGuid(INVSLOT_CHEST) };
     CGItem_C* item = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(guid, TYPE_ITEM, __FILE__, __LINE__));
     const CGUnitVirtualItem* chest = item ? &item->m_virtualItem : nullptr;
 
@@ -109,7 +109,7 @@ void CGPlayer_C::PlayFoleySound() {
     static CVar* s_enableForSelf = CVar::Lookup("Sound_EnableArmorFoleySoundForSelf");
     static CVar* s_enableForOthers = CVar::Lookup("Sound_EnableArmorFoleySoundForOthers");
 
-    if ((this->IsActivePlayer() && s_enableForSelf && s_enableForSelf->m_intValue) || (this->m_obj->m_guid != ClntObjMgrGetActivePlayer() && s_enableForOthers && s_enableForOthers->m_intValue)) {
+    if ((this->IsActivePlayer() && s_enableForSelf && s_enableForSelf->m_intValue) || (!this->IsActivePlayer() && s_enableForOthers && s_enableForOthers->m_intValue)) {
         VisibleItem_C* chest = const_cast<VisibleItem_C*>(this->GetVisibleItem(4));
 
         if (chest) {

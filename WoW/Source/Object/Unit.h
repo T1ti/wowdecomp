@@ -45,6 +45,9 @@ class CGUnit {
     const WOWGUID& GetSummon() const;
     const WOWGUID& GetCharmedBy() const;
     const WOWGUID& GetCreatedBy() const;
+    const WOWGUID& GetSummonedBy() const;
+    const WOWGUID& GetCharmOrSummon() const;
+    const WOWGUID& GetCharmerOrSummoner() const;
     bool HasCreator() const;
     bool HasSummoner() const;
     bool IsPossessedBy(const WOWGUID& guid) const;
@@ -309,6 +312,21 @@ inline const WOWGUID& CGUnit::GetCharmedBy() const {
 // INLINED
 inline const WOWGUID& CGUnit::GetCreatedBy() const {
     return this->m_unit->unitFieldCreatedby;
+}
+
+// INLINED (name inferred from its siblings)
+inline const WOWGUID& CGUnit::GetSummonedBy() const {
+    return this->m_unit->unitFieldSummonedby;
+}
+
+// INLINED (name inferred): the unit this one controls, "pet" in the unit tokens.
+inline const WOWGUID& CGUnit::GetCharmOrSummon() const {
+    return this->GetCharm() ? this->GetCharm() : this->GetSummon();
+}
+
+// INLINED (name inferred): the unit controlling this one. GetOwnerGUID falls back to the creator instead.
+inline const WOWGUID& CGUnit::GetCharmerOrSummoner() const {
+    return this->GetCharmedBy() ? this->GetCharmedBy() : this->GetSummonedBy();
 }
 
 // INLINED

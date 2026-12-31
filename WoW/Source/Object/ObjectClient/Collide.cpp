@@ -2968,7 +2968,7 @@ uint32_t CMovement_C::CollideRequestMove(uint32_t time, uint32_t timeElapsed, C3
     }
 
 groundNormal:
-    if (!this->m_spline || (this->m_spline->flags & SPLINEFLAG_NO_SPLINE) || !(this->m_spline->flags & SPLINEFLAG_FLYING)) {
+    if (!this->IsSplineFlyer()) {
         this->GroundNormal();
     }
 

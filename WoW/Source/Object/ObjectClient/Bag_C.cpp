@@ -144,12 +144,7 @@ uint32_t CGBag_C::GetAvgEquippedDurability() const {
     int32_t maxDurability = 0;
 
     for (uint32_t slot = 0; slot <= INVSLOT_TABARD; slot++) {
-        if ((this->m_hasBank && ((slot >= BANKGENERIC_FIRST && slot <= BANKGENERIC_LAST) || slot - BANKBAG_FIRST <= BANKBAG_LAST - BANKBAG_FIRST) && !CGBankInfo::m_banker) || static_cast<int32_t>(slot) >= this->m_numSlots) {
-            continue;
-        }
-
-        WOWGUID guid = WOWGUID{ this->GetItemGuid(slot) };
-        CGItem_C* item = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(guid, TYPE_ITEM, __FILE__, __LINE__));
+        const CGItem_C* item = this->GetItemPointer(slot);
 
         if (!item) {
             continue;

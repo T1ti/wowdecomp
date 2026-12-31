@@ -1362,7 +1362,7 @@ WOWGUID CGGameUI::GetRaidMemberPet(uint32_t index) {
         return member->m_stats.m_pet.m_guid;
     }
 
-    const WOWGUID& pet = unit->GetCharm() ? unit->GetCharm() : unit->GetSummon();
+    const WOWGUID& pet = unit->GetCharmOrSummon();
     return pet;
 }
 
@@ -1967,7 +1967,7 @@ void CGGameUI::InitializeGame() {
     uint32_t billingMinutes = ClientServices::Connection()->m_billingTimeRemaining;
 
     if (billingMinutes <= 4320 && !(ClientServices::Connection()->m_billingFlags & RealmConnection::BILLING_FLAG_UNKNOWN_1) && billingMinutes) {
-        CGGameUI::m_billingExpireTime = 60000 * billingMinutes + OsGetAsyncTimeMs();
+        CGGameUI::m_billingExpireTime = TIME_MILLISECONDS_PER_MINUTE * billingMinutes + OsGetAsyncTimeMs();
         CGGameUI::m_billingNagCheckTime = 0;
         CGGameUI::m_billingNagShown = 0;
     }
@@ -2057,7 +2057,7 @@ int32_t CGGameUI::Idle(const void* data, void* param) {
     if (CGGameUI::m_billingExpireTime) {
         uint32_t now = OsGetAsyncTimeMs();
         uint32_t remaining = CGGameUI::m_billingExpireTime - now;
-        uint32_t minutes = static_cast<uint32_t>(ceil(remaining * (1.0f / 60000.0f)));
+        uint32_t minutes = static_cast<uint32_t>(ceil(remaining * (1.0f / TIME_MILLISECONDS_PER_MINUTE_FLOAT)));
         int32_t igr = (ClientServices::Connection()->m_billingFlags & RealmConnection::BILLING_FLAG_UNKNOWN_3) != 0;
 
         if (!CGGameUI::m_billingNagCheckTime) {
@@ -2081,7 +2081,7 @@ int32_t CGGameUI::Idle(const void* data, void* param) {
 
             if (static_cast<int32_t>(now - CGGameUI::m_billingExpireTime) < 0) {
                 if (minutes <= 5) {
-                    CGGameUI::m_billingNagCheckTime = now + remaining % 60000;
+                    CGGameUI::m_billingNagCheckTime = now + remaining % TIME_MILLISECONDS_PER_MINUTE;
                 } else {
                     CGGameUI::m_billingNagCheckTime = now + remaining % 300000;
                 }
@@ -2849,7 +2849,7 @@ void CGGameUI::Target(WOWGUID guid) {
                     CGGameUI::m_lastFriendTarget = guid;
                 }
 
-                if (unit->IsA(TYPE_PLAYER) && unit->m_obj->m_guid != ClntObjMgrGetActivePlayer() && CanTriggerTutorial(TUTORIAL::TUTORIAL_PLAYERS)) {
+                if (unit->IsA(TYPE_PLAYER) && !unit->IsActivePlayer() && CanTriggerTutorial(TUTORIAL::TUTORIAL_PLAYERS)) {
                     CGTutorial::TriggerTutorial(TUTORIAL::TUTORIAL_PLAYERS);
                 } else if (unit->IsA(TYPE_PLAYER) && player->CanCooperate(unit) && static_cast<int32_t>(player->m_unit->unitFieldLevel) >= 5) {
                     CGTutorial::TriggerTutorial(TUTORIAL::TUTORIAL_GROUPING);
@@ -12749,9 +12749,7 @@ static int32_t Script_ConfirmSummon(lua_State* L) {
         return 0;
     }
 
-    uint32_t flags = player->GetUnitFlags();
-
-    if ((flags & UNIT_FLAGS::UNIT_FLAG_STUNNED) || (flags & UNIT_FLAGS::UNIT_FLAG_FLEEING) || (flags & UNIT_FLAGS::UNIT_FLAG_CONFUSED) || (flags & UNIT_FLAGS::UNIT_FLAG_IN_COMBAT)) {
+    if (!player->IsControllable() || (player->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_IN_COMBAT)) {
         return 0;
     }
 

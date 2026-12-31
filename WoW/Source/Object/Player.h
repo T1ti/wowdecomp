@@ -162,7 +162,7 @@ class CGPlayerData {
     /* 0020 */ uint32_t playerDuelTeam;
     /* 0024 */ uint32_t playerGuildTimestamp;
     /* 0028 */ PlayerQuestLogEntry playerQuestLog [MAX_QUESTLOG_QUESTS];
-    /* 021C */ VisibleItem_C playerVisibleItems [19];
+    /* 021C */ VisibleItem_C playerVisibleItems [EQUIPPED_LAST + 1];
     /* 02B4 */ uint32_t playerChosenTitle;
     /* 02B8 */ int32_t playerFakeInebriation;
     /* 02BC */ uint32_t playerFieldPad0;

@@ -323,7 +323,6 @@ class CMovement_C : public CMovementShared {
         return (this->m_flags & MOVEMENTFLAG_SWIMMING_OR_FLYING_MASK) != 0;
     }
 
-    private:
     // INLINED
     bool IsAlwaysAllowPitching() const {
         return (this->m_moveFlags2 & MOVEFLAG2_ALWAYS_ALLOW_PITCHING) != 0;

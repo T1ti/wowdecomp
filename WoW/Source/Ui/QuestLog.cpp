@@ -53,6 +53,7 @@
 #include "WoW/Source/Ui/PartyFrame.h"
 #include "WoW/Source/Ui/RaidInfo.h"
 #include "Engine/Source/Tempest/C3Vector.h"
+#include "Engine/Source/Os/TimeManager.h"
 
 // STATIC: 0x00C23618
 int32_t CGQuestLog::m_sortTypes[MAX_QUESTLOG_SORT_TYPES];
@@ -213,9 +214,9 @@ void CGQuestLog::SetServerTime(int32_t serverTime, int32_t resetTime) {
     }
 
     CGQuestLog::m_questResetTime = now + resetTime;
-    CGQuestLog::m_nextQuestUpdate = now + 3600;
+    CGQuestLog::m_nextQuestUpdate = now + TIME_SECONDS_PER_HOUR;
 
-    if (now + 3600 >= now + resetTime) {
+    if (now + TIME_SECONDS_PER_HOUR >= now + resetTime) {
         CGQuestLog::m_nextQuestUpdate = now + resetTime;
     }
 

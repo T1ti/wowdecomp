@@ -194,11 +194,7 @@ void CVehiclePassenger_C::Free() {
 // VERIFY: 664149dd manual
 // OFFSET: 0x00749060
 CVehicle_C* CVehiclePassenger_C::GetVehicle() const {
-    CGUnit_C* unit;
-
-    if (!this->m_transitionVehicleGuid || !(unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(this->m_transitionVehicleGuid, TYPE_UNIT, __FILE__, __LINE__)))) {
-        unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(this->m_vehicleGuid, TYPE_UNIT, __FILE__, __LINE__));
-    }
+    CGUnit_C* unit = this->GetVehicleUnit();
 
     if (unit) {
         return unit->m_vehicle;
@@ -312,8 +308,8 @@ void CVehiclePassenger_C::StopBoneAnimIfSameBone(WOWGUID guid, const VehicleSeat
 
     int32_t enterBone = seat->m_vehicleEnterAnimBone;
 
-    if (enterBone >= 35) {
-        enterBone = 26;
+    if (enterBone >= NUM_KEY_BONES) {
+        enterBone = KEY_BONE_ROOT;
     }
 
     int32_t exitBone = seat->m_vehicleExitAnimBone;
@@ -503,7 +499,7 @@ CGUnit_C* CVehiclePassenger_C::GetStoredRootVehicleUnit() const {
 // VERIFY: 4f73af22 manual
 // OFFSET: 0x00748620
 void CVehiclePassenger_C::StartMirroringVehicleAnims() {
-    if (this->m_transitionSeat >= 8) {
+    if (this->m_transitionSeat >= MAX_VEHICLE_SEATS) {
         return;
     }
 
@@ -536,7 +532,7 @@ void CVehiclePassenger_C::StartMirroringVehicleAnims() {
         model->SetBoneSequence(M2_KEY_BONE_NONE, info.m_sequenceId, info.m_variationIndex, info.m_time, info.m_speed, 1, 1);
     }
 
-    for (uint32_t bone = 0; bone < 35; bone++) {
+    for (uint32_t bone = 0; bone < NUM_KEY_BONES; bone++) {
         int32_t vehicleHasBone = vehicleModel->HasBone(bone);
         BOOL hasBone = model->HasBone(bone);
 
@@ -640,20 +636,29 @@ CVehiclePassenger_C* CVehiclePassenger_C::Alloc(CGUnit_C* unit) {
     return passenger;
 }
 
+// INLINED (name inferred): returns whether the passenger was following the vehicle's animations.
+inline bool CVehiclePassenger_C::StopMirroringVehicleAnims() {
+    if (!(this->m_flags & VEHICLE_PASSENGER_FLAGS::VEHICLE_PASSENGER_FLAG_MIRRORING_VEHICLE_ANIMS)) {
+        return false;
+    }
+
+    this->m_flags &= ~VEHICLE_PASSENGER_FLAGS::VEHICLE_PASSENGER_FLAG_MIRRORING_VEHICLE_ANIMS;
+
+    if (this->m_seat < MAX_VEHICLE_SEATS) {
+        CGUnit_C* vehicleUnit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(this->m_vehicleGuid, TYPE_UNIT, __FILE__, __LINE__));
+
+        if (vehicleUnit && vehicleUnit->m_vehicle) {
+            vehicleUnit->m_vehicle->OnPassengerStopMirroringAnims(this->m_seat);
+        }
+    }
+
+    return true;
+}
+
 // VERIFY: 09b1b72f manual
 // OFFSET: 0x00749A30
 void CVehiclePassenger_C::Uninit() {
-    if (this->m_flags & VEHICLE_PASSENGER_FLAGS::VEHICLE_PASSENGER_FLAG_MIRRORING_VEHICLE_ANIMS) {
-        this->m_flags &= ~VEHICLE_PASSENGER_FLAGS::VEHICLE_PASSENGER_FLAG_MIRRORING_VEHICLE_ANIMS;
-
-        if (this->m_seat < MAX_VEHICLE_SEATS) {
-            CGUnit_C* vehicleUnit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(this->m_vehicleGuid, TYPE_UNIT, __FILE__, __LINE__));
-
-            if (vehicleUnit && vehicleUnit->m_vehicle) {
-                vehicleUnit->m_vehicle->OnPassengerStopMirroringAnims(this->m_seat);
-            }
-        }
-    }
+    this->StopMirroringVehicleAnims();
 
     CVehicle_C* vehicle = this->GetVehicle();
 
@@ -864,7 +869,7 @@ void CVehiclePassenger_C::ExecuteAllDeferredVehicleTransitionAnimSplines() {
 // VERIFY: df7afd61 auto
 // OFFSET: 0x00747FA0
 void CVehiclePassenger_C::StopMovement() {
-    if (this->m_state != TRANSITION_STATE::STATE_RIDING || this->m_unit->m_obj->m_guid != ClntObjMgrGetActivePlayer()) {
+    if (this->m_state != TRANSITION_STATE::STATE_RIDING || !this->m_unit->IsActivePlayer()) {
         return;
     }
 
@@ -1055,17 +1060,7 @@ static void SignalVehicleTransitionEvent(WOWGUID guid, const VehicleRec* vehicle
 // VERIFY: 01220e79 manual
 // OFFSET: 0x007489C0
 void CVehiclePassenger_C::SetState(TRANSITION_STATE state, CGUnit_C* vehicle, uint8_t seat, VehicleSeatRec* seatRec, uint32_t time, WOWGUID relativeGuid) {
-    if (this->m_flags & VEHICLE_PASSENGER_FLAGS::VEHICLE_PASSENGER_FLAG_MIRRORING_VEHICLE_ANIMS) {
-        this->m_flags &= ~VEHICLE_PASSENGER_FLAGS::VEHICLE_PASSENGER_FLAG_MIRRORING_VEHICLE_ANIMS;
-
-        if (this->m_seat < MAX_VEHICLE_SEATS) {
-            CGUnit_C* vehicleUnit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(this->m_vehicleGuid, TYPE_UNIT, __FILE__, __LINE__));
-
-            if (vehicleUnit && vehicleUnit->m_vehicle) {
-                vehicleUnit->m_vehicle->OnPassengerStopMirroringAnims(this->m_seat);
-            }
-        }
-
+    if (this->StopMirroringVehicleAnims()) {
         this->m_unit->UpdateBaseAnimation(ANIM_PLAY_FLAGS::PLAY_NONE, ANIM_SELECTION_FLAGS::ALL);
     }
 
@@ -1572,7 +1567,7 @@ void CVehiclePassenger_C::OnReloadUI() {
 
     uint8_t seat = player->m_movementData.m_transportSeat;
 
-    if (seat >= 8) {
+    if (seat >= MAX_VEHICLE_SEATS) {
         return;
     }
 

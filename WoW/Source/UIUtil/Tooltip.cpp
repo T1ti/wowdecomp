@@ -2044,7 +2044,7 @@ int32_t CGTooltip::SetUnit(const WOWGUID& guid, BOOL showHealth, const WOWGUID& 
     if (showLevel && unitLevel > 0) {
         int32_t displayLevel = unitLevel;
 
-        if (activePlayer && ((activePlayer->m_player->inebriation) || activePlayer->m_player->playerFakeInebriation) && unit && activePlayer->CanAttack(unit)) {
+        if (activePlayer && activePlayer->IsDrunk() && unit && activePlayer->CanAttack(unit)) {
             displayLevel = unitLevel - CMath::fuint_n(activePlayer->GetDrunknessTurnValue() * 5.0f);
 
             if (displayLevel < 1) {
@@ -2179,7 +2179,7 @@ int32_t CGTooltip::SetUnit(const WOWGUID& guid, BOOL showHealth, const WOWGUID& 
     CVar* questTracking = CVar::Lookup("showQuestTrackingTooltips");
 
     if (creature && questTracking && questTracking->m_intValue) {
-        if (!unit || !unit->m_unit->unitFieldSummonedby.IsPlayer()) {
+        if (!unit || !unit->GetSummonedBy().IsPlayer()) {
             uint32_t entry = unit ? unit->m_obj->m_entryID : static_cast<uint32_t>(guid.GetEntry());
             QuestLogLeaderBoardParams params;
             params.m_questCallback = TooltipUnitNameCallback;
@@ -2474,11 +2474,11 @@ int32_t FormatString(const char* token, int32_t count, FRAMESCRIPT_GENDER gender
 int32_t TimeFractionBelow(float time, float fraction) {
     double value;
 
-    if (time >= 86400000.0f) {
+    if (time >= TIME_MILLISECONDS_PER_DAY_FLOAT) {
         value = time * 1.1574074e-8f;
-    } else if (time >= 3600000.0f) {
+    } else if (time >= TIME_MILLISECONDS_PER_HOUR_FLOAT) {
         value = time * 2.7777779e-7f;
-    } else if (time >= 60000.0f) {
+    } else if (time >= TIME_MILLISECONDS_PER_MINUTE_FLOAT) {
         value = time * 1.6666667e-5f;
     } else {
         value = time * TIME_SECONDS_PER_MILLISECOND_FLOAT;
@@ -2495,7 +2495,7 @@ void CGTooltip::GetDurationString(char* buffer, uint32_t size, uint64_t time, co
         return;
     }
 
-    uint32_t minute = seconds ? 60 : 60000;
+    uint32_t minute = seconds ? 60 : TIME_MILLISECONDS_PER_MINUTE;
     uint32_t count = static_cast<uint32_t>(time);
     char format[256];
     *buffer = '\0';
@@ -2541,7 +2541,7 @@ void CGTooltip::GetDurationString(char* buffer, uint32_t size, uint64_t time, co
 // VERIFY: 2e33ff12 manual
 // OFFSET: 0x0061AEE0
 void CGTooltip::GetFloatDurationString(char* buffer, uint32_t size, float time, const char* token, const char* prefix) {
-    static float s_msPerHour = 3600000.0f;
+    static float s_msPerHour = TIME_MILLISECONDS_PER_HOUR_FLOAT;
     static float s_msPerDay = 24.0f * s_msPerHour;
 
     if (!buffer || !token) {
@@ -2558,7 +2558,7 @@ void CGTooltip::GetFloatDurationString(char* buffer, uint32_t size, float time, 
     } else if (time >= s_msPerHour) {
         value = time / s_msPerHour;
         SStrPrintf(format, sizeof(format), "%s_HOURS", token);
-    } else if (time >= 60000.0f) {
+    } else if (time >= TIME_MILLISECONDS_PER_MINUTE_FLOAT) {
         value = time * 1.6666667e-5f;
         SStrPrintf(format, sizeof(format), "%s_MIN", token);
     } else {
@@ -2876,11 +2876,11 @@ static int32_t AddSpellCastTimeLine(CGTooltip* tooltip, const SpellRec* spell, B
     }
 
     int32_t time = SpellRec::GetCastTime(spell, isPet, isInspect, 1);
-    int32_t minutes = time >= 60000;
+    int32_t minutes = time >= TIME_MILLISECONDS_PER_MINUTE;
 
     if (time > 0) {
         FormatString(minutes ? "SPELL_CAST_TIME_MIN" : "SPELL_CAST_TIME_SEC", -1, GENDER_NOT_APPLICABLE, format, sizeof(format));
-        SStrPrintf(castTime, sizeof(castTime), format, time / (minutes ? 60000.0f : TIME_MILLISECONDS_PER_SECOND_FLOAT));
+        SStrPrintf(castTime, sizeof(castTime), format, time / (minutes ? TIME_MILLISECONDS_PER_MINUTE_FLOAT : TIME_MILLISECONDS_PER_SECOND_FLOAT));
     } else if (spell->m_attributesEx & (SPELL_ATTR1::SPELL_ATTR1_IS_CHANNELLED | SPELL_ATTR1::SPELL_ATTR1_IS_SELF_CHANNELLED)) {
         FormatString("SPELL_CAST_CHANNELED", -1, GENDER_NOT_APPLICABLE, castTime, sizeof(castTime));
     } else if (time < 0) {
@@ -2898,9 +2898,9 @@ static int32_t AddSpellCastTimeLine(CGTooltip* tooltip, const SpellRec* spell, B
     if (cooldown <= 0 || (spell->m_attributesExF & SPELL_ATTR6::SPELL_ATTR6_NO_COOLDOWN_ON_TOOLTIP)) {
         recastTime[0] = '\0';
     } else {
-        int32_t recastMinutes = cooldown >= 60000;
+        int32_t recastMinutes = cooldown >= TIME_MILLISECONDS_PER_MINUTE;
         FormatString(recastMinutes ? "SPELL_RECAST_TIME_MIN" : "SPELL_RECAST_TIME_SEC", -1, GENDER_NOT_APPLICABLE, format, sizeof(format));
-        SStrPrintf(recastTime, sizeof(recastTime), format, cooldown / (recastMinutes ? 60000.0f : TIME_MILLISECONDS_PER_SECOND_FLOAT));
+        SStrPrintf(recastTime, sizeof(recastTime), format, cooldown / (recastMinutes ? TIME_MILLISECONDS_PER_MINUTE_FLOAT : TIME_MILLISECONDS_PER_SECOND_FLOAT));
     }
 
     tooltip->AddLine(castTime, recastTime, textColor, textColor, 0);
@@ -3679,33 +3679,33 @@ void CGTooltip::GetItemDurationString(char* buffer, uint32_t size, uint64_t time
     char part[256] = { 0 };
     char text[1024] = { 0 };
 
-    if (time >= 86400000) {
-        SStrPrintf(part, sizeof(part), FrameScript_GetText("DAYS_ABBR", -1, GENDER_NOT_APPLICABLE), static_cast<uint32_t>(time) / 86400000);
+    if (time >= TIME_MILLISECONDS_PER_DAY) {
+        SStrPrintf(part, sizeof(part), FrameScript_GetText("DAYS_ABBR", -1, GENDER_NOT_APPLICABLE), static_cast<uint32_t>(time) / TIME_MILLISECONDS_PER_DAY);
         SStrPack(text, part, sizeof(text));
-        time -= time / 86400000 * 86400000;
+        time -= time / TIME_MILLISECONDS_PER_DAY * TIME_MILLISECONDS_PER_DAY;
         units = 1;
     }
 
-    if (time >= 3600000) {
+    if (time >= TIME_MILLISECONDS_PER_HOUR) {
         if (text[0]) {
             SStrPack(text, FrameScript_GetText("TIME_UNIT_DELIMITER", -1, GENDER_NOT_APPLICABLE), sizeof(text));
         }
 
-        SStrPrintf(part, sizeof(part), FrameScript_GetText("HOURS_ABBR", -1, GENDER_NOT_APPLICABLE), static_cast<uint32_t>(time) / 3600000);
+        SStrPrintf(part, sizeof(part), FrameScript_GetText("HOURS_ABBR", -1, GENDER_NOT_APPLICABLE), static_cast<uint32_t>(time) / TIME_MILLISECONDS_PER_HOUR);
         SStrPack(text, part, sizeof(text));
-        time -= time / 3600000 * 3600000;
+        time -= time / TIME_MILLISECONDS_PER_HOUR * TIME_MILLISECONDS_PER_HOUR;
         units++;
     }
 
     if (units < 2) {
-        if (time >= 60000) {
+        if (time >= TIME_MILLISECONDS_PER_MINUTE) {
             if (text[0]) {
                 SStrPack(text, FrameScript_GetText("TIME_UNIT_DELIMITER", -1, GENDER_NOT_APPLICABLE), sizeof(text));
             }
 
-            SStrPrintf(part, sizeof(part), FrameScript_GetText("MINUTES_ABBR", -1, GENDER_NOT_APPLICABLE), static_cast<uint32_t>(time) / 60000);
+            SStrPrintf(part, sizeof(part), FrameScript_GetText("MINUTES_ABBR", -1, GENDER_NOT_APPLICABLE), static_cast<uint32_t>(time) / TIME_MILLISECONDS_PER_MINUTE);
             SStrPack(text, part, sizeof(text));
-            time -= time / 60000 * 60000;
+            time -= time / TIME_MILLISECONDS_PER_MINUTE * TIME_MILLISECONDS_PER_MINUTE;
             units++;
         }
 
@@ -5622,7 +5622,7 @@ static void AddItemRequirementLines(CGTooltip* tooltip, const ItemStats_C* stats
         CGUnit_C* learner;
 
         if (spell.m_implicitTargetA[0] == SPELL_IMPLICIT_TARGET::TARGET_UNIT_PET || spell.m_implicitTargetB[0] == SPELL_IMPLICIT_TARGET::TARGET_UNIT_PET) {
-            learner = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(player->GetCharm() ? player->GetCharm() : player->GetSummon(), TYPE_UNIT, __FILE__, __LINE__));
+            learner = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(player->GetCharmOrSummon(), TYPE_UNIT, __FILE__, __LINE__));
         } else {
             learner = player;
         }
@@ -6417,7 +6417,7 @@ static int32_t AddItemTradeLines(CGTooltip* tooltip, const ItemStats_C* stats, C
                 CGTooltip::GetDurationString(format, sizeof(format), timeLeft, "INT_SPELL_DURATION", nullptr, 0, 1);
             } else {
                 SStrPrintf(text, sizeof(text), FrameScript_GetText("INT_SPELL_DURATION_HOURS", 1, GENDER_NOT_APPLICABLE), 1);
-                int32_t count = (timeLeft - 3600) / 60;
+                int32_t count = (timeLeft - TIME_SECONDS_PER_HOUR) / 60;
                 SStrPrintf(minutes, sizeof(minutes), FrameScript_GetText("INT_SPELL_DURATION_MIN", count, GENDER_NOT_APPLICABLE), count);
                 SStrPrintf(format, sizeof(format), "%s%s%s", text, FrameScript_GetText("TIME_UNIT_DELIMITER", -1, GENDER_NOT_APPLICABLE), minutes);
             }
@@ -6439,7 +6439,7 @@ static int32_t AddItemTradeLines(CGTooltip* tooltip, const ItemStats_C* stats, C
                 CGTooltip::GetDurationString(format, sizeof(format), timeLeft, "INT_SPELL_DURATION", nullptr, 0, 1);
             } else {
                 SStrPrintf(text, sizeof(text), FrameScript_GetText("INT_SPELL_DURATION_HOURS", 1, GENDER_NOT_APPLICABLE), 1);
-                int32_t count = (timeLeft - 3600) / 60;
+                int32_t count = (timeLeft - TIME_SECONDS_PER_HOUR) / 60;
                 SStrPrintf(minutes, sizeof(minutes), FrameScript_GetText("INT_SPELL_DURATION_MIN", count, GENDER_NOT_APPLICABLE), count);
                 SStrPrintf(format, sizeof(format), "%s%s%s", text, FrameScript_GetText("TIME_UNIT_DELIMITER", -1, GENDER_NOT_APPLICABLE), minutes);
             }

@@ -294,7 +294,7 @@ void CGUnit_C::PlayUnitSound(UNITSOUNDTYPE soundType, BOOL force) {
 
     C3Vector position = this->GetPosition();
 
-    if (CGUnit_C::s_activeMover == this->m_obj->m_guid || this->IsActivePlayer()) {
+    if (this->IsActiveMover() || this->IsActivePlayer()) {
         static CVar* s_listenerAtCharacter = CVar::Lookup("Sound_ListenerAtCharacter");
 
         int32_t listenerAtCharacter = s_listenerAtCharacter->m_intValue;
@@ -366,7 +366,7 @@ void CGUnit_C::PlaySplashSound(const C3Vector* position) {
     int32_t activeMover;
     int32_t listenerAtCharacter;
 
-    if (s_activeMover != this->m_obj->m_guid) {
+    if (!this->IsActiveMover()) {
         activeMover = 0;
         listenerAtCharacter = 0;
     } else {
@@ -426,7 +426,7 @@ void CGUnit_C::PlayAISound(int32_t soundKitId) {
 
     static CVar* s_listenerAtCharacter = CVar::Lookup("Sound_ListenerAtCharacter");
 
-    if (s_activeMover == this->m_obj->m_guid && s_listenerAtCharacter->m_intValue) {
+    if (this->IsActiveMover() && s_listenerAtCharacter->m_intValue) {
         SE2SoundKitProperties properties;
         properties.ResetToDefaults();
         properties.m_volumeScale = 0.65f;
@@ -636,7 +636,7 @@ void CGUnit_C::PlayEmoteSound(int32_t soundKitId, bool checkCVars, int32_t fileI
     int32_t local;
     int32_t atCharacter;
 
-    if (CGUnit_C::s_activeMover != this->m_obj->m_guid && !this->IsActivePlayer()) {
+    if (!this->IsActiveMover() && !this->IsActivePlayer()) {
         local = 0;
         atCharacter = 0;
     } else {
@@ -692,7 +692,7 @@ void CGUnit_C::PlayDismountSound() {
     int32_t activeMover;
     int32_t listenerAtCharacter;
 
-    if (s_activeMover != this->m_obj->m_guid) {
+    if (!this->IsActiveMover()) {
         activeMover = 0;
         listenerAtCharacter = 0;
     } else {
@@ -775,7 +775,7 @@ void CGUnit_C::OnAiReaction(int32_t reaction) {
     int32_t activeMover;
     int32_t listenerAtCharacter;
 
-    if (CGUnit_C::s_activeMover == this->m_obj->m_guid) {
+    if (this->IsActiveMover()) {
         activeMover = 1;
         listenerAtCharacter = s_listenerAtCharacter->m_intValue ? 1 : 0;
     } else {

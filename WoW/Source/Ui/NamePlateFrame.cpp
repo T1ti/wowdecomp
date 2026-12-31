@@ -190,7 +190,7 @@ static int32_t GetAdjustedLevel(CGPlayer_C* player, CGUnit_C* unit) {
         return level;
     }
 
-    if (!player->m_player->inebriation && !player->m_player->playerFakeInebriation) {
+    if (!player->IsDrunk()) {
         return level;
     }
 

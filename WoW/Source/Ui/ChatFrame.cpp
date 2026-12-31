@@ -2377,7 +2377,7 @@ int32_t CGChat::OnRaidInstanceMessage(void* param, NETMESSAGE msgId, uint32_t ti
 
     switch (type) {
         case CGChat::RAID_INSTANCE_MESSAGE::WARNING_HOURS: {
-            SStrPrintf(text, sizeof(text), FrameScript_GetText("RAID_INSTANCE_WARNING_HOURS", -1, GENDER_NOT_APPLICABLE), mapName, seconds / 3600);
+            SStrPrintf(text, sizeof(text), FrameScript_GetText("RAID_INSTANCE_WARNING_HOURS", -1, GENDER_NOT_APPLICABLE), mapName, seconds / TIME_SECONDS_PER_HOUR);
             CGChat::AddChatMessage(text, CHAT_MSG_SYSTEM, nullptr, 0, nullptr, nullptr, nullptr, WOWGUID(), 0, WOWGUID(), 0, false, nullptr);
             break;
         }
@@ -5079,9 +5079,9 @@ CImVector CGChat::GetChatColor(int32_t type) {
 // VERIFY: 50e36d6f manual
 // OFFSET: 0x004FBA10
 int32_t FormatTime(char* buffer, uint32_t size, int32_t seconds) {
-    int32_t days = seconds / 86400;
-    int32_t hours = seconds % 86400 / 3600;
-    int32_t minutes = (seconds - 3600 * (hours + 24 * days)) / 60;
+    int32_t days = seconds / TIME_SECONDS_PER_DAY;
+    int32_t hours = seconds % TIME_SECONDS_PER_DAY / TIME_SECONDS_PER_HOUR;
+    int32_t minutes = (seconds - TIME_SECONDS_PER_HOUR * (hours + 24 * days)) / 60;
     return SStrPrintf(buffer, size, "%dd %dh %dm %ds", days, hours, minutes, seconds % 60);
 }
 

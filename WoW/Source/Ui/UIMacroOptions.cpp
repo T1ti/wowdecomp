@@ -512,7 +512,7 @@ int32_t EvaluatePet(const WOWGUID* unit, const TSGrowableArray<MacroSubstring>* 
         return 0;
     }
 
-    const WOWGUID* petGuid = player->GetCharm().m_guid ? &player->GetCharm() : &player->GetSummon();
+    const WOWGUID* petGuid = &player->GetCharmOrSummon();
     CGUnit_C* pet = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(*petGuid, TYPE_UNIT, __FILE__, __LINE__));
 
     if (!pet) {

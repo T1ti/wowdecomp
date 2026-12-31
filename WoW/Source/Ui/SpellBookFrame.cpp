@@ -1795,7 +1795,7 @@ BOOL CGSpellBook::IsAuraCaster(WOWGUID guid, const WOWGUID* caster) {
         return 0;
     }
 
-    const WOWGUID& pet = unit->GetCharm().m_guid ? unit->GetCharm() : unit->GetSummon();
+    const WOWGUID& pet = unit->GetCharmOrSummon();
 
     return guid == pet || guid == *unit->GetOwnerGUID();
 }
@@ -2106,7 +2106,7 @@ void CGSpellBook::GetAppropriateSpellRank(uint32_t* spellId, CGUnit_C* caster, C
     uint32_t level = target->m_unit->unitFieldLevel;
 
     if (target->HasSummoner()) {
-        CGUnit_C* summoner = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(target->m_unit->unitFieldSummonedby, TYPE_UNIT, __FILE__, __LINE__));
+        CGUnit_C* summoner = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(target->GetSummonedBy(), TYPE_UNIT, __FILE__, __LINE__));
 
         if (summoner) {
             level = summoner->m_unit->unitFieldLevel;

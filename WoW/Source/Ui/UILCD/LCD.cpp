@@ -1142,7 +1142,7 @@ void CGLCD::UpdateBattlefieldStats() {
 
     CGLCD::SetStat("BF_ALLIANCE", alliance);
     CGLCD::SetStat("BF_HORDE", horde);
-    CGLCD::SetStat("BF_TIME", static_cast<int32_t>((OsGetAsyncTimeMs() - s_battlefieldStartTime) / 60000));
+    CGLCD::SetStat("BF_TIME", static_cast<int32_t>((OsGetAsyncTimeMs() - s_battlefieldStartTime) / TIME_MILLISECONDS_PER_MINUTE));
     CGBattlefieldInfo::RequestScoreData();
 }
 
@@ -1327,7 +1327,7 @@ int32_t CGLCD::Update(const void* data, void* param) {
             waitTime = 0;
         }
 
-        if (waitTime > 60000) {
+        if (waitTime > TIME_MILLISECONDS_PER_MINUTE) {
             SStrCopy(token, "QUEUE_TIME_LEFT", STORM_MAX_STR);
         } else if (waitTime) {
             SStrCopy(token, "QUEUE_TIME_LEFT_SECONDS", STORM_MAX_STR);
@@ -1336,7 +1336,7 @@ int32_t CGLCD::Update(const void* data, void* param) {
         }
 
         char text[128];
-        SStrPrintf(text, sizeof(text), FrameScript_GetText(token, -1, GENDER_NOT_APPLICABLE), position, waitTime / 60000);
+        SStrPrintf(text, sizeof(text), FrameScript_GetText(token, -1, GENDER_NOT_APPLICABLE), position, waitTime / TIME_MILLISECONDS_PER_MINUTE);
         CGLCD::SetHandleText("WAIT_QUEUE", text);
         CGLCD::SetScreen(LCD_SCREEN_WAIT_QUEUE);
     }

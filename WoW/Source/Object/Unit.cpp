@@ -192,9 +192,7 @@ BOOL CGUnit::CanPlayEmote(EMOTE_FLAGS emoteFlags, int32_t targeted, int32_t* sta
     }
 
     if (emoteFlags & EMOTE_FLAGS::EMOTE_FLAG_DISALLOW_FLYING) {
-        CMoveSpline* spline = this->m_movement->m_spline;
-
-        if (spline && !(spline->flags & SPLINEFLAG_NO_SPLINE) && (spline->flags & SPLINEFLAG_FLYING)) {
+        if (this->IsOnFlyingSpline()) {
             return 0;
         }
 

@@ -508,8 +508,8 @@ void CGCorpse_C::OnRightClick() {
         return;
     }
 
-    if ((player->m_mountDisplayId <= 0 || (player->m_clientFlags & UNIT_CLIENT_FLAGS::UNIT_CLIENT_FLAG_DISMOUNT_PENDING)) && (this->CanBeLooted())) {
-        if (player->m_obj->m_guid != CGUnit_C::s_activeMover) {
+    if (!player->IsMounted() && (this->CanBeLooted())) {
+        if (!player->IsActiveMover()) {
             return;
         }
 

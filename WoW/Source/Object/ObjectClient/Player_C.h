@@ -43,7 +43,7 @@ struct InspectItem {
 
 struct InspectData {
     /* 0000 */ WOWGUID m_guid;
-    /* 0008 */ InspectItem m_items [19];
+    /* 0008 */ InspectItem m_items [EQUIPPED_LAST + 1];
 };
 
 class ItemSetRec;

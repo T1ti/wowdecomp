@@ -325,7 +325,7 @@ CGUnit_C* GetVehicleUnitPtr() {
         return nullptr;
     }
 
-    if (!mover->m_vehiclePassenger || mover->m_vehiclePassenger->m_state != CVehiclePassenger_C::TRANSITION_STATE::STATE_RIDING) {
+    if (!mover->IsSeatedInVehicle()) {
         return mover;
     }
 
@@ -351,9 +351,7 @@ BOOL __stdcall CGInputControl::CanControl(CGUnit_C* unit) {
         return 0;
     }
 
-    CMoveSpline* spline = unit->m_movement->m_spline;
-
-    if (spline && !(spline->flags & SPLINEFLAG_NO_SPLINE)) {
+    if (unit->IsOnSpline()) {
         return 0;
     }
 
@@ -376,9 +374,7 @@ int32_t CGInputControl::CameraCanTurnPlayer() const {
             return 0;
         }
 
-        CMoveSpline* spline = mover->m_movement->m_spline;
-
-        if (spline && !(spline->flags & SPLINEFLAG_NO_SPLINE)) {
+        if (mover->IsOnSpline()) {
             return 0;
         }
 
@@ -441,7 +437,7 @@ BOOL CGInputControl::IsVehicleSeatFlagSet(uint32_t flags) const {
 
     CGUnit_C* player = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-    if (!player || !player->m_vehiclePassenger || player->m_vehiclePassenger->m_state != CVehiclePassenger_C::TRANSITION_STATE::STATE_RIDING) {
+    if (!player || !player->IsSeatedInVehicle()) {
         return 0;
     }
 
@@ -529,9 +525,7 @@ int32_t CGInputControl::CameraCanPitchPlayer() {
         return 0;
     }
 
-    CMoveSpline* spline = mover->m_movement->m_spline;
-
-    if (spline && !(spline->flags & SPLINEFLAG_NO_SPLINE)) {
+    if (mover->IsOnSpline()) {
         return 0;
     }
 
@@ -541,7 +535,7 @@ int32_t CGInputControl::CameraCanPitchPlayer() {
 
     CMovement_C* movement = mover->m_movement;
 
-    if ((movement->m_moveFlags2 & MOVEFLAG2_ALWAYS_ALLOW_PITCHING) && !(movement->m_flags & MOVEMENTFLAG_SWIMMING_OR_FLYING_MASK)) {
+    if (movement->IsAlwaysAllowPitching() && !movement->IsSwimmingOrFlying()) {
         VehicleRec* rec = mover->GetVehicleRec();
 
         if (!rec || !(rec->m_flags & VehicleRec::FLAGS::ALLOW_CAMERA_PITCH_INPUT)) {
@@ -835,7 +829,7 @@ void CGInputControl::OnTurnToAngleStop() {
 void CheckToCancelCurrentChannelSpell() {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-    if (!player || player->m_obj->m_guid != CGUnit_C::s_activeMover) {
+    if (!player || !player->IsActiveMover()) {
         return;
     }
 
@@ -1301,7 +1295,7 @@ void CGInputControl::UpdatePlayer(uint32_t time, BOOL canControl) {
     if (canTurn) {
         this->TurnPlayer(time, mover);
 
-        if ((mover->m_movement->m_flags & MOVEMENTFLAG_SWIMMING_OR_FLYING_MASK) || (mover->m_movement->m_moveFlags2 & MOVEFLAG2_ALWAYS_ALLOW_PITCHING)) {
+        if (mover->m_movement->IsSwimmingOrFlying() || mover->m_movement->IsAlwaysAllowPitching()) {
             this->PitchPlayer(time, mover);
         }
     } else {
@@ -1314,7 +1308,7 @@ void CGInputControl::UpdatePlayer(uint32_t time, BOOL canControl) {
         }
 
         if (this->m_flags & INPUT_PITCH_PLAYER_SENT) {
-            if (!mover->m_movement->IsSplineMover() && (mover->m_movement->m_flags & MOVEMENTFLAG_SWIMMING_OR_FLYING_MASK)) {
+            if (!mover->m_movement->IsSplineMover() && mover->m_movement->IsSwimmingOrFlying()) {
                 mover->OnPitchStopLocal(time);
             }
 
@@ -1414,7 +1408,7 @@ static int32_t Script_JumpOrAscendStart(lua_State* L) {
 
     input->ToggleControlBit(INPUT_ASCEND_PLAYER_KEY, 1, CSimpleTop::GetEventTime(), 0);
 
-    if (mover->m_movement->m_flags & MOVEMENTFLAG_SWIMMING_OR_FLYING_MASK) {
+    if (mover->m_movement->IsSwimmingOrFlying()) {
         return 0;
     }
 

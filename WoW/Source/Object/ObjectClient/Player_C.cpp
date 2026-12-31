@@ -1890,7 +1890,7 @@ void CGPlayer_C::QueryQuestGiverStatusMultiple() {
 // OFFSET: 0x006D5BE0
 const CGUnitVirtualItem* CGPlayer_C::GetDefendingItem() const {
     const CGBag_C* bag = this->GetBag();
-    WOWGUID guid = static_cast<uint32_t>(bag->m_numSlots) > 4 ? bag->m_slots[4] : WOWGUID();
+    WOWGUID guid = WOWGUID{ bag->GetItemGuid(INVSLOT_CHEST) };
     CGItem_C* item = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(guid, TYPE_ITEM, __FILE__, __LINE__));
 
     if (item) {
@@ -3014,7 +3014,7 @@ void CGPlayer_C::UpdateActiveMoverDisplay(uint32_t time) {
         this->OnSetRawFacingLocal(time, CMath::normalizeangle0to2pi_(this->GetRawFacing() + offset));
     }
 
-    if ((this->m_movement->m_flags & MOVEMENTFLAG_SWIMMING_OR_FLYING_MASK) || (this->m_movement->m_moveFlags2 & MOVEFLAG2_ALWAYS_ALLOW_PITCHING)) {
+    if (this->m_movement->IsSwimmingOrFlying() || this->m_movement->IsAlwaysAllowPitching()) {
         if (CGInputControl::GetActive()->CameraCanTurnPlayer() || !(this->m_movementData.m_flags & MOVEMENTFLAG_PITCH_MASK)) {
             this->OnSetPitchLocal(time, ClampPitch(this->GetPitch() + offset * 4.0f));
         }
@@ -5914,7 +5914,7 @@ InspectItem* CGPlayer_C::GetInspectedItem(int32_t slot) {
         }
     }
 
-    if (slot < 0 || static_cast<uint32_t>(slot) >= 19) {
+    if (slot < 0 || static_cast<uint32_t>(slot) > EQUIPPED_LAST) {
         return nullptr;
     }
 
@@ -5961,7 +5961,7 @@ void CGPlayer_C::CountEquippedGems() {
         CGItem_C* item = nullptr;
         InspectItem* inspect = nullptr;
 
-        if (ClntObjMgrGetActivePlayer() == this->m_obj->m_guid) {
+        if (this->IsActivePlayer()) {
             item = this->m_bag.GetItemPointer(slot);
 
             if (!item || !item->IsUsable()) {
@@ -5978,7 +5978,7 @@ void CGPlayer_C::CountEquippedGems() {
         for (uint32_t socket = CGItemData::ENCHANTMENT_SLOT::SOCKET_1; socket <= CGItemData::ENCHANTMENT_SLOT::SOCKET_3; socket++) {
             int32_t enchantId;
 
-            if (ClntObjMgrGetActivePlayer() == this->m_obj->m_guid) {
+            if (this->IsActivePlayer()) {
                 enchantId = item->IsPetition() ? 0 : item->m_item->m_itemFieldEnchantment[socket].id;
             } else if (socket < CGItemData::NUM_ENCHANTMENTS) {
                 enchantId = inspect->m_enchants[socket];
@@ -7365,7 +7365,7 @@ static void CrossedInebriationThresholdItemCallback(int32_t id, const WOWGUID& g
     ItemStats_C* stats;
 
     if (id && (stats = g_itemDBCache.GetRecord(id, none, nullptr, nullptr, false)) != nullptr) {
-        if (player->m_obj->m_guid != ClntObjMgrGetActivePlayer()) {
+        if (!player->IsActivePlayer()) {
             SStrPrintf(token, sizeof(token), "DRUNK_MESSAGE_ITEM_OTHER%d", threshold + 1);
             const char* link = CGTooltip::GetItemHyperlinkString(id, stats->m_quality, 0, 0, 0);
             SStrPrintf(buffer, sizeof(buffer), FrameScript_GetText(token, -1, GENDER_NOT_APPLICABLE), player->GetUnitName(nullptr, 1), link);
@@ -11062,7 +11062,7 @@ bool CGPlayer_C::OnGuildChanged(int32_t guildIdChanged) {
     WOWGUID guid = this->m_obj->m_guid;
     Script_SendUnitSignal(guid, SCRIPT_EVENT_PLAYER_GUILD_UPDATE);
 
-    if (guildIdChanged && ClntObjMgrGetActivePlayer() == this->m_obj->m_guid) {
+    if (guildIdChanged && this->IsActivePlayer()) {
         CGCalendar::GuildChanged();
     }
 
@@ -11669,7 +11669,7 @@ int32_t Packet_SMSG_GROUP_LIST(void* param, NETMESSAGE msgId, uint32_t time, CDa
             CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(old, TYPE_UNIT, __FILE__, __LINE__));
 
             if (unit) {
-                const WOWGUID& petGuid = unit->GetCharm().m_guid ? unit->GetCharm() : unit->GetSummon();
+                const WOWGUID& petGuid = unit->GetCharmOrSummon();
 
                 if (petGuid && !ClntObjMgrObjectPtr(petGuid, TYPE_UNIT, __FILE__, __LINE__)) {
                     CGGameUI::ClearTarget(petGuid, 1);
@@ -12046,7 +12046,7 @@ int32_t OnUpdateShapeshiftForm(WOWGUID guid, uint32_t offset, uint32_t count, co
             if (oldForm == 1 || oldForm == 2 || oldForm == 3 || oldForm == 4 || oldForm == 5 || oldForm == 8 || oldForm == 29 || oldForm == 31) {
                 C3Vector position = unit->GetPosition();
 
-                if (CGUnit_C::s_activeMover == unit->m_obj->m_guid || unit->IsActivePlayer()) {
+                if (unit->IsActiveMover() || unit->IsActivePlayer()) {
                     static CVar* s_listenerAtCharacter = CVar::Lookup("Sound_ListenerAtCharacter");
                     int32_t listenerAtCharacter = s_listenerAtCharacter->m_intValue;
                     SE2SoundKitProperties properties;
@@ -13319,7 +13319,7 @@ void CGPlayer_C::PlayDanceMove(const DanceMovesRec* move) {
             C3Vector position = this->GetPosition();
             CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-            if (player && (CGPartyInfo::IsMember(this->m_obj->m_guid) || player->m_unit->unitFieldTarget == this->m_obj->m_guid || ClntObjMgrGetActivePlayer() == this->m_obj->m_guid)) {
+            if (player && (CGPartyInfo::IsMember(this->m_obj->m_guid) || player->m_unit->unitFieldTarget == this->m_obj->m_guid || this->IsActivePlayer())) {
                 SI2::PlaySoundKit(move->m_param, &position, nullptr, nullptr, 0, nullptr, 1, 0);
             }
 
@@ -14314,7 +14314,7 @@ void CGPlayer_C::FillPartyMemberState(CGPartyMemberState* state) {
         memset(&state->m_auras[count], 0, sizeof(int32_t) * (MAX_PARTY_MEMBER_AURAS - count));
     }
 
-    state->m_pet.m_guid = this->GetCharm() ? this->GetCharm() : this->GetSummon();
+    state->m_pet.m_guid = this->GetCharmOrSummon();
 
     if (!(state->m_flags & CGPartyMemberState::MEMBER_FLAG_IN_VEHICLE)) {
         state->m_vehicleSeatId = 0;

@@ -1702,8 +1702,8 @@ void ParseCountDownTimerText(char* buffer, uint32_t size, int32_t time) {
         remaining = 0;
     }
 
-    int32_t hours = remaining / 3600;
-    remaining %= 3600;
+    int32_t hours = remaining / TIME_SECONDS_PER_HOUR;
+    remaining %= TIME_SECONDS_PER_HOUR;
     int32_t minutes = remaining / 60;
     int32_t seconds = remaining % 60;
     char text[16];

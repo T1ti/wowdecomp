@@ -154,7 +154,7 @@ void SendRequestPetInfo() {
         return;
     }
 
-    const WOWGUID& pet = player->GetCharm() ? player->GetCharm() : player->GetSummon();
+    const WOWGUID& pet = player->GetCharmOrSummon();
 
     if (!pet) {
         return;
@@ -645,7 +645,7 @@ bool CGPetInfo::PetActionsUsable(bool ignoreControl) {
             continue;
         }
 
-        const WOWGUID& owner = pet->IsCharmed() ? pet->GetCharmedBy() : pet->m_unit->unitFieldSummonedby;
+        const WOWGUID& owner = pet->GetCharmerOrSummoner();
 
         if (owner == ClntObjMgrGetActivePlayer() && (ignoreControl || pet->IsControllable())) {
             if (!(CGPetInfo::m_petMode & CGPetInfo::PET_MODE_FLAG_UNKNOWN_27)) {
@@ -840,7 +840,7 @@ void CGPetInfo::FindPossessedSpell() {
     int32_t onCharmVehicle = 0;
 
     if (player->GetTransportGUID()) {
-        const WOWGUID& charm = player->GetCharm().m_guid ? player->GetCharm() : player->GetSummon();
+        const WOWGUID& charm = player->GetCharmOrSummon();
 
         if (player->GetTransportGUID() == charm.m_guid) {
             onCharmVehicle = 1;
@@ -1419,7 +1419,7 @@ static int32_t Script_GetPetTimeRemaining(lua_State* L) {
 static int32_t Script_PetCanBeAbandoned(lua_State* L) {
     CGUnit_C* pet = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGPetInfo::GetPet(0), TYPE_UNIT, __FILE__, __LINE__));
 
-    if (pet && pet->m_unit->unitFieldSummonedby == ClntObjMgrGetActivePlayer() && (pet->m_unit->petFlags & UNIT_PET_FLAG_CAN_BE_ABANDONED)) {
+    if (pet && pet->GetSummonedBy() == ClntObjMgrGetActivePlayer() && (pet->m_unit->petFlags & UNIT_PET_FLAG_CAN_BE_ABANDONED)) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
@@ -1448,7 +1448,7 @@ static int32_t Script_PetCanBeDismissed(lua_State* L) {
 static int32_t Script_PetCanBeRenamed(lua_State* L) {
     CGUnit_C* pet = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGPetInfo::GetPet(0), TYPE_UNIT, __FILE__, __LINE__));
 
-    if (pet && pet->m_unit->unitFieldSummonedby == ClntObjMgrGetActivePlayer() && (pet->m_unit->petFlags & UNIT_PET_FLAG_CAN_BE_RENAMED)) {
+    if (pet && pet->GetSummonedBy() == ClntObjMgrGetActivePlayer() && (pet->m_unit->petFlags & UNIT_PET_FLAG_CAN_BE_RENAMED)) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
@@ -1813,7 +1813,7 @@ static int32_t Script_PetRename(lua_State* L) {
         return 0;
     }
 
-    if (pet->m_unit->unitFieldSummonedby != ClntObjMgrGetActivePlayer()) {
+    if (pet->GetSummonedBy() != ClntObjMgrGetActivePlayer()) {
         CGGameUI::DisplayError(ERR_NOTYOURPET);
         return 0;
     }

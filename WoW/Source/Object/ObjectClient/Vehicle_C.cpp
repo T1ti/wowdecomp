@@ -118,7 +118,7 @@ void CVehicle_C::UninitSystem() {
 // VERIFY: 749d5086 auto
 // OFFSET: 0x00756EC0
 VehicleSeatRec* CVehicle_C::GetVehicleSeatRec(uint8_t seat) const {
-    if (seat >= 8 || !this->m_vehicleRec) {
+    if (seat >= MAX_VEHICLE_SEATS || !this->m_vehicleRec) {
         return nullptr;
     }
 
@@ -283,7 +283,7 @@ int32_t CVehicle_C::GetVirtualSeatInfo(int32_t virtualSeat, const char*& type, c
 
     VehicleSeatRec* seatRec;
 
-    if (seat >= 8 || !vehicle->m_vehicleRec || !(seatRec = g_vehicleSeatDB.GetRecord(vehicle->m_vehicleRec->m_seatID[seat]))) {
+    if (seat >= MAX_VEHICLE_SEATS || !vehicle->m_vehicleRec || !(seatRec = g_vehicleSeatDB.GetRecord(vehicle->m_vehicleRec->m_seatID[seat]))) {
         return 0;
     }
 
@@ -770,7 +770,7 @@ void CVehicle_C::RemoveAllPassengersLocally() {
         CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(*passenger->m_ownerGuid, TYPE_UNIT, __FILE__, __LINE__));
         CMovement_C* movement = static_cast<CMovement_C*>(passenger);
 
-        if (unit->m_obj->m_guid == CGUnit_C::s_activeMover) {
+        if (unit->IsActiveMover()) {
             movement->OnFallLocal(time);
         } else {
             movement->TryStartFallingLocal();
