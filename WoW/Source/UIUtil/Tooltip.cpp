@@ -66,7 +66,7 @@
 #include "WoW/Source/Object/GuildStats.h"
 #include "WoW/Source/Object/ObjectClient/Item_C.h"
 #include "WoW/Source/Object/ObjectClient/Player_C.h"
-#include "WoW/Source/Object/QuestCache.h"
+#include "WoW/Source/Game/GameClient/QuestCache.h"
 #include "WoW/Source/Ui/GameUI.h"
 #include "WoW/Source/Ui/MerchantFrame.h"
 #include "WoW/Source/Ui/PaperDollInfoFrame.h"

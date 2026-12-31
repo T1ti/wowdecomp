@@ -3,7 +3,7 @@
 
 #include <cstdint>
 #include "Engine/Source/Storm/H/stpl.h"
-#include "WoW/Source/Game/NameGen.h"
+#include "WoW/Source/Glue/NameGen.h"
 #include "WoW/Source/Glue/Types.h"
 
 class CCharacterComponent;

@@ -19,7 +19,7 @@
 #include "WoW/Source/Object/GuildStats.h"
 #include "WoW/Source/Object/ObjectClient/Object_C.h"
 #include "WoW/Source/Object/PageTextCache.h"
-#include "WoW/Source/Object/QuestCache.h"
+#include "WoW/Source/Game/GameClient/QuestCache.h"
 
 extern DBCache<CreatureStats_C, int32_t, HASHKEY_INT> g_creatureDBCache;
 extern DBCache<GameObjectStats_C, int32_t, HASHKEY_INT> g_gameObjectDBCache;

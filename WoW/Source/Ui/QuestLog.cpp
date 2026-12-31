@@ -11,7 +11,7 @@
 #include "Engine/Source/ConsoleBase/ConsoleCommand.h"
 #include "Engine/Source/ConsoleBase/IConsole.h"
 #include "WoW/Source/DB/DBClient/DBCacheInstances.h"
-#include "WoW/Source/Object/QuestCache.h"
+#include "WoW/Source/Game/GameClient/QuestCache.h"
 #include "WoW/Source/Ui/GameUI.h"
 #include "WoW/Source/Ui/MinimapFrame.h"
 #include "WoW/Source/Ui/ReputationInfo.h"

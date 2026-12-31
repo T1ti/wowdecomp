@@ -1,5 +1,5 @@
-#ifndef WOW_SOURCE_GAME_NAMEGEN_H
-#define WOW_SOURCE_GAME_NAMEGEN_H
+#ifndef WOW_SOURCE_GLUE_NAMEGEN_H
+#define WOW_SOURCE_GLUE_NAMEGEN_H
 
 #include <cstddef>
 #include <cstdint>

@@ -115,7 +115,7 @@
 #include "WoW/Source/Game/GameClient/tables.h"
 #include "WoW/Source/Game/GameClient/WTOBJECT.h"
 #include "WoW/Source/Game/GameTime.h"
-#include "WoW/Source/Game/ViolenceLevels.h"
+#include "WoW/Source/Game/GameClient/ViolenceLevels.h"
 #include "WoW/Source/Glue/ComponentData.h"
 #include "WoW/Source/Magic/MagicClient/SpellTable.h"
 #include "WoW/Source/Magic/Spell.h"

@@ -53,7 +53,7 @@
 #include "WoW/Source/DB/DBClient/DBClient.h"
 #include "WoW/Source/DB/Rec/Cfg_ConfigsRec.h"
 #include "WoW/Source/DB/Rec/MapRec.h"
-#include "WoW/Source/Game/DeclinedWords.h"
+#include "WoW/Source/Game/GameClient/DeclinedWords.h"
 #include "WoW/Source/Game/GameClient/ComSatClient.h"
 #include "WoW/Source/Game/GameClient/PlayerName.h"
 #include "WoW/Source/Game/GameClient/WardenClient.h"

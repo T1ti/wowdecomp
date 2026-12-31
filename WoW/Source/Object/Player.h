@@ -8,7 +8,7 @@
 #include "WoW/Source/Magic/MagicClient/SpellEnums.h"
 #include "WoW/Source/Object/Types.h"
 #include "WoW/Source/Object/ObjectClient/VisibleItem_C.h"
-#include "WoW/Source/Object/QuestCache.h"
+#include "WoW/Source/Game/GameClient/QuestCache.h"
 #include "WoW/Source/Object/Object.h"
 #include "WoW/Source/Object/Unit.h"
 #include "WoW/Source/Object/WGUID.h"

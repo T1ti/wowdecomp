@@ -51,7 +51,7 @@
 #include "WoW/Source/Object/ObjectClient/UnitSound_C.h"
 #include "WoW/Source/Object/ObjectClient/Vehicle_C.h"
 #include "WoW/Source/Object/ObjectClient/VisibleItem_C.h"
-#include "WoW/Source/Object/QuestCache.h"
+#include "WoW/Source/Game/GameClient/QuestCache.h"
 #include "WoW/Source/Object/Types.h"
 #include "WoW/Source/ObjectMgrClient/CClientObjCreate.h"
 #include "WoW/Source/ObjectMgrClient/ObjectMgrClient.h"

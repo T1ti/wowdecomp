@@ -40,7 +40,7 @@
 #include "WoW/Source/Ui/SpellBookFrame.h"
 #include "WoW/Source/DB/Rec/SpellVisualRec.h"
 #include "WoW/Source/DB/Rec/SpellVisualKitRec.h"
-#include "WoW/Source/Game/ViolenceLevels.h"
+#include "WoW/Source/Game/GameClient/ViolenceLevels.h"
 #include "WoW/Source/DB/Rec/SpellMissileRec.h"
 #include "WoW/Source/Object/ObjectClient/UnitCombat_C.h"
 #include "WoW/Source/Object/WGUID.h"

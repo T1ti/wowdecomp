@@ -18,7 +18,7 @@
 #include "WoW/Source/Net/Types.h"
 #include "WoW/Source/Ui/MinimapFrame.h"
 #include "Engine/Source/Tempest/cmath.h"
-#include "WoW/Source/Object/QuestCache.h"
+#include "WoW/Source/Game/GameClient/QuestCache.h"
 #include <cstdint>
 #include "Engine/Source/FrameScript/FrameScript_Object.h"
 #include "Engine/Source/lua-5.1/src/lua.h"

@@ -1,4 +1,4 @@
-#include "WoW/Source/Game/DeclinedWords.h"
+#include "WoW/Source/Game/GameClient/DeclinedWords.h"
 #include <cstring>
 #include "Engine/Source/Frame/CSimpleRender.h"
 #include "Engine/Source/Storm/H/storm.h"

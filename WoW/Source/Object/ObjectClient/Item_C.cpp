@@ -5,7 +5,7 @@
 #include "Engine/Source/Services/SysMessage.h"
 #include "Engine/Source/Services/Texture.h"
 #include "WoW/Source/DB/Rec/ItemDisplayInfoRec.h"
-#include "WoW/Source/Game/ViolenceLevels.h"
+#include "WoW/Source/Game/GameClient/ViolenceLevels.h"
 #include "Engine/Source/Base/CDataStore.h"
 #include "Engine/Source/Tempest/CImVector.h"
 #include "Engine/Source/FrameScript/FrameScript.h"

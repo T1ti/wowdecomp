@@ -4,7 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <windows.h>
-#include "WoW/Source/Object/QuestCache.h"
+#include "WoW/Source/Game/GameClient/QuestCache.h"
 #include "WoW/Source/Object/WGUID.h"
 
 // Quest giver dialog list sizes (QuestFrame.cpp assertion and FrameXML MAX_REQUIRED_ITEMS).

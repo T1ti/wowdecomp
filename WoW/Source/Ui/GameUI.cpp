@@ -206,7 +206,7 @@
 #include "GameVersion.h"
 #include "WoW/Source/DebugFeatures.h"
 #include "Engine/Source/ConsoleBase/Types.h"
-#include "WoW/Source/Game/ViolenceLevels.h"
+#include "WoW/Source/Game/GameClient/ViolenceLevels.h"
 
 namespace {
 // User inactivity thresholds in milliseconds; signed to match idleTime arithmetic.
