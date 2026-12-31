@@ -322,7 +322,7 @@ static bool GetTerrainTiles(const C3Vector& position, TerrainTiles& tiles) {
     return true;
 }
 
-static WorldStreamingView UpdateViewInputs(const C3Vector& forward) {
+static void UpdateViewInputs(const C3Vector& forward) {
     CSimpleCamera& camera = *Camera();
     const C3Vector& position = camera.m_position;
     const float farZ = camera.m_clipRange.h;
@@ -331,7 +331,9 @@ static WorldStreamingView UpdateViewInputs(const C3Vector& forward) {
     const bool wholeTiles = !gameView && GetTerrainTiles(position, tiles);
     // The terrain's reach from the camera: the view distance's square, or the tiles' nearest edge.
     const float base = wholeTiles ? tiles.nearest : World::farClip;
-    WorldStreamingView streaming = { &camera, World::farClip, position.z - World::farClip, position.z + World::farClip };
+    s_view.m_streamingFarClip = World::farClip;
+    s_view.m_objectMinZ = position.z - World::farClip;
+    s_view.m_objectMaxZ = position.z + World::farClip;
     s_fogReach = wholeTiles ? fminf(World::farClip, tiles.nearestInside) : World::farClip;
     s_view.m_horizonFarClip = World::s_horizonFarClipScale * World::farClip + fmaxf(farZ - World::farClip, 0.0f);
 
@@ -380,7 +382,7 @@ static WorldStreamingView UpdateViewInputs(const C3Vector& forward) {
     if (farZ > base) {
         // The free camera has no roll. Project the bottom of its far plane onto world Z for WMO queries.
         float bottomZ = position.z + farZ * (forward.z - halfHeight * fabsf(up.z));
-        streaming.m_objectMinZ = fminf(streaming.m_objectMinZ, bottomZ);
+        s_view.m_objectMinZ = fminf(s_view.m_objectMinZ, bottomZ);
     }
 
     // Budget for the whole draw square and a paired chunk at each edge, or for the tiles' chunks.
@@ -409,7 +411,6 @@ static WorldStreamingView UpdateViewInputs(const C3Vector& forward) {
     }
     // The horizontal occlusion buffer is inactive at steep pitches.
     s_view.m_useTerrainOcclusion = fabsf(forward.z) <= 0.9f;
-    return streaming;
 }
 
 // CGWorldFrame::OnWorldUpdate, the world part.
@@ -482,7 +483,7 @@ static void UpdateWorld(const CRect& window, float elapsedSec) {
         WowEditUpdateMouseOver(valid ? &start : nullptr, valid ? &end : nullptr);
     }
 
-    const WorldStreamingView streaming = UpdateViewInputs(forward);
+    UpdateViewInputs(forward);
     if (const MapRec* map = s_map.GetMap()) {
         WowEditUpdateSpawnModels(position, map->m_ID);
     }
@@ -495,7 +496,7 @@ static void UpdateWorld(const CRect& window, float elapsedSec) {
     UpdateDayNight(forward, elapsedSec);
 
     C3Vector target = position + forward;
-    CWorld::Update(&position, &target, &position, &streaming);
+    CWorld::Update(&position, &target, &position);
 
     // The sounds are heard from the camera, as the game's free camera (CGWorldFrame::OnWorldUpdate).
     const C3Vector up = camera->Up();
@@ -606,7 +607,7 @@ static void RenderWorld(float elapsedSec, bool overlays) {
 #endif
 
     // Without Animations the M2 scene's clock stands still (CWorldScene::Render advances it by this time only).
-    CWorldScene::Render(camera->m_position, WowEditGetAnimations() ? elapsedSec : 0.0f, camera);
+    CWorldScene::Render(camera->m_position, WowEditGetAnimations() ? elapsedSec : 0.0f);
 
     CM2Scene* scene = World::s_m2Scene;
 
@@ -744,11 +745,13 @@ static WOWEDITSTITCHFRAME RenderTile(uint32_t tile, const CRect& window) {
     CWorldScene::SetCameraTarget(nullptr, WOWGUID{ 0 });
     UpdateDayNight(camera->Forward(), 0.0f);
     // Everything over the tile, however high (Tempest Keep is far above its terrain).
-    const WorldStreamingView streaming = { camera, tileSize, -STITCH_HEIGHT, STITCH_HEIGHT };
+    s_view.m_streamingFarClip = tileSize;
+    s_view.m_objectMinZ = -STITCH_HEIGHT;
+    s_view.m_objectMaxZ = STITCH_HEIGHT;
     C3Vector target = position + camera->Forward();
     // With the files it asks for loaded before it goes on.
     CMap::bPreload = 1;
-    CWorld::Update(&position, &target, &ground, &streaming);
+    CWorld::Update(&position, &target, &ground);
     CMap::bPreload = 0;
     RenderWorld(0.0f, false);
     const bool loaded = !AsyncFileReadIsReading();
@@ -926,8 +929,8 @@ static bool LoadMap(int32_t mapId, const C3Vector* position, bool reloadAssets, 
 
     camera->m_clipRange.l = World::s_nearClip;
     camera->m_clipRange.h = World::farClip;
-    const WorldStreamingView streaming = UpdateViewInputs(WowEditCameraForward());
-    s_map.Open(*map, start, streaming);
+    UpdateViewInputs(WowEditCameraForward());
+    s_map.Open(*map, start);
     s_dropToGround = false;
 
     // Another map (not the same one opened again for its assets): WMO-only maps start seen through their walls.

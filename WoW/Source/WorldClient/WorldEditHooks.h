@@ -20,17 +20,13 @@ namespace DayNight {
 struct DNInfo;
 }
 
-// The camera and loading range used when preparing an editor view of the map.
-struct WorldStreamingView {
-    CSimpleCamera* m_camera;
-    float m_farClip;
-    float m_objectMinZ;
-    float m_objectMaxZ;
-};
-
 // Persistent view inputs for shared map streaming and terrain consumers.
 struct WorldEditView {
     CSimpleCamera* m_camera;
+    // The range World::PrepareAreaOfInterest loads: the view's far end, and the heights its objects reach.
+    float m_streamingFarClip;
+    float m_objectMinZ;
+    float m_objectMaxZ;
     float m_minFarClip;
     float m_maxFarClip;
     float m_horizonNearClip;

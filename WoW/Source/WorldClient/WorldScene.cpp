@@ -3471,11 +3471,7 @@ void CWorldScene::CullSortTable(CRect* rect) {
 
 // VERIFY: cd492c82 manual
 // OFFSET: 0x0079A870
-void CWorldScene::Render(const C3Vector& cameraPos, float time
-#ifdef WOWDECOMP_TOOL_FEATURES
-    , CSimpleCamera* toolCamera
-#endif
-) {
+void CWorldScene::Render(const C3Vector& cameraPos, float time) {
     if (!CWorldScene::s_viewerMapObjDef) {
         CWorldScene::ComputeExteriorSortDistances();
     }
@@ -3493,7 +3489,7 @@ void CWorldScene::Render(const C3Vector& cameraPos, float time
     CWorldScene::s_hasPendingExteriorGroups = !CWorldScene::sortTable.moveableMapObjDefGroupList.IsEmpty();
 
 #ifdef WOWDECOMP_TOOL_FEATURES
-    CSimpleCamera* camera = toolCamera ? toolCamera : World::GetViewCamera();
+    CSimpleCamera* camera = World::GetViewCamera();
 #else
     CGCamera* camera = CGWorldFrame::GetActiveCamera();
 #endif
@@ -3646,7 +3642,7 @@ void CWorldScene::Render(const C3Vector& cameraPos, float time
 
         if (!s_liquidTypeId) {
 #ifdef WOWDECOMP_TOOL_FEATURES
-            const bool useSkyProjection = toolCamera && camera->m_clipRange.l > World::s_nearClip;
+            const bool useSkyProjection = WorldEditGetView() && camera->m_clipRange.l > World::s_nearClip;
             C44Matrix worldProjection;
             if (useSkyProjection) {
                 // The sky meshes are camera-relative and only a few yards across.

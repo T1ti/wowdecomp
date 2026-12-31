@@ -1312,15 +1312,12 @@ void World::ObjectDestroy(CMapEntity* baseObj) {
 
 // VERIFY: a4bfc150 manual
 // OFFSET: 0x00780860
-void World::PrepareAreaOfInterest(const C3Vector& position
-#ifdef WOWDECOMP_TOOL_FEATURES
-    , const WorldStreamingView* streaming
-#endif
-) {
+void World::PrepareAreaOfInterest(const C3Vector& position) {
     World::s_currentWorldPos = position;
 
 #ifdef WOWDECOMP_TOOL_FEATURES
-    CSimpleCamera* camera = streaming ? streaming->m_camera : World::GetViewCamera();
+    const WorldEditView* editorView = WorldEditGetView();
+    CSimpleCamera* camera = World::GetViewCamera();
 #else
     CGCamera* camera = CGWorldFrame::GetActiveCamera();
 #endif
@@ -1330,8 +1327,8 @@ void World::PrepareAreaOfInterest(const C3Vector& position
 
     C44Matrix projection;
 #ifdef WOWDECOMP_TOOL_FEATURES
-    if (streaming) {
-        farZ = streaming->m_farClip;
+    if (editorView) {
+        farZ = editorView->m_streamingFarClip;
     }
 #endif
     GxuXformCreateProjection_Exact(fov * 0.6f, camera->m_aspect, nearZ, farZ, projection);
@@ -1359,9 +1356,9 @@ void World::PrepareAreaOfInterest(const C3Vector& position
     CWorld::s_objectAreaOfInterest.b = C3Vector(position.x - farClip, position.y - farClip, position.z - farClip);
     CWorld::s_objectAreaOfInterest.t = C3Vector(position.x + farClip, position.y + farClip, position.z + farClip);
 #ifdef WOWDECOMP_TOOL_FEATURES
-    if (streaming) {
-        CWorld::s_objectAreaOfInterest.b.z = fminf(CWorld::s_objectAreaOfInterest.b.z, streaming->m_objectMinZ);
-        CWorld::s_objectAreaOfInterest.t.z = fmaxf(CWorld::s_objectAreaOfInterest.t.z, streaming->m_objectMaxZ);
+    if (editorView) {
+        CWorld::s_objectAreaOfInterest.b.z = fminf(CWorld::s_objectAreaOfInterest.b.z, editorView->m_objectMinZ);
+        CWorld::s_objectAreaOfInterest.t.z = fmaxf(CWorld::s_objectAreaOfInterest.t.z, editorView->m_objectMaxZ);
     }
 #endif
 
@@ -1393,7 +1390,7 @@ void World::PrepareAreaOfInterest(const C3Vector& position
 
 #ifdef WOWDECOMP_TOOL_FEATURES
     // Tool features: the editor's whole terrain tiles, loaded and drawn without the margin around them.
-    if (const WorldEditView* editorView = WorldEditGetView(); editorView && editorView->m_useTerrainTiles) {
+    if (editorView && editorView->m_useTerrainTiles) {
         CWorld::chunkRect = editorView->m_terrainChunkRect;
         CWorld::gbChunkRect = editorView->m_terrainChunkRect;
     }
@@ -1536,11 +1533,7 @@ void World::SetFarClip(float farClip) {
 
 // VERIFY: 833d137a auto
 // OFFSET: 0x00781430
-void CWorld::LoadMap(const char* mapName, C3Vector* position, int32_t zoneID, int32_t unused4
-#ifdef WOWDECOMP_TOOL_FEATURES
-    , const WorldStreamingView* streaming
-#endif
-) {
+void CWorld::LoadMap(const char* mapName, C3Vector* position, int32_t zoneID, int32_t unused4) {
     STORM_ASSERT(mapName);
 
     World::farClip = World::ValidateFarClip(CWorldParam::cvar_farClip->m_floatValue, zoneID);
@@ -1551,11 +1544,7 @@ void CWorld::LoadMap(const char* mapName, C3Vector* position, int32_t zoneID, in
         StreamingSetMapId(zoneID);
     }
 
-#ifdef WOWDECOMP_TOOL_FEATURES
-    World::PrepareAreaOfInterest(*position, streaming);
-#else
     World::PrepareAreaOfInterest(*position);
-#endif
     CWorld::gbChunkRectOld = CWorld::gbChunkRect;
     CMap::Load(mapName, zoneID);
 
@@ -1676,11 +1665,7 @@ void World::UnloadMap() {
 
 // VERIFY: 940255f7 manual
 // OFFSET: 0x007831A0
-void CWorld::Update(C3Vector* camPos, C3Vector* camTarget, C3Vector* position
-#ifdef WOWDECOMP_TOOL_FEATURES
-    , const WorldStreamingView* streaming
-#endif
-) {
+void CWorld::Update(C3Vector* camPos, C3Vector* camTarget, C3Vector* position) {
     CWorld::UpdateTextureCacheBudget();
 
     profTimes[profIdx] = FrameTime::s_tickTimeSec;
@@ -1690,11 +1675,7 @@ void CWorld::Update(C3Vector* camPos, C3Vector* camTarget, C3Vector* position
     }
 
     CWorld::gbChunkRectOld = CWorld::gbChunkRect;
-#ifdef WOWDECOMP_TOOL_FEATURES
-    World::PrepareAreaOfInterest(*position, streaming);
-#else
     World::PrepareAreaOfInterest(*position);
-#endif
 
     int32_t maxX = CWorld::gbChunkRectOld.maxX < CWorld::gbChunkRect.maxX ? CWorld::gbChunkRectOld.maxX : CWorld::gbChunkRect.maxX;
     int32_t maxY = CWorld::gbChunkRectOld.maxY < CWorld::gbChunkRect.maxY ? CWorld::gbChunkRectOld.maxY : CWorld::gbChunkRect.maxY;
@@ -1734,7 +1715,7 @@ void CWorld::Update(C3Vector* camPos, C3Vector* camTarget, C3Vector* position
 
     if (World::farClip - World::s_prevFarClip > 10.0f
 #ifdef WOWDECOMP_TOOL_FEATURES
-        && !streaming
+        && !WorldEditGetView()
 #endif
     ) {
         prepareAll = false;
