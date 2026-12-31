@@ -20,8 +20,10 @@ set(CMAKE_MFC_FLAG 2)
 # headers add as a default library.
 set(WOWEDITAPP_CRT_LIBRARY $<IF:$<CONFIG:Debug>,msvcrtd,msvcrt>)
 
+# WowSysMessageOutput: an object of the client's executable, not of a library, so each program compiles it.
 add_executable(WowEditApp WIN32
     ${APP_SOURCES}
+    ${CMAKE_SOURCE_DIR}/WoW/Source/WowSysMessageOutput.cpp
     WowEdit.rc
 )
 
@@ -45,20 +47,17 @@ target_include_directories(WowEditApp
 
 target_link_options(WowEditApp PRIVATE "/INCREMENTAL:NO" "/ENTRY:start" "/MAP")
 
-# The engine and the client libraries, as Blizzard's tools linked them: the 0.5.3 client's PDB shows each part of the
-# game split into a shared library and a client one (WorldCommon / WorldClient, Object / ObjectClient, Game /
-# GameClient, Magic / MagicClient, DBClient...), the libraries a tool on the same engine links. WorldClient calls the
-# game libraries directly (the object manager, the units, the world frame, the sound interface), so the editor links
-# them; the linker takes from them only what is reached. What the client's own executable defines (Client.cpp,
-# LoadingScreen.cpp, the bot check: not in a library) the editor defines itself (WowEdit/Source/App/WowEditClient.cpp).
-# WowClientShared: the client objects the editor shares (the video hardware table, the system message output).
+# The engine and WoW's libraries (WoW/Source/CMakeLists.txt). The editor draws its map with WorldClient, which calls the
+# other client libraries (the day and night, the shadows, the world frame, the sound interface, the object manager), in
+# 0.5.3 too; so it links them all, and the linker takes only what is reached. Which of them Blizzard's WoWEdit linked is
+# not known. What the client's executable defines for its libraries (Client.cpp, LoadingScreen.cpp, the bot check) the
+# editor defines itself (WowEdit/Source/App/WowEditClient.cpp).
 target_link_libraries(WowEditApp
     PRIVATE
         WowEdit
         GameArchives
         DbcSql
         DbObject
-        WowClientShared
         BLPFile
         Base
         BlizzardCore

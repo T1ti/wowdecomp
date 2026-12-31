@@ -63,7 +63,7 @@
 #include "WoW/Source/ClientCommands.h"
 #include "WoW/Source/Glue/CGlueMgr.h"
 #include "WoW/Source/Glue/GlueMgr.h"
-#include "WoW/Source/Hardware.h"
+#include "WoW/Source/DB/Rec/VideoHardwareRec.h"
 #include "WoW/Source/WowSysMessageOutput.h"
 #include "WoW/Source/DebugFeatures.h"
 #include "WoW/Source/Ui/WorldFrame_DebugDrawTest.h"

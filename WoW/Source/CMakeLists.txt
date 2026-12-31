@@ -6,30 +6,9 @@ else ()
     file(GLOB PLATFORM_SOURCES CONFIGURE_DEPENDS "Win32/*.cpp")
 endif ()
 
-# The client's objects are compiled once, in two object libraries: WowClientMain (linked into Wow and WowClient), and
-# WowClientShared, the client objects with no game in them (the video hardware table, the system message output),
-# which the editor links too. An object library adds its objects only to the targets that link it directly.
-set(SHARED_SOURCES
-    ${CMAKE_CURRENT_SOURCE_DIR}/Hardware.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/WowSysMessageOutput.cpp
-)
-list(REMOVE_ITEM PRIVATE_SOURCES ${SHARED_SOURCES})
-
+# The objects of the client's executable, which are in no library in 0.5.3 and first in 3.3.5's link order (0x401000 to
+# 0x40B7F0): compiled once, for Wow and WowClient.
 add_library(WowClientMain OBJECT ${PRIVATE_SOURCES} ${PLATFORM_SOURCES})
-add_library(WowClientShared OBJECT ${SHARED_SOURCES})
-
-target_link_libraries(WowClientShared
-    PUBLIC
-        Base
-        ConsoleClient
-        DB
-        Gxu
-        Os
-        Scrn
-        Services
-        Storm
-        Tempest
-)
 
 add_executable(Wow WIN32)
 
@@ -112,7 +91,6 @@ target_link_libraries(WowClientMain
 
 target_link_libraries(Wow
     PRIVATE
-        WowClientShared
         WowClientMain
 )
 

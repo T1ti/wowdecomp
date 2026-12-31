@@ -127,7 +127,7 @@ function(_wowdecomp_add_headers dir)
         get_filename_component(path ${header} DIRECTORY)
         get_filename_component(stem ${header} NAME_WE)
         set(owner)
-        # A header goes with the target that compiles its source file (WoW/Source/Hardware.h with WowClientShared).
+        # A header goes with the target that compiles its source file (SoundEngine and fmodex).
         foreach (target ${targets})
             if (${path}/${stem}.cpp IN_LIST files_${target} OR ${path}/${stem}.c IN_LIST files_${target})
                 set(owner ${target})

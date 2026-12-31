@@ -8,7 +8,23 @@
 #include "Engine/Source/Os/System.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "WoW/Source/Client.h"
-#include "WoW/Source/Hardware.h"
+#include "WoW/Source/DB/Rec/VideoHardwareRec.h"
+#include "WoW/Source/DB/WowClientDB.h"
+
+struct CpuHardware {
+    /* 0000 */ uint32_t farclipIdx;
+    /* 0004 */ uint32_t animatingDoodadIdx;
+    /* 0008 */ uint32_t waterLODIdx;
+    /* 000C */ uint32_t particleDensityIdx;
+    /* 0010 */ uint32_t smallCullDistIdx;
+    /* 0014 */ uint32_t unitDrawDistIdx;
+};
+
+struct SoundHardware {
+    /* 0000 */ uint32_t numChannels;
+    /* 0004 */ bool fivePointOne;
+    /* 0005 */ uint8_t unused_0005[3];
+};
 
 // STATIC: 0x00ADBE24
 static CpuHardware s_cpuHwSettings[] = {
@@ -45,6 +61,9 @@ static float s_farClip[] = { 200.0f, 277.0f, 300.0f, 350.0f, 350.0f, 400.0f, 450
 
 // STATIC: 0x00ADBF28
 static const char* s_hwRegNames[] = { "HWCpuIdx", "HWMemIdx", "HWVideoID", "HWSoundIdx" };
+
+// STATIC: 0x00ADBF88
+WowClientDB<VideoHardwareRec> g_videoHardwareDB;
 
 // STATIC: 0x00CABE98
 static CGxFormat s_formats[] = {
