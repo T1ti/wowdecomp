@@ -8,7 +8,7 @@
 #include "PathSight.h"
 #include "WoW/Common/IffFile.h"
 #include "WoW/Source/WorldClient/CMapObj.h"
-#include "WoW/Source/WorldClient/CWorldMath.h"
+#include "WoW/Source/WorldCommon/WorldMath.h"
 #include "WoW/Source/WorldClient/MapObjRead.h"
 
 // The files' layouts, whatever the build

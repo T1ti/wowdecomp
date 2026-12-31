@@ -66,7 +66,7 @@
 #include "WoW/Source/WorldClient/Barrier.h"
 #include "WoW/Source/WorldClient/CChunkLiquid.h"
 #include "WoW/Source/WorldClient/CMapBaseObjLink.h"
-#include "WoW/Source/WorldClient/CWorldMath.h"
+#include "WoW/Source/WorldCommon/WorldMath.h"
 #include "WoW/Source/WorldClient/DayNight.h"
 #include "WoW/Source/WorldClient/DetailDoodad.h"
 #include "WoW/Source/WorldClient/FVBBList.h"

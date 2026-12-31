@@ -1,5 +1,5 @@
-#ifndef WOW_SOURCE_WORLDCLIENT_CWORLDMATH_H
-#define WOW_SOURCE_WORLDCLIENT_CWORLDMATH_H
+#ifndef WOW_SOURCE_WORLDCOMMON_WORLDMATH_H
+#define WOW_SOURCE_WORLDCOMMON_WORLDMATH_H
 
 #include <cstdint>
 #include <windows.h>
@@ -12,6 +12,9 @@ class CAaBox;
 
 class C4Plane;
 
+// The world's geometry, in the library the client shared with the tools: it calls nothing of the client's. 0.5.3 builds
+// it from WoW\Source\WorldCommon\WorldMath.cpp into WorldCommon.lib. 3.3.5 links it (0x7F9320 to 0x7F9C90) where 0.5.3
+// linked WorldCommon.lib, after GameClient.lib and before MagicClient.lib, not in WorldClient's range.
 class CWorldMath {
     public:
     static void TransformAABox(C44Matrix& m, CAaBox& src, CAaBox& nBox);

@@ -95,6 +95,7 @@ target_link_libraries(WowClientMain
         UIUtil
         Ui
         WorldClient
+        WorldCommon
         WowServices
         WowSvcs
 )

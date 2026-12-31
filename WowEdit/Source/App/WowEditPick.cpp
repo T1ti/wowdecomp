@@ -13,7 +13,7 @@
 #include "Engine/Source/Tempest/cmath.h"
 #include "WoW/Source/WorldClient/CMap.h"
 #include "WoW/Source/WorldClient/CMapObj.h"
-#include "WoW/Source/WorldClient/CWorldMath.h"
+#include "WoW/Source/WorldCommon/WorldMath.h"
 #include "WoW/Source/WorldClient/MapBaseObj.h"
 #include "WoW/Source/WorldClient/CMapChunk.h"
 #include "WoW/Source/WorldClient/MapObjDef.h"

@@ -85,6 +85,7 @@ target_link_libraries(WowEditApp
         ObjectAlloc
         UIUtil
         WorldClient
+        WorldCommon
         LiquidSystem
         ComSat
         FFX
