@@ -46,7 +46,7 @@ void CPathTile::AddMapObjDef(CPathResources& resources, const char* name, const 
     // In each state it stands where the intact one does.
     PATHBUILDING* building = this->m_buildings.New();
     building->uniqueId = def.uniqueId;
-    PathGetBuildingStates(name, *building);
+    PathGetBuildingStates(name, def, *building);
     this->AddMapObj(resources, name, def, true, 0);
 
     for (uint32_t i = 0; i < ARRSIZE(building->states); i++) {

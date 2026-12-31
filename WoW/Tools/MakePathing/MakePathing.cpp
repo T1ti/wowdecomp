@@ -20,6 +20,9 @@
 // along the border, and their objects when one of them reaches it. <map>.pathlog beside the tiles remembers what they
 // were made from. A run that was stopped goes on where it was.
 //
+// <map>.buildings, there too, has the server's game objects of the destructible buildings (PathBuildings.h). The tool
+// reads it when it is there; WowEdit writes it.
+//
 // The rules are those of the tool that made the pathing files of the development map around 3.3.5, found out from these
 // files (docs/PM4.md); docs/MakePathing.md has the design, and what is not known. The names of the tool and of nearly
 // everything in it are inferred: no client has a trace of it.
@@ -275,7 +278,7 @@ int main(int argc, char** argv) {
     CPathMapObj::SetFloorFiles(options.map.project);
 
     if (OpenDirectories(options, archives) && (!options.game[0] || OpenGame(options, archives))) {
-        PathBuildingsLoad();
+        PathBuildingsLoad(options.map.map);
         CPathResources resources(PATH_MODEL_MEMORY);
 
         if (options.mapObj) {

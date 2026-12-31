@@ -44,9 +44,10 @@ and the ground contacts. Each of these groups has one for all of it.
 | --- | --- |
 | `World\Maps\<map>\<map>_<x>_<y>.pm4` | A tile, x and y with two digits |
 | `<the WMO's own path>.pd4` | The WMO's floors, used again by every tile and map |
+| `World\Maps\<map>\<map>.buildings` | Written by WowEdit, read by the tool: the server's [destructible buildings](#destructible-buildings) |
 | `World\Maps\<map>\<map>.pathlog` | A line per tile: x, y, the CRC of all that went into it, the CRC of its file |
 
-Nothing is ever written to the game's directory. `MakePatch` and Export Patch leave all three out of a patch.
+Nothing is ever written to the game's directory. `MakePatch` and Export Patch leave all of them out of a patch.
 
 A tile is made again when something that went into it changed: its ADT, a model on it, a building's states, what it needs
 of its neighbors, or the tool (`PATH_GENERATOR_VERSION`, which has to count up with every change of the output). It is
@@ -135,6 +136,40 @@ of a placement, as the 32-bit build's `cosf` was, and the length of a face's nor
 **Threads.** A tile's file does not depend on the number of threads or on which other tiles are made. Threads are
 `Blizzard::Thread`: with `SThread`, many threads that used archives can hang the end of the program.
 
+### Destructible buildings
+
+The ADT has only the intact WMO and `SMMapObjDef::F_DESTROYABLE`. What the building breaks into is a row of
+`DestructibleModelData.dbc`, and the server's game object names it (`PROP_DESTRUCTIBLE_DATA`), as the client reads it in
+`CGGameObject_C_Type_DestructibleBuilding::PostInitWithStats`. Before each run WowEdit reads the game objects of this type
+from the server's database (`gameobject`, `gameobject_template`; only reading) and writes them into `<map>.buildings`:
+
+```
+spawn     <x> <y> <z> <display> <row> <entry> <phases>
+template  <display> <row> <entry>
+```
+
+`PathBuildings` takes, for a placement:
+
+1. The spawn of the same model within a yard. 59 of the 99 flagged placements of all maps have one, within 0.22 yd.
+2. Else the first template of the model that names a row. That is for buildings the server's scripts spawn, as in
+   Wintergrasp, Isle of Conquest and Strand of the Ancients. The templates of one model that name different rows have the
+   same models in them.
+3. Else, without the file or a template, the first row whose damaged WMO is named like the intact one.
+
+Against the third alone, which was all there was, the models of 13 of 35 tiles change: the gates of Isle of Conquest and
+Icecrown's platform get theirs, WG_Gate01 and WG_Wall02 get both of theirs, and the tower of `DeathKnightStart`, which
+does not break, loses three.
+
+**Phases.** Nothing in an ADT names a phase. A WMO that is there in some phases only has the flag of a destructible
+building, so that the client leaves it to its game object; its row has no other models. On `DeathKnightStart_43_27` the
+intact tower (phases 1, 2 and 6) and its ruin (3, 7 and 8) stand at one place, each a building with state 0 only. So the
+file has their floors under their unique IDs (MDOS, MDSF), and what reads it can leave out those that are not there. The
+contacts of the ground's floors are found as if no building stood there. The phases are not in the PM4.
+
+**Other game objects** have no floors in the files. All 197,668 floors of WMOs in the files of the development map whose
+tile has an `_obj0` have the height of a WMO that the ADT places. M2s' floors have no such height, so for them this does
+not tell.
+
 ## Did Blizzard keep the models' data?
 
 | Claim | How sure |
@@ -187,10 +222,10 @@ file of another version is known.
 No client has a trace of the tool: its name, and those of nearly all structures, fields and classes, are inferred. No
 PM4 of another map than `development` is known. For these the files decide nothing, or little:
 
-- **Destructible buildings.** The server's game object names the row of `DestructibleModelData.dbc`. The tool takes the
-  first row whose damaged WMO is named like the intact one. That gives 9 of the 10 recorded buildings on 00_00; the
-  tenth, a `WG_Wall03` that breaks into `WG_Wall02D`, has no row by name and stays intact. Over all maps 99 placements
-  are flagged: 76 have one set of models, 11 several rows, 12 none.
+- **Destructible buildings.** How the tool learned the game objects' rows is not known; `<map>.buildings` is ours
+  ([above](#destructible-buildings)). Blizzard's 00_00 was made with older rows than 3.3.5's: its `GuardTower` has three
+  other models, `WG_Wall02` and `WG_Gate01` one each. Their names give 9 of its 10 buildings, 3.3.5's templates fewer; the
+  tenth, a `WG_Wall03` that breaks into `WG_Wall02D`, has no row by name.
 - **Maps that are one WMO.** They are cut into tiles like any other map. The tiles are those the WMO's vertices reach,
   and one without floors gets no file.
 - **Tiles without ground** (those, and an ADT without a root file) have 256 covered cells, one per chunk.

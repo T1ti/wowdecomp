@@ -1,6 +1,7 @@
 #include "PathConfig.h"
 #include <cmath>
 #include <cstdio>
+#include "PathBuildings.h"
 #include "PathFloorTree.h"
 #include "PathMapObj.h"
 #include "PathPolygon.h"
@@ -51,6 +52,7 @@ void PathConfigPrint(uint32_t threads) {
     PRINT(SIGHT_NO_TOLERANCE, "of the triangle", "... for the links of a WMO's own floors");
     PRINT(WMO_BSP_ON_PLANE, "yards", "The end of a line this near to a plane of a WMO's BSP tree is in both halves");
     PRINT(SIGHT_SQUARE_SIZE, "yards", "Side of the squares that the objects of a tile are looked up in");
+    PRINT(BUILDING_SPAWN_DISTANCE, "yards", "A destructible building's game object is this near to its placement");
 
     PrintSection("Floor tree (k-d tree)");
     PRINT(CPathFloorTree::TILE_DEPTH, "halvings", "Depth of a tile's tree, its longest side halved each time");

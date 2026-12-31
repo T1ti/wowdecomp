@@ -1,7 +1,13 @@
 #include "StdAfx.h"
 #include "PathingGenerateDlg.h"
+#include <shlobj.h>
+#include <string>
+#include "DatabaseDlgs.h"
+#include "DbAccess.h"
 #include "resource.h"
+#include "Tools/DbObject/DbQuery.h"
 #include "WowEdit/Source/App/WowEditSettings.h"
+#include "WoW/Source/Object/GameObjectDef.h"
 
 // See PathingGenerateDlg.h.
 
@@ -19,8 +25,8 @@ BEGIN_MESSAGE_MAP(CPathingGenerateDlg, CToolRunDlg)
     ON_CBN_SELCHANGE(IDC_GENERATE_VERSION, &CPathingGenerateDlg::OnVersionChanged)
 END_MESSAGE_MAP()
 
-CPathingGenerateDlg::CPathingGenerateDlg(const CString& map, int32_t tileX, int32_t tileY, CWnd* parent)
-    : CToolRunDlg(IDD_PATHING_GENERATE, s_tool, IDC_GENERATE_LOG, parent), m_map(map), m_tileX(tileX), m_tileY(tileY) {
+CPathingGenerateDlg::CPathingGenerateDlg(int32_t mapId, const CString& map, int32_t tileX, int32_t tileY, CWnd* parent)
+    : CToolRunDlg(IDD_PATHING_GENERATE, s_tool, IDC_GENERATE_LOG, parent), m_mapId(mapId), m_map(map), m_tileX(tileX), m_tileY(tileY) {
 }
 
 bool CPathingGenerateDlg::IsAvailable() {
@@ -109,6 +115,94 @@ void CPathingGenerateDlg::OnVersionChanged() {
     this->FillSettings();
 }
 
+// The game objects of destructible buildings: "spawn", the place, and what both kinds of line have; "template" for each
+// kind of them, wherever it stands. Then the display ID of the intact model, the row, the entry and the phases.
+static bool ReadBuildings(MySqlConnection& connection, int32_t mapId, std::string& text, size_t& spawns, std::string& error) {
+    const DbTable* gameObject = WowEditDbGetTable(WOWEDITDATABASE_EMULATOR, "gameobject", error);
+    const DbTable* gameObjectTemplate = gameObject ? WowEditDbGetTable(WOWEDITDATABASE_EMULATOR, "gameobject_template", error) : nullptr;
+
+    if (!gameObjectTemplate) {
+        return false;
+    }
+
+    const std::string row = "Data" + std::to_string(CGameObjectDef::GetPropNum(TYPE_DESTRUCTIBLE_BUILDING, CGameObjectDef::PROP_DESTRUCTIBLE_DATA));
+    const std::string entry = gameObject->Qualify("id");
+    DbQuery spawnQuery(*gameObject);
+
+    for (const char* axis : { "position_x", "position_y", "position_z" }) {
+        spawnQuery.AddColumn(DbReadExpression(*gameObject, gameObject->FindColumn(axis)));
+    }
+
+    spawnQuery.AddColumn(DbLookup(*gameObjectTemplate, "displayId", entry));
+    spawnQuery.AddColumn(DbLookup(*gameObjectTemplate, row, entry));
+    spawnQuery.AddColumn(entry);
+    spawnQuery.AddColumn(gameObject->Qualify("phaseMask"));
+    spawnQuery.AddCondition(DbEquals(gameObject->Qualify("map"), mapId));
+    spawnQuery.AddCondition(DbEquals(DbLookup(*gameObjectTemplate, "type", entry), TYPE_DESTRUCTIBLE_BUILDING));
+    spawnQuery.SetOrder(gameObject->Qualify("guid"), false);
+
+    DbQuery templateQuery(*gameObjectTemplate);
+    templateQuery.AddColumn(gameObjectTemplate->Qualify("displayId"));
+    templateQuery.AddColumn(gameObjectTemplate->Qualify(row));
+    templateQuery.AddColumn(gameObjectTemplate->Qualify("entry"));
+    templateQuery.AddCondition(DbEquals(gameObjectTemplate->Qualify("type"), TYPE_DESTRUCTIBLE_BUILDING));
+    templateQuery.SetOrder(gameObjectTemplate->Qualify("entry"), false);
+
+    const struct {
+        const char* name;
+        const DbQuery& query;
+    } queries[] = { { "spawn", spawnQuery }, { "template", templateQuery } };
+
+    text.clear();
+
+    for (const auto& kind : queries) {
+        DbRows rows;
+
+        if (!kind.query.Run(connection, rows, error)) {
+            return false;
+        }
+
+        spawns = &kind == queries ? rows.GetNumRows() : spawns;
+
+        for (size_t i = 0; i < rows.GetNumRows(); i++) {
+            text += kind.name;
+
+            for (size_t column = 0; column < rows.GetNumColumns(); column++) {
+                text += std::string("\t") + rows.Get(i, column);
+            }
+
+            text += "\r\n";
+        }
+    }
+
+    return true;
+}
+
+CString CPathingGenerateDlg::WriteBuildings(const CString& project) {
+    std::string text;
+    std::string error;
+    size_t spawns = 0;
+
+    if (!WowEditDbRun(WOWEDITDATABASE_EMULATOR, DBACCESS_READ, error,
+            [&](MySqlConnection& connection, std::string& failure) { return ReadBuildings(connection, this->m_mapId, text, spawns, failure); })) {
+        return _T("The server's destructible buildings could not be read, so those of the last time or the models' names are used: ") + Utf8ToCString(error) + _T("\r\n");
+    }
+
+    const CString folder = project + _T("World\\Maps\\") + this->m_map;
+    const CString path = folder + _T("\\") + this->m_map + _T(".buildings");
+    SHCreateDirectoryEx(nullptr, folder, nullptr);
+    CFile file;
+
+    if (!file.Open(path, CFile::modeCreate | CFile::modeWrite)) {
+        return _T("Could not write ") + path + _T(".\r\n");
+    }
+
+    file.Write(text.data(), static_cast<UINT>(text.size()));
+    CString line;
+    line.Format(_T("Destructible buildings of the server on this map: %u.\r\n"), static_cast<uint32_t>(spawns));
+    return line;
+}
+
 // Generate
 void CPathingGenerateDlg::OnOK() {
     if (this->IsRunning()) {
@@ -136,6 +230,8 @@ void CPathingGenerateDlg::OnOK() {
         arguments += _T(" -f");
     }
 
+    CWaitCursor wait;
+    this->AppendLog(this->WriteBuildings(project));
     this->m_hasRun = true;
     this->Run(arguments, _T("Making the pathing files of ") + this->m_map + _T("...\r\n"));
 }

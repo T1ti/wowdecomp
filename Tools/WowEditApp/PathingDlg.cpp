@@ -231,7 +231,7 @@ void CPathingDlg::OnGenerate() {
     }
 
     const uint32_t tile = WowEditWorldGetCameraTile();
-    CPathingGenerateDlg dialog(map, tile % MAP_AREAS_PER_AXIS, tile / MAP_AREAS_PER_AXIS, AfxGetMainWnd());
+    CPathingGenerateDlg dialog(mapId, map, tile % MAP_AREAS_PER_AXIS, tile / MAP_AREAS_PER_AXIS, AfxGetMainWnd());
     dialog.DoModal();
 
     if (dialog.HasRun() && WowEditGetPathing()) {

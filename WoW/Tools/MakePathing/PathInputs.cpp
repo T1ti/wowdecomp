@@ -89,7 +89,7 @@ PATHAREA_RESULT CPathInputs::Load(CPathResources& resources, const char* map, in
         }
 
         PATHBUILDING building;
-        PathGetBuildingStates(name, building);
+        PathGetBuildingStates(name, def, building);
 
         for (uint32_t state = 0; state < ARRSIZE(building.states); state++) {
             objects.Add(building.states[state], sizeof(building.states[state]));
