@@ -47,7 +47,7 @@ static const float M2_RAY_TOLERANCE = 0.000001f;
 // Too small to matter: the links of a WMO's own floors
 static const float SIGHT_NO_TOLERANCE = 1e-9f;
 // The end of a line this near to a plane of a WMO's BSP tree is on both sides of it.
-static const float WMO_BSP_ON_PLANE = 0.01f;
+static constexpr float WMO_BSP_ON_PLANE = 0.01f;
 // Of the squares that a tile's objects are looked up in; for speed alone
 static const float SIGHT_SQUARE_SIZE = 16.0f;
 

@@ -148,8 +148,9 @@ inline C3Vector GetCrossing(const C3Vector& p, float distanceP, const C3Vector& 
 }
 
 // The part of a polygon in front of a plane, which goes to result only when it is cut. A corner within epsilon is on the
-// plane. These are the steps of the client's CWorldMath::ClipVertexListToPlane (0x007F9650) one by one, so most likely the
-// bake had that routine; the client's adds a distance up in another order (z, x, y) and holds 32 corners in static memory.
+// plane. These are the steps of the client's CWorldMath::ClipVertexListToPlane (0x007F9650) one by one, but the client's
+// adds a distance up in another order (z, x, y), with which Blizzard's files do not come out, and holds 32 corners in
+// static memory.
 PATHCLIP_RESULT ClipPolygon(const CPathPolygon& polygon, const C4Plane& plane, float epsilon, CPathPolygon& result);
 
 // The same in place; scratch takes what the polygon was.

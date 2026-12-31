@@ -72,7 +72,6 @@ class CPathMapObjGroup {
     private:
     bool SetLiquid(const uint8_t* data, uint32_t size);
     const char* Check() const;
-    void QueryNode(uint32_t index, const C3Segment& segment, TSGrowableArray<uint16_t>& faces) const;
 };
 
 class CPathMapObj : public TSHashObject<CPathMapObj, HASHKEY_STRI>, public CPathResource {

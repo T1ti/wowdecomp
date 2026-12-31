@@ -202,55 +202,45 @@ bool CPathMapObjGroup::Load(const char* name, CPathCrc& crc, const char*& error)
     return !error;
 }
 
-// This is the client's walk (CAaBsp_Query_Segment) but for one step: before it looks at a node the client leaves a line
-// out that is not at least 0.01 below the high side of the node's box, while 0.01 over its low side is still inside.
-// Blizzard's files do not have that: development_54_21 lacks a link whose line of sight dips 0.0009 yards into its
-// group's box and meets a face there, and on 46_51 a cell is covered by such a face.
-void CPathMapObjGroup::QueryNode(uint32_t index, const C3Segment& segment, TSGrowableArray<uint16_t>& faces) const {
-    if (index == CAaBspNode::Flag_NoChild) {
-        return;
+// The client's walk of the tree (CAaBsp_Query_Segment), with its tolerance to a node's plane but without its test of the
+// node's box: the client leaves a line out that does not get 0.01 under the box's top, and Blizzard's files were not made
+// so (development_54_21 lacks a link whose line of sight dips 0.0009 yards into its group's box and meets a face there,
+// and on 46_51 a cell is covered by such a face). A test without tolerance, as the 0.5.3 client had, gives the same
+// files but for one byte on 46_52: they do not tell whether the tool had that one or none.
+struct PATHBSPTOLERANCE {
+    static constexpr bool TEST_BOX = false;
+    static constexpr float ON_PLANE = WMO_BSP_ON_PLANE;
+};
+
+// What the walk does with a leaf's faces
+struct PATHFACEQUERY {
+    const CPathMapObjGroup& group;
+    TSGrowableArray<uint16_t>& faces;
+
+    bool GetFaceIndicesUsingCache(const CAaBsp&, const CAaBspNode*) {
+        return false;
     }
 
-    const CAaBspNode& node = this->m_nodes.m_data[index];
-
-    if (node.flags & CAaBspNode::Flag_Leaf) {
-        for (uint32_t i = 0; i < node.nFaces; i++) {
-            uint16_t face = this->m_nodeFaceIndices.m_data[node.faceStart + i];
-
-            if (this->IsCollidable(face)) {
-                *TSNewElement(faces) = face;
-            }
+    void operator()(uint16_t face) {
+        if (this->group.IsCollidable(face)) {
+            *TSNewElement(this->faces) = face;
         }
-
-        return;
     }
-
-    uint32_t axis = node.flags & CAaBspNode::Flag_AxisMask;
-    float start = (&segment.start.x)[axis] - node.planeDist;
-    float end = (&segment.end.x)[axis] - node.planeDist;
-
-    if (fabsf(start) <= WMO_BSP_ON_PLANE || fabsf(end) <= WMO_BSP_ON_PLANE) {
-        this->QueryNode(node.posChild, segment, faces);
-        this->QueryNode(node.negChild, segment, faces);
-    } else if (start > 0.0f && end > 0.0f) {
-        this->QueryNode(node.posChild, segment, faces);
-    } else if (start < 0.0f && end < 0.0f) {
-        this->QueryNode(node.negChild, segment, faces);
-    } else {
-        C3Segment first = segment;
-        C3Segment second = segment;
-        first.end = segment.Lerp(start / (start - end));
-        second.start = first.end;
-        this->QueryNode(start < 0.0f ? node.negChild : node.posChild, first, faces);
-        this->QueryNode(start < 0.0f ? node.posChild : node.negChild, second, faces);
-    }
-}
+};
 
 void CPathMapObjGroup::QueryFaces(const C3Segment& segment, TSGrowableArray<uint16_t>& faces) const {
     faces.SetCount(0);
 
     if (this->m_nodes.m_count && this->m_nodeFaceIndices.m_count) {
-        this->QueryNode(0, segment, faces);
+        // It points at the arrays and frees nothing
+        CAaBsp bsp;
+        bsp.Set(this->m_nodes.m_data, this->m_nodes.m_count, this->m_nodeFaceIndices.m_data, this->m_nodeFaceIndices.m_count, this->m_box);
+
+        PATHFACEQUERY query = { *this, faces };
+        CAaBsp_Query_Segment<PATHFACEQUERY, PATHBSPTOLERANCE> walk;
+        walk.m_aaBsp = &bsp;
+        walk.m_f = &query;
+        walk.GetFaceIndices(0, segment, this->m_box);
         return;
     }
 

@@ -119,13 +119,13 @@ Blizzard's tool most likely stood on the client's libraries: its files show thei
 | The client's headers | Structures of the ADT, WDT, WMO, M2 and DBC files, `MapDefs.h` |
 | Tempest | Vectors, boxes, matrices, `C4Plane::From3Pos`, `C3Segment::Lerp`, `CAaBox::Transform`, `NTempest::Intersect` |
 | `CWorldMath::VectorIntersectAABox2` | Which groups of a WMO a line enters, as `CMapObj::VectorIntersect` asks |
+| `CAaBsp`, `CAaBsp_Query_Segment` | The faces of a WMO's group along a line, with tolerances of its own (`PATHBSPTOLERANCE`) |
 | Storm, Os, `SFile`, `GameArchives`, `WowClientDB` | Lists, hash tables, locks, files, archives, tables |
 
-Three routines of the client are written out again, as the files show another variant:
+Two kinds of the client's code are written out again, as the files show another variant:
 
 - **The polygon clip** goes through the steps of `CWorldMath::ClipVertexListToPlane`, but adds a distance up in the order
   x, y, z. The client's also holds only 32 corners, in static memory, which several threads cannot share.
-- **The walk through a WMO's BSP tree** is that of `CAaBsp_Query_Segment` without its test of the node's box.
 - **A few sums** (`DotXYZ`, `DotXZY`, `CPathObjectDef::ToModel`) have their terms in another order than Tempest's.
 
 **The last bit counts.** A merge or a cut that is one bit off can change a whole floor, so every operation is in float
