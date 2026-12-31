@@ -254,7 +254,7 @@ static void WorldTextSetupOrthoProjection() {
     float offsetX = 0.0f;
     float offsetY = 0.0f;
 
-    if (!g_theGxDevicePtr->Caps().m_pixelCenterOnEdge) {
+    if (!GxCaps().m_pixelCenterOnEdge) {
         offsetX = -0.5f;
         offsetY = 0.5f;
     }
@@ -264,7 +264,7 @@ static void WorldTextSetupOrthoProjection() {
     window.minX = 0.0f;
     window.maxY = 0.0f;
     window.maxX = 0.0f;
-    g_theGxDevicePtr->CapsWindowSize(window);
+    GxCapsWindowSize(window);
 
     uint32_t width = static_cast<uint32_t>(window.maxX - window.minX);
     uint32_t height = static_cast<uint32_t>(window.maxY - window.minY);
@@ -273,7 +273,7 @@ static void WorldTextSetupOrthoProjection() {
     float h = static_cast<float>(height);
     float w = static_cast<float>(width);
     GxuXformCreateOrtho(floor(w * viewport.x.l) + offsetX, floor(w * viewport.x.h) + offsetX, floor(h * viewport.y.l) + offsetY, floor(h * viewport.y.h) + offsetY, -1.0f, 1.0f, ortho);
-    g_theGxDevicePtr->XformSetProjection(ortho);
+    GxXformSetProjection(ortho);
 }
 
 // VERIFY: d685ec68 manual
@@ -451,7 +451,7 @@ void WORLDTEXTSTRING::AddIcon() {
     window.minX = 0.0f;
     window.maxY = 0.0f;
     window.maxX = 0.0f;
-    g_theGxDevicePtr->CapsWindowSize(window);
+    GxCapsWindowSize(window);
 
     float width = window.maxX - window.minX;
     float height = window.maxY - window.minY;
@@ -494,25 +494,24 @@ void WorldTextRenderBatch() {
 
     C44Matrix projection;
     C44Matrix view;
-    projection = g_theGxDevicePtr->m_projection;
-    CGxMatrixStack& viewStack = g_theGxDevicePtr->m_xforms[GxXform_View];
-    view = viewStack.m_mtx[viewStack.m_level];
+    GxXformProjection(projection);
+    GxXformView(view);
 
-    g_theGxDevicePtr->RsPush();
-    g_theGxDevicePtr->RsSet(GxRs_Lighting, 0);
-    g_theGxDevicePtr->RsSet(GxRs_Fog, 0);
-    g_theGxDevicePtr->RsSet(GxRs_Culling, 0);
-    g_theGxDevicePtr->RsSet(GxRs_BlendingMode, GxBlend_Alpha);
+    GxRsPush();
+    GxRsSet(GxRs_Lighting, 0);
+    GxRsSet(GxRs_Fog, 0);
+    GxRsSet(GxRs_Culling, 0);
+    GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
     GxRsDefault(GxRs_AlphaRef);
 
     C44Matrix identity;
-    g_theGxDevicePtr->XformSetView(identity);
+    GxXformSetView(identity);
     WorldTextSetupOrthoProjection();
-    g_theGxDevicePtr->RsSet(GxRs_DepthTest, 0);
-    g_theGxDevicePtr->RsSet(GxRs_DepthWrite, 0);
+    GxRsSet(GxRs_DepthTest, 0);
+    GxRsSet(GxRs_DepthWrite, 0);
 
-    CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPT), 4);
-    CGxVertexPT* vertices = reinterpret_cast<CGxVertexPT*>(g_theGxDevicePtr->BufLock(vertexBuf));
+    CGxBuf* vertexBuf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPT), 4);
+    CGxVertexPT* vertices = reinterpret_cast<CGxVertexPT*>(GxBufLock(vertexBuf));
 
     for (uint32_t i = 0; i < 4; i++) {
         vertices[i].p.x = s_iconPositions[i].x * 32.0f;
@@ -521,23 +520,21 @@ void WorldTextRenderBatch() {
         vertices[i].tc = s_iconTexCoords[i];
     }
 
-    g_theGxDevicePtr->BufUnlock(vertexBuf, 0);
-    vertexBuf->m_hasData = 1;
+    GxBufUnlock(vertexBuf, 0);
     GxPrimVertexPtr(vertexBuf, GxVBF_PT);
 
-    CGxBuf* indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, sizeof(uint16_t), 6);
-    uint16_t* indices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(indexBuf));
+    CGxBuf* indexBuf = GxBufStream(GxPoolTarget_Index, sizeof(uint16_t), 6);
+    uint16_t* indices = reinterpret_cast<uint16_t*>(GxBufLock(indexBuf));
     indices[0] = 0;
     indices[1] = 1;
     indices[2] = 3;
     indices[3] = 3;
     indices[4] = 1;
     indices[5] = 2;
-    g_theGxDevicePtr->BufUnlock(indexBuf, 0);
-    indexBuf->m_hasData = 1;
-    g_theGxDevicePtr->PrimIndexPtr(indexBuf);
+    GxBufUnlock(indexBuf, 0);
+    GxPrimIndexPtr(indexBuf);
 
-    g_theGxDevicePtr->XformPush(GxXform_World);
+    GxXformPush(GxXform_World);
 
     for (uint32_t i = 0; i < s_worldTextIcons.Count(); i++) {
         SWorldTextIcon& icon = s_worldTextIcons.m_data[i];
@@ -547,8 +544,8 @@ void WorldTextRenderBatch() {
         }
 
         CImVector color(0xFF, 0xFF, 0xFF, icon.m_color.a);
-        g_theGxDevicePtr->RsSet(GxRs_MatDiffuse, *reinterpret_cast<int32_t*>(&color));
-        g_theGxDevicePtr->RsSet(GxRs_Texture0, static_cast<void*>(nullptr));
+        GxRsSet(GxRs_MatDiffuse, *reinterpret_cast<int32_t*>(&color));
+        GxRsSet(GxRs_Texture0, static_cast<void*>(nullptr));
 
         C44Matrix world;
         world.Translate(icon.m_position);
@@ -561,21 +558,15 @@ void WorldTextRenderBatch() {
         batch.m_count = 6;
         batch.m_minIndex = 0;
         batch.m_maxIndex = 3;
-        g_theGxDevicePtr->Draw(&batch, 1);
+        GxDraw(&batch, 1);
     }
 
     s_worldTextIcons.SetCount(0);
 
-    CGxMatrixStack& popStack = g_theGxDevicePtr->m_xforms[GxXform_World];
-
-    if (popStack.m_level) {
-        popStack.m_level--;
-    }
-
-    popStack.m_dirty = 1;
-    g_theGxDevicePtr->RsPop();
-    g_theGxDevicePtr->XformSetView(view);
-    g_theGxDevicePtr->XformSetProjection(projection);
+    GxXformPop(GxXform_World);
+    GxRsPop();
+    GxXformSetView(view);
+    GxXformSetProjection(projection);
 }
 
 // VERIFY: 816c5db7 manual

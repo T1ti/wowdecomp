@@ -77,7 +77,7 @@ static void PortraitDepthTextureCallback(EGxTexCommand command, uint32_t width, 
 // VERIFY: 9cb5c23b auto
 // OFFSET: 0x00616DC0
 int32_t RTAlphaSupported() {
-    if (g_theGxDevicePtr->DeviceApi() == GxApi_OpenGl && !g_theGxDevicePtr->Caps().m_oglRtAlpha) {
+    if (GxDevApi() == GxApi_OpenGl && !GxCaps().m_oglRtAlpha) {
         return 0;
     }
 
@@ -91,7 +91,7 @@ int32_t RTAlphaSupported() {
     rect.maxX = 64;
 
     TSGrowableArray<CImVector> pixels;
-    g_theGxDevicePtr->DeviceReadPixels(rect, pixels);
+    GxReadPixels(rect, pixels);
 
     for (uint32_t i = 0; i < pixels.Count(); i++) {
         if (pixels[i].a != 0xFF) {
@@ -136,7 +136,7 @@ void PortraitInitialize() {
 
     s_rtAlphaSupported = RTAlphaSupported();
 
-    if (s_rtAlphaSupported && (g_theGxDevicePtr->DeviceApi() == GxApi_OpenGl || g_theGxDevicePtr->DeviceApi() == GxApi_GLL)) {
+    if (s_rtAlphaSupported && (GxDevApi() == GxApi_OpenGl || GxDevApi() == GxApi_GLL)) {
         CGxTexFlags flags(GxTex_Linear, 0, 0, 0, 0, 0, 1);
         flags.m_renderTarget = 1;
         s_portraitDepthTexture = TextureCreate(GxTex_2d, 64, 64, 24, GxTex_D24X8, GxTex_D24X8, flags, nullptr, PortraitDepthTextureCallback, "PortraitDepth", 1);
@@ -170,7 +170,7 @@ static BOOL IsPortraitDrawable(CGUnit_C* unit) {
 // VERIFY: 66b97025 manual
 // OFFSET: 0x00616E80
 void UpdatePendingPortraits() {
-    if (!g_theGxDevicePtr || !g_theGxDevicePtr->CapsIsWindowVisible(-1) || !g_theGxDevicePtr || !g_theGxDevicePtr->CapsHasContext(-1)) {
+    if (!GxIsWindowVisible() || !GxHasContext()) {
         return;
     }
 
@@ -339,7 +339,7 @@ static void PortraitCachePurge(PORTRAITCACHE** head, uint32_t maxEntries, BOOL f
 // VERIFY: b77b6e91 manual
 // OFFSET: 0x00617100
 static int32_t QueuePortraitUpdate(CGUnit_C* unit, uint32_t flags) {
-    if (g_theGxDevicePtr && g_theGxDevicePtr->CapsIsWindowVisible(-1) && g_theGxDevicePtr && g_theGxDevicePtr->CapsHasContext(-1) && IsPortraitDrawable(unit)) {
+    if (GxIsWindowVisible() && GxHasContext() && IsPortraitDrawable(unit)) {
         return 0;
     }
 
@@ -793,7 +793,7 @@ void RenderPortraitTexture(CSimpleTexture* texture, CGUnit_C* unit) {
         C44Matrix ortho;
         GxuXformCreateOrtho(-1.0f, 1.0f, -1.0f, 1.0f, 0.0f, 500.0f, ortho);
         GxXformSetProjection(ortho);
-        g_theGxDevicePtr->RsPush();
+        GxRsPush();
         STORM_ASSERT(s_gxAlphaTex);
         GxRsSet(GxRs_Texture0, s_gxAlphaTex);
         GxRsSet(GxRs_ColorOp0, GxTexOp_Mod);
@@ -805,7 +805,7 @@ void RenderPortraitTexture(CSimpleTexture* texture, CGUnit_C* unit) {
         GxRsSet(GxRs_DepthTest, 0);
         GxRsSet(GxRs_AlphaRef, 0);
         GxRsSet(GxRs_Multisample, 0);
-        g_theGxDevicePtr->XformPushAndSet(GxXform_World, view);
+        GxXformPush(GxXform_World, view);
 
         static C3Vector s_positions[] = { C3Vector(-1.0f, 1.0f, 0.0f), C3Vector(-1.0f, -1.0f, 0.0f), C3Vector(1.0f, 1.0f, 0.0f), C3Vector(1.0f, -1.0f, 0.0f) };
         static C2Vector s_texCoords[] = { C2Vector(0.0f, 0.0f), C2Vector(0.0f, 1.0f), C2Vector(1.0f, 0.0f), C2Vector(1.0f, 1.0f) };
@@ -815,7 +815,7 @@ void RenderPortraitTexture(CSimpleTexture* texture, CGUnit_C* unit) {
         GxDrawLockedElements(GxPrim_TriangleStrip, 4, s_indices);
         GxPrimUnlockVertexPtrs();
         GxXformPop(GxXform_World);
-        g_theGxDevicePtr->RsPop();
+        GxRsPop();
         GxRenderTargetSet(GxBuffers_Color, savedColorTarget, 0);
 
         if (s_portraitDepthTexture) {
@@ -828,7 +828,7 @@ void RenderPortraitTexture(CSimpleTexture* texture, CGUnit_C* unit) {
         black.r = 0;
         black.a = 0xFF;
         GxSceneClear(GxBufferBit_Depth, black);
-    } else if (g_theGxDevicePtr->DeviceApi() != GxApi_D3d10 && g_theGxDevicePtr->DeviceApi() != GxApi_D3d11) {
+    } else if (GxDevApi() != GxApi_D3d10 && GxDevApi() != GxApi_D3d11) {
         CiRect rect;
         rect.minY = 0;
         rect.minX = 0;

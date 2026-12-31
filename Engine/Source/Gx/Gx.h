@@ -65,6 +65,131 @@ inline const CGxCaps& GxCaps() {
     return g_theGxDevicePtr->Caps();
 }
 
+// The calls that 3.3.5 has in place at their callers. 0.9.1 names them, and 0.5.3 most of them, unless noted.
+// INLINED
+inline EGxApi GxDevApi() {
+    return g_theGxDevicePtr->DeviceApi();
+}
+
+// INLINED
+inline void* GxDevWindow() {
+    return g_theGxDevicePtr->DeviceWindow();
+}
+
+// INLINED
+inline int32_t GxDevSetFormat(const CGxFormat& format) {
+    return g_theGxDevicePtr->DeviceSetFormat(format);
+}
+
+// INLINED: 0.5.3 names it.
+inline uint32_t GxDevBaseMipLevel() {
+    return g_theGxDevicePtr->DeviceBaseMipLevel();
+}
+
+// INLINED
+inline void GxDevSetBaseMipLevel(uint32_t baseMipLevel) {
+    g_theGxDevicePtr->DeviceSetBaseMipLevel(baseMipLevel);
+}
+
+// INLINED
+inline void GxDevSetGamma(float gamma) {
+    g_theGxDevicePtr->DeviceSetGamma(gamma);
+}
+
+// INLINED
+inline void GxDevSetGamma(const CGxGammaRamp& ramp) {
+    g_theGxDevicePtr->DeviceSetGamma(ramp);
+}
+
+// INLINED
+inline void GxDevOverride(EGxOverride override, uint32_t value) {
+    g_theGxDevicePtr->DeviceOverride(override, value);
+}
+
+// INLINED
+inline void GxDevTakeScreenShot() {
+    g_theGxDevicePtr->DeviceTakeScreenShot();
+}
+
+// INLINED: 0.9.1 names it.
+inline void GxDevReadScreenShot(uint32_t& width, uint32_t& height, const CImVector*& pixels) {
+    g_theGxDevicePtr->DeviceReadScreenShot(width, height, pixels);
+}
+
+// INLINED
+inline void GxDevClearScreenShot() {
+    g_theGxDevicePtr->DeviceClearScreenShot();
+}
+
+// INLINED: 0.9.1 names it.
+inline void GxCapsWindowSize(CRect& rect) {
+    g_theGxDevicePtr->CapsWindowSize(rect);
+}
+
+// INLINED
+inline void GxRsInit() {
+    g_theGxDevicePtr->RsInit();
+}
+
+// INLINED
+inline void GxRsPush() {
+    g_theGxDevicePtr->RsPush();
+}
+
+// INLINED
+inline void GxRsPop() {
+    g_theGxDevicePtr->RsPop();
+}
+
+// INLINED
+inline void GxXformIdentity(EGxXform xf) {
+    g_theGxDevicePtr->m_xforms[xf].Identity();
+}
+
+// INLINED: 0.9.1 names it.
+inline void GxXform(EGxXform xf, C44Matrix& matrix) {
+    CGxMatrixStack& stack = g_theGxDevicePtr->m_xforms[xf];
+    matrix = stack.m_mtx[stack.m_level];
+}
+
+// INLINED: 0.9.1 names it.
+inline void GxXformMult(EGxXform xf, const C44Matrix& matrix) {
+    CGxMatrixStack& stack = g_theGxDevicePtr->m_xforms[xf];
+    stack.m_dirty = 1;
+    stack.m_flags[stack.m_level] &= ~CGxMatrixStack::F_Identity;
+    stack.m_mtx[stack.m_level] *= matrix;
+}
+
+// INLINED: 0.5.3 names it.
+inline void GxLight(uint32_t whichLight, CGxLight& lightInfo) {
+    g_theGxDevicePtr->Light(whichLight, lightInfo);
+}
+
+// INLINED: 0.9.1 names it.
+inline CGxPool* GxPoolCreate(EGxPoolTarget target, EGxPoolUsage usage, int32_t size, EGxPoolHintBits hint, const char* name) {
+    return g_theGxDevicePtr->PoolCreate(target, usage, size, hint, name);
+}
+
+// INLINED: 0.9.1 names it.
+inline void GxPoolDestroy(CGxPool* pool) {
+    g_theGxDevicePtr->PoolDestroy(pool);
+}
+
+// INLINED: 0.9.1 names it.
+inline void GxPrimIndexPtr(CGxBuf* buf) {
+    g_theGxDevicePtr->PrimIndexPtr(buf);
+}
+
+// INLINED: name inferred, from 0.9.1's GxPixelShaderCreate.
+inline void GxShaderCreate(CGxShader** shaders, EGxShTarget target, const char* path, const char* name, uint32_t permutations) {
+    g_theGxDevicePtr->ShaderCreate(shaders, target, path, name, permutations);
+}
+
+// INLINED: name inferred, from 0.9.1's GxPixelShaderDestroy.
+inline void GxShaderDestroy(CGxShader*& shader) {
+    g_theGxDevicePtr->ShaderDestroy(shader);
+}
+
 int32_t GxAdapterDesktopMode(CGxMonitorMode& mode);
 int32_t GxAdapterID(uint16_t& vendorID, uint16_t& deviceID, uint32_t& driverVersionHi, uint32_t& driverVersionLow);
 int32_t GxAdapterInfer(uint16_t& deviceID);

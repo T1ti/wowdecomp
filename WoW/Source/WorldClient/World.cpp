@@ -762,7 +762,7 @@ void CWorld::UpdateTextureCacheBudget() {
 
     World::s_texCacheDirty = 0;
 
-    uint32_t baseMip = g_theGxDevicePtr->DeviceBaseMipLevel();
+    uint32_t baseMip = GxDevBaseMipLevel();
     int32_t farClip = static_cast<int32_t>(World::farClip);
     int32_t megabytes;
 
@@ -1589,7 +1589,7 @@ void CWorld::LoadMap(const char* mapName, C3Vector* position, int32_t zoneID, in
 void CWorldScene::ApplyFogState() {
     DayNight::DNInfo* info = DayNight::GetInfo();
 
-    if (!g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Vertex]) {
+    if (!GxCaps().m_shaderTargets[GxSh_Vertex]) {
         GxRsSet(GxRs_FogStart, info->fog.start);
         GxRsSet(GxRs_FogEnd, info->fog.end);
     }
@@ -1602,7 +1602,7 @@ void CWorldScene::ApplyFogState() {
 void DayNight::Update(int32_t reset, const C3Vector* cameraPos) {
     float glare = 0.0f;
     DNInfo* info = DayNight::GetInfo();
-    int32_t fogMode = static_cast<uint32_t>(g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Vertex]) > GxShVS_vs_1_1;
+    int32_t fogMode = static_cast<uint32_t>(GxCaps().m_shaderTargets[GxSh_Vertex]) > GxShVS_vs_1_1;
 
     if (s_mapId < MAP_EXPANSION01) {
         fogMode = 0;
@@ -1778,7 +1778,7 @@ void CWorld::Update(C3Vector* camPos, C3Vector* camTarget, C3Vector* position
     DayNight::Update(CWorld::status.m_chunksChanged | CWorld::status.m_prepareAll, camPos);
     CWorld::farFog = DayNight::GetInfo()->fog.end;
 
-    if (!g_theGxDevicePtr->MasterEnable(GxMasterEnable_Fog)) {
+    if (!GxMasterEnable(GxMasterEnable_Fog)) {
         CWorld::farFog = 100000.0f;
     }
 
@@ -1887,11 +1887,11 @@ void CWorld::Initialize() {
     CWorld::chunkCnt = 0;
     CWorld::s_elapsedTicks = 0;
 
-    if (g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Pixel] > GxShPS_none) {
+    if (GxCaps().m_shaderTargets[GxSh_Pixel] > GxShPS_none) {
         CWorld::enables |= Enables::Enable_PixelShaders;
     }
 
-    if (g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Vertex] > GxShVS_none) {
+    if (GxCaps().m_shaderTargets[GxSh_Vertex] > GxShVS_none) {
         CWorld::enables2 |= Enable_VertexShader;
     }
 
@@ -2156,12 +2156,11 @@ void __stdcall CWorldScene::CalcScreenRectFromVerts(CRect& rect, C3Vector* clipp
 // OFFSET: 0x007A8320
 void CWorldScene::SetWorldProjection(C44Matrix& mat) {
     if (CShaderEffect::s_enableShaders) {
-        CGxMatrixStack& view = g_theGxDevicePtr->m_xforms[GxXform_View];
-        C44Matrix viewMatrix;
-        viewMatrix = view.m_mtx[view.m_level];
-        C44Matrix worldView = mat * viewMatrix;
+        C44Matrix view;
+        GxXformView(view);
+        C44Matrix worldView = mat * view;
         worldView = worldView.Transpose();
-        g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 31, reinterpret_cast<const float*>(&worldView), 4);
+        GxShaderConstantsSet(GxSh_Vertex, 31, reinterpret_cast<const float*>(&worldView), 4);
     }
 
     GxXformSet(GxXform_World, mat);

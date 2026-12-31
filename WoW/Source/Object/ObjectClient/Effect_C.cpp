@@ -1649,8 +1649,8 @@ void CEffect::DrawFishingString(CM2Model* model, const CM2Lighting* lighting, vo
     float dx = end.x - start.x;
     float dy = end.y - start.y;
     float dz = end.z - start.z;
-    CGxBuf* buf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPC), 65);
-    CGxVertexPC* vertices = reinterpret_cast<CGxVertexPC*>(g_theGxDevicePtr->BufLock(buf));
+    CGxBuf* buf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPC), 65);
+    CGxVertexPC* vertices = reinterpret_cast<CGxVertexPC*>(GxBufLock(buf));
     const C3Vector& ambient = lighting->m_sunAmbient;
     CImVector color;
     color.b = static_cast<uint8_t>(static_cast<int32_t>(ambient.z > 0.0f ? (ambient.z < 1.0f ? ambient.z * 255.0f + 0.5f : 255.0f) : 0.0f));
@@ -1670,7 +1670,7 @@ void CEffect::DrawFishingString(CM2Model* model, const CM2Lighting* lighting, vo
 
     GxBufUnlock(buf, 0);
     GxPrimVertexPtr(buf, GxVBF_PC);
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_Lighting, 0);
     GxRsSet(GxRs_Texture0, 0);
     CGxBatch batch;
@@ -1679,8 +1679,8 @@ void CEffect::DrawFishingString(CM2Model* model, const CM2Lighting* lighting, vo
     batch.m_count = 65;
     batch.m_minIndex = 0;
     batch.m_maxIndex = 64;
-    g_theGxDevicePtr->Draw(&batch, 0);
-    g_theGxDevicePtr->RsPop();
+    GxDraw(&batch, 0);
+    GxRsPop();
 }
 
 // VERIFY: 891c7da6 auto

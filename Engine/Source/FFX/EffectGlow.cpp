@@ -5,6 +5,7 @@
 #include "Engine/Source/FFX/PassGlow.h"
 #include "Engine/Source/FFX/PassGlowWave.h"
 #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
+#include "Engine/Source/Gx/Gx.h"
 #include "Engine/Source/Storm/H/storm.h"
 
 // VERIFY: 4c7e5407 auto
@@ -79,7 +80,7 @@ EffectGlow::EffectGlow() {
     pass = new (__FILE__, __LINE__) PassGauss4(quartInputs, 1, &FFX::s_quart[0], GxBlend_Opaque, false);
     *this->m_altPasses.New() = pass;
 
-    if (FFX::s_useRECT && g_theGxDevicePtr->Caps().m_texNonPow2) {
+    if (FFX::s_useRECT && GxCaps().m_texNonPow2) {
         pass = new (__FILE__, __LINE__) PassGlow(glowInputs, 2, &FFX::s_screen, GxBlend_Opaque, true);
         *this->m_altPasses.New() = pass;
     } else {

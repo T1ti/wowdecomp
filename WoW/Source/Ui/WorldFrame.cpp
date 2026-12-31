@@ -988,8 +988,7 @@ void CGWorldFrame::MoveToFreeList(TSList<CModelRecord, TSGetLink<CModelRecord> >
 // OFFSET: 0x004F9410
 bool CGWorldFrame::HitTestModelList(const C3Vector& start, const C3Vector& end) {
     C44Matrix view;
-    CGxMatrixStack& stack = g_theGxDevicePtr->m_xforms[GxXform_View];
-    view = stack.m_mtx[stack.m_level];
+    GxXformView(view);
 
     C3Vector camera = this->m_camera->m_position;
     C3Vector viewStart = (start - camera) * view;
@@ -1010,8 +1009,7 @@ bool CGWorldFrame::HitTestModelList(const C3Vector& start, const C3Vector& end) 
 // OFFSET: 0x004F9550
 uint64_t CGWorldFrame::FindClosestModel(const C3Vector& start, const C3Vector& end, uint32_t flags, float* distance) {
     C44Matrix view;
-    CGxMatrixStack& stack = g_theGxDevicePtr->m_xforms[GxXform_View];
-    view = stack.m_mtx[stack.m_level];
+    GxXformView(view);
 
     C3Vector camera = this->m_camera->m_position;
     C3Vector viewStart = (start - camera) * view;
@@ -1192,12 +1190,10 @@ int32_t CGWorldFrame::HitTestPoint(float x, float y, int32_t unknown3, HITTESTRE
         return HIT_NONE;
     }
 
-    CGxDevice* device = g_theGxDevicePtr;
     C44Matrix projection;
     C44Matrix view;
-    projection = device->m_projection;
-    CGxMatrixStack& stack = device->m_xforms[GxXform_View];
-    view = stack.m_mtx[stack.m_level];
+    GxXformProjection(projection);
+    GxXformView(view);
     this->m_camera->SetupWorldProjection(this->m_viewportDDC);
 
     int32_t kind = HIT_NONE;
@@ -1221,8 +1217,8 @@ int32_t CGWorldFrame::HitTestPoint(float x, float y, int32_t unknown3, HITTESTRE
         }
     }
 
-    g_theGxDevicePtr->XformSetProjection(projection);
-    g_theGxDevicePtr->XformSetView(view);
+    GxXformSetProjection(projection);
+    GxXformSetView(view);
     return kind;
 }
 
@@ -1366,7 +1362,7 @@ void CGWorldFrame::SetScreenEffect(int32_t effect) {
         }
 
         case SCREEN_EFFECT_SWIRLING_FOG:
-            if (g_theGxDevicePtr->DeviceApi()) {
+            if (GxDevApi()) {
                 DayNight::ClearOverrideFog();
                 PassFogSeed::DeviceRestoredCallback();
                 CGWorldFrame::ffxEffectSwirlingFog->SetParameters(3, rec->m_param);
@@ -1562,13 +1558,13 @@ static void DrawSpellCursorShadow(uint32_t queryFlags) {
     box.t = C3Vector(s_spellShadowPos.x + size, s_spellShadowPos.y + size, s_spellShadowPos.z + 2.0f);
     box.b = C3Vector(s_spellShadowPos.x - size, s_spellShadowPos.y - size, s_spellShadowPos.z - 2.0f);
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_Lighting, 0);
     GxRsSet(GxRs_DepthWrite, 0);
     GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
     GxRsDefault(GxRs_AlphaRef);
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, texture);
-    g_theGxDevicePtr->RsSet(GxRs_Texture1, ProjectTex2dGetAddFadeTex());
+    GxRsSet(GxRs_Texture0, texture);
+    GxRsSet(GxRs_Texture1, ProjectTex2dGetAddFadeTex());
     GxRsSet(GxRs_ColorOp0, GxTexOp_Mod);
     GxRsSet(GxRs_AlphaOp0, GxTexOp_Mod);
     GxRsSet(GxRs_ColorOp1, GxTexOp_Mod);
@@ -1580,7 +1576,7 @@ static void DrawSpellCursorShadow(uint32_t queryFlags) {
     color.r = 0xFF;
     color.a = 0xFF;
     ProjectTex::Render2d(box, color, nullptr, 0.5f, queryFlags, PROJECT_TEX_DOODADS | PROJECT_TEX_ALL_FACES, 0.4f);
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // VERIFY: b5c2c6d4 manual
@@ -1695,7 +1691,7 @@ void CGWorldFrame::UpdateObject(CGObject_C* object, uint32_t status) {
 // OFFSET: 0x004F8EA0
 void CGWorldFrame::OnWorldRender() {
     CRect window = { 0.0f, 0.0f, 0.0f, 0.0f };
-    g_theGxDevicePtr->CapsWindowSize(window);
+    GxCapsWindowSize(window);
 
     if (0.0f == window.maxY - window.minY || window.maxX - window.minX == 0.0f) {
         return;
@@ -1708,7 +1704,7 @@ void CGWorldFrame::OnWorldRender() {
 #if defined(WOWDECOMP_ASSERTIONS)
     const uint32_t rsStackOffset = GxRsStackOffset();
 #endif
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_Multisample, 1);
     CGWorldFrame::UpdateScreenEffectParams();
     FFX::Start();
@@ -1725,7 +1721,7 @@ void CGWorldFrame::OnWorldRender() {
     }
 
     if (CWorld::enables & Enables::Enable_Wireframe) {
-        g_theGxDevicePtr->MasterEnableSet(GxMasterEnable_PolygonFill, Gx_Disable);
+        GxMasterEnableSet(GxMasterEnable_PolygonFill, Gx_Disable);
     }
 
     float minX = 0.0f;
@@ -1853,7 +1849,7 @@ void CGWorldFrame::OnWorldRender() {
         GxMasterEnableSet(GxMasterEnable_PolygonFill, Gx_Enable);
     }
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
     STORM_ASSERT(rsStackOffset == GxRsStackOffset());
     SmartScreenRectClearGrid(SRECTGRID_WORLDTEXT);
     CGChatBubbleFrame::OnWorldRender(this);
@@ -2159,7 +2155,7 @@ void CGWorldFrame::RenderWorld(void* param) {
     CGWorldFrame* worldFrame = static_cast<CGWorldFrame*>(param);
     C44Matrix projection;
     C44Matrix view;
-    projection = g_theGxDevicePtr->m_projection;
+    GxXformProjection(projection);
     GxXformView(view);
 
     worldFrame->OnWorldUpdate();
@@ -2167,8 +2163,8 @@ void CGWorldFrame::RenderWorld(void* param) {
     worldFrame->OnWorldRender();
     WorldTextRenderBatch();
 
-    g_theGxDevicePtr->XformSetProjection(projection);
-    g_theGxDevicePtr->XformSetView(view);
+    GxXformSetProjection(projection);
+    GxXformSetView(view);
     CShaderEffect::UpdateProjMatrix();
 }
 

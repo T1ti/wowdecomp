@@ -918,9 +918,9 @@ void CWorldScene::RenderClipVolumes() {
 
     C44Matrix world;
     world.Translate(C3Vector(-CWorldScene::s_activeWorldView.x, -CWorldScene::s_activeWorldView.y, -CWorldScene::s_activeWorldView.z));
-    g_theGxDevicePtr->XformPushAndSet(GxXform_World, world);
+    GxXformPush(GxXform_World, world);
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
     GxRsDefault(GxRs_AlphaRef);
     GxRsSet(GxRs_DepthWrite, 0);
@@ -931,8 +931,8 @@ void CWorldScene::RenderClipVolumes() {
     GxRsSet(GxRs_MatDiffuse, *reinterpret_cast<int32_t*>(&color));
     GxRsSet(GxRs_Culling, 0);
 
-    CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPN), vertexCount);
-    CGxVertexPN* vertex = reinterpret_cast<CGxVertexPN*>(g_theGxDevicePtr->BufLock(vertexBuf));
+    CGxBuf* vertexBuf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPN), vertexCount);
+    CGxVertexPN* vertex = reinterpret_cast<CGxVertexPN*>(GxBufLock(vertexBuf));
 
     for (uint32_t i = 0; i < 62; i++) {
         OcclusionVolumeData& data = s_occlusionVolumes[i].m_data;
@@ -953,12 +953,11 @@ void CWorldScene::RenderClipVolumes() {
         }
     }
 
-    g_theGxDevicePtr->BufUnlock(vertexBuf, 0);
-    vertexBuf->m_hasData = 1;
+    GxBufUnlock(vertexBuf, 0);
     GxPrimVertexPtr(vertexBuf, GxVBF_PN);
 
-    CGxBuf* indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, sizeof(uint16_t), indexCount);
-    uint16_t* indices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(indexBuf));
+    CGxBuf* indexBuf = GxBufStream(GxPoolTarget_Index, sizeof(uint16_t), indexCount);
+    uint16_t* indices = reinterpret_cast<uint16_t*>(GxBufLock(indexBuf));
     int32_t base = 0;
 
     for (uint32_t i = 0; i < 62; i++) {
@@ -978,9 +977,8 @@ void CWorldScene::RenderClipVolumes() {
         base += volume.m_data.m_positionCount;
     }
 
-    g_theGxDevicePtr->BufUnlock(indexBuf, 0);
-    indexBuf->m_hasData = 1;
-    g_theGxDevicePtr->PrimIndexPtr(indexBuf);
+    GxBufUnlock(indexBuf, 0);
+    GxPrimIndexPtr(indexBuf);
 
     CGxBatch batch;
     batch.m_primType = GxPrim_Triangles;
@@ -988,8 +986,8 @@ void CWorldScene::RenderClipVolumes() {
     batch.m_count = indexCount;
     batch.m_minIndex = 0;
     batch.m_maxIndex = static_cast<uint16_t>(vertexCount);
-    g_theGxDevicePtr->Draw(&batch, 1);
+    GxDraw(&batch, 1);
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
     GxXformPop(GxXform_World);
 }

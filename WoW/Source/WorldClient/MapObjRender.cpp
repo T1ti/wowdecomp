@@ -311,8 +311,8 @@ bool CMapObj::CullBatch(SMOBatch* batch) {
 // VERIFY: 6960856a manual
 // OFFSET: 0x007A76C0
 void __stdcall CMapObj::RenderGroupCollidableFaces(CMapObjGroup* mapObjGroup) {
-    CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPN), mapObjGroup->vertexListCount);
-    CGxVertexPN* vertices = reinterpret_cast<CGxVertexPN*>(g_theGxDevicePtr->BufLock(vertexBuf));
+    CGxBuf* vertexBuf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPN), mapObjGroup->vertexListCount);
+    CGxVertexPN* vertices = reinterpret_cast<CGxVertexPN*>(GxBufLock(vertexBuf));
 
     for (uint32_t i = 0; i < static_cast<uint32_t>(mapObjGroup->vertexListCount); i++) {
         vertices->p.x = mapObjGroup->vertexList[i].x;
@@ -326,8 +326,8 @@ void __stdcall CMapObj::RenderGroupCollidableFaces(CMapObjGroup* mapObjGroup) {
 
     GxBufUnlock(vertexBuf, 0);
     GxPrimVertexPtr(vertexBuf, GxVBF_PN);
-    CGxBuf* indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, 2, FACE_DEBUG_INDEX_BATCH);
-    uint16_t* indices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(indexBuf));
+    CGxBuf* indexBuf = GxBufStream(GxPoolTarget_Index, 2, FACE_DEBUG_INDEX_BATCH);
+    uint16_t* indices = reinterpret_cast<uint16_t*>(GxBufLock(indexBuf));
     SMOPoly* poly = mapObjGroup->polyList;
     uint32_t count = 0;
 
@@ -347,30 +347,30 @@ void __stdcall CMapObj::RenderGroupCollidableFaces(CMapObjGroup* mapObjGroup) {
         if (count == FACE_DEBUG_INDEX_BATCH) {
             count = 0;
             GxBufUnlock(indexBuf, 0);
-            g_theGxDevicePtr->PrimIndexPtr(indexBuf);
+            GxPrimIndexPtr(indexBuf);
             CGxBatch batch;
             batch.m_maxIndex = mapObjGroup->vertexListCount;
             batch.m_primType = GxPrim_Triangles;
             batch.m_start = 0;
             batch.m_count = FACE_DEBUG_INDEX_BATCH;
             batch.m_minIndex = 0;
-            g_theGxDevicePtr->Draw(&batch, 1);
-            indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, 2, FACE_DEBUG_INDEX_BATCH);
-            indices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(indexBuf));
+            GxDraw(&batch, 1);
+            indexBuf = GxBufStream(GxPoolTarget_Index, 2, FACE_DEBUG_INDEX_BATCH);
+            indices = reinterpret_cast<uint16_t*>(GxBufLock(indexBuf));
         }
     }
 
     GxBufUnlock(indexBuf, 0);
 
     if (count) {
-        g_theGxDevicePtr->PrimIndexPtr(indexBuf);
+        GxPrimIndexPtr(indexBuf);
         CGxBatch batch;
         batch.m_start = 0;
         batch.m_minIndex = 0;
         batch.m_maxIndex = mapObjGroup->vertexListCount;
         batch.m_primType = GxPrim_Triangles;
         batch.m_count = count;
-        g_theGxDevicePtr->Draw(&batch, 1);
+        GxDraw(&batch, 1);
     }
 }
 
@@ -465,7 +465,7 @@ static void __stdcall WriteLiquidVertex(CMapObjGroup* group, const C44Matrix& ma
     if (*vertexColor) {
         CImVector value;
 
-        if (g_theGxDevicePtr->Caps().m_colorFormat == GxCF_rgba) {
+        if (GxCaps().m_colorFormat == GxCF_rgba) {
             value.b = color->r;
             value.g = color->g;
             value.r = color->b;
@@ -796,12 +796,11 @@ void CMapObj::SetRenderModeLight() {
     light.m_quadraticAttenuation = 0.0f;
 
     C3Vector origin = { 0.0f, 0.0f, 0.0f };
-    g_theGxDevicePtr->LightSet(0, light, origin);
-    g_theGxDevicePtr->LightEnable(0, 1);
-    g_theGxDevicePtr->LightEnable(0, 1);
+    GxLightSet(0, light, origin, 1);
+    GxLightEnable(0, 1);
 
     for (int i = 1; i < 4; i++)
-        g_theGxDevicePtr->LightEnable(i, 0);
+        GxLightEnable(i, 0);
 
     GxRsSet(GxRs_Lighting, static_cast<int32_t>(1));
 }
@@ -829,8 +828,8 @@ void CMapObj::SetEmissiveColor(CImVector color) {
         specularConst.z = specular.z;
         specularConst.w = 14.0f;
         C4Vector colors[2] = { C4Vector(diffuse), C4Vector(color) };
-        g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 28, &colors[0].x, 2);
-        g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 13, &specularConst.x, 1);
+        GxShaderConstantsSet(GxSh_Vertex, 28, &colors[0].x, 2);
+        GxShaderConstantsSet(GxSh_Vertex, 13, &specularConst.x, 1);
     } else {
         GxRsSet(GxRs_MatDiffuse, static_cast<int32_t>(0xFF7F7F7F));
         GxRsSet(GxRs_MatEmissive, static_cast<int32_t>(value));
@@ -892,10 +891,10 @@ void CMapObjGroup::SetLighting(CMapObjGroup* group, uint32_t mode) {
             dirConst.y = dir.y;
             dirConst.z = dir.z;
             dirConst.w = 0.0f;
-            g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 9, &ambientConst.x, 1);
-            g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 10, &ambientConst.x, 1);
-            g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 11, &diffuseConst.x, 1);
-            g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 12, &dirConst.x, 1);
+            GxShaderConstantsSet(GxSh_Vertex, 9, &ambientConst.x, 1);
+            GxShaderConstantsSet(GxSh_Vertex, 10, &ambientConst.x, 1);
+            GxShaderConstantsSet(GxSh_Vertex, 11, &diffuseConst.x, 1);
+            GxShaderConstantsSet(GxSh_Vertex, 12, &dirConst.x, 1);
         } else {
             static C4Vector s_unlit = [] {
                 C4Vector unlit;
@@ -905,7 +904,7 @@ void CMapObjGroup::SetLighting(CMapObjGroup* group, uint32_t mode) {
                 unlit.w = 0.5f;
                 return unlit;
             }();
-            g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 11, &s_unlit.x, 1);
+            GxShaderConstantsSet(GxSh_Vertex, 11, &s_unlit.x, 1);
         }
     } else if (mode) {
         GxRsSet(GxRs_Lighting, static_cast<int32_t>(1));
@@ -1001,7 +1000,7 @@ void CWorldScene::SetupLighting(CM2Lighting* lighting, C3Vector* view) {
         if (CWorldScene::s_fogPermute) {
             LocalLights localLights;
             CShaderEffect::ComputeLocalLights(&localLights, CWorldScene::s_fogPermute, lighting->m_lights, view);
-            g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 17, reinterpret_cast<float*>(&localLights), 11);
+            GxShaderConstantsSet(GxSh_Vertex, 17, reinterpret_cast<float*>(&localLights), 11);
         }
     } else {
         lighting->SetupGxLights(view);
@@ -1054,7 +1053,7 @@ void CMapObj::UnifiedRender(CMapObjGroup* group, uint32_t index) {
     group->AllocVB();
     group->SetIndexVB();
     group->SetVertexVB();
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
 
     s_fogMode = CMapObj::SHADER_FOG_MODE::CACHE_RESET;
     CMapObj::s_lightingMode = CMapObj::LIGHTING_MODE::CACHE_INVALID;
@@ -1130,8 +1129,8 @@ void CMapObj::UnifiedRender(CMapObjGroup* group, uint32_t index) {
 
         GxTexSetWrap(gxTex0, static_cast<EGxTexWrapMode>((material.flags & SMOMaterial::F_CLAMP_S) == 0), static_cast<EGxTexWrapMode>((material.flags & SMOMaterial::F_CLAMP_T) == 0));
         CShaderEffect* effect = CMapObj::s_unifiedShaders[shader];
-        g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex0);
-        g_theGxDevicePtr->RsSet(GxRs_Texture1, gxTex1);
+        GxRsSet(GxRs_Texture0, gxTex0);
+        GxRsSet(GxRs_Texture1, gxTex1);
         effect->SetCurrent();
 
         if (i >= group->transBatchCount) {
@@ -1169,7 +1168,7 @@ void CMapObj::UnifiedRender(CMapObjGroup* group, uint32_t index) {
             draw.m_count = batch.count;
             draw.m_minIndex = batch.vertexStart;
             draw.m_maxIndex = batch.vertexEnd;
-            g_theGxDevicePtr->Draw(&draw, 1);
+            GxDraw(&draw, 1);
             continue;
         }
 
@@ -1192,7 +1191,7 @@ void CMapObj::UnifiedRender(CMapObjGroup* group, uint32_t index) {
             draw.m_count = batch.count;
             draw.m_minIndex = batch.vertexStart;
             draw.m_maxIndex = batch.vertexEnd;
-            g_theGxDevicePtr->Draw(&draw, 1);
+            GxDraw(&draw, 1);
 
             CMapObjGroup::SetLighting(group, CMapObj::LIGHTING_MODE::PARENT_COLOR);
             SetShaderFogFromDayNight((material.flags & SMOMaterial::F_UNFOGGED) == 0 ? fogMode : CMapObj::SHADER_FOG_MODE::DISABLED);
@@ -1211,7 +1210,7 @@ void CMapObj::UnifiedRender(CMapObjGroup* group, uint32_t index) {
             draw2.m_count = batch.count;
             draw2.m_minIndex = batch.vertexStart;
             draw2.m_maxIndex = batch.vertexEnd;
-            g_theGxDevicePtr->Draw(&draw2, 1);
+            GxDraw(&draw2, 1);
             continue;
         }
 
@@ -1227,7 +1226,7 @@ void CMapObj::UnifiedRender(CMapObjGroup* group, uint32_t index) {
         draw.m_count = batch.count;
         draw.m_minIndex = batch.vertexStart;
         draw.m_maxIndex = batch.vertexEnd;
-        g_theGxDevicePtr->Draw(&draw, 1);
+        GxDraw(&draw, 1);
 
         CMapObjGroup::SetLighting(group, CMapObj::LIGHTING_MODE::PARENT_COLOR);
         SetShaderFogFromDayNight((material.flags & SMOMaterial::F_UNFOGGED) ? CMapObj::SHADER_FOG_MODE::DISABLED : (fogMode | CMapObj::SHADER_FOG_MODE::BLACK_COLOR));
@@ -1239,7 +1238,7 @@ void CMapObj::UnifiedRender(CMapObjGroup* group, uint32_t index) {
         draw2.m_count = batch.count;
         draw2.m_minIndex = batch.vertexStart;
         draw2.m_maxIndex = batch.vertexEnd;
-        g_theGxDevicePtr->Draw(&draw2, 1);
+        GxDraw(&draw2, 1);
 
         group->SetVertexVB();
         CMapObjGroup::SetLighting(group, CMapObj::LIGHTING_MODE::UNLIT);
@@ -1252,18 +1251,18 @@ void CMapObj::UnifiedRender(CMapObjGroup* group, uint32_t index) {
         draw3.m_count = batch.count;
         draw3.m_minIndex = batch.vertexStart;
         draw3.m_maxIndex = batch.vertexEnd;
-        g_theGxDevicePtr->Draw(&draw3, 1);
+        GxDraw(&draw3, 1);
 
         GxRsSet(GxRs_ColorMaterial, static_cast<int32_t>(2));
     }
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // VERIFY: 6ec9487c manual
 // OFFSET: 0x007A9BF0
 void CMapObj::RenderGroupLightmapTex(CMapObjGroup* group, uint32_t frustumCount) {
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_Lighting, 0);
     GxPrimVertexPtr(group->vertexListCount, group->vertexList, 12, nullptr, 0, group->cvertexList, 4, nullptr, 0, nullptr, 0);
 
@@ -1291,16 +1290,16 @@ void CMapObj::RenderGroupLightmapTex(CMapObjGroup* group, uint32_t frustumCount)
         draw.m_count = batch->count;
         draw.m_minIndex = batch->vertexStart;
         draw.m_maxIndex = batch->vertexEnd;
-        g_theGxDevicePtr->Draw(&draw, 1);
+        GxDraw(&draw, 1);
     }
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // VERIFY: addd8d14 manual
 // OFFSET: 0x007A9D30
 void CMapObj::RenderGroupColorTex(CMapObjGroup* group, uint32_t frustumCount) {
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_Lighting, 0);
     GxPrimVertexPtr(group->vertexListCount, group->vertexList, 12, nullptr, 0, nullptr, 0, group->textureVertexList, 8, nullptr, 0);
 
@@ -1325,17 +1324,17 @@ void CMapObj::RenderGroupColorTex(CMapObjGroup* group, uint32_t frustumCount) {
         SMOMaterial& material = this->materialList[batch->texture];
         CGxTex* gxTex = TextureGetGxTex(material.Textures()[SMOMaterial::MAPID_DIFFUSE], 1, nullptr);
         GxTexSetWrap(gxTex, static_cast<EGxTexWrapMode>((material.flags & SMOMaterial::F_CLAMP_S) == 0), static_cast<EGxTexWrapMode>((material.flags & SMOMaterial::F_CLAMP_T) == 0));
-        g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
+        GxRsSet(GxRs_Texture0, gxTex);
         CGxBatch draw;
         draw.m_primType = GxPrim_Triangles;
         draw.m_start = batch->indexStart;
         draw.m_count = batch->count;
         draw.m_minIndex = batch->vertexStart;
         draw.m_maxIndex = batch->vertexEnd;
-        g_theGxDevicePtr->Draw(&draw, 1);
+        GxDraw(&draw, 1);
     }
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // VERIFY: a666e7f7 manual
@@ -1372,7 +1371,7 @@ void CMapObj::RenderPortals(CMapObjGroup* group) {
         }
     }
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_MatDiffuse, static_cast<int32_t>((group->flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR) ? 0xFFFFFFFF : 0x60FF0000));
     GxRsSet(GxRs_BlendingMode, GxBlend_Add);
     GxRsSet(GxRs_Fog, 0);
@@ -1390,8 +1389,8 @@ void CMapObj::RenderPortals(CMapObjGroup* group) {
     batch.m_minIndex = 0;
     batch.m_primType = GxPrim_Triangles;
     batch.m_count = count;
-    g_theGxDevicePtr->Draw(&batch, 1);
-    g_theGxDevicePtr->RsPop();
+    GxDraw(&batch, 1);
+    GxRsPop();
 }
 
 // VERIFY: 2c5531e1 manual
@@ -1401,15 +1400,15 @@ void CMapObj::RenderGroupCollisionFaces(CMapObjGroup* group, uint32_t index) {
         return;
     }
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_BlendingMode, GxBlend_Opaque);
     GxRsSet(GxRs_MatDiffuse, static_cast<int32_t>(0x80FF0000));
     GxRsSet(GxRs_Fog, 0);
     CMapObj::SetRenderModeLight();
     GxRsSet(GxRs_VertexShader, 0);
     GxRsSet(GxRs_PixelShader, 0);
-    CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPN), group->vertexListCount);
-    CGxVertexPN* vertices = reinterpret_cast<CGxVertexPN*>(g_theGxDevicePtr->BufLock(vertexBuf));
+    CGxBuf* vertexBuf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPN), group->vertexListCount);
+    CGxVertexPN* vertices = reinterpret_cast<CGxVertexPN*>(GxBufLock(vertexBuf));
 
     for (uint32_t i = 0; i < static_cast<uint32_t>(group->vertexListCount); i++) {
         vertices->p.x = group->vertexList[i].x;
@@ -1423,8 +1422,8 @@ void CMapObj::RenderGroupCollisionFaces(CMapObjGroup* group, uint32_t index) {
 
     GxBufUnlock(vertexBuf, 0);
     GxPrimVertexPtr(vertexBuf, GxVBF_PN);
-    CGxBuf* indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, 2, FACE_DEBUG_INDEX_BATCH);
-    uint16_t* indices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(indexBuf));
+    CGxBuf* indexBuf = GxBufStream(GxPoolTarget_Index, 2, FACE_DEBUG_INDEX_BATCH);
+    uint16_t* indices = reinterpret_cast<uint16_t*>(GxBufLock(indexBuf));
     SMOPoly* poly = group->polyList;
     uint32_t count = 0;
 
@@ -1442,33 +1441,33 @@ void CMapObj::RenderGroupCollisionFaces(CMapObjGroup* group, uint32_t index) {
         if (count == FACE_DEBUG_INDEX_BATCH) {
             count = 0;
             GxBufUnlock(indexBuf, 0);
-            g_theGxDevicePtr->PrimIndexPtr(indexBuf);
+            GxPrimIndexPtr(indexBuf);
             CGxBatch batch;
             batch.m_maxIndex = group->vertexListCount;
             batch.m_primType = GxPrim_Triangles;
             batch.m_start = 0;
             batch.m_count = FACE_DEBUG_INDEX_BATCH;
             batch.m_minIndex = 0;
-            g_theGxDevicePtr->Draw(&batch, 1);
-            indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, 2, FACE_DEBUG_INDEX_BATCH);
-            indices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(indexBuf));
+            GxDraw(&batch, 1);
+            indexBuf = GxBufStream(GxPoolTarget_Index, 2, FACE_DEBUG_INDEX_BATCH);
+            indices = reinterpret_cast<uint16_t*>(GxBufLock(indexBuf));
         }
     }
 
     GxBufUnlock(indexBuf, 0);
 
     if (count) {
-        g_theGxDevicePtr->PrimIndexPtr(indexBuf);
+        GxPrimIndexPtr(indexBuf);
         CGxBatch batch;
         batch.m_start = 0;
         batch.m_minIndex = 0;
         batch.m_maxIndex = group->vertexListCount;
         batch.m_primType = GxPrim_Triangles;
         batch.m_count = count;
-        g_theGxDevicePtr->Draw(&batch, 1);
+        GxDraw(&batch, 1);
     }
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // VERIFY: 481cfef2 manual
@@ -1478,15 +1477,15 @@ void CMapObj::RenderGroupDetailFaces(CMapObjGroup* group, uint32_t index) {
         return;
     }
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_BlendingMode, GxBlend_Opaque);
     GxRsSet(GxRs_MatDiffuse, static_cast<int32_t>(0xFF8080FF));
     GxRsSet(GxRs_Fog, 0);
     CMapObj::SetRenderModeLight();
     GxRsSet(GxRs_VertexShader, 0);
     GxRsSet(GxRs_PixelShader, 0);
-    CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPN), group->vertexListCount);
-    CGxVertexPN* vertices = reinterpret_cast<CGxVertexPN*>(g_theGxDevicePtr->BufLock(vertexBuf));
+    CGxBuf* vertexBuf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPN), group->vertexListCount);
+    CGxVertexPN* vertices = reinterpret_cast<CGxVertexPN*>(GxBufLock(vertexBuf));
 
     for (uint32_t i = 0; i < static_cast<uint32_t>(group->vertexListCount); i++) {
         vertices->p.x = group->vertexList[i].x;
@@ -1500,8 +1499,8 @@ void CMapObj::RenderGroupDetailFaces(CMapObjGroup* group, uint32_t index) {
 
     GxBufUnlock(vertexBuf, 0);
     GxPrimVertexPtr(vertexBuf, GxVBF_PN);
-    CGxBuf* indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, 2, FACE_DEBUG_INDEX_BATCH);
-    uint16_t* indices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(indexBuf));
+    CGxBuf* indexBuf = GxBufStream(GxPoolTarget_Index, 2, FACE_DEBUG_INDEX_BATCH);
+    uint16_t* indices = reinterpret_cast<uint16_t*>(GxBufLock(indexBuf));
     SMOPoly* poly = group->polyList;
     uint32_t count = 0;
 
@@ -1519,33 +1518,33 @@ void CMapObj::RenderGroupDetailFaces(CMapObjGroup* group, uint32_t index) {
         if (count == FACE_DEBUG_INDEX_BATCH) {
             count = 0;
             GxBufUnlock(indexBuf, 0);
-            g_theGxDevicePtr->PrimIndexPtr(indexBuf);
+            GxPrimIndexPtr(indexBuf);
             CGxBatch batch;
             batch.m_maxIndex = group->vertexListCount;
             batch.m_primType = GxPrim_Triangles;
             batch.m_start = 0;
             batch.m_count = FACE_DEBUG_INDEX_BATCH;
             batch.m_minIndex = 0;
-            g_theGxDevicePtr->Draw(&batch, 1);
-            indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, 2, FACE_DEBUG_INDEX_BATCH);
-            indices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(indexBuf));
+            GxDraw(&batch, 1);
+            indexBuf = GxBufStream(GxPoolTarget_Index, 2, FACE_DEBUG_INDEX_BATCH);
+            indices = reinterpret_cast<uint16_t*>(GxBufLock(indexBuf));
         }
     }
 
     GxBufUnlock(indexBuf, 0);
 
     if (count) {
-        g_theGxDevicePtr->PrimIndexPtr(indexBuf);
+        GxPrimIndexPtr(indexBuf);
         CGxBatch batch;
         batch.m_start = 0;
         batch.m_minIndex = 0;
         batch.m_maxIndex = group->vertexListCount;
         batch.m_primType = GxPrim_Triangles;
         batch.m_count = count;
-        g_theGxDevicePtr->Draw(&batch, 1);
+        GxDraw(&batch, 1);
     }
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // VERIFY: 1463fac3 manual
@@ -1555,15 +1554,15 @@ void CMapObj::RenderGroupRenderFaces(CMapObjGroup* group, uint32_t index) {
         return;
     }
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_BlendingMode, GxBlend_Opaque);
     GxRsSet(GxRs_MatDiffuse, static_cast<int32_t>(0xFF00FF00));
     GxRsSet(GxRs_Fog, 0);
     CMapObj::SetRenderModeLight();
     GxRsSet(GxRs_VertexShader, 0);
     GxRsSet(GxRs_PixelShader, 0);
-    CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPN), group->vertexListCount);
-    CGxVertexPN* vertices = reinterpret_cast<CGxVertexPN*>(g_theGxDevicePtr->BufLock(vertexBuf));
+    CGxBuf* vertexBuf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPN), group->vertexListCount);
+    CGxVertexPN* vertices = reinterpret_cast<CGxVertexPN*>(GxBufLock(vertexBuf));
 
     for (uint32_t i = 0; i < static_cast<uint32_t>(group->vertexListCount); i++) {
         vertices->p.x = group->vertexList[i].x;
@@ -1577,8 +1576,8 @@ void CMapObj::RenderGroupRenderFaces(CMapObjGroup* group, uint32_t index) {
 
     GxBufUnlock(vertexBuf, 0);
     GxPrimVertexPtr(vertexBuf, GxVBF_PN);
-    CGxBuf* indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, 2, FACE_DEBUG_INDEX_BATCH);
-    uint16_t* indices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(indexBuf));
+    CGxBuf* indexBuf = GxBufStream(GxPoolTarget_Index, 2, FACE_DEBUG_INDEX_BATCH);
+    uint16_t* indices = reinterpret_cast<uint16_t*>(GxBufLock(indexBuf));
     SMOPoly* poly = group->polyList;
     uint32_t count = 0;
 
@@ -1596,33 +1595,33 @@ void CMapObj::RenderGroupRenderFaces(CMapObjGroup* group, uint32_t index) {
         if (count == FACE_DEBUG_INDEX_BATCH) {
             count = 0;
             GxBufUnlock(indexBuf, 0);
-            g_theGxDevicePtr->PrimIndexPtr(indexBuf);
+            GxPrimIndexPtr(indexBuf);
             CGxBatch batch;
             batch.m_maxIndex = group->vertexListCount;
             batch.m_primType = GxPrim_Triangles;
             batch.m_start = 0;
             batch.m_count = FACE_DEBUG_INDEX_BATCH;
             batch.m_minIndex = 0;
-            g_theGxDevicePtr->Draw(&batch, 1);
-            indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, 2, FACE_DEBUG_INDEX_BATCH);
-            indices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(indexBuf));
+            GxDraw(&batch, 1);
+            indexBuf = GxBufStream(GxPoolTarget_Index, 2, FACE_DEBUG_INDEX_BATCH);
+            indices = reinterpret_cast<uint16_t*>(GxBufLock(indexBuf));
         }
     }
 
     GxBufUnlock(indexBuf, 0);
 
     if (count) {
-        g_theGxDevicePtr->PrimIndexPtr(indexBuf);
+        GxPrimIndexPtr(indexBuf);
         CGxBatch batch;
         batch.m_start = 0;
         batch.m_minIndex = 0;
         batch.m_maxIndex = group->vertexListCount;
         batch.m_primType = GxPrim_Triangles;
         batch.m_count = count;
-        g_theGxDevicePtr->Draw(&batch, 1);
+        GxDraw(&batch, 1);
     }
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // VERIFY: ac639cbe manual
@@ -1632,15 +1631,15 @@ void CMapObj::RenderGroupTransFaces(CMapObjGroup* group, uint32_t index) {
         return;
     }
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_BlendingMode, GxBlend_Opaque);
     GxRsSet(GxRs_MatDiffuse, static_cast<int32_t>(0xFF7F7F7F));
     GxRsSet(GxRs_Fog, 0);
     CMapObj::SetRenderModeLight();
     GxRsSet(GxRs_VertexShader, 0);
     GxRsSet(GxRs_PixelShader, 0);
-    CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPNC), group->vertexListCount);
-    CGxVertexPNC* vertices = reinterpret_cast<CGxVertexPNC*>(g_theGxDevicePtr->BufLock(vertexBuf));
+    CGxBuf* vertexBuf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPNC), group->vertexListCount);
+    CGxVertexPNC* vertices = reinterpret_cast<CGxVertexPNC*>(GxBufLock(vertexBuf));
     CImVector color;
     color.a = 0xFF;
 
@@ -1660,8 +1659,8 @@ void CMapObj::RenderGroupTransFaces(CMapObjGroup* group, uint32_t index) {
 
     GxBufUnlock(vertexBuf, 0);
     GxPrimVertexPtr(vertexBuf, GxVBF_PNC);
-    CGxBuf* indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, 2, FACE_DEBUG_INDEX_BATCH);
-    uint16_t* indices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(indexBuf));
+    CGxBuf* indexBuf = GxBufStream(GxPoolTarget_Index, 2, FACE_DEBUG_INDEX_BATCH);
+    uint16_t* indices = reinterpret_cast<uint16_t*>(GxBufLock(indexBuf));
     SMOPoly* poly = group->polyList;
     uint32_t count = 0;
 
@@ -1679,33 +1678,33 @@ void CMapObj::RenderGroupTransFaces(CMapObjGroup* group, uint32_t index) {
         if (count == FACE_DEBUG_INDEX_BATCH) {
             count = 0;
             GxBufUnlock(indexBuf, 0);
-            g_theGxDevicePtr->PrimIndexPtr(indexBuf);
+            GxPrimIndexPtr(indexBuf);
             CGxBatch batch;
             batch.m_maxIndex = group->vertexListCount;
             batch.m_primType = GxPrim_Triangles;
             batch.m_start = 0;
             batch.m_count = FACE_DEBUG_INDEX_BATCH;
             batch.m_minIndex = 0;
-            g_theGxDevicePtr->Draw(&batch, 1);
-            indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, 2, FACE_DEBUG_INDEX_BATCH);
-            indices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(indexBuf));
+            GxDraw(&batch, 1);
+            indexBuf = GxBufStream(GxPoolTarget_Index, 2, FACE_DEBUG_INDEX_BATCH);
+            indices = reinterpret_cast<uint16_t*>(GxBufLock(indexBuf));
         }
     }
 
     GxBufUnlock(indexBuf, 0);
 
     if (count) {
-        g_theGxDevicePtr->PrimIndexPtr(indexBuf);
+        GxPrimIndexPtr(indexBuf);
         CGxBatch batch;
         batch.m_start = 0;
         batch.m_minIndex = 0;
         batch.m_maxIndex = group->vertexListCount;
         batch.m_primType = GxPrim_Triangles;
         batch.m_count = count;
-        g_theGxDevicePtr->Draw(&batch, 1);
+        GxDraw(&batch, 1);
     }
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // VERIFY: 46cfab1c manual
@@ -1715,30 +1714,30 @@ void CMapObj::RenderGroupCollidable(CMapObjGroup* group, uint32_t index) {
         return;
     }
 
-    g_theGxDevicePtr->RsPush();
-    int32_t polygonFill = g_theGxDevicePtr->MasterEnable(GxMasterEnable_PolygonFill);
+    GxRsPush();
+    int32_t polygonFill = GxMasterEnable(GxMasterEnable_PolygonFill);
     GxRsSet(GxRs_Fog, 0);
     CMapObj::SetRenderModeLight();
     GxRsSet(GxRs_VertexShader, 0);
     GxRsSet(GxRs_PixelShader, 0);
-    g_theGxDevicePtr->MasterEnableSet(GxMasterEnable_PolygonFill, Gx_Enable);
+    GxMasterEnableSet(GxMasterEnable_PolygonFill, Gx_Enable);
     GxRsSet(GxRs_BlendingMode, GxBlend_Opaque);
     GxRsSet(GxRs_MatDiffuse, static_cast<int32_t>(0x80CCCCCC));
     GxRsSet(GxRs_DepthWrite, 1);
     CMapObj::RenderGroupCollidableFaces(group);
-    g_theGxDevicePtr->MasterEnableSet(GxMasterEnable_PolygonFill, Gx_Disable);
+    GxMasterEnableSet(GxMasterEnable_PolygonFill, Gx_Disable);
     GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
     GxRsSet(GxRs_MatDiffuse, static_cast<int32_t>(0x80111111));
     GxRsSet(GxRs_DepthWrite, 0);
     CMapObj::RenderGroupCollidableFaces(group);
-    g_theGxDevicePtr->MasterEnableSet(GxMasterEnable_PolygonFill, polygonFill);
-    g_theGxDevicePtr->RsPop();
+    GxMasterEnableSet(GxMasterEnable_PolygonFill, polygonFill);
+    GxRsPop();
 }
 
 // VERIFY: dd167be3 manual
 // OFFSET: 0x007AB4C0
 void __stdcall CMapObj::RenderNormals(CMapObjGroup* group) {
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_Fog, 0);
     CMapObj::SetRenderModeLight();
     GxRsSet(GxRs_VertexShader, 0);
@@ -1754,10 +1753,10 @@ void __stdcall CMapObj::RenderNormals(CMapObjGroup* group) {
         }
 
         uint32_t left = remaining - chunk;
-        CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, 16, 2 * chunk);
-        CGxVertexPC* vertices = reinterpret_cast<CGxVertexPC*>(g_theGxDevicePtr->BufLock(vertexBuf));
-        CGxBuf* indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, 2, 2 * chunk);
-        uint16_t* indices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(indexBuf));
+        CGxBuf* vertexBuf = GxBufStream(GxPoolTarget_Vertex, 16, 2 * chunk);
+        CGxVertexPC* vertices = reinterpret_cast<CGxVertexPC*>(GxBufLock(vertexBuf));
+        CGxBuf* indexBuf = GxBufStream(GxPoolTarget_Index, 2, 2 * chunk);
+        uint16_t* indices = reinterpret_cast<uint16_t*>(GxBufLock(indexBuf));
 
         CImVector color;
         *reinterpret_cast<uint32_t*>(&color) = COLOR_YELLOW_ARGB;
@@ -1778,14 +1777,14 @@ void __stdcall CMapObj::RenderNormals(CMapObjGroup* group) {
         GxBufUnlock(vertexBuf, 0);
         GxPrimVertexPtr(vertexBuf, GxVBF_PC);
         GxBufUnlock(indexBuf, 0);
-        g_theGxDevicePtr->PrimIndexPtr(indexBuf);
+        GxPrimIndexPtr(indexBuf);
         CGxBatch batch;
         batch.m_count = 2 * chunk;
         batch.m_maxIndex = 2 * chunk;
         batch.m_primType = GxPrim_Lines;
         batch.m_start = 0;
         batch.m_minIndex = 0;
-        g_theGxDevicePtr->Draw(&batch, 1);
+        GxDraw(&batch, 1);
         start += chunk;
 
         if (!left) {
@@ -1796,7 +1795,7 @@ void __stdcall CMapObj::RenderNormals(CMapObjGroup* group) {
         chunk = maxChunk;
     }
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // VERIFY: e67c38fa manual
@@ -1809,7 +1808,7 @@ void CMapObj::RenderMapObjGroupsShadowMap(CMapObjGroup** groups, uint32_t count,
     box.t.x = 0.0f;
     box.t.y = 0.0f;
     box.t.z = 0.0f;
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     float constants[4] = { 1.0f, 0.0f, 0.0f, 0.0f };
     CMapObjGroup** groupList = groups;
     C44Matrix** matrices = groupMatrices;
@@ -1837,14 +1836,14 @@ void CMapObj::RenderMapObjGroupsShadowMap(CMapObjGroup** groups, uint32_t count,
             CShaderEffect::SetDefaultShaders(0);
             GxRsSet(GxRs_Texture0, 0);
             constants[3] = 0.0f;
-            g_theGxDevicePtr->ShaderConstantsSet(GxSh_Pixel, 2, constants, 1);
+            GxShaderConstantsSet(GxSh_Pixel, 2, constants, 1);
             CGxBatch batch;
             batch.m_primType = GxPrim_Triangles;
             batch.m_start = group->indexMin;
             batch.m_count = group->indexMax - group->indexMin + 1;
             batch.m_minIndex = group->vertexMin;
             batch.m_maxIndex = group->vertexMax;
-            g_theGxDevicePtr->Draw(&batch, 1);
+            GxDraw(&batch, 1);
             continue;
         }
 
@@ -1860,20 +1859,20 @@ void CMapObj::RenderMapObjGroupsShadowMap(CMapObjGroup** groups, uint32_t count,
                 continue;
             }
 
-            g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
+            GxRsSet(GxRs_Texture0, gxTex);
             constants[3] = material.blendMode == GxBlend_AlphaKey ? 0.87843138f : 0.0f;
-            g_theGxDevicePtr->ShaderConstantsSet(GxSh_Pixel, 2, constants, 1);
+            GxShaderConstantsSet(GxSh_Pixel, 2, constants, 1);
             CGxBatch batch;
             batch.m_primType = GxPrim_Triangles;
             batch.m_start = smoBatch.indexStart;
             batch.m_count = smoBatch.count;
             batch.m_minIndex = smoBatch.vertexStart;
             batch.m_maxIndex = smoBatch.vertexEnd;
-            g_theGxDevicePtr->Draw(&batch, 1);
+            GxDraw(&batch, 1);
         }
     }
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // VERIFY: 45ac5b73 manual
@@ -1881,13 +1880,13 @@ void CMapObj::RenderMapObjGroupsShadowMap(CMapObjGroup** groups, uint32_t count,
 void CMapObj::RenderMapObjGroupsColor(CMapObjGroup** groups, uint32_t count, C44Matrix** matrices, const C44Matrix* world, const int32_t* color) {
     uint32_t vertexColor = static_cast<uint32_t>(*color);
 
-    if (g_theGxDevicePtr->Caps().m_colorFormat == GxCF_rgba) {
+    if (GxCaps().m_colorFormat == GxCF_rgba) {
         vertexColor = (vertexColor & 0xFF00FF00) | ((vertexColor >> 16) & 0xFF) | ((vertexColor & 0xFF) << 16);
     }
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_BlendingMode, GxBlend_Opaque);
-    GxRsSet(GxRs_AlphaRef, static_cast<int32_t>(CGxDevice::s_alphaRef[g_theGxDevicePtr->m_appRenderStates.m_data[GxRs_BlendingMode].mValue.m_data.i[0]]));
+    GxRsDefault(GxRs_AlphaRef);
     GxRsSet(GxRs_VertexShader, static_cast<void*>(nullptr));
     GxRsSet(GxRs_PixelShader, static_cast<void*>(nullptr));
 
@@ -1901,8 +1900,8 @@ void CMapObj::RenderMapObjGroupsColor(CMapObjGroup** groups, uint32_t count, C44
             continue;
         }
 
-        CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPNC), group->vertexListCount);
-        CGxVertexPNC* vertex = reinterpret_cast<CGxVertexPNC*>(g_theGxDevicePtr->BufLock(vertexBuf));
+        CGxBuf* vertexBuf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPNC), group->vertexListCount);
+        CGxVertexPNC* vertex = reinterpret_cast<CGxVertexPNC*>(GxBufLock(vertexBuf));
 
         for (int32_t j = 0; j < group->vertexListCount; j++) {
             vertex->m_position = group->vertexList[j];
@@ -1911,14 +1910,12 @@ void CMapObj::RenderMapObjGroupsColor(CMapObjGroup** groups, uint32_t count, C44
             vertex++;
         }
 
-        g_theGxDevicePtr->BufUnlock(vertexBuf, 0);
-        vertexBuf->m_hasData = 1;
+        GxBufUnlock(vertexBuf, 0);
         GxPrimVertexPtr(vertexBuf, GxVBF_PNC);
-        CGxBuf* indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, sizeof(uint16_t), group->indicesCount);
-        memcpy(g_theGxDevicePtr->BufLock(indexBuf), group->indices, sizeof(uint16_t) * group->indicesCount);
-        g_theGxDevicePtr->BufUnlock(indexBuf, 0);
-        indexBuf->m_hasData = 1;
-        g_theGxDevicePtr->PrimIndexPtr(indexBuf);
+        CGxBuf* indexBuf = GxBufStream(GxPoolTarget_Index, sizeof(uint16_t), group->indicesCount);
+        memcpy(GxBufLock(indexBuf), group->indices, sizeof(uint16_t) * group->indicesCount);
+        GxBufUnlock(indexBuf, 0);
+        GxPrimIndexPtr(indexBuf);
 
         if (group->runtimeFlags & CMapObjGroup::RUNTIME_FLAGS::ALL_BATCHES_OPAQUE) {
             GxRsSet(GxRs_Texture0, static_cast<void*>(nullptr));
@@ -1928,7 +1925,7 @@ void CMapObj::RenderMapObjGroupsColor(CMapObjGroup** groups, uint32_t count, C44
             batch.m_count = group->indexMax - group->indexMin + 1;
             batch.m_minIndex = group->vertexMin;
             batch.m_maxIndex = group->vertexMax;
-            g_theGxDevicePtr->Draw(&batch, 1);
+            GxDraw(&batch, 1);
             continue;
         }
 
@@ -1940,18 +1937,18 @@ void CMapObj::RenderMapObjGroupsColor(CMapObjGroup** groups, uint32_t count, C44
                 continue;
             }
 
-            g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
+            GxRsSet(GxRs_Texture0, gxTex);
             CGxBatch batch;
             batch.m_primType = GxPrim_Triangles;
             batch.m_start = smoBatch.indexStart;
             batch.m_count = smoBatch.count;
             batch.m_minIndex = smoBatch.vertexStart;
             batch.m_maxIndex = smoBatch.vertexEnd;
-            g_theGxDevicePtr->Draw(&batch, 1);
+            GxDraw(&batch, 1);
         }
     }
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // VERIFY: 9c6db61b manual
@@ -2192,7 +2189,7 @@ void CMapObj::ExteriorRender(CMapObjGroup* group, uint32_t index) {
     group->AllocVB();
     group->SetIndexVB();
     group->SetVertexVB();
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
 
     s_fogMode = CMapObj::SHADER_FOG_MODE::CACHE_RESET;
     CMapObj::s_lightingMode = CMapObj::LIGHTING_MODE::CACHE_INVALID;
@@ -2282,8 +2279,8 @@ void CMapObj::ExteriorRender(CMapObjGroup* group, uint32_t index) {
         CShaderEffect::SetAlphaRefDefault();
         GxTexSetWrap(gxTex0, static_cast<EGxTexWrapMode>((material.flags & SMOMaterial::F_CLAMP_S) == 0), static_cast<EGxTexWrapMode>((material.flags & SMOMaterial::F_CLAMP_T) == 0));
         CShaderEffect* effect = CMapObj::s_classicShaders[shader];
-        g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex0);
-        g_theGxDevicePtr->RsSet(GxRs_Texture1, gxTex1);
+        GxRsSet(GxRs_Texture0, gxTex0);
+        GxRsSet(GxRs_Texture1, gxTex1);
         effect->SetCurrent();
         CMapObj::SelectWorldShaders();
         CGxBatch draw;
@@ -2292,10 +2289,10 @@ void CMapObj::ExteriorRender(CMapObjGroup* group, uint32_t index) {
         draw.m_count = batch.count;
         draw.m_minIndex = batch.vertexStart;
         draw.m_maxIndex = batch.vertexEnd;
-        g_theGxDevicePtr->Draw(&draw, 1);
+        GxDraw(&draw, 1);
     }
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // VERIFY: 8a73759b manual
@@ -2310,7 +2307,7 @@ void CMapObj::InteriorRender(CMapObjGroup* group, uint32_t index) {
     group->AllocVB();
     group->SetIndexVB();
     group->SetVertexVB();
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
 
     s_fogMode = CMapObj::SHADER_FOG_MODE::CACHE_RESET;
     CMapObj::s_lightingMode = CMapObj::LIGHTING_MODE::CACHE_INVALID;
@@ -2382,8 +2379,8 @@ void CMapObj::InteriorRender(CMapObjGroup* group, uint32_t index) {
 
         GxTexSetWrap(gxTex0, static_cast<EGxTexWrapMode>((material.flags & SMOMaterial::F_CLAMP_S) == 0), static_cast<EGxTexWrapMode>((material.flags & SMOMaterial::F_CLAMP_T) == 0));
         CShaderEffect* effect = CMapObj::s_classicShaders[shader];
-        g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex0);
-        g_theGxDevicePtr->RsSet(GxRs_Texture1, gxTex1);
+        GxRsSet(GxRs_Texture0, gxTex0);
+        GxRsSet(GxRs_Texture1, gxTex1);
         effect->SetCurrent();
 
         if (i >= group->transBatchCount) {
@@ -2411,7 +2408,7 @@ void CMapObj::InteriorRender(CMapObjGroup* group, uint32_t index) {
             draw.m_count = batch.count;
             draw.m_minIndex = batch.vertexStart;
             draw.m_maxIndex = batch.vertexEnd;
-            g_theGxDevicePtr->Draw(&draw, 1);
+            GxDraw(&draw, 1);
             continue;
         }
 
@@ -2432,7 +2429,7 @@ void CMapObj::InteriorRender(CMapObjGroup* group, uint32_t index) {
         draw.m_count = batch.count;
         draw.m_minIndex = batch.vertexStart;
         draw.m_maxIndex = batch.vertexEnd;
-        g_theGxDevicePtr->Draw(&draw, 1);
+        GxDraw(&draw, 1);
 
         CMapObjGroup::SetLighting(group, CMapObj::LIGHTING_MODE::UNLIT);
         SetShaderFogFromDayNight((material.flags & SMOMaterial::F_UNFOGGED) == 0 ? fogMode : CMapObj::SHADER_FOG_MODE::DISABLED);
@@ -2451,10 +2448,10 @@ void CMapObj::InteriorRender(CMapObjGroup* group, uint32_t index) {
         draw2.m_count = batch.count;
         draw2.m_minIndex = batch.vertexStart;
         draw2.m_maxIndex = batch.vertexEnd;
-        g_theGxDevicePtr->Draw(&draw2, 1);
+        GxDraw(&draw2, 1);
     }
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // VERIFY: 9b1bf024 manual

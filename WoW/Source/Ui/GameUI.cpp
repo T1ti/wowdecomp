@@ -1,4 +1,5 @@
 #include "GameUI.h"
+#include "Engine/Source/Gx/Gx.h"
 #include "Engine/Source/Tempest/Color.h"
 #include "WoW/Common/Types.h"
 #include "WoW/Source/DB/Rec/FileDataRec.h"
@@ -1731,7 +1732,7 @@ void CGGameUI::InitializeFrameXML() {
     CGGameUI::m_instanceLockExtending = 0;
     CGGameUI::m_summonConfirmTime = 0;
 
-    g_theGxDevicePtr->CapsWindowSizeInScreenCoords(windowRect);
+    GxCapsWindowSizeInScreenCoords(windowRect);
     CGGameUI::m_screenWidth = 0;
     CGGameUI::m_screenHeight = 0;
     CGGameUI::SetAspect();
@@ -15151,7 +15152,7 @@ bool CVarHandler_useUiScale(CVar* var, const char* oldValue, const char* value, 
         CGGameUI::SetUIScale(scale);
     } else {
         CRect rect = { 0.0f, 0.0f, 0.0f, 0.0f };
-        g_theGxDevicePtr->CapsWindowSizeInScreenCoords(rect);
+        GxCapsWindowSizeInScreenCoords(rect);
         CGGameUI::ScaleToScreenSize(static_cast<int32_t>(rect.maxX - rect.minX), static_cast<int32_t>(rect.maxY - rect.minY), 1);
     }
 

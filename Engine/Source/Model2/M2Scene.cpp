@@ -1520,7 +1520,7 @@ void __stdcall CM2Scene::ComputeElementShaders(M2Element* element) {
         }
     }
 
-    int32_t useAlphaTest = alphaTest && (!g_theGxDevicePtr->Caps().m_shaderAlphaRef || shadow);
+    int32_t useAlphaTest = alphaTest && (!GxCaps().m_shaderAlphaRef || shadow);
     uint32_t shadowIndex = shadow > 2 ? 2 : shadow;
     uint32_t boneIndex = boneInfluences > 2 ? 2 : boneInfluences;
 
@@ -1728,8 +1728,7 @@ int32_t CM2Scene::Animate(const C3Vector& cameraPos) {
         CM2Scene::s_optFlags = optFlags;
     }
 
-    CGxMatrixStack& viewStack = g_theGxDevicePtr->m_xforms[GxXform_View];
-    this->m_view = viewStack.m_mtx[viewStack.m_level];
+    GxXformView(this->m_view);
     C3Vector move(-cameraPos.x, -cameraPos.y, -cameraPos.z);
     this->m_view.Translate(move);
     this->m_viewInv = this->m_view.Inverse(this->m_view.Determinant());
@@ -2333,7 +2332,7 @@ CM2SceneRender::CM2SceneRender(CM2Scene* scene) {
 void CM2SceneRender::SetupTextures() {
     if (this->m_curType > M2_ELEMENT_DOODAD_BATCH) {
         for (uint32_t i = 0; i < 2; i++) {
-            g_theGxDevicePtr->RsSet(static_cast<EGxRenderState>(GxRs_Texture0 + i), nullptr);
+            GxRsSet(static_cast<EGxRenderState>(GxRs_Texture0 + i), nullptr);
             CShaderEffect::SetTexMtx_Identity(i);
         }
 
@@ -2373,7 +2372,7 @@ void CM2SceneRender::SetupTextures() {
                 }
             }
 
-            g_theGxDevicePtr->RsSet(static_cast<EGxRenderState>(GxRs_Texture0 + i), gxTex);
+            GxRsSet(static_cast<EGxRenderState>(GxRs_Texture0 + i), gxTex);
 
             uint32_t transform = this->m_data->textureTransformCombos[i + this->m_curBatch->m_textureTransformComboIndex];
             uint32_t stage = envSecond ? 1 : i;
@@ -2399,7 +2398,7 @@ void CM2SceneRender::SetupTextures() {
     }
 
     do {
-        g_theGxDevicePtr->RsSet(static_cast<EGxRenderState>(GxRs_Texture0 + i), nullptr);
+        GxRsSet(static_cast<EGxRenderState>(GxRs_Texture0 + i), nullptr);
         i++;
     } while (i < 2);
 }
@@ -2409,7 +2408,7 @@ void CM2SceneRender::SetupTextures() {
 void CM2SceneRender::SetupBillboardView(const C3Vector& position) {
     C44Matrix view = this->m_scene->m_view;
     view.Translate(position);
-    g_theGxDevicePtr->XformSetView(view);
+    GxXformSetView(view);
 
     GxXformSet(GxXform_World, s_identity);
 }
@@ -2417,8 +2416,8 @@ void CM2SceneRender::SetupBillboardView(const C3Vector& position) {
 // VERIFY: 83b1c9c6 manual
 // OFFSET: 0x0081F6A0
 void CM2SceneRender::EndFixed() {
-    g_theGxDevicePtr->RsPop();
-    g_theGxDevicePtr->XformSetView(s_identity);
+    GxRsPop();
+    GxXformSetView(s_identity);
 
     GxXformSet(GxXform_World, s_identity);
 }
@@ -2519,7 +2518,7 @@ void CM2SceneRender::SetupLighting() {
         plane.z = this->m_curLighting->m_liquidPlane.n.z;
         plane.w = this->m_curLighting->m_liquidPlane.d;
 
-        if (g_theGxDevicePtr->DeviceApi() && CShaderEffect::s_enableShaders) {
+        if (GxDevApi() && CShaderEffect::s_enableShaders) {
             plane = plane * this->m_matrix;
         }
 
@@ -2729,19 +2728,19 @@ void CM2SceneRender::DrawBatch() {
     if (CShaderEffect::s_enableShaders) {
         batch.m_minIndex = this->m_skinSection->vertexStart;
         batch.m_maxIndex = this->m_skinSection->vertexCount + this->m_skinSection->vertexStart - 1;
-        g_theGxDevicePtr->Draw(&batch, 1);
+        GxDraw(&batch, 1);
     } else if (sharedVertices) {
         GxXformSet(GxXform_World, this->m_curModel->m_boneMatrices[0]);
 
         batch.m_minIndex = this->m_skinSection->vertexStart;
         batch.m_maxIndex = this->m_skinSection->vertexCount + this->m_skinSection->vertexStart - 1;
-        g_theGxDevicePtr->Draw(&batch, 1);
+        GxDraw(&batch, 1);
 
         GxXformSet(GxXform_World, s_identity);
     } else {
         batch.m_minIndex = 0;
         batch.m_maxIndex = this->m_skinSection->vertexCount - 1;
-        g_theGxDevicePtr->Draw(&batch, 1);
+        GxDraw(&batch, 1);
     }
 }
 
@@ -2829,7 +2828,7 @@ void CM2SceneRender::DrawBatchProj() {
     CShaderEffect::SetTexMtx_TexGen(GxTexGen_World, texMatrix, 0);
     CShaderEffect::SetTexMtx_TexGen(GxTexGen_World, depthMatrix, 1);
     this->m_scene->m_projectTextureCallback(box, imColor, this->m_curLocalLighting, this->m_scene->m_projectTextureParam, (this->m_curModel->m_runtimeFlags & M2_FLAGS::M2_FORCE_PROJECTED_TEXTURES) != 0);
-    g_theGxDevicePtr->XformSetView(s_identity);
+    GxXformSetView(s_identity);
 
     GxXformSet(GxXform_World, s_identity);
 }
@@ -2905,7 +2904,7 @@ void CM2SceneRender::DrawBatchDoodad(M2Element* elements, uint32_t* indices) {
 
             batch.m_count = instances * this->m_skinSection->indexCount;
             batch.m_maxIndex = static_cast<uint16_t>(instances * this->m_curShared->m_skinData->vertices.count - 1);
-            g_theGxDevicePtr->Draw(&batch, 1);
+            GxDraw(&batch, 1);
         }
     } else {
         for (uint32_t done = 0; done < total; done += instances) {
@@ -2913,8 +2912,8 @@ void CM2SceneRender::DrawBatchDoodad(M2Element* elements, uint32_t* indices) {
                 instances = total - done;
             }
 
-            CGxBuf* buf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPNT0), instances * this->m_skinSection->vertexCount);
-            uint8_t* vertices = reinterpret_cast<uint8_t*>(g_theGxDevicePtr->BufLock(buf));
+            CGxBuf* buf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPNT0), instances * this->m_skinSection->vertexCount);
+            uint8_t* vertices = reinterpret_cast<uint8_t*>(GxBufLock(buf));
 
             if (!vertices) {
                 return;
@@ -2936,14 +2935,13 @@ void CM2SceneRender::DrawBatchDoodad(M2Element* elements, uint32_t* indices) {
                 }
             }
 
-            g_theGxDevicePtr->BufUnlock(buf, 0);
-            buf->m_hasData = 1;
+            GxBufUnlock(buf, 0);
             GxPrimVertexPtr(buf, GxVBF_PNT);
             GxRsSet(GxRs_NormalizeNormals, normalize);
 
             batch.m_count = instances * this->m_skinSection->indexCount;
             batch.m_maxIndex = static_cast<uint16_t>(instances * this->m_skinSection->vertexCount - 1);
-            g_theGxDevicePtr->Draw(&batch, 1);
+            GxDraw(&batch, 1);
         }
     }
 }
@@ -2963,7 +2961,7 @@ void CM2SceneRender::DrawRibbon() {
     this->SetupBillboardView(C3Vector(0.0f, 0.0f, 0.0f));
     CShaderEffect::SetTexMtx_Identity(0);
     this->m_curModel->m_ribbonEmitters[this->m_curElement->index]->Render(this->m_curModel->m_frameOfReference);
-    g_theGxDevicePtr->XformSetView(s_identity);
+    GxXformSetView(s_identity);
 
     GxXformSet(GxXform_World, s_identity);
 }
@@ -2973,7 +2971,7 @@ void CM2SceneRender::DrawRibbon() {
 void CM2SceneRender::RenderBatchedParticle(CParticleEmitter2* emitter, CGxBuf* buf, EGxVertexBufferFormat format, uint32_t vertexCount, uint32_t indexCount) {
     CShaderEffect* effect = (emitter->m_particle.material.flags & CParticleMat::FLAGS::LIT) ? this->m_hParticleEffect : this->m_hParticleUnlitEffect;
 
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, TextureGetGxTex(emitter->m_texture, 0, nullptr));
+    GxRsSet(GxRs_Texture0, TextureGetGxTex(emitter->m_texture, 0, nullptr));
     GxRsSet(GxRs_Texture1, nullptr);
     effect->SetCurrent();
     this->SetupLighting();
@@ -3067,12 +3065,12 @@ uint32_t CM2SceneRender::DrawBatchedParticle(uint32_t index, M2Element* elements
 
     DebugLog("ParticleBatch");
 
-    CGxMatrixStack& viewStack = g_theGxDevicePtr->m_xforms[GxXform_View];
-    C44Matrix view = viewStack.m_mtx[viewStack.m_level];
+    C44Matrix view;
+    GxXformView(view);
     this->SetupBillboardView(*reinterpret_cast<const C3Vector*>(&this->m_scene->m_viewInv.d0));
 
-    CGxBuf* buf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, vertexSize, numVertices);
-    uint8_t* data = reinterpret_cast<uint8_t*>(g_theGxDevicePtr->BufLock(buf));
+    CGxBuf* buf = GxBufStream(GxPoolTarget_Vertex, vertexSize, numVertices);
+    uint8_t* data = reinterpret_cast<uint8_t*>(GxBufLock(buf));
     uint32_t actualVertices = 0;
     uint32_t actualIndices = 0;
 
@@ -3084,8 +3082,7 @@ uint32_t CM2SceneRender::DrawBatchedParticle(uint32_t index, M2Element* elements
         actualIndices += emitter->m_renderedParticles * emitter->m_indicesPerParticle;
     }
 
-    g_theGxDevicePtr->BufUnlock(buf, 0);
-    buf->m_hasData = 1;
+    GxBufUnlock(buf, 0);
 
     if (actualVertices && actualIndices) {
         STORM_ASSERT(actualVertices <= numVertices);
@@ -3093,7 +3090,7 @@ uint32_t CM2SceneRender::DrawBatchedParticle(uint32_t index, M2Element* elements
         this->RenderBatchedParticle(emitter, buf, format, actualVertices, actualIndices);
     }
 
-    g_theGxDevicePtr->XformSetView(view);
+    GxXformSetView(view);
 
     return batched - 1;
 }
@@ -3136,14 +3133,14 @@ uint32_t CM2SceneRender::DrawParticle(uint32_t index, M2Element* elements, uint3
     DebugLog("Particle: model=%s", this->m_curModel->m_shared->m_fileNameWithoutPath);
 
     CShaderEffect* effect = (emitter->m_particle.material.flags & CParticleMat::FLAGS::LIT) ? this->m_hParticleEffect : this->m_hParticleUnlitEffect;
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
+    GxRsSet(GxRs_Texture0, gxTex);
     GxRsSet(GxRs_Texture1, nullptr);
     effect->SetCurrent();
     this->SetupLighting();
     this->SetupMaterial();
     this->SetupBillboardView(*reinterpret_cast<const C3Vector*>(&this->m_scene->m_viewInv.d0));
     emitter->Render(this->m_curModel->m_frameOfReference, nullptr, 1);
-    g_theGxDevicePtr->XformSetView(s_identity);
+    GxXformSetView(s_identity);
 
     GxXformSet(GxXform_World, s_identity);
 
@@ -3156,10 +3153,10 @@ void CM2SceneRender::BeginFixed(const C3Vector& position) {
     this->SetupTextures();
     this->SetupLighting();
     this->SetupMaterial();
-    g_theGxDevicePtr->RsSet(GxRs_VertexShader, nullptr);
-    g_theGxDevicePtr->RsSet(GxRs_PixelShader, nullptr);
+    GxRsSet(GxRs_VertexShader, nullptr);
+    GxRsSet(GxRs_PixelShader, nullptr);
     this->SetupBillboardView(position);
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
 }
 
 // VERIFY: 10b5aef5 auto
@@ -3180,16 +3177,16 @@ void CM2SceneRender::Draw(M2PASS pass, M2Element* elements, uint32_t* indices, u
         return;
     }
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
 
-    CGxMatrixStack& viewStack = g_theGxDevicePtr->m_xforms[GxXform_View];
-    C44Matrix view = viewStack.m_mtx[viewStack.m_level];
+    C44Matrix view;
+    GxXformView(view);
 
     for (uint32_t xf = GxXform_Tex0; xf <= GxXform_World; xf++) {
-        g_theGxDevicePtr->XformPush(static_cast<EGxXform>(xf));
+        GxXformPush(static_cast<EGxXform>(xf));
     }
 
-    g_theGxDevicePtr->XformSetView(s_identity);
+    GxXformSetView(s_identity);
 
     GxXformSet(GxXform_World, s_identity);
 
@@ -3268,16 +3265,10 @@ void CM2SceneRender::Draw(M2PASS pass, M2Element* elements, uint32_t* indices, u
     }
 
     for (uint32_t xf = GxXform_Tex0; xf <= GxXform_World; xf++) {
-        CGxMatrixStack& stack = g_theGxDevicePtr->m_xforms[xf];
-
-        if (stack.m_level) {
-            stack.m_level--;
-        }
-
-        stack.m_dirty = 1;
+        GxXformPop(static_cast<EGxXform>(xf));
     }
 
-    g_theGxDevicePtr->XformSetView(view);
-    g_theGxDevicePtr->RsPop();
+    GxXformSetView(view);
+    GxRsPop();
     GxRsSet(GxRs_Fog, 0);
 }

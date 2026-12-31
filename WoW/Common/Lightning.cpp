@@ -906,9 +906,9 @@ void CLightning::Render(uint32_t boltId, const C3Vector& cameraPos) {
     emissive.g = this->mColor.g;
     emissive.r = this->mColor.r;
     emissive.a = 0xFF;
-    g_theGxDevicePtr->RsSet(GxRs_MatEmissive, *reinterpret_cast<int32_t*>(&emissive));
-    g_theGxDevicePtr->RsSet(GxRs_DepthWrite, static_cast<uint8_t>(this->mRec->m_blendMode) == GxBlend_Alpha);
-    g_theGxDevicePtr->RsSet(GxRs_BlendingMode, static_cast<int32_t>(static_cast<uint8_t>(this->mRec->m_blendMode)));
+    GxRsSet(GxRs_MatEmissive, *reinterpret_cast<int32_t*>(&emissive));
+    GxRsSet(GxRs_DepthWrite, static_cast<uint8_t>(this->mRec->m_blendMode) == GxBlend_Alpha);
+    GxRsSet(GxRs_BlendingMode, static_cast<int32_t>(static_cast<uint8_t>(this->mRec->m_blendMode)));
     GxRsDefault(GxRs_AlphaRef);
 
     CGxTex* gxTex = TextureGetGxTex(this->mTexture, 0, nullptr);
@@ -917,7 +917,7 @@ void CLightning::Render(uint32_t boltId, const C3Vector& cameraPos) {
         return;
     }
 
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
+    GxRsSet(GxRs_Texture0, gxTex);
 
     static C3Vector s_normal(0.0f, 0.0f, 1.0f);
 
@@ -979,19 +979,19 @@ uint32_t CLightningManager::Add(void (*coordUpdate)(void*, uint32_t, C3Vector*, 
 // VERIFY: 26737101 manual
 // OFFSET: 0x009AB070
 void CLightningManager::Render(const C3Vector& cameraPos) {
-    g_theGxDevicePtr->XformPush(GxXform_World);
-    g_theGxDevicePtr->XformPush(GxXform_Tex0);
+    GxXformPush(GxXform_World);
+    GxXformPush(GxXform_Tex0);
 
     C3Vector move(-cameraPos.x, -cameraPos.y, -cameraPos.z);
     GxXformTranslate(GxXform_World, move);
 
-    g_theGxDevicePtr->RsPush();
-    g_theGxDevicePtr->RsSet(GxRs_MatDiffuse, static_cast<int32_t>(0xFF000000));
-    g_theGxDevicePtr->RsSet(GxRs_Culling, 0);
-    g_theGxDevicePtr->RsSet(GxRs_Fog, 0);
-    g_theGxDevicePtr->RsSet(GxRs_ColorOp0, GxTexOp_Mod);
-    g_theGxDevicePtr->RsSet(GxRs_AlphaOp0, GxTexOp_Mod);
-    g_theGxDevicePtr->RsSet(GxRs_ColorWrite, 15);
+    GxRsPush();
+    GxRsSet(GxRs_MatDiffuse, static_cast<int32_t>(0xFF000000));
+    GxRsSet(GxRs_Culling, 0);
+    GxRsSet(GxRs_Fog, 0);
+    GxRsSet(GxRs_ColorOp0, GxTexOp_Mod);
+    GxRsSet(GxRs_AlphaOp0, GxTexOp_Mod);
+    GxRsSet(GxRs_ColorWrite, 15);
 
     for (int32_t layer = 0; layer < 4; layer++) {
         for (uint32_t i = this->mLiveBolts.Count(); i;) {
@@ -1009,21 +1009,10 @@ void CLightningManager::Render(const C3Vector& cameraPos) {
         }
     }
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 
-    CGxMatrixStack& worldStack = g_theGxDevicePtr->m_xforms[GxXform_World];
-    worldStack.m_dirty = 1;
-
-    if (worldStack.m_level) {
-        worldStack.m_level--;
-    }
-
-    CGxMatrixStack& texStack = g_theGxDevicePtr->m_xforms[GxXform_Tex0];
-    texStack.m_dirty = 1;
-
-    if (texStack.m_level) {
-        texStack.m_level--;
-    }
+    GxXformPop(GxXform_World);
+    GxXformPop(GxXform_Tex0);
 }
 
 // VERIFY: ac4c6214 auto

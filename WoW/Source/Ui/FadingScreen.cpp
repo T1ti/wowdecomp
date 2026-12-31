@@ -134,16 +134,16 @@ static void FadingScreenPaint(void* param, const RECTF* rect, const RECTF* visib
         }
     }
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_Lighting, 0);
     GxRsSet(GxRs_Fog, 0);
     GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
     GxRsDefault(GxRs_AlphaRef);
     GxPrimLockVertexPtrs(4, s_positions, sizeof(C3Vector), &s_normal, 0, &color, 0, nullptr, 0, s_texCoords, sizeof(C2Vector), nullptr, 0);
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, TextureGetGxTex(s_fadeTexture, 1, nullptr));
+    GxRsSet(GxRs_Texture0, TextureGetGxTex(s_fadeTexture, 1, nullptr));
     GxDrawLockedElements(GxPrim_TriangleStrip, 4, s_fadeIndices);
     GxPrimUnlockVertexPtrs();
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
     s_fadeStarted = 1;
 
     if (s_fadeFinished) {

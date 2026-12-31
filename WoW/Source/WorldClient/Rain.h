@@ -99,8 +99,8 @@ Packet<T>::Packet() {
     this->m_origin.x = 0.0f;
     this->m_origin.y = 0.0f;
     this->m_origin.z = 0.0f;
-    this->m_gxPool = g_theGxDevicePtr->PoolCreate(GxPoolTarget_Vertex, GxPoolUsage_Dynamic, T::s_vertexSize * 6144 * T::s_verticesPerParticle, GxPoolHintBit_Unk2, "WeatherPacket_vtx");
-    this->m_vertexBufHandle = g_theGxDevicePtr->BufCreate(this->m_gxPool, T::s_vertexSize, 6144 * T::s_verticesPerParticle, 0);
+    this->m_gxPool = GxPoolCreate(GxPoolTarget_Vertex, GxPoolUsage_Dynamic, T::s_vertexSize * 6144 * T::s_verticesPerParticle, GxPoolHintBit_Unk2, "WeatherPacket_vtx");
+    this->m_vertexBufHandle = GxBufCreate(this->m_gxPool, T::s_vertexSize, 6144 * T::s_verticesPerParticle, 0);
 }
 
 // VERIFY: f5042ffb auto
@@ -109,12 +109,10 @@ template <class T>
 Packet<T>::~Packet() {
     CGxBuf* buf = this->m_vertexBufHandle;
 
-    if (buf && buf != g_theGxDevicePtr->BufStream(buf->m_pool->m_target, 0, 0)) {
-        g_theGxDevicePtr->BufDestroy(buf);
-    }
+    GxBufDestroy(buf);
 
     if (this->m_gxPool) {
-        g_theGxDevicePtr->PoolDestroy(this->m_gxPool);
+        GxPoolDestroy(this->m_gxPool);
     }
 }
 
@@ -172,7 +170,7 @@ T* PacketList<T>::Alloc() {
 // OFFSET: 0x007845F0
 template <class T>
 void __stdcall RealizeParticlePacket(Packet<T>* packet) {
-    auto* vertices = reinterpret_cast<decltype(&packet->m_particlesBuffer.m_particles[0])>(g_theGxDevicePtr->BufLock(packet->m_vertexBufHandle));
+    auto* vertices = reinterpret_cast<decltype(&packet->m_particlesBuffer.m_particles[0])>(GxBufLock(packet->m_vertexBufHandle));
 
     for (uint32_t i = 0; i < packet->m_currParticle; i++) {
         vertices[i].m_position = packet->m_particlesBuffer.m_particles[i].m_position;

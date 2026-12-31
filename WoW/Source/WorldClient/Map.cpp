@@ -426,7 +426,7 @@ CGxShader* CMap::GetTerrainPixelShader(int32_t bigAlpha, int32_t layers, int32_t
             return CMap::pixelShader_Terrain1[16 * unlitLayers + 8 * bigAlpha + 2 * layerIndex + envMap];
 
         case 1:
-            if (g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Pixel] == GxShPS_ps_2_0 || g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Pixel] == GxShPS_arbfp1) {
+            if (GxCaps().m_shaderTargets[GxSh_Pixel] == GxShPS_ps_2_0 || GxCaps().m_shaderTargets[GxSh_Pixel] == GxShPS_arbfp1) {
                 return CMap::pixelShader_Terrain2[16 * unlitLayers + 8 * bigAlpha + 2 * layerIndex + envMap];
             }
 
@@ -534,52 +534,50 @@ void CMap::Destroy() {
 
     for (uint32_t i = 0; i < sizeof(CMap::vertexShader_Terrain) / sizeof(CMap::vertexShader_Terrain[0]); i++) {
         if (CMap::vertexShader_Terrain[i]) {
-            g_theGxDevicePtr->ShaderDestroy(CMap::vertexShader_Terrain[i]);
+            GxShaderDestroy(CMap::vertexShader_Terrain[i]);
         }
     }
 
     for (uint32_t i = 0; i < sizeof(CMap::pixelShader_Terrain0) / sizeof(CMap::pixelShader_Terrain0[0]); i++) {
         if (CMap::pixelShader_Terrain0[i]) {
-            g_theGxDevicePtr->ShaderDestroy(CMap::pixelShader_Terrain0[i]);
+            GxShaderDestroy(CMap::pixelShader_Terrain0[i]);
         }
     }
 
     if (CMap::pixelShader_Terrain0_env) {
-        g_theGxDevicePtr->ShaderDestroy(CMap::pixelShader_Terrain0_env);
+        GxShaderDestroy(CMap::pixelShader_Terrain0_env);
     }
 
     for (uint32_t i = 0; i < sizeof(CMap::pixelShader_Terrain1) / sizeof(CMap::pixelShader_Terrain1[0]); i++) {
         if (CMap::pixelShader_Terrain1[i]) {
-            g_theGxDevicePtr->ShaderDestroy(CMap::pixelShader_Terrain1[i]);
+            GxShaderDestroy(CMap::pixelShader_Terrain1[i]);
         }
     }
 
     for (uint32_t i = 0; i < sizeof(CMap::pixelShader_Terrain2) / sizeof(CMap::pixelShader_Terrain2[0]); i++) {
         if (CMap::pixelShader_Terrain2[i]) {
-            g_theGxDevicePtr->ShaderDestroy(CMap::pixelShader_Terrain2[i]);
+            GxShaderDestroy(CMap::pixelShader_Terrain2[i]);
         }
     }
 
     for (uint32_t i = 0; i < sizeof(CMap::pixelShader_Terrain3) / sizeof(CMap::pixelShader_Terrain3[0]); i++) {
         if (CMap::pixelShader_Terrain3[i]) {
-            g_theGxDevicePtr->ShaderDestroy(CMap::pixelShader_Terrain3[i]);
+            GxShaderDestroy(CMap::pixelShader_Terrain3[i]);
         }
     }
 
     if (CMap::pixelShader_TerrainSM) {
-        g_theGxDevicePtr->ShaderDestroy(CMap::pixelShader_TerrainSM);
+        GxShaderDestroy(CMap::pixelShader_TerrainSM);
     }
 
     CMap::pixelShader_TerrainSM = nullptr;
 
     CGxBuf* indexBuf = CMap::lowDetailIndexBuf;
 
-    if (indexBuf && indexBuf != g_theGxDevicePtr->BufStream(indexBuf->m_pool->m_target, 0, 0)) {
-        g_theGxDevicePtr->BufDestroy(indexBuf);
-    }
+    GxBufDestroy(indexBuf);
 
     if (CMap::lowDetailIndexPool) {
-        g_theGxDevicePtr->PoolDestroy(CMap::lowDetailIndexPool);
+        GxPoolDestroy(CMap::lowDetailIndexPool);
     }
 
     CMap::s_vbbList.Destroy();
@@ -649,18 +647,18 @@ void CMap::Destroy() {
 void CMap::InitializePCFShaders() {
     for (uint32_t i = 0; i < sizeof(CMap::pixelShader_Terrain2) / sizeof(CMap::pixelShader_Terrain2[0]); i++) {
         if (CMap::pixelShader_Terrain2[i]) {
-            g_theGxDevicePtr->ShaderDestroy(CMap::pixelShader_Terrain2[i]);
+            GxShaderDestroy(CMap::pixelShader_Terrain2[i]);
         }
     }
 
     for (uint32_t i = 0; i < sizeof(CMap::pixelShader_Terrain3) / sizeof(CMap::pixelShader_Terrain3[0]); i++) {
         if (CMap::pixelShader_Terrain3[i]) {
-            g_theGxDevicePtr->ShaderDestroy(CMap::pixelShader_Terrain3[i]);
+            GxShaderDestroy(CMap::pixelShader_Terrain3[i]);
         }
     }
 
-    g_theGxDevicePtr->ShaderCreate(CMap::pixelShader_Terrain2, GxSh_Pixel, "Shaders\\Pixel", CShaderEffect::s_usePcfFiltering ? "Terrain2_pcf" : "Terrain2", sizeof(CMap::pixelShader_Terrain2) / sizeof(CMap::pixelShader_Terrain2[0]));
-    g_theGxDevicePtr->ShaderCreate(CMap::pixelShader_Terrain3, GxSh_Pixel, "Shaders\\Pixel", CShaderEffect::s_usePcfFiltering ? "Terrain3_pcf" : "Terrain3", sizeof(CMap::pixelShader_Terrain3) / sizeof(CMap::pixelShader_Terrain3[0]));
+    GxShaderCreate(CMap::pixelShader_Terrain2, GxSh_Pixel, "Shaders\\Pixel", CShaderEffect::s_usePcfFiltering ? "Terrain2_pcf" : "Terrain2", sizeof(CMap::pixelShader_Terrain2) / sizeof(CMap::pixelShader_Terrain2[0]));
+    GxShaderCreate(CMap::pixelShader_Terrain3, GxSh_Pixel, "Shaders\\Pixel", CShaderEffect::s_usePcfFiltering ? "Terrain3_pcf" : "Terrain3", sizeof(CMap::pixelShader_Terrain3) / sizeof(CMap::pixelShader_Terrain3[0]));
 }
 
 // VERIFY: 98a7e674 manual
@@ -709,47 +707,47 @@ void CMap::Initialize() {
     CMap::InitializePCFShaders();
     CMap::pixelShader_TerrainSM = nullptr;
 
-    g_theGxDevicePtr->ShaderCreate(CMap::vertexShader_Terrain, GxSh_Vertex, "Shaders\\Vertex", "Terrain", 128);
-    g_theGxDevicePtr->ShaderCreate(CMap::pixelShader_Terrain0, GxSh_Pixel, "Shaders\\Pixel", "Terrain0", 3);
-    g_theGxDevicePtr->ShaderCreate(&CMap::pixelShader_Terrain0_env, GxSh_Pixel, "Shaders\\Pixel", "Terrain0_env", 1);
+    GxShaderCreate(CMap::vertexShader_Terrain, GxSh_Vertex, "Shaders\\Vertex", "Terrain", 128);
+    GxShaderCreate(CMap::pixelShader_Terrain0, GxSh_Pixel, "Shaders\\Pixel", "Terrain0", 3);
+    GxShaderCreate(&CMap::pixelShader_Terrain0_env, GxSh_Pixel, "Shaders\\Pixel", "Terrain0_env", 1);
 
-    switch (g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Pixel]) {
+    switch (GxCaps().m_shaderTargets[GxSh_Pixel]) {
         case GxShPS_ps_1_1: {
-            g_theGxDevicePtr->ShaderCreate(CMap::pixelShader_Terrain1, GxSh_Pixel, "Shaders\\Pixel", "Terrain1", 6);
-            g_theGxDevicePtr->ShaderCreate(&CMap::pixelShader_Terrain1[8], GxSh_Pixel, "Shaders\\Pixel", "Terrain1w", 6);
+            GxShaderCreate(CMap::pixelShader_Terrain1, GxSh_Pixel, "Shaders\\Pixel", "Terrain1", 6);
+            GxShaderCreate(&CMap::pixelShader_Terrain1[8], GxSh_Pixel, "Shaders\\Pixel", "Terrain1w", 6);
             break;
         }
 
         case GxShPS_ps_1_4: {
-            g_theGxDevicePtr->ShaderCreate(CMap::pixelShader_Terrain1, GxSh_Pixel, "Shaders\\Pixel", "Terrain1", 8);
-            g_theGxDevicePtr->ShaderCreate(&CMap::pixelShader_Terrain1[8], GxSh_Pixel, "Shaders\\Pixel", "Terrain1w_1", 1);
-            g_theGxDevicePtr->ShaderCreate(&CMap::pixelShader_Terrain1[9], GxSh_Pixel, "Shaders\\Pixel", "Terrain1w_1", 1);
-            g_theGxDevicePtr->ShaderCreate(&CMap::pixelShader_Terrain1[10], GxSh_Pixel, "Shaders\\Pixel", "Terrain1w_2", 1);
-            g_theGxDevicePtr->ShaderCreate(&CMap::pixelShader_Terrain1[11], GxSh_Pixel, "Shaders\\Pixel", "Terrain1w_2", 1);
-            g_theGxDevicePtr->ShaderCreate(&CMap::pixelShader_Terrain1[12], GxSh_Pixel, "Shaders\\Pixel", "Terrain1w_3", 1);
-            g_theGxDevicePtr->ShaderCreate(&CMap::pixelShader_Terrain1[13], GxSh_Pixel, "Shaders\\Pixel", "Terrain1w_3", 1);
-            g_theGxDevicePtr->ShaderCreate(&CMap::pixelShader_Terrain1[14], GxSh_Pixel, "Shaders\\Pixel", "Terrain1w_4", 1);
-            g_theGxDevicePtr->ShaderCreate(&CMap::pixelShader_Terrain1[15], GxSh_Pixel, "Shaders\\Pixel", "Terrain1w_4", 1);
+            GxShaderCreate(CMap::pixelShader_Terrain1, GxSh_Pixel, "Shaders\\Pixel", "Terrain1", 8);
+            GxShaderCreate(&CMap::pixelShader_Terrain1[8], GxSh_Pixel, "Shaders\\Pixel", "Terrain1w_1", 1);
+            GxShaderCreate(&CMap::pixelShader_Terrain1[9], GxSh_Pixel, "Shaders\\Pixel", "Terrain1w_1", 1);
+            GxShaderCreate(&CMap::pixelShader_Terrain1[10], GxSh_Pixel, "Shaders\\Pixel", "Terrain1w_2", 1);
+            GxShaderCreate(&CMap::pixelShader_Terrain1[11], GxSh_Pixel, "Shaders\\Pixel", "Terrain1w_2", 1);
+            GxShaderCreate(&CMap::pixelShader_Terrain1[12], GxSh_Pixel, "Shaders\\Pixel", "Terrain1w_3", 1);
+            GxShaderCreate(&CMap::pixelShader_Terrain1[13], GxSh_Pixel, "Shaders\\Pixel", "Terrain1w_3", 1);
+            GxShaderCreate(&CMap::pixelShader_Terrain1[14], GxSh_Pixel, "Shaders\\Pixel", "Terrain1w_4", 1);
+            GxShaderCreate(&CMap::pixelShader_Terrain1[15], GxSh_Pixel, "Shaders\\Pixel", "Terrain1w_4", 1);
             break;
         }
 
         case GxShPS_nvts:
         case GxShPS_nvts2:
         case GxShPS_nvts3: {
-            g_theGxDevicePtr->ShaderCreate(CMap::pixelShader_Terrain1, GxSh_Pixel, "Shaders\\Pixel", "Terrain1", 4);
-            g_theGxDevicePtr->ShaderCreate(&CMap::pixelShader_Terrain1[8], GxSh_Pixel, "Shaders\\Pixel", "Terrain1w", 4);
+            GxShaderCreate(CMap::pixelShader_Terrain1, GxSh_Pixel, "Shaders\\Pixel", "Terrain1", 4);
+            GxShaderCreate(&CMap::pixelShader_Terrain1[8], GxSh_Pixel, "Shaders\\Pixel", "Terrain1w", 4);
             break;
         }
 
         default: {
-            g_theGxDevicePtr->ShaderCreate(CMap::pixelShader_Terrain1, GxSh_Pixel, "Shaders\\Pixel", "Terrain1", 32);
+            GxShaderCreate(CMap::pixelShader_Terrain1, GxSh_Pixel, "Shaders\\Pixel", "Terrain1", 32);
             break;
         }
     }
 
-    g_theGxDevicePtr->ShaderCreate(&CMap::pixelShader_TerrainSM, GxSh_Pixel, "Shaders\\Pixel", "TerrainSM", 1);
+    GxShaderCreate(&CMap::pixelShader_TerrainSM, GxSh_Pixel, "Shaders\\Pixel", "TerrainSM", 1);
 
-    CMap::lowDetailIndexPool = g_theGxDevicePtr->PoolCreate(GxPoolTarget_Index, GxPoolUsage_Dynamic, 0x1800, static_cast<EGxPoolHintBits>(0), "CMap::lowDetailIndexPool");
+    CMap::lowDetailIndexPool = GxPoolCreate(GxPoolTarget_Index, GxPoolUsage_Dynamic, 0x1800, static_cast<EGxPoolHintBits>(0), "CMap::lowDetailIndexPool");
     CMap::lowDetailIndexBuf = GxBufCreate(CMap::lowDetailIndexPool, sizeof(uint16_t), 0xC00, 0);
     CMap::s_vbbList.Initialize(GxPoolTarget_Vertex, GxPoolUsage_Dynamic, 16, 0x221, 24);
 
@@ -1619,8 +1617,8 @@ void CMap::RenderFootprints() {
         }
     }
 
-    g_theGxDevicePtr->RsPush();
-    g_theGxDevicePtr->RsSet(GxRs_Texture1, ProjectTex2dGetModFadeTex());
+    GxRsPush();
+    GxRsSet(GxRs_Texture1, ProjectTex2dGetModFadeTex());
     GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
     GxRsSet(GxRs_AlphaRef, static_cast<int32_t>(CGxDevice::s_alphaRef[2]));
     GxRsSet(GxRs_DepthWrite, 0);
@@ -1630,7 +1628,7 @@ void CMap::RenderFootprints() {
     world.d0 = -CWorldScene::s_activeWorldView.x;
     world.d1 = -CWorldScene::s_activeWorldView.y;
     world.d2 = -CWorldScene::s_activeWorldView.z;
-    g_theGxDevicePtr->XformPushAndSet(GxXform_World, world);
+    GxXformPush(GxXform_World, world);
 
     for (uint32_t t = 0; t < s_footprintTextures.Count(); t++) {
         CMapFootprintTexture& texture = s_footprintTextures.m_data[t];
@@ -1639,10 +1637,10 @@ void CMap::RenderFootprints() {
             CGxTex* gxTex = TextureGetGxTex(texture.m_texture, 0, nullptr);
 
             if (gxTex) {
-                CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPNCT2), texture.m_vertexCount);
-                CGxVertexPNCT2* vertices = reinterpret_cast<CGxVertexPNCT2*>(g_theGxDevicePtr->BufLock(vertexBuf));
-                CGxBuf* indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, 2, texture.m_vertexCount);
-                uint16_t* indices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(indexBuf));
+                CGxBuf* vertexBuf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPNCT2), texture.m_vertexCount);
+                CGxVertexPNCT2* vertices = reinterpret_cast<CGxVertexPNCT2*>(GxBufLock(vertexBuf));
+                CGxBuf* indexBuf = GxBufStream(GxPoolTarget_Index, 2, texture.m_vertexCount);
+                uint16_t* indices = reinterpret_cast<uint16_t*>(GxBufLock(indexBuf));
                 uint16_t next = 0;
 
                 for (uint32_t k = 0; k < texture.m_footprintIndices.Count(); k++) {
@@ -1672,13 +1670,11 @@ void CMap::RenderFootprints() {
                     }
                 }
 
-                g_theGxDevicePtr->BufUnlock(vertexBuf, 0);
-                vertexBuf->m_hasData = 1;
-                g_theGxDevicePtr->BufUnlock(indexBuf, 0);
-                indexBuf->m_hasData = 1;
+                GxBufUnlock(vertexBuf, 0);
+                GxBufUnlock(indexBuf, 0);
                 GxPrimVertexPtr(vertexBuf, GxVBF_PNCT2);
-                g_theGxDevicePtr->PrimIndexPtr(indexBuf);
-                g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
+                GxPrimIndexPtr(indexBuf);
+                GxRsSet(GxRs_Texture0, gxTex);
 
                 CGxBatch batch;
                 batch.m_primType = GxPrim_Triangles;
@@ -1686,7 +1682,7 @@ void CMap::RenderFootprints() {
                 batch.m_count = texture.m_vertexCount;
                 batch.m_minIndex = 0;
                 batch.m_maxIndex = static_cast<uint16_t>(texture.m_vertexCount - 1);
-                g_theGxDevicePtr->Draw(&batch, 1);
+                GxDraw(&batch, 1);
             }
         }
 
@@ -1695,7 +1691,7 @@ void CMap::RenderFootprints() {
     }
 
     GxXformPop(GxXform_World);
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // VERIFY: 7fce3415 manual

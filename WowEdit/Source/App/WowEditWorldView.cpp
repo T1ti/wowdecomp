@@ -507,13 +507,13 @@ static void DrawM2Pass(CM2Scene* scene, M2PASS pass) {
     const bool wireframe = WowEditGetDoodadWireframe() && !(CWorld::enables & Enables::Enable_Wireframe);
 
     if (wireframe) {
-        g_theGxDevicePtr->MasterEnableSet(GxMasterEnable_PolygonFill, Gx_Disable);
+        GxMasterEnableSet(GxMasterEnable_PolygonFill, Gx_Disable);
     }
 
     scene->Draw(pass);
 
     if (wireframe) {
-        g_theGxDevicePtr->MasterEnableSet(GxMasterEnable_PolygonFill, Gx_Enable);
+        GxMasterEnableSet(GxMasterEnable_PolygonFill, Gx_Enable);
     }
 }
 
@@ -581,11 +581,11 @@ static void QueueEditorOverlays(const CSimpleCamera& camera) {
 static void RenderWorld(float elapsedSec, bool overlays) {
     CSimpleCamera* camera = Camera();
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_Multisample, 1);
 
     if (CWorld::enables & Enables::Enable_Wireframe) {
-        g_theGxDevicePtr->MasterEnableSet(GxMasterEnable_PolygonFill, Gx_Disable);
+        GxMasterEnableSet(GxMasterEnable_PolygonFill, Gx_Disable);
     }
 
     float minX;
@@ -656,10 +656,10 @@ static void RenderWorld(float elapsedSec, bool overlays) {
     }
 
     if (CWorld::enables & Enables::Enable_Wireframe) {
-        g_theGxDevicePtr->MasterEnableSet(GxMasterEnable_PolygonFill, Gx_Enable);
+        GxMasterEnableSet(GxMasterEnable_PolygonFill, Gx_Enable);
     }
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
     GxXformSetViewport(minX, maxX, minY, maxY, minZ, maxZ);
 }
 
@@ -726,10 +726,10 @@ static WOWEDITSTITCHFRAME RenderTile(uint32_t tile, const CRect& window) {
     const float shiftX = STITCH_OFFSET_X * tileSize / size;
     const float shiftY = STITCH_OFFSET_Y * tileSize / size;
     GxuXformCreateOrtho(-half + shiftX, half + shiftX, -half + shiftY, half + shiftY, camera->m_clipRange.l, camera->m_clipRange.h, projection);
-    g_theGxDevicePtr->XformSetProjection(projection);
+    GxXformSetProjection(projection);
     C44Matrix view;
     GxuXformCreateLookAtSgCompat(C3Vector(0.0f, 0.0f, 0.0f), camera->Forward(), camera->Up(), view);
-    g_theGxDevicePtr->XformSetView(view);
+    GxXformSetView(view);
 
     float minX;
     float maxX;
@@ -791,7 +791,7 @@ static void PaintWorld(void* param, const RECTF* rect, const RECTF* visible, flo
     }
 
     CRect window = { 0.0f, 0.0f, 0.0f, 0.0f };
-    g_theGxDevicePtr->CapsWindowSize(window);
+    GxCapsWindowSize(window);
 
     if (window.maxX - window.minX <= 0.0f || window.maxY - window.minY <= 0.0f) {
         return;
@@ -803,7 +803,8 @@ static void PaintWorld(void* param, const RECTF* rect, const RECTF* visible, flo
         DropToGround();
     }
 
-    C44Matrix projection = g_theGxDevicePtr->m_projection;
+    C44Matrix projection;
+    GxXformProjection(projection);
     C44Matrix view;
     GxXformView(view);
 
@@ -828,8 +829,8 @@ static void PaintWorld(void* param, const RECTF* rect, const RECTF* visible, flo
         RenderWorld(elapsedSec, true);
     }
 
-    g_theGxDevicePtr->XformSetProjection(projection);
-    g_theGxDevicePtr->XformSetView(view);
+    GxXformSetProjection(projection);
+    GxXformSetView(view);
     CShaderEffect::UpdateProjMatrix();
 }
 

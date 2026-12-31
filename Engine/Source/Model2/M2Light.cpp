@@ -131,8 +131,7 @@ void CM2Light::GxLightSet(uint32_t index) {
     light.m_linearAttenuation = this->m_linearAttenuation;
     light.m_quadraticAttenuation = this->m_quadraticAttenuation;
 
-    g_theGxDevicePtr->LightSet(index, light, C3Vector());
-    g_theGxDevicePtr->LightEnable(index, 1);
+    ::GxLightSet(index, light, C3Vector(), 1);
 }
 
 // VERIFY: a73679ed manual
@@ -332,8 +331,7 @@ void CM2Lighting::SetupGxLights(const C3Vector* origin) {
     light.m_dirColor = this->m_sunDiffuse;
     light.m_specularColor = this->m_sunSpecular;
 
-    g_theGxDevicePtr->LightSet(0, light, C3Vector());
-    g_theGxDevicePtr->LightEnable(0, 1);
+    ::GxLightSet(0, light, C3Vector(), 1);
 
     light.m_flags |= CGxLight::FLAGS::F_OMNI;
     light.m_ambientColor = C3Vector();
@@ -355,13 +353,12 @@ void CM2Lighting::SetupGxLights(const C3Vector* origin) {
         light.m_linearAttenuation = point->m_linearAttenuation;
         light.m_quadraticAttenuation = point->m_quadraticAttenuation;
 
-        g_theGxDevicePtr->LightSet(index, light, C3Vector());
-        g_theGxDevicePtr->LightEnable(index, 1);
+        ::GxLightSet(index, light, C3Vector(), 1);
         index++;
     }
 
     for (; index < 4; index++) {
-        g_theGxDevicePtr->LightEnable(index, 0);
+        GxLightEnable(index, 0);
     }
 }
 
@@ -432,7 +429,7 @@ void CM2Lighting::SetupGxFog() {
         return;
     }
 
-    if (!g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Vertex]) {
+    if (!GxCaps().m_shaderTargets[GxSh_Vertex]) {
         GxRsSet(GxRs_FogStart, this->m_fogStart);
         GxRsSet(GxRs_FogEnd, this->m_fogEnd);
     }

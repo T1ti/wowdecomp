@@ -831,12 +831,11 @@ void CWorldScene::CullHorizon(CRect* rect) {
     C44Matrix savedProjection;
     C44Matrix projection;
     CWorldScene::BuildHorizonProjection(&projection);
-    savedProjection = g_theGxDevicePtr->m_projection;
-    g_theGxDevicePtr->XformSetProjection(projection);
+    GxXformProjection(savedProjection);
+    GxXformSetProjection(projection);
 
     C44Matrix view;
-    CGxMatrixStack& viewStack = g_theGxDevicePtr->m_xforms[GxXform_View];
-    view = viewStack.m_mtx[viewStack.m_level];
+    GxXformView(view);
 
     C3Vector corners[8];
     GxuXformCalcFrustumCorners(view, projection, corners);
@@ -856,7 +855,7 @@ void CWorldScene::CullHorizon(CRect* rect) {
     STORM_ASSERT(frustumIndex > 0);
     CWorldScene::frustumIndex--;
 
-    g_theGxDevicePtr->XformSetProjection(savedProjection);
+    GxXformSetProjection(savedProjection);
 }
 
 // VERIFY: b484c5b7 manual
@@ -1637,7 +1636,7 @@ void CWorldScene::RenderChunksSolid() {
     CMapRenderChunk::SetShaders(0, 0);
 
     if (CMapRenderChunk::s_currentShaderX[0]) {
-        g_theGxDevicePtr->RsSet(GxRs_PixelShader, CMapRenderChunk::s_currentShaderX[0]);
+        GxRsSet(GxRs_PixelShader, CMapRenderChunk::s_currentShaderX[0]);
     }
 
     TSExplicitList<CMapRenderChunk, offsetof(CMapRenderChunk, m_renderChunkLink)>& list = CWorldScene::sortTable.visRenderChunkList[0][0];
@@ -1869,9 +1868,8 @@ void CWorldScene::Update(C3Vector* camPos, C3Vector* camTarget) {
     CWorldScene::camPlaneXY.d = -(dirXY.x * camPos->x + dirXY.y * camPos->y + dirXY.z * camPos->z);
     CWorldScene::sortTable.BuildPlanes(dirXY, *camPos);
 
-    CGxMatrixStack& view = g_theGxDevicePtr->m_xforms[GxXform_View];
-    CWorldScene::viewMatrix = view.m_mtx[view.m_level];
-    CWorldScene::projMatrix = g_theGxDevicePtr->m_projection;
+    GxXformView(CWorldScene::viewMatrix);
+    GxXformProjection(CWorldScene::projMatrix);
     CWorldScene::viewPort = g_theGxDevicePtr->m_viewport;
 
 #if defined(WOWDECOMP_ASSERTIONS)
@@ -2050,19 +2048,20 @@ void CWorldScene::RenderHorizon() {
     C44Matrix savedProjection;
     C44Matrix projection;
     CWorldScene::BuildHorizonProjection(&projection);
-    savedProjection = g_theGxDevicePtr->m_projection;
-    g_theGxDevicePtr->XformSetProjection(projection);
-    float minX = g_theGxDevicePtr->m_viewport.x.l;
-    float maxX = g_theGxDevicePtr->m_viewport.x.h;
-    float minY = g_theGxDevicePtr->m_viewport.y.l;
-    float maxY = g_theGxDevicePtr->m_viewport.y.h;
-    float minZ = g_theGxDevicePtr->m_viewport.z.l;
-    float maxZ = g_theGxDevicePtr->m_viewport.z.h;
+    GxXformProjection(savedProjection);
+    GxXformSetProjection(projection);
+    float minX;
+    float maxX;
+    float minY;
+    float maxY;
+    float minZ;
+    float maxZ;
+    GxXformViewport(minX, maxX, minY, maxY, minZ, maxZ);
     GxXformSetViewport(minX, maxX, minY, maxY, s_horizonMinZ, s_horizonMaxZ);
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     C44Matrix world;
     world.Translate(C3Vector(-CWorldScene::s_activeWorldView.x, -CWorldScene::s_activeWorldView.y, -CWorldScene::s_activeWorldView.z));
-    g_theGxDevicePtr->XformPushAndSet(GxXform_World, world);
+    GxXformPush(GxXform_World, world);
 
     CMapAreaLow* nextArea;
 
@@ -2111,15 +2110,15 @@ void CWorldScene::RenderHorizon() {
     }
 
     GxXformPop(GxXform_World);
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
     GxXformSetViewport(minX, maxX, minY, maxY, minZ, maxZ);
-    g_theGxDevicePtr->XformSetProjection(savedProjection);
+    GxXformSetProjection(savedProjection);
 }
 
 // VERIFY: a040cfec manual
 // OFFSET: 0x007964A0
 void CWorldScene::RenderMapObjDefGroups() {
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     STORM_ASSERT(frustumIndex < (32 - 1));
     CWorldScene::frustumIndex++;
     CWorldScene::frustumStack[CWorldScene::frustumIndex] = CWorldScene::frustumStack[CWorldScene::frustumIndex - 1];
@@ -2177,10 +2176,8 @@ void CWorldScene::RenderMapObjDefGroups() {
         group = next;
     }
 
-    STORM_ASSERT(frustumIndex > 0);
-
-    CWorldScene::frustumIndex--;
-    g_theGxDevicePtr->RsPop();
+    CWorldScene::FrustumPop();
+    GxRsPop();
 }
 
 // VERIFY: 4e07fb4f manual
@@ -2293,22 +2290,21 @@ void CWorldScene::RenderPortalList(TSGrowableArray<CPortalView>* views, int32_t 
 
     C44Matrix projection;
     C44Matrix view;
-    projection = g_theGxDevicePtr->m_projection;
-    CGxMatrixStack& viewStack = g_theGxDevicePtr->m_xforms[GxXform_View];
-    view = viewStack.m_mtx[viewStack.m_level];
+    GxXformProjection(projection);
+    GxXformView(view);
 
     C44Matrix identity;
-    g_theGxDevicePtr->XformSetView(identity);
-    g_theGxDevicePtr->XformSetProjection(identity);
-    g_theGxDevicePtr->XformPushAndSet(GxXform_World, identity);
-    g_theGxDevicePtr->RsPush();
+    GxXformSetView(identity);
+    GxXformSetProjection(identity);
+    GxXformPush(GxXform_World, identity);
+    GxRsPush();
     GxRsSet(GxRs_DepthWrite, 1);
     GxRsSet(GxRs_DepthTest, 1);
 
     DayNight::DNInfo* info = DayNight::GetInfo();
     CImVector color = interior ? info->fogInterior.color : info->fog.color;
 
-    if (g_theGxDevicePtr->Caps().m_colorFormat == GxCF_rgba) {
+    if (GxCaps().m_colorFormat == GxCF_rgba) {
         CImVector swapped = color;
         swapped.r = color.b;
         swapped.b = color.r;
@@ -2337,10 +2333,10 @@ void CWorldScene::RenderPortalList(TSGrowableArray<CPortalView>* views, int32_t 
         }
     }
 
-    CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPC), vertexCount);
-    CGxBuf* indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, sizeof(uint16_t), indexCount);
-    CGxVertexPC* vertices = reinterpret_cast<CGxVertexPC*>(g_theGxDevicePtr->BufLock(vertexBuf));
-    uint16_t* indices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(indexBuf));
+    CGxBuf* vertexBuf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPC), vertexCount);
+    CGxBuf* indexBuf = GxBufStream(GxPoolTarget_Index, sizeof(uint16_t), indexCount);
+    CGxVertexPC* vertices = reinterpret_cast<CGxVertexPC*>(GxBufLock(vertexBuf));
+    uint16_t* indices = reinterpret_cast<uint16_t*>(GxBufLock(indexBuf));
 
     if (vertices && indices) {
         uint16_t base = 0;
@@ -2393,13 +2389,11 @@ void CWorldScene::RenderPortalList(TSGrowableArray<CPortalView>* views, int32_t 
         }
     }
 
-    g_theGxDevicePtr->BufUnlock(vertexBuf, 0);
-    vertexBuf->m_hasData = 1;
-    g_theGxDevicePtr->BufUnlock(indexBuf, 0);
-    indexBuf->m_hasData = 1;
+    GxBufUnlock(vertexBuf, 0);
+    GxBufUnlock(indexBuf, 0);
 
     GxPrimVertexPtr(vertexBuf, GxVBF_PC);
-    g_theGxDevicePtr->PrimIndexPtr(indexBuf);
+    GxPrimIndexPtr(indexBuf);
 
     CGxBatch batch;
     batch.m_primType = GxPrim_Triangles;
@@ -2407,12 +2401,12 @@ void CWorldScene::RenderPortalList(TSGrowableArray<CPortalView>* views, int32_t 
     batch.m_count = indexCount;
     batch.m_minIndex = 0;
     batch.m_maxIndex = vertexCount - 1;
-    g_theGxDevicePtr->Draw(&batch, 1);
+    GxDraw(&batch, 1);
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
     GxXformPop(GxXform_World);
-    g_theGxDevicePtr->XformSetProjection(projection);
-    g_theGxDevicePtr->XformSetView(view);
+    GxXformSetProjection(projection);
+    GxXformSetView(view);
 }
 
 // VERIFY: 3633b96c manual
@@ -2432,7 +2426,7 @@ void CWorldScene::RenderOccluders() {
 
     C44Matrix world;
     world.Translate(C3Vector(-CWorldScene::s_activeWorldView.x, -CWorldScene::s_activeWorldView.y, -CWorldScene::s_activeWorldView.z));
-    g_theGxDevicePtr->XformPushAndSet(GxXform_World, world);
+    GxXformPush(GxXform_World, world);
 
     CImVector color;
     color.b = 0x20;
@@ -2440,15 +2434,15 @@ void CWorldScene::RenderOccluders() {
     color.r = 0xFF;
     color.a = 0x8F;
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_DepthWrite, 0);
     GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
     GxRsDefault(GxRs_AlphaRef);
     GxRsSet(GxRs_MatDiffuse, *reinterpret_cast<int32_t*>(&color));
     GxRsSet(GxRs_Culling, 0);
 
-    CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPN), 4 * count);
-    CGxVertexPN* vertex = reinterpret_cast<CGxVertexPN*>(g_theGxDevicePtr->BufLock(vertexBuf));
+    CGxBuf* vertexBuf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPN), 4 * count);
+    CGxVertexPN* vertex = reinterpret_cast<CGxVertexPN*>(GxBufLock(vertexBuf));
 
     C3Vector normal0(1.0f, 0.0f, 0.0f);
     C3Vector normal1(1.0f, 0.0f, 0.0f);
@@ -2474,12 +2468,11 @@ void CWorldScene::RenderOccluders() {
         occluder = next;
     }
 
-    g_theGxDevicePtr->BufUnlock(vertexBuf, 0);
-    vertexBuf->m_hasData = 1;
+    GxBufUnlock(vertexBuf, 0);
     GxPrimVertexPtr(vertexBuf, GxVBF_PN);
 
-    CGxBuf* indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, sizeof(uint16_t), 6 * count);
-    uint16_t* indices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(indexBuf));
+    CGxBuf* indexBuf = GxBufStream(GxPoolTarget_Index, sizeof(uint16_t), 6 * count);
+    uint16_t* indices = reinterpret_cast<uint16_t*>(GxBufLock(indexBuf));
 
     for (int32_t i = 0; i < count; i++) {
         indices[0] = static_cast<uint16_t>(4 * i);
@@ -2491,9 +2484,8 @@ void CWorldScene::RenderOccluders() {
         indices += 6;
     }
 
-    g_theGxDevicePtr->BufUnlock(indexBuf, 0);
-    indexBuf->m_hasData = 1;
-    g_theGxDevicePtr->PrimIndexPtr(indexBuf);
+    GxBufUnlock(indexBuf, 0);
+    GxPrimIndexPtr(indexBuf);
 
     CGxBatch batch;
     batch.m_primType = GxPrim_Triangles;
@@ -2501,9 +2493,9 @@ void CWorldScene::RenderOccluders() {
     batch.m_count = 6 * count;
     batch.m_minIndex = 0;
     batch.m_maxIndex = static_cast<uint16_t>(4 * count);
-    g_theGxDevicePtr->Draw(&batch, 1);
+    GxDraw(&batch, 1);
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
     GxXformPop(GxXform_World);
 }
 
@@ -2545,7 +2537,7 @@ void CWorldScene::RenderDebugFrustum() {
     colors[5].a = 0x7F;
 
     world.Translate(C3Vector(-CWorldScene::s_activeWorldView.x, -CWorldScene::s_activeWorldView.y, -CWorldScene::s_activeWorldView.z));
-    g_theGxDevicePtr->XformPushAndSet(GxXform_World, world);
+    GxXformPush(GxXform_World, world);
 
     CImVector diffuse;
     diffuse.b = 0x20;
@@ -2553,7 +2545,7 @@ void CWorldScene::RenderDebugFrustum() {
     diffuse.r = 0xFF;
     diffuse.a = 0x8F;
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_DepthWrite, 0);
     GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
     GxRsDefault(GxRs_AlphaRef);
@@ -2564,8 +2556,8 @@ void CWorldScene::RenderDebugFrustum() {
 
     const C3Vector* corners = unk_CDD200.corners;
 
-    CGxBuf* faceBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPC), 24);
-    CGxVertexPC* faceVertex = reinterpret_cast<CGxVertexPC*>(g_theGxDevicePtr->BufLock(faceBuf));
+    CGxBuf* faceBuf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPC), 24);
+    CGxVertexPC* faceVertex = reinterpret_cast<CGxVertexPC*>(GxBufLock(faceBuf));
 
     for (int32_t i = 0; i < 6; i++) {
         for (int32_t j = 0; j < 4; j++) {
@@ -2575,12 +2567,11 @@ void CWorldScene::RenderDebugFrustum() {
         }
     }
 
-    g_theGxDevicePtr->BufUnlock(faceBuf, 0);
-    faceBuf->m_hasData = 1;
+    GxBufUnlock(faceBuf, 0);
     GxPrimVertexPtr(faceBuf, GxVBF_PC);
 
-    CGxBuf* faceIndexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, sizeof(uint16_t), 36);
-    uint16_t* faceIndices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(faceIndexBuf));
+    CGxBuf* faceIndexBuf = GxBufStream(GxPoolTarget_Index, sizeof(uint16_t), 36);
+    uint16_t* faceIndices = reinterpret_cast<uint16_t*>(GxBufLock(faceIndexBuf));
 
     for (int32_t i = 0; i < 6; i++) {
         faceIndices[0] = static_cast<uint16_t>(4 * i);
@@ -2592,9 +2583,8 @@ void CWorldScene::RenderDebugFrustum() {
         faceIndices += 6;
     }
 
-    g_theGxDevicePtr->BufUnlock(faceIndexBuf, 0);
-    faceIndexBuf->m_hasData = 1;
-    g_theGxDevicePtr->PrimIndexPtr(faceIndexBuf);
+    GxBufUnlock(faceIndexBuf, 0);
+    GxPrimIndexPtr(faceIndexBuf);
 
     CGxBatch faceBatch;
     faceBatch.m_primType = GxPrim_Triangles;
@@ -2602,10 +2592,10 @@ void CWorldScene::RenderDebugFrustum() {
     faceBatch.m_count = 36;
     faceBatch.m_minIndex = 0;
     faceBatch.m_maxIndex = 24;
-    g_theGxDevicePtr->Draw(&faceBatch, 1);
+    GxDraw(&faceBatch, 1);
 
-    CGxBuf* lineBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPC), 12);
-    CGxVertexPC* lineVertex = reinterpret_cast<CGxVertexPC*>(g_theGxDevicePtr->BufLock(lineBuf));
+    CGxBuf* lineBuf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPC), 12);
+    CGxVertexPC* lineVertex = reinterpret_cast<CGxVertexPC*>(GxBufLock(lineBuf));
 
     for (int32_t i = 0; i < 6; i++) {
         const C3Vector& a = corners[s_faces[i][0]];
@@ -2623,12 +2613,11 @@ void CWorldScene::RenderDebugFrustum() {
         lineVertex += 2;
     }
 
-    g_theGxDevicePtr->BufUnlock(lineBuf, 0);
-    lineBuf->m_hasData = 1;
+    GxBufUnlock(lineBuf, 0);
     GxPrimVertexPtr(lineBuf, GxVBF_PC);
 
-    CGxBuf* lineIndexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, sizeof(uint16_t), 12);
-    uint16_t* lineIndices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(lineIndexBuf));
+    CGxBuf* lineIndexBuf = GxBufStream(GxPoolTarget_Index, sizeof(uint16_t), 12);
+    uint16_t* lineIndices = reinterpret_cast<uint16_t*>(GxBufLock(lineIndexBuf));
 
     for (int32_t i = 0; i < 6; i++) {
         lineIndices[0] = static_cast<uint16_t>(2 * i);
@@ -2636,9 +2625,8 @@ void CWorldScene::RenderDebugFrustum() {
         lineIndices += 2;
     }
 
-    g_theGxDevicePtr->BufUnlock(lineIndexBuf, 0);
-    lineIndexBuf->m_hasData = 1;
-    g_theGxDevicePtr->PrimIndexPtr(lineIndexBuf);
+    GxBufUnlock(lineIndexBuf, 0);
+    GxPrimIndexPtr(lineIndexBuf);
 
     CGxBatch lineBatch;
     lineBatch.m_primType = GxPrim_Lines;
@@ -2646,9 +2634,9 @@ void CWorldScene::RenderDebugFrustum() {
     lineBatch.m_count = 12;
     lineBatch.m_minIndex = 0;
     lineBatch.m_maxIndex = 12;
-    g_theGxDevicePtr->Draw(&lineBatch, 1);
+    GxDraw(&lineBatch, 1);
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
     GxXformPop(GxXform_World);
 }
 
@@ -2703,9 +2691,9 @@ CWFrustum* CWorldScene::AllocFrustum() {
 // VERIFY: 09b34ce3 manual
 // OFFSET: 0x007984A0
 void CWorldScene::RenderDetailDoodads() {
-    g_theGxDevicePtr->RsPush();
-    g_theGxDevicePtr->XformPush(GxXform_World);
-    g_theGxDevicePtr->XformPush(GxXform_Tex1);
+    GxRsPush();
+    GxXformPush(GxXform_World);
+    GxXformPush(GxXform_Tex1);
 
     int32_t shaders = CDetailDoodad::InitializeRenderState();
     C44Matrix world;
@@ -2740,7 +2728,7 @@ void CWorldScene::RenderDetailDoodads() {
 
     GxXformPop(GxXform_Tex1);
     GxXformPop(GxXform_World);
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 
     CWorldScene::RenderOccluders();
     CWorldScene::RenderClipVolumes();
@@ -2825,7 +2813,7 @@ void CWorldScene::RenderChunksSinglePass() {
 
         for (uint32_t layers = 1; layers <= 4; layers++) {
             if (CMapRenderChunk::s_currentShaderX[layers - 1]) {
-                g_theGxDevicePtr->RsSet(GxRs_PixelShader, CMapRenderChunk::s_currentShaderX[layers - 1]);
+                GxRsSet(GxRs_PixelShader, CMapRenderChunk::s_currentShaderX[layers - 1]);
             }
 
             TSExplicitList<CMapRenderChunk, offsetof(CMapRenderChunk, m_renderChunkLink)>& list = CWorldScene::sortTable.visRenderChunkList[layers][pass];
@@ -2864,8 +2852,8 @@ void CWorldScene::RenderChunksSinglePass() {
         }
     }
 
-    g_theGxDevicePtr->RsSet(GxRs_VertexShader, static_cast<void*>(nullptr));
-    g_theGxDevicePtr->RsSet(GxRs_PixelShader, static_cast<void*>(nullptr));
+    GxRsSet(GxRs_VertexShader, static_cast<void*>(nullptr));
+    GxRsSet(GxRs_PixelShader, static_cast<void*>(nullptr));
 
     if (!renderChunkNormalList.IsEnd(renderChunkNormalList.Head())) {
         C44Matrix world;
@@ -2891,15 +2879,14 @@ void CWorldScene::RenderChunks() {
 #ifdef WOWDECOMP_TOOL_FEATURES
     WorldEditClearTerrainChunks();
 #endif
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     CMapRenderChunk::s_fogColor = *reinterpret_cast<CImVector*>(&g_theGxDevicePtr->m_appRenderStates[GxRs_FogColor].mValue.m_data.i[0]);
 
     if (CMap::enableTerrainShaderVertex) {
         C44Matrix world;
         world.Translate(-CWorldScene::s_activeWorldView);
         C44Matrix view;
-        CGxMatrixStack& viewStack = g_theGxDevicePtr->m_xforms[GxXform_View];
-        view = viewStack.m_mtx[viewStack.m_level];
+        GxXformView(view);
         CMapRenderChunk::InitializeVertexShaderConstants(world, view);
     } else {
         DayNight::DNInfo* info = DayNight::GetInfo();
@@ -2927,14 +2914,14 @@ void CWorldScene::RenderChunks() {
     if (CMap::gTerrainPixelShadersValid) {
         DayNight::DNInfo* info = DayNight::GetInfo();
 
-        if (g_theGxDevicePtr->Caps().unk_0134) {
+        if (GxCaps().unk_0134) {
             GxRsSet(GxRs_FogColor, *reinterpret_cast<int32_t*>(&info->fog.color));
         } else {
             C4Vector color(info->fog.color);
-            g_theGxDevicePtr->ShaderConstantsSet(GxSh_Pixel, 2, reinterpret_cast<const float*>(&color), 1);
+            GxShaderConstantsSet(GxSh_Pixel, 2, reinterpret_cast<const float*>(&color), 1);
         }
 
-        if (g_theGxDevicePtr->Caps().unk_0138) {
+        if (GxCaps().unk_0138) {
             GxRsSet(GxRs_Fog, 1);
         }
 
@@ -2959,10 +2946,10 @@ void CWorldScene::RenderChunks() {
 #endif
 
     for (int32_t i = 0; i < 5; i++) {
-        g_theGxDevicePtr->m_xforms[i].Identity();
+        GxXformIdentity(static_cast<EGxXform>(i));
     }
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // VERIFY: 8c4ec802 manual
@@ -3498,8 +3485,8 @@ void CWorldScene::Render(const C3Vector& cameraPos, float time
     }
 
     CWorldScene::UpdateViewerLiquid();
-    g_theGxDevicePtr->RsPush();
-    g_theGxDevicePtr->XformPush(GxXform_World);
+    GxRsPush();
+    GxXformPush(GxXform_World);
 
     CWorldScene::s_unused_CD8774 = 0;
     CWorldScene::s_chunksRendered = 0;
@@ -3599,7 +3586,7 @@ void CWorldScene::Render(const C3Vector& cameraPos, float time
     DayNight::DNInfo* info = DayNight::GetInfo();
     CImVector clearColor;
 
-    if (!g_theGxDevicePtr->MasterEnable(GxMasterEnable_PolygonFill)) {
+    if (!GxMasterEnable(GxMasterEnable_PolygonFill)) {
         clearColor.b = 0x00;
         clearColor.g = 0x00;
         clearColor.r = 0x00;
@@ -3667,7 +3654,7 @@ void CWorldScene::Render(const C3Vector& cameraPos, float time
             C44Matrix worldProjection;
             if (useSkyProjection) {
                 // The sky meshes are camera-relative and only a few yards across.
-                worldProjection = g_theGxDevicePtr->m_projection;
+                GxXformProjection(worldProjection);
                 C44Matrix skyProjection;
                 GxuXformCreateProjection_Exact(camera->FOV() * 0.6f, camera->m_aspect, World::s_nearClip,
                                                camera->m_clipRange.h, skyProjection);
@@ -3707,7 +3694,7 @@ void CWorldScene::Render(const C3Vector& cameraPos, float time
     }
 
     GxXformPop(GxXform_World);
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
     CursorReleaseItemMips();
 
     if (CWorld::enables & Enables::Enable_CollisionDebug) {
@@ -3960,8 +3947,8 @@ void CBarrier::Render(const C3Vector& viewerPos, float elapsedSec) {
 
     C44Matrix world;
     world.Translate(-viewerPos);
-    g_theGxDevicePtr->XformPushAndSet(GxXform_World, world);
-    g_theGxDevicePtr->RsPush();
+    GxXformPush(GxXform_World, world);
+    GxRsPush();
     GxRsSet(GxRs_DepthWrite, 0);
     GxRsSet(GxRs_DepthTest, 1);
     GxRsSet(GxRs_BlendingMode, GxBlend_Add);
@@ -3980,13 +3967,13 @@ void CBarrier::Render(const C3Vector& viewerPos, float elapsedSec) {
         return;
     }
 
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, maskTex);
+    GxRsSet(GxRs_Texture0, maskTex);
     GxRsSet(GxRs_TextureCoord0, 0);
-    g_theGxDevicePtr->RsSet(GxRs_Texture1, patternTex);
+    GxRsSet(GxRs_Texture1, patternTex);
     GxRsSet(GxRs_TextureCoord1, 1);
     C44Matrix identity;
-    g_theGxDevicePtr->XformPushAndSet(GxXform_Tex0, identity);
-    g_theGxDevicePtr->XformPushAndSet(GxXform_Tex1, identity);
+    GxXformPush(GxXform_Tex0, identity);
+    GxXformPush(GxXform_Tex1, identity);
     GxRsSet(GxRs_TextureShader0, 1);
     GxRsSet(GxRs_TextureShader1, 1);
     GxRsSet(GxRs_ColorOp1, GxTexOp_Mod);
@@ -3995,10 +3982,10 @@ void CBarrier::Render(const C3Vector& viewerPos, float elapsedSec) {
     uint32_t triangleCount = vertCount / 3;
     uint32_t bufferVertCount = 2 * vertCount;
     uint32_t indexCount = 6 * triangleCount;
-    CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT0T1), bufferVertCount);
-    CGxBuf* indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, sizeof(uint16_t), indexCount);
-    CGxVertexPCT0T1* vertices = reinterpret_cast<CGxVertexPCT0T1*>(g_theGxDevicePtr->BufLock(vertexBuf));
-    uint16_t* indices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(indexBuf));
+    CGxBuf* vertexBuf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT0T1), bufferVertCount);
+    CGxBuf* indexBuf = GxBufStream(GxPoolTarget_Index, sizeof(uint16_t), indexCount);
+    CGxVertexPCT0T1* vertices = reinterpret_cast<CGxVertexPCT0T1*>(GxBufLock(vertexBuf));
+    uint16_t* indices = reinterpret_cast<uint16_t*>(GxBufLock(indexBuf));
     s_patternPhase = elapsedSec * 0.1f + s_patternPhase;
 
     if (s_patternPhase > PI) {
@@ -4028,7 +4015,7 @@ void CBarrier::Render(const C3Vector& viewerPos, float elapsedSec) {
                 color.a = source->m_color.a;
                 color.g = odd ? 0xFF : 0;
 
-                if (g_theGxDevicePtr->Caps().m_colorFormat == GxCF_rgba) {
+                if (GxCaps().m_colorFormat == GxCF_rgba) {
                     CImVector swapped;
                     swapped.a = color.a;
                     swapped.r = 0xFF;
@@ -4053,22 +4040,20 @@ void CBarrier::Render(const C3Vector& viewerPos, float elapsedSec) {
         }
     }
 
-    g_theGxDevicePtr->BufUnlock(vertexBuf, 0);
-    vertexBuf->m_hasData = 1;
-    g_theGxDevicePtr->BufUnlock(indexBuf, 0);
-    indexBuf->m_hasData = 1;
+    GxBufUnlock(vertexBuf, 0);
+    GxBufUnlock(indexBuf, 0);
     GxPrimVertexPtr(vertexBuf, GxVBF_PCT2);
-    g_theGxDevicePtr->PrimIndexPtr(indexBuf);
+    GxPrimIndexPtr(indexBuf);
     CGxBatch batch;
     batch.m_primType = GxPrim_Triangles;
     batch.m_start = 0;
     batch.m_count = indexCount;
     batch.m_minIndex = 0;
     batch.m_maxIndex = bufferVertCount - 1;
-    g_theGxDevicePtr->Draw(&batch, 1);
+    GxDraw(&batch, 1);
     GxXformPop(GxXform_Tex0);
     GxXformPop(GxXform_Tex1);
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
     GxXformPop(GxXform_World);
     this->m_verts.SetCount(0);
     this->m_contacts.SetCount(0);

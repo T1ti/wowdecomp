@@ -580,7 +580,7 @@ void CGUnit_C::RenderMissileTrajectoryTargetingTexture() {
     CGxTex* arcTex;
 
     if (s_trajectoryTexture0 && (arcTex = TextureGetGxTex(s_trajectoryTexture0, 0, nullptr)) != nullptr) {
-        g_theGxDevicePtr->RsPush();
+        GxRsPush();
         GxXformPush(GxXform_World);
         GxXformPush(GxXform_Tex0);
         GxXformTranslate(GxXform_World, -CGWorldFrame::GetActiveCamera()->m_position);
@@ -655,7 +655,7 @@ void CGUnit_C::RenderMissileTrajectoryTargetingTexture() {
         }
 
         GxXformSet(GxXform_Tex0, C44Matrix());
-        g_theGxDevicePtr->RsSet(GxRs_Texture0, arcTex);
+        GxRsSet(GxRs_Texture0, arcTex);
         C3Vector normal(0.0f, 0.0f, 1.0f);
         GxRsSet(GxRs_TextureShader0, 1);
         GxPrimLockVertexPtrs(vertexCount, positions, sizeof(C3Vector), &normal, 0, colors, sizeof(CImVector), nullptr, 0, texCoords, sizeof(C2Vector), nullptr, 0);
@@ -663,7 +663,7 @@ void CGUnit_C::RenderMissileTrajectoryTargetingTexture() {
         GxPrimUnlockVertexPtrs();
         GxXformPop(GxXform_World);
         GxXformPop(GxXform_Tex0);
-        g_theGxDevicePtr->RsPop();
+        GxRsPop();
     }
 
     if (!s_trajectoryTexture1) {
@@ -676,13 +676,13 @@ void CGUnit_C::RenderMissileTrajectoryTargetingTexture() {
         return;
     }
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_BlendingMode, GxBlend_Add);
     GxRsSet(GxRs_Culling, 0);
     GxRsSet(GxRs_Lighting, 0);
     GxRsSet(GxRs_DepthWrite, 0);
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, impactTex);
-    g_theGxDevicePtr->RsSet(GxRs_Texture1, ProjectTex2dGetAddFadeTex());
+    GxRsSet(GxRs_Texture0, impactTex);
+    GxRsSet(GxRs_Texture1, ProjectTex2dGetAddFadeTex());
     GxRsSet(GxRs_ColorOp0, GxTexOp_Mod);
     GxRsSet(GxRs_AlphaOp0, GxTexOp_Mod);
     GxRsSet(GxRs_ColorOp1, GxTexOp_Mod);
@@ -704,7 +704,7 @@ void CGUnit_C::RenderMissileTrajectoryTargetingTexture() {
     C44Matrix rotation;
     rotation.RotateAroundZ(-facing);
     ProjectTex::Render2d(box, color, &rotation, 0.5f, WORLD_QUERY_RENDER_MASK, PROJECT_TEX_DOODADS | PROJECT_TEX_ALL_FACES, 0.04f);
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // VERIFY: fe37f7cb auto

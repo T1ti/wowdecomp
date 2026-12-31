@@ -507,7 +507,7 @@ void VBBList::Block::Set(uint32_t itemSize, uint32_t itemCount, uint32_t offset)
 // OFFSET: 0x007C8560
 void CMapObjGroup::FillVertexVB(CGxBuf* buf, EGxVertexBufferFormat format) {
     if (format == GxVBF_PNCT) {
-        CGxVertexPNCT* vertex = reinterpret_cast<CGxVertexPNCT*>(g_theGxDevicePtr->BufLock(buf));
+        CGxVertexPNCT* vertex = reinterpret_cast<CGxVertexPNCT*>(GxBufLock(buf));
 
         if (this->cvertexList) {
             for (uint32_t i = 0; i < static_cast<uint32_t>(this->vertexListCount); i++, vertex++) {
@@ -516,7 +516,7 @@ void CMapObjGroup::FillVertexVB(CGxBuf* buf, EGxVertexBufferFormat format) {
                 CImVector& source = this->cvertexList[i];
                 CImVector color;
 
-                if (g_theGxDevicePtr->Caps().m_colorFormat == GxCF_rgba) {
+                if (GxCaps().m_colorFormat == GxCF_rgba) {
                     color.b = source.r;
                     color.g = source.g;
                     color.r = source.b;
@@ -547,7 +547,7 @@ void CMapObjGroup::FillVertexVB(CGxBuf* buf, EGxVertexBufferFormat format) {
                 vertex->m_normal = this->normalList[i];
                 CImVector color;
 
-                if (g_theGxDevicePtr->Caps().m_colorFormat == GxCF_rgba) {
+                if (GxCaps().m_colorFormat == GxCF_rgba) {
                     color.b = base.r;
                     color.g = base.g;
                     color.r = base.b;
@@ -561,8 +561,7 @@ void CMapObjGroup::FillVertexVB(CGxBuf* buf, EGxVertexBufferFormat format) {
             }
         }
 
-        g_theGxDevicePtr->BufUnlock(buf, 0);
-        buf->m_hasData = 1;
+        GxBufUnlock(buf, 0);
         return;
     }
 
@@ -570,7 +569,7 @@ void CMapObjGroup::FillVertexVB(CGxBuf* buf, EGxVertexBufferFormat format) {
         return;
     }
 
-    CGxVertexPNC2T2* vertex = reinterpret_cast<CGxVertexPNC2T2*>(g_theGxDevicePtr->BufLock(buf));
+    CGxVertexPNC2T2* vertex = reinterpret_cast<CGxVertexPNC2T2*>(GxBufLock(buf));
 
     if (this->cvertexList) {
         for (uint32_t i = 0; i < static_cast<uint32_t>(this->vertexListCount); i++, vertex++) {
@@ -579,7 +578,7 @@ void CMapObjGroup::FillVertexVB(CGxBuf* buf, EGxVertexBufferFormat format) {
             CImVector& source = this->cvertexList[i];
             CImVector color0;
 
-            if (g_theGxDevicePtr->Caps().m_colorFormat == GxCF_rgba) {
+            if (GxCaps().m_colorFormat == GxCF_rgba) {
                 color0.b = source.r;
                 color0.g = source.g;
                 color0.r = source.b;
@@ -594,7 +593,7 @@ void CMapObjGroup::FillVertexVB(CGxBuf* buf, EGxVertexBufferFormat format) {
             CImVector& extra = this->colorVertexListExtra ? this->colorVertexListExtra[i] : zero;
             CImVector color1;
 
-            if (g_theGxDevicePtr->Caps().m_colorFormat == GxCF_rgba) {
+            if (GxCaps().m_colorFormat == GxCF_rgba) {
                 color1.b = extra.r;
                 color1.g = extra.g;
                 color1.r = extra.b;
@@ -630,7 +629,7 @@ void CMapObjGroup::FillVertexVB(CGxBuf* buf, EGxVertexBufferFormat format) {
             vertex->m_normal = this->normalList[i];
             CImVector color0;
 
-            if (g_theGxDevicePtr->Caps().m_colorFormat == GxCF_rgba) {
+            if (GxCaps().m_colorFormat == GxCF_rgba) {
                 color0.b = base.r;
                 color0.g = base.g;
                 color0.r = base.b;
@@ -645,7 +644,7 @@ void CMapObjGroup::FillVertexVB(CGxBuf* buf, EGxVertexBufferFormat format) {
             CImVector& extra = this->colorVertexListExtra ? this->colorVertexListExtra[i] : zero;
             CImVector color1;
 
-            if (g_theGxDevicePtr->Caps().m_colorFormat == GxCF_rgba) {
+            if (GxCaps().m_colorFormat == GxCF_rgba) {
                 color1.b = extra.r;
                 color1.g = extra.g;
                 color1.r = extra.b;
@@ -664,8 +663,7 @@ void CMapObjGroup::FillVertexVB(CGxBuf* buf, EGxVertexBufferFormat format) {
         }
     }
 
-    g_theGxDevicePtr->BufUnlock(buf, 0);
-    buf->m_hasData = 1;
+    GxBufUnlock(buf, 0);
 }
 
 // VERIFY: 745d4cbb manual
@@ -673,7 +671,7 @@ void CMapObjGroup::FillVertexVB(CGxBuf* buf, EGxVertexBufferFormat format) {
 void CMapObjGroup::FillTransparencyVB(CGxBuf* buf) {
     STORM_ASSERT(this->cvertexList);
     uint32_t count = this->batchList[this->transBatchCount - 1].vertexEnd + 1;
-    CGxVertexPNCT* vertex = reinterpret_cast<CGxVertexPNCT*>(g_theGxDevicePtr->BufLock(buf));
+    CGxVertexPNCT* vertex = reinterpret_cast<CGxVertexPNCT*>(GxBufLock(buf));
 
     for (uint32_t i = 0; i < count; i++, vertex++) {
         vertex->m_position = this->vertexList[i];
@@ -686,7 +684,7 @@ void CMapObjGroup::FillTransparencyVB(CGxBuf* buf) {
         gray.a = this->cvertexList[i].a;
         CImVector color;
 
-        if (g_theGxDevicePtr->Caps().m_colorFormat == GxCF_rgba) {
+        if (GxCaps().m_colorFormat == GxCF_rgba) {
             color.b = 0x7F;
             color.g = 0x7F;
             color.r = 0x7F;
@@ -699,17 +697,15 @@ void CMapObjGroup::FillTransparencyVB(CGxBuf* buf) {
         vertex->m_texture = this->textureVertexList[i];
     }
 
-    g_theGxDevicePtr->BufUnlock(buf, 0);
-    buf->m_hasData = 1;
+    GxBufUnlock(buf, 0);
 }
 
 // VERIFY: 58db9069 auto
 // OFFSET: 0x007C8B90
 void CMapObjGroup::UploadIndexBuffer(CGxBuf* buf) {
-    char* data = g_theGxDevicePtr->BufLock(buf);
+    char* data = GxBufLock(buf);
     memcpy(data, this->indices, sizeof(uint16_t) * this->indicesCount);
-    g_theGxDevicePtr->BufUnlock(buf, 0);
-    buf->m_hasData = 1;
+    GxBufUnlock(buf, 0);
 }
 
 // VERIFY: 12c31afd auto
@@ -777,7 +773,7 @@ void CMapObjGroup::SetVertexVB() {
         vertexSize = sizeof(CGxVertexPNC2T2);
     }
 
-    CGxBuf* buf = this->vertsBlock ? this->vertsBlock->buf : g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, vertexSize, this->vertexListCount);
+    CGxBuf* buf = this->vertsBlock ? this->vertsBlock->buf : GxBufStream(GxPoolTarget_Vertex, vertexSize, this->vertexListCount);
 
     if (!buf->m_hasData || !buf->m_valid) {
         this->FillVertexVB(buf, format);
@@ -789,7 +785,7 @@ void CMapObjGroup::SetVertexVB() {
 // VERIFY: a3616c6f auto
 // OFFSET: 0x007C9D20
 void CMapObjGroup::SetTransparencyVB() {
-    CGxBuf* buf = this->transparencyVertsBlock ? this->transparencyVertsBlock->buf : g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPNCT), this->batchList[this->transBatchCount - 1].vertexEnd + 1);
+    CGxBuf* buf = this->transparencyVertsBlock ? this->transparencyVertsBlock->buf : GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPNCT), this->batchList[this->transBatchCount - 1].vertexEnd + 1);
 
     if (!buf->m_hasData || !buf->m_valid) {
         this->FillTransparencyVB(buf);
@@ -801,13 +797,13 @@ void CMapObjGroup::SetTransparencyVB() {
 // VERIFY: 4dd1515d auto
 // OFFSET: 0x007C9D80
 void CMapObjGroup::SetIndexVB() {
-    CGxBuf* buf = this->indicesBlock ? this->indicesBlock->buf : g_theGxDevicePtr->BufStream(GxPoolTarget_Index, sizeof(uint16_t), this->indicesCount);
+    CGxBuf* buf = this->indicesBlock ? this->indicesBlock->buf : GxBufStream(GxPoolTarget_Index, sizeof(uint16_t), this->indicesCount);
 
     if (!buf->m_hasData || !buf->m_valid) {
         this->UploadIndexBuffer(buf);
     }
 
-    g_theGxDevicePtr->PrimIndexPtr(buf);
+    GxPrimIndexPtr(buf);
 }
 
 // VERIFY: 13d55b84 manual
@@ -840,7 +836,7 @@ VBBList::Block* VBBList::AllocBlock() {
             void* mem = SMemAlloc(sizeof(VBBList::Block), __FILE__, __LINE__, 0x8);
             block = mem ? new (mem) VBBList::Block : nullptr;
             this->unk_0010.LinkToTail(block);
-            block->buf = g_theGxDevicePtr->BufCreate(this->pool, 0, 0, 0);
+            block->buf = GxBufCreate(this->pool, 0, 0, 0);
         }
 
         block->link.Unlink();
@@ -921,9 +917,7 @@ void VBBList::Destroy() {
         VBBList::Block* next = this->unk_001C.RawNext(vbb);
         CGxBuf* buffer = vbb->buf;
 
-        if (buffer && buffer != g_theGxDevicePtr->BufStream(buffer->m_pool->m_target, 0, 0)) {
-            g_theGxDevicePtr->BufDestroy(buffer);
-        }
+        GxBufDestroy(buffer);
 
         vbb->buf = nullptr;
 
@@ -931,7 +925,7 @@ void VBBList::Destroy() {
             STORM_ASSERT(vbb->bufPool != NULL);
 
             if (vbb->bufPool) {
-                g_theGxDevicePtr->PoolDestroy(vbb->bufPool);
+                GxPoolDestroy(vbb->bufPool);
             }
 
             vbb->bufPool = nullptr;
@@ -951,9 +945,7 @@ void VBBList::Destroy() {
             VBBList::Block* next = this->unk_0010.RawNext(vbb);
             CGxBuf* buffer = vbb->buf;
 
-            if (buffer && buffer != g_theGxDevicePtr->BufStream(buffer->m_pool->m_target, 0, 0)) {
-                g_theGxDevicePtr->BufDestroy(buffer);
-            }
+            GxBufDestroy(buffer);
 
             vbb->buf = nullptr;
             this->unk_0010.DeleteNode(vbb);
@@ -961,7 +953,7 @@ void VBBList::Destroy() {
         }
 
         if (this->singlePool && this->pool) {
-            g_theGxDevicePtr->PoolDestroy(this->pool);
+            GxPoolDestroy(this->pool);
         }
     }
 }
@@ -1147,7 +1139,7 @@ void VBBList::FreeVBB(VBBList::Block* block) {
         }
 
         if (block->bufPool) {
-            g_theGxDevicePtr->PoolDestroy(block->bufPool);
+            GxPoolDestroy(block->bufPool);
             block->bufPool = nullptr;
         }
 
@@ -1218,7 +1210,7 @@ void VBBList::AllocVBB(VBBList::Block** slot, uint32_t itemSize, uint32_t itemCo
     VBBList::Block* nbb = this->AllocBlock();
     const char* name = this->target ? "VBBList_idx" : "VBBList_vtx";
     uint32_t size = itemSize * (itemCount + 1);
-    nbb->bufPool = g_theGxDevicePtr->PoolCreate(this->target, this->usage, size + 4096, GxPoolHintBit_Unk3, name);
+    nbb->bufPool = GxPoolCreate(this->target, this->usage, size + 4096, GxPoolHintBit_Unk3, name);
     STORM_ASSERT(nbb->bufPool != NULL);
     nbb->buf = GxBufCreate(nbb->bufPool, itemSize, itemCount, 0);
     STORM_ASSERT(nbb->buf != NULL);

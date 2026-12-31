@@ -692,7 +692,7 @@ void CGQuestPOIFrame::Render() {
         return;
     }
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_ColorOp0, GxTexOp_Mod);
     GxRsSet(GxRs_AlphaOp0, GxTexOp_Mod);
     GxRsSet(GxRs_ColorWrite, GxColorWrite_All);
@@ -738,7 +738,7 @@ void CGQuestPOIFrame::Render() {
         }
     }
 
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, borderTexture);
+    GxRsSet(GxRs_Texture0, borderTexture);
     GxRsSet(GxRs_MatDiffuse, CImVector(0xFF, 0xFF, 0xFF, this->m_borderAlpha));
 
     for (uint32_t i = 0; i < 4; i++) {
@@ -765,7 +765,7 @@ void CGQuestPOIFrame::Render() {
         }
     }
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // VERIFY: 59c6acd1 manual

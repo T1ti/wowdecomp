@@ -1335,7 +1335,7 @@ void ClientInitializeGame(uint32_t mapId, C3Vector position) {
         SetClientInitialized(0);
     }
 
-    g_theGxDevicePtr->MasterEnableSet(GxMasterEnable_Fog, Gx_Enable);
+    GxMasterEnableSet(GxMasterEnable_Fog, Gx_Enable);
 
     if (World::s_weather) {
         World::s_weather->Reset();
@@ -2638,7 +2638,7 @@ static bool GammaCallback(CVar* var, const char* oldValue, const char* value, vo
         return true;
     }
 
-    g_theGxDevicePtr->DeviceSetGamma(gamma);
+    GxDevSetGamma(gamma);
 
     return true;
 }
@@ -2655,7 +2655,7 @@ static bool DesktopGammaCallback(CVar* var, const char* oldValue, const char* va
         gamma = 1.0f;
     }
 
-    g_theGxDevicePtr->DeviceSetGamma(gamma);
+    GxDevSetGamma(gamma);
 
     return true;
 }

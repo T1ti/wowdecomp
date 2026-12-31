@@ -421,11 +421,10 @@ void CSimpleModel::RenderModel(void* arg) {
         return;
     }
 
-    CGxDevice* device = g_theGxDevicePtr;
     C44Matrix projection;
     C44Matrix view;
-    projection = device->m_projection;
-    view = device->m_xforms[GxXform_View].m_mtx[device->m_xforms[GxXform_View].m_level];
+    GxXformProjection(projection);
+    GxXformView(view);
 
     float minX;
     float maxX;
@@ -459,8 +458,8 @@ void CSimpleModel::RenderModel(void* arg) {
     viewRect.maxY = viewRect.maxY >= 1.0f ? 1.0f : (viewRect.maxY <= 0.0f ? 0.0f : viewRect.maxY);
 
     if (fabs(viewRect.minX - viewRect.maxX) < FEQUAL_EPSILON || fabs(viewRect.minY - viewRect.maxY) < FEQUAL_EPSILON) {
-        g_theGxDevicePtr->XformSetProjection(projection);
-        g_theGxDevicePtr->XformSetView(view);
+        GxXformSetProjection(projection);
+        GxXformSetView(view);
         GxXformSetViewport(minX, maxX, minY, maxY, minZ, maxZ);
         return;
     }
@@ -483,8 +482,8 @@ void CSimpleModel::RenderModel(void* arg) {
         simpleModel->GetScene()->Draw(M2PASS_1);
     }
 
-    g_theGxDevicePtr->XformSetProjection(projection);
-    g_theGxDevicePtr->XformSetView(view);
+    GxXformSetProjection(projection);
+    GxXformSetView(view);
     GxXformSetViewport(minX, maxX, minY, maxY, minZ, maxZ);
     CShaderEffect::UpdateProjMatrix();
 }

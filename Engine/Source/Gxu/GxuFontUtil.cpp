@@ -228,17 +228,18 @@ float ScreenToPixelWidth(int32_t unscaled, float width) {
 // VERIFY: 5c915574 manual
 // OFFSET: 0x006C0BA0
 bool SetProjection() {
-    float minX = g_theGxDevicePtr->m_viewport.x.l;
-    float maxX = g_theGxDevicePtr->m_viewport.x.h;
-    float minY = g_theGxDevicePtr->m_viewport.y.l;
-    float maxY = g_theGxDevicePtr->m_viewport.y.h;
-    float minZ = g_theGxDevicePtr->m_viewport.z.l;
-    float maxZ = g_theGxDevicePtr->m_viewport.z.h;
+    float minX;
+    float maxX;
+    float minY;
+    float maxY;
+    float minZ;
+    float maxZ;
+    GxXformViewport(minX, maxX, minY, maxY, minZ, maxZ);
 
     float offsetX = 0.0f;
     float offsetY = 0.0f;
 
-    if (!g_theGxDevicePtr->Caps().m_pixelCenterOnEdge) {
+    if (!GxCaps().m_pixelCenterOnEdge) {
         offsetX = -0.5f;
         offsetY = 0.5f;
     }
@@ -286,7 +287,7 @@ bool ParseEmbeddedTexture(const char* text, GXUEMBEDDEDTEXTUREINFO* info, float 
     window.minX = 0.0f;
     window.maxY = 0.0f;
     window.maxX = 0.0f;
-    g_theGxDevicePtr->CapsWindowSize(window);
+    GxCapsWindowSize(window);
 
     float windowHeight = window.maxY - window.minY;
 

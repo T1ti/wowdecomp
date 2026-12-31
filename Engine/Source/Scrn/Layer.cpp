@@ -117,7 +117,7 @@ static int32_t CaptureScreen() {
     uint32_t height;
     const CImVector* pixels;
 
-    g_theGxDevicePtr->DeviceReadScreenShot(width, height, pixels);
+    GxDevReadScreenShot(width, height, pixels);
 
     if (pixels && ImageWriterInitialize(s_screenshotDataSize, LAYER_MemAlloc, LAYER_MemFree, 0)) {
         OsCreateDirectory("Screenshots", 0);
@@ -213,10 +213,10 @@ static int32_t OnPaint(const void* data, void* param) {
 
         if (!s_noPresent) {
             if (s_screenshotCallback) {
-                g_theGxDevicePtr->DeviceTakeScreenShot();
+                GxDevTakeScreenShot();
                 GxScenePresent();
                 s_screenshotCallback(CaptureScreen());
-                g_theGxDevicePtr->DeviceClearScreenShot();
+                GxDevClearScreenShot();
                 s_elapsedSec = 0.0f;
                 s_screenshotCallback = nullptr;
 

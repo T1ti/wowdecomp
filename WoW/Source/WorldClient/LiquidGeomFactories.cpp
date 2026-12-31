@@ -124,23 +124,21 @@ void Liquid::CMeshGeomFactory::GetBuffers(EGxVertexBufferFormat vtxFormat, CGxBu
 #endif
 
     if (!(*vtxBuffer)->m_hasData || !(*vtxBuffer)->m_valid || !(*idxBuffer)->m_hasData || !(*idxBuffer)->m_valid) {
-        char* vtxStream = g_theGxDevicePtr->BufLock(*vtxBuffer);
+        char* vtxStream = GxBufLock(*vtxBuffer);
         STORM_ASSERT(vtxStream);
-        uint16_t* idxStream = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(*idxBuffer));
+        uint16_t* idxStream = reinterpret_cast<uint16_t*>(GxBufLock(*idxBuffer));
         STORM_ASSERT(idxStream);
         uint16_t* indexStart = idxStream;
 
         if (!vtxStream || !idxStream) {
             if (vtxStream) {
                 CGxBuf* buf = *vtxBuffer;
-                g_theGxDevicePtr->BufUnlock(buf, 0);
-                buf->m_hasData = 1;
+                GxBufUnlock(buf, 0);
             }
 
             if (idxStream) {
                 CGxBuf* buf = *idxBuffer;
-                g_theGxDevicePtr->BufUnlock(buf, 0);
-                buf->m_hasData = 1;
+                GxBufUnlock(buf, 0);
             }
 
             return;
@@ -184,13 +182,11 @@ void Liquid::CMeshGeomFactory::GetBuffers(EGxVertexBufferFormat vtxFormat, CGxBu
         STORM_ASSERT(vtxCnt <= vtxBufferSize);
 
         CGxBuf* buf = *vtxBuffer;
-        g_theGxDevicePtr->BufUnlock(buf, 0);
-        buf->m_hasData = 1;
+        GxBufUnlock(buf, 0);
 
         if (idxStream) {
             buf = *idxBuffer;
-            g_theGxDevicePtr->BufUnlock(buf, 0);
-            buf->m_hasData = 1;
+            GxBufUnlock(buf, 0);
         }
 
         CGxBatch* meshBatch = this->m_batch;
@@ -313,7 +309,7 @@ void Liquid::CChunkGeomFactory::GetBuffers(EGxVertexBufferFormat vtxFormat, CGxB
     CGxBuf* vb = *vertexBuf;
 
     if (!vb->m_hasData || !vb->m_valid) {
-        char* data = g_theGxDevicePtr->BufLock(vb);
+        char* data = GxBufLock(vb);
 
         if (data) {
             uint32_t stride = GxVertexSize(vtxFormat);
@@ -349,8 +345,7 @@ void Liquid::CChunkGeomFactory::GetBuffers(EGxVertexBufferFormat vtxFormat, CGxB
                 liquid->BuildVertices(&transform, stride, &position, &normal, &color, &texCoord1, &texCoord0);
             }
 
-            g_theGxDevicePtr->BufUnlock(vb, 0);
-            vb->m_hasData = 1;
+            GxBufUnlock(vb, 0);
         }
     }
 
@@ -363,7 +358,7 @@ void Liquid::CChunkGeomFactory::GetBuffers(EGxVertexBufferFormat vtxFormat, CGxB
         batch->m_minIndex = 0;
         batch->m_maxIndex = vertexCount - 1;
 
-        uint16_t* indices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(ib));
+        uint16_t* indices = reinterpret_cast<uint16_t*>(GxBufLock(ib));
         uint16_t baseVertex = 0;
 
         for (uint32_t i = 0; i < this->m_chunks.m_count; i++) {
@@ -371,8 +366,7 @@ void Liquid::CChunkGeomFactory::GetBuffers(EGxVertexBufferFormat vtxFormat, CGxB
             baseVertex += s_vertexCounts.m_data[i];
         }
 
-        g_theGxDevicePtr->BufUnlock(ib, 0);
-        ib->m_hasData = 1;
+        GxBufUnlock(ib, 0);
         this->m_batch = *batch;
     }
 

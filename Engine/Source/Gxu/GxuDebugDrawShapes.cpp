@@ -61,14 +61,13 @@ uint32_t IGxuDebugShapeFactory::CreateVertexBuffer() {
     uint32_t count = this->GetNumVertices();
     this->m_vertexBuffer = s_debugShapeBufferCache.CreateBuffer(this->m_vertexBuffer, GxPoolTarget_Vertex, sizeof(C3Vector), count);
     CGxBuf* buf = s_debugShapeBufferCache.AcquireBuffer(this->m_vertexBuffer);
-    char* data = g_theGxDevicePtr->BufLock(buf);
+    char* data = GxBufLock(buf);
 
     if (data) {
         this->WriteVertices(reinterpret_cast<C3Vector*>(data));
     }
 
-    g_theGxDevicePtr->BufUnlock(buf, 0);
-    buf->m_hasData = 1;
+    GxBufUnlock(buf, 0);
     s_debugShapeBufferCache.ReleaseBuffer(this->m_vertexBuffer);
 
     return this->m_vertexBuffer;
@@ -82,14 +81,13 @@ uint32_t IGxuDebugShapeFactory::CreateIndexBuffer() {
     uint32_t count = this->GetIndexBufferCount();
     this->m_indexBuffer = s_debugShapeBufferCache.CreateBuffer(this->m_indexBuffer, GxPoolTarget_Index, sizeof(uint16_t), count);
     CGxBuf* buf = s_debugShapeBufferCache.AcquireBuffer(this->m_indexBuffer);
-    char* data = g_theGxDevicePtr->BufLock(buf);
+    char* data = GxBufLock(buf);
 
     if (data) {
         this->WriteIndices(reinterpret_cast<uint16_t*>(data));
     }
 
-    g_theGxDevicePtr->BufUnlock(buf, 0);
-    buf->m_hasData = 1;
+    GxBufUnlock(buf, 0);
     s_debugShapeBufferCache.ReleaseBuffer(this->m_indexBuffer);
 
     return this->m_indexBuffer;
@@ -496,19 +494,18 @@ GxuDebugShapeRenderStateBlock::~GxuDebugShapeRenderStateBlock() {
 }
 
 static void ApplyCommonStates(int32_t depthTest) {
-    CGxDevice* device = g_theGxDevicePtr;
-    device->RsPush();
-    device->RsSet(GxRs_DepthTest, depthTest);
-    device->RsSet(GxRs_DepthFunc, static_cast<int32_t>(GxCmp_LEqual));
-    device->RsSet(GxRs_DepthWrite, 0);
-    device->RsSet(GxRs_PolygonOffset, 0);
-    device->RsSet(GxRs_Lighting, 0);
-    device->RsSet(GxRs_ColorWrite, static_cast<int32_t>(GxColorWrite_All));
-    device->RsSet(GxRs_Fog, 0);
-    device->RsSet(GxRs_VertexShader, static_cast<void*>(nullptr));
-    device->RsSet(GxRs_PixelShader, static_cast<void*>(nullptr));
-    device->RsSet(GxRs_Texture0, static_cast<void*>(nullptr));
-    device->RsSet(GxRs_BlendingMode, static_cast<int32_t>(GxBlend_Alpha));
+    GxRsPush();
+    GxRsSet(GxRs_DepthTest, depthTest);
+    GxRsSet(GxRs_DepthFunc, static_cast<int32_t>(GxCmp_LEqual));
+    GxRsSet(GxRs_DepthWrite, 0);
+    GxRsSet(GxRs_PolygonOffset, 0);
+    GxRsSet(GxRs_Lighting, 0);
+    GxRsSet(GxRs_ColorWrite, static_cast<int32_t>(GxColorWrite_All));
+    GxRsSet(GxRs_Fog, 0);
+    GxRsSet(GxRs_VertexShader, static_cast<void*>(nullptr));
+    GxRsSet(GxRs_PixelShader, static_cast<void*>(nullptr));
+    GxRsSet(GxRs_Texture0, static_cast<void*>(nullptr));
+    GxRsSet(GxRs_BlendingMode, static_cast<int32_t>(GxBlend_Alpha));
     GxRsDefault(GxRs_AlphaRef);
 }
 
@@ -533,7 +530,7 @@ void GxuDebugShapeRenderStateBlock::Apply() {
             break;
     }
 
-    g_theGxDevicePtr->RsSet(GxRs_Culling, culling);
+    GxRsSet(GxRs_Culling, culling);
 
     this->m_savedPolygonFill = GxMasterEnable(GxMasterEnable_PolygonFill);
     GxMasterEnableSet(GxMasterEnable_PolygonFill, this->m_fillMode != GXUDEBUGFILL_WIREFRAME);
@@ -541,7 +538,7 @@ void GxuDebugShapeRenderStateBlock::Apply() {
 
 void GxuDebugShapeRenderStateBlock::Restore() {
     GxMasterEnableSet(GxMasterEnable_PolygonFill, this->m_savedPolygonFill);
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 GxuDebugShapeRenderStateBlockNoDepth::GxuDebugShapeRenderStateBlockNoDepth()
@@ -550,11 +547,11 @@ GxuDebugShapeRenderStateBlockNoDepth::GxuDebugShapeRenderStateBlockNoDepth()
 
 void GxuDebugShapeRenderStateBlockNoDepth::Apply() {
     ApplyCommonStates(0);
-    g_theGxDevicePtr->RsSet(GxRs_Culling, 1);
+    GxRsSet(GxRs_Culling, 1);
 }
 
 void GxuDebugShapeRenderStateBlockNoDepth::Restore() {
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // ---- Drawer
@@ -673,16 +670,16 @@ void GxuDebugShapeDrawer::Draw(const TSGrowableArray<GxuDebugShapeObject>& objec
         block->Apply();
 
         if (writeDepth) {
-            g_theGxDevicePtr->RsSet(GxRs_DepthWrite, 1);
+            GxRsSet(GxRs_DepthWrite, 1);
         }
 
         // The color as the material's (the state blocks turn lighting off), inside the block's RsPush.
-        g_theGxDevicePtr->RsSet(GxRs_MatDiffuse, *reinterpret_cast<const int32_t*>(&object.m_color));
-        g_theGxDevicePtr->XformPushAndSet(GxXform_World, world);
+        GxRsSet(GxRs_MatDiffuse, *reinterpret_cast<const int32_t*>(&object.m_color));
+        GxXformPush(GxXform_World, world);
 
         uint32_t numVertices = factory->GetNumVertices();
         GxPrimVertexPtr(vertexBuf, GxVBF_P);
-        g_theGxDevicePtr->PrimIndexPtr(indexBuf);
+        GxPrimIndexPtr(indexBuf);
 
         CGxBatch batch;
         batch.m_primType = GxPrim_Triangles;
@@ -692,14 +689,14 @@ void GxuDebugShapeDrawer::Draw(const TSGrowableArray<GxuDebugShapeObject>& objec
         batch.m_maxIndex = numVertices - 1;
 
         if (depthPrepass) {
-            g_theGxDevicePtr->RsSet(GxRs_ColorWrite, static_cast<int32_t>(GxColorWrite_None));
-            g_theGxDevicePtr->RsSet(GxRs_DepthWrite, 1);
-            g_theGxDevicePtr->Draw(&batch, 1);
-            g_theGxDevicePtr->RsSet(GxRs_ColorWrite, static_cast<int32_t>(GxColorWrite_All));
-            g_theGxDevicePtr->RsSet(GxRs_DepthWrite, 0);
+            GxRsSet(GxRs_ColorWrite, static_cast<int32_t>(GxColorWrite_None));
+            GxRsSet(GxRs_DepthWrite, 1);
+            GxDraw(&batch, 1);
+            GxRsSet(GxRs_ColorWrite, static_cast<int32_t>(GxColorWrite_All));
+            GxRsSet(GxRs_DepthWrite, 0);
         }
 
-        g_theGxDevicePtr->Draw(&batch, 1);
+        GxDraw(&batch, 1);
 
         GxXformPop(GxXform_World);
         block->Restore();
@@ -771,16 +768,16 @@ static void DrawPrimBatches(const TSGrowableArray<T>& objects, GXUDEBUGPHASE pha
 
             GxuDebugShapeRenderStateBlock* block = GxuDebugShapeDrawer::GetStateBlock(static_cast<GXUDEBUGSTYLE>(style));
             block->Apply();
-            g_theGxDevicePtr->RsSet(GxRs_Culling, 0);
+            GxRsSet(GxRs_Culling, 0);
 
             // Port: no bias for GXUDEBUGSTYLE_SURFACE, which stands on its own rather than tracing a surface: a constant
             // bias moves it toward the camera by more the further away it is (the depth buffer's precision falls off).
             if (phase != GXUDEBUGPHASE_NO_DEPTH && style != GXUDEBUGSTYLE_SURFACE) {
-                g_theGxDevicePtr->RsSet(GxRs_PolygonOffset, PRIM_DEPTH_BIAS);
+                GxRsSet(GxRs_PolygonOffset, PRIM_DEPTH_BIAS);
             }
 
             if (phase == GXUDEBUGPHASE_OPAQUE) {
-                g_theGxDevicePtr->RsSet(GxRs_DepthWrite, 1);
+                GxRsSet(GxRs_DepthWrite, 1);
             }
 
             GxPrimVertexPtr(count, s_positions.m_data, sizeof(C3Vector), nullptr, 0, s_colors.m_data, sizeof(CImVector), nullptr, 0, nullptr, 0);
@@ -795,14 +792,14 @@ static void DrawPrimBatches(const TSGrowableArray<T>& objects, GXUDEBUGPHASE pha
 
             // Port: GXUDEBUGSTYLE_SURFACE, the depth pre-pass translucent shapes make (GxuDebugShapeDrawer::Draw).
             if (style == GXUDEBUGSTYLE_SURFACE && phase == GXUDEBUGPHASE_DEPTH_TESTED) {
-                g_theGxDevicePtr->RsSet(GxRs_ColorWrite, static_cast<int32_t>(GxColorWrite_None));
-                g_theGxDevicePtr->RsSet(GxRs_DepthWrite, 1);
-                g_theGxDevicePtr->Draw(&batch, 1);
-                g_theGxDevicePtr->RsSet(GxRs_ColorWrite, static_cast<int32_t>(GxColorWrite_All));
-                g_theGxDevicePtr->RsSet(GxRs_DepthWrite, 0);
+                GxRsSet(GxRs_ColorWrite, static_cast<int32_t>(GxColorWrite_None));
+                GxRsSet(GxRs_DepthWrite, 1);
+                GxDraw(&batch, 1);
+                GxRsSet(GxRs_ColorWrite, static_cast<int32_t>(GxColorWrite_All));
+                GxRsSet(GxRs_DepthWrite, 0);
             }
 
-            g_theGxDevicePtr->Draw(&batch, 1);
+            GxDraw(&batch, 1);
 
             block->Restore();
         }
@@ -816,7 +813,7 @@ void GxuDebugShapeDrawer::DrawPrims(const TSGrowableArray<GxuDebugLineObject>& l
 
     C44Matrix world;
     world.Translate(C3Vector(-viewOrigin.x, -viewOrigin.y, -viewOrigin.z));
-    g_theGxDevicePtr->XformPushAndSet(GxXform_World, world);
+    GxXformPush(GxXform_World, world);
 
     // Lines before translucent triangles of the same phase, so a translucent face in front of a line tints it.
     DrawPrimBatches(lines, phase, false, GxPrim_Lines);

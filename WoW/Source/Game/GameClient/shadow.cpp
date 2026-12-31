@@ -311,13 +311,13 @@ void CWorldScene::RenderStreamingRequestDecal(CM2Model* model, const CAaBox* box
     C33Matrix transpose(rotation.a0, rotation.b0, rotation.c0, rotation.a1, rotation.b1, rotation.c1, rotation.a2, rotation.b2, rotation.c2);
     C44Matrix projection(boundsScale * transpose * localScale);
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_BlendingMode, GxBlend_Mod);
     GxRsDefault(GxRs_AlphaRef);
     GxRsSet(GxRs_Lighting, 0);
     GxRsSet(GxRs_Fog, 0);
     GxRsSet(GxRs_DepthWrite, 0);
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, TextureGetGxTex(s_shadowBlobTexture, 1, nullptr));
+    GxRsSet(GxRs_Texture0, TextureGetGxTex(s_shadowBlobTexture, 1, nullptr));
     GxRsSet(GxRs_FogColor, static_cast<int32_t>(0xFFFFFFFF));
     GxRsSet(GxRs_ColorOp0, GxTexOp_Fade);
     GxRsSet(GxRs_AlphaOp0, GxTexOp_PassThru);
@@ -342,7 +342,7 @@ void CWorldScene::RenderStreamingRequestDecal(CM2Model* model, const CAaBox* box
     color.r = 0xFF;
     color.a = static_cast<uint8_t>(static_cast<int32_t>(alpha * 255.0f + 0.5f));
     ProjectTex::Render2d(bounds, color, &projection, 0.5f, WORLD_QUERY_RENDER_MASK | WORLD_QUERY_LIQUID, PROJECT_TEX_NONE, scale);
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // VERIFY: 5c146ae6 auto
@@ -354,8 +354,8 @@ CGxTex* ProjectTex2dGetModFadeTex() {
 // VERIFY: 04f96856 manual
 // OFFSET: 0x007E2FD0
 static void ProjectTexBuildVertexBuffer(const World::TriData::Batch* triBatch, CGxBatch* batch, uint32_t flags) {
-    CGxBuf* buf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPN), triBatch->indexCount);
-    CGxVertexPN* vertex = reinterpret_cast<CGxVertexPN*>(g_theGxDevicePtr->BufLock(buf));
+    CGxBuf* buf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPN), triBatch->indexCount);
+    CGxVertexPN* vertex = reinterpret_cast<CGxVertexPN*>(GxBufLock(buf));
 
     if (triBatch->heights) {
         for (uint16_t i = 0; i < triBatch->indexCount; i++) {
@@ -402,16 +402,15 @@ static void ProjectTexBuildVertexBuffer(const World::TriData::Batch* triBatch, C
         }
     }
 
-    g_theGxDevicePtr->BufUnlock(buf, 0);
-    buf->m_hasData = 1;
+    GxBufUnlock(buf, 0);
     GxPrimVertexPtr(buf, GxVBF_PN);
 }
 
 // VERIFY: 2dba67bb manual
 // OFFSET: 0x007E32F0
 static void ProjectTexBuildVertexBufferVariant(const World::TriData::Batch* triBatch, CImVector color, CGxBatch* batch, uint32_t flags) {
-    CGxBuf* buf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPC), triBatch->indexCount);
-    CGxVertexPC* vertex = reinterpret_cast<CGxVertexPC*>(g_theGxDevicePtr->BufLock(buf));
+    CGxBuf* buf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPC), triBatch->indexCount);
+    CGxVertexPC* vertex = reinterpret_cast<CGxVertexPC*>(GxBufLock(buf));
 
     if (triBatch->heights) {
         for (uint32_t i = 0; i < triBatch->indexCount; i++) {
@@ -458,24 +457,22 @@ static void ProjectTexBuildVertexBufferVariant(const World::TriData::Batch* triB
         }
     }
 
-    g_theGxDevicePtr->BufUnlock(buf, 0);
-    buf->m_hasData = 1;
+    GxBufUnlock(buf, 0);
     GxPrimVertexPtr(buf, GxVBF_PC);
 }
 
 // VERIFY: 2df38cbe auto
 // OFFSET: 0x007E3580
 static void ProjectTexRenderIndices(const World::TriData::Batch* triBatch) {
-    CGxBuf* buf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, sizeof(uint16_t), triBatch->indexCount);
-    uint16_t* indices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(buf));
+    CGxBuf* buf = GxBufStream(GxPoolTarget_Index, sizeof(uint16_t), triBatch->indexCount);
+    uint16_t* indices = reinterpret_cast<uint16_t*>(GxBufLock(buf));
 
     for (uint32_t i = 0; i < triBatch->indexCount; i++) {
         indices[i] = static_cast<uint16_t>(i);
     }
 
-    g_theGxDevicePtr->BufUnlock(buf, 0);
-    buf->m_hasData = 1;
-    g_theGxDevicePtr->PrimIndexPtr(buf);
+    GxBufUnlock(buf, 0);
+    GxPrimIndexPtr(buf);
 }
 
 // VERIFY: 3c679037 auto
@@ -516,9 +513,9 @@ void ProjectTex2dDrawShaderEffect(const CAaBox& box, const CImVector& color, uin
     CGxAppRenderState* states = g_theGxDevicePtr->m_appRenderStates.m_data;
 
     if (states[GxRs_BlendingMode].mValue.m_data.i[0] == GxBlend_Mod) {
-        g_theGxDevicePtr->RsSet(GxRs_Texture1, ProjectTex2dGetModFadeTex());
+        GxRsSet(GxRs_Texture1, ProjectTex2dGetModFadeTex());
     } else if (!states[GxRs_Texture1].mValue.m_data.i[0]) {
-        g_theGxDevicePtr->RsSet(GxRs_Texture1, ProjectTex2dGetAddFadeTex());
+        GxRsSet(GxRs_Texture1, ProjectTex2dGetAddFadeTex());
     }
 
     float savedOffset = 0.0f;
@@ -559,7 +556,7 @@ void ProjectTex2dDrawShaderEffect(const CAaBox& box, const CImVector& color, uin
     view.d1 = -cameraPos.y;
     view.d2 = -cameraPos.z;
     view.d3 = 1.0f;
-    g_theGxDevicePtr->XformPush(GxXform_World);
+    GxXformPush(GxXform_World);
 
     if (tris) {
         for (uint32_t i = 0; i < World::TriData::nBatches; i++) {
@@ -621,15 +618,15 @@ static void ProjectTexRender2d(const CAaBox& box, const CImVector& color, uint32
         return;
     }
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     CGxAppRenderState* states = g_theGxDevicePtr->m_appRenderStates.m_data;
 
     if (states[GxRs_BlendingMode].mValue.m_data.i[0] == GxBlend_Mod) {
-        g_theGxDevicePtr->RsSet(GxRs_Texture1, ProjectTex2dGetModFadeTex());
+        GxRsSet(GxRs_Texture1, ProjectTex2dGetModFadeTex());
         GxRsSet(GxRs_ColorOp1, GxTexOp_Add);
         GxRsSet(GxRs_AlphaOp1, GxTexOp_Add);
     } else if (!states[GxRs_Texture1].mValue.m_data.i[0]) {
-        g_theGxDevicePtr->RsSet(GxRs_Texture1, ProjectTex2dGetAddFadeTex());
+        GxRsSet(GxRs_Texture1, ProjectTex2dGetAddFadeTex());
         GxRsSet(GxRs_ColorOp1, GxTexOp_Mod);
         GxRsSet(GxRs_AlphaOp1, GxTexOp_Mod);
     }
@@ -674,7 +671,7 @@ static void ProjectTexRender2d(const CAaBox& box, const CImVector& color, uint32
     view.d1 = -cameraPos.y;
     view.d2 = -cameraPos.z;
     view.d3 = 1.0f;
-    g_theGxDevicePtr->XformPush(GxXform_World);
+    GxXformPush(GxXform_World);
 
     if (tris) {
         for (uint32_t i = 0; i < World::TriData::nBatches; i++) {
@@ -717,7 +714,7 @@ static void ProjectTexRender2d(const CAaBox& box, const CImVector& color, uint32
     }
 
     GxXformPop(GxXform_World);
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // VERIFY: 5f932eb3 manual
@@ -726,8 +723,8 @@ void ProjectTex::Render2d(const CAaBox& box, const CImVector& color, const C44Ma
     C44Matrix texMatrix;
     C44Matrix fadeMatrix;
     ProjectTex2dMakeMatrices(texMatrix, fadeMatrix, box, matrix, fade, 0);
-    g_theGxDevicePtr->XformPushAndSet(GxXform_Tex0, texMatrix);
-    g_theGxDevicePtr->XformPushAndSet(GxXform_Tex1, fadeMatrix);
+    GxXformPush(GxXform_Tex0, texMatrix);
+    GxXformPush(GxXform_Tex1, fadeMatrix);
     ProjectTexRender2d(box, color, queryFlags, renderFlags, polygonOffset);
     GxXformPop(GxXform_Tex0);
     GxXformPop(GxXform_Tex1);

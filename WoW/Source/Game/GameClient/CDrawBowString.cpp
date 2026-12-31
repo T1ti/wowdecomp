@@ -16,10 +16,10 @@ void CDrawBowString::DrawBowString(CM2Model* model, const CM2Lighting* lighting,
         return;
     }
 
-    CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPC), 3);
-    CGxVertexPC* vertices = reinterpret_cast<CGxVertexPC*>(g_theGxDevicePtr->BufLock(vertexBuf));
-    CGxBuf* indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, sizeof(uint16_t), 4);
-    uint16_t* indices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(indexBuf));
+    CGxBuf* vertexBuf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPC), 3);
+    CGxVertexPC* vertices = reinterpret_cast<CGxVertexPC*>(GxBufLock(vertexBuf));
+    CGxBuf* indexBuf = GxBufStream(GxPoolTarget_Index, sizeof(uint16_t), 4);
+    uint16_t* indices = reinterpret_cast<uint16_t*>(GxBufLock(indexBuf));
 
     const C3Vector& ambient = lighting->m_sunAmbient;
 
@@ -29,7 +29,7 @@ void CDrawBowString::DrawBowString(CM2Model* model, const CM2Lighting* lighting,
     color.g = static_cast<uint8_t>(static_cast<int32_t>(ambient.y > 0.0f ? (ambient.y < 1.0f ? ambient.y * 255.0f + 0.5f : 255.0f) : 0.0f));
     color.r = static_cast<uint8_t>(static_cast<int32_t>(ambient.x > 0.0f ? (ambient.x < 1.0f ? ambient.x * 255.0f + 0.5f : 255.0f) : 0.0f));
 
-    if (g_theGxDevicePtr->Caps().m_colorFormat == GxCF_rgba) {
+    if (GxCaps().m_colorFormat == GxCF_rgba) {
         CImVector swapped;
         swapped.a = 0xFF;
         swapped.r = color.b;
@@ -67,7 +67,7 @@ void CDrawBowString::DrawBowString(CM2Model* model, const CM2Lighting* lighting,
     indices[3] = 1;
 
     GxBufUnlock(indexBuf, 0);
-    g_theGxDevicePtr->PrimIndexPtr(indexBuf);
+    GxPrimIndexPtr(indexBuf);
     GxBufUnlock(vertexBuf, 0);
     GxPrimVertexPtr(vertexBuf, GxVBF_PC);
 
@@ -80,7 +80,7 @@ void CDrawBowString::DrawBowString(CM2Model* model, const CM2Lighting* lighting,
     batch.m_count = 4;
     batch.m_minIndex = 0;
     batch.m_maxIndex = 2;
-    g_theGxDevicePtr->Draw(&batch, 1);
+    GxDraw(&batch, 1);
 }
 
 // VERIFY: 2e010a3c manual

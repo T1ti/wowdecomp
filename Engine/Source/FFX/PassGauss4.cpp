@@ -13,7 +13,7 @@ PassGauss4::PassGauss4(FFX::Tex** inputs, uint32_t count, FFX::Tex* output, EGxB
         this->m_shaderIndex = FFX::SHADER_TEXCOORD::RECTANGLE_COORDS;
     }
 
-    g_theGxDevicePtr->ShaderCreate(this->m_shaders, GxSh_Pixel, "Shaders\\Pixel", "FFXGauss4", sizeof(this->m_shaders) / sizeof(this->m_shaders[0]));
+    GxShaderCreate(this->m_shaders, GxSh_Pixel, "Shaders\\Pixel", "FFXGauss4", sizeof(this->m_shaders) / sizeof(this->m_shaders[0]));
 }
 
 // VERIFY: 1148e3de manual
@@ -21,7 +21,7 @@ PassGauss4::PassGauss4(FFX::Tex** inputs, uint32_t count, FFX::Tex* output, EGxB
 PassGauss4::~PassGauss4() {
     for (uint32_t i = 0; i < sizeof(this->m_shaders) / sizeof(this->m_shaders[0]); i++) {
         if (this->m_shaders[i]) {
-            g_theGxDevicePtr->ShaderDestroy(this->m_shaders[i]);
+            GxShaderDestroy(this->m_shaders[i]);
         }
     }
 }
@@ -58,7 +58,7 @@ void PassGauss4::Execute() {
     FFX::SetupGeo_Quad(this->m_output->size, this->m_inputs[0]->size, this->m_inputs[0]->texSize, FFX::s_gridPos, FFX::s_gridTex, this->m_flip);
     g_theGxDevicePtr->PrimVertexMask(0x3D1);
     FFX::SetupIB();
-    g_theGxDevicePtr->RsSet(GxRs_PixelShader, this->m_shaders[this->m_shaderIndex]);
+    GxRsSet(GxRs_PixelShader, this->m_shaders[this->m_shaderIndex]);
 
     CImVector white;
     white.b = 0xFF;
@@ -70,22 +70,22 @@ void PassGauss4::Execute() {
     GxRenderTargetSet(GxBuffers_Color, TextureGetGxTex(FFX::s_quart[1].texture, 1, nullptr), 0);
     GxXformSetViewport(0.0f, static_cast<float>(FFX::s_quart[1].size.x) / FFX::s_quart[1].texSize.x, 0.0f, static_cast<float>(FFX::s_quart[1].size.y) / FFX::s_quart[1].texSize.y, 0.0f, 1.0f);
 
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, TextureGetGxTex(this->m_inputs[0]->texture, 1, nullptr));
-    g_theGxDevicePtr->RsSet(GxRs_Texture1, TextureGetGxTex(this->m_inputs[0]->texture, 1, nullptr));
-    g_theGxDevicePtr->RsSet(GxRs_Texture2, TextureGetGxTex(this->m_inputs[0]->texture, 1, nullptr));
-    g_theGxDevicePtr->RsSet(GxRs_Texture3, TextureGetGxTex(this->m_inputs[0]->texture, 1, nullptr));
-    g_theGxDevicePtr->Draw(&FFX::s_quadBatch, 1);
+    GxRsSet(GxRs_Texture0, TextureGetGxTex(this->m_inputs[0]->texture, 1, nullptr));
+    GxRsSet(GxRs_Texture1, TextureGetGxTex(this->m_inputs[0]->texture, 1, nullptr));
+    GxRsSet(GxRs_Texture2, TextureGetGxTex(this->m_inputs[0]->texture, 1, nullptr));
+    GxRsSet(GxRs_Texture3, TextureGetGxTex(this->m_inputs[0]->texture, 1, nullptr));
+    GxDraw(&FFX::s_quadBatch, 1);
 
     FFX::SetupVB_PCT4(FFX::s_gridPos, white, FFX::s_gridTex, vertical, this->m_inputs[0]->texelSize);
 
     GxRenderTargetSet(GxBuffers_Color, TextureGetGxTex(this->m_output->texture, 1, nullptr), 0);
     GxXformSetViewport(0.0f, static_cast<float>(this->m_output->size.x) / this->m_output->texSize.x, 0.0f, static_cast<float>(this->m_output->size.y) / this->m_output->texSize.y, 0.0f, 1.0f);
 
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, TextureGetGxTex(FFX::s_quart[1].texture, 1, nullptr));
-    g_theGxDevicePtr->RsSet(GxRs_Texture1, TextureGetGxTex(FFX::s_quart[1].texture, 1, nullptr));
-    g_theGxDevicePtr->RsSet(GxRs_Texture2, TextureGetGxTex(FFX::s_quart[1].texture, 1, nullptr));
-    g_theGxDevicePtr->RsSet(GxRs_Texture3, TextureGetGxTex(FFX::s_quart[1].texture, 1, nullptr));
-    g_theGxDevicePtr->Draw(&FFX::s_quadBatch, 1);
+    GxRsSet(GxRs_Texture0, TextureGetGxTex(FFX::s_quart[1].texture, 1, nullptr));
+    GxRsSet(GxRs_Texture1, TextureGetGxTex(FFX::s_quart[1].texture, 1, nullptr));
+    GxRsSet(GxRs_Texture2, TextureGetGxTex(FFX::s_quart[1].texture, 1, nullptr));
+    GxRsSet(GxRs_Texture3, TextureGetGxTex(FFX::s_quart[1].texture, 1, nullptr));
+    GxDraw(&FFX::s_quadBatch, 1);
 
     FFX::SetupReset();
 }

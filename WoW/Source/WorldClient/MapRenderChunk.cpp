@@ -159,12 +159,12 @@ void CMapRenderChunk::Destroy() {
     CMapRenderChunk::s_bPoolsDirty = 1;
 
     if (CMapRenderChunk::s_gxVertexPool) {
-        g_theGxDevicePtr->PoolDestroy(CMapRenderChunk::s_gxVertexPool);
+        GxPoolDestroy(CMapRenderChunk::s_gxVertexPool);
         CMapRenderChunk::s_gxVertexPool = nullptr;
     }
 
     if (CMapRenderChunk::s_gxIndexPool) {
-        g_theGxDevicePtr->PoolDestroy(CMapRenderChunk::s_gxIndexPool);
+        GxPoolDestroy(CMapRenderChunk::s_gxIndexPool);
         CMapRenderChunk::s_gxIndexPool = nullptr;
     }
 }
@@ -200,9 +200,7 @@ void CMapRenderChunk::DestroyBufs() {
             if (buf->m_vertexBuf) {
                 CGxBuf* vertexBuf = buf->m_vertexBuf;
 
-                if (vertexBuf != g_theGxDevicePtr->BufStream(vertexBuf->m_pool->m_target, 0, 0)) {
-                    g_theGxDevicePtr->BufDestroy(vertexBuf);
-                }
+                GxBufDestroy(vertexBuf);
 
                 buf->m_vertexBuf = nullptr;
             }
@@ -210,9 +208,7 @@ void CMapRenderChunk::DestroyBufs() {
             if (buf->m_indexBuf) {
                 CGxBuf* indexBuf = buf->m_indexBuf;
 
-                if (indexBuf != g_theGxDevicePtr->BufStream(indexBuf->m_pool->m_target, 0, 0)) {
-                    g_theGxDevicePtr->BufDestroy(indexBuf);
-                }
+                GxBufDestroy(indexBuf);
 
                 buf->m_indexBuf = nullptr;
             }
@@ -368,7 +364,7 @@ void CMapRenderChunk::CreateLayer(CMapArea* area, SMLayer* layer, int32_t checkD
         this->m_layerFlags |= RENDER_FLAGS::FLAG_UNLIT_LAYERS;
     }
 
-    if (g_theGxDevicePtr->Caps().m_texTarget[1] && g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Vertex] && g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Pixel] && (renderLayer->flags & SMLayer::LAYER_FLAGS::USE_CUBE_MAP_REFLECTION)) {
+    if (GxCaps().m_texTarget[1] && GxCaps().m_shaderTargets[GxSh_Vertex] && GxCaps().m_shaderTargets[GxSh_Pixel] && (renderLayer->flags & SMLayer::LAYER_FLAGS::USE_CUBE_MAP_REFLECTION)) {
         this->m_layerFlags |= RENDER_FLAGS::FLAG_ENV_MAP;
     }
 
@@ -399,8 +395,8 @@ CMapChunkBuf* CMapRenderChunk::AllocBuf(int32_t flags, CMapRenderChunk* renderCh
         }
 
         uint32_t stride = CMapRenderChunk::s_gxBufVertexFormat == GxVBF_PNC ? sizeof(CGxVertexPNC) : sizeof(CGxVertexPN);
-        buf->m_vertexBuf = g_theGxDevicePtr->BufCreate(CMapRenderChunk::s_gxVertexPool, stride, TERRAIN_RENDER_BATCH_VERTEX_COUNT, TERRAIN_CHUNK_VERTEX_COUNT * stride * block->m_vertexCount);
-        buf->m_indexBuf = g_theGxDevicePtr->BufCreate(CMapRenderChunk::s_gxIndexPool, 2, TERRAIN_RENDER_BATCH_INDEX_COUNT, TERRAIN_RENDER_BATCH_INDEX_COUNT * block->m_vertexCount);
+        buf->m_vertexBuf = GxBufCreate(CMapRenderChunk::s_gxVertexPool, stride, TERRAIN_RENDER_BATCH_VERTEX_COUNT, TERRAIN_CHUNK_VERTEX_COUNT * stride * block->m_vertexCount);
+        buf->m_indexBuf = GxBufCreate(CMapRenderChunk::s_gxIndexPool, 2, TERRAIN_RENDER_BATCH_INDEX_COUNT, TERRAIN_RENDER_BATCH_INDEX_COUNT * block->m_vertexCount);
         return buf;
     }
 
@@ -435,8 +431,8 @@ CMapChunkBuf* CMapRenderChunk::AllocBuf(int32_t flags, CMapRenderChunk* renderCh
 
     for (int32_t i = 0; i < 2; i++) {
         buf = &block->m_bufs[i];
-        buf->m_vertexBuf = g_theGxDevicePtr->BufCreate(CMapRenderChunk::s_gxVertexPool, stride, TERRAIN_CHUNK_VERTEX_COUNT, TERRAIN_CHUNK_VERTEX_COUNT * stride * (block->m_vertexCount + i));
-        buf->m_indexBuf = g_theGxDevicePtr->BufCreate(CMapRenderChunk::s_gxIndexPool, 2, TERRAIN_INDEX_COUNT_PER_CHUNK, TERRAIN_RENDER_BATCH_INDEX_COUNT * (block->m_vertexCount + i));
+        buf->m_vertexBuf = GxBufCreate(CMapRenderChunk::s_gxVertexPool, stride, TERRAIN_CHUNK_VERTEX_COUNT, TERRAIN_CHUNK_VERTEX_COUNT * stride * (block->m_vertexCount + i));
+        buf->m_indexBuf = GxBufCreate(CMapRenderChunk::s_gxIndexPool, 2, TERRAIN_INDEX_COUNT_PER_CHUNK, TERRAIN_RENDER_BATCH_INDEX_COUNT * (block->m_vertexCount + i));
         buf->m_batchFlags = 0;
         buf->m_renderChunk = nullptr;
 
@@ -473,15 +469,11 @@ void CMapRenderChunk::PurgeChunkBufBlocks() {
             STORM_ASSERT(buf->m_renderChunk == NULL);
             CGxBuf* vertexBuf = buf->m_vertexBuf;
 
-            if (vertexBuf && vertexBuf != g_theGxDevicePtr->BufStream(vertexBuf->m_pool->m_target, 0, 0)) {
-                g_theGxDevicePtr->BufDestroy(vertexBuf);
-            }
+            GxBufDestroy(vertexBuf);
 
             CGxBuf* indexBuf = buf->m_indexBuf;
 
-            if (indexBuf && indexBuf != g_theGxDevicePtr->BufStream(indexBuf->m_pool->m_target, 0, 0)) {
-                g_theGxDevicePtr->BufDestroy(indexBuf);
-            }
+            GxBufDestroy(indexBuf);
 
             buf->m_vertexBuf = nullptr;
             buf->m_indexBuf = nullptr;
@@ -627,8 +619,8 @@ void CMapRenderChunk::UpdatePools() {
     CMapRenderChunk::s_pnEstimateIndex = TERRAIN_INDEX_COUNT_PER_CHUNK * count;
 
     uint32_t stride = CMapRenderChunk::s_gxBufVertexFormat == GxVBF_PNC ? sizeof(CGxVertexPNC) : sizeof(CGxVertexPN);
-    CMapRenderChunk::s_gxVertexPool = g_theGxDevicePtr->PoolCreate(GxPoolTarget_Vertex, GxPoolUsage_Dynamic, CMapRenderChunk::s_pnEstimateVertex * stride, GxPoolHintBit_Unk3, "CMapRenderChunk_vtx");
-    CMapRenderChunk::s_gxIndexPool = g_theGxDevicePtr->PoolCreate(GxPoolTarget_Index, GxPoolUsage_Dynamic, CMapRenderChunk::s_pnEstimateIndex * 2, GxPoolHintBit_Unk3, "CMapRenderChunk_idx");
+    CMapRenderChunk::s_gxVertexPool = GxPoolCreate(GxPoolTarget_Vertex, GxPoolUsage_Dynamic, CMapRenderChunk::s_pnEstimateVertex * stride, GxPoolHintBit_Unk3, "CMapRenderChunk_vtx");
+    CMapRenderChunk::s_gxIndexPool = GxPoolCreate(GxPoolTarget_Index, GxPoolUsage_Dynamic, CMapRenderChunk::s_pnEstimateIndex * 2, GxPoolHintBit_Unk3, "CMapRenderChunk_idx");
 
     CMapRenderChunk::s_chunkBlockArray.SetCount(count / 2);
 
@@ -1802,7 +1794,7 @@ void CMapRenderChunk::RenderZoneDebug() {
     // 0.9.1 reference: the head of CMapChunk::RenderLayers (0x002B3FEC) drew such a chunk in plain white, lit and
     // untextured (material diffuse 0xFFFFFFFF, no textures, no pixel shader). Same here, through the fixed-function
     // pipeline (RenderChunksZoneDebug has unbound the terrain shaders).
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
 
     // RenderSetup(0) sets the world transform for vertices relative to m_vec1, but with the terrain vertex shaders
     // the chunk vertices are world positions (CMapRenderChunk::CreateVerticesWorld).
@@ -1822,10 +1814,10 @@ void CMapRenderChunk::RenderZoneDebug() {
     GxRsSet(GxRs_MatDiffuse, static_cast<int32_t>(0xFFFFFFFF));
     GxRsSet(GxRs_BlendingMode, GxBlend_Opaque);
     GxRsDefault(GxRs_AlphaRef);
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, static_cast<void*>(nullptr));
-    g_theGxDevicePtr->RsSet(GxRs_Texture1, static_cast<void*>(nullptr));
-    g_theGxDevicePtr->Draw(&this->m_batch, 1);
+    GxRsSet(GxRs_Texture0, static_cast<void*>(nullptr));
+    GxRsSet(GxRs_Texture1, static_cast<void*>(nullptr));
+    GxDraw(&this->m_batch, 1);
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 #endif
 }

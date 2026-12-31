@@ -247,8 +247,8 @@ static void BuildTiles() {
 // VERIFY: b60ab174 auto
 // OFFSET: 0x0040B2B0
 void LoadingScreenInitialize() {
-    g_theGxDevicePtr->ShaderCreate(s_vertexShader, GxSh_Vertex, "Shaders\\Vertex", "UI", 2);
-    g_theGxDevicePtr->ShaderCreate(s_pixelShader, GxSh_Pixel, "Shaders\\Pixel", "UI", 1);
+    GxShaderCreate(s_vertexShader, GxSh_Vertex, "Shaders\\Vertex", "UI", 2);
+    GxShaderCreate(s_pixelShader, GxSh_Pixel, "Shaders\\Pixel", "UI", 1);
     s_shipInfo.Initialize(&g_taxiPathNodeDB, g_taxiPathDB.GetMaxID() + 1);
     BuildTiles();
 }
@@ -385,7 +385,7 @@ static bool PaintSimpleBackground() {
     *reinterpret_cast<uint32_t*>(&color) = COLOR_WHITE_ARGB;
 
     GxPrimLockVertexPtrs(4, vertices, sizeof(C3Vector), nullptr, 0, &color, 0, nullptr, 0, s_texCoord, sizeof(C2Vector), nullptr, 0);
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, TextureGetGxTex(s_simpleBackgroundTexture, 1, nullptr));
+    GxRsSet(GxRs_Texture0, TextureGetGxTex(s_simpleBackgroundTexture, 1, nullptr));
     GxDrawLockedElements(GxPrim_TriangleStrip, 4, s_indices);
     GxPrimUnlockVertexPtrs();
     GxuFontRenderBatch(s_batch);
@@ -405,7 +405,7 @@ static bool PaintBackgroundImage() {
 
     for (uint32_t i = 0; i < 12; i++) {
         GxPrimLockVertexPtrs(4, s_tileVertices[i], sizeof(C3Vector), nullptr, 0, &color, 0, nullptr, 0, s_tileTexCoords[i], sizeof(C2Vector), nullptr, 0);
-        g_theGxDevicePtr->RsSet(GxRs_Texture0, TextureGetGxTex(s_dynamicBackgroundTextures[i], 1, nullptr));
+        GxRsSet(GxRs_Texture0, TextureGetGxTex(s_dynamicBackgroundTextures[i], 1, nullptr));
         GxDrawLockedElements(GxPrim_TriangleStrip, 4, s_indices);
         GxPrimUnlockVertexPtrs();
     }
@@ -453,7 +453,7 @@ static void PaintLoadingBar(const BackgroundImage* images, int32_t count, HTEXTU
         color.a = 0xFF;
 
         GxPrimLockVertexPtrs(4, vertices, sizeof(C3Vector), nullptr, 0, &color, 0, nullptr, 0, s_texCoord, sizeof(C2Vector), nullptr, 0);
-        g_theGxDevicePtr->RsSet(GxRs_Texture0, TextureGetGxTex(textures[i], 1, nullptr));
+        GxRsSet(GxRs_Texture0, TextureGetGxTex(textures[i], 1, nullptr));
         GxDrawLockedElements(GxPrim_TriangleStrip, 4, s_indices);
         GxPrimUnlockVertexPtrs();
     }
@@ -590,16 +590,16 @@ static void LoadingScreenPaint(void* param, const RECTF* rect, const RECTF* visi
     C44Matrix view;
     C44Matrix projection;
     GxuXformCreateOrtho(0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 500.0f, projection);
-    g_theGxDevicePtr->XformSetView(view);
-    g_theGxDevicePtr->XformSetProjection(projection);
+    GxXformSetView(view);
+    GxXformSetProjection(projection);
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
 
     C44Matrix transform;
 
     if (s_vertexShader[0]->Valid() && s_pixelShader[0]->Valid()) {
-        g_theGxDevicePtr->RsSet(GxRs_VertexShader, s_vertexShader[0]);
-        g_theGxDevicePtr->RsSet(GxRs_PixelShader, s_pixelShader[0]);
+        GxRsSet(GxRs_VertexShader, s_vertexShader[0]);
+        GxRsSet(GxRs_PixelShader, s_pixelShader[0]);
         GxXformViewProjNativeTranspose(transform);
         GxShaderConstantsSet(GxSh_Vertex, 0, &transform.a0, 4);
     } else {
@@ -618,7 +618,7 @@ static void LoadingScreenPaint(void* param, const RECTF* rect, const RECTF* visi
         PaintLoadingBar(s_textureInfo, 2, s_textures);
     }
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
     GxXformSetViewport(minX, maxX, minY, maxY, minZ, maxZ);
 }
 
@@ -875,12 +875,12 @@ void LoadingScreenShutdown() {
 
     for (uint32_t i = 0; i < sizeof(s_vertexShader) / sizeof(s_vertexShader[0]); i++) {
         if (s_vertexShader[i]) {
-            g_theGxDevicePtr->ShaderDestroy(s_vertexShader[i]);
+            GxShaderDestroy(s_vertexShader[i]);
         }
     }
 
     if (s_pixelShader[0]) {
-        g_theGxDevicePtr->ShaderDestroy(s_pixelShader[0]);
+        GxShaderDestroy(s_pixelShader[0]);
     }
 }
 
@@ -977,16 +977,16 @@ static void LoadingScreenMiniPaint(void* param, const RECTF* rect, const RECTF* 
     C44Matrix view;
     C44Matrix projection;
     GxuXformCreateOrtho(0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 500.0f, projection);
-    g_theGxDevicePtr->XformSetView(view);
-    g_theGxDevicePtr->XformSetProjection(projection);
+    GxXformSetView(view);
+    GxXformSetProjection(projection);
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
 
     C44Matrix transform;
 
     if (s_vertexShader[0]->Valid() && s_pixelShader[0]->Valid()) {
-        g_theGxDevicePtr->RsSet(GxRs_VertexShader, s_vertexShader[0]);
-        g_theGxDevicePtr->RsSet(GxRs_PixelShader, s_pixelShader[0]);
+        GxRsSet(GxRs_VertexShader, s_vertexShader[0]);
+        GxRsSet(GxRs_PixelShader, s_pixelShader[0]);
         GxXformViewProjNativeTranspose(transform);
         GxShaderConstantsSet(GxSh_Vertex, 0, &transform.a0, 4);
     } else {
@@ -995,7 +995,7 @@ static void LoadingScreenMiniPaint(void* param, const RECTF* rect, const RECTF* 
 
     GxRsSet(GxRs_Fog, 0);
     PaintLoadingBar(s_miniTextureInfo, 2, s_miniTextures);
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
     GxXformSetViewport(minX, maxX, minY, maxY, minZ, maxZ);
 }
 
@@ -1158,7 +1158,7 @@ void PaintDynamicLoadingBar() {
     index[10] = 7;
     index[11] = 6;
 
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, TextureGetGxTex(s_dynamicElementsTexture, 1, nullptr));
+    GxRsSet(GxRs_Texture0, TextureGetGxTex(s_dynamicElementsTexture, 1, nullptr));
     GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
     GxRsDefault(GxRs_AlphaRef);
 

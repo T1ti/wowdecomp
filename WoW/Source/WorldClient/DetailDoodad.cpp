@@ -126,8 +126,8 @@ static void AcquireBuffers(uint32_t vertexCount, CGxBuf** vtxBufOut, uint32_t in
         (*vtxBufOut)->m_hasData = 0;
         (*indexBuf)->m_hasData = 0;
     } else {
-        *vtxBufOut = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPNCT), vertexCount);
-        *indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, sizeof(uint16_t), indexCount);
+        *vtxBufOut = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPNCT), vertexCount);
+        *indexBuf = GxBufStream(GxPoolTarget_Index, sizeof(uint16_t), indexCount);
 #if defined(WOWDECOMP_ASSERTIONS)
         const CGxBuf* vtxBuf = *vtxBufOut;
         STORM_ASSERT(!GxBufValid(vtxBuf));
@@ -158,14 +158,13 @@ void CDetailDoodad::SetupVertexShader(const C44Matrix& world, uint32_t index) {
 
     const uint32_t idx = DETAILDOODAD_VS_SHADOWS * index + shadow;
     STORM_ASSERT(idx < (DETAILDOODAD_VS_POINT_LIGHTS * DETAILDOODAD_VS_SHADOWS));
-    g_theGxDevicePtr->RsSet(GxRs_VertexShader, CDetailDoodad::s_vertexShader[idx]);
+    GxRsSet(GxRs_VertexShader, CDetailDoodad::s_vertexShader[idx]);
 
     C44Matrix view;
-    CGxMatrixStack& stack = g_theGxDevicePtr->m_xforms[GxXform_View];
-    view = stack.m_mtx[stack.m_level];
+    GxXformView(view);
 
     CDetailDoodad::s_shaderConstants.m_worldView = world * view;
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 0, reinterpret_cast<const float*>(&CDetailDoodad::s_shaderConstants), sizeof(CDetailDoodad::s_shaderConstants) / sizeof(C4Vector));
+    GxShaderConstantsSet(GxSh_Vertex, 0, reinterpret_cast<const float*>(&CDetailDoodad::s_shaderConstants), sizeof(CDetailDoodad::s_shaderConstants) / sizeof(C4Vector));
 }
 
 // VERIFY: f3428d3d manual
@@ -206,7 +205,7 @@ void CDetailDoodad::UpdateAlphaRampTexture(EGxTexCommand command, uint32_t width
 // VERIFY: c5224796 manual
 // OFFSET: 0x007B12B0
 void CDetailDoodadInstBatch::FillIndices() {
-    uint16_t* indices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(this->m_indexBuf));
+    uint16_t* indices = reinterpret_cast<uint16_t*>(GxBufLock(this->m_indexBuf));
     uint32_t index = 0;
     uint32_t base = 0;
 
@@ -225,8 +224,7 @@ void CDetailDoodadInstBatch::FillIndices() {
     }
 
     CGxBuf* buf = this->m_indexBuf;
-    g_theGxDevicePtr->BufUnlock(buf, 0);
-    buf->m_hasData = 1;
+    GxBufUnlock(buf, 0);
 }
 
 // VERIFY: 039ae168 manual
@@ -234,10 +232,8 @@ void CDetailDoodadInstBatch::FillIndices() {
 void CDetailDoodad::InitializeShaderConstants() {
     memset(&CDetailDoodad::s_shaderConstants, 0, sizeof(CDetailDoodad::s_shaderConstants));
 
-    CGxDevice* device = g_theGxDevicePtr;
     C44Matrix view;
-    CGxMatrixStack& stack = device->m_xforms[GxXform_View];
-    view = stack.m_mtx[stack.m_level];
+    GxXformView(view);
 
     SShaderConstants& consts = CDetailDoodad::s_shaderConstants;
     consts.m_worldView = C44Matrix();
@@ -278,7 +274,7 @@ void CDetailDoodad::InitializeShaderConstants() {
         light.m_attenuationW = 0.0f;
     }
 
-    if (g_theGxDevicePtr->MasterEnable(GxMasterEnable_Fog)) {
+    if (GxMasterEnable(GxMasterEnable_Fog)) {
         DayNight::DNInfo* info = DayNight::GetInfo();
         CImVector color = info->fog.color;
         float end = info->fog.end;
@@ -288,15 +284,15 @@ void CDetailDoodad::InitializeShaderConstants() {
         consts.m_fog.z = info->fog.density;
         consts.m_fog.w = 0.0f;
 
-        if (g_theGxDevicePtr->Caps().unk_0134) {
+        if (GxCaps().unk_0134) {
             GxRsSet(GxRs_FogColor, *reinterpret_cast<int32_t*>(&color));
         } else {
             C4Vector fogColor(color);
             fogColor.w = static_cast<float>(static_cast<uint32_t>(CWorld::detailDoodadAlphaRef)) * 255.0f;
-            g_theGxDevicePtr->ShaderConstantsSet(GxSh_Pixel, 2, &fogColor.x, 1);
+            GxShaderConstantsSet(GxSh_Pixel, 2, &fogColor.x, 1);
         }
 
-        if (g_theGxDevicePtr->Caps().unk_0138) {
+        if (GxCaps().unk_0138) {
             GxRsSet(GxRs_Fog, 1);
         }
     } else {
@@ -305,7 +301,7 @@ void CDetailDoodad::InitializeShaderConstants() {
         consts.m_fog.z = 1.0f;
         consts.m_fog.w = 0.0f;
 
-        if (g_theGxDevicePtr->Caps().unk_0138) {
+        if (GxCaps().unk_0138) {
             GxRsSet(GxRs_Fog, 0);
         }
     }
@@ -345,7 +341,7 @@ void CDetailDoodadData::ModelLoadedCallback(CM2Model* model, void* arg) {
 // OFFSET: 0x007B1B50
 void CDetailDoodadInstBatch::FillVertices() {
     CGxBuf* buf = this->m_vertexBuf;
-    CGxVertexPNCT* vertex = reinterpret_cast<CGxVertexPNCT*>(g_theGxDevicePtr->BufLock(buf));
+    CGxVertexPNCT* vertex = reinterpret_cast<CGxVertexPNCT*>(GxBufLock(buf));
 
     C3Vector axis(0.0f, 0.0f, 1.0f);
     C33Matrix basis(1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f);
@@ -383,7 +379,7 @@ void CDetailDoodadInstBatch::FillVertices() {
             color.a = 0xFF;
         }
 
-        if (g_theGxDevicePtr->Caps().m_colorFormat == GxCF_rgba) {
+        if (GxCaps().m_colorFormat == GxCF_rgba) {
             CImVector swapped;
             swapped.a = color.a;
             swapped.g = color.g;
@@ -441,8 +437,7 @@ void CDetailDoodadInstBatch::FillVertices() {
     }
 
     buf = this->m_vertexBuf;
-    g_theGxDevicePtr->BufUnlock(buf, 0);
-    buf->m_hasData = 1;
+    GxBufUnlock(buf, 0);
 }
 
 // VERIFY: a2c3ec0e manual
@@ -519,8 +514,8 @@ void CDetailDoodad::Initialize() {
     if (!(CWorld::enables2 & Enable_VertexShader)) {
         CDetailDoodad::s_bUseShaders = 0;
     } else if (CDetailDoodad::s_bUseShaders) {
-        g_theGxDevicePtr->ShaderCreate(CDetailDoodad::s_vertexShader, GxSh_Vertex, "Shaders\\Vertex", "DetailDoodad", sizeof(CDetailDoodad::s_vertexShader) / sizeof(CDetailDoodad::s_vertexShader[0]));
-        g_theGxDevicePtr->ShaderCreate(CDetailDoodad::s_pixelShader, GxSh_Pixel, "Shaders\\Pixel", "DetailDoodad", sizeof(CDetailDoodad::s_pixelShader) / sizeof(CDetailDoodad::s_pixelShader[0]));
+        GxShaderCreate(CDetailDoodad::s_vertexShader, GxSh_Vertex, "Shaders\\Vertex", "DetailDoodad", sizeof(CDetailDoodad::s_vertexShader) / sizeof(CDetailDoodad::s_vertexShader[0]));
+        GxShaderCreate(CDetailDoodad::s_pixelShader, GxSh_Pixel, "Shaders\\Pixel", "DetailDoodad", sizeof(CDetailDoodad::s_pixelShader) / sizeof(CDetailDoodad::s_pixelShader[0]));
     }
 }
 
@@ -532,20 +527,18 @@ void CDetailDoodad::FreeGxBufMat() {
     for (uint32_t i = 0; i < CDetailDoodad::gxBufFreeList.Count(); i++) {
         CGxBuf* buf = CDetailDoodad::gxBufFreeList[i];
 
-        if (buf && buf != g_theGxDevicePtr->BufStream(buf->m_pool->m_target, 0, 0)) {
-            g_theGxDevicePtr->BufDestroy(buf);
-        }
+        GxBufDestroy(buf);
     }
 
     CDetailDoodad::gxBufFreeList.SetCount(0);
     gxBufCount = 0;
 
     if (CDetailDoodad::gxVtxPool) {
-        g_theGxDevicePtr->PoolDestroy(CDetailDoodad::gxVtxPool);
+        GxPoolDestroy(CDetailDoodad::gxVtxPool);
     }
 
     if (CDetailDoodad::gxIdxPool) {
-        g_theGxDevicePtr->PoolDestroy(CDetailDoodad::gxIdxPool);
+        GxPoolDestroy(CDetailDoodad::gxIdxPool);
     }
 
     CDetailDoodad::s_vtxBufItems = 0;
@@ -586,14 +579,14 @@ void CDetailDoodad::UpdatePools() {
     s_vertexBufferSize = sizeof(CGxVertexPNCT) * vertexItems;
     s_indexBufferSize = sizeof(uint16_t) * indexItems;
 
-    CDetailDoodad::gxVtxPool = g_theGxDevicePtr->PoolCreate(GxPoolTarget_Vertex, GxPoolUsage_Dynamic, 128 * sizeof(CGxVertexPNCT) * vertexItems, GxPoolHintBit_Unk3, "CDetailDoodad_vtx");
-    CDetailDoodad::gxIdxPool = g_theGxDevicePtr->PoolCreate(GxPoolTarget_Index, GxPoolUsage_Dynamic, 128 * sizeof(uint16_t) * indexItems, GxPoolHintBit_Unk0, "CDetailDoodad_idx");
+    CDetailDoodad::gxVtxPool = GxPoolCreate(GxPoolTarget_Vertex, GxPoolUsage_Dynamic, 128 * sizeof(CGxVertexPNCT) * vertexItems, GxPoolHintBit_Unk3, "CDetailDoodad_vtx");
+    CDetailDoodad::gxIdxPool = GxPoolCreate(GxPoolTarget_Index, GxPoolUsage_Dynamic, 128 * sizeof(uint16_t) * indexItems, GxPoolHintBit_Unk0, "CDetailDoodad_idx");
 
     CDetailDoodad::gxBufFreeList.Reserve(256, 0);
 
     for (uint32_t i = 0; i < 256; i += 2) {
-        *CDetailDoodad::gxBufFreeList.New() = g_theGxDevicePtr->BufCreate(CDetailDoodad::gxVtxPool, sizeof(CGxVertexPNCT), CDetailDoodad::s_vtxBufItems, sizeof(CGxVertexPNCT) * CDetailDoodad::s_vtxBufItems * (i >> 1));
-        *CDetailDoodad::gxBufFreeList.New() = g_theGxDevicePtr->BufCreate(CDetailDoodad::gxIdxPool, sizeof(uint16_t), CDetailDoodad::s_idxBufItems, sizeof(uint16_t) * CDetailDoodad::s_idxBufItems * (i >> 1));
+        *CDetailDoodad::gxBufFreeList.New() = GxBufCreate(CDetailDoodad::gxVtxPool, sizeof(CGxVertexPNCT), CDetailDoodad::s_vtxBufItems, sizeof(CGxVertexPNCT) * CDetailDoodad::s_vtxBufItems * (i >> 1));
+        *CDetailDoodad::gxBufFreeList.New() = GxBufCreate(CDetailDoodad::gxIdxPool, sizeof(uint16_t), CDetailDoodad::s_idxBufItems, sizeof(uint16_t) * CDetailDoodad::s_idxBufItems * (i >> 1));
         unk_D1C4E8 += 2;
     }
 
@@ -605,7 +598,7 @@ void CDetailDoodad::UpdatePools() {
 inline void CDetailDoodad::SetPixelShader(uint32_t shadow) {
     const uint32_t idx = DETAILDOODAD_PS_SHADOWS * ((CWorld::enables2 & Enables2::Enable_HwPcf) != 0) + shadow;
     STORM_ASSERT(idx < (DETAILDOODAD_PS_HW_PCF * DETAILDOODAD_PS_SHADOWS));
-    g_theGxDevicePtr->RsSet(GxRs_PixelShader, CDetailDoodad::s_pixelShader[idx]);
+    GxRsSet(GxRs_PixelShader, CDetailDoodad::s_pixelShader[idx]);
 }
 
 // VERIFY: 564457f1 manual
@@ -626,7 +619,7 @@ int32_t CDetailDoodad::InitializeRenderState() {
     GxRsSet(GxRs_ColorOp0, GxTexOp_Mod);
     GxRsSet(GxRs_AlphaOp0, GxTexOp_Mod);
     GxRsSet(GxRs_MatDiffuse, static_cast<int32_t>(0xFFFFFFFF));
-    g_theGxDevicePtr->RsSet(GxRs_Texture1, CDetailDoodad::alphaRampTexture);
+    GxRsSet(GxRs_Texture1, CDetailDoodad::alphaRampTexture);
     GxRsSet(GxRs_ColorOp1, GxTexOp_Mod);
     GxRsSet(GxRs_AlphaOp1, GxTexOp_Mod);
     GxRsSet(GxRs_TexGen1, GxTexGen_View);
@@ -751,8 +744,8 @@ void CDetailDoodadInstBatch::Draw() {
         this->FillIndices();
     }
 
-    g_theGxDevicePtr->PrimIndexPtr(this->m_indexBuf);
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
+    GxPrimIndexPtr(this->m_indexBuf);
+    GxRsSet(GxRs_Texture0, gxTex);
 
     CGxBatch batch;
     batch.m_primType = GxPrim_Triangles;
@@ -760,7 +753,7 @@ void CDetailDoodadInstBatch::Draw() {
     batch.m_count = this->m_indexCount;
     batch.m_minIndex = 0;
     batch.m_maxIndex = static_cast<uint16_t>(this->m_vertexCount - 1);
-    g_theGxDevicePtr->Draw(&batch, 1);
+    GxDraw(&batch, 1);
 }
 
 // VERIFY: 84475972 auto
@@ -783,13 +776,13 @@ void CDetailDoodad::Destroy() {
 
     for (uint32_t i = 0; i < sizeof(CDetailDoodad::s_vertexShader) / sizeof(CDetailDoodad::s_vertexShader[0]); i++) {
         if (CDetailDoodad::s_vertexShader[i]) {
-            g_theGxDevicePtr->ShaderDestroy(CDetailDoodad::s_vertexShader[i]);
+            GxShaderDestroy(CDetailDoodad::s_vertexShader[i]);
         }
     }
 
     for (uint32_t i = 0; i < sizeof(CDetailDoodad::s_pixelShader) / sizeof(CDetailDoodad::s_pixelShader[0]); i++) {
         if (CDetailDoodad::s_pixelShader[i]) {
-            g_theGxDevicePtr->ShaderDestroy(CDetailDoodad::s_pixelShader[i]);
+            GxShaderDestroy(CDetailDoodad::s_pixelShader[i]);
         }
     }
 }

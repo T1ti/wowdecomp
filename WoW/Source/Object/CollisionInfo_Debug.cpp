@@ -225,12 +225,12 @@ void RenderCollisionInfo() {
         return;
     }
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_PolygonOffset, 1.0f);
 
     C44Matrix matrix;
     matrix.Translate(C3Vector(-CWorldScene::s_activeWorldView.x, -CWorldScene::s_activeWorldView.y, -CWorldScene::s_activeWorldView.z));
-    g_theGxDevicePtr->XformPushAndSet(GxXform_World, matrix);
+    GxXformPush(GxXform_World, matrix);
 
     GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
     GxRsDefault(GxRs_AlphaRef);
@@ -269,7 +269,7 @@ void RenderCollisionInfo() {
         batch.m_primType = GxPrim_Triangles;
         batch.m_start = 0;
         batch.m_minIndex = 0;
-        g_theGxDevicePtr->Draw(&batch, 1);
+        GxDraw(&batch, 1);
     }
 
     if (s_debugLineIndices.Count()) {
@@ -283,11 +283,11 @@ void RenderCollisionInfo() {
         batch.m_primType = GxPrim_Lines;
         batch.m_start = 0;
         batch.m_minIndex = 0;
-        g_theGxDevicePtr->Draw(&batch, 1);
+        GxDraw(&batch, 1);
     }
 
     GxXformPop(GxXform_World);
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // 0.5.3 reference: CMovement::ShowCollisionBox (0x004D2700), called from CMovement::CollideRequestMove.

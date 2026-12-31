@@ -890,7 +890,7 @@ void CSimpleMovieFrame::Render() {
     // STATIC: 0x00DCE3F8
     static C2Vector s_texCoords[4] = { C2Vector(0.0f, 0.0f), C2Vector(1.0f, 0.0f), C2Vector(0.0f, 1.0f), C2Vector(1.0f, 1.0f) };
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
 
     GxRsSet(GxRs_Lighting, 0);
     GxRsSet(GxRs_Fog, 0);
@@ -913,7 +913,7 @@ void CSimpleMovieFrame::Render() {
         GxPrimUnlockVertexPtrs();
     }
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
     GxXformSetViewport(minX, maxX, minY, maxY, minZ, maxZ);
 }
 

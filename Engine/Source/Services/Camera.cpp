@@ -56,14 +56,14 @@ void CAngle::Set_(const float& angle) {
 void CCamera::SetupWorldProjection(const CRect& projectionRect, uint32_t flags) {
     C44Matrix projection;
     GxuXformCreateProjection_SG(this->m_fov.m_data, (projectionRect.maxX - projectionRect.minX) / (projectionRect.maxY - projectionRect.minY), this->m_zNear.m_data, this->m_zFar.m_data, projection);
-    g_theGxDevicePtr->XformSetProjection(projection);
+    GxXformSetProjection(projection);
 
     C44Matrix view;
     C3Vector eye(0.0f, 0.0f, 0.0f);
     C3Vector target(this->m_target.m_data.x - this->m_position.m_data.x, this->m_target.m_data.y - this->m_position.m_data.y, this->m_target.m_data.z - this->m_position.m_data.z);
     C3Vector up(this->m_rotation.m_sin * this->m_roll.m_sin, -(this->m_rotation.m_cos * this->m_roll.m_sin), this->m_roll.m_cos);
     GxuXformCreateLookAtSgCompat(eye, target, up, view);
-    g_theGxDevicePtr->XformSetView(view);
+    GxXformSetView(view);
 
     CShaderEffect::UpdateProjMatrix();
 }
@@ -87,11 +87,11 @@ void CameraSetupScreenProjection(const CRect& rect, const C2Vector& offset, floa
         GxuXformCreateOrthoDepth(left, right, bottom, top, -DEFAULT_SCREEN_FRUSTUM_LENGTH, DEFAULT_SCREEN_FRUSTUM_LENGTH, projection);
     }
 
-    CGxCaps& caps = g_theGxDevicePtr->Caps();
+    const CGxCaps& caps = GxCaps();
 
     if (!caps.m_pixelCenterOnEdge && caps.m_texelCenterOnEdge) {
         CRect window = { 0.0f, 0.0f, 0.0f, 0.0f };
-        g_theGxDevicePtr->CapsWindowSizeInScreenCoords(window);
+        GxCapsWindowSizeInScreenCoords(window);
         projection.d0 = projection.d0 - (rect.maxX - rect.minX) / (window.maxX - window.minX) * 0.5f;
         projection.d1 = 0.5f * ((rect.maxY - rect.minY) / (window.maxY - window.minY)) + projection.d1;
     }
@@ -127,9 +127,8 @@ void CameraGetLineSegment(float x, float y, C3Vector* start, C3Vector* end) {
     C3Vector corners[8];
     C44Matrix view;
     C44Matrix projection;
-    CGxDevice* device = g_theGxDevicePtr;
-    view = device->m_xforms[GxXform_View].m_mtx[device->m_xforms[GxXform_View].m_level];
-    projection = device->m_projection;
+    GxXformView(view);
+    GxXformProjection(projection);
     GxuXformCalcFrustumCorners(view, projection, corners);
 
     float nearLeftX = corners[0].x + (corners[1].x - corners[0].x) * y;

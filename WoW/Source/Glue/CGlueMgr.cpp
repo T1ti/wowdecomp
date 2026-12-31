@@ -24,6 +24,7 @@
 #include "Engine/Source/FrameXML/FrameXML.h"
 #include "Engine/Source/FrameXML/LoadXML.h"
 #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
+#include "Engine/Source/Gx/Gx.h"
 #include "Engine/Source/Model2/M2Cache.h"
 #include "Engine/Source/Model2/M2Model.h"
 #include "Engine/Source/Model2/M2Scene.h"
@@ -709,7 +710,7 @@ void CGlueMgr::Resume() {
     CGlueMgr::m_reload = 0;
 
     CRect rect = { 0.0f, 0.0f, 0.0f, 0.0f };
-    g_theGxDevicePtr->CapsWindowSizeInScreenCoords(rect);
+    GxCapsWindowSizeInScreenCoords(rect);
     CGlueMgr::m_screenWidth = static_cast<int32_t>(rect.maxX - rect.minX);
     CGlueMgr::m_screenHeight = static_cast<int32_t>(rect.maxY - rect.minY);
     CGlueMgr::m_aspect = Screen::GetAspectRatio();
@@ -1084,7 +1085,7 @@ void CGlueMgr::Initialize() {
     }
 
     CRect rect = { 0.0f, 0.0f, 0.0f, 0.0f };
-    g_theGxDevicePtr->CapsWindowSize(rect);
+    GxCapsWindowSize(rect);
 
     CSizeEvent event;
     event.w = static_cast<int32_t>(rect.maxX - rect.minX);

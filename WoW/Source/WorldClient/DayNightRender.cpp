@@ -218,7 +218,7 @@ float DayNight::DNGlare::GetQueryOcclusion() {
         GxQueryBegin(this->m_occlusionQuery);
     }
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_ColorWrite, GxColorWrite_None);
     GxRsSet(GxRs_DepthWrite, 0);
     GxRsSet(GxRs_Fog, 0);
@@ -248,9 +248,9 @@ float DayNight::DNGlare::GetQueryOcclusion() {
     world.d0 = this->m_position.x - info->cameraPos.x;
     world.d1 = this->m_position.y - info->cameraPos.y;
     world.d2 = this->m_position.z - info->cameraPos.z;
-    g_theGxDevicePtr->XformPush(GxXform_World);
-    g_theGxDevicePtr->m_xforms[GxXform_World].Identity();
-    g_theGxDevicePtr->XformSetView(world * view);
+    GxXformPush(GxXform_World);
+    GxXformIdentity(GxXform_World);
+    GxXformSetView(world * view);
 
     if (available) {
         GxPrimVertexPtr(vertCount, verts, sizeof(C3Vector), nullptr, 0, colors, sizeof(CImVector), nullptr, 0, nullptr, 0);
@@ -261,15 +261,15 @@ float DayNight::DNGlare::GetQueryOcclusion() {
         batch.m_count = indexCount;
         batch.m_minIndex = 0;
         batch.m_maxIndex = vertCount - 1;
-        g_theGxDevicePtr->Draw(&batch, 1);
+        GxDraw(&batch, 1);
     }
 
     GxuXformCalc3dScreenCoords(vertCount, verts, screen);
     float area = fabs(screen[1].x - screen[0].x) * fabs(screen[2].y - screen[0].y);
     GxXformPop(GxXform_World);
-    g_theGxDevicePtr->XformSetView(view);
+    GxXformSetView(view);
     GxXformSetViewport(minX, maxX, minY, maxY, minZ, maxZ);
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 
     if (available) {
         GxQueryEnd(this->m_occlusionQuery);
@@ -326,8 +326,8 @@ void DayNight::DNGlare::Render() {
     world.d0 = this->m_position.x - info->cameraPos.x;
     world.d1 = this->m_position.y - info->cameraPos.y;
     world.d2 = this->m_position.z - info->cameraPos.z;
-    world.Scale(C3Vector(this->m_scale, this->m_scale, this->m_scale));
-    g_theGxDevicePtr->XformPushAndSet(GxXform_World, world);
+    world.Scale(this->m_scale);
+    GxXformPush(GxXform_World, world);
     float minX = 0.0f;
     float maxX = 0.0f;
     float minY = 0.0f;
@@ -336,7 +336,7 @@ void DayNight::DNGlare::Render() {
     float maxZ = 0.0f;
     GxXformViewport(minX, maxX, minY, maxY, minZ, maxZ);
     GxXformSetViewport(minX, maxX, minY, maxY, s_skyMinZ, s_skyMaxZ);
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_BlendingMode, GxBlend_Add);
     GxRsDefault(GxRs_AlphaRef);
     GxRsSet(GxRs_Lighting, 0);
@@ -344,7 +344,7 @@ void DayNight::DNGlare::Render() {
     GxRsSet(GxRs_DepthWrite, 0);
     GxRsSet(GxRs_Culling, 0);
     GxRsSet(GxRs_DepthTest, 0);
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
+    GxRsSet(GxRs_Texture0, gxTex);
     GxRsSet(GxRs_ColorOp0, GxTexOp_Mod);
     GxRsSet(GxRs_AlphaOp0, GxTexOp_Mod);
     GxPrimVertexPtr(4, s_glareVertices, sizeof(C3Vector), nullptr, 0, &this->m_color, 0, s_glareTexCoords, sizeof(C2Vector), nullptr, 0);
@@ -355,10 +355,10 @@ void DayNight::DNGlare::Render() {
     batch.m_count = 4;
     batch.m_minIndex = 0;
     batch.m_maxIndex = 3;
-    g_theGxDevicePtr->Draw(&batch, 1);
+    GxDraw(&batch, 1);
     GxXformSetViewport(minX, maxX, minY, maxY, minZ, maxZ);
     GxXformPop(GxXform_World);
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // VERIFY: 5fee0e81 manual
@@ -384,11 +384,10 @@ void DayNight::DNPlanet::Render() {
         return;
     }
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
 
     C44Matrix view;
-    CGxMatrixStack& viewStack = g_theGxDevicePtr->m_xforms[GxXform_View];
-    view = viewStack.m_mtx[viewStack.m_level];
+    GxXformView(view);
 
     DNInfo* info = DayNight::GetInfo();
     C3Vector forward(view.a2, view.b2, view.c2);
@@ -399,16 +398,16 @@ void DayNight::DNPlanet::Render() {
     billboard.d1 = this->m_pos.y - info->cameraPos.y;
     billboard.d2 = this->m_pos.z - info->cameraPos.z;
 
-    g_theGxDevicePtr->XformPush(GxXform_World);
-    g_theGxDevicePtr->m_xforms[GxXform_World].Identity();
-    g_theGxDevicePtr->XformSetView(billboard * view);
+    GxXformPush(GxXform_World);
+    GxXformIdentity(GxXform_World);
+    GxXformSetView(billboard * view);
 
     GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
     GxRsDefault(GxRs_AlphaRef);
     GxRsSet(GxRs_Lighting, 0);
     GxRsSet(GxRs_Fog, 0);
     GxRsSet(GxRs_DepthWrite, 0);
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
+    GxRsSet(GxRs_Texture0, gxTex);
     GxRsSet(GxRs_ColorOp0, GxTexOp_Mod);
     GxRsSet(GxRs_AlphaOp0, GxTexOp_Mod);
 
@@ -421,23 +420,23 @@ void DayNight::DNPlanet::Render() {
     batch.m_count = indexCount;
     batch.m_minIndex = 0;
     batch.m_maxIndex = vertCount - 1;
-    g_theGxDevicePtr->Draw(&batch, 1);
+    GxDraw(&batch, 1);
 
     GxXformPop(GxXform_World);
-    g_theGxDevicePtr->XformSetView(view);
-    g_theGxDevicePtr->RsPop();
+    GxXformSetView(view);
+    GxRsPop();
 }
 
 // VERIFY: 0fb20dcd manual
 // OFFSET: 0x009ACB00
 void DayNight::DNSky::Render() {
-    g_theGxDevicePtr->XformPush(GxXform_World);
-    g_theGxDevicePtr->m_xforms[GxXform_World].Identity();
+    GxXformPush(GxXform_World);
+    GxXformIdentity(GxXform_World);
 
     C3Vector scale(6.6666665f, 6.6666665f, 6.6666665f);
     GxXformScale(GxXform_World, scale);
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_Lighting, 0);
     GxRsSet(GxRs_Fog, 0);
     GxRsSet(GxRs_Culling, 0);
@@ -454,10 +453,10 @@ void DayNight::DNSky::Render() {
     batch.m_count = this->m_nIndices;
     batch.m_minIndex = 0;
     batch.m_maxIndex = this->m_nVerts - 1;
-    g_theGxDevicePtr->Draw(&batch, 1);
+    GxDraw(&batch, 1);
 
     GxXformPop(GxXform_World);
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // VERIFY: 62766f13 manual
@@ -473,18 +472,18 @@ void DayNight::DNClouds::Render() {
         return;
     }
 
-    g_theGxDevicePtr->XformPush(GxXform_World);
-    g_theGxDevicePtr->m_xforms[GxXform_World].Identity();
+    GxXformPush(GxXform_World);
+    GxXformIdentity(GxXform_World);
     GxXformScale(GxXform_World, C3Vector(6.6666665f, 6.6666665f, 6.6666665f));
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
     GxRsDefault(GxRs_AlphaRef);
     GxRsSet(GxRs_Lighting, 0);
     GxRsSet(GxRs_Fog, 0);
     GxRsSet(GxRs_DepthWrite, 0);
     GxRsSet(GxRs_Culling, 0);
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
+    GxRsSet(GxRs_Texture0, gxTex);
 
     if (DayNight::s_lightFlags & DayNight::LIGHT_FLAG_GLOW) {
         CImVector glow;
@@ -505,9 +504,9 @@ void DayNight::DNClouds::Render() {
     batch.m_count = this->m_nIndices;
     batch.m_minIndex = 0;
     batch.m_maxIndex = this->m_nVerts - 1;
-    g_theGxDevicePtr->Draw(&batch, 1);
+    GxDraw(&batch, 1);
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
     GxXformPop(GxXform_World);
 }
 
@@ -518,7 +517,7 @@ void DayNight::DNGlare::Initialize(const char* fileName) {
     this->m_texture = TextureCreate(fileName, CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, 1);
     SysMsgAdd(&status);
 
-    if (g_theGxDevicePtr->Caps().m_occlusionQuery) {
+    if (GxCaps().m_occlusionQuery) {
         GxQueryCreate(this->m_occlusionQuery, GxQueryType_Occlusion);
     }
 

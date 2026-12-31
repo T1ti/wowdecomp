@@ -322,25 +322,21 @@ CMapChunkLiquidBuf::~CMapChunkLiquidBuf() {
     if (this->m_vertexBuf) {
         CGxBuf* buf = this->m_vertexBuf;
 
-        if (buf != g_theGxDevicePtr->BufStream(buf->m_pool->m_target, 0, 0)) {
-            g_theGxDevicePtr->BufDestroy(buf);
-        }
+        GxBufDestroy(buf);
     }
 
     if (this->m_indexBuf) {
         CGxBuf* buf = this->m_indexBuf;
 
-        if (buf != g_theGxDevicePtr->BufStream(buf->m_pool->m_target, 0, 0)) {
-            g_theGxDevicePtr->BufDestroy(buf);
-        }
+        GxBufDestroy(buf);
     }
 
     if (this->m_vertexPool) {
-        g_theGxDevicePtr->PoolDestroy(this->m_vertexPool);
+        GxPoolDestroy(this->m_vertexPool);
     }
 
     if (this->m_indexPool) {
-        g_theGxDevicePtr->PoolDestroy(this->m_indexPool);
+        GxPoolDestroy(this->m_indexPool);
     }
 }
 
@@ -396,10 +392,10 @@ CMapChunkLiquidBuf* CMapChunkLiquidBuf::CreateBuf(uint32_t vertexCount, uint32_t
 
     CMapChunkLiquidBuf* buf = new (mem) CMapChunkLiquidBuf();
 
-    CGxPool* vertexPool = g_theGxDevicePtr->PoolCreate(GxPoolTarget_Vertex, GxPoolUsage_Dynamic, vertexSize * vertexCount, GxPoolHintBit_Unk3, "CChunkBuf_Vertex");
-    CGxPool* indexPool = g_theGxDevicePtr->PoolCreate(GxPoolTarget_Index, GxPoolUsage_Dynamic, 2 * indexCount, GxPoolHintBit_Unk3, "CChunkBuf_Index");
-    CGxBuf* vertexBuf = g_theGxDevicePtr->BufCreate(vertexPool, vertexSize, vertexCount, 0);
-    CGxBuf* indexBuf = g_theGxDevicePtr->BufCreate(indexPool, 2, indexCount, 0);
+    CGxPool* vertexPool = GxPoolCreate(GxPoolTarget_Vertex, GxPoolUsage_Dynamic, vertexSize * vertexCount, GxPoolHintBit_Unk3, "CChunkBuf_Vertex");
+    CGxPool* indexPool = GxPoolCreate(GxPoolTarget_Index, GxPoolUsage_Dynamic, 2 * indexCount, GxPoolHintBit_Unk3, "CChunkBuf_Index");
+    CGxBuf* vertexBuf = GxBufCreate(vertexPool, vertexSize, vertexCount, 0);
+    CGxBuf* indexBuf = GxBufCreate(indexPool, 2, indexCount, 0);
 
     buf->m_flushTimer = 0.0f;
     buf->m_indexDataSize = 2 * indexCount;

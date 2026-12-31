@@ -502,11 +502,11 @@ void CGMinimapFrame::EnterWorld() {
     s_indoor.m_radius = 10.0f;
     EGxTexFormat format = GxTex_Unknown;
 
-    if (g_theGxDevicePtr->Caps().m_rttFormat[GxTex_Argb8888]) {
+    if (GxCaps().m_rttFormat[GxTex_Argb8888]) {
         format = GxTex_Argb8888;
-    } else if (g_theGxDevicePtr->Caps().m_rttFormat[GxTex_Abgr8888]) {
+    } else if (GxCaps().m_rttFormat[GxTex_Abgr8888]) {
         format = GxTex_Abgr8888;
-    } else if (g_theGxDevicePtr->Caps().m_rttFormat[GxTex_Rgb565]) {
+    } else if (GxCaps().m_rttFormat[GxTex_Rgb565]) {
         format = GxTex_Rgb565;
     } else {
         STORM_ASSERT(!("CGMinimapFrame::Initialize(): can't get render target for minimap"));
@@ -750,10 +750,10 @@ void MINIMAPTILE::Render(uint32_t index, const CImVector* color) {
         return;
     }
 
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
+    GxRsSet(GxRs_Texture0, gxTex);
     GxRsSet(GxRs_ColorOp0, GxTexOp_Mod);
     GxRsSet(GxRs_AlphaOp0, GxTexOp_Mod);
-    g_theGxDevicePtr->RsSet(GxRs_Texture1, TextureGetGxTex(s_minimapMaskTexture, 1, nullptr));
+    GxRsSet(GxRs_Texture1, TextureGetGxTex(s_minimapMaskTexture, 1, nullptr));
     GxRsSet(GxRs_ColorOp1, GxTexOp_Mod);
     GxRsSet(GxRs_AlphaOp1, GxTexOp_Mod);
     C3Vector normal(0.0f, 0.0f, 1.0f);
@@ -857,7 +857,7 @@ void CGMinimapFrame::Render() {
 
     C44Matrix savedProjection;
     C44Matrix savedView;
-    savedProjection = g_theGxDevicePtr->m_projection;
+    GxXformProjection(savedProjection);
     GxXformView(savedView);
     float viewportMinX;
     float viewportMaxX;
@@ -905,7 +905,7 @@ void CGMinimapFrame::Render() {
 
     static C3Vector s_normal(0.0f, 0.0f, 1.0f);
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_Culling, 0);
     GxRsSet(GxRs_Lighting, 0);
     GxRsSet(GxRs_Fog, 0);
@@ -968,7 +968,7 @@ void CGMinimapFrame::Render() {
     }
 
     if (g_rotateMinimapCVar->m_intValue) {
-        g_theGxDevicePtr->XformSetView(view);
+        GxXformSetView(view);
     }
 
     int32_t poisChanged;
@@ -1066,7 +1066,7 @@ void CGMinimapFrame::Render() {
         CGxTex* gxTex = TextureGetGxTex(s_iconTexture, 0, nullptr);
 
         if (gxTex && s_blipVertices.m_count) {
-            g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
+            GxRsSet(GxRs_Texture0, gxTex);
             GxPrimLockVertexPtrs(s_blipVertices.m_count, s_blipVertices.m_data, sizeof(C3Vector), &s_normal, 0, &iconColor, 0, nullptr, 0, s_blipTexCoords2.m_data, sizeof(C2Vector), nullptr, 0);
             GxPrimLockIndexPtr(GxPrim_Triangles, s_blipIndices.m_count, s_blipIndices.m_data);
             GxDrawLockedElements();
@@ -1249,9 +1249,9 @@ void CGMinimapFrame::Render() {
     this->RenderOverlay(rotation);
     this->RenderPartyBlips(rotation);
     this->RenderRaidArrows(rotation);
-    g_theGxDevicePtr->RsPop();
-    g_theGxDevicePtr->XformSetProjection(savedProjection);
-    g_theGxDevicePtr->XformSetView(savedView);
+    GxRsPop();
+    GxXformSetProjection(savedProjection);
+    GxXformSetView(savedView);
     GxXformSetViewport(viewportMinX, viewportMaxX, viewportMinY, viewportMaxY, viewportMinZ, viewportMaxZ);
     CShaderEffect::UpdateProjMatrix();
     s_rotateMinimap = g_rotateMinimapCVar->m_intValue;
@@ -1505,7 +1505,7 @@ void CGMinimapFrame::RenderOverlay(const C44Matrix& rotation) {
             continue;
         }
 
-        g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
+        GxRsSet(GxRs_Texture0, gxTex);
         CImVector color;
         color.b = 0xFF;
         color.g = 0xFF;
@@ -1645,7 +1645,7 @@ void CGMinimapFrame::RenderGroupBlips(const C44Matrix& rotation) {
         return;
     }
 
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
+    GxRsSet(GxRs_Texture0, gxTex);
     static CImVector s_color(0xFF, 0xFF, 0xFF, 0xFF);
     static C3Vector s_normal(0.0f, 0.0f, 1.0f);
     GxPrimLockVertexPtrs(s_blipVertices.m_count, s_blipVertices.m_data, sizeof(C3Vector), &s_normal, 0, &s_color, 0, nullptr, 0, s_blipTexCoords2.m_data, sizeof(C2Vector), nullptr, 0);
@@ -1713,7 +1713,7 @@ void CGMinimapFrame::RenderObjectBlips(const C44Matrix& rotation, bool otherFloo
         return;
     }
 
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
+    GxRsSet(GxRs_Texture0, gxTex);
     static CImVector s_color(0xFF, 0xFF, 0xFF, 0xFF);
     static CImVector s_otherFloorColor(0xB0, 0xB0, 0xB0, 0xFF);
     static C3Vector s_normal(0.0f, 0.0f, 1.0f);
@@ -1796,7 +1796,7 @@ void CGMinimapFrame::RenderVehicleBlips(const C44Matrix& rotation) {
             return;
         }
 
-        g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
+        GxRsSet(GxRs_Texture0, gxTex);
         static CImVector s_color(0xFF, 0xFF, 0xFF, 0xFF);
         static C3Vector s_normal(0.0f, 0.0f, 1.0f);
         GxPrimLockVertexPtrs(s_blipVertices.m_count, s_blipVertices.m_data, sizeof(C3Vector), &s_normal, 0, &s_color, 0, nullptr, 0, s_blipTexCoords2.m_data, sizeof(C2Vector), nullptr, 0);
@@ -1884,7 +1884,7 @@ void CGMinimapFrame::RenderPartyBlips(const C44Matrix& rotation) {
         return;
     }
 
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
+    GxRsSet(GxRs_Texture0, gxTex);
     static CImVector s_color(0xFF, 0xFF, 0xFF, 0xFF);
     GxPrimLockVertexPtrs(s_blipVertices.m_count, s_blipVertices.m_data, sizeof(C3Vector), &s_normal, 0, &s_color, 0, nullptr, 0, s_blipTexCoords2.m_data, sizeof(C2Vector), nullptr, 0);
     GxPrimLockIndexPtr(GxPrim_Triangles, s_blipIndices.m_count, s_blipIndices.m_data);
@@ -1968,7 +1968,7 @@ void CGMinimapFrame::RenderRaidArrows(const C44Matrix& rotation) {
         return;
     }
 
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
+    GxRsSet(GxRs_Texture0, gxTex);
     static C3Vector s_normal(0.0f, 0.0f, 1.0f);
     static CImVector s_color(0xFF, 0xFF, 0xFF, 0xFF);
     GxPrimLockVertexPtrs(s_blipVertices.m_count, s_blipVertices.m_data, sizeof(C3Vector), &s_normal, 0, &s_color, 0, nullptr, 0, s_blipTexCoords2.m_data, sizeof(C2Vector), nullptr, 0);
@@ -2028,7 +2028,7 @@ void CGMinimapFrame::RenderInsideQuad(MINIMAPTILE* tile, const CImVector* color)
     texCoords[1] = C2Vector(1.0f - halfX, 1.0f - halfY);
     texCoords[2] = C2Vector(1.0f - halfX, halfY);
     texCoords[3] = C2Vector(halfX, halfY);
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
+    GxRsSet(GxRs_Texture0, gxTex);
     GxRsSet(GxRs_DepthTest, 0);
     GxPrimLockVertexPtrs(4, vertices, sizeof(C3Vector), nullptr, 0, color, 0, nullptr, 0, texCoords, sizeof(C2Vector), nullptr, 0);
     GxDrawLockedElements(GxPrim_TriangleStrip, 4, s_insideQuadIndices);
@@ -2039,20 +2039,19 @@ void CGMinimapFrame::RenderInsideQuad(MINIMAPTILE* tile, const CImVector* color)
 // OFFSET: 0x00581290
 void CGMinimapFrame::RenderInsideTexture(const CImVector* color) {
     C44Matrix savedProjection;
-    savedProjection = g_theGxDevicePtr->m_projection;
+    GxXformProjection(savedProjection);
     C44Matrix ortho;
     float extent = s_indoor.m_radius * 1.5f;
     GxuXformCreateOrtho(-extent, extent, -extent, extent, -2500.0f, 2500.0f, ortho);
-    g_theGxDevicePtr->XformSetProjection(ortho);
+    GxXformSetProjection(ortho);
 
     C44Matrix savedView;
-    CGxMatrixStack& viewStack = g_theGxDevicePtr->m_xforms[GxXform_View];
-    savedView = viewStack.m_mtx[viewStack.m_level];
+    GxXformView(savedView);
     C44Matrix identity;
-    g_theGxDevicePtr->XformSetView(identity);
+    GxXformSetView(identity);
 
-    g_theGxDevicePtr->RsPush();
-    g_theGxDevicePtr->RsInit();
+    GxRsPush();
+    GxRsInit();
     GxRsSet(GxRs_Culling, 0);
     GxRsSet(GxRs_Lighting, 0);
     GxRsSet(GxRs_Fog, 0);
@@ -2061,12 +2060,9 @@ void CGMinimapFrame::RenderInsideTexture(const CImVector* color) {
     GxRsSet(GxRs_BlendingMode, GxBlend_AlphaKey);
     GxRsDefault(GxRs_AlphaRef);
 
-    g_theGxDevicePtr->XformPush(GxXform_World);
-    CGxMatrixStack& world = g_theGxDevicePtr->m_xforms[GxXform_World];
-    world.Identity();
-    world.m_dirty = 1;
-    world.m_flags[world.m_level] &= ~1u;
-    world.m_mtx[world.m_level] *= s_indoor.m_matrix;
+    GxXformPush(GxXform_World);
+    GxXformIdentity(GxXform_World);
+    GxXformMult(GxXform_World, s_indoor.m_matrix);
     C3Vector center = s_indoor.m_center * s_indoor.m_invMatrix;
     GxXformTranslate(GxXform_World, C3Vector(-center.x, -center.y, -center.z));
 
@@ -2078,10 +2074,10 @@ void CGMinimapFrame::RenderInsideTexture(const CImVector* color) {
     }
 
     GxXformPop(GxXform_World);
-    g_theGxDevicePtr->XformSetView(savedView);
-    g_theGxDevicePtr->XformSetProjection(savedProjection);
+    GxXformSetView(savedView);
+    GxXformSetProjection(savedProjection);
     CShaderEffect::UpdateProjMatrix();
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // VERIFY: e449b7d7 manual
@@ -2091,15 +2087,15 @@ void CGMinimapFrame::MinimapTextureCallback(EGxTexCommand command, uint32_t widt
         return;
     }
 
-    float minX = g_theGxDevicePtr->m_viewport.x.l;
-    float maxX = g_theGxDevicePtr->m_viewport.x.h;
-    float minY = g_theGxDevicePtr->m_viewport.y.l;
-    float maxY = g_theGxDevicePtr->m_viewport.y.h;
-    float minZ = g_theGxDevicePtr->m_viewport.z.l;
-    float maxZ = g_theGxDevicePtr->m_viewport.z.h;
+    float minX;
+    float maxX;
+    float minY;
+    float maxY;
+    float minZ;
+    float maxZ;
+    GxXformViewport(minX, maxX, minY, maxY, minZ, maxZ);
     CGxTex* target = TextureGetGxTex(s_indoor.m_texture, 1, nullptr);
-    GxRsSet(GxRs_ScissorTest, 0);
-    g_theGxDevicePtr->DeviceSetRenderTarget(GxBuffers_Color, target, 0);
+    GxRenderTargetSet(GxBuffers_Color, target, 0);
     GxXformSetViewport(0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 1.0f);
     uint8_t alpha;
 
@@ -2112,26 +2108,25 @@ void CGMinimapFrame::MinimapTextureCallback(EGxTexCommand command, uint32_t widt
     GxSceneClear(GxBufferBit_Color, CImVector(0, 0, 0, alpha));
     CImVector saveClearColor(0xFF, 0xFF, 0xFF, alpha);
     CGMinimapFrame::RenderInsideTexture(&saveClearColor);
-    GxRsSet(GxRs_ScissorTest, 0);
-    g_theGxDevicePtr->DeviceSetRenderTarget(GxBuffers_Color, nullptr, 0);
+    GxRenderTargetSet(GxBuffers_Color, nullptr, 0);
     GxXformSetViewport(minX, maxX, minY, maxY, minZ, maxZ);
 }
 
 // VERIFY: c51a3f7b manual
 // OFFSET: 0x00581740
 void CGMinimapFrame::RenderInside(float scale, const C2Vector* center, const CImVector* color) {
-    g_theGxDevicePtr->RsSet(GxRs_VertexShader, static_cast<void*>(nullptr));
-    g_theGxDevicePtr->RsSet(GxRs_PixelShader, static_cast<void*>(nullptr));
+    GxRsSet(GxRs_VertexShader, static_cast<void*>(nullptr));
+    GxRsSet(GxRs_PixelShader, static_cast<void*>(nullptr));
     C44Matrix savedProjection;
-    savedProjection = g_theGxDevicePtr->m_projection;
+    GxXformProjection(savedProjection);
     C44Matrix ortho;
     float half = scale * 0.5f;
     GxuXformCreateOrtho(-half, half, -half, half, -1000.0f, 1000.0f, ortho);
-    g_theGxDevicePtr->XformSetProjection(ortho);
-    g_theGxDevicePtr->RsPush();
+    GxXformSetProjection(ortho);
+    GxRsPush();
     GxRsSet(GxRs_TextureShader0, 1);
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, TextureGetGxTex(s_indoor.m_texture, 1, nullptr));
-    g_theGxDevicePtr->XformPush(GxXform_Tex0);
+    GxRsSet(GxRs_Texture0, TextureGetGxTex(s_indoor.m_texture, 1, nullptr));
+    GxXformPush(GxXform_Tex0);
 
     C44Matrix texMatrix;
     texMatrix.Translate(C3Vector(0.0f, 1.0f, 0.0f));
@@ -2145,13 +2140,13 @@ void CGMinimapFrame::RenderInside(float scale, const C2Vector* center, const CIm
 
     GxXformSet(GxXform_Tex0, texMatrix);
     GxRsSet(GxRs_TextureShader1, 1);
-    g_theGxDevicePtr->RsSet(GxRs_Texture1, TextureGetGxTex(s_minimapMaskTexture, 1, nullptr));
-    g_theGxDevicePtr->XformPush(GxXform_Tex1);
+    GxRsSet(GxRs_Texture1, TextureGetGxTex(s_minimapMaskTexture, 1, nullptr));
+    GxXformPush(GxXform_Tex1);
     GxXformTranslate(GxXform_Tex1, C3Vector(0.0f, 1.0f, 0.0f));
     GxXformScale(GxXform_Tex1, C3Vector(1.0f, -1.0f, 1.0f));
     GxXformTranslate(GxXform_Tex1, C3Vector(0.5f, 0.5f, 0.0f));
     GxXformScale(GxXform_Tex1, C3Vector(0.5f, 0.5f, 0.5f));
-    g_theGxDevicePtr->XformPush(GxXform_World);
+    GxXformPush(GxXform_World);
     GxXformScale(GxXform_World, C3Vector(half, half, half));
 
     static C3Vector s_positions[4] = { C3Vector(-1.0f, -1.0f, 0.0f), C3Vector(-1.0f, 1.0f, 0.0f), C3Vector(1.0f, 1.0f, 0.0f), C3Vector(1.0f, -1.0f, 0.0f) };
@@ -2160,12 +2155,12 @@ void CGMinimapFrame::RenderInside(float scale, const C2Vector* center, const CIm
     GxPrimLockVertexPtrs(4, s_positions, sizeof(C3Vector), nullptr, 0, color, 0, nullptr, 0, s_texCoords, sizeof(C2Vector), s_texCoords, sizeof(C2Vector));
     GxDrawLockedElements(GxPrim_TriangleStrip, 4, s_insideIndices);
     GxPrimUnlockVertexPtrs();
-    g_theGxDevicePtr->XformSetProjection(savedProjection);
+    GxXformSetProjection(savedProjection);
     CShaderEffect::UpdateProjMatrix();
     GxXformPop(GxXform_World);
     GxXformPop(GxXform_Tex1);
     GxXformPop(GxXform_Tex0);
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // VERIFY: 2325fb71 manual

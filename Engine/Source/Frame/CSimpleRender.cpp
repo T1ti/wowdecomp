@@ -608,7 +608,7 @@ uint32_t CSimpleFontString::GetFontFlags() {
 // VERIFY: 86381625 auto
 // OFFSET: 0x00482E90
 void CSimpleRender::Init() {
-    g_theGxDevicePtr->ShaderCreate(CSimpleRender::s_vertexShader, GxSh_Vertex, "Shaders\\Vertex", "UI", 2);
+    GxShaderCreate(CSimpleRender::s_vertexShader, GxSh_Vertex, "Shaders\\Vertex", "UI", 2);
 }
 
 // VERIFY: ea0ca375 manual
@@ -616,7 +616,7 @@ void CSimpleRender::Init() {
 void CSimpleRender::Destroy() {
     for (int32_t i = 0; i < 2; i++) {
         if (CSimpleRender::s_vertexShader[i]) {
-            g_theGxDevicePtr->ShaderDestroy(CSimpleRender::s_vertexShader[i]);
+            GxShaderDestroy(CSimpleRender::s_vertexShader[i]);
         }
     }
 }
@@ -690,7 +690,7 @@ void CSimpleRender::DrawBatch(CRenderBatch* batch) {
         int32_t alphaMode = GxBlends_Last;
         CGxShader* shader = nullptr;
 
-        g_theGxDevicePtr->RsPush();
+        GxRsPush();
 
         CGxShader* vertexShader = g_theGxDevicePtr->StereoEnabled() ? CSimpleRender::s_vertexShader[1] : CSimpleRender::s_vertexShader[0];
 
@@ -698,7 +698,7 @@ void CSimpleRender::DrawBatch(CRenderBatch* batch) {
             C44Matrix viewProj;
             GxRsSet(GxRs_VertexShader, vertexShader);
             GxXformViewProjNativeTranspose(viewProj);
-            g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 0, reinterpret_cast<const float*>(&viewProj), 4);
+            GxShaderConstantsSet(GxSh_Vertex, 0, reinterpret_cast<const float*>(&viewProj), 4);
         } else {
             GxRsSet(GxRs_Lighting, 0);
         }
@@ -749,7 +749,7 @@ void CSimpleRender::DrawBatch(CRenderBatch* batch) {
                     GxBufUnlock(vertexBuf, 0);
                     GxBufUnlock(indexBuf, 0);
                     GxPrimVertexPtr(vertexBuf, GxVBF_PCT);
-                    g_theGxDevicePtr->PrimIndexPtr(indexBuf);
+                    GxPrimIndexPtr(indexBuf);
 
                     STORM_ASSERT(batchIndices[currentBatchIndex] == nBufIndices);
                     STORM_ASSERT(batchVertices[currentBatchIndex] == nBufVertices);
@@ -826,7 +826,7 @@ void CSimpleRender::DrawBatch(CRenderBatch* batch) {
             GxBufUnlock(vertexBuf, sizeof(CGxVertexPCT0) * nBufVertices);
             GxBufUnlock(indexBuf, sizeof(uint16_t) * nBufIndices);
             GxPrimVertexPtr(vertexBuf, GxVBF_PCT);
-            g_theGxDevicePtr->PrimIndexPtr(indexBuf);
+            GxPrimIndexPtr(indexBuf);
 
             STORM_ASSERT(batchIndices[currentBatchIndex] == nBufIndices);
             STORM_ASSERT(batchVertices[currentBatchIndex] == nBufVertices);
@@ -840,7 +840,7 @@ void CSimpleRender::DrawBatch(CRenderBatch* batch) {
             GxDraw(&gxBatch, 1);
         }
 
-        g_theGxDevicePtr->RsPop();
+        GxRsPop();
     }
 
     if (batch->m_stringbatch) {
@@ -2260,7 +2260,7 @@ CSimpleTexture::~CSimpleTexture() {
 void CSimpleTexture::Init() {
     for (uint32_t i = 0; i < 2; i++) {
         if (CSimpleTexture::s_imageModePixelShaderNames[i]) {
-            g_theGxDevicePtr->ShaderCreate(&CSimpleTexture::s_imageModePixelShaders[i], GxSh_Pixel, "Shaders\\Pixel", CSimpleTexture::s_imageModePixelShaderNames[i], 1);
+            GxShaderCreate(&CSimpleTexture::s_imageModePixelShaders[i], GxSh_Pixel, "Shaders\\Pixel", CSimpleTexture::s_imageModePixelShaderNames[i], 1);
         }
     }
 }
@@ -2270,7 +2270,7 @@ void CSimpleTexture::Init() {
 void CSimpleTexture::Destroy() {
     for (int32_t i = 0; i < 2; i++) {
         if (CSimpleTexture::s_imageModePixelShaders[i]) {
-            g_theGxDevicePtr->ShaderDestroy(CSimpleTexture::s_imageModePixelShaders[i]);
+            GxShaderDestroy(CSimpleTexture::s_imageModePixelShaders[i]);
         }
     }
 }

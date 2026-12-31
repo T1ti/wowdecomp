@@ -937,7 +937,7 @@ void GxuFontWindowSizeChanged() {
     static CRect s_currentRect = { 0.0f, 0.0f, 0.0f, 0.0f };
 
     CRect rect = { 0.0f, 0.0f, 0.0f, 0.0f };
-    g_theGxDevicePtr->CapsWindowSize(rect);
+    GxCapsWindowSize(rect);
 
     if (rect.maxX - rect.minX == 0.0f || rect.maxY - rect.minY == 0.0f) {
         CRect defaultRect = { 0.0f, 0.0f, 480.0f, 640.0f };
@@ -961,8 +961,8 @@ void GxuFontWindowSizeChanged() {
 // VERIFY: c5d92c78 auto
 // OFFSET: 0x006BE230
 void GxuFontInitialize() {
-    g_theGxDevicePtr->ShaderCreate(g_fontVertexShader, GxSh_Vertex, "Shaders\\Vertex", "UI", 2);
-    g_theGxDevicePtr->ShaderCreate(&g_fontPixelShader, GxSh_Pixel, "Shaders\\Pixel", "UI", 1);
+    GxShaderCreate(g_fontVertexShader, GxSh_Vertex, "Shaders\\Vertex", "UI", 2);
+    GxShaderCreate(&g_fontPixelShader, GxSh_Pixel, "Shaders\\Pixel", "UI", 1);
 
     BATCHEDRENDERFONTDESC::Initialize();
 
@@ -1120,9 +1120,9 @@ void GxuFontUpdate() {
     GxBufUnlock(indexBuf, 0);
 
     GxPrimVertexPtr(vertexBuf, GxVBF_PC);
-    g_theGxDevicePtr->PrimIndexPtr(indexBuf);
+    GxPrimIndexPtr(indexBuf);
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
 
     GxRsSet(GxRs_Lighting, 0);
     GxRsSet(GxRs_Culling, 0);
@@ -1143,7 +1143,7 @@ void GxuFontUpdate() {
     batch.m_maxIndex = numIndices - 1;
     GxDraw(&batch, 1);
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 
     GxXformSetView(view);
     GxXformSetProjection(projection);
@@ -1196,11 +1196,11 @@ void GxuFontShutdown() {
 
     for (int32_t i = 0; i < 2; i++) {
         if (g_fontVertexShader[i]) {
-            g_theGxDevicePtr->ShaderDestroy(g_fontVertexShader[i]);
+            GxShaderDestroy(g_fontVertexShader[i]);
         }
     }
 
     if (g_fontPixelShader) {
-        g_theGxDevicePtr->ShaderDestroy(g_fontPixelShader);
+        GxShaderDestroy(g_fontPixelShader);
     }
 }

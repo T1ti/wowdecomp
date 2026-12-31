@@ -148,9 +148,7 @@ void CShaderEffect::UpdateWorldViewMatrix() {
     C44Matrix view;
     C44Matrix world;
     GxXformView(view);
-
-    CGxMatrixStack& worldStack = g_theGxDevicePtr->m_xforms[GxXform_World];
-    world = worldStack.m_mtx[worldStack.m_level];
+    GxXform(GxXform_World, world);
 
     C44Matrix worldView = world * view;
     worldView = worldView.Transpose();
@@ -168,7 +166,7 @@ void CShaderEffect::UpdateProjMatrix() {
     C44Matrix projection;
     projection = g_theGxDevicePtr->m_projNative;
 
-    if (g_theGxDevicePtr->DeviceApi() == GxApi_OpenGl) {
+    if (GxDevApi() == GxApi_OpenGl) {
         projection.c0 = projection.c0 * -1.0f;
         projection.c1 = projection.c1 * -1.0f;
         projection.c2 = projection.c2 * -1.0f;
@@ -200,8 +198,8 @@ void CShaderEffect::InitEffect(const char* vertexShader, const char* pixelShader
         return;
     }
 
-    g_theGxDevicePtr->ShaderCreate(this->m_vertexShaders, GxSh_Vertex, "Shaders\\Vertex", vertexShader, sizeof(this->m_vertexShaders) / sizeof(this->m_vertexShaders[0]));
-    g_theGxDevicePtr->ShaderCreate(this->m_pixelShaders, GxSh_Pixel, "Shaders\\Pixel", pixelShader, sizeof(this->m_pixelShaders) / sizeof(this->m_pixelShaders[0]));
+    GxShaderCreate(this->m_vertexShaders, GxSh_Vertex, "Shaders\\Vertex", vertexShader, sizeof(this->m_vertexShaders) / sizeof(this->m_vertexShaders[0]));
+    GxShaderCreate(this->m_pixelShaders, GxSh_Pixel, "Shaders\\Pixel", pixelShader, sizeof(this->m_pixelShaders) / sizeof(this->m_pixelShaders[0]));
 }
 
 // VERIFY: 9b6a2325 manual
@@ -271,8 +269,8 @@ void CShaderEffect::SetShaders(uint32_t vsIndex, uint32_t psIndex) {
         STORM_ASSERT(s_curEffect);
         STORM_ASSERT(vsIndex < VTX_SHADER_PERM_CNT); // 12213: "vsIndex >= 0 && vsIndex < VTX_SHADER_PERM_CNT"
         STORM_ASSERT(psIndex < PIX_SHADER_PERM_CNT); // 12213: "psIndex >= 0 && psIndex < PIX_SHADER_PERM_CNT"
-        g_theGxDevicePtr->RsSet(GxRs_VertexShader, CShaderEffect::s_curEffect->m_vertexShaders[vsIndex]);
-        g_theGxDevicePtr->RsSet(GxRs_PixelShader, CShaderEffect::s_curEffect->m_pixelShaders[psIndex]);
+        GxRsSet(GxRs_VertexShader, CShaderEffect::s_curEffect->m_vertexShaders[vsIndex]);
+        GxRsSet(GxRs_PixelShader, CShaderEffect::s_curEffect->m_pixelShaders[psIndex]);
         useAlphaRef = (psIndex & 8) == 0;
     }
 
@@ -345,7 +343,7 @@ void CShaderEffect::SetFogParams(float start, float end, float density, const CI
 // VERIFY: af8a3952 manual
 // OFFSET: 0x00873390
 void CShaderEffect::SetFogEnabled(BOOL enabled) {
-    if (enabled && g_theGxDevicePtr->MasterEnable(GxMasterEnable_Fog)) {
+    if (enabled && GxMasterEnable(GxMasterEnable_Fog)) {
         if (CShaderEffect::s_enableShaders) {
             GxShaderConstantsSet(GxSh_Vertex, 30, &CShaderEffect::s_fogParams.x, 1);
 
@@ -376,7 +374,7 @@ void CShaderEffect::SetTexMtx_Identity(uint32_t stage) {
     }
 
     GxRsSet(static_cast<EGxRenderState>(GxRs_TextureShader0 + stage), 0);
-    g_theGxDevicePtr->m_xforms[stage].Identity();
+    GxXformIdentity(static_cast<EGxXform>(stage));
     GxRsSet(static_cast<EGxRenderState>(GxRs_TexGen0 + stage), GxTexGen_Disabled);
 }
 
@@ -390,7 +388,7 @@ void CShaderEffect::SetTexMtx_SphereMap(uint32_t stage) {
     }
 
     GxRsSet(static_cast<EGxRenderState>(GxRs_TextureShader0 + stage), 0);
-    g_theGxDevicePtr->m_xforms[stage].Identity();
+    GxXformIdentity(static_cast<EGxXform>(stage));
     GxRsSet(static_cast<EGxRenderState>(GxRs_TexGen0 + stage), GxTexGen_SphereMap);
 }
 
@@ -512,7 +510,7 @@ CShaderEffect::~CShaderEffect() {
 
     for (uint32_t i = 0; i < sizeof(this->m_vertexShaders) / sizeof(this->m_vertexShaders[0]); i++) {
         if (this->m_vertexShaders[i]) {
-            g_theGxDevicePtr->ShaderDestroy(this->m_vertexShaders[i]);
+            GxShaderDestroy(this->m_vertexShaders[i]);
         }
 
         this->m_vertexShaders[i] = nullptr;
@@ -520,7 +518,7 @@ CShaderEffect::~CShaderEffect() {
 
     for (uint32_t i = 0; i < sizeof(this->m_pixelShaders) / sizeof(this->m_pixelShaders[0]); i++) {
         if (this->m_pixelShaders[i]) {
-            g_theGxDevicePtr->ShaderDestroy(this->m_pixelShaders[i]);
+            GxShaderDestroy(this->m_pixelShaders[i]);
         }
 
         this->m_pixelShaders[i] = nullptr;

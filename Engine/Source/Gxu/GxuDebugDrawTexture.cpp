@@ -121,19 +121,18 @@ void GxuDebugTextureDrawer::Draw(const C3Vector& viewOrigin) {
         GxuXformCreateOrtho(0.0f, 1.0f, 1.0f, 0.0f, -1.0f, 1.0f, projection);
         GxXformSetView(identity);
         GxXformSetProjection(projection);
-        g_theGxDevicePtr->XformPushAndSet(GxXform_World, identity);
+        GxXformPush(GxXform_World, identity);
 
-        CGxDevice* device = g_theGxDevicePtr;
-        device->RsPush();
-        device->RsSet(GxRs_Lighting, 0);
-        device->RsSet(GxRs_Fog, 0);
-        device->RsSet(GxRs_DepthTest, 0);
-        device->RsSet(GxRs_DepthWrite, 0);
-        device->RsSet(GxRs_Culling, 0);
-        device->RsSet(GxRs_VertexShader, static_cast<void*>(nullptr));
-        device->RsSet(GxRs_PixelShader, static_cast<void*>(nullptr));
-        device->RsSet(GxRs_ColorOp0, GxTexOp_Mod);
-        device->RsSet(GxRs_AlphaOp0, GxTexOp_Mod);
+        GxRsPush();
+        GxRsSet(GxRs_Lighting, 0);
+        GxRsSet(GxRs_Fog, 0);
+        GxRsSet(GxRs_DepthTest, 0);
+        GxRsSet(GxRs_DepthWrite, 0);
+        GxRsSet(GxRs_Culling, 0);
+        GxRsSet(GxRs_VertexShader, static_cast<void*>(nullptr));
+        GxRsSet(GxRs_PixelShader, static_cast<void*>(nullptr));
+        GxRsSet(GxRs_ColorOp0, GxTexOp_Mod);
+        GxRsSet(GxRs_AlphaOp0, GxTexOp_Mod);
 
         static const C2Vector s_texCoords[4] = {
             C2Vector(0.0f, 0.0f),
@@ -158,8 +157,8 @@ void GxuDebugTextureDrawer::Draw(const C3Vector& viewOrigin) {
                 C3Vector(object.m_x + object.m_width, object.m_y + object.m_height, 0.0f),
             };
 
-            device->RsSet(GxRs_Texture0, object.m_texture);
-            device->RsSet(GxRs_BlendingMode, static_cast<int32_t>(object.m_blend));
+            GxRsSet(GxRs_Texture0, object.m_texture);
+            GxRsSet(GxRs_BlendingMode, static_cast<int32_t>(object.m_blend));
             GxRsDefault(GxRs_AlphaRef);
 
             GxPrimVertexPtr(4, positions, sizeof(C3Vector), nullptr, 0, &white, 0, s_texCoords, sizeof(C2Vector), nullptr, 0);
@@ -171,10 +170,10 @@ void GxuDebugTextureDrawer::Draw(const C3Vector& viewOrigin) {
             batch.m_count = 6;
             batch.m_minIndex = 0;
             batch.m_maxIndex = 3;
-            device->Draw(&batch, 1);
+            GxDraw(&batch, 1);
         }
 
-        device->RsPop();
+        GxRsPop();
         GxXformPop(GxXform_World);
     }
 

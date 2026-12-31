@@ -136,7 +136,6 @@ void CMapRenderChunk::InitializeVertexShaderConstants(const C44Matrix& world, co
     consts.m_worldView = world * view;
     consts.m_viewTranspose = view.Transpose();
 
-    CGxDevice* device = g_theGxDevicePtr;
     GxXformProjNative(consts.m_projection);
 
     consts.m_texOffset[0].x = 0.0f;
@@ -189,7 +188,7 @@ void CMapRenderChunk::InitializeVertexShaderConstants(const C44Matrix& world, co
         light.m_attenuationW = 0.0f;
     }
 
-    if (g_theGxDevicePtr->MasterEnable(GxMasterEnable_Fog)) {
+    if (GxMasterEnable(GxMasterEnable_Fog)) {
         DayNight::DNInfo* info = DayNight::GetInfo();
         float end = info->fog.end;
         float range = 1.0f / (end - info->fog.start);
@@ -272,8 +271,8 @@ void CMapRenderChunk::SetVertexShader(CMapRenderChunk* renderChunk, int32_t nTex
     consts.m_texScale[nTextures] = alphaScale;
 
     CGxShader* shader = CMapRenderChunk::GetVertexShader(pointLights, nTextures - 1, specularColor, vertexColor, envMap, CShadowCache::GetShadowValue());
-    g_theGxDevicePtr->RsSet(GxRs_VertexShader, shader);
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 0, reinterpret_cast<const float*>(&consts), sizeof(SVertexShaderConstants) / sizeof(C4Vector));
+    GxRsSet(GxRs_VertexShader, shader);
+    GxShaderConstantsSet(GxSh_Vertex, 0, reinterpret_cast<const float*>(&consts), sizeof(SVertexShaderConstants) / sizeof(C4Vector));
 }
 
 // VERIFY: 8aa8ada7 manual
@@ -284,7 +283,7 @@ void CMapRenderChunk::RenderPrepBufs(CGxBuf* vertexBuf, CGxBuf* indexBuf) {
 
     if (!vertexReady) {
         C3Vector offset;
-        char* vertices = g_theGxDevicePtr->BufLock(vertexBuf);
+        char* vertices = GxBufLock(vertexBuf);
 
         if (this->m_chunks[0]) {
             this->m_chunks[0]->CreateVertices(vertices, 0, offset);
@@ -302,8 +301,7 @@ void CMapRenderChunk::RenderPrepBufs(CGxBuf* vertexBuf, CGxBuf* indexBuf) {
             this->m_chunks[1]->CreateVertices(vertices, TERRAIN_CHUNK_VERTEX_COUNT, offset);
         }
 
-        g_theGxDevicePtr->BufUnlock(vertexBuf, 0);
-        vertexBuf->m_hasData = 1;
+        GxBufUnlock(vertexBuf, 0);
     }
 
     if (!indexReady) {
@@ -313,7 +311,7 @@ void CMapRenderChunk::RenderPrepBufs(CGxBuf* vertexBuf, CGxBuf* indexBuf) {
         this->m_batch.m_minIndex = 0xFFFF;
         this->m_batch.m_maxIndex = 0;
 
-        uint16_t* indices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(indexBuf));
+        uint16_t* indices = reinterpret_cast<uint16_t*>(GxBufLock(indexBuf));
 
         if (this->m_chunks[0]) {
             this->m_chunks[0]->CreateIndices(indices, &this->m_batch);
@@ -323,8 +321,7 @@ void CMapRenderChunk::RenderPrepBufs(CGxBuf* vertexBuf, CGxBuf* indexBuf) {
             this->m_chunks[1]->CreateIndices(&indices[this->m_batch.m_count], &this->m_batch);
         }
 
-        g_theGxDevicePtr->BufUnlock(indexBuf, 0);
-        indexBuf->m_hasData = 1;
+        GxBufUnlock(indexBuf, 0);
     }
 }
 
@@ -340,13 +337,13 @@ void CMapRenderChunk::UseStreamingBufs() {
         indexCount *= 2;
     }
 
-    CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, stride, vertexCount);
-    CGxBuf* indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, 2, indexCount);
+    CGxBuf* vertexBuf = GxBufStream(GxPoolTarget_Vertex, stride, vertexCount);
+    CGxBuf* indexBuf = GxBufStream(GxPoolTarget_Index, 2, indexCount);
 
     this->RenderPrepBufs(vertexBuf, indexBuf);
 
     GxPrimVertexPtr(vertexBuf, CMapRenderChunk::s_gxBufVertexFormat);
-    g_theGxDevicePtr->PrimIndexPtr(indexBuf);
+    GxPrimIndexPtr(indexBuf);
 }
 
 // VERIFY: fdc9dc29 manual
@@ -372,7 +369,7 @@ void CMapRenderChunk::RenderSetup(BOOL useVertexShader) {
 
     if (this->m_buf) {
         GxPrimVertexPtr(this->m_buf->m_vertexBuf, CMapRenderChunk::s_gxBufVertexFormat);
-        g_theGxDevicePtr->PrimIndexPtr(this->m_buf->m_indexBuf);
+        GxPrimIndexPtr(this->m_buf->m_indexBuf);
     } else {
         this->UseStreamingBufs();
     }
@@ -460,7 +457,7 @@ void CMapRenderChunk::RenderMultiPassAdditive(CMapRenderChunk* renderChunk) {
     for (int32_t i = 0; i < renderChunk->m_nLayers; i++) {
         CMapRenderChunkLayer* layer = &renderChunk->m_layers[i];
         CGxTex* gxTex = TextureGetGxTex(layer->diffuseTexture, 0, nullptr);
-        g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
+        GxRsSet(GxRs_Texture0, gxTex);
         GxTexSetWrap(gxTex, GxTex_Wrap, GxTex_Wrap);
 
         if (i == 0 && envMap) {
@@ -494,12 +491,12 @@ void CMapRenderChunk::RenderMultiPassAdditive(CMapRenderChunk* renderChunk) {
         }
 
         if (layer->blendTexture) {
-            g_theGxDevicePtr->RsSet(GxRs_Texture1, TextureGetGxTex(layer->blendTexture, 1, nullptr));
+            GxRsSet(GxRs_Texture1, TextureGetGxTex(layer->blendTexture, 1, nullptr));
         } else {
             GxRsSet(GxRs_Texture1, 0);
         }
 
-        g_theGxDevicePtr->Draw(&renderChunk->m_batch, 1);
+        GxDraw(&renderChunk->m_batch, 1);
 
         if (i == 0 && envMap) {
             GxRsSet(GxRs_TexGen0, GxTexGen_World);
@@ -538,7 +535,7 @@ void CMapRenderChunk::RenderMultiPassAlpha(CMapRenderChunk* renderChunk) {
     for (int32_t i = 0; i < renderChunk->m_nLayers; i++) {
         CMapRenderChunkLayer* layer = &renderChunk->m_layers[i];
         CGxTex* gxTex = TextureGetGxTex(layer->diffuseTexture, 0, nullptr);
-        g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
+        GxRsSet(GxRs_Texture0, gxTex);
         GxTexSetWrap(gxTex, GxTex_Wrap, GxTex_Wrap);
 
         if (i == 0 && envMap) {
@@ -565,12 +562,12 @@ void CMapRenderChunk::RenderMultiPassAlpha(CMapRenderChunk* renderChunk) {
         }
 
         if (layer->blendTexture) {
-            g_theGxDevicePtr->RsSet(GxRs_Texture1, TextureGetGxTex(layer->blendTexture, 1, nullptr));
+            GxRsSet(GxRs_Texture1, TextureGetGxTex(layer->blendTexture, 1, nullptr));
         } else {
             GxRsSet(GxRs_Texture1, 0);
         }
 
-        g_theGxDevicePtr->Draw(&renderChunk->m_batch, 1);
+        GxDraw(&renderChunk->m_batch, 1);
 
         if (i == 0 && envMap) {
             GxRsSet(GxRs_TexGen0, GxTexGen_World);
@@ -589,9 +586,9 @@ void CMapRenderChunk::RenderMultiPassAlpha(CMapRenderChunk* renderChunk) {
     if (renderChunk->m_shadowTexture && (CWorld::enables & Enables::Enable_Shadow)) {
         GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
         GxRsDefault(GxRs_AlphaRef);
-        g_theGxDevicePtr->RsSet(GxRs_Texture0, TextureGetGxTex(CWorld::shadowModTexture, 1, nullptr));
-        g_theGxDevicePtr->RsSet(GxRs_Texture1, TextureGetGxTex(renderChunk->m_shadowTexture, 1, nullptr));
-        g_theGxDevicePtr->Draw(&renderChunk->m_batch, 1);
+        GxRsSet(GxRs_Texture0, TextureGetGxTex(CWorld::shadowModTexture, 1, nullptr));
+        GxRsSet(GxRs_Texture1, TextureGetGxTex(renderChunk->m_shadowTexture, 1, nullptr));
+        GxDraw(&renderChunk->m_batch, 1);
     }
 
     GxRsSet(GxRs_Texture0, 0);
@@ -611,15 +608,15 @@ void CMapRenderChunk::RenderMultiPassPixelShaderBigAlpha(CMapRenderChunk* render
     GxRsSet(GxRs_BlendingMode, GxBlend_Opaque);
     GxRsDefault(GxRs_AlphaRef);
 
-    g_theGxDevicePtr->RsSet(GxRs_Texture1, TextureGetGxTex(renderChunk->m_shaderTexture, 1, nullptr));
+    GxRsSet(GxRs_Texture1, TextureGetGxTex(renderChunk->m_shaderTexture, 1, nullptr));
 
     int32_t envMap = (renderChunk->m_layerFlags & RENDER_FLAGS::FLAG_ENV_MAP) != 0;
-    g_theGxDevicePtr->RsSet(GxRs_PixelShader, CMapRenderChunk::s_pixelShader[1]);
+    GxRsSet(GxRs_PixelShader, CMapRenderChunk::s_pixelShader[1]);
 
     for (int32_t i = 0; i < renderChunk->m_nLayers; i++) {
         CMapRenderChunkLayer* layer = &renderChunk->m_layers[i];
         CGxTex* gxTex = TextureGetGxTex(layer->diffuseTexture, 0, nullptr);
-        g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
+        GxRsSet(GxRs_Texture0, gxTex);
         GxTexSetWrap(gxTex, GxTex_Wrap, GxTex_Wrap);
 
         if (i == 0 && envMap) {
@@ -644,7 +641,7 @@ void CMapRenderChunk::RenderMultiPassPixelShaderBigAlpha(CMapRenderChunk* render
             GxRsSet(GxRs_BlendingMode, GxBlend_NoAlphaAdd);
             GxRsDefault(GxRs_AlphaRef);
 
-            if (g_theGxDevicePtr->Caps().unk_0134) {
+            if (GxCaps().unk_0134) {
                 CImVector black;
                 black.b = 0;
                 black.g = 0;
@@ -660,11 +657,11 @@ void CMapRenderChunk::RenderMultiPassPixelShaderBigAlpha(CMapRenderChunk* render
                 GxShaderConstantsSet(GxSh_Pixel, 2, &black.x, 1);
             }
 
-            g_theGxDevicePtr->RsSet(GxRs_PixelShader, CMapRenderChunk::s_pixelShader[0]);
+            GxRsSet(GxRs_PixelShader, CMapRenderChunk::s_pixelShader[0]);
         }
 
         GxShaderConstantsSet(GxSh_Pixel, 0, s_layerChannel[i], 1);
-        g_theGxDevicePtr->Draw(&renderChunk->m_batch, 1);
+        GxDraw(&renderChunk->m_batch, 1);
 
         if (i == 0 && envMap) {
             GxRsSet(GxRs_TexGen0, GxTexGen_World);
@@ -680,15 +677,15 @@ void CMapRenderChunk::RenderMultiPassPixelShaderBigAlpha(CMapRenderChunk* render
         }
     }
 
-    if (g_theGxDevicePtr->Caps().unk_0134) {
+    if (GxCaps().unk_0134) {
         GxRsSet(GxRs_FogColor, *reinterpret_cast<int32_t*>(&CMapRenderChunk::s_fogColor));
     } else {
         C4Vector fogColor(CMapRenderChunk::s_fogColor);
         GxShaderConstantsSet(GxSh_Pixel, 2, &fogColor.x, 1);
     }
 
-    g_theGxDevicePtr->RsSet(GxRs_VertexShader, static_cast<CGxShader*>(nullptr));
-    g_theGxDevicePtr->RsSet(GxRs_PixelShader, static_cast<CGxShader*>(nullptr));
+    GxRsSet(GxRs_VertexShader, static_cast<CGxShader*>(nullptr));
+    GxRsSet(GxRs_PixelShader, static_cast<CGxShader*>(nullptr));
     GxRsSet(GxRs_Texture0, 0);
     GxRsSet(GxRs_Texture1, 0);
 }
@@ -706,15 +703,15 @@ void CMapRenderChunk::RenderMultiPassPixelShader(CMapRenderChunk* renderChunk) {
     GxRsSet(GxRs_BlendingMode, GxBlend_Opaque);
     GxRsDefault(GxRs_AlphaRef);
 
-    g_theGxDevicePtr->RsSet(GxRs_Texture1, TextureGetGxTex(renderChunk->m_shaderTexture, 1, nullptr));
+    GxRsSet(GxRs_Texture1, TextureGetGxTex(renderChunk->m_shaderTexture, 1, nullptr));
 
     int32_t envMap = (renderChunk->m_layerFlags & RENDER_FLAGS::FLAG_ENV_MAP) != 0;
-    g_theGxDevicePtr->RsSet(GxRs_PixelShader, CMapRenderChunk::s_pixelShader[1]);
+    GxRsSet(GxRs_PixelShader, CMapRenderChunk::s_pixelShader[1]);
 
     for (int32_t i = 0; i < renderChunk->m_nLayers; i++) {
         CMapRenderChunkLayer* layer = &renderChunk->m_layers[i];
         CGxTex* gxTex = TextureGetGxTex(layer->diffuseTexture, 0, nullptr);
-        g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
+        GxRsSet(GxRs_Texture0, gxTex);
         GxTexSetWrap(gxTex, GxTex_Wrap, GxTex_Wrap);
 
         if (i == 0 && envMap) {
@@ -738,11 +735,11 @@ void CMapRenderChunk::RenderMultiPassPixelShader(CMapRenderChunk* renderChunk) {
         if (i == 1) {
             GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
             GxRsDefault(GxRs_AlphaRef);
-            g_theGxDevicePtr->RsSet(GxRs_PixelShader, CMapRenderChunk::s_pixelShader[0]);
+            GxRsSet(GxRs_PixelShader, CMapRenderChunk::s_pixelShader[0]);
         }
 
         GxShaderConstantsSet(GxSh_Pixel, 0, s_layerChannel[i], 1);
-        g_theGxDevicePtr->Draw(&renderChunk->m_batch, 1);
+        GxDraw(&renderChunk->m_batch, 1);
 
         if (i == 0 && envMap) {
             GxRsSet(GxRs_TexGen0, GxTexGen_World);
@@ -758,8 +755,8 @@ void CMapRenderChunk::RenderMultiPassPixelShader(CMapRenderChunk* renderChunk) {
         }
     }
 
-    g_theGxDevicePtr->RsSet(GxRs_VertexShader, static_cast<CGxShader*>(nullptr));
-    g_theGxDevicePtr->RsSet(GxRs_PixelShader, static_cast<CGxShader*>(nullptr));
+    GxRsSet(GxRs_VertexShader, static_cast<CGxShader*>(nullptr));
+    GxRsSet(GxRs_PixelShader, static_cast<CGxShader*>(nullptr));
     GxRsSet(GxRs_Texture0, 0);
     GxRsSet(GxRs_Texture1, 0);
 }
@@ -777,17 +774,17 @@ void CMapRenderChunk::RenderMultiPassVertexPixelShaderBigAlpha(CMapRenderChunk* 
     GxRsSet(GxRs_BlendingMode, GxBlend_Opaque);
     GxRsDefault(GxRs_AlphaRef);
 
-    g_theGxDevicePtr->RsSet(GxRs_Texture1, TextureGetGxTex(renderChunk->m_shaderTexture, 1, nullptr));
+    GxRsSet(GxRs_Texture1, TextureGetGxTex(renderChunk->m_shaderTexture, 1, nullptr));
 
     CGxShader* pixelShader = CMapRenderChunk::s_pixelShader[1];
     int32_t envMap = (renderChunk->m_layerFlags & RENDER_FLAGS::FLAG_ENV_MAP) != 0;
     CMapRenderChunk::SetVertexShader(renderChunk, 2, envMap);
-    g_theGxDevicePtr->RsSet(GxRs_PixelShader, pixelShader);
+    GxRsSet(GxRs_PixelShader, pixelShader);
 
     for (int32_t i = 0; i < renderChunk->m_nLayers; i++) {
         CMapRenderChunkLayer* layer = &renderChunk->m_layers[i];
         CGxTex* gxTex = TextureGetGxTex(layer->diffuseTexture, 0, nullptr);
-        g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
+        GxRsSet(GxRs_Texture0, gxTex);
         GxTexSetWrap(gxTex, GxTex_Wrap, GxTex_Wrap);
 
         if (layer->flags & SMLayer::LAYER_FLAGS::OVERBRIGHT) {
@@ -806,7 +803,7 @@ void CMapRenderChunk::RenderMultiPassVertexPixelShaderBigAlpha(CMapRenderChunk* 
             GxRsSet(GxRs_BlendingMode, GxBlend_NoAlphaAdd);
             GxRsDefault(GxRs_AlphaRef);
 
-            if (g_theGxDevicePtr->Caps().unk_0134) {
+            if (GxCaps().unk_0134) {
                 CImVector black;
                 black.b = 0;
                 black.g = 0;
@@ -822,7 +819,7 @@ void CMapRenderChunk::RenderMultiPassVertexPixelShaderBigAlpha(CMapRenderChunk* 
                 GxShaderConstantsSet(GxSh_Pixel, 2, &black.x, 1);
             }
 
-            g_theGxDevicePtr->RsSet(GxRs_PixelShader, CMapRenderChunk::s_pixelShader[0]);
+            GxRsSet(GxRs_PixelShader, CMapRenderChunk::s_pixelShader[0]);
 
             if (envMap) {
                 CMapRenderChunk::SetVertexShader(renderChunk, 2, 0);
@@ -830,7 +827,7 @@ void CMapRenderChunk::RenderMultiPassVertexPixelShaderBigAlpha(CMapRenderChunk* 
         }
 
         GxShaderConstantsSet(GxSh_Pixel, 0, s_layerChannel[i], 1);
-        g_theGxDevicePtr->Draw(&renderChunk->m_batch, 1);
+        GxDraw(&renderChunk->m_batch, 1);
 
         if (layer->flags & SMLayer::LAYER_FLAGS::OVERBRIGHT) {
             GxShaderConstantsSet(GxSh_Vertex, 25, &consts.m_sunAmbient.x, 1);
@@ -843,15 +840,15 @@ void CMapRenderChunk::RenderMultiPassVertexPixelShaderBigAlpha(CMapRenderChunk* 
         }
     }
 
-    if (g_theGxDevicePtr->Caps().unk_0134) {
+    if (GxCaps().unk_0134) {
         GxRsSet(GxRs_FogColor, *reinterpret_cast<int32_t*>(&CMapRenderChunk::s_fogColor));
     } else {
         C4Vector fogColor(CMapRenderChunk::s_fogColor);
         GxShaderConstantsSet(GxSh_Pixel, 2, &fogColor.x, 1);
     }
 
-    g_theGxDevicePtr->RsSet(GxRs_VertexShader, static_cast<CGxShader*>(nullptr));
-    g_theGxDevicePtr->RsSet(GxRs_PixelShader, static_cast<CGxShader*>(nullptr));
+    GxRsSet(GxRs_VertexShader, static_cast<CGxShader*>(nullptr));
+    GxRsSet(GxRs_PixelShader, static_cast<CGxShader*>(nullptr));
     GxRsSet(GxRs_Texture0, 0);
     GxRsSet(GxRs_Texture1, 0);
 }
@@ -869,17 +866,17 @@ void CMapRenderChunk::RenderMultiPassVertexPixelShader(CMapRenderChunk* renderCh
     GxRsSet(GxRs_BlendingMode, GxBlend_Opaque);
     GxRsDefault(GxRs_AlphaRef);
 
-    g_theGxDevicePtr->RsSet(GxRs_Texture1, TextureGetGxTex(renderChunk->m_shaderTexture, 1, nullptr));
+    GxRsSet(GxRs_Texture1, TextureGetGxTex(renderChunk->m_shaderTexture, 1, nullptr));
 
     CGxShader* pixelShader = CMapRenderChunk::s_pixelShader[1];
     int32_t envMap = (renderChunk->m_layerFlags & RENDER_FLAGS::FLAG_ENV_MAP) != 0;
     CMapRenderChunk::SetVertexShader(renderChunk, 2, envMap);
-    g_theGxDevicePtr->RsSet(GxRs_PixelShader, pixelShader);
+    GxRsSet(GxRs_PixelShader, pixelShader);
 
     for (int32_t i = 0; i < renderChunk->m_nLayers; i++) {
         CMapRenderChunkLayer* layer = &renderChunk->m_layers[i];
         CGxTex* gxTex = TextureGetGxTex(layer->diffuseTexture, 0, nullptr);
-        g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
+        GxRsSet(GxRs_Texture0, gxTex);
         GxTexSetWrap(gxTex, GxTex_Wrap, GxTex_Wrap);
 
         if (layer->flags & SMLayer::LAYER_FLAGS::OVERBRIGHT) {
@@ -897,7 +894,7 @@ void CMapRenderChunk::RenderMultiPassVertexPixelShader(CMapRenderChunk* renderCh
         if (i == 1) {
             GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
             GxRsDefault(GxRs_AlphaRef);
-            g_theGxDevicePtr->RsSet(GxRs_PixelShader, CMapRenderChunk::s_pixelShader[0]);
+            GxRsSet(GxRs_PixelShader, CMapRenderChunk::s_pixelShader[0]);
 
             if (envMap) {
                 CMapRenderChunk::SetVertexShader(renderChunk, 2, 0);
@@ -905,7 +902,7 @@ void CMapRenderChunk::RenderMultiPassVertexPixelShader(CMapRenderChunk* renderCh
         }
 
         GxShaderConstantsSet(GxSh_Pixel, 0, s_layerChannel[i], 1);
-        g_theGxDevicePtr->Draw(&renderChunk->m_batch, 1);
+        GxDraw(&renderChunk->m_batch, 1);
 
         if (layer->flags & SMLayer::LAYER_FLAGS::OVERBRIGHT) {
             GxShaderConstantsSet(GxSh_Vertex, 25, &consts.m_sunAmbient.x, 1);
@@ -918,8 +915,8 @@ void CMapRenderChunk::RenderMultiPassVertexPixelShader(CMapRenderChunk* renderCh
         }
     }
 
-    g_theGxDevicePtr->RsSet(GxRs_VertexShader, static_cast<CGxShader*>(nullptr));
-    g_theGxDevicePtr->RsSet(GxRs_PixelShader, static_cast<CGxShader*>(nullptr));
+    GxRsSet(GxRs_VertexShader, static_cast<CGxShader*>(nullptr));
+    GxRsSet(GxRs_PixelShader, static_cast<CGxShader*>(nullptr));
     GxRsSet(GxRs_Texture0, 0);
     GxRsSet(GxRs_Texture1, 0);
 }
@@ -953,7 +950,7 @@ void CMapRenderChunk::RenderSinglePassPixelShader() {
     for (; i < this->m_nLayers; i++) {
         CMapRenderChunkLayer* layer = &this->m_layers[i];
         CGxTex* gxTex = TextureGetGxTex(layer->diffuseTexture, 0, nullptr);
-        g_theGxDevicePtr->RsSet(static_cast<EGxRenderState>(GxRs_Texture0 + i), gxTex);
+        GxRsSet(static_cast<EGxRenderState>(GxRs_Texture0 + i), gxTex);
         GxTexSetWrap(gxTex, GxTex_Wrap, GxTex_Wrap);
 
         if (i == 0 && envMap) {
@@ -974,12 +971,12 @@ void CMapRenderChunk::RenderSinglePassPixelShader() {
         }
     }
 
-    g_theGxDevicePtr->RsSet(static_cast<EGxRenderState>(GxRs_Texture0 + i), TextureGetGxTex(this->m_shaderTexture, 1, nullptr));
+    GxRsSet(static_cast<EGxRenderState>(GxRs_Texture0 + i), TextureGetGxTex(this->m_shaderTexture, 1, nullptr));
     GxXformSet(static_cast<EGxXform>(GxXform_Tex0 + i), alphaMatrix);
-    g_theGxDevicePtr->Draw(&this->m_batch, 1);
+    GxDraw(&this->m_batch, 1);
 
     for (; i >= 0; i--) {
-        g_theGxDevicePtr->RsSet(static_cast<EGxRenderState>(GxRs_Texture0 + i), static_cast<CGxTex*>(nullptr));
+        GxRsSet(static_cast<EGxRenderState>(GxRs_Texture0 + i), static_cast<CGxTex*>(nullptr));
     }
 }
 
@@ -1009,7 +1006,7 @@ void CMapRenderChunk::RenderSinglePassVertexPixelShader() {
     for (; i < this->m_nLayers; i++) {
         CMapRenderChunkLayer* layer = &this->m_layers[i];
         CGxTex* gxTex = TextureGetGxTex(layer->diffuseTexture, 0, nullptr);
-        g_theGxDevicePtr->RsSet(static_cast<EGxRenderState>(GxRs_Texture0 + i), gxTex);
+        GxRsSet(static_cast<EGxRenderState>(GxRs_Texture0 + i), gxTex);
         GxTexSetWrap(gxTex, GxTex_Wrap, GxTex_Wrap);
 
         if (layer->flags & SMLayer::LAYER_FLAGS::ANIMATED) {
@@ -1020,10 +1017,10 @@ void CMapRenderChunk::RenderSinglePassVertexPixelShader() {
     }
 
     CGxTex* blendTex = this->m_shaderTexture ? TextureGetGxTex(this->m_shaderTexture, 1, nullptr) : nullptr;
-    g_theGxDevicePtr->RsSet(static_cast<EGxRenderState>(GxRs_Texture0 + i), blendTex);
+    GxRsSet(static_cast<EGxRenderState>(GxRs_Texture0 + i), blendTex);
 
     CMapRenderChunk::SetVertexShader(this, this->m_nLayers + 1, envMap);
-    g_theGxDevicePtr->Draw(&this->m_batch, 1);
+    GxDraw(&this->m_batch, 1);
 
     for (uint32_t j = 0; j < this->m_nLayers; j++) {
         if (this->m_layers[j].flags & SMLayer::LAYER_FLAGS::ANIMATED) {
@@ -1033,7 +1030,7 @@ void CMapRenderChunk::RenderSinglePassVertexPixelShader() {
     }
 
     for (; i >= 0; i--) {
-        g_theGxDevicePtr->RsSet(static_cast<EGxRenderState>(GxRs_Texture0 + i), static_cast<CGxTex*>(nullptr));
+        GxRsSet(static_cast<EGxRenderState>(GxRs_Texture0 + i), static_cast<CGxTex*>(nullptr));
     }
 }
 
@@ -1049,16 +1046,16 @@ void CMapRenderChunk::RenderSolid() {
     GxRsDefault(GxRs_AlphaRef);
 
     CGxTex* gxTex = TextureGetGxTex(CWorldScene::s_defaultTexture, 1, nullptr);
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
+    GxRsSet(GxRs_Texture0, gxTex);
     GxTexSetWrap(gxTex, GxTex_Wrap, GxTex_Wrap);
 
     if (CMap::gTerrainPixelShadersValid) {
-        g_theGxDevicePtr->RsSet(GxRs_Texture1, TextureGetGxTex(CWorldScene::s_defaultBlendTexture, 1, nullptr));
+        GxRsSet(GxRs_Texture1, TextureGetGxTex(CWorldScene::s_defaultBlendTexture, 1, nullptr));
     } else {
-        g_theGxDevicePtr->RsSet(GxRs_Texture1, TextureGetGxTex(CWorldScene::s_defaultTexture, 1, nullptr));
+        GxRsSet(GxRs_Texture1, TextureGetGxTex(CWorldScene::s_defaultTexture, 1, nullptr));
     }
 
-    g_theGxDevicePtr->Draw(&this->m_batch, 1);
+    GxDraw(&this->m_batch, 1);
 
     GxRsSet(GxRs_Texture0, 0);
     GxRsSet(GxRs_Texture1, 0);
@@ -1077,12 +1074,12 @@ void CMapRenderChunk::RenderSolidVertexPixelShader() {
     GxRsDefault(GxRs_AlphaRef);
 
     CGxTex* gxTex = TextureGetGxTex(CWorldScene::s_defaultTexture, 1, nullptr);
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
+    GxRsSet(GxRs_Texture0, gxTex);
     GxTexSetWrap(gxTex, GxTex_Wrap, GxTex_Wrap);
-    g_theGxDevicePtr->RsSet(GxRs_Texture1, TextureGetGxTex(CWorldScene::s_defaultBlendTexture, 1, nullptr));
+    GxRsSet(GxRs_Texture1, TextureGetGxTex(CWorldScene::s_defaultBlendTexture, 1, nullptr));
 
     CMapRenderChunk::SetVertexShader(this, 2, 0);
-    g_theGxDevicePtr->Draw(&this->m_batch, 1);
+    GxDraw(&this->m_batch, 1);
 
     GxRsSet(GxRs_Texture0, 0);
     GxRsSet(GxRs_Texture1, 0);
@@ -1356,7 +1353,7 @@ void CMapRenderChunk::SetShaders(int32_t envMap, int32_t unlitLayers) {
     for (int32_t layers = 1; layers <= 4; layers++) {
         CGxShader* shader = CMap::GetTerrainPixelShader(bigAlpha, layers, shadowMode, envMap, unlitLayers);
 
-        if (layers <= g_theGxDevicePtr->Caps().m_numTmus && shader && shader->Valid()) {
+        if (layers <= GxCaps().m_numTmus && shader && shader->Valid()) {
             CMapRenderChunk::s_currentShaderX[layers - 1] = shader;
         }
     }
@@ -1426,17 +1423,17 @@ void CMapChunk::RenderPrep() {
 // VERIFY: 5ffc93a3 manual
 // OFFSET: 0x007D40A0
 void CMapRenderChunk::RenderSinglePass() {
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_Fog, 0);
     GxRsSet(GxRs_Lighting, 0);
     GxRsSet(GxRs_VertexShader, 0);
     GxRsSet(GxRs_PixelShader, 0);
 
     uint32_t vertexCount = this->m_chunks[1] ? TERRAIN_RENDER_BATCH_VERTEX_COUNT : TERRAIN_CHUNK_VERTEX_COUNT;
-    CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPC), 2 * vertexCount);
-    CGxVertexPC* vertices = reinterpret_cast<CGxVertexPC*>(g_theGxDevicePtr->BufLock(vertexBuf));
-    CGxBuf* indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, sizeof(uint16_t), 2 * vertexCount);
-    uint16_t* indices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(indexBuf));
+    CGxBuf* vertexBuf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPC), 2 * vertexCount);
+    CGxVertexPC* vertices = reinterpret_cast<CGxVertexPC*>(GxBufLock(vertexBuf));
+    CGxBuf* indexBuf = GxBufStream(GxPoolTarget_Index, sizeof(uint16_t), 2 * vertexCount);
+    uint16_t* indices = reinterpret_cast<uint16_t*>(GxBufLock(indexBuf));
     CGxVertexPN* source = static_cast<CGxVertexPN*>(alloca(sizeof(CGxVertexPN) * TERRAIN_CHUNK_VERTEX_COUNT));
     uint16_t index = 0;
 
@@ -1464,12 +1461,10 @@ void CMapRenderChunk::RenderSinglePass() {
         }
     }
 
-    g_theGxDevicePtr->BufUnlock(vertexBuf, 0);
-    vertexBuf->m_hasData = 1;
+    GxBufUnlock(vertexBuf, 0);
     GxPrimVertexPtr(vertexBuf, GxVBF_PC);
-    g_theGxDevicePtr->BufUnlock(indexBuf, 0);
-    indexBuf->m_hasData = 1;
-    g_theGxDevicePtr->PrimIndexPtr(indexBuf);
+    GxBufUnlock(indexBuf, 0);
+    GxPrimIndexPtr(indexBuf);
 
     CGxBatch batch;
     batch.m_primType = GxPrim_Lines;
@@ -1477,6 +1472,6 @@ void CMapRenderChunk::RenderSinglePass() {
     batch.m_count = 2 * vertexCount;
     batch.m_minIndex = 0;
     batch.m_maxIndex = static_cast<uint16_t>(2 * vertexCount);
-    g_theGxDevicePtr->Draw(&batch, 1);
-    g_theGxDevicePtr->RsPop();
+    GxDraw(&batch, 1);
+    GxRsPop();
 }

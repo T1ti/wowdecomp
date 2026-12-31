@@ -5,6 +5,7 @@
 #include "Engine/Source/Gx/CGxBuf.h"
 #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
 #include "Engine/Source/Gx/CGxPool.h"
+#include "Engine/Source/Gx/Gx.h"
 #include "Engine/Source/Storm/H/storm.h"
 
 // Tool features: GxuBufferCache (4.1 Engine/Source/Gxu/GxuBufferCache.cpp, 13850 Mac 0x00AE5810..0x00AE6970).
@@ -29,7 +30,7 @@ static void DestroyEntry(GxuBufferCache::BufferEntry& entry) {
     }
 
     if (entry.m_pool) {
-        g_theGxDevicePtr->PoolDestroy(entry.m_pool);
+        GxPoolDestroy(entry.m_pool);
     }
 
     entry.m_buffer = nullptr;
@@ -38,8 +39,8 @@ static void DestroyEntry(GxuBufferCache::BufferEntry& entry) {
 
 static void CreateEntryBuffers(GxuBufferCache::BufferEntry& entry) {
     // 4.1 passes a null pool name; 3.3.5 pools are named for the device's pool listings, so name it.
-    entry.m_pool = g_theGxDevicePtr->PoolCreate(entry.m_target, GxPoolUsage_Static, static_cast<int32_t>(entry.m_itemSize * entry.m_itemCnt), static_cast<EGxPoolHintBits>(0), "GxuBufferCache");
-    entry.m_buffer = g_theGxDevicePtr->BufCreate(entry.m_pool, entry.m_itemSize, entry.m_itemCnt, 0);
+    entry.m_pool = GxPoolCreate(entry.m_target, GxPoolUsage_Static, static_cast<int32_t>(entry.m_itemSize * entry.m_itemCnt), static_cast<EGxPoolHintBits>(0), "GxuBufferCache");
+    entry.m_buffer = GxBufCreate(entry.m_pool, entry.m_itemSize, entry.m_itemCnt, 0);
 }
 
 // TOOL: 4.1 0x00AE5810

@@ -401,8 +401,8 @@ void CParticleEmitter2::Init() {
             return;
         }
 
-        CParticleEmitter2::s_indexPool = g_theGxDevicePtr->PoolCreate(GxPoolTarget_Index, GxPoolUsage_Static, sizeof(uint16_t) * CParticleEmitter2::INDEX_BUFFER_CAPACITY, GxPoolHintBit_Unk2, "CParticleEmitter2_idx");
-        CParticleEmitter2::s_indexBuf = g_theGxDevicePtr->BufCreate(CParticleEmitter2::s_indexPool, sizeof(uint16_t), CParticleEmitter2::INDEX_BUFFER_CAPACITY, 0);
+        CParticleEmitter2::s_indexPool = GxPoolCreate(GxPoolTarget_Index, GxPoolUsage_Static, sizeof(uint16_t) * CParticleEmitter2::INDEX_BUFFER_CAPACITY, GxPoolHintBit_Unk2, "CParticleEmitter2_idx");
+        CParticleEmitter2::s_indexBuf = GxBufCreate(CParticleEmitter2::s_indexPool, sizeof(uint16_t), CParticleEmitter2::INDEX_BUFFER_CAPACITY, 0);
     }
 
     CParticleEmitter2::s_initCount++;
@@ -416,15 +416,11 @@ void CParticleEmitter2::Destroy() {
     }
 
     if (CParticleEmitter2::s_indexBuf) {
-        CGxBuf* buf = CParticleEmitter2::s_indexBuf;
-
-        if (buf != g_theGxDevicePtr->BufStream(CParticleEmitter2::s_indexBuf->m_pool->m_target, 0, 0)) {
-            g_theGxDevicePtr->BufDestroy(buf);
-        }
+        GxBufDestroy(CParticleEmitter2::s_indexBuf);
     }
 
     if (CParticleEmitter2::s_indexPool) {
-        g_theGxDevicePtr->PoolDestroy(CParticleEmitter2::s_indexPool);
+        GxPoolDestroy(CParticleEmitter2::s_indexPool);
     }
 }
 
@@ -759,7 +755,7 @@ void CParticleEmitter2::RandomizeSpin(const CParticle2& particle, float* spin, f
 // VERIFY: 21e8a355 manual
 // OFFSET: 0x0097A260
 void __stdcall CParticleEmitter2::RenderIndices(CGxBuf* buf) {
-    uint16_t* indices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(buf));
+    uint16_t* indices = reinterpret_cast<uint16_t*>(GxBufLock(buf));
     uint16_t* end = indices + CParticleEmitter2::INDEX_BUFFER_CAPACITY;
     uint16_t vertex = 0;
 
@@ -774,8 +770,7 @@ void __stdcall CParticleEmitter2::RenderIndices(CGxBuf* buf) {
         vertex += CParticleEmitter2::VERTICES_PER_QUAD;
     }
 
-    g_theGxDevicePtr->BufUnlock(buf, 0);
-    buf->m_hasData = 1;
+    GxBufUnlock(buf, 0);
 }
 
 // VERIFY: 7d50dd44 manual
@@ -857,10 +852,10 @@ void __stdcall CParticleEmitter2::RenderParticleVertices(CGxBuf* buf, EGxVertexB
     }
 
     C44Matrix identity;
-    g_theGxDevicePtr->XformSetView(identity);
+    GxXformSetView(identity);
 
     GxPrimVertexPtr(buf, format);
-    g_theGxDevicePtr->PrimIndexPtr(CParticleEmitter2::s_indexBuf);
+    GxPrimIndexPtr(CParticleEmitter2::s_indexBuf);
 
     CShaderEffect::SetTexMtx_Identity(0);
     CShaderEffect::SetDefaultShaders(0);
@@ -872,7 +867,7 @@ void __stdcall CParticleEmitter2::RenderParticleVertices(CGxBuf* buf, EGxVertexB
     batch.m_count = indexCount;
     batch.m_minIndex = 0;
     batch.m_maxIndex = vertexCount - 1;
-    g_theGxDevicePtr->Draw(&batch, 1);
+    GxDraw(&batch, 1);
 }
 
 // VERIFY: a9b4f93f manual
@@ -1570,7 +1565,7 @@ int32_t CParticleEmitter2::BuildVertex(const CParticle2& particle, ParticleVerte
     float spinRate;
     this->RandomizeSpin(particle, &spin, &spinRate);
 
-    if (g_theGxDevicePtr->Caps().m_colorFormat == GxCF_rgba) {
+    if (GxCaps().m_colorFormat == GxCF_rgba) {
         uint8_t red = color.r;
         color.r = color.b;
         color.b = red;
@@ -2279,8 +2274,7 @@ void CParticleEmitter2::RenderParticles(const C44Matrix* frameOfReference, void*
     }
 
     C44Matrix view;
-    CGxDevice* device = g_theGxDevicePtr;
-    view = device->m_xforms[GxXform_View].m_mtx[device->m_xforms[GxXform_View].m_level];
+    GxXformView(view);
 
     this->RenderParticlesPrep(frameOfReference, view);
 
@@ -2299,8 +2293,8 @@ void CParticleEmitter2::RenderParticles(const C44Matrix* frameOfReference, void*
     EGxVertexBufferFormat format = (this->m_particle.material.flags & CParticleMat::FLAGS::LIT) ? GxVBF_PNCT : GxVBF_PCT;
 
     if (!buffer) {
-        buf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, GxVertexSize(format), count * this->m_vertsPerParticle);
-        buffer = g_theGxDevicePtr->BufLock(buf);
+        buf = GxBufStream(GxPoolTarget_Vertex, GxVertexSize(format), count * this->m_vertsPerParticle);
+        buffer = GxBufLock(buf);
     }
 
     ParticleVertex vertex;
@@ -2309,12 +2303,11 @@ void CParticleEmitter2::RenderParticles(const C44Matrix* frameOfReference, void*
     this->BuildParticleVertices(vertex, count, view.AffineInverse());
 
     if (buf) {
-        g_theGxDevicePtr->BufUnlock(buf, 0);
-        buf->m_hasData = 1;
+        GxBufUnlock(buf, 0);
 
         if (this->m_renderedParticles) {
             CParticleEmitter2::RenderParticleVertices(buf, format, vertex.m_count, this->m_renderedParticles * this->m_indicesPerParticle);
-            g_theGxDevicePtr->XformSetView(view);
+            GxXformSetView(view);
         }
     }
 }
@@ -2337,8 +2330,7 @@ void CParticleEmitter2::PlaceParticleModels(const C44Matrix* frameOfReference) {
     }
 
     C44Matrix view;
-    CGxDevice* device = g_theGxDevicePtr;
-    view = device->m_xforms[GxXform_View].m_mtx[device->m_xforms[GxXform_View].m_level];
+    GxXformView(view);
 
     C44Matrix xform;
     xform.a2 = 0.0f;

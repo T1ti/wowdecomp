@@ -1020,13 +1020,11 @@ void CM2Model::UnoptimizeVisibleGeometry() {
     if (optGeo->m_indexBuf) {
         CGxBuf* buf = optGeo->m_indexBuf;
 
-        if (buf != g_theGxDevicePtr->BufStream(buf->m_pool->m_target, 0, 0)) {
-            g_theGxDevicePtr->BufDestroy(buf);
-        }
+        GxBufDestroy(buf);
     }
 
     if (this->m_optGeo->m_indexPool) {
-        g_theGxDevicePtr->PoolDestroy(this->m_optGeo->m_indexPool);
+        GxPoolDestroy(this->m_optGeo->m_indexPool);
     }
 
     SMemFree(this->m_optGeo, __FILE__, __LINE__, 0);
@@ -2632,7 +2630,7 @@ int32_t CM2Model::SetIndices() {
     CGxBuf* buf = this->m_optGeo->m_indexBuf;
 
     if (!buf->m_hasData || !buf->m_valid) {
-        uint16_t* indices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(buf));
+        uint16_t* indices = reinterpret_cast<uint16_t*>(GxBufLock(buf));
 
         if (!indices) {
             return 0;
@@ -2674,11 +2672,10 @@ int32_t CM2Model::SetIndices() {
         }
 
         buf = this->m_optGeo->m_indexBuf;
-        g_theGxDevicePtr->BufUnlock(buf, 0);
-        buf->m_hasData = 1;
+        GxBufUnlock(buf, 0);
     }
 
-    g_theGxDevicePtr->PrimIndexPtr(this->m_optGeo->m_indexBuf);
+    GxPrimIndexPtr(this->m_optGeo->m_indexBuf);
     return 1;
 }
 
@@ -2687,8 +2684,8 @@ int32_t CM2Model::SetIndices() {
 int32_t CM2Model::SetVertices(int32_t optimized, M2SkinSection* skinSection, int32_t texCoord) {
     STORM_ASSERT(m_runtimeFlags & M2_FLAGS::M2_INITIALIZED); // 12213: "m_loaded"
 
-    CGxBuf* buf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPNT0), skinSection->vertexCount);
-    uint8_t* vertices = reinterpret_cast<uint8_t*>(g_theGxDevicePtr->BufLock(buf));
+    CGxBuf* buf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPNT0), skinSection->vertexCount);
+    uint8_t* vertices = reinterpret_cast<uint8_t*>(GxBufLock(buf));
 
     if (!vertices) {
         return 0;
@@ -2713,8 +2710,7 @@ int32_t CM2Model::SetVertices(int32_t optimized, M2SkinSection* skinSection, int
         CM2Model::s_transformVertices[skinSection->boneInfluences](this, skinSection, vertices, texCoord);
     }
 
-    g_theGxDevicePtr->BufUnlock(buf, 0);
-    buf->m_hasData = 1;
+    GxBufUnlock(buf, 0);
     GxPrimVertexPtr(buf, GxVBF_PNT);
     return 1;
 }
@@ -2886,7 +2882,7 @@ void CM2Model::RenderModelBatchesForProjectedTexture() {
             gxBatch.m_count = section->indexCount;
             gxBatch.m_minIndex = 0;
             gxBatch.m_maxIndex = this->m_shared->m_skinData->vertices.count - 1;
-            g_theGxDevicePtr->Draw(&gxBatch, 1);
+            GxDraw(&gxBatch, 1);
         }
     }
 }
@@ -2914,7 +2910,7 @@ void CM2Model::RenderBatchShadowMap(int32_t untextured, M2Batch* batch, const CM
             return;
         }
 
-        g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
+        GxRsSet(GxRs_Texture0, gxTex);
     }
 
     uint32_t total = list.m_batches[index].m_count;
@@ -2976,7 +2972,7 @@ void CM2Model::RenderBatchShadowMap(int32_t untextured, M2Batch* batch, const CM
 
         gxBatch.m_count = instances * section->indexCount;
         gxBatch.m_maxIndex = static_cast<uint16_t>(instances * this->m_shared->m_skinData->vertices.count - 1);
-        g_theGxDevicePtr->Draw(&gxBatch, 1);
+        GxDraw(&gxBatch, 1);
     }
 }
 
@@ -4288,8 +4284,8 @@ void CM2Model::OptimizeVisibleGeometry() {
         optGeo->m_effects[i] = this->m_shared->GetEffect(&optGeo->m_batches[i]);
     }
 
-    optGeo->m_indexPool = g_theGxDevicePtr->PoolCreate(GxPoolTarget_Index, GxPoolUsage_Static, sizeof(uint16_t) * indexCount, GxPoolHintBit_Unk0, this->m_shared->m_fileNameWithoutPath);
-    optGeo->m_indexBuf = g_theGxDevicePtr->BufCreate(optGeo->m_indexPool, sizeof(uint16_t), indexCount, 0);
+    optGeo->m_indexPool = GxPoolCreate(GxPoolTarget_Index, GxPoolUsage_Static, sizeof(uint16_t) * indexCount, GxPoolHintBit_Unk0, this->m_shared->m_fileNameWithoutPath);
+    optGeo->m_indexBuf = GxBufCreate(optGeo->m_indexPool, sizeof(uint16_t), indexCount, 0);
 
     if (!optGeo->m_indexPool || !optGeo->m_indexBuf) {
         this->UnoptimizeVisibleGeometry();
@@ -4501,8 +4497,8 @@ void CM2Model::AnimateTextureTransformsMT() {
 int32_t CM2Model::SetVerticesMultiSample(int32_t optimized, M2SkinSection* skinSection) {
     STORM_ASSERT(m_runtimeFlags & M2_FLAGS::M2_INITIALIZED); // 12213: "m_loaded"
 
-    CGxBuf* buf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(M2VertexPNT2), skinSection->vertexCount);
-    M2VertexPNT2* vertices = reinterpret_cast<M2VertexPNT2*>(g_theGxDevicePtr->BufLock(buf));
+    CGxBuf* buf = GxBufStream(GxPoolTarget_Vertex, sizeof(M2VertexPNT2), skinSection->vertexCount);
+    M2VertexPNT2* vertices = reinterpret_cast<M2VertexPNT2*>(GxBufLock(buf));
 
     if (!vertices) {
         return 0;
@@ -4527,8 +4523,7 @@ int32_t CM2Model::SetVerticesMultiSample(int32_t optimized, M2SkinSection* skinS
         CM2Model::TransformVerticesNoUVSelect_cpp(this, skinSection, vertices);
     }
 
-    g_theGxDevicePtr->BufUnlock(buf, 0);
-    buf->m_hasData = 1;
+    GxBufUnlock(buf, 0);
     GxPrimVertexPtr(buf, GxVBF_PNT2);
     return 1;
 }

@@ -915,14 +915,14 @@ void Particulate::Render() {
         return;
     }
 
-    CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT0), 2664);
-    CGxVertexPCT0* vertices = reinterpret_cast<CGxVertexPCT0*>(g_theGxDevicePtr->BufLock(vertexBuf));
-    CGxBuf* indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, sizeof(uint16_t), 3996);
-    uint16_t* indices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(indexBuf));
+    CGxBuf* vertexBuf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT0), 2664);
+    CGxVertexPCT0* vertices = reinterpret_cast<CGxVertexPCT0*>(GxBufLock(vertexBuf));
+    CGxBuf* indexBuf = GxBufStream(GxPoolTarget_Index, sizeof(uint16_t), 3996);
+    uint16_t* indices = reinterpret_cast<uint16_t*>(GxBufLock(indexBuf));
     C44Matrix view;
     GxXformView(view);
     C44Matrix identity;
-    g_theGxDevicePtr->XformSetView(identity);
+    GxXformSetView(identity);
     LiquidTypeRec* rec = g_liquidTypeDB.GetRecord(this->liquidType);
     STORM_ASSERT(rec->m_particleTexSlots < PARTICLE_TEX_SLOTS_CNT);
     uint32_t vertexCount = 0;
@@ -966,24 +966,24 @@ void Particulate::Render() {
 
     GxBufUnlock(indexBuf, 0);
     GxBufUnlock(vertexBuf, 0);
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_Fog, (rec->m_flags & LIQUID_TYPE_FLAG_PARTICLE_FOG) != 0);
     GxRsSet(GxRs_Texture0, texture);
     GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
-    GxRsSet(GxRs_AlphaRef, static_cast<int32_t>(CGxDevice::s_alphaRef[g_theGxDevicePtr->m_appRenderStates.m_data[GxRs_BlendingMode].mValue.m_data.i[0]]));
+    GxRsDefault(GxRs_AlphaRef);
     GxRsSet(GxRs_DepthWrite, 0);
     GxRsSet(GxRs_Lighting, 0);
     GxPrimVertexPtr(vertexBuf, GxVBF_PCT);
-    g_theGxDevicePtr->PrimIndexPtr(indexBuf);
+    GxPrimIndexPtr(indexBuf);
     CGxBatch batch;
     batch.m_primType = GxPrim_Triangles;
     batch.m_start = 0;
     batch.m_count = 6 * (vertexCount >> 2);
     batch.m_minIndex = 0;
     batch.m_maxIndex = vertexCount - 1;
-    g_theGxDevicePtr->Draw(&batch, 1);
-    g_theGxDevicePtr->RsPop();
-    g_theGxDevicePtr->XformSetView(view);
+    GxDraw(&batch, 1);
+    GxRsPop();
+    GxXformSetView(view);
 }
 
 enum WaterRippleLimits : uint32_t {
@@ -1088,7 +1088,7 @@ void CMap::RenderWaterRipples() {
 
     float polygonOffset = CWorldParam::cvar_footstepBias->m_floatValue * 0.0009765774f;
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_BlendingMode, GxBlend_Add);
     GxRsDefault(GxRs_AlphaRef);
     GxRsSet(GxRs_Fog, 0);
@@ -1103,22 +1103,21 @@ void CMap::RenderWaterRipples() {
     world.d2 = -CWorldScene::s_activeWorldView.z;
 
     if (s_ripplesInitialized) {
-        g_theGxDevicePtr->RsSet(GxRs_VertexShader, WaterRipple::s_vsWaterRipples);
-        g_theGxDevicePtr->RsSet(GxRs_PixelShader, WaterRipple::s_psWaterRipples);
+        GxRsSet(GxRs_VertexShader, WaterRipple::s_vsWaterRipples);
+        GxRsSet(GxRs_PixelShader, WaterRipple::s_psWaterRipples);
 
-        CGxDevice* device = g_theGxDevicePtr;
         C44Matrix view;
-        view = device->m_xforms[GxXform_View].m_mtx[device->m_xforms[GxXform_View].m_level];
+        GxXformView(view);
         C44Matrix projection;
         GxXformProjNative(projection);
 
         C44Matrix worldViewProj = world * view * projection;
-        g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 0, &worldViewProj.a0, 4);
+        GxShaderConstantsSet(GxSh_Vertex, 0, &worldViewProj.a0, 4);
 
         float pixelConstants[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
-        g_theGxDevicePtr->ShaderConstantsSet(GxSh_Pixel, 3, pixelConstants, 1);
+        GxShaderConstantsSet(GxSh_Pixel, 3, pixelConstants, 1);
     } else {
-        g_theGxDevicePtr->XformPushAndSet(GxXform_World, world);
+        GxXformPush(GxXform_World, world);
     }
 
     C44Matrix texMatrix;
@@ -1137,10 +1136,10 @@ void CMap::RenderWaterRipples() {
             continue;
         }
 
-        CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT0), count);
-        CGxVertexPCT0* vertices = reinterpret_cast<CGxVertexPCT0*>(g_theGxDevicePtr->BufLock(vertexBuf));
-        CGxBuf* indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, sizeof(uint16_t), count);
-        uint16_t* indices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(indexBuf));
+        CGxBuf* vertexBuf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT0), count);
+        CGxVertexPCT0* vertices = reinterpret_cast<CGxVertexPCT0*>(GxBufLock(vertexBuf));
+        CGxBuf* indexBuf = GxBufStream(GxPoolTarget_Index, sizeof(uint16_t), count);
+        uint16_t* indices = reinterpret_cast<uint16_t*>(GxBufLock(indexBuf));
         uint16_t index = 0;
 
         for (Water0Ripple* bucketRipple = buckets[type].Head(); bucketRipple; bucketRipple = buckets[type].Next(bucketRipple)) {
@@ -1164,7 +1163,7 @@ void CMap::RenderWaterRipples() {
             color.r = 0xFF;
             color.a = static_cast<uint8_t>(static_cast<int32_t>(bucketRipple->m_alpha * 255.0f));
 
-            if (g_theGxDevicePtr->Caps().m_colorFormat == GxCF_rgba) {
+            if (GxCaps().m_colorFormat == GxCF_rgba) {
                 CImVector swapped = color;
                 swapped.r = color.b;
                 swapped.b = color.r;
@@ -1181,15 +1180,13 @@ void CMap::RenderWaterRipples() {
             }
         }
 
-        g_theGxDevicePtr->BufUnlock(indexBuf, 0);
-        indexBuf->m_hasData = 1;
-        g_theGxDevicePtr->BufUnlock(vertexBuf, 0);
-        vertexBuf->m_hasData = 1;
+        GxBufUnlock(indexBuf, 0);
+        GxBufUnlock(vertexBuf, 0);
 
         if (index) {
             GxPrimVertexPtr(vertexBuf, GxVBF_PCT);
-            g_theGxDevicePtr->PrimIndexPtr(indexBuf);
-            g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
+            GxPrimIndexPtr(indexBuf);
+            GxRsSet(GxRs_Texture0, gxTex);
 
             CGxBatch batch;
             batch.m_primType = GxPrim_Triangles;
@@ -1197,11 +1194,11 @@ void CMap::RenderWaterRipples() {
             batch.m_count = index;
             batch.m_minIndex = 0;
             batch.m_maxIndex = index - 1;
-            g_theGxDevicePtr->Draw(&batch, 1);
+            GxDraw(&batch, 1);
         }
     }
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 
     if (!s_ripplesInitialized) {
         GxXformPop(GxXform_World);
@@ -1226,8 +1223,8 @@ void WaterRipple::Initialize() {
     STORM_ASSERT(water0RippleList.Head() == nullptr);
     s_ripplesInitialized = 0;
 
-    g_theGxDevicePtr->ShaderCreate(&WaterRipple::s_vsWaterRipples, GxSh_Vertex, "Shaders\\Vertex", "WaterRipples", 1);
-    g_theGxDevicePtr->ShaderCreate(&WaterRipple::s_psWaterRipples, GxSh_Pixel, "Shaders\\Pixel", "WaterRipples", 1);
+    GxShaderCreate(&WaterRipple::s_vsWaterRipples, GxSh_Vertex, "Shaders\\Vertex", "WaterRipples", 1);
+    GxShaderCreate(&WaterRipple::s_psWaterRipples, GxSh_Pixel, "Shaders\\Pixel", "WaterRipples", 1);
 
     if (WaterRipple::s_vsWaterRipples && WaterRipple::s_vsWaterRipples->Valid() && WaterRipple::s_psWaterRipples && WaterRipple::s_psWaterRipples->Valid()) {
         s_ripplesInitialized = 1;
@@ -1267,11 +1264,11 @@ void WaterRipple::Destroy() {
     water0RippleList.Clear();
 
     if (WaterRipple::s_vsWaterRipples) {
-        g_theGxDevicePtr->ShaderDestroy(WaterRipple::s_vsWaterRipples);
+        GxShaderDestroy(WaterRipple::s_vsWaterRipples);
     }
 
     if (WaterRipple::s_psWaterRipples) {
-        g_theGxDevicePtr->ShaderDestroy(WaterRipple::s_psWaterRipples);
+        GxShaderDestroy(WaterRipple::s_psWaterRipples);
     }
 }
 

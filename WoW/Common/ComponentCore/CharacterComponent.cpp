@@ -4343,7 +4343,7 @@ void CCharacterComponent::CreateBaseTexture() {
 
     CGxTexFlags flags(GxTex_LinearMipLinear, 0, 0, 0, 0, 0, 1);
 
-    if (g_theGxDevicePtr->DeviceApi() == GxApi_GLL) {
+    if (GxDevApi() == GxApi_GLL) {
         flags.m_bit14 = 1;
     }
 
@@ -5265,7 +5265,7 @@ void CCharacterComponent::DestroyComponentFreeLists() {
 // VERIFY: 0f866952 manual
 // OFFSET: 0x004F18F0
 int32_t CCharacterComponent::Update(const void* data, void* param) {
-    BOOL hasContext = g_theGxDevicePtr ? g_theGxDevicePtr->CapsHasContext(-1) : 0;
+    BOOL hasContext = GxHasContext();
 
     for (CCharacterComponent* component = CCharacterComponent::s_updateList.Head(); component;) {
         CCharacterComponent* next = CCharacterComponent::s_updateList.Next(component);

@@ -1,6 +1,7 @@
 #include "CMapArea.h"
 #include "WoW/Common/MapDefs.h"
 #include <cstring>
+#include "Engine/Source/Gx/Gx.h"
 #include "Engine/Source/Services/AsyncFile.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Tempest/CiRect.h"
@@ -119,7 +120,7 @@ void CMapArea::BatchChunks(const C2iVector& pos) {
 void CMapArea::LoadTerrainTexture(CMapAreaTexture& mapAreaTexture, int32_t textureId) {
     STORM_ASSERT(mapAreaTexture.m_texture == NULL);  // 12213: "mapAreaTexture.m_texture == __null"
 
-    bool shaders = g_theGxDevicePtr->Caps().m_texTarget[1] && g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Vertex] && g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Pixel];
+    bool shaders = GxCaps().m_texTarget[1] && GxCaps().m_shaderTargets[GxSh_Vertex] && GxCaps().m_shaderTargets[GxSh_Pixel];
 
     uint8_t flags = 0;
 

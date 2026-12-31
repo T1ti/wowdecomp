@@ -5,6 +5,7 @@
 #include "Engine/Source/ConsoleBase/ConsoleCommand.h"
 #include "Engine/Source/ConsoleBase/ConsoleVar.h"
 #include "Engine/Source/ConsoleBase/IConsole.h"
+#include "Engine/Source/Gx/Gx.h"
 #include "Engine/Source/Model2/M2Model.h"
 #include "WoW/Source/ObjectMgrClient/ObjectMgrClient.h"
 #include "Engine/Source/Gxu/GxuDebugDraw.h"
@@ -580,7 +581,7 @@ void RenderDebugPathingCircles() {
         return;
     }
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
 
     if (CGObject_C::SetCircleRenderStates()) {
         for (uint32_t i = 0; i < s_debugPathCircles.m_count; i++) {
@@ -592,7 +593,7 @@ void RenderDebugPathingCircles() {
         }
     }
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
     s_debugPathCircles.SetCount(0);
 }
 

@@ -169,7 +169,7 @@ float CSimpleTop::RoundToPixelWidth(float ddcWidth) {
     }
 
     CRect windowRect = { 0.0f, 0.0f, 0.0f, 0.0f };
-    g_theGxDevicePtr->CapsWindowSizeInScreenCoords(windowRect);
+    GxCapsWindowSizeInScreenCoords(windowRect);
 
     float windowWidth = windowRect.maxX - windowRect.minX;
 
@@ -190,7 +190,7 @@ float CSimpleTop::RoundToPixelHeight(float ddcHeight) {
     }
 
     CRect windowRect = { 0.0f, 0.0f, 0.0f, 0.0f };
-    g_theGxDevicePtr->CapsWindowSizeInScreenCoords(windowRect);
+    GxCapsWindowSizeInScreenCoords(windowRect);
 
     float windowHeight = windowRect.maxY - windowRect.minY;
 

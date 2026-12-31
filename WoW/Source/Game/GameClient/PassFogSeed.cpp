@@ -37,8 +37,8 @@ bool PassFogSeed::Valid() {
 // VERIFY: 0d91b22f manual
 // OFFSET: 0x007E92A0
 void PassFogSeed::Execute() {
-    CGxBuf* buf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, 20, 4);
-    float* vertices = reinterpret_cast<float*>(g_theGxDevicePtr->BufLock(buf));
+    CGxBuf* buf = GxBufStream(GxPoolTarget_Vertex, 20, 4);
+    float* vertices = reinterpret_cast<float*>(GxBufLock(buf));
     vertices[0] = 0.0f;
     vertices[1] = 3.0f;
     vertices[2] = 0.0f;
@@ -66,8 +66,7 @@ void PassFogSeed::Execute() {
     vertices[13] = right;
     vertices[18] = right;
     vertices[19] = row;
-    g_theGxDevicePtr->BufUnlock(buf, 0);
-    buf->m_hasData = 1;
+    GxBufUnlock(buf, 0);
 
     FFX::SetupGx(this->m_output);
 
@@ -80,7 +79,7 @@ void PassFogSeed::Execute() {
     g_theGxDevicePtr->PrimVertexMask(0x41);
     FFX::SetupIB();
     GxRsSet(GxRs_MatDiffuse, static_cast<int32_t>(this->m_color));
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, TextureGetGxTex(this->m_inputs[0]->texture, 1, nullptr));
+    GxRsSet(GxRs_Texture0, TextureGetGxTex(this->m_inputs[0]->texture, 1, nullptr));
 
     for (int32_t state = GxRs_Texture1; state <= GxRs_Texture15; state++) {
         GxRsSet(static_cast<EGxRenderState>(state), 0);
@@ -89,10 +88,10 @@ void PassFogSeed::Execute() {
     GxRsSet(GxRs_PixelShader, 0);
     GxRsSet(GxRs_BlendingMode, this->m_blend);
     GxRsDefault(GxRs_AlphaRef);
-    g_theGxDevicePtr->Draw(&FFX::s_quadBatch, 1);
+    GxDraw(&FFX::s_quadBatch, 1);
 
-    buf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, 12, 4);
-    vertices = reinterpret_cast<float*>(g_theGxDevicePtr->BufLock(buf));
+    buf = GxBufStream(GxPoolTarget_Vertex, 12, 4);
+    vertices = reinterpret_cast<float*>(GxBufLock(buf));
     vertices[0] = 0.0f;
     vertices[1] = 0.0f;
     vertices[2] = 0.0f;
@@ -105,14 +104,13 @@ void PassFogSeed::Execute() {
     vertices[9] = static_cast<float>(this->m_output->size.x);
     vertices[10] = 0.0f;
     vertices[11] = 0.0f;
-    g_theGxDevicePtr->BufUnlock(buf, 0);
-    buf->m_hasData = 1;
+    GxBufUnlock(buf, 0);
 
     GxPrimVertexPtr(buf, GxVBF_P);
     g_theGxDevicePtr->PrimVertexMask(0x1);
     GxRsSet(GxRs_Texture0, 0);
     FFX::SetupIB();
-    g_theGxDevicePtr->Draw(&FFX::s_quadBatch, 1);
+    GxDraw(&FFX::s_quadBatch, 1);
     FFX::SetupReset();
 
     if (this->m_row < static_cast<uint32_t>(this->m_inputs[0]->texSize.y)) {

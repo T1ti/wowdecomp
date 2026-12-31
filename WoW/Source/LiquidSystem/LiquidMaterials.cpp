@@ -124,7 +124,7 @@ void Liquid::SetShaderLighting(const CM2Lighting& lighting) {
         constants.m_attenuation.z = light->m_quadraticAttenuation;
     }
 
-    if (g_theGxDevicePtr->MasterEnable(GxMasterEnable_Fog)) {
+    if (GxMasterEnable(GxMasterEnable_Fog)) {
         float fogEnd = lighting.m_fogEnd;
         float fogRange = 1.0f / (fogEnd - lighting.m_fogStart);
         Liquid::s_vsConstants.m_fog.x = -(fogRange * CShaderEffect::s_fogMul);
@@ -147,8 +147,8 @@ void Liquid::SetShaderLighting(const CM2Lighting& lighting) {
 // VERIFY: e12a4641 auto
 // OFFSET: 0x008A3DA0
 void Liquid::SetShaderConstants() {
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 0, reinterpret_cast<const float*>(&Liquid::s_vsConstants), 46);
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Pixel, 0, reinterpret_cast<const float*>(&Liquid::s_psConstants), 6);
+    GxShaderConstantsSet(GxSh_Vertex, 0, reinterpret_cast<const float*>(&Liquid::s_vsConstants), 46);
+    GxShaderConstantsSet(GxSh_Pixel, 0, reinterpret_cast<const float*>(&Liquid::s_psConstants), 6);
 }
 
 #ifdef WOWDECOMP_TOOL_FEATURES
@@ -167,8 +167,8 @@ static void ApplyPlainWater(CM2Lighting& lighting) {
         lighting.m_sunDiffuse = C3Vector(0.0f, 0.0f, 0.0f);
         lighting.m_sunSpecular = C3Vector(0.0f, 0.0f, 0.0f);
         Liquid::SetShaderLighting(lighting);
-        g_theGxDevicePtr->RsSet(GxRs_Texture0, s_plainWaterTextures[0]);
-        g_theGxDevicePtr->RsSet(GxRs_Texture1, s_plainWaterTextures[1]);
+        GxRsSet(GxRs_Texture0, s_plainWaterTextures[0]);
+        GxRsSet(GxRs_Texture1, s_plainWaterTextures[1]);
     }
 }
 #endif
@@ -307,9 +307,9 @@ Liquid::CMaterialProcWater::CMaterialProcWater() {
     if (s_materialProcWaterRefCnt++ == 0) {
         char name[256];
         SStrPrintf(name, sizeof(name), "vsLiquidProcWater%s", Liquid::GetShaderSuffix());
-        g_theGxDevicePtr->ShaderCreate(Liquid::CMaterialProcWater::s_vertexShaders, GxSh_Vertex, "Shaders\\Vertex", name, 4);
+        GxShaderCreate(Liquid::CMaterialProcWater::s_vertexShaders, GxSh_Vertex, "Shaders\\Vertex", name, 4);
         SStrPrintf(name, sizeof(name), "psLiquidProcWater%s", Liquid::GetShaderSuffix());
-        g_theGxDevicePtr->ShaderCreate(&Liquid::CMaterialProcWater::s_pixelShader, GxSh_Pixel, "Shaders\\Pixel", name, 1);
+        GxShaderCreate(&Liquid::CMaterialProcWater::s_pixelShader, GxSh_Pixel, "Shaders\\Pixel", name, 1);
     }
 }
 
@@ -321,12 +321,12 @@ Liquid::CMaterialProcWater::~CMaterialProcWater() {
     if (s_materialProcWaterRefCnt-- == 1) {
         for (uint32_t i = 0; i < 4; i++) {
             if (Liquid::CMaterialProcWater::s_vertexShaders[i]) {
-                g_theGxDevicePtr->ShaderDestroy(Liquid::CMaterialProcWater::s_vertexShaders[i]);
+                GxShaderDestroy(Liquid::CMaterialProcWater::s_vertexShaders[i]);
             }
         }
 
         if (Liquid::CMaterialProcWater::s_pixelShader) {
-            g_theGxDevicePtr->ShaderDestroy(Liquid::CMaterialProcWater::s_pixelShader);
+            GxShaderDestroy(Liquid::CMaterialProcWater::s_pixelShader);
         }
     }
 }
@@ -401,7 +401,7 @@ void Liquid::CMaterialProcWater::Render(Liquid::IEnvironment* environment, Liqui
     float scale5 = settings->GetFloat(9) * Liquid::WorldCoordScale();
     float angle5 = settings->GetFloat(10) * RAD_TO_DEG;
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
 
     CGxBuf* vertexBuf = nullptr;
     CGxBuf* indexBuf = nullptr;
@@ -415,13 +415,13 @@ void Liquid::CMaterialProcWater::Render(Liquid::IEnvironment* environment, Liqui
     bool identity = geomFactory->SetTransform(const_cast<C44Matrix*>(transform));
     geomFactory->GetBuffers(GxVBF_PT2, &vertexBuf, &indexBuf, &batch);
     GxPrimVertexPtr(vertexBuf, GxVBF_PT2);
-    g_theGxDevicePtr->PrimIndexPtr(indexBuf);
+    GxPrimIndexPtr(indexBuf);
 
-    g_theGxDevicePtr->RsSet(GxRs_Culling, 0);
-    g_theGxDevicePtr->RsSet(GxRs_DepthWrite, 0);
-    g_theGxDevicePtr->RsSet(GxRs_BlendingMode, GxBlend_Alpha);
+    GxRsSet(GxRs_Culling, 0);
+    GxRsSet(GxRs_DepthWrite, 0);
+    GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
     GxRsDefault(GxRs_AlphaRef);
-    g_theGxDevicePtr->RsSet(GxRs_Fog, 1);
+    GxRsSet(GxRs_Fog, 1);
 
     GxXformProjNative(Liquid::s_vsConstants.m_projection);
 
@@ -433,13 +433,13 @@ void Liquid::CMaterialProcWater::Render(Liquid::IEnvironment* environment, Liqui
     Liquid::SetShaderLighting(lighting);
     Liquid::SetProcWaterLighting(lighting);
 
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, texture0);
-    g_theGxDevicePtr->RsSet(GxRs_Texture1, texture1);
-    g_theGxDevicePtr->RsSet(GxRs_Texture2, texture4);
-    g_theGxDevicePtr->RsSet(GxRs_Texture3, texture5);
+    GxRsSet(GxRs_Texture0, texture0);
+    GxRsSet(GxRs_Texture1, texture1);
+    GxRsSet(GxRs_Texture2, texture4);
+    GxRsSet(GxRs_Texture3, texture5);
 
     for (uint32_t i = 0; i < 2; i++) {
-        g_theGxDevicePtr->RsSet(static_cast<EGxRenderState>(GxRs_Texture4 + i), animTextures[i]);
+        GxRsSet(static_cast<EGxRenderState>(GxRs_Texture4 + i), animTextures[i]);
     }
 
     for (uint32_t i = 0; i < 4; i++) {
@@ -502,8 +502,8 @@ void Liquid::CMaterialProcWater::Render(Liquid::IEnvironment* environment, Liqui
     Liquid::SetProcWaterParams(liquidFloat11, liquidFloat12, liquidFloat13, liquidFloat14, liquidFloat15, liquidFloat16, liquidFloat17);
 
     Liquid::SetShaderConstants();
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 46, reinterpret_cast<const float*>(&s_vsWaveConstants), 12);
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Pixel, 6, reinterpret_cast<const float*>(&s_psProcWaterConstants), 6);
+    GxShaderConstantsSet(GxSh_Vertex, 46, reinterpret_cast<const float*>(&s_vsWaveConstants), 12);
+    GxShaderConstantsSet(GxSh_Pixel, 6, reinterpret_cast<const float*>(&s_psProcWaterConstants), 6);
 
     uint32_t lightCount = lighting.m_lightCount;
 
@@ -511,10 +511,10 @@ void Liquid::CMaterialProcWater::Render(Liquid::IEnvironment* environment, Liqui
         lightCount = 3;
     }
 
-    g_theGxDevicePtr->RsSet(GxRs_VertexShader, Liquid::CMaterialProcWater::s_vertexShaders[lightCount]);
-    g_theGxDevicePtr->RsSet(GxRs_PixelShader, Liquid::CMaterialProcWater::s_pixelShader);
-    g_theGxDevicePtr->Draw(&batch, 1);
-    g_theGxDevicePtr->RsPop();
+    GxRsSet(GxRs_VertexShader, Liquid::CMaterialProcWater::s_vertexShaders[lightCount]);
+    GxRsSet(GxRs_PixelShader, Liquid::CMaterialProcWater::s_pixelShader);
+    GxDraw(&batch, 1);
+    GxRsPop();
 }
 
 // VERIFY: 3685e63c manual
@@ -536,12 +536,12 @@ void Liquid::CMaterialProcWaterFFP::Render(Liquid::IEnvironment* environment, Li
     float scale1 = settings->GetFloat(9) * Liquid::WorldCoordScale();
     float angle1 = settings->GetFloat(10) * RAD_TO_DEG;
 
-    g_theGxDevicePtr->RsPush();
-    g_theGxDevicePtr->XformPush(GxXform_World);
-    g_theGxDevicePtr->RsSet(GxRs_Culling, 0);
-    g_theGxDevicePtr->RsSet(GxRs_BlendingMode, GxBlend_Alpha);
+    GxRsPush();
+    GxXformPush(GxXform_World);
+    GxRsSet(GxRs_Culling, 0);
+    GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
     GxRsDefault(GxRs_AlphaRef);
-    GxRsSet(GxRs_DepthWrite, g_theGxDevicePtr->Caps().m_maxClipPlanes == 0);
+    GxRsSet(GxRs_DepthWrite, GxCaps().m_maxClipPlanes == 0);
 
     C44Matrix world = *transform;
 
@@ -558,22 +558,22 @@ void Liquid::CMaterialProcWaterFFP::Render(Liquid::IEnvironment* environment, Li
     lighting.SetupGxLights(&cameraPos);
     lighting.SetupGxFog();
 
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, texture0);
-    g_theGxDevicePtr->RsSet(GxRs_TextureCoord0, 1);
+    GxRsSet(GxRs_Texture0, texture0);
+    GxRsSet(GxRs_TextureCoord0, 1);
 
     C44Matrix texMatrix0;
     texMatrix0.b1 = scale0;
-    g_theGxDevicePtr->XformPushAndSet(GxXform_Tex0, texMatrix0);
+    GxXformPush(GxXform_Tex0, texMatrix0);
 
-    g_theGxDevicePtr->RsSet(GxRs_Texture1, texture1);
-    g_theGxDevicePtr->RsSet(GxRs_TextureCoord1, 0);
-    g_theGxDevicePtr->RsSet(GxRs_TextureShader1, 1);
-    g_theGxDevicePtr->RsSet(GxRs_ColorOp1, GxTexOp_Add);
-    g_theGxDevicePtr->RsSet(GxRs_AlphaOp1, GxTexOp_PassThru);
+    GxRsSet(GxRs_Texture1, texture1);
+    GxRsSet(GxRs_TextureCoord1, 0);
+    GxRsSet(GxRs_TextureShader1, 1);
+    GxRsSet(GxRs_ColorOp1, GxTexOp_Add);
+    GxRsSet(GxRs_AlphaOp1, GxTexOp_PassThru);
 
     C44Matrix texMatrix1 = C44Matrix::RotationAroundZ(angle1);
     texMatrix1.Scale(scale1);
-    g_theGxDevicePtr->XformPushAndSet(GxXform_Tex1, texMatrix1);
+    GxXformPush(GxXform_Tex1, texMatrix1);
 
     CGxBuf* vertexBuf = nullptr;
     CGxBuf* indexBuf = nullptr;
@@ -585,13 +585,13 @@ void Liquid::CMaterialProcWaterFFP::Render(Liquid::IEnvironment* environment, Li
     batch.m_maxIndex = 0;
     geomFactory->GetBuffers(GxVBF_PNCT2, &vertexBuf, &indexBuf, &batch);
     GxPrimVertexPtr(vertexBuf, GxVBF_PNCT2);
-    g_theGxDevicePtr->PrimIndexPtr(indexBuf);
-    g_theGxDevicePtr->Draw(&batch, 1);
+    GxPrimIndexPtr(indexBuf);
+    GxDraw(&batch, 1);
 
     GxXformPop(GxXform_Tex1);
     GxXformPop(GxXform_Tex0);
     GxXformPop(GxXform_World);
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // STATIC: 0x00D44C38
@@ -632,8 +632,8 @@ void Liquid::CMaterialWater::Release() {
 // OFFSET: 0x008A3F70
 Liquid::CMaterialWater::CMaterialWater() {
     if (s_materialWaterRefCnt++ == 0) {
-        g_theGxDevicePtr->ShaderCreate(Liquid::CMaterialWater::s_vertexShaders, GxSh_Vertex, "Shaders\\Vertex", "vsLiquidWater", 4);
-        g_theGxDevicePtr->ShaderCreate(&Liquid::CMaterialWater::s_pixelShader, GxSh_Pixel, "Shaders\\Pixel", "psLiquidWater", 1);
+        GxShaderCreate(Liquid::CMaterialWater::s_vertexShaders, GxSh_Vertex, "Shaders\\Vertex", "vsLiquidWater", 4);
+        GxShaderCreate(&Liquid::CMaterialWater::s_pixelShader, GxSh_Pixel, "Shaders\\Pixel", "psLiquidWater", 1);
     }
 }
 
@@ -645,12 +645,12 @@ Liquid::CMaterialWater::~CMaterialWater() {
     if (s_materialWaterRefCnt-- == 1) {
         for (uint32_t i = 0; i < 4; i++) {
             if (Liquid::CMaterialWater::s_vertexShaders[i]) {
-                g_theGxDevicePtr->ShaderDestroy(Liquid::CMaterialWater::s_vertexShaders[i]);
+                GxShaderDestroy(Liquid::CMaterialWater::s_vertexShaders[i]);
             }
         }
 
         if (Liquid::CMaterialWater::s_pixelShader) {
-            g_theGxDevicePtr->ShaderDestroy(Liquid::CMaterialWater::s_pixelShader);
+            GxShaderDestroy(Liquid::CMaterialWater::s_pixelShader);
         }
     }
 }
@@ -666,8 +666,8 @@ void Liquid::CMaterialWaterNoSpec::Release() {
 // OFFSET: 0x008A4070
 Liquid::CMaterialWaterNoSpec::CMaterialWaterNoSpec() {
     if (s_materialWaterNoSpecRefCnt++ == 0) {
-        g_theGxDevicePtr->ShaderCreate(Liquid::CMaterialWaterNoSpec::s_vertexShaders, GxSh_Vertex, "Shaders\\Vertex", "vsLiquidWaterNoSpec", 4);
-        g_theGxDevicePtr->ShaderCreate(&Liquid::CMaterialWaterNoSpec::s_pixelShader, GxSh_Pixel, "Shaders\\Pixel", "psLiquidWaterNoSpec", 1);
+        GxShaderCreate(Liquid::CMaterialWaterNoSpec::s_vertexShaders, GxSh_Vertex, "Shaders\\Vertex", "vsLiquidWaterNoSpec", 4);
+        GxShaderCreate(&Liquid::CMaterialWaterNoSpec::s_pixelShader, GxSh_Pixel, "Shaders\\Pixel", "psLiquidWaterNoSpec", 1);
     }
 }
 
@@ -679,12 +679,12 @@ Liquid::CMaterialWaterNoSpec::~CMaterialWaterNoSpec() {
     if (s_materialWaterNoSpecRefCnt-- == 1) {
         for (uint32_t i = 0; i < 4; i++) {
             if (Liquid::CMaterialWaterNoSpec::s_vertexShaders[i]) {
-                g_theGxDevicePtr->ShaderDestroy(Liquid::CMaterialWaterNoSpec::s_vertexShaders[i]);
+                GxShaderDestroy(Liquid::CMaterialWaterNoSpec::s_vertexShaders[i]);
             }
         }
 
         if (Liquid::CMaterialWaterNoSpec::s_pixelShader) {
-            g_theGxDevicePtr->ShaderDestroy(Liquid::CMaterialWaterNoSpec::s_pixelShader);
+            GxShaderDestroy(Liquid::CMaterialWaterNoSpec::s_pixelShader);
         }
     }
 }
@@ -736,12 +736,12 @@ void Liquid::CMaterialWater::Render(Liquid::IEnvironment* environment, Liquid::I
     float angle1 = settings->GetFloat(1) * RAD_TO_DEG;
     float scale0 = settings->GetFloat(2);
 
-    g_theGxDevicePtr->RsPush();
-    g_theGxDevicePtr->RsSet(GxRs_Culling, 0);
-    g_theGxDevicePtr->RsSet(GxRs_BlendingMode, GxBlend_Alpha);
+    GxRsPush();
+    GxRsSet(GxRs_Culling, 0);
+    GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
     GxRsDefault(GxRs_AlphaRef);
-    GxRsSet(GxRs_DepthWrite, g_theGxDevicePtr->Caps().m_maxClipPlanes == 0);
-    g_theGxDevicePtr->RsSet(GxRs_Fog, 1);
+    GxRsSet(GxRs_DepthWrite, GxCaps().m_maxClipPlanes == 0);
+    GxRsSet(GxRs_Fog, 1);
 
     GxXformProjNative(Liquid::s_vsConstants.m_projection);
 
@@ -756,13 +756,13 @@ void Liquid::CMaterialWater::Render(Liquid::IEnvironment* environment, Liquid::I
     texMatrix1.b1 = scale0;
     Liquid::s_vsConstants.m_texTransforms[1] = texMatrix1;
 
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, texture0);
+    GxRsSet(GxRs_Texture0, texture0);
 
     C44Matrix texMatrix0 = C44Matrix::RotationAroundZ(angle1);
     texMatrix0.Scale(scale1);
     Liquid::s_vsConstants.m_texTransforms[0] = texMatrix0;
 
-    g_theGxDevicePtr->RsSet(GxRs_Texture1, texture1);
+    GxRsSet(GxRs_Texture1, texture1);
 #ifdef WOWDECOMP_TOOL_FEATURES
     ApplyPlainWater(lighting);
 #endif
@@ -774,8 +774,8 @@ void Liquid::CMaterialWater::Render(Liquid::IEnvironment* environment, Liquid::I
         lightCount = 3;
     }
 
-    g_theGxDevicePtr->RsSet(GxRs_VertexShader, Liquid::CMaterialWater::s_vertexShaders[lightCount]);
-    g_theGxDevicePtr->RsSet(GxRs_PixelShader, Liquid::CMaterialWater::s_pixelShader);
+    GxRsSet(GxRs_VertexShader, Liquid::CMaterialWater::s_vertexShaders[lightCount]);
+    GxRsSet(GxRs_PixelShader, Liquid::CMaterialWater::s_pixelShader);
 
     CGxBuf* vertexBuf = nullptr;
     CGxBuf* indexBuf = nullptr;
@@ -787,9 +787,9 @@ void Liquid::CMaterialWater::Render(Liquid::IEnvironment* environment, Liquid::I
     batch.m_maxIndex = 0;
     geomFactory->GetBuffers(GxVBF_PNCT2, &vertexBuf, &indexBuf, &batch);
     GxPrimVertexPtr(vertexBuf, GxVBF_PNCT2);
-    g_theGxDevicePtr->PrimIndexPtr(indexBuf);
-    g_theGxDevicePtr->Draw(&batch, 1);
-    g_theGxDevicePtr->RsPop();
+    GxPrimIndexPtr(indexBuf);
+    GxDraw(&batch, 1);
+    GxRsPop();
 }
 
 // VERIFY: b899ce66 manual
@@ -811,12 +811,12 @@ void Liquid::CMaterialWaterNoSpec::Render(Liquid::IEnvironment* environment, Liq
     float angle1 = settings->GetFloat(1) * RAD_TO_DEG;
     float scale0 = settings->GetFloat(2);
 
-    g_theGxDevicePtr->RsPush();
-    g_theGxDevicePtr->RsSet(GxRs_Culling, 0);
-    g_theGxDevicePtr->RsSet(GxRs_BlendingMode, GxBlend_Alpha);
+    GxRsPush();
+    GxRsSet(GxRs_Culling, 0);
+    GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
     GxRsDefault(GxRs_AlphaRef);
-    GxRsSet(GxRs_DepthWrite, g_theGxDevicePtr->Caps().m_maxClipPlanes == 0);
-    g_theGxDevicePtr->RsSet(GxRs_Fog, 1);
+    GxRsSet(GxRs_DepthWrite, GxCaps().m_maxClipPlanes == 0);
+    GxRsSet(GxRs_Fog, 1);
 
     GxXformProjNative(Liquid::s_vsConstants.m_projection);
 
@@ -831,13 +831,13 @@ void Liquid::CMaterialWaterNoSpec::Render(Liquid::IEnvironment* environment, Liq
     texMatrix1.b1 = scale0;
     Liquid::s_vsConstants.m_texTransforms[1] = texMatrix1;
 
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, texture0);
+    GxRsSet(GxRs_Texture0, texture0);
 
     C44Matrix texMatrix0 = C44Matrix::RotationAroundZ(angle1);
     texMatrix0.Scale(scale1);
     Liquid::s_vsConstants.m_texTransforms[0] = texMatrix0;
 
-    g_theGxDevicePtr->RsSet(GxRs_Texture1, texture1);
+    GxRsSet(GxRs_Texture1, texture1);
 #ifdef WOWDECOMP_TOOL_FEATURES
     ApplyPlainWater(lighting);
 #endif
@@ -849,8 +849,8 @@ void Liquid::CMaterialWaterNoSpec::Render(Liquid::IEnvironment* environment, Liq
         lightCount = 3;
     }
 
-    g_theGxDevicePtr->RsSet(GxRs_VertexShader, Liquid::CMaterialWaterNoSpec::s_vertexShaders[lightCount]);
-    g_theGxDevicePtr->RsSet(GxRs_PixelShader, Liquid::CMaterialWaterNoSpec::s_pixelShader);
+    GxRsSet(GxRs_VertexShader, Liquid::CMaterialWaterNoSpec::s_vertexShaders[lightCount]);
+    GxRsSet(GxRs_PixelShader, Liquid::CMaterialWaterNoSpec::s_pixelShader);
 
     CGxBuf* vertexBuf = nullptr;
     CGxBuf* indexBuf = nullptr;
@@ -862,9 +862,9 @@ void Liquid::CMaterialWaterNoSpec::Render(Liquid::IEnvironment* environment, Liq
     batch.m_maxIndex = 0;
     geomFactory->GetBuffers(GxVBF_PNCT2, &vertexBuf, &indexBuf, &batch);
     GxPrimVertexPtr(vertexBuf, GxVBF_PNCT2);
-    g_theGxDevicePtr->PrimIndexPtr(indexBuf);
-    g_theGxDevicePtr->Draw(&batch, 1);
-    g_theGxDevicePtr->RsPop();
+    GxPrimIndexPtr(indexBuf);
+    GxDraw(&batch, 1);
+    GxRsPop();
 }
 
 // VERIFY: 556f1caa manual
@@ -886,12 +886,12 @@ void Liquid::CMaterialWaterFFP::Render(Liquid::IEnvironment* environment, Liquid
     float angle1 = settings->GetFloat(1) * RAD_TO_DEG;
     float scale0 = settings->GetFloat(2) * Liquid::WorldCoordScale();
 
-    g_theGxDevicePtr->RsPush();
-    g_theGxDevicePtr->XformPush(GxXform_World);
-    g_theGxDevicePtr->RsSet(GxRs_Culling, 0);
-    g_theGxDevicePtr->RsSet(GxRs_BlendingMode, GxBlend_Alpha);
+    GxRsPush();
+    GxXformPush(GxXform_World);
+    GxRsSet(GxRs_Culling, 0);
+    GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
     GxRsDefault(GxRs_AlphaRef);
-    GxRsSet(GxRs_DepthWrite, g_theGxDevicePtr->Caps().m_maxClipPlanes == 0);
+    GxRsSet(GxRs_DepthWrite, GxCaps().m_maxClipPlanes == 0);
 
     C44Matrix world = *transform;
 
@@ -908,22 +908,22 @@ void Liquid::CMaterialWaterFFP::Render(Liquid::IEnvironment* environment, Liquid
     lighting.SetupGxLights(&cameraPos);
     lighting.SetupGxFog();
 
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, texture0);
-    g_theGxDevicePtr->RsSet(GxRs_TextureCoord0, 1);
+    GxRsSet(GxRs_Texture0, texture0);
+    GxRsSet(GxRs_TextureCoord0, 1);
 
     C44Matrix texMatrix0;
     texMatrix0.b1 = scale0;
-    g_theGxDevicePtr->XformPushAndSet(GxXform_Tex0, texMatrix0);
+    GxXformPush(GxXform_Tex0, texMatrix0);
 
-    g_theGxDevicePtr->RsSet(GxRs_Texture1, texture1);
-    g_theGxDevicePtr->RsSet(GxRs_TextureCoord1, 0);
-    g_theGxDevicePtr->RsSet(GxRs_TextureShader1, 1);
-    g_theGxDevicePtr->RsSet(GxRs_ColorOp1, GxTexOp_Add);
-    g_theGxDevicePtr->RsSet(GxRs_AlphaOp1, GxTexOp_PassThru);
+    GxRsSet(GxRs_Texture1, texture1);
+    GxRsSet(GxRs_TextureCoord1, 0);
+    GxRsSet(GxRs_TextureShader1, 1);
+    GxRsSet(GxRs_ColorOp1, GxTexOp_Add);
+    GxRsSet(GxRs_AlphaOp1, GxTexOp_PassThru);
 
     C44Matrix texMatrix1 = C44Matrix::RotationAroundZ(angle1);
     texMatrix1.Scale(scale1);
-    g_theGxDevicePtr->XformPushAndSet(GxXform_Tex1, texMatrix1);
+    GxXformPush(GxXform_Tex1, texMatrix1);
 
     CGxBuf* vertexBuf = nullptr;
     CGxBuf* indexBuf = nullptr;
@@ -935,13 +935,13 @@ void Liquid::CMaterialWaterFFP::Render(Liquid::IEnvironment* environment, Liquid
     batch.m_maxIndex = 0;
     geomFactory->GetBuffers(GxVBF_PNCT2, &vertexBuf, &indexBuf, &batch);
     GxPrimVertexPtr(vertexBuf, GxVBF_PNCT2);
-    g_theGxDevicePtr->PrimIndexPtr(indexBuf);
-    g_theGxDevicePtr->Draw(&batch, 1);
+    GxPrimIndexPtr(indexBuf);
+    GxDraw(&batch, 1);
 
     GxXformPop(GxXform_Tex1);
     GxXformPop(GxXform_Tex0);
     GxXformPop(GxXform_World);
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // STATIC: 0x00D450C0
@@ -970,8 +970,8 @@ void Liquid::CMaterialMagma::Release() {
 // OFFSET: 0x008A4190
 Liquid::CMaterialMagma::CMaterialMagma() {
     if (Liquid::CMaterialMagma::s_refCount++ == 0) {
-        g_theGxDevicePtr->ShaderCreate(&Liquid::CMaterialMagma::s_vertexShader, GxSh_Vertex, "Shaders\\Vertex", "vsLiquidMagma", 1);
-        g_theGxDevicePtr->ShaderCreate(&Liquid::CMaterialMagma::s_pixelShader, GxSh_Pixel, "Shaders\\Pixel", "psLiquidMagma", 1);
+        GxShaderCreate(&Liquid::CMaterialMagma::s_vertexShader, GxSh_Vertex, "Shaders\\Vertex", "vsLiquidMagma", 1);
+        GxShaderCreate(&Liquid::CMaterialMagma::s_pixelShader, GxSh_Pixel, "Shaders\\Pixel", "psLiquidMagma", 1);
     }
 }
 
@@ -980,11 +980,11 @@ Liquid::CMaterialMagma::CMaterialMagma() {
 Liquid::CMaterialMagma::~CMaterialMagma() {
     if (Liquid::CMaterialMagma::s_refCount-- == 1) {
         if (Liquid::CMaterialMagma::s_vertexShader) {
-            g_theGxDevicePtr->ShaderDestroy(Liquid::CMaterialMagma::s_vertexShader);
+            GxShaderDestroy(Liquid::CMaterialMagma::s_vertexShader);
         }
 
         if (Liquid::CMaterialMagma::s_pixelShader) {
-            g_theGxDevicePtr->ShaderDestroy(Liquid::CMaterialMagma::s_pixelShader);
+            GxShaderDestroy(Liquid::CMaterialMagma::s_pixelShader);
         }
     }
 }
@@ -1019,9 +1019,9 @@ void Liquid::CMaterialMagma::Render(Liquid::IEnvironment* environment, Liquid::I
         return;
     }
 
-    g_theGxDevicePtr->RsPush();
-    g_theGxDevicePtr->RsSet(GxRs_Culling, 0);
-    g_theGxDevicePtr->RsSet(GxRs_Fog, 1);
+    GxRsPush();
+    GxRsSet(GxRs_Culling, 0);
+    GxRsSet(GxRs_Fog, 1);
 
     GxXformProjNative(Liquid::s_vsConstants.m_projection);
 
@@ -1039,10 +1039,10 @@ void Liquid::CMaterialMagma::Render(Liquid::IEnvironment* environment, Liquid::I
     texMatrix.Scale(Liquid::WorldCoordScale());
     Liquid::s_vsConstants.m_texTransforms[0] = texMatrix;
 
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, texture0);
+    GxRsSet(GxRs_Texture0, texture0);
     Liquid::SetShaderConstants();
-    g_theGxDevicePtr->RsSet(GxRs_VertexShader, Liquid::CMaterialMagma::s_vertexShader);
-    g_theGxDevicePtr->RsSet(GxRs_PixelShader, Liquid::CMaterialMagma::s_pixelShader);
+    GxRsSet(GxRs_VertexShader, Liquid::CMaterialMagma::s_vertexShader);
+    GxRsSet(GxRs_PixelShader, Liquid::CMaterialMagma::s_pixelShader);
 
     CGxBuf* vertexBuf = nullptr;
     CGxBuf* indexBuf = nullptr;
@@ -1054,9 +1054,9 @@ void Liquid::CMaterialMagma::Render(Liquid::IEnvironment* environment, Liquid::I
     batch.m_maxIndex = 0;
     geomFactory->GetBuffers(GxVBF_PCT, &vertexBuf, &indexBuf, &batch);
     GxPrimVertexPtr(vertexBuf, GxVBF_PCT);
-    g_theGxDevicePtr->PrimIndexPtr(indexBuf);
-    g_theGxDevicePtr->Draw(&batch, 1);
-    g_theGxDevicePtr->RsPop();
+    GxPrimIndexPtr(indexBuf);
+    GxDraw(&batch, 1);
+    GxRsPop();
 }
 
 // VERIFY: 35b378c5 manual
@@ -1068,10 +1068,10 @@ void Liquid::CMaterialMagmaFFP::Render(Liquid::IEnvironment* environment, Liquid
         return;
     }
 
-    g_theGxDevicePtr->RsPush();
-    g_theGxDevicePtr->XformPush(GxXform_World);
-    g_theGxDevicePtr->XformPush(GxXform_Tex0);
-    g_theGxDevicePtr->RsSet(GxRs_Culling, 0);
+    GxRsPush();
+    GxXformPush(GxXform_World);
+    GxXformPush(GxXform_Tex0);
+    GxRsSet(GxRs_Culling, 0);
 
     C44Matrix world = *transform;
 
@@ -1086,16 +1086,16 @@ void Liquid::CMaterialMagmaFFP::Render(Liquid::IEnvironment* environment, Liquid
     CM2Lighting lighting(*bounds);
     environment->SelectLights(&lighting);
     lighting.SetupGxLights(&cameraPos);
-    g_theGxDevicePtr->RsSet(GxRs_Lighting, 0);
+    GxRsSet(GxRs_Lighting, 0);
     lighting.SetupGxFog();
 
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, texture0);
+    GxRsSet(GxRs_Texture0, texture0);
 
     C2Vector speed;
     speed.x = settings->GetFloat(0);
     speed.y = settings->GetFloat(1);
     GxXformSet(GxXform_Tex0, *Liquid::GetTexScrollMtx(speed));
-    g_theGxDevicePtr->RsSet(GxRs_TextureShader0, 1);
+    GxRsSet(GxRs_TextureShader0, 1);
 
     CGxBuf* vertexBuf = nullptr;
     CGxBuf* indexBuf = nullptr;
@@ -1107,10 +1107,10 @@ void Liquid::CMaterialMagmaFFP::Render(Liquid::IEnvironment* environment, Liquid
     batch.m_maxIndex = 0;
     geomFactory->GetBuffers(GxVBF_PCT, &vertexBuf, &indexBuf, &batch);
     GxPrimVertexPtr(vertexBuf, GxVBF_PCT);
-    g_theGxDevicePtr->PrimIndexPtr(indexBuf);
-    g_theGxDevicePtr->Draw(&batch, 1);
+    GxPrimIndexPtr(indexBuf);
+    GxDraw(&batch, 1);
 
     GxXformPop(GxXform_Tex0);
     GxXformPop(GxXform_World);
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }

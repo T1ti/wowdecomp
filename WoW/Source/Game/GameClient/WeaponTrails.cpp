@@ -140,27 +140,26 @@ bool SWING::BuildVertexBuffer(uint32_t time, const C3Vector& top, const C3Vector
     }
 
     if (count >= 3) {
-        g_theGxDevicePtr->RsPush();
+        GxRsPush();
         GxRsSet(GxRs_Culling, 0);
         GxRsSet(GxRs_Fog, 0);
         GxRsSet(GxRs_Lighting, 0);
         GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
-        GxRsSet(GxRs_AlphaRef, static_cast<int32_t>(CGxDevice::s_alphaRef[g_theGxDevicePtr->m_appRenderStates.m_data[GxRs_BlendingMode].mValue.m_data.i[0]]));
+        GxRsDefault(GxRs_AlphaRef);
         GxRsSet(GxRs_DepthWrite, 0);
         GxRsSet(GxRs_DepthTest, 1);
         GxRsSet(GxRs_Texture0, 0);
         GxRsSet(GxRs_Texture1, 0);
 
-        CGxBuf* buf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPC), count);
-        CGxVertexPC* vertices = reinterpret_cast<CGxVertexPC*>(g_theGxDevicePtr->BufLock(buf));
+        CGxBuf* buf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPC), count);
+        CGxVertexPC* vertices = reinterpret_cast<CGxVertexPC*>(GxBufLock(buf));
         this->FillVertices(GxSwizzleColor(this->m_color), fade, vertices);
 
         if (static_cast<int32_t>(elapsed) > static_cast<int32_t>(this->m_duration >> 1)) {
             this->m_color.a -= fade;
         }
 
-        g_theGxDevicePtr->BufUnlock(buf, 0);
-        buf->m_hasData = 1;
+        GxBufUnlock(buf, 0);
         GxPrimVertexPtr(buf, GxVBF_PC);
 
         CGxBatch batch;
@@ -169,8 +168,8 @@ bool SWING::BuildVertexBuffer(uint32_t time, const C3Vector& top, const C3Vector
         batch.m_count = count;
         batch.m_minIndex = 0;
         batch.m_maxIndex = count - 1;
-        g_theGxDevicePtr->Draw(&batch, 0);
-        g_theGxDevicePtr->RsPop();
+        GxDraw(&batch, 0);
+        GxRsPop();
     }
 
     return true;

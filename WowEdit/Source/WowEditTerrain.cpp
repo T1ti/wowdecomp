@@ -68,7 +68,7 @@ static void SetGridConstants(const float* fineColor = s_wireframeLineColor) {
         constants[WOWEDITCONST_WIREFRAME_LINE_COLOR][i] = fineColor[i];
     }
 
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Pixel, 0, &constants[0][0], NUM_WOWEDITCONSTS);
+    GxShaderConstantsSet(GxSh_Pixel, 0, &constants[0][0], NUM_WOWEDITCONSTS);
 }
 
 // upVector, the comparison direction. 8.1's is probably in view space (its position input, in_vpos, is); here the normal is cross(ddx, ddy) of the world
@@ -78,7 +78,7 @@ static void SetGridConstants(const float* fineColor = s_wireframeLineColor) {
 static void SetSlopesConstants() {
     float constants[NUM_WOWEDITCONSTS][4] = {};
     constants[WOWEDITCONST_UP_VECTOR][2] = -1.0f;
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Pixel, 0, &constants[0][0], NUM_WOWEDITCONSTS);
+    GxShaderConstantsSet(GxSh_Pixel, 0, &constants[0][0], NUM_WOWEDITCONSTS);
 }
 
 // ---- Brush
@@ -266,7 +266,7 @@ static bool SetOverlayChunkColors(CMapRenderChunk* renderChunk, bool (*color)(co
     }
 
     if (any) {
-        g_theGxDevicePtr->ShaderConstantsSet(GxSh_Pixel, 0, &constants[0][0], NUM_WOWEDITCONSTS);
+        GxShaderConstantsSet(GxSh_Pixel, 0, &constants[0][0], NUM_WOWEDITCONSTS);
     }
 
     return any;
@@ -347,7 +347,7 @@ static void SetBrushConstants(const C2Vector& center, float radius, const float*
         constants[WOWEDITCONST_BRUSH_COLOR][i] = tint[i];
     }
 
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Pixel, 0, &constants[0][0], NUM_WOWEDITCONSTS);
+    GxShaderConstantsSet(GxSh_Pixel, 0, &constants[0][0], NUM_WOWEDITCONSTS);
 }
 
 // The chunks a brush at center reaches, from their bounding spheres (world coordinates), seen from above.
@@ -372,7 +372,7 @@ static uint32_t BrushChunks(CMapRenderChunk* const* chunks, uint32_t count, cons
 static void BindChunkGeometry(CMapRenderChunk* chunk) {
     if (chunk->m_buf) {
         GxPrimVertexPtr(chunk->m_buf->m_vertexBuf, CMapRenderChunk::s_gxBufVertexFormat);
-        g_theGxDevicePtr->PrimIndexPtr(chunk->m_buf->m_indexBuf);
+        GxPrimIndexPtr(chunk->m_buf->m_indexBuf);
     } else {
         chunk->UseStreamingBufs();
     }
@@ -401,7 +401,6 @@ static C44Matrix ChunkWorldTransform(const CMapRenderChunk* chunk) {
 // (CMapRenderChunk::s_vertexShaderConsts, set by CWorldScene::RenderChunks through InitializeVertexShaderConstants),
 // in the same registers as the Terrain.bls shaders.
 static void DrawChunks(CMapRenderChunk* const* chunks, uint32_t count, const C44Matrix& view, const C44Matrix& projection, bool (*perChunk)(CMapRenderChunk*) = nullptr) {
-    CGxDevice* device = g_theGxDevicePtr;
     const CMapRenderChunk::SVertexShaderConstants& terrainConsts = CMapRenderChunk::s_vertexShaderConsts;
 
     for (uint32_t i = 0; i < count; i++) {
@@ -417,15 +416,15 @@ static void DrawChunks(CMapRenderChunk* const* chunks, uint32_t count, const C44
 
         C44Matrix worldView = CMap::enableTerrainShaderVertex ? terrainConsts.m_worldView : world * view;
         const C44Matrix& chunkProjection = CMap::enableTerrainShaderVertex ? terrainConsts.m_projection : projection;
-        device->ShaderConstantsSet(GxSh_Vertex, 0, reinterpret_cast<const float*>(&worldView), 4);
-        device->ShaderConstantsSet(GxSh_Vertex, 4, reinterpret_cast<const float*>(&chunkProjection), 4);
+        GxShaderConstantsSet(GxSh_Vertex, 0, reinterpret_cast<const float*>(&worldView), 4);
+        GxShaderConstantsSet(GxSh_Vertex, 4, reinterpret_cast<const float*>(&chunkProjection), 4);
         float vertexOrigin[4] = { origin.x, origin.y, origin.z, 1.0f };
-        device->ShaderConstantsSet(GxSh_Vertex, 8, vertexOrigin, 1);
+        GxShaderConstantsSet(GxSh_Vertex, 8, vertexOrigin, 1);
 
         BindChunkGeometry(chunk);
 
         if (chunk->m_batch.m_count) {
-            device->Draw(&chunk->m_batch, 1);
+            GxDraw(&chunk->m_batch, 1);
         }
     }
 }
@@ -459,36 +458,35 @@ static void TerrainPass(CMapRenderChunk* const* chunks, uint32_t count) {
         return;
     }
 
-    CGxDevice* device = g_theGxDevicePtr;
-    device->RsPush();
+    GxRsPush();
 
-    device->RsSet(GxRs_DepthTest, 1);
-    device->RsSet(GxRs_DepthFunc, static_cast<int32_t>(GxCmp_LEqual));
-    device->RsSet(GxRs_DepthWrite, 0);
-    device->RsSet(GxRs_PolygonOffset, CMap::enableTerrainShaderVertex ? 0.0f : TERRAIN_OVERLAY_DEPTH_BIAS);
-    device->RsSet(GxRs_Culling, 0);
-    device->RsSet(GxRs_Fog, 0);
-    device->RsSet(GxRs_Lighting, 0);
-    device->RsSet(GxRs_ColorWrite, static_cast<int32_t>(GxColorWrite_All));
-    device->RsSet(GxRs_Texture0, static_cast<void*>(nullptr));
-    device->RsSet(GxRs_Texture1, static_cast<void*>(nullptr));
-    device->RsSet(GxRs_BlendingMode, static_cast<int32_t>(GxBlend_Alpha));
+    GxRsSet(GxRs_DepthTest, 1);
+    GxRsSet(GxRs_DepthFunc, static_cast<int32_t>(GxCmp_LEqual));
+    GxRsSet(GxRs_DepthWrite, 0);
+    GxRsSet(GxRs_PolygonOffset, CMap::enableTerrainShaderVertex ? 0.0f : TERRAIN_OVERLAY_DEPTH_BIAS);
+    GxRsSet(GxRs_Culling, 0);
+    GxRsSet(GxRs_Fog, 0);
+    GxRsSet(GxRs_Lighting, 0);
+    GxRsSet(GxRs_ColorWrite, static_cast<int32_t>(GxColorWrite_All));
+    GxRsSet(GxRs_Texture0, static_cast<void*>(nullptr));
+    GxRsSet(GxRs_Texture1, static_cast<void*>(nullptr));
+    GxRsSet(GxRs_BlendingMode, static_cast<int32_t>(GxBlend_Alpha));
     GxRsDefault(GxRs_AlphaRef);
 
-    CGxMatrixStack& viewStack = device->m_xforms[GxXform_View];
-    const C44Matrix& view = viewStack.m_mtx[viewStack.m_level];
+    C44Matrix view;
+    GxXformView(view);
     C44Matrix projection;
     GxXformProjNative(projection);
-    device->RsSet(GxRs_VertexShader, vertexShader);
+    GxRsSet(GxRs_VertexShader, vertexShader);
 
     // The overlays first, under the slopes, grid and brush.
     CGxTex* cellTexture = overlaysShader ? OverlayCellTexture() : nullptr;
 
     if (cellTexture) {
-        device->RsSet(GxRs_PixelShader, overlaysShader);
-        device->RsSet(GxRs_Texture0, cellTexture);
+        GxRsSet(GxRs_PixelShader, overlaysShader);
+        GxRsSet(GxRs_Texture0, cellTexture);
         DrawChunks(chunks, count, view, projection, SetOverlayConstants);
-        device->RsSet(GxRs_Texture0, static_cast<void*>(nullptr));
+        GxRsSet(GxRs_Texture0, static_cast<void*>(nullptr));
 
         if (s_overlay == WOWEDITOVERLAY_AREAS) {
             DrawAreaLabel();
@@ -496,19 +494,19 @@ static void TerrainPass(CMapRenderChunk* const* chunks, uint32_t count) {
     }
 
     if (slopesShader) {
-        device->RsSet(GxRs_PixelShader, slopesShader);
+        GxRsSet(GxRs_PixelShader, slopesShader);
         SetSlopesConstants();
         DrawChunks(chunks, count, view, projection);
     }
 
     if (gridShader) {
-        device->RsSet(GxRs_PixelShader, gridShader);
+        GxRsSet(GxRs_PixelShader, gridShader);
         SetGridConstants(s_wireframeLineColor);
         DrawChunks(chunks, count, view, projection);
     }
 
     if (holeGridShader) {
-        device->RsSet(GxRs_PixelShader, holeGridShader);
+        GxRsSet(GxRs_PixelShader, holeGridShader);
         SetGridConstants(s_holeColor);
         DrawChunks(chunks, count, view, projection);
     }
@@ -530,14 +528,14 @@ static void TerrainPass(CMapRenderChunk* const* chunks, uint32_t count) {
         }
 
         if (BrushChunks(chunks, count, center, radius, s_brushChunks)) {
-            device->RsSet(GxRs_PixelShader, brushShader);
-            device->RsSet(GxRs_Texture0, brushTexture);
+            GxRsSet(GxRs_PixelShader, brushShader);
+            GxRsSet(GxRs_Texture0, brushTexture);
             SetBrushConstants(center, radius, s_brushOuterTint);
             DrawChunks(s_brushChunks.m_data, s_brushChunks.Count(), view, projection);
         }
     } else if (brushTexture && BrushChunks(chunks, count, C2Vector(s_brushPoint.x, s_brushPoint.y), s_brush.radius, s_brushChunks)) {
-        device->RsSet(GxRs_PixelShader, brushShader);
-        device->RsSet(GxRs_Texture0, brushTexture);
+        GxRsSet(GxRs_PixelShader, brushShader);
+        GxRsSet(GxRs_Texture0, brushTexture);
         CMapRenderChunk* const* reached = s_brushChunks.m_data;
         uint32_t reachedCount = s_brushChunks.Count();
         const C2Vector center(s_brushPoint.x, s_brushPoint.y);
@@ -550,7 +548,7 @@ static void TerrainPass(CMapRenderChunk* const* chunks, uint32_t count) {
         }
     }
 
-    device->RsPop();
+    GxRsPop();
 }
 
 static void UpdateTerrainPass() {

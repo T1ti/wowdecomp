@@ -1055,7 +1055,7 @@ float Rain::GetWindTiltFactor() {
 // VERIFY: 79ce2133 auto
 // OFFSET: 0x007842D0
 void __stdcall Rain::RealizePacket(Packet<RainParticleBuffer>* packet) {
-    RainDropVertex* vertices = reinterpret_cast<RainDropVertex*>(g_theGxDevicePtr->BufLock(packet->m_vertexBufHandle));
+    RainDropVertex* vertices = reinterpret_cast<RainDropVertex*>(GxBufLock(packet->m_vertexBufHandle));
 
     for (uint32_t i = 0; i < packet->m_currParticle; i++) {
         RainDropParticle& drop = packet->m_particlesBuffer.m_particles[i];
@@ -1069,7 +1069,7 @@ void __stdcall Rain::RealizePacket(Packet<RainParticleBuffer>* packet) {
             color.r = 0;
             color.a = static_cast<uint8_t>(j);
 
-            if (g_theGxDevicePtr->Caps().m_colorFormat == GxCF_rgba) {
+            if (GxCaps().m_colorFormat == GxCF_rgba) {
                 CImVector swapped;
                 swapped.b = 0;
                 swapped.g = 0;
@@ -1092,7 +1092,7 @@ void __stdcall Rain::RealizePacket(Packet<RainParticleBuffer>* packet) {
 // VERIFY: 7ae1056b manual
 // OFFSET: 0x007843E0
 void __stdcall Rain::RealizePacket(Packet<RainPatterParticleBuffer>* packet) {
-    CGxVertexPCT0* vertices = reinterpret_cast<CGxVertexPCT0*>(g_theGxDevicePtr->BufLock(packet->m_vertexBufHandle));
+    CGxVertexPCT0* vertices = reinterpret_cast<CGxVertexPCT0*>(GxBufLock(packet->m_vertexBufHandle));
 
     for (uint32_t i = 0; i < packet->m_currParticle; i++) {
         RainPatterParticle& patter = packet->m_particlesBuffer.m_particles[i];
@@ -1105,7 +1105,7 @@ void __stdcall Rain::RealizePacket(Packet<RainPatterParticleBuffer>* packet) {
             color.r = 0;
             color.a = static_cast<uint8_t>(j);
 
-            if (g_theGxDevicePtr->Caps().m_colorFormat == GxCF_rgba) {
+            if (GxCaps().m_colorFormat == GxCF_rgba) {
                 CImVector swapped;
                 swapped.b = 0;
                 swapped.g = 0;
@@ -1374,9 +1374,9 @@ void Rain::RenderPatterPacketsSW() {
         return;
     }
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_BlendingMode, GxBlend_Mod2x);
-    GxRsSet(GxRs_AlphaRef, static_cast<int32_t>(CGxDevice::s_alphaRef[g_theGxDevicePtr->m_appRenderStates.m_data[GxRs_BlendingMode].mValue.m_data.i[0]]));
+    GxRsDefault(GxRs_AlphaRef);
     GxRsSet(GxRs_ColorOp0, GxTexOp_Mod);
     GxRsSet(GxRs_AlphaOp0, GxTexOp_Mod);
     GxRsSet(GxRs_MatDiffuse, *reinterpret_cast<int32_t*>(&World::s_weather->m_color));
@@ -1402,8 +1402,8 @@ void Rain::RenderPatterPacketsSW() {
         }
 
         float age = (now - packet->m_packetStartTick) * 0.0009765625f;
-        CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPT), 3 * packet->m_currParticle);
-        CGxVertexPT* vertices = reinterpret_cast<CGxVertexPT*>(g_theGxDevicePtr->BufLock(vertexBuf));
+        CGxBuf* vertexBuf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPT), 3 * packet->m_currParticle);
+        CGxVertexPT* vertices = reinterpret_cast<CGxVertexPT*>(GxBufLock(vertexBuf));
         uint32_t vertexCount = 0;
 
         for (uint32_t i = 0; i < packet->m_currParticle; i++) {
@@ -1440,8 +1440,7 @@ void Rain::RenderPatterPacketsSW() {
             vertexCount += 3;
         }
 
-        g_theGxDevicePtr->BufUnlock(vertexBuf, 0);
-        vertexBuf->m_hasData = 1;
+        GxBufUnlock(vertexBuf, 0);
 
         if (vertexCount) {
             GxPrimVertexPtr(vertexBuf, GxVBF_PT);
@@ -1451,11 +1450,11 @@ void Rain::RenderPatterPacketsSW() {
             batch.m_count = vertexCount;
             batch.m_minIndex = 0;
             batch.m_maxIndex = 0;
-            g_theGxDevicePtr->Draw(&batch, 0);
+            GxDraw(&batch, 0);
         }
     }
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // VERIFY: fc199a69 manual
@@ -1471,9 +1470,9 @@ void Rain::RenderDropPacketsSW() {
         return;
     }
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_BlendingMode, GxBlend_Mod2x);
-    GxRsSet(GxRs_AlphaRef, static_cast<int32_t>(CGxDevice::s_alphaRef[g_theGxDevicePtr->m_appRenderStates.m_data[GxRs_BlendingMode].mValue.m_data.i[0]]));
+    GxRsDefault(GxRs_AlphaRef);
     GxRsSet(GxRs_ColorOp0, GxTexOp_Mod);
     GxRsSet(GxRs_AlphaOp0, GxTexOp_Mod);
     GxRsSet(GxRs_MatDiffuse, *reinterpret_cast<int32_t*>(&World::s_weather->m_color));
@@ -1497,8 +1496,8 @@ void Rain::RenderDropPacketsSW() {
         }
 
         float age = (now - packet->m_packetStartTick) * 0.0009765625f;
-        CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPT), 3 * packet->m_currParticle);
-        CGxVertexPT* vertices = reinterpret_cast<CGxVertexPT*>(g_theGxDevicePtr->BufLock(vertexBuf));
+        CGxBuf* vertexBuf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPT), 3 * packet->m_currParticle);
+        CGxVertexPT* vertices = reinterpret_cast<CGxVertexPT*>(GxBufLock(vertexBuf));
         uint32_t vertexCount = 0;
 
         for (uint32_t i = 0; i < packet->m_currParticle; i++) {
@@ -1545,8 +1544,7 @@ void Rain::RenderDropPacketsSW() {
             vertexCount += 3;
         }
 
-        g_theGxDevicePtr->BufUnlock(vertexBuf, 0);
-        vertexBuf->m_hasData = 1;
+        GxBufUnlock(vertexBuf, 0);
 
         if (vertexCount) {
             GxPrimVertexPtr(vertexBuf, GxVBF_PT);
@@ -1560,7 +1558,7 @@ void Rain::RenderDropPacketsSW() {
         }
     }
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // VERIFY: b4ae734d manual
@@ -1576,17 +1574,17 @@ void Rain::RenderPatterPackets() {
         return;
     }
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_BlendingMode, GxBlend_Mod2x);
-    GxRsSet(GxRs_AlphaRef, static_cast<int32_t>(CGxDevice::s_alphaRef[g_theGxDevicePtr->m_appRenderStates.m_data[GxRs_BlendingMode].mValue.m_data.i[0]]));
+    GxRsDefault(GxRs_AlphaRef);
     GxRsSet(GxRs_DepthWrite, 0);
     GxRsSet(GxRs_Lighting, 0);
     GxRsSet(GxRs_Fog, 1);
     GxRsSet(GxRs_Culling, 0);
     float fog[4] = { CShaderEffect::s_fogMul * -0.2f, 15.0f, 1.0f, 0.0f };
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 0, fog, 1);
+    GxShaderConstantsSet(GxSh_Vertex, 0, fog, 1);
     C4Vector color(World::s_weather->m_color);
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 7, reinterpret_cast<const float*>(&color), 1);
+    GxShaderConstantsSet(GxSh_Vertex, 7, reinterpret_cast<const float*>(&color), 1);
     GxRsSet(GxRs_FogColor, static_cast<int32_t>(0x80808080));
     GxRsSet(GxRs_Texture0, texture);
     GxRsSet(GxRs_VertexShader, this->m_shaderPatter);
@@ -1597,23 +1595,23 @@ void Rain::RenderPatterPackets() {
 
     float camera[4] = { CWorldScene::s_activeWorldView.x, CWorldScene::s_activeWorldView.y, CWorldScene::s_activeWorldView.z, 1.0f };
     C44Matrix viewProj = (view * projection).Transpose();
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 1, camera, 1);
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 2, reinterpret_cast<const float*>(&viewProj), 4);
+    GxShaderConstantsSet(GxSh_Vertex, 1, camera, 1);
+    GxShaderConstantsSet(GxSh_Vertex, 2, reinterpret_cast<const float*>(&viewProj), 4);
     float rightX = view.a0 * 0.083333336f;
     float rightY = view.b0 * 0.083333336f;
     float rightZ = 0.083333336f * view.c0;
     float right[4] = { rightX, rightY, rightZ, 0.0f };
     float up[4] = { view.a1 * 0.16666667f, view.b1 * 0.16666667f, 0.16666667f * view.c1, 0.0f };
     float left[4] = { -rightX, -rightY, -rightZ, 0.0f };
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 8, left, 1);
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 9, up, 1);
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 10, right, 1);
+    GxShaderConstantsSet(GxSh_Vertex, 8, left, 1);
+    GxShaderConstantsSet(GxSh_Vertex, 9, up, 1);
+    GxShaderConstantsSet(GxSh_Vertex, 10, right, 1);
     float texV[4] = { 0.0f, 0.25f, 0.0f, 0.0f };
     float anim[4] = { 0.125f, 0.04296875f, 0.0f, 0.0f };
     float texScale[4] = { 0.25f, 0.25f, 0.0f, 0.0f };
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 11, texV, 1);
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 12, anim, 1);
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 13, texScale, 1);
+    GxShaderConstantsSet(GxSh_Vertex, 11, texV, 1);
+    GxShaderConstantsSet(GxSh_Vertex, 12, anim, 1);
+    GxShaderConstantsSet(GxSh_Vertex, 13, texScale, 1);
     uint32_t now = CWorld::s_elapsedTicks;
 
     for (Packet<RainPatterParticleBuffer>* packet = this->m_rainPatterPacketList.m_activePackets.Head(); packet; packet = this->m_rainPatterPacketList.m_activePackets.Next(packet)) {
@@ -1622,7 +1620,7 @@ void Rain::RenderPatterPackets() {
         }
 
         float age[4] = { (now - packet->m_packetStartTick) * 0.0009765625f, 0.0f, 0.0f, 0.0f };
-        g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 6, age, 1);
+        GxShaderConstantsSet(GxSh_Vertex, 6, age, 1);
         GxPrimVertexPtr(packet->m_vertexBufHandle, GxVBF_PCT);
         CGxBatch batch;
         batch.m_primType = GxPrim_Triangles;
@@ -1630,10 +1628,10 @@ void Rain::RenderPatterPackets() {
         batch.m_count = 3 * packet->m_currParticle;
         batch.m_minIndex = 0;
         batch.m_maxIndex = 0;
-        g_theGxDevicePtr->Draw(&batch, 0);
+        GxDraw(&batch, 0);
     }
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // VERIFY: 81f86833 manual
@@ -1649,17 +1647,17 @@ void Rain::RenderDropPackets() {
         return;
     }
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_BlendingMode, GxBlend_Mod2x);
-    GxRsSet(GxRs_AlphaRef, static_cast<int32_t>(CGxDevice::s_alphaRef[g_theGxDevicePtr->m_appRenderStates.m_data[GxRs_BlendingMode].mValue.m_data.i[0]]));
+    GxRsDefault(GxRs_AlphaRef);
     GxRsSet(GxRs_DepthWrite, 0);
     GxRsSet(GxRs_Lighting, 0);
     GxRsSet(GxRs_Fog, 1);
     GxRsSet(GxRs_Culling, 0);
     float fog[4] = { CShaderEffect::s_fogMul * -0.2f, 15.0f, 1.0f, 0.0f };
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 0, fog, 1);
+    GxShaderConstantsSet(GxSh_Vertex, 0, fog, 1);
     C4Vector color(World::s_weather->m_color);
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 7, reinterpret_cast<const float*>(&color), 1);
+    GxShaderConstantsSet(GxSh_Vertex, 7, reinterpret_cast<const float*>(&color), 1);
     GxRsSet(GxRs_FogColor, static_cast<int32_t>(0x80808080));
     GxRsSet(GxRs_Texture0, texture);
     GxRsSet(GxRs_VertexShader, this->m_shaderRain);
@@ -1670,18 +1668,18 @@ void Rain::RenderDropPackets() {
 
     float camera[4] = { CWorldScene::s_activeWorldView.x, CWorldScene::s_activeWorldView.y, CWorldScene::s_activeWorldView.z, 1.0f };
     C44Matrix viewProj = (view * projection).Transpose();
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 1, camera, 1);
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 2, reinterpret_cast<const float*>(&viewProj), 4);
+    GxShaderConstantsSet(GxSh_Vertex, 1, camera, 1);
+    GxShaderConstantsSet(GxSh_Vertex, 2, reinterpret_cast<const float*>(&viewProj), 4);
     C33Matrix blur(1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f);
     Rain::GetMotionBlurMatrix(&blur);
     float row0[4] = { blur.a0, blur.b0, blur.c0, 0.0f };
     float row1[4] = { blur.a1, blur.b1, blur.c1, 0.0f };
     float row2[4] = { blur.a2, blur.b2, blur.c2, 0.0f };
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 8, row0, 1);
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 9, row1, 1);
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 10, row2, 1);
+    GxShaderConstantsSet(GxSh_Vertex, 8, row0, 1);
+    GxShaderConstantsSet(GxSh_Vertex, 9, row1, 1);
+    GxShaderConstantsSet(GxSh_Vertex, 10, row2, 1);
     float tilt[4] = { Rain::GetWindTiltFactor(), 0.0f, 0.0f, 0.0f };
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 11, tilt, 1);
+    GxShaderConstantsSet(GxSh_Vertex, 11, tilt, 1);
     float texV[4] = { 0.0f, 1.0f, 0.0f, 0.0f };
     float texU[4] = { 1.0f, 1.0f, 0.0f, 0.0f };
     float half[4] = { 0.5f, 0.0f, 0.0f, 0.0f };
@@ -1691,15 +1689,15 @@ void Rain::RenderDropPackets() {
     float zero1[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
     float zero2[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
     float length[4] = { 2.0f, 2.0f, 2.0f, 0.0f };
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 12, texV, 1);
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 13, texU, 1);
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 14, half, 1);
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 15, widthLeft, 1);
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 16, widthRight, 1);
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 17, zero0, 1);
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 18, zero1, 1);
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 19, zero2, 1);
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 20, length, 1);
+    GxShaderConstantsSet(GxSh_Vertex, 12, texV, 1);
+    GxShaderConstantsSet(GxSh_Vertex, 13, texU, 1);
+    GxShaderConstantsSet(GxSh_Vertex, 14, half, 1);
+    GxShaderConstantsSet(GxSh_Vertex, 15, widthLeft, 1);
+    GxShaderConstantsSet(GxSh_Vertex, 16, widthRight, 1);
+    GxShaderConstantsSet(GxSh_Vertex, 17, zero0, 1);
+    GxShaderConstantsSet(GxSh_Vertex, 18, zero1, 1);
+    GxShaderConstantsSet(GxSh_Vertex, 19, zero2, 1);
+    GxShaderConstantsSet(GxSh_Vertex, 20, length, 1);
     uint32_t now = CWorld::s_elapsedTicks;
 
     for (Packet<RainParticleBuffer>* packet = this->m_rainDropPacketList.m_activePackets.Head(); packet; packet = this->m_rainDropPacketList.m_activePackets.Next(packet)) {
@@ -1708,7 +1706,7 @@ void Rain::RenderDropPackets() {
         }
 
         float age[4] = { (now - packet->m_packetStartTick) * 0.0009765625f, 0.0f, 0.0f, 0.0f };
-        g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 6, age, 1);
+        GxShaderConstantsSet(GxSh_Vertex, 6, age, 1);
         GxPrimVertexPtr(packet->m_vertexBufHandle, GxVBF_PNCT);
         CGxBatch batch;
         batch.m_primType = GxPrim_Triangles;
@@ -1716,10 +1714,10 @@ void Rain::RenderDropPackets() {
         batch.m_count = 3 * packet->m_currParticle;
         batch.m_minIndex = 0;
         batch.m_maxIndex = 0;
-        g_theGxDevicePtr->Draw(&batch, 0);
+        GxDraw(&batch, 0);
     }
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // VERIFY: 4b415121 auto
@@ -1749,11 +1747,11 @@ Rain::~Rain() {
     HandleClose(reinterpret_cast<HOBJECT>(this->m_rainDropSplashTex));
 
     if (this->m_shaderRain) {
-        g_theGxDevicePtr->ShaderDestroy(this->m_shaderRain);
+        GxShaderDestroy(this->m_shaderRain);
     }
 
     if (this->m_shaderPatter) {
-        g_theGxDevicePtr->ShaderDestroy(this->m_shaderPatter);
+        GxShaderDestroy(this->m_shaderPatter);
     }
 }
 
@@ -1781,10 +1779,10 @@ Rain::Rain(float width, float height) : m_bbox(C3Vector(0.0f, 0.0f, 0.0f), C3Vec
     this->m_bbox.t.x = halfWidth;
     this->m_bbox.t.y = halfWidth;
     this->m_bbox.t.z = halfHeight;
-    g_theGxDevicePtr->ShaderCreate(&this->m_shaderRain, GxSh_Vertex, "Shaders\\Vertex", "rain", 1);
+    GxShaderCreate(&this->m_shaderRain, GxSh_Vertex, "Shaders\\Vertex", "rain", 1);
     CStatus status;
     this->m_rainDropTex = TextureCreate(World::s_weather->m_precipTexture, CGxTexFlags(GxTex_LinearMipLinear, 0, 0, 0, 0, 0, 1, 0, 0, 0), &status, 1);
-    g_theGxDevicePtr->ShaderCreate(&this->m_shaderPatter, GxSh_Vertex, "Shaders\\Vertex", "patter", 1);
+    GxShaderCreate(&this->m_shaderPatter, GxSh_Vertex, "Shaders\\Vertex", "patter", 1);
     this->m_rainDropSplashTex = TextureCreate("textures\\Weather\\RainDropSplash01.blp", CGxTexFlags(GxTex_LinearMipLinear, 0, 0, 0, 0, 0, 1, 0, 0, 0), &status, 1);
 
     if (!this->m_shaderRain || !this->m_shaderRain->Valid() || !this->m_shaderPatter || !this->m_shaderPatter->Valid()) {
@@ -2109,7 +2107,7 @@ Snow::~Snow() {
     HandleClose(reinterpret_cast<HOBJECT>(this->m_snowFlakeTex));
 
     if (this->m_shaderPtr) {
-        g_theGxDevicePtr->ShaderDestroy(this->m_shaderPtr);
+        GxShaderDestroy(this->m_shaderPtr);
     }
 }
 
@@ -2126,23 +2124,23 @@ void Snow::RenderPackets() {
         return;
     }
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
-    GxRsSet(GxRs_AlphaRef, static_cast<int32_t>(CGxDevice::s_alphaRef[g_theGxDevicePtr->m_appRenderStates.m_data[GxRs_BlendingMode].mValue.m_data.i[0]]));
+    GxRsDefault(GxRs_AlphaRef);
     GxRsSet(GxRs_DepthWrite, 0);
     GxRsSet(GxRs_Lighting, 0);
     GxRsSet(GxRs_Fog, 0);
     float pointScale = 24.0f;
 
-    if (g_theGxDevicePtr->Caps().m_pointScaleMax < 24.0f) {
-        pointScale = g_theGxDevicePtr->Caps().m_pointScaleMax;
+    if (GxCaps().m_pointScaleMax < 24.0f) {
+        pointScale = GxCaps().m_pointScaleMax;
     }
 
     GxRsSet(GxRs_PointScaleMax, pointScale);
     GxRsSet(GxRs_PointSprite, 1);
     GxRsSet(GxRs_Texture0, texture);
     C4Vector color(World::s_weather->m_color);
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 8, reinterpret_cast<const float*>(&color), 1);
+    GxShaderConstantsSet(GxSh_Vertex, 8, reinterpret_cast<const float*>(&color), 1);
     GxRsSet(GxRs_VertexShader, this->m_shaderPtr);
     C44Matrix view;
     GxXformView(view);
@@ -2151,10 +2149,10 @@ void Snow::RenderPackets() {
 
     float camera[4] = { CWorldScene::s_activeWorldView.x, CWorldScene::s_activeWorldView.y, CWorldScene::s_activeWorldView.z, 1.0f };
     C44Matrix viewProj = (view * projection).Transpose();
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 1, camera, 1);
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 2, reinterpret_cast<const float*>(&viewProj), 4);
+    GxShaderConstantsSet(GxSh_Vertex, 1, camera, 1);
+    GxShaderConstantsSet(GxSh_Vertex, 2, reinterpret_cast<const float*>(&viewProj), 4);
     float params[4] = { -0.02f, 1.0f, 14.0f, 0.0f };
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 7, params, 1);
+    GxShaderConstantsSet(GxSh_Vertex, 7, params, 1);
     uint32_t now = CWorld::s_elapsedTicks;
 
     for (Packet<SnowFlakeParticleBuffer>* packet = this->m_snowFlakePacketList.m_activePackets.Head(); packet; packet = this->m_snowFlakePacketList.m_activePackets.Next(packet)) {
@@ -2163,7 +2161,7 @@ void Snow::RenderPackets() {
         }
 
         float age[4] = { (now - packet->m_packetStartTick) * 0.0009765625f, 0.0f, 0.0f, 0.0f };
-        g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 6, age, 1);
+        GxShaderConstantsSet(GxSh_Vertex, 6, age, 1);
         GxPrimVertexPtr(packet->m_vertexBufHandle, GxVBF_PNT);
         CGxBatch batch;
         batch.m_primType = GxPrim_Points;
@@ -2171,10 +2169,10 @@ void Snow::RenderPackets() {
         batch.m_count = packet->m_currParticle;
         batch.m_minIndex = 0;
         batch.m_maxIndex = 0;
-        g_theGxDevicePtr->Draw(&batch, 0);
+        GxDraw(&batch, 0);
     }
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // VERIFY: 48bcd365 manual
@@ -2190,14 +2188,14 @@ void Snow::RenderPacketsSW() {
         return;
     }
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
-    GxRsSet(GxRs_AlphaRef, static_cast<int32_t>(CGxDevice::s_alphaRef[g_theGxDevicePtr->m_appRenderStates.m_data[GxRs_BlendingMode].mValue.m_data.i[0]]));
+    GxRsDefault(GxRs_AlphaRef);
     GxRsSet(GxRs_DepthWrite, 0);
     GxRsSet(GxRs_Lighting, 0);
     GxRsSet(GxRs_Culling, 0);
     GxRsSet(GxRs_Fog, 0);
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, texture);
+    GxRsSet(GxRs_Texture0, texture);
 
     C44Matrix view;
     GxXformView(view);
@@ -2231,8 +2229,8 @@ void Snow::RenderPacketsSW() {
         }
 
         float age = (now - packet->m_packetStartTick) * 0.0009765625f;
-        CGxBuf* buf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT0), 3 * packet->m_currParticle);
-        CGxVertexPCT0* vertices = reinterpret_cast<CGxVertexPCT0*>(g_theGxDevicePtr->BufLock(buf));
+        CGxBuf* buf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT0), 3 * packet->m_currParticle);
+        CGxVertexPCT0* vertices = reinterpret_cast<CGxVertexPCT0*>(GxBufLock(buf));
         uint32_t vertexCount = 0;
 
         for (uint32_t i = 0; i < packet->m_currParticle; i++) {
@@ -2276,8 +2274,7 @@ void Snow::RenderPacketsSW() {
             vertexCount += 3;
         }
 
-        g_theGxDevicePtr->BufUnlock(buf, 0);
-        buf->m_hasData = 1;
+        GxBufUnlock(buf, 0);
 
         if (vertexCount) {
             GxPrimVertexPtr(buf, GxVBF_PCT);
@@ -2287,11 +2284,11 @@ void Snow::RenderPacketsSW() {
             batch.m_count = vertexCount;
             batch.m_minIndex = 0;
             batch.m_maxIndex = 0;
-            g_theGxDevicePtr->Draw(&batch, 0);
+            GxDraw(&batch, 0);
         }
     }
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // VERIFY: d0ca6942 auto
@@ -2331,11 +2328,11 @@ Snow::Snow(float width, float height) : m_bbox(C3Vector(0.0f, 0.0f, 0.0f), C3Vec
     this->m_bbox.t.x = halfWidth;
     this->m_bbox.t.y = halfWidth;
     this->m_bbox.t.z = halfHeight;
-    g_theGxDevicePtr->ShaderCreate(&this->m_shaderPtr, GxSh_Vertex, "Shaders\\Vertex", "snowpoint", 1);
+    GxShaderCreate(&this->m_shaderPtr, GxSh_Vertex, "Shaders\\Vertex", "snowpoint", 1);
     CStatus status;
     this->m_snowFlakeTex = TextureCreate(World::s_weather->m_precipTexture, CGxTexFlags(GxTex_LinearMipLinear, 0, 0, 0, 0, 0, 1, 0, 0, 0), &status, 1);
 
-    if (!this->m_shaderPtr || !this->m_shaderPtr->Valid() || !g_theGxDevicePtr->Caps().m_pointSprite) {
+    if (!this->m_shaderPtr || !this->m_shaderPtr->Valid() || !GxCaps().m_pointSprite) {
         this->m_useWeatherShaders = 0;
     }
 
@@ -2556,7 +2553,7 @@ void Sand::UpdatePackets() {
 // OFFSET: 0x0078BAA0
 Sand::~Sand() {
     if (this->m_shader) {
-        g_theGxDevicePtr->ShaderDestroy(this->m_shader);
+        GxShaderDestroy(this->m_shader);
     }
 }
 
@@ -2567,9 +2564,9 @@ void Sand::RenderPackets() {
         return;
     }
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
-    GxRsSet(GxRs_AlphaRef, static_cast<int32_t>(CGxDevice::s_alphaRef[g_theGxDevicePtr->m_appRenderStates.m_data[GxRs_BlendingMode].mValue.m_data.i[0]]));
+    GxRsDefault(GxRs_AlphaRef);
     GxRsSet(GxRs_DepthWrite, 0);
     GxRsSet(GxRs_Lighting, 0);
     GxRsSet(GxRs_Fog, 0);
@@ -2583,8 +2580,8 @@ void Sand::RenderPackets() {
         }
 
         float age = (now - packet->m_packetStartTick) * 0.0009765625f;
-        CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPC), packet->m_currParticle);
-        CGxVertexPC* vertices = reinterpret_cast<CGxVertexPC*>(g_theGxDevicePtr->BufLock(vertexBuf));
+        CGxBuf* vertexBuf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPC), packet->m_currParticle);
+        CGxVertexPC* vertices = reinterpret_cast<CGxVertexPC*>(GxBufLock(vertexBuf));
         uint32_t count = 0;
 
         for (uint32_t i = 0; i < packet->m_currParticle; i++) {
@@ -2626,7 +2623,7 @@ void Sand::RenderPackets() {
             vertices->p.y = grain.m_velocity.y * t + grain.m_position.y - camera.y;
             vertices->p.z = grain.m_velocity.z * t + grain.m_position.z - camera.z;
 
-            if (g_theGxDevicePtr->Caps().m_colorFormat == GxCF_rgba) {
+            if (GxCaps().m_colorFormat == GxCF_rgba) {
                 CImVector swapped;
                 swapped.b = color.r;
                 swapped.g = color.g;
@@ -2651,11 +2648,11 @@ void Sand::RenderPackets() {
             batch.m_count = count;
             batch.m_minIndex = 0;
             batch.m_maxIndex = 0;
-            g_theGxDevicePtr->Draw(&batch, 0);
+            GxDraw(&batch, 0);
         }
     }
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // VERIFY: 7e3f120a manual
@@ -2665,9 +2662,9 @@ void Sand::RenderPacketsShader() {
         return;
     }
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
-    GxRsSet(GxRs_AlphaRef, static_cast<int32_t>(CGxDevice::s_alphaRef[g_theGxDevicePtr->m_appRenderStates.m_data[GxRs_BlendingMode].mValue.m_data.i[0]]));
+    GxRsDefault(GxRs_AlphaRef);
     GxRsSet(GxRs_DepthWrite, 0);
     GxRsSet(GxRs_Lighting, 0);
     GxRsSet(GxRs_Fog, 0);
@@ -2675,8 +2672,8 @@ void Sand::RenderPacketsShader() {
     GxRsSet(GxRs_PointScaleMin, 1.0f);
     float pointScale = 24.0f;
 
-    if (g_theGxDevicePtr->Caps().m_pointScaleMax < 24.0f) {
-        pointScale = g_theGxDevicePtr->Caps().m_pointScaleMax;
+    if (GxCaps().m_pointScaleMax < 24.0f) {
+        pointScale = GxCaps().m_pointScaleMax;
     }
 
     GxRsSet(GxRs_PointScaleMax, pointScale);
@@ -2688,18 +2685,18 @@ void Sand::RenderPacketsShader() {
 
     float camera[4] = { CWorldScene::s_activeWorldView.x, CWorldScene::s_activeWorldView.y, CWorldScene::s_activeWorldView.z, 1.0f };
     C44Matrix viewProj = (view * projection).Transpose();
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 3, camera, 1);
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 4, reinterpret_cast<const float*>(&viewProj), 4);
+    GxShaderConstantsSet(GxSh_Vertex, 3, camera, 1);
+    GxShaderConstantsSet(GxSh_Vertex, 4, reinterpret_cast<const float*>(&viewProj), 4);
     CRect window;
     window.minY = 0.0f;
     window.minX = 0.0f;
     window.maxY = 0.0f;
     window.maxX = 0.0f;
-    g_theGxDevicePtr->CapsWindowSize(window);
+    GxCapsWindowSize(window);
     float params[4] = { -0.05f, 1.5f, (window.maxY - window.minY) * 0.0025f, 0.0f };
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 9, params, 1);
+    GxShaderConstantsSet(GxSh_Vertex, 9, params, 1);
     C4Vector fog(DayNight::GetInfo()->fog.color);
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 0, reinterpret_cast<const float*>(&fog), 1);
+    GxShaderConstantsSet(GxSh_Vertex, 0, reinterpret_cast<const float*>(&fog), 1);
     uint32_t now = CWorld::s_elapsedTicks;
 
     for (Packet<SandGrainParticleBuffer>* packet = this->m_sandGrainPacketList.m_activePackets.Head(); packet; packet = this->m_sandGrainPacketList.m_activePackets.Next(packet)) {
@@ -2708,7 +2705,7 @@ void Sand::RenderPacketsShader() {
         }
 
         float age[4] = { (now - packet->m_packetStartTick) * 0.0009765625f, 0.0f, 0.0f, 0.0f };
-        g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 8, age, 1);
+        GxShaderConstantsSet(GxSh_Vertex, 8, age, 1);
         GxPrimVertexPtr(packet->m_vertexBufHandle, GxVBF_PNT);
         CGxBatch batch;
         batch.m_primType = GxPrim_Points;
@@ -2716,10 +2713,10 @@ void Sand::RenderPacketsShader() {
         batch.m_count = packet->m_currParticle;
         batch.m_minIndex = 0;
         batch.m_maxIndex = 0;
-        g_theGxDevicePtr->Draw(&batch, 0);
+        GxDraw(&batch, 0);
     }
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // VERIFY: cd8bb19f manual
@@ -2740,9 +2737,9 @@ Sand::Sand(float width, float height) : m_bbox(C3Vector(0.0f, 0.0f, 0.0f), C3Vec
     this->m_bbox.t.x = halfWidth;
     this->m_bbox.t.y = halfWidth;
     this->m_bbox.t.z = halfHeight;
-    g_theGxDevicePtr->ShaderCreate(&this->m_shader, GxSh_Vertex, "Shaders\\Vertex", "sand", 1);
+    GxShaderCreate(&this->m_shader, GxSh_Vertex, "Shaders\\Vertex", "sand", 1);
 
-    if (!this->m_shader || !this->m_shader->Valid() || !g_theGxDevicePtr->Caps().m_pointParameters) {
+    if (!this->m_shader || !this->m_shader->Valid() || !GxCaps().m_pointParameters) {
         this->m_useWeatherShaders = 0;
     }
 
@@ -2890,10 +2887,10 @@ void Mists::Render() {
         this->m_spawnAccum = static_cast<float>(this->m_mists.Count());
     }
 
-    CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT0), 4 * this->m_mists.Count());
-    CGxVertexPCT0* vertices = reinterpret_cast<CGxVertexPCT0*>(g_theGxDevicePtr->BufLock(vertexBuf));
-    CGxBuf* indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, sizeof(uint16_t), 6 * this->m_mists.Count());
-    uint16_t* indices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(indexBuf));
+    CGxBuf* vertexBuf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT0), 4 * this->m_mists.Count());
+    CGxVertexPCT0* vertices = reinterpret_cast<CGxVertexPCT0*>(GxBufLock(vertexBuf));
+    CGxBuf* indexBuf = GxBufStream(GxPoolTarget_Index, sizeof(uint16_t), 6 * this->m_mists.Count());
+    uint16_t* indices = reinterpret_cast<uint16_t*>(GxBufLock(indexBuf));
     uint16_t vertexCount = 0;
 
     for (uint32_t i = 0; i < this->m_mists.Count(); i++) {
@@ -2989,7 +2986,7 @@ void Mists::Render() {
             vertices->p = position;
             color.a = static_cast<uint8_t>(a);
 
-            if (g_theGxDevicePtr->Caps().m_colorFormat == GxCF_rgba) {
+            if (GxCaps().m_colorFormat == GxCF_rgba) {
                 CImVector swapped;
                 swapped.b = color.r;
                 swapped.g = color.g;
@@ -3021,24 +3018,24 @@ void Mists::Render() {
         return;
     }
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
-    GxRsSet(GxRs_AlphaRef, static_cast<int32_t>(CGxDevice::s_alphaRef[g_theGxDevicePtr->m_appRenderStates.m_data[GxRs_BlendingMode].mValue.m_data.i[0]]));
+    GxRsDefault(GxRs_AlphaRef);
     GxRsSet(GxRs_Fog, 0);
     GxRsSet(GxRs_DepthWrite, 0);
     GxRsSet(GxRs_Culling, 0);
     GxRsSet(GxRs_Lighting, 0);
     GxRsSet(GxRs_Texture0, texture);
     GxPrimVertexPtr(vertexBuf, GxVBF_PCT);
-    g_theGxDevicePtr->PrimIndexPtr(indexBuf);
+    GxPrimIndexPtr(indexBuf);
     CGxBatch batch;
     batch.m_primType = GxPrim_Triangles;
     batch.m_start = 0;
     batch.m_count = (6 * vertexCount) >> 2;
     batch.m_minIndex = 0;
     batch.m_maxIndex = vertexCount - 1;
-    g_theGxDevicePtr->Draw(&batch, 1);
-    g_theGxDevicePtr->RsPop();
+    GxDraw(&batch, 1);
+    GxRsPop();
 }
 
 // VERIFY: b91247de manual

@@ -2035,12 +2035,12 @@ int32_t CGObject_C::SetCircleRenderStates() {
     }
 
     GxRsSet(GxRs_BlendingMode, GxBlend_Add);
-    GxRsSet(GxRs_AlphaRef, static_cast<int32_t>(CGxDevice::s_alphaRef[g_theGxDevicePtr->m_appRenderStates.m_data[GxRs_BlendingMode].mValue.m_data.i[0]]));
+    GxRsDefault(GxRs_AlphaRef);
     GxRsSet(GxRs_Culling, 0);
     GxRsSet(GxRs_Lighting, 0);
     GxRsSet(GxRs_DepthWrite, 0);
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, texture);
-    g_theGxDevicePtr->RsSet(GxRs_Texture1, ProjectTex2dGetAddFadeTex());
+    GxRsSet(GxRs_Texture0, texture);
+    GxRsSet(GxRs_Texture1, ProjectTex2dGetAddFadeTex());
     GxRsSet(GxRs_ColorOp0, GxTexOp_Mod);
     GxRsSet(GxRs_AlphaOp0, GxTexOp_Mod);
     GxRsSet(GxRs_ColorOp1, GxTexOp_Mod);

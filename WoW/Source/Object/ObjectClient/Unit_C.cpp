@@ -11,6 +11,7 @@
 #include "Engine/Source/Base/CDataStore.h"
 #include "Engine/Source/ConsoleBase/ConsoleVar.h"
 #include "Engine/Source/FrameScript/FrameScript.h"
+#include "Engine/Source/Gx/Gx.h"
 #include "Engine/Source/Model2/M2Model.h"
 #include "Engine/Source/Model2/M2Scene.h"
 #include "Engine/Source/Model2/M2Shared.h"
@@ -2350,7 +2351,7 @@ void CGUnit_C::RenderAutoTrackCursor() {
     CAaBox box(C3Vector(position.x - size, position.y - size, position.z - size), C3Vector(position.x + size, position.y + size, position.z + size));
     C44Matrix matrix;
     this->BuildSelectionRotMatrix(&matrix, &CGUnit_C::s_trackingPosition);
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
 
     if (this->SetCircleRenderStates()) {
         CImVector color;
@@ -2361,7 +2362,7 @@ void CGUnit_C::RenderAutoTrackCursor() {
         ProjectTex::Render2d(box, color, &matrix, 0.5f, WORLD_QUERY_RENDER_MASK, PROJECT_TEX_DOODADS, 0.4f);
     }
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // VERIFY: dc8d76e1 auto
@@ -23280,7 +23281,7 @@ void CGUnit_C::RenderTargetSelection() const {
 
     C44Matrix matrix;
     CGObject_C::BuildSelectionRotMatrix(&matrix, &position);
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     int32_t states = CGObject_C::SetCircleRenderStates();
 
     if (states) {
@@ -23314,7 +23315,7 @@ void CGUnit_C::RenderTargetSelection() const {
         }
     }
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // VERIFY: 652f3dea manual
@@ -23357,13 +23358,13 @@ void CGUnit_C::RenderPetTargetSelection() const {
 
     C44Matrix matrix;
     CGObject_C::BuildSelectionRotMatrix(&matrix, &position);
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
 
     if (CGObject_C::SetCircleRenderStates()) {
         ProjectTex::Render2d(box, color, &matrix, 0.5f, WORLD_QUERY_RENDER_MASK, PROJECT_TEX_DOODADS, 0.4f);
     }
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // VERIFY: 24ac8386 auto

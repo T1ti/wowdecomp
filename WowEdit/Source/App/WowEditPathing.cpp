@@ -909,12 +909,11 @@ static void UploadPart(PathingPart& part) {
         part.vertexHandle = s_buffers.CreateBuffer(part.vertexHandle, GxPoolTarget_Vertex, sizeof(CGxVertexPC), part.vertices.m_count);
         CGxBuf* buf = s_buffers.AcquireBuffer(part.vertexHandle);
 
-        if (char* data = g_theGxDevicePtr->BufLock(buf)) {
+        if (char* data = GxBufLock(buf)) {
             memcpy(data, part.vertices.m_data, part.vertices.m_count * sizeof(CGxVertexPC));
         }
 
-        g_theGxDevicePtr->BufUnlock(buf, 0);
-        buf->m_hasData = 1;
+        GxBufUnlock(buf, 0);
         s_buffers.ReleaseBuffer(part.vertexHandle);
     }
 
@@ -922,12 +921,11 @@ static void UploadPart(PathingPart& part) {
         part.indexHandle = s_buffers.CreateBuffer(part.indexHandle, GxPoolTarget_Index, sizeof(uint16_t), part.indices.m_count);
         CGxBuf* buf = s_buffers.AcquireBuffer(part.indexHandle);
 
-        if (char* data = g_theGxDevicePtr->BufLock(buf)) {
+        if (char* data = GxBufLock(buf)) {
             memcpy(data, part.indices.m_data, part.indices.m_count * sizeof(uint16_t));
         }
 
-        g_theGxDevicePtr->BufUnlock(buf, 0);
-        buf->m_hasData = 1;
+        GxBufUnlock(buf, 0);
         s_buffers.ReleaseBuffer(part.indexHandle);
     }
 }
@@ -1014,7 +1012,7 @@ static void DrawPart(PathingPart& part, const C3Vector& offset) {
     CGxBuf* vertexBuf = s_buffers.AcquireBuffer(part.vertexHandle);
     CGxBuf* indexBuf = s_buffers.AcquireBuffer(part.indexHandle);
     GxPrimVertexPtr(vertexBuf, GxVBF_PC);
-    g_theGxDevicePtr->PrimIndexPtr(indexBuf);
+    GxPrimIndexPtr(indexBuf);
 
     CGxBatch batch;
     batch.m_minIndex = 0;
@@ -1024,7 +1022,7 @@ static void DrawPart(PathingPart& part, const C3Vector& offset) {
         batch.m_primType = GxPrim_Triangles;
         batch.m_start = 0;
         batch.m_count = part.triangleIndices;
-        g_theGxDevicePtr->Draw(&batch, 1);
+        GxDraw(&batch, 1);
         s_drawCalls++;
         s_trianglesDrawn += part.triangleIndices / 3;
     }
@@ -1033,7 +1031,7 @@ static void DrawPart(PathingPart& part, const C3Vector& offset) {
         batch.m_primType = GxPrim_Lines;
         batch.m_start = part.triangleIndices;
         batch.m_count = part.indices.m_count - part.triangleIndices;
-        g_theGxDevicePtr->Draw(&batch, 1);
+        GxDraw(&batch, 1);
         s_drawCalls++;
         s_linesDrawn += batch.m_count / 2;
     }
@@ -1197,20 +1195,19 @@ void WowEditDrawPathing(const C3Vector& camera, const C3Vector& viewOrigin) {
     uint32_t portals = 0;
     uint32_t leaves = 0;
 
-    CGxDevice* device = g_theGxDevicePtr;
-    device->RsPush();
-    device->RsSet(GxRs_DepthTest, s_through ? 0 : 1);
-    device->RsSet(GxRs_DepthFunc, static_cast<int32_t>(GxCmp_LEqual));
-    device->RsSet(GxRs_DepthWrite, 0);
-    device->RsSet(GxRs_PolygonOffset, PATHING_DEPTH_BIAS);
-    device->RsSet(GxRs_Lighting, 0);
-    device->RsSet(GxRs_ColorWrite, static_cast<int32_t>(GxColorWrite_All));
-    device->RsSet(GxRs_Fog, 0);
-    device->RsSet(GxRs_Culling, 0);
-    device->RsSet(GxRs_VertexShader, static_cast<void*>(nullptr));
-    device->RsSet(GxRs_PixelShader, static_cast<void*>(nullptr));
-    device->RsSet(GxRs_Texture0, static_cast<void*>(nullptr));
-    device->RsSet(GxRs_BlendingMode, static_cast<int32_t>(GxBlend_Alpha));
+    GxRsPush();
+    GxRsSet(GxRs_DepthTest, s_through ? 0 : 1);
+    GxRsSet(GxRs_DepthFunc, static_cast<int32_t>(GxCmp_LEqual));
+    GxRsSet(GxRs_DepthWrite, 0);
+    GxRsSet(GxRs_PolygonOffset, PATHING_DEPTH_BIAS);
+    GxRsSet(GxRs_Lighting, 0);
+    GxRsSet(GxRs_ColorWrite, static_cast<int32_t>(GxColorWrite_All));
+    GxRsSet(GxRs_Fog, 0);
+    GxRsSet(GxRs_Culling, 0);
+    GxRsSet(GxRs_VertexShader, static_cast<void*>(nullptr));
+    GxRsSet(GxRs_PixelShader, static_cast<void*>(nullptr));
+    GxRsSet(GxRs_Texture0, static_cast<void*>(nullptr));
+    GxRsSet(GxRs_BlendingMode, static_cast<int32_t>(GxBlend_Alpha));
     GxRsDefault(GxRs_AlphaRef);
 
     SetFrustum();
@@ -1271,7 +1268,7 @@ void WowEditDrawPathing(const C3Vector& camera, const C3Vector& viewOrigin) {
 
                 C44Matrix world;
                 world.Translate(offset);
-                device->XformPushAndSet(GxXform_World, world);
+                GxXformPush(GxXform_World, world);
 
                 for (uint32_t i = 0; i < tile->parts.m_count; i++) {
                     DrawPart(*tile->parts.m_data[i], offset);
@@ -1282,7 +1279,7 @@ void WowEditDrawPathing(const C3Vector& camera, const C3Vector& viewOrigin) {
         }
     }
 
-    device->RsPop();
+    GxRsPop();
 
     // What the Pathing tool window shows (WowEditGetPathingInfo).
     WowEditPathingInfo& info = s_info;

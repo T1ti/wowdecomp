@@ -44,7 +44,7 @@
 // VERIFY: 894a0529 manual
 // OFFSET: 0x007D5150
 void CMap::BuildLowDetailGridVertices(CMapAreaLow* area, CGxBuf* buf) {
-    CGxVertexPC* vertex = reinterpret_cast<CGxVertexPC*>(g_theGxDevicePtr->BufLock(buf));
+    CGxVertexPC* vertex = reinterpret_cast<CGxVertexPC*>(GxBufLock(buf));
     uint32_t index = 0;
     float x = area->topLeft.x;
 
@@ -80,14 +80,13 @@ void CMap::BuildLowDetailGridVertices(CMapAreaLow* area, CGxBuf* buf) {
         x -= 33.333332f;
     }
 
-    g_theGxDevicePtr->BufUnlock(buf, 0);
-    buf->m_hasData = 1;
+    GxBufUnlock(buf, 0);
 }
 
 // VERIFY: 7d2e0b07 manual
 // OFFSET: 0x007D5240
 void CMap::BuildLowDetailGridIndices(const uint16_t* holes, int32_t pass, CGxBuf* buf) {
-    uint16_t* indices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(buf));
+    uint16_t* indices = reinterpret_cast<uint16_t*>(GxBufLock(buf));
     uint32_t outer = 0;
     uint32_t inner = LOW_DETAIL_OUTER_VERTEX_COUNT;
 
@@ -115,8 +114,7 @@ void CMap::BuildLowDetailGridIndices(const uint16_t* holes, int32_t pass, CGxBuf
         outer++;
     }
 
-    g_theGxDevicePtr->BufUnlock(buf, 0);
-    buf->m_hasData = 1;
+    GxBufUnlock(buf, 0);
 }
 
 // VERIFY: 931e6f81 manual
@@ -139,12 +137,12 @@ void CWorldScene::RenderCollisionDebug() {
         return;
     }
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_PolygonOffset, 1.0f);
 
     C44Matrix matrix;
     matrix.Translate(C3Vector(-CWorldScene::s_activeWorldView.x, -CWorldScene::s_activeWorldView.y, -CWorldScene::s_activeWorldView.z));
-    g_theGxDevicePtr->XformPushAndSet(GxXform_World, matrix);
+    GxXformPush(GxXform_World, matrix);
 
     GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
     GxRsDefault(GxRs_AlphaRef);
@@ -163,21 +161,21 @@ void CWorldScene::RenderCollisionDebug() {
     batch.m_primType = GxPrim_Triangles;
     batch.m_start = 0;
     batch.m_minIndex = 0;
-    g_theGxDevicePtr->Draw(&batch, 1);
+    GxDraw(&batch, 1);
 
     GxXformPop(GxXform_World);
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // VERIFY: 59fe6fba manual
 // OFFSET: 0x007D58B0
 void FVBBList::Initialize(EGxPoolTarget target, EGxPoolUsage usage, uint32_t itemSize, uint32_t itemCount, uint32_t blockCount) {
     this->m_blockSize = itemSize * itemCount;
-    this->m_pool = g_theGxDevicePtr->PoolCreate(target, usage, blockCount * this->m_blockSize, GxPoolHintBit_Unk2, target ? "FVBBList_idx" : "FVBBList_vtx");
+    this->m_pool = GxPoolCreate(target, usage, blockCount * this->m_blockSize, GxPoolHintBit_Unk2, target ? "FVBBList_idx" : "FVBBList_vtx");
 
     for (uint32_t i = 0; i < blockCount; i++) {
         Block* block = this->m_blocks.NewNode(TSLIST_LINK_BEFORE, 0, 0);
-        block->m_buf = g_theGxDevicePtr->BufCreate(this->m_pool, itemSize, itemCount, i * this->m_blockSize);
+        block->m_buf = GxBufCreate(this->m_pool, itemSize, itemCount, i * this->m_blockSize);
     }
 }
 
@@ -296,16 +294,14 @@ void FVBBList::Destroy() {
         Block* next = this->m_blocks.RawNext(block);
         CGxBuf* buf = block->m_buf;
 
-        if (buf && buf != g_theGxDevicePtr->BufStream(buf->m_pool->m_target, 0, 0)) {
-            g_theGxDevicePtr->BufDestroy(buf);
-        }
+        GxBufDestroy(buf);
 
         this->m_blocks.DeleteNode(block);
         block = next;
     }
 
     if (this->m_pool) {
-        g_theGxDevicePtr->PoolDestroy(this->m_pool);
+        GxPoolDestroy(this->m_pool);
     }
 }
 
@@ -354,7 +350,7 @@ void CMap::RenderLowDetail(CMapAreaLow* area) {
         return;
     }
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_Fog, 1);
     GxRsSet(GxRs_DepthTest, 3);
 
@@ -379,7 +375,7 @@ void CMap::RenderLowDetail(CMapAreaLow* area) {
         area->block->m_lastUsedFrame = CWorld::frameCnt;
         GxPrimVertexPtr(area->block->m_buf, GxVBF_PC);
     } else {
-        CGxBuf* buf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, 16, LOW_DETAIL_VERTEX_COUNT);
+        CGxBuf* buf = GxBufStream(GxPoolTarget_Vertex, 16, LOW_DETAIL_VERTEX_COUNT);
         CMap::BuildLowDetailGridVertices(area, buf);
         GxPrimVertexPtr(buf, GxVBF_PC);
     }
@@ -395,13 +391,13 @@ void CMap::RenderLowDetail(CMapAreaLow* area) {
             indexBuf = CMap::lowDetailIndexBuf;
         }
 
-        g_theGxDevicePtr->PrimIndexPtr(indexBuf);
+        GxPrimIndexPtr(indexBuf);
         count = LOW_DETAIL_INDEX_COUNT;
     } else {
         GxRsSet(GxRs_Culling, 0);
-        CGxBuf* indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, 2, area->indexCount);
+        CGxBuf* indexBuf = GxBufStream(GxPoolTarget_Index, 2, area->indexCount);
         CMap::BuildLowDetailGridIndices(area->holes, 0, indexBuf);
-        g_theGxDevicePtr->PrimIndexPtr(indexBuf);
+        GxPrimIndexPtr(indexBuf);
 
         CGxBatch batch;
         batch.m_primType = GxPrim_Triangles;
@@ -409,12 +405,12 @@ void CMap::RenderLowDetail(CMapAreaLow* area) {
         batch.m_count = area->indexCount;
         batch.m_minIndex = 0;
         batch.m_maxIndex = LOW_DETAIL_VERTEX_COUNT - 1;
-        g_theGxDevicePtr->Draw(&batch, 1);
+        GxDraw(&batch, 1);
 
         GxRsSet(GxRs_Culling, 1);
-        indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, 2, LOW_DETAIL_INDEX_COUNT - area->indexCount);
+        indexBuf = GxBufStream(GxPoolTarget_Index, 2, LOW_DETAIL_INDEX_COUNT - area->indexCount);
         CMap::BuildLowDetailGridIndices(area->holes, 1, indexBuf);
-        g_theGxDevicePtr->PrimIndexPtr(indexBuf);
+        GxPrimIndexPtr(indexBuf);
         count = LOW_DETAIL_INDEX_COUNT - area->indexCount;
     }
 
@@ -424,8 +420,8 @@ void CMap::RenderLowDetail(CMapAreaLow* area) {
     batch.m_count = count;
     batch.m_minIndex = 0;
     batch.m_maxIndex = LOW_DETAIL_VERTEX_COUNT - 1;
-    g_theGxDevicePtr->Draw(&batch, 1);
+    GxDraw(&batch, 1);
 
-    g_theGxDevicePtr->RsPop();
-    g_theGxDevicePtr->m_xforms[GxXform_Tex0].Identity();
+    GxRsPop();
+    GxXformIdentity(GxXform_Tex0);
 }

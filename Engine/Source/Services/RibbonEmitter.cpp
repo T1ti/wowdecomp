@@ -286,7 +286,7 @@ void CRibbonEmitter::Update(float elapsedSec, int32_t suppressNewEdges) {
         float target = dt * this->m_edgesPerSec + this->m_edgeFraction;
         CImVector color = this->m_diffuseClr;
 
-        if (g_theGxDevicePtr->Caps().m_colorFormat == GxCF_rgba) {
+        if (GxCaps().m_colorFormat == GxCF_rgba) {
             color.b = this->m_diffuseClr.r;
             color.g = this->m_diffuseClr.g;
             color.r = this->m_diffuseClr.b;
@@ -492,10 +492,10 @@ int32_t CRibbonEmitter::Render(const C44Matrix* frameOfReference) {
     world.d0 = world.d0 - this->m_localPos.x;
     world.d1 = world.d1 - this->m_localPos.y;
     world.d2 = world.d2 - this->m_localPos.z;
-    g_theGxDevicePtr->XformPushAndSet(GxXform_World, world);
+    GxXformPush(GxXform_World, world);
 
-    CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT0), this->m_gxVertices.Count());
-    CGxBuf* indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, sizeof(uint16_t), this->m_gxIndices.Count());
+    CGxBuf* vertexBuf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT0), this->m_gxVertices.Count());
+    CGxBuf* indexBuf = GxBufStream(GxPoolTarget_Index, sizeof(uint16_t), this->m_gxIndices.Count());
     GxBufData(vertexBuf, this->m_gxVertices.m_data, sizeof(CGxVertexPCT0) * this->m_gxVertices.Count(), 0);
     GxPrimVertexPtr(vertexBuf, GxVBF_PCT);
 
@@ -508,7 +508,7 @@ int32_t CRibbonEmitter::Render(const C44Matrix* frameOfReference) {
     }
 
     GxBufData(indexBuf, &this->m_gxIndices.m_data[2 * this->m_readPos], sizeof(uint16_t) * indexCount, 0);
-    g_theGxDevicePtr->PrimIndexPtr(indexBuf);
+    GxPrimIndexPtr(indexBuf);
 
     CGxBatch batch;
     batch.m_primType = GxPrim_TriangleStrip;
@@ -518,7 +518,7 @@ int32_t CRibbonEmitter::Render(const C44Matrix* frameOfReference) {
     batch.m_maxIndex = this->m_gxVertices.Count() - 1;
 
     for (uint32_t i = 0; i < this->m_materials.Count(); i++) {
-        g_theGxDevicePtr->RsPush();
+        GxRsPush();
 
         const CRibbonMat& material = this->m_materials.m_data[i];
         C4Vector emissive;
@@ -538,23 +538,23 @@ int32_t CRibbonEmitter::Render(const C44Matrix* frameOfReference) {
         CShaderEffect::SetEmissive(emissive);
         CShaderEffect::SetFogEnabled(material.m_fogged);
         CShaderEffect::SetLightingEnabled(material.lit);
-        g_theGxDevicePtr->RsSet(GxRs_DepthTest, static_cast<int32_t>(material.m_depthTest));
-        g_theGxDevicePtr->RsSet(GxRs_DepthWrite, static_cast<int32_t>(material.m_depthWrite));
-        g_theGxDevicePtr->RsSet(GxRs_Culling, static_cast<int32_t>(material.m_cull));
-        g_theGxDevicePtr->RsSet(GxRs_BlendingMode, static_cast<int32_t>(material.blendMode));
+        GxRsSet(GxRs_DepthTest, static_cast<int32_t>(material.m_depthTest));
+        GxRsSet(GxRs_DepthWrite, static_cast<int32_t>(material.m_depthWrite));
+        GxRsSet(GxRs_Culling, static_cast<int32_t>(material.m_cull));
+        GxRsSet(GxRs_BlendingMode, static_cast<int32_t>(material.blendMode));
         CShaderEffect::SetAlphaRefDefault();
 
         CGxTex* gxTex = TextureGetGxTex(this->m_textures.m_data[i], 0, nullptr);
 
         if (gxTex) {
-            g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
+            GxRsSet(GxRs_Texture0, gxTex);
             GxTexSetWrap(gxTex, GxTex_Clamp, GxTex_Clamp);
             CShaderEffect::SetDefaultShaders(0);
             CShaderEffect::UpdateWorldViewMatrix();
-            g_theGxDevicePtr->Draw(&batch, 1);
+            GxDraw(&batch, 1);
         }
 
-        g_theGxDevicePtr->RsPop();
+        GxRsPop();
     }
 
     GxXformPop(GxXform_World);

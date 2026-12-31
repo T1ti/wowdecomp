@@ -150,7 +150,7 @@ void FFX::SetupGeo_Quad(const C2iVector& dstSize, const C2iVector& srcSize, cons
     float maxX;
     float maxY;
 
-    if (g_theGxDevicePtr->DeviceApi() == GxApi_OpenGl) {
+    if (GxDevApi() == GxApi_OpenGl) {
         minY = -0.375f;
         minX = 0.375f;
         maxY = height - 0.375f;
@@ -160,7 +160,7 @@ void FFX::SetupGeo_Quad(const C2iVector& dstSize, const C2iVector& srcSize, cons
             minY = maxY + s_flipOffset;
             maxY = s_flipOffset - 0.375f;
         }
-    } else if (g_theGxDevicePtr->DeviceApi() == GxApi_GLL) {
+    } else if (GxDevApi() == GxApi_GLL) {
         minY = -0.375f;
         minX = 0.375f;
         maxY = height - 0.375f;
@@ -217,7 +217,7 @@ void FFX::SetupGeo_Grid(const C2iVector& dstSize, const C2iVector& srcSize, cons
     float minY;
     float maxY;
 
-    if (g_theGxDevicePtr->DeviceApi() == GxApi_OpenGl) {
+    if (GxDevApi() == GxApi_OpenGl) {
         minY = -0.5f;
         minX = 0.5f;
         maxY = height - 0.5f;
@@ -227,7 +227,7 @@ void FFX::SetupGeo_Grid(const C2iVector& dstSize, const C2iVector& srcSize, cons
             minY = maxY + s_flipOffset;
             maxY = s_flipOffset - 0.5f;
         }
-    } else if (g_theGxDevicePtr->DeviceApi() == GxApi_GLL) {
+    } else if (GxDevApi() == GxApi_GLL) {
         minY = -0.375f;
         minX = 0.375f;
         maxY = height - 0.375f;
@@ -283,7 +283,7 @@ void FFX::SetupGeo_Grid(const C2iVector& dstSize, const C2iVector& srcSize, cons
 // VERIFY: 1f27610b manual
 // OFFSET: 0x008C0C90
 void FFX::SetupVB_PCT4(const C3Vector* pos, CImVector color, const C2Vector* tex, const C2Vector* offsets, const C2Vector& scale) {
-    CGxBuf* buf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(VertexPCT4), 4);
+    CGxBuf* buf = GxBufStream(GxPoolTarget_Vertex, sizeof(VertexPCT4), 4);
     VertexPCT4* vertex = reinterpret_cast<VertexPCT4*>(GxBufLock(buf));
 
     for (uint32_t i = 0; i < 4; i++) {
@@ -305,7 +305,7 @@ void FFX::SetupVB_PCT4(const C3Vector* pos, CImVector color, const C2Vector* tex
 // VERIFY: 77a070ff manual
 // OFFSET: 0x008C0DE0
 void FFX::SetupVB_PCT(uint32_t count, const C3Vector* pos, const C2Vector* tex, const float* shade) {
-    CGxBuf* buf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT0), count);
+    CGxBuf* buf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT0), count);
     CGxVertexPCT0* vertex = reinterpret_cast<CGxVertexPCT0*>(GxBufLock(buf));
 
     for (uint32_t i = 0; i < count; i++) {
@@ -328,16 +328,16 @@ void FFX::SetupVB_PCT(uint32_t count, const C3Vector* pos, const C2Vector* tex, 
 // VERIFY: 40a64451 auto
 // OFFSET: 0x008C0EC0
 void FFX::SetupIB() {
-    CGxBuf* buf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, sizeof(uint16_t), 4);
+    CGxBuf* buf = GxBufStream(GxPoolTarget_Index, sizeof(uint16_t), 4);
     GxBufData(buf, FFX::s_quadIndices, sizeof(FFX::s_quadIndices), 0);
-    g_theGxDevicePtr->PrimIndexPtr(buf);
+    GxPrimIndexPtr(buf);
 }
 
 // VERIFY: d2162e12 manual
 // OFFSET: 0x008C0F00
 void FFX::SetupIB(int32_t cols, int32_t rows) {
     int32_t count = (cols - 1) * (rows - 1) * 6;
-    CGxBuf* buf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, sizeof(uint16_t), count);
+    CGxBuf* buf = GxBufStream(GxPoolTarget_Index, sizeof(uint16_t), count);
 
     int32_t nCurIdx = 0;
     int32_t rowStart = 0;
@@ -362,7 +362,7 @@ void FFX::SetupIB(int32_t cols, int32_t rows) {
 
     STORM_ASSERT(nCurIdx == 150);
     GxBufData(buf, FFX::s_gridIndices, count * sizeof(uint16_t), 0);
-    g_theGxDevicePtr->PrimIndexPtr(buf);
+    GxPrimIndexPtr(buf);
 }
 
 // VERIFY: c85eddce auto
@@ -385,15 +385,15 @@ void FFX::Finish() {
 // VERIFY: 4aebbae1 auto
 // OFFSET: 0x008C10B0
 EGxTexTarget FFX::GetTexTarget() {
-    if (!FFX::s_cvarFFXRectangle->m_intValue || g_theGxDevicePtr->Caps().m_texNonPow2) {
+    if (!FFX::s_cvarFFXRectangle->m_intValue || GxCaps().m_texNonPow2) {
         return GxTex_2d;
     }
 
-    if (g_theGxDevicePtr->Caps().m_texTarget[GxTex_NonPow2]) {
+    if (GxCaps().m_texTarget[GxTex_NonPow2]) {
         return GxTex_NonPow2;
     }
 
-    return g_theGxDevicePtr->Caps().m_texTarget[GxTex_Rectangle] ? GxTex_Rectangle : GxTex_2d;
+    return GxCaps().m_texTarget[GxTex_Rectangle] ? GxTex_Rectangle : GxTex_2d;
 }
 
 // VERIFY: c4cf9f53 manual
@@ -401,12 +401,12 @@ EGxTexTarget FFX::GetTexTarget() {
 void FFX::CreateTex(Tex& tex, const C2iVector& size, bool bit8, bool renderTarget) {
     EGxTexFormat format;
 
-    if (g_theGxDevicePtr->Caps().m_rttFormat[GxTex_Argb8888]) {
+    if (GxCaps().m_rttFormat[GxTex_Argb8888]) {
         format = GxTex_Argb8888;
-    } else if (g_theGxDevicePtr->Caps().m_rttFormat[GxTex_Abgr8888]) {
+    } else if (GxCaps().m_rttFormat[GxTex_Abgr8888]) {
         format = GxTex_Abgr8888;
     } else {
-        format = g_theGxDevicePtr->Caps().m_rttFormat[GxTex_Rgb565] ? GxTex_Rgb565 : GxTex_Unknown;
+        format = GxCaps().m_rttFormat[GxTex_Rgb565] ? GxTex_Rgb565 : GxTex_Unknown;
     }
 
     CGxTexFlags flags(GxTex_Linear, 0, 0, 0, 0, renderTarget, 1, bit8, 0, 0);
@@ -423,7 +423,7 @@ void FFX::CreateTex(Tex& tex, const C2iVector& size, bool bit8, bool renderTarge
         }
     }
 
-    int32_t maxSize = static_cast<int32_t>(g_theGxDevicePtr->Caps().m_texMaxSize[target]);
+    int32_t maxSize = static_cast<int32_t>(GxCaps().m_texMaxSize[target]);
 
     if (height >= maxSize) {
         height = maxSize;
@@ -509,7 +509,7 @@ void FFX::Init() {
 // VERIFY: d90aa2b3 manual
 // OFFSET: 0x008C1520
 void FFX::SetupReset() {
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
     GxXformSetView(FFX::s_oldViewMtx);
     GxXformSetProjection(FFX::s_oldProjMtx);
     GxXformPop(GxXform_World);
@@ -521,7 +521,7 @@ void FFX::SetupReset() {
 // OFFSET: 0x008C15F0
 void FFX::AllocTex() {
     CRect rect = { 0.0f, 0.0f, 0.0f, 0.0f };
-    g_theGxDevicePtr->CapsWindowSize(rect);
+    GxCapsWindowSize(rect);
 
     int32_t width = static_cast<int32_t>(rect.maxX - rect.minX);
     int32_t height = static_cast<int32_t>(rect.maxY - rect.minY);
@@ -535,7 +535,7 @@ void FFX::AllocTex() {
     STORM_ASSERT(s_screen.texture == NULL);
 
     EGxTexTarget target = FFX::GetTexTarget();
-    int32_t maxSize = static_cast<int32_t>(g_theGxDevicePtr->Caps().m_texMaxSize[target]);
+    int32_t maxSize = static_cast<int32_t>(GxCaps().m_texMaxSize[target]);
 
     if (height >= maxSize) {
         height = maxSize;
@@ -571,7 +571,7 @@ void FFX::Start() {
     }
 
     CRect rect = { 0.0f, 0.0f, 0.0f, 0.0f };
-    g_theGxDevicePtr->CapsWindowSize(rect);
+    GxCapsWindowSize(rect);
 
     int32_t width = static_cast<int32_t>(rect.maxX - rect.minX);
     int32_t height = static_cast<int32_t>(rect.maxY - rect.minY);
@@ -616,9 +616,9 @@ void FFX::SetupGx(Tex* target) {
     GxXformSetView(view);
 
     GxXformPush(GxXform_World);
-    g_theGxDevicePtr->m_xforms[GxXform_World].Identity();
+    GxXformIdentity(GxXform_World);
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_Culling, 0);
     GxRsSet(GxRs_Lighting, 0);
     GxRsSet(GxRs_DepthTest, 0);

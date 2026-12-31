@@ -471,14 +471,14 @@ void ConsoleDeviceInitialize(const char* title, bool unused2, bool unused3) {
     s_lastGoodFormat = format;
     SetGxCVars(s_requestedFormat);
 
-    if (g_theGxDevicePtr->Caps().m_numTmus < 2) {
+    if (GxCaps().m_numTmus < 2) {
         GxDevDestroy(s_device);
         GxLog("ConsoleDeviceInitialize(): output device does not have dual TMUs!");
-    } else if (!g_theGxDevicePtr->Caps().m_numStreams) {
+    } else if (!GxCaps().m_numStreams) {
         GxDevDestroy(s_device);
         GxLog("ConsoleDeviceInitialize(): output device has 0 streams");
     } else {
-        switch (g_theGxDevicePtr->DeviceApi()) {
+        switch (GxDevApi()) {
             case GxApi_OpenGl:
             case GxApi_GLL:
                 ConsoleGxOverride(s_hardware.videoHw->m_oglOverrides);
@@ -497,21 +497,21 @@ void ConsoleDeviceInitialize(const char* title, bool unused2, bool unused3) {
 
         for (uint32_t i = 0; i < GxOverrides_Last; i++) {
             if (s_consoleGxOverrideSet[i]) {
-                g_theGxDevicePtr->DeviceOverride(static_cast<EGxOverride>(i), s_consoleGxOverrideVal[i]);
+                GxDevOverride(static_cast<EGxOverride>(i), s_consoleGxOverrideVal[i]);
             }
         }
 
-        OsGuiSetGxWindow(g_theGxDevicePtr->DeviceWindow());
+        OsGuiSetGxWindow(GxDevWindow());
         SStrCopy(s_windowTitle, title ? title : "", sizeof(s_windowTitle));
 
-        void* window = g_theGxDevicePtr->DeviceWindow();
+        void* window = GxDevWindow();
 
         if (window) {
             OsGuiSetWindowTitle(window, s_windowTitle);
         }
 
         if (s_hwDetect || s_hwChanged) {
-            s_defaults.unk_0019 = g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Pixel] != GxShPS_none;
+            s_defaults.unk_0019 = GxCaps().m_shaderTargets[GxSh_Pixel] != GxShPS_none;
         }
 
         char version[32];
@@ -1105,22 +1105,22 @@ int32_t CCGxRestart(const char* command, const char* arguments) {
     OnGxRestartClearWorld();
     ValidateFormatMonitor(s_requestedFormat);
 
-    if (g_theGxDevicePtr->DeviceSetFormat(s_requestedFormat)) {
+    if (GxDevSetFormat(s_requestedFormat)) {
         s_lastGoodFormat = s_requestedFormat;
         UpdateGxCVars();
     } else {
         ConsoleWrite("unable to set requested display mode", DEFAULT_COLOR);
         s_requestedFormat = s_lastGoodFormat;
 
-        if (!g_theGxDevicePtr->DeviceSetFormat(s_requestedFormat)) {
+        if (!GxDevSetFormat(s_requestedFormat)) {
             ConsoleWrite("unable to set last good mode", DEFAULT_COLOR);
             s_requestedFormat = s_desktopFormat;
 
-            if (!g_theGxDevicePtr->DeviceSetFormat(s_requestedFormat)) {
+            if (!GxDevSetFormat(s_requestedFormat)) {
                 ConsoleWrite("unable to set default format", DEFAULT_COLOR);
                 s_requestedFormat = s_fallbackFormat;
 
-                if (!g_theGxDevicePtr->DeviceSetFormat(s_requestedFormat)) {
+                if (!GxDevSetFormat(s_requestedFormat)) {
                     goto done;
                 }
             }
@@ -1132,8 +1132,8 @@ int32_t CCGxRestart(const char* command, const char* arguments) {
     }
 
 done:
-    OsGuiSetGxWindow(g_theGxDevicePtr->DeviceWindow());
-    OsGuiSetWindowTitle(g_theGxDevicePtr->DeviceWindow(), s_windowTitle);
+    OsGuiSetGxWindow(GxDevWindow());
+    OsGuiSetWindowTitle(GxDevWindow(), s_windowTitle);
     TextureNotifyGxRestart();
 
     return 1;

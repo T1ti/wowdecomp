@@ -364,11 +364,10 @@ static void DrawFlightBounds41(const C3Vector& camera) {
     CImVector color = FLIGHT_BOUNDS_COLOR;
     GxFormatColor(color);
 
-    CGxDevice* device = g_theGxDevicePtr;
-    CGxBuf* vertexBuf = device->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT0), FLIGHT_BOUNDS_MAX_TILES * 2 * FLIGHT_BOUNDS_POINTS);
-    CGxBuf* indexBuf = device->BufStream(GxPoolTarget_Index, sizeof(uint16_t), FLIGHT_BOUNDS_MAX_TILES * 2 * 8 * 3);
-    CGxVertexPCT0* vertices = reinterpret_cast<CGxVertexPCT0*>(device->BufLock(vertexBuf));
-    uint16_t* indices = reinterpret_cast<uint16_t*>(device->BufLock(indexBuf));
+    CGxBuf* vertexBuf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT0), FLIGHT_BOUNDS_MAX_TILES * 2 * FLIGHT_BOUNDS_POINTS);
+    CGxBuf* indexBuf = GxBufStream(GxPoolTarget_Index, sizeof(uint16_t), FLIGHT_BOUNDS_MAX_TILES * 2 * 8 * 3);
+    CGxVertexPCT0* vertices = reinterpret_cast<CGxVertexPCT0*>(GxBufLock(vertexBuf));
+    uint16_t* indices = reinterpret_cast<uint16_t*>(GxBufLock(indexBuf));
     uint32_t vertexCount = 0;
     uint32_t indexCount = 0;
 
@@ -412,35 +411,33 @@ static void DrawFlightBounds41(const C3Vector& camera) {
         }
     }
 
-    device->BufUnlock(vertexBuf, vertexCount * sizeof(CGxVertexPCT0));
-    vertexBuf->m_hasData = 1;
-    device->BufUnlock(indexBuf, indexCount * sizeof(uint16_t));
-    indexBuf->m_hasData = 1;
+    GxBufUnlock(vertexBuf, vertexCount * sizeof(CGxVertexPCT0));
+    GxBufUnlock(indexBuf, indexCount * sizeof(uint16_t));
 
     if (!indexCount) {
         return;
     }
 
-    device->RsPush();
+    GxRsPush();
 
     C44Matrix world;
     world.Translate(C3Vector(-CWorldScene::s_activeWorldView.x, -CWorldScene::s_activeWorldView.y, -CWorldScene::s_activeWorldView.z));
-    device->XformPushAndSet(GxXform_World, world);
+    GxXformPush(GxXform_World, world);
 
-    device->RsSet(GxRs_BlendingMode, static_cast<int32_t>(GxBlend_Alpha));
+    GxRsSet(GxRs_BlendingMode, static_cast<int32_t>(GxBlend_Alpha));
     GxRsDefault(GxRs_AlphaRef);
-    device->RsSet(GxRs_Lighting, 0);
-    device->RsSet(GxRs_DepthWrite, 0);
-    device->RsSet(GxRs_DepthTest, 1);
-    device->RsSet(GxRs_Culling, 0);
-    device->RsSet(GxRs_VertexShader, static_cast<void*>(nullptr));
-    device->RsSet(GxRs_PixelShader, static_cast<void*>(nullptr));
-    device->RsSet(GxRs_ColorOp0, GxTexOp_Mod);
-    device->RsSet(GxRs_AlphaOp0, GxTexOp_Mod);
-    device->RsSet(GxRs_Texture0, s_flightBoundsTexture ? static_cast<void*>(TextureGetGxTex(s_flightBoundsTexture, 1, nullptr)) : nullptr);
+    GxRsSet(GxRs_Lighting, 0);
+    GxRsSet(GxRs_DepthWrite, 0);
+    GxRsSet(GxRs_DepthTest, 1);
+    GxRsSet(GxRs_Culling, 0);
+    GxRsSet(GxRs_VertexShader, static_cast<void*>(nullptr));
+    GxRsSet(GxRs_PixelShader, static_cast<void*>(nullptr));
+    GxRsSet(GxRs_ColorOp0, GxTexOp_Mod);
+    GxRsSet(GxRs_AlphaOp0, GxTexOp_Mod);
+    GxRsSet(GxRs_Texture0, s_flightBoundsTexture ? static_cast<void*>(TextureGetGxTex(s_flightBoundsTexture, 1, nullptr)) : nullptr);
 
     GxPrimVertexPtr(vertexBuf, GxVBF_PCT);
-    device->PrimIndexPtr(indexBuf);
+    GxPrimIndexPtr(indexBuf);
 
     CGxBatch batch;
     batch.m_primType = GxPrim_Triangles;
@@ -448,10 +445,10 @@ static void DrawFlightBounds41(const C3Vector& camera) {
     batch.m_count = indexCount;
     batch.m_minIndex = 0;
     batch.m_maxIndex = static_cast<uint16_t>(vertexCount - 1);
-    device->Draw(&batch, 1);
+    GxDraw(&batch, 1);
 
     GxXformPop(GxXform_World);
-    device->RsPop();
+    GxRsPop();
 }
 
 // ---- Taxi Paths

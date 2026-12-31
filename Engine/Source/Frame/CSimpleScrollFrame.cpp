@@ -277,9 +277,8 @@ void CSimpleScrollFrame::RenderScrollChild(void* param) {
 
     C44Matrix projection;
     C44Matrix view;
-    CGxDevice* device = g_theGxDevicePtr;
-    projection = device->m_projection;
-    view = device->m_xforms[GxXform_View].m_mtx[device->m_xforms[GxXform_View].m_level];
+    GxXformProjection(projection);
+    GxXformView(view);
 
     float minX;
     float maxX;

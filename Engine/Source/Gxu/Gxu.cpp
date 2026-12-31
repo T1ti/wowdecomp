@@ -262,13 +262,12 @@ int32_t GxuXformCalc3dScreenCoords(uint32_t count, const C3Vector* points, C3Vec
     C44Matrix viewProj;
     C44Matrix world;
 
-    g_theGxDevicePtr->CapsWindowSize(rect);
+    GxCapsWindowSize(rect);
     float minZ = g_theGxDevicePtr->m_viewport.z.l;
     float maxZ = g_theGxDevicePtr->m_viewport.z.h;
 
     GxXformViewProj(viewProj);
-    const CGxMatrixStack& stack = g_theGxDevicePtr->m_xforms[GxXform_World];
-    world = stack.m_mtx[stack.m_level];
+    GxXform(GxXform_World, world);
     C44Matrix toScreen = world * viewProj;
 
     for (uint32_t i = 0; i < count; i++) {

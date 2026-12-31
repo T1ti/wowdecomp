@@ -1,6 +1,7 @@
 #include "WorldParam.h"
 #include "Engine/Source/ConsoleBase/ConsoleVar.h"
 #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
+#include "Engine/Source/Gx/Gx.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "WoW/Source/Types.h"
 #include <cstdio>
@@ -20,7 +21,7 @@
 // VERIFY: ee297f04 auto
 // OFFSET: 0x0078DD40
 void CWorldParam::SetDefaultParticleDensity() {
-    switch (g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Pixel]) {
+    switch (GxCaps().m_shaderTargets[GxSh_Pixel]) {
         case GxShPS_none:
         case GxShPS_ps_1_1:
         case GxShPS_nvrc:
@@ -51,7 +52,7 @@ void CWorldParam::SetDefaultParticleDensity() {
 // VERIFY: 253389de auto
 // OFFSET: 0x0078DDF0
 void CWorldParam::SetDefaultProjectedTextures() {
-    switch (g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Pixel]) {
+    switch (GxCaps().m_shaderTargets[GxSh_Pixel]) {
         case GxShPS_none:
         case GxShPS_ps_1_1:
         case GxShPS_ps_1_4:
@@ -627,7 +628,7 @@ bool CWorldParam::SpecularCallback(CVar* var, const char* oldValue, const char* 
         return true;
     }
 
-    if (g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Pixel] <= GxShPS_none) {
+    if (GxCaps().m_shaderTargets[GxSh_Pixel] <= GxShPS_none) {
         ConsoleWrite("Specular not enabled.  Requires pixel shaders.", DEFAULT_COLOR);
 
         return false;
@@ -660,12 +661,12 @@ bool CWorldParam::MapObjLightLODCallback(CVar* var, const char* oldValue, const 
 bool CWorldParam::BaseMipCallback(CVar* var, const char* oldValue, const char* newValue, void* arg) {
     uint32_t level = SStrToInt(newValue);
 
-    if (level == g_theGxDevicePtr->DeviceBaseMipLevel()) {
+    if (level == GxDevBaseMipLevel()) {
         return true;
     }
 
     if (level <= 1) {
-        g_theGxDevicePtr->DeviceSetBaseMipLevel(level);
+        GxDevSetBaseMipLevel(level);
         TextureNotifyGxRestart();
         UpdateAllPortraits();
         World::s_texCacheDirty = 1;
@@ -718,7 +719,7 @@ bool CWorldParam::HWPCFCallback(CVar* var, const char* oldValue, const char* val
     uint32_t previous = CWorld::enables2;
 
     if (enable) {
-        if (!g_theGxDevicePtr->Caps().m_rttFormat[12]) {
+        if (!GxCaps().m_rttFormat[12]) {
             ConsoleWrite("Hardware PCF not supported by this graphics card.", DEFAULT_COLOR);
 
             return false;

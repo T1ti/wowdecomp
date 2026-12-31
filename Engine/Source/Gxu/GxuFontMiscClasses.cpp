@@ -240,7 +240,7 @@ void TEXTLINETEXTURE::WriteGeometry(CGxVertexPCT0* buf, const CImVector& fontCol
 // VERIFY: 4249ae07 auto
 // OFFSET: 0x006C47B0
 void BATCHEDRENDERFONTDESC::Initialize() {
-    BATCHEDRENDERFONTDESC::s_indexPool = g_theGxDevicePtr->PoolCreate(GxPoolTarget_Index, GxPoolUsage_Static, 6144, GxPoolHintBit_Unk0, "BATCHEDRENDERFONTDESC_idx");
+    BATCHEDRENDERFONTDESC::s_indexPool = GxPoolCreate(GxPoolTarget_Index, GxPoolUsage_Static, 6144, GxPoolHintBit_Unk0, "BATCHEDRENDERFONTDESC_idx");
     BATCHEDRENDERFONTDESC::s_indexBuf = GxBufCreate(BATCHEDRENDERFONTDESC::s_indexPool, sizeof(uint16_t), 3072, 0);
 }
 
@@ -274,7 +274,7 @@ void BATCHEDRENDERFONTDESC::Shutdown() {
     }
 
     if (BATCHEDRENDERFONTDESC::s_indexPool) {
-        g_theGxDevicePtr->PoolDestroy(BATCHEDRENDERFONTDESC::s_indexPool);
+        GxPoolDestroy(BATCHEDRENDERFONTDESC::s_indexPool);
         BATCHEDRENDERFONTDESC::s_indexPool = nullptr;
     }
 }
@@ -292,7 +292,7 @@ CGxVertexPCT0* BATCHEDRENDERFONTDESC::UnlockVertexPtrAndRender(CGxBuf*& buf, int
 
     if (BATCHEDRENDERFONTDESC::s_indexBuf->m_hasData && BATCHEDRENDERFONTDESC::s_indexBuf->m_valid) {
         GxPrimVertexPtr(buf, GxVBF_PCT);
-        g_theGxDevicePtr->PrimIndexPtr(BATCHEDRENDERFONTDESC::s_indexBuf);
+        GxPrimIndexPtr(BATCHEDRENDERFONTDESC::s_indexBuf);
 
         CGxBatch batch;
         batch.m_primType = GxPrim_Triangles;
@@ -335,7 +335,7 @@ void BATCHEDRENDERFONTDESC::RenderBatch() {
             continue;
         }
 
-        g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
+        GxRsSet(GxRs_Texture0, gxTex);
 
         for (CGxString* string = this->m_strings.Head(); string; string = this->m_strings.Next(string)) {
             if (!string->m_textLines[texturePage]) {
@@ -537,7 +537,7 @@ void CGxStringBatch::RenderBatch() {
     GxXformProjection(projection);
     GxXformView(view);
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
 
     GxRsSet(GxRs_Fog, 0);
     GxRsSet(GxRs_Culling, 0);
@@ -565,7 +565,7 @@ void CGxStringBatch::RenderBatch() {
 
         if (!projectionSet) {
             BATCHEDRENDERFONTDESC::s_billboarded = 0;
-            g_theGxDevicePtr->RsPop();
+            GxRsPop();
             GxXformSetView(view);
             GxXformSetProjection(projection);
             return;
@@ -600,7 +600,7 @@ void CGxStringBatch::RenderBatch() {
     }
 
     BATCHEDRENDERFONTDESC::s_billboarded = 0;
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
     GxXformSetView(view);
     GxXformSetProjection(projection);
 }

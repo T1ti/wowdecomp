@@ -112,7 +112,7 @@ static int32_t Script_IsPlayerResolutionAvailable(lua_State* L) {
 // VERIFY: 30ca7104 auto
 // OFFSET: 0x0054EE60
 static int32_t Script_GetVideoCaps(lua_State* L) {
-    CGxCaps& caps = g_theGxDevicePtr->Caps();
+    const CGxCaps& caps = GxCaps();
 
     if (caps.m_texFilterAnisotropic) {
         lua_pushnumber(L, 1.0);
@@ -158,7 +158,7 @@ static int32_t Script_GetVideoCaps(lua_State* L) {
 // VERIFY: 8a982f74 auto
 // OFFSET: 0x0054EF90
 static int32_t Script_IsStereoVideoAvailable(lua_State* L) {
-    if (g_theGxDevicePtr->Caps().m_stereoAvailable) {
+    if (GxCaps().m_stereoAvailable) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);

@@ -385,7 +385,7 @@ void CMapChunk::CreateVerticesWorld(CGxVertexPNC* v, const C3Vector& offset) {
 
             if (!this->vertexShading) {
                 color = 0xFF7F7F7F;
-            } else if (g_theGxDevicePtr->Caps().m_colorFormat == GxCF_rgba) {
+            } else if (GxCaps().m_colorFormat == GxCF_rgba) {
                 const uint8_t* src = reinterpret_cast<const uint8_t*>(shading);
                 color = src[2] | (src[1] << 8) | (src[0] << 16) | (static_cast<uint32_t>(src[3]) << 24);
             } else {
@@ -412,7 +412,7 @@ void CMapChunk::CreateVerticesWorld(CGxVertexPNC* v, const C3Vector& offset) {
 
                 if (!this->vertexShading) {
                     color = 0xFF7F7F7F;
-                } else if (g_theGxDevicePtr->Caps().m_colorFormat == GxCF_rgba) {
+                } else if (GxCaps().m_colorFormat == GxCF_rgba) {
                     const uint8_t* src = reinterpret_cast<const uint8_t*>(shading);
                     color = src[2] | (src[1] << 8) | (src[0] << 16) | (static_cast<uint32_t>(src[3]) << 24);
                 } else {
@@ -499,7 +499,7 @@ void CMapChunk::CreateVerticesLocal(CGxVertexPNC* v) {
             if (this->vertexShading) {
                 CImVector color = *reinterpret_cast<CImVector*>(shading);
 
-                if (g_theGxDevicePtr->Caps().m_colorFormat == GxCF_rgba) {
+                if (GxCaps().m_colorFormat == GxCF_rgba) {
                     CImVector swapped;
                     swapped.b = color.r;
                     swapped.g = color.g;
@@ -533,7 +533,7 @@ void CMapChunk::CreateVerticesLocal(CGxVertexPNC* v) {
                 if (this->vertexShading) {
                     CImVector color = *reinterpret_cast<CImVector*>(shading);
 
-                    if (g_theGxDevicePtr->Caps().m_colorFormat == GxCF_rgba) {
+                    if (GxCaps().m_colorFormat == GxCF_rgba) {
                         CImVector swapped;
                         swapped.b = color.r;
                         swapped.g = color.g;

@@ -1,5 +1,6 @@
 #include "Corpse_C.h"
 #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
+#include "Engine/Source/Gx/Gx.h"
 #include "Engine/Source/Model2/M2Model.h"
 #include "Engine/Source/Model2/M2Scene.h"
 #include "Engine/Source/Services/SysMessage.h"
@@ -548,13 +549,13 @@ void CGCorpse_C::RenderTargetSelection() const {
     C44Matrix matrix;
     C3Vector center = this->GetPosition();
     CGObject_C::BuildSelectionRotMatrix(&matrix, &center);
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
 
     if (CGObject_C::SetCircleRenderStates()) {
         ProjectTex::Render2d(box, s_deadSelectionColor, &matrix, 0.5f, WORLD_QUERY_RENDER_MASK, PROJECT_TEX_NONE, 0.4f);
     }
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // VERIFY: f37ff84d manual

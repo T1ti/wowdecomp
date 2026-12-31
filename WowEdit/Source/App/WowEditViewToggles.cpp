@@ -4,6 +4,7 @@
 
 #include "Engine/Source/ConsoleBase/ConsoleVar.h"
 #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
+#include "Engine/Source/Gx/Gx.h"
 #include "Engine/Source/Storm/H/storm.h"
 #ifdef WOWDECOMP_DEBUG_FEATURES
 #include "Engine/Source/Scrn/Perf.h"
@@ -110,7 +111,7 @@ static bool GetFog() {
 // and white and the fog is what gives it its color, so without fog it would be a white band where the terrain ends.
 static void SetFog(bool on) {
     s_fog = on;
-    g_theGxDevicePtr->MasterEnableSet(GxMasterEnable_Fog, on ? Gx_Enable : Gx_Disable);
+    GxMasterEnableSet(GxMasterEnable_Fog, on ? Gx_Enable : Gx_Disable);
 
     if (on) {
         CWorld::enables |= s_gameEnables & Enables::Enable_LowDetail;

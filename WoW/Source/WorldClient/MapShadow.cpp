@@ -75,10 +75,9 @@ ShadowQueryBuffers CShadowQuery::s_bandBuffers[3];
 // OFFSET: 0x007BB670
 void CWorldScene::BuildViewMatrices(const C3Vector& position) {
     C44Matrix view;
-    CGxMatrixStack& viewStack = g_theGxDevicePtr->m_xforms[GxXform_View];
-    view = viewStack.m_mtx[viewStack.m_level];
+    GxXformView(view);
     C44Matrix projection;
-    projection = g_theGxDevicePtr->m_projection;
+    GxXformProjection(projection);
     C44Matrix viewProjection = view * projection;
     C3Vector normal = TransformDirection(C3Vector(0.0f, 0.0f, 1.0f), view);
     normal.Normalize();
@@ -189,8 +188,7 @@ void CShadowQuery::MatrixCallback(C3Vector& center, float radius, C44Matrix& mat
     target.y = center.y - camera.y;
     target.z = center.z - camera.z;
 
-    CGxMatrixStack& stack = g_theGxDevicePtr->m_xforms[GxXform_View];
-    view = stack.m_mtx[stack.m_level];
+    GxXformView(view);
     C44Matrix copy = view;
     float determinant = copy.Determinant();
     view = copy.Inverse(determinant);
@@ -380,7 +378,7 @@ int32_t CShadowQuery::RenderCallback(CShadowCacheQueryData& data, int32_t band, 
         GxRenderTargetSet(GxBuffers_Depth, colorTarget, 0);
     }
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_Culling, 0);
     CShaderEffect::SetTexMtx_Identity(0);
 
@@ -414,18 +412,17 @@ int32_t CShadowQuery::RenderCallback(CShadowCacheQueryData& data, int32_t band, 
     translation.d1 = -camera.y;
     translation.d2 = -camera.z;
 
-    CGxDevice* device = g_theGxDevicePtr;
-    projection = device->m_projection;
-    float viewportMinX = device->m_viewport.x.l;
-    float viewportMaxX = device->m_viewport.x.h;
-    float viewportMinY = device->m_viewport.y.l;
-    float viewportMaxY = device->m_viewport.y.h;
-    float viewportMinZ = device->m_viewport.z.l;
-    float viewportMaxZ = device->m_viewport.z.h;
+    GxXformProjection(projection);
+    float viewportMinX;
+    float viewportMaxX;
+    float viewportMinY;
+    float viewportMaxY;
+    float viewportMinZ;
+    float viewportMaxZ;
+    GxXformViewport(viewportMinX, viewportMaxX, viewportMinY, viewportMaxY, viewportMinZ, viewportMaxZ);
     GxXformSetViewport(data.m_texBounds[band][0], data.m_texBounds[band][1], data.m_texBounds[band][2], data.m_texBounds[band][3], 0.0f, 1.0f);
 
-    CGxMatrixStack& stack = g_theGxDevicePtr->m_xforms[GxXform_View];
-    view = stack.m_mtx[stack.m_level];
+    GxXformView(view);
     C44Matrix copy = view;
     float determinant = copy.Determinant();
     inverseView = copy.Inverse(determinant);
@@ -433,12 +430,11 @@ int32_t CShadowQuery::RenderCallback(CShadowCacheQueryData& data, int32_t band, 
     effect->SetCurrent();
     float constants[4] = { 0.0f, 0.0f, 0.0f, 0.00025f };
     CShadowCache::SetShadowScale(0.00025f);
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Pixel, 0, constants, 1);
+    GxShaderConstantsSet(GxSh_Pixel, 0, constants, 1);
     CShaderEffect::s_shadowValue = CShadowCache::GetShadowValue();
-    g_theGxDevicePtr->XformSetProjection(data.m_matrices[band]);
+    GxXformSetProjection(data.m_matrices[band]);
     CShaderEffect::UpdateProjMatrix();
-    GxRsSet(GxRs_ScissorTest, 0);
-    g_theGxDevicePtr->DeviceSetRenderTarget(GxBuffers_Color, target, 0);
+    GxRenderTargetSet(GxBuffers_Color, target, 0);
     GxSceneClear(GxBufferBit_Color | GxBufferBit_Depth, CImVector(COLOR_WHITE_BGRA));
 
     if (g_shadowScissor->m_intValue) {
@@ -453,9 +449,9 @@ int32_t CShadowQuery::RenderCallback(CShadowCacheQueryData& data, int32_t band, 
     }
 
     GxuXformCreateLookAtXXX(eye, center, direction, lookAt);
-    g_theGxDevicePtr->XformSetView(lookAt);
+    GxXformSetView(lookAt);
     C44Matrix texMatrix = (inverseView * lookAt).Transpose();
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 14, &texMatrix.a0, 3);
+    GxShaderConstantsSet(GxSh_Vertex, 14, &texMatrix.a0, 3);
 
     if (buffers.m_groupCount) {
         CMapObj::RenderMapObjGroupsShadowMap(buffers.m_groups, buffers.m_groupCount, buffers.m_groupMatrices, translation, data.m_frustums[band]);
@@ -478,12 +474,11 @@ int32_t CShadowQuery::RenderCallback(CShadowCacheQueryData& data, int32_t band, 
         CM2Model::RenderModelBatchesShadowMap(buffers.m_untextured, buffers.m_textured);
     }
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
     GxXformSetViewport(viewportMinX, viewportMaxX, viewportMinY, viewportMaxY, viewportMinZ, viewportMaxZ);
-    g_theGxDevicePtr->XformSetView(view);
-    GxRsSet(GxRs_ScissorTest, 0);
-    g_theGxDevicePtr->DeviceSetRenderTarget(GxBuffers_Color, oldTarget, 0);
-    g_theGxDevicePtr->XformSetProjection(projection);
+    GxXformSetView(view);
+    GxRenderTargetSet(GxBuffers_Color, oldTarget, 0);
+    GxXformSetProjection(projection);
     CShaderEffect::UpdateProjMatrix();
     return 1;
 }
@@ -587,13 +582,13 @@ void CShadowQuery::GatherShadowCasters(CShadowCacheQueryData& data, int32_t firs
 void CShadowQuery::Clear(CGxTex* target, CGxTex* depthTarget, float* rect) {
     CGxTex* oldTarget = nullptr;
     g_theGxDevicePtr->DeviceGetRenderTarget(GxBuffers_Color, oldTarget);
-    CGxDevice* device = g_theGxDevicePtr;
-    float viewportMinX = device->m_viewport.x.l;
-    float viewportMaxX = device->m_viewport.x.h;
-    float viewportMinY = device->m_viewport.y.l;
-    float viewportMaxY = device->m_viewport.y.h;
-    float viewportMinZ = device->m_viewport.z.l;
-    float viewportMaxZ = device->m_viewport.z.h;
+    float viewportMinX;
+    float viewportMaxX;
+    float viewportMinY;
+    float viewportMaxY;
+    float viewportMinZ;
+    float viewportMaxZ;
+    GxXformViewport(viewportMinX, viewportMaxX, viewportMinY, viewportMaxY, viewportMinZ, viewportMaxZ);
     GxRenderTargetSet(GxBuffers_Depth, depthTarget, 0);
     GxRenderTargetSet(GxBuffers_Color, target, 0);
     GxXformSetViewport(rect[0], rect[1], rect[2], rect[3], 0.0f, 1.0f);

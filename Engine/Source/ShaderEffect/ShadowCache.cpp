@@ -192,9 +192,9 @@ CShadowBand::CShadowBand() {
 // VERIFY: e21b5039 auto
 // OFFSET: 0x008740D0
 int32_t CShadowCache::ValidateShadowMode(EShadowMode mode) {
-    int32_t vertexTarget = g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Vertex];
-    int32_t pixelTarget = g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Pixel];
-    int32_t depthFormat = g_theGxDevicePtr->Caps().m_rttFormat[GxTex_D24X8] || g_theGxDevicePtr->Caps().m_rttFormat[GxTex_R32F];
+    int32_t vertexTarget = GxCaps().m_shaderTargets[GxSh_Vertex];
+    int32_t pixelTarget = GxCaps().m_shaderTargets[GxSh_Pixel];
+    int32_t depthFormat = GxCaps().m_rttFormat[GxTex_D24X8] || GxCaps().m_rttFormat[GxTex_R32F];
 
     switch (mode) {
         case SHADOW_LOWEST:
@@ -202,7 +202,7 @@ int32_t CShadowCache::ValidateShadowMode(EShadowMode mode) {
 
         case SHADOW_LOW:
         case SHADOW_MEDIUM:
-            switch (g_theGxDevicePtr->DeviceApi()) {
+            switch (GxDevApi()) {
                 case GxApi_D3d9:
                 case GxApi_D3d9Ex:
                     if (vertexTarget != GxShVS_vs_1_1 && vertexTarget != GxShVS_vs_2_0 && vertexTarget != GxShVS_vs_3_0) {
@@ -233,7 +233,7 @@ int32_t CShadowCache::ValidateShadowMode(EShadowMode mode) {
         case SHADOW_MEDIUM_HIGH:
         case SHADOW_HIGH:
         case SHADOW_VERY_HIGH:
-            switch (g_theGxDevicePtr->DeviceApi()) {
+            switch (GxDevApi()) {
                 case GxApi_D3d9:
                 case GxApi_D3d9Ex:
                     if (vertexTarget != GxShVS_vs_3_0 || pixelTarget != GxShPS_ps_3_0) {
@@ -365,9 +365,9 @@ void CShadowCache::SetShadowMapGenericGlobal() {
 
     if (mode > SHADOW_MEDIUM) {
         CShadowBand* bands = CShadowCache::s_extShadowBands;
-        g_theGxDevicePtr->RsSet(GxRs_Texture5, TextureGetGxTex(bands[0].m_textures[bands[0].m_current], 1, nullptr));
-        g_theGxDevicePtr->RsSet(GxRs_Texture6, TextureGetGxTex(bands[1].m_textures[bands[1].m_current], 1, nullptr));
-        g_theGxDevicePtr->RsSet(GxRs_Texture7, TextureGetGxTex(bands[2].m_textures[bands[2].m_current], 1, nullptr));
+        GxRsSet(GxRs_Texture5, TextureGetGxTex(bands[0].m_textures[bands[0].m_current], 1, nullptr));
+        GxRsSet(GxRs_Texture6, TextureGetGxTex(bands[1].m_textures[bands[1].m_current], 1, nullptr));
+        GxRsSet(GxRs_Texture7, TextureGetGxTex(bands[2].m_textures[bands[2].m_current], 1, nullptr));
     }
 }
 
@@ -396,7 +396,7 @@ void CShadowCache::SetShadowMapGenericInterior(int32_t interior) {
     }
 
     GxShaderConstantsSet(GxSh_Pixel, 3, &cutoffPlane->x, 1);
-    g_theGxDevicePtr->RsSet(GxRs_Texture4, texture);
+    GxRsSet(GxRs_Texture4, texture);
 }
 
 // VERIFY: f70f0371 auto
@@ -414,13 +414,13 @@ void CShadowCache::SetShadowMapTerrain() {
 
     GxShaderConstantsSet(GxSh_Vertex, 37, &CShadowCache::s_shadowMatrices[0].x, 12);
     GxShaderConstantsSet(GxSh_Pixel, 3, &CShadowCache::s_pcfOffsets[0].x, 8);
-    g_theGxDevicePtr->RsSet(GxRs_Texture5, TextureGetGxTex(CShadowCache::s_extDynShadow.m_textures[CShaderEffect::s_usePcfFiltering], 1, nullptr));
+    GxRsSet(GxRs_Texture5, TextureGetGxTex(CShadowCache::s_extDynShadow.m_textures[CShaderEffect::s_usePcfFiltering], 1, nullptr));
 
     if (mode > SHADOW_MEDIUM) {
         CShadowBand* bands = CShadowCache::s_extShadowBands;
-        g_theGxDevicePtr->RsSet(GxRs_Texture6, TextureGetGxTex(bands[0].m_textures[bands[0].m_current], 1, nullptr));
-        g_theGxDevicePtr->RsSet(GxRs_Texture7, TextureGetGxTex(bands[1].m_textures[bands[1].m_current], 1, nullptr));
-        g_theGxDevicePtr->RsSet(GxRs_Texture8, TextureGetGxTex(bands[2].m_textures[bands[2].m_current], 1, nullptr));
+        GxRsSet(GxRs_Texture6, TextureGetGxTex(bands[0].m_textures[bands[0].m_current], 1, nullptr));
+        GxRsSet(GxRs_Texture7, TextureGetGxTex(bands[1].m_textures[bands[1].m_current], 1, nullptr));
+        GxRsSet(GxRs_Texture8, TextureGetGxTex(bands[2].m_textures[bands[2].m_current], 1, nullptr));
     }
 }
 
@@ -441,13 +441,13 @@ void CShadowCache::SetShadowMapDetailDoodad() {
     GxShaderConstantsSet(GxSh_Pixel, 3, &CShadowCache::s_cutoffPlaneDefault.x, 1);
     GxShaderConstantsSet(GxSh_Pixel, 4, &CShadowCache::s_sunDirViewSpace.x, 1);
     GxShaderConstantsSet(GxSh_Pixel, 5, &CShadowCache::s_pcfOffsets[0].x, 8);
-    g_theGxDevicePtr->RsSet(GxRs_Texture4, TextureGetGxTex(CShadowCache::s_extDynShadow.m_textures[CShaderEffect::s_usePcfFiltering], 1, nullptr));
+    GxRsSet(GxRs_Texture4, TextureGetGxTex(CShadowCache::s_extDynShadow.m_textures[CShaderEffect::s_usePcfFiltering], 1, nullptr));
 
     if (mode > SHADOW_MEDIUM) {
         CShadowBand* bands = CShadowCache::s_extShadowBands;
-        g_theGxDevicePtr->RsSet(GxRs_Texture5, TextureGetGxTex(bands[0].m_textures[bands[0].m_current], 1, nullptr));
-        g_theGxDevicePtr->RsSet(GxRs_Texture6, TextureGetGxTex(bands[1].m_textures[bands[1].m_current], 1, nullptr));
-        g_theGxDevicePtr->RsSet(GxRs_Texture7, TextureGetGxTex(bands[2].m_textures[bands[2].m_current], 1, nullptr));
+        GxRsSet(GxRs_Texture5, TextureGetGxTex(bands[0].m_textures[bands[0].m_current], 1, nullptr));
+        GxRsSet(GxRs_Texture6, TextureGetGxTex(bands[1].m_textures[bands[1].m_current], 1, nullptr));
+        GxRsSet(GxRs_Texture7, TextureGetGxTex(bands[2].m_textures[bands[2].m_current], 1, nullptr));
     }
 }
 

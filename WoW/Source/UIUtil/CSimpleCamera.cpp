@@ -1,5 +1,6 @@
 #include "CSimpleCamera.h"
 #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
+#include "Engine/Source/Gx/Gx.h"
 #include "Engine/Source/Gxu/Gxu.h"
 #include "Engine/Source/Model2/M2Cache.h"
 #include "Engine/Source/Model2/M2Scene.h"
@@ -82,12 +83,12 @@ void CSimpleCamera::SetGxProjectionAndView(const CRect& projectionRect) {
     C44Matrix projection;
     this->m_aspect = (projectionRect.maxX - projectionRect.minX) / (projectionRect.maxY - projectionRect.minY);
     GxuXformCreateProjection_Exact(this->FOV() * 0.6f, this->m_aspect, this->m_clipRange.l, this->m_clipRange.h, projection);
-    g_theGxDevicePtr->XformSetProjection(projection);
+    GxXformSetProjection(projection);
 
     C44Matrix view;
     C3Vector eye;
     GxuXformCreateLookAtSgCompat(eye, this->Forward(), this->Up(), view);
-    g_theGxDevicePtr->XformSetView(view);
+    GxXformSetView(view);
 }
 
 // VERIFY: 62c62fe7 auto

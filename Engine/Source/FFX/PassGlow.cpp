@@ -116,7 +116,7 @@ PassGlow::PassGlow(FFX::Tex** inputs, uint32_t count, FFX::Tex* output, EGxBlend
         this->m_shaderIndex = FFX::SHADER_TEXCOORD::RECTANGLE_COORDS;
     }
 
-    g_theGxDevicePtr->ShaderCreate(this->m_shaders, GxSh_Pixel, "Shaders\\Pixel", "FFXGlow", sizeof(this->m_shaders) / sizeof(this->m_shaders[0]));
+    GxShaderCreate(this->m_shaders, GxSh_Pixel, "Shaders\\Pixel", "FFXGlow", sizeof(this->m_shaders) / sizeof(this->m_shaders[0]));
 }
 
 // VERIFY: 83e7a051 manual
@@ -124,7 +124,7 @@ PassGlow::PassGlow(FFX::Tex** inputs, uint32_t count, FFX::Tex* output, EGxBlend
 PassGlow::~PassGlow() {
     for (uint32_t i = 0; i < sizeof(this->m_shaders) / sizeof(this->m_shaders[0]); i++) {
         if (this->m_shaders[i]) {
-            g_theGxDevicePtr->ShaderDestroy(this->m_shaders[i]);
+            GxShaderDestroy(this->m_shaders[i]);
         }
     }
 }
@@ -146,13 +146,13 @@ void PassGlow::Execute() {
     FFX::SetupGeo_Quad(this->m_output->size, this->m_inputs[0]->size, this->m_inputs[0]->texSize, FFX::s_gridPos, tex0, this->m_flip);
     FFX::SetupGeo_Quad(this->m_output->size, this->m_inputs[1]->size, this->m_inputs[1]->texSize, FFX::s_gridPos, tex1, this->m_flip);
 
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, TextureGetGxTex(this->m_inputs[0]->texture, 1, nullptr));
-    g_theGxDevicePtr->RsSet(GxRs_Texture1, TextureGetGxTex(this->m_inputs[1]->texture, 1, nullptr));
-    g_theGxDevicePtr->RsSet(GxRs_PixelShader, this->m_shaders[this->m_shaderIndex]);
+    GxRsSet(GxRs_Texture0, TextureGetGxTex(this->m_inputs[0]->texture, 1, nullptr));
+    GxRsSet(GxRs_Texture1, TextureGetGxTex(this->m_inputs[1]->texture, 1, nullptr));
+    GxRsSet(GxRs_PixelShader, this->m_shaders[this->m_shaderIndex]);
 
     GxPrimVertexPtr(4, FFX::s_gridPos, sizeof(C3Vector), nullptr, 0, &this->m_color, 0, tex0, sizeof(C2Vector), tex1, sizeof(C2Vector));
     GxPrimIndexPtr(4, FFX::s_quadIndices);
-    g_theGxDevicePtr->Draw(&FFX::s_quadBatch, 1);
+    GxDraw(&FFX::s_quadBatch, 1);
 
     FFX::SetupReset();
 }
@@ -162,7 +162,7 @@ void PassGlow::Execute() {
 PassGlowWave::~PassGlowWave() {
     for (uint32_t i = 0; i < sizeof(this->m_shaders) / sizeof(this->m_shaders[0]); i++) {
         if (this->m_shaders[i]) {
-            g_theGxDevicePtr->ShaderDestroy(this->m_shaders[i]);
+            GxShaderDestroy(this->m_shaders[i]);
         }
     }
 
@@ -196,7 +196,7 @@ void PassGlowWave::Execute() {
     FFX::SetupGx(this->m_output);
     FFX::SetupIB();
     FFX::SetupGeo_Quad(this->m_output->size, this->m_inputs[0]->size, this->m_inputs[0]->texSize, FFX::s_gridPos, tex0, this->m_flip);
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, TextureGetGxTex(this->m_inputs[0]->texture, 1, nullptr));
+    GxRsSet(GxRs_Texture0, TextureGetGxTex(this->m_inputs[0]->texture, 1, nullptr));
 
     C44Matrix waveMtx;
     uint32_t time = OsGetAsyncTimeMs();
@@ -214,11 +214,11 @@ void PassGlowWave::Execute() {
     waveMtx.RotateAroundZ(0.17453294f);
 
     FFX::SetupGeo_Quad(this->m_output->size, this->m_inputs[1]->size, this->m_inputs[1]->texSize, FFX::s_gridPos, tex1, this->m_flip);
-    g_theGxDevicePtr->RsSet(GxRs_Texture1, TextureGetGxTex(this->m_inputs[1]->texture, 1, nullptr));
+    GxRsSet(GxRs_Texture1, TextureGetGxTex(this->m_inputs[1]->texture, 1, nullptr));
     FFX::SetupGeo_Quad(this->m_output->size, this->m_inputs[2]->size, this->m_inputs[2]->texSize, FFX::s_gridPos, tex2, this->m_flip);
-    g_theGxDevicePtr->RsSet(GxRs_Texture2, TextureGetGxTex(this->m_inputs[2]->texture, 1, nullptr));
+    GxRsSet(GxRs_Texture2, TextureGetGxTex(this->m_inputs[2]->texture, 1, nullptr));
 
-    CGxBuf* buf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(FFX::VertexPCT3), 4);
+    CGxBuf* buf = GxBufStream(GxPoolTarget_Vertex, sizeof(FFX::VertexPCT3), 4);
     FFX::VertexPCT3* vertex = reinterpret_cast<FFX::VertexPCT3*>(GxBufLock(buf));
 
     for (uint32_t i = 0; i < 4; i++) {
@@ -239,7 +239,7 @@ void PassGlowWave::Execute() {
     GxBufUnlock(buf, 0);
     g_theGxDevicePtr->PrimVertexFormat(buf, s_vertexAttribsPCT3, sizeof(s_vertexAttribsPCT3) / sizeof(s_vertexAttribsPCT3[0]));
     g_theGxDevicePtr->PrimVertexMask(0x1D1);
-    g_theGxDevicePtr->RsSet(GxRs_PixelShader, this->m_shaders[this->m_shaderIndex]);
+    GxRsSet(GxRs_PixelShader, this->m_shaders[this->m_shaderIndex]);
 
     float scale0[4];
     float scale1[4];
@@ -264,9 +264,9 @@ void PassGlowWave::Execute() {
         scale1[3] = 0.75f * this->m_inputs[2]->texelSize.y;
     }
 
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Pixel, 0, scale0, 1);
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Pixel, 1, scale1, 1);
-    g_theGxDevicePtr->Draw(&FFX::s_quadBatch, 1);
+    GxShaderConstantsSet(GxSh_Pixel, 0, scale0, 1);
+    GxShaderConstantsSet(GxSh_Pixel, 1, scale1, 1);
+    GxDraw(&FFX::s_quadBatch, 1);
 
     FFX::SetupReset();
 }
@@ -287,13 +287,13 @@ PassGlowWave::PassGlowWave(FFX::Tex** inputs, uint32_t count, FFX::Tex* output, 
 
         s_waveTexFormat = GxTex_Uv88;
 
-        if (g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Pixel] == GxShPS_arbfp1
-            || g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Pixel] == GxShPS_nvfp2
-            || g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Pixel] == GxShPS_ps_1_4
-            || g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Pixel] == GxShPS_ps_2_0
-            || g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Pixel] == GxShPS_ps_3_0
-            || g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Pixel] == GxShPS_ps_4_0
-            || g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Pixel] == GxShPS_ps_5_0) {
+        if (GxCaps().m_shaderTargets[GxSh_Pixel] == GxShPS_arbfp1
+            || GxCaps().m_shaderTargets[GxSh_Pixel] == GxShPS_nvfp2
+            || GxCaps().m_shaderTargets[GxSh_Pixel] == GxShPS_ps_1_4
+            || GxCaps().m_shaderTargets[GxSh_Pixel] == GxShPS_ps_2_0
+            || GxCaps().m_shaderTargets[GxSh_Pixel] == GxShPS_ps_3_0
+            || GxCaps().m_shaderTargets[GxSh_Pixel] == GxShPS_ps_4_0
+            || GxCaps().m_shaderTargets[GxSh_Pixel] == GxShPS_ps_5_0) {
             s_waveTexFormat = GxTex_Argb8888;
         }
 
@@ -309,9 +309,9 @@ PassGlowWave::PassGlowWave(FFX::Tex** inputs, uint32_t count, FFX::Tex* output, 
         this->m_shaderIndex = PassGlowWave::SHADER_VARIANT::RECTANGLE_UV88_CAPABLE;
     }
 
-    if (!g_theGxDevicePtr->Caps().m_texFmt[GxTex_Uv88]) {
+    if (!GxCaps().m_texFmt[GxTex_Uv88]) {
         this->m_shaderIndex = static_cast<PassGlowWave::SHADER_VARIANT>(this->m_shaderIndex + PassGlowWave::SHADER_VARIANT::NORMALIZED_UV88_FALLBACK);
     }
 
-    g_theGxDevicePtr->ShaderCreate(this->m_shaders, GxSh_Pixel, "Shaders\\Pixel", "FFXGlowWave", sizeof(this->m_shaders) / sizeof(this->m_shaders[0]));
+    GxShaderCreate(this->m_shaders, GxSh_Pixel, "Shaders\\Pixel", "FFXGlowWave", sizeof(this->m_shaders) / sizeof(this->m_shaders[0]));
 }

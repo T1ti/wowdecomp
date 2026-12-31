@@ -32,28 +32,24 @@ static uint32_t* s_seedTexels;
 PassFogCombine::~PassFogCombine() {
     for (uint32_t i = 0; i < sizeof(this->m_pixelShaders) / sizeof(this->m_pixelShaders[0]); i++) {
         if (this->m_pixelShaders[i]) {
-            g_theGxDevicePtr->ShaderDestroy(this->m_pixelShaders[i]);
+            GxShaderDestroy(this->m_pixelShaders[i]);
         }
     }
 
     CGxBuf* vertexBuf = this->m_vertexBuf;
 
-    if (vertexBuf && vertexBuf != g_theGxDevicePtr->BufStream(vertexBuf->m_pool->m_target, 0, 0)) {
-        g_theGxDevicePtr->BufDestroy(vertexBuf);
-    }
+    GxBufDestroy(vertexBuf);
 
     CGxBuf* indexBuf = this->m_indexBuf;
 
-    if (indexBuf && indexBuf != g_theGxDevicePtr->BufStream(indexBuf->m_pool->m_target, 0, 0)) {
-        g_theGxDevicePtr->BufDestroy(indexBuf);
-    }
+    GxBufDestroy(indexBuf);
 
     if (this->m_vertexPool) {
-        g_theGxDevicePtr->PoolDestroy(this->m_vertexPool);
+        GxPoolDestroy(this->m_vertexPool);
     }
 
     if (this->m_indexPool) {
-        g_theGxDevicePtr->PoolDestroy(this->m_indexPool);
+        GxPoolDestroy(this->m_indexPool);
     }
 }
 
@@ -64,8 +60,8 @@ PassDeath::PassDeath(FFX::Tex** inputs, uint32_t count, FFX::Tex* output, EGxBle
     this->m_shaders[PassDeath::SHADER_SELECTION::PRIMARY_VARIANT] = nullptr;
     this->m_shaders[PassDeath::SHADER_SELECTION::RECTANGLE_PERMUTATION] = nullptr;
 
-    if (g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Pixel] == GxShPS_nvts || g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Pixel] == GxShPS_nvts2 || g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Pixel] == GxShPS_nvts3) {
-        g_theGxDevicePtr->ShaderCreate(this->m_shaders, GxSh_Pixel, "Shaders\\Pixel", FFX::s_useRECT ? "FFXDeath_nvts_rect" : "FFXDeath_nvts_2d", 1);
+    if (GxCaps().m_shaderTargets[GxSh_Pixel] == GxShPS_nvts || GxCaps().m_shaderTargets[GxSh_Pixel] == GxShPS_nvts2 || GxCaps().m_shaderTargets[GxSh_Pixel] == GxShPS_nvts3) {
+        GxShaderCreate(this->m_shaders, GxSh_Pixel, "Shaders\\Pixel", FFX::s_useRECT ? "FFXDeath_nvts_rect" : "FFXDeath_nvts_2d", 1);
         return;
     }
 
@@ -73,7 +69,7 @@ PassDeath::PassDeath(FFX::Tex** inputs, uint32_t count, FFX::Tex* output, EGxBle
         this->m_useRect = PassDeath::SHADER_SELECTION::RECTANGLE_PERMUTATION;
     }
 
-    g_theGxDevicePtr->ShaderCreate(this->m_shaders, GxSh_Pixel, "Shaders\\Pixel", "FFXDeath", PassDeath::SHADER_SELECTION::VARIANT_CAPACITY);
+    GxShaderCreate(this->m_shaders, GxSh_Pixel, "Shaders\\Pixel", "FFXDeath", PassDeath::SHADER_SELECTION::VARIANT_CAPACITY);
 }
 
 // VERIFY: 5970ea32 manual
@@ -81,7 +77,7 @@ PassDeath::PassDeath(FFX::Tex** inputs, uint32_t count, FFX::Tex* output, EGxBle
 PassDeath::~PassDeath() {
     for (uint32_t i = 0; i < sizeof(this->m_shaders) / sizeof(this->m_shaders[0]); i++) {
         if (this->m_shaders[i]) {
-            g_theGxDevicePtr->ShaderDestroy(this->m_shaders[i]);
+            GxShaderDestroy(this->m_shaders[i]);
         }
     }
 }
@@ -89,14 +85,14 @@ PassDeath::~PassDeath() {
 // VERIFY: e2aee2fe auto
 // OFFSET: 0x007E8920
 PassDeathNVRC::PassDeathNVRC(FFX::Tex** inputs, uint32_t count, FFX::Tex* output, EGxBlend blend, bool unk) : FFX::Pass(inputs, count, output, blend, unk) {
-    g_theGxDevicePtr->ShaderCreate(&this->m_shader, GxSh_Pixel, "Shaders\\Pixel", "FFXDeath_nvrc", 1);
+    GxShaderCreate(&this->m_shader, GxSh_Pixel, "Shaders\\Pixel", "FFXDeath_nvrc", 1);
 }
 
 // VERIFY: b3213b19 manual
 // OFFSET: 0x007E9950
 PassDeathNVRC::~PassDeathNVRC() {
     if (this->m_shader) {
-        g_theGxDevicePtr->ShaderDestroy(this->m_shader);
+        GxShaderDestroy(this->m_shader);
     }
 }
 
@@ -120,11 +116,11 @@ void PassDeathNVRC::Execute() {
     GxPrimVertexPtr(4, FFX::s_gridPos, sizeof(C3Vector), nullptr, 0, &color, 0, FFX::s_gridTex, sizeof(C2Vector), nullptr, 0);
     GxPrimIndexPtr(4, FFX::s_quadIndices);
 
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, TextureGetGxTex(this->m_inputs[0]->texture, 1, nullptr));
-    g_theGxDevicePtr->RsSet(GxRs_PixelShader, this->m_shader);
+    GxRsSet(GxRs_Texture0, TextureGetGxTex(this->m_inputs[0]->texture, 1, nullptr));
+    GxRsSet(GxRs_PixelShader, this->m_shader);
     GxRsSet(GxRs_BlendingMode, this->m_blend);
     GxRsDefault(GxRs_AlphaRef);
-    g_theGxDevicePtr->Draw(&FFX::s_quadBatch, 1);
+    GxDraw(&FFX::s_quadBatch, 1);
 
     FFX::SetupReset();
 }
@@ -134,14 +130,14 @@ void PassDeathNVRC::Execute() {
 EffectDeath::EffectDeath() {
     this->m_cvar = CVar::Register("ffxDeath", "full screen death effect", CVAR_FLAGS::CVAR_ARCHIVE, this->m_defaultEnabled ? "1" : "0", FFX::CVarCallback, 1, false, nullptr, false);
 
-    if (g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Pixel] == GxShPS_nvrc) {
+    if (GxCaps().m_shaderTargets[GxSh_Pixel] == GxShPS_nvrc) {
         FFX::Tex* inputs[] = { &FFX::s_full[0] };
         FFX::Pass* pass = new (__FILE__, __LINE__) PassDeathNVRC(inputs, 1, &FFX::s_screen, GxBlend_Opaque, true);
         this->m_passes.New(pass);
         return;
     }
 
-    if (g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Pixel] <= GxShPS_none) {
+    if (GxCaps().m_shaderTargets[GxSh_Pixel] <= GxShPS_none) {
         return;
     }
 
@@ -173,7 +169,7 @@ EffectDeath::~EffectDeath() {
 EffectNetherWorld::EffectNetherWorld() {
     this->m_cvar = CVar::Register("ffxNetherWorld", "full screen nether world effect (for invisibility)", CVAR_FLAGS::CVAR_ARCHIVE, "1", FFX::CVarCallback, 1, false, nullptr, false);
 
-    if (g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Pixel] == GxShPS_nvrc || g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Pixel] <= GxShPS_none) {
+    if (GxCaps().m_shaderTargets[GxSh_Pixel] == GxShPS_nvrc || GxCaps().m_shaderTargets[GxSh_Pixel] <= GxShPS_none) {
         return;
     }
 
@@ -192,7 +188,7 @@ PassPropagateFog::PassPropagateFog(FFX::Tex** inputs, uint32_t count, FFX::Tex* 
     this->unk_005C = 0.0f;
     this->m_useRect = FFX::s_useRECT != 0;
     memcpy(this->m_params, params, sizeof(this->m_params));
-    g_theGxDevicePtr->ShaderCreate(this->m_pixelShaders, GxSh_Pixel, "Shaders\\Pixel", "FFXPropagateFog", 2);
+    GxShaderCreate(this->m_pixelShaders, GxSh_Pixel, "Shaders\\Pixel", "FFXPropagateFog", 2);
 }
 
 // VERIFY: be1f217d manual
@@ -200,7 +196,7 @@ PassPropagateFog::PassPropagateFog(FFX::Tex** inputs, uint32_t count, FFX::Tex* 
 PassPropagateFog::~PassPropagateFog() {
     for (uint32_t i = 0; i < sizeof(this->m_pixelShaders) / sizeof(this->m_pixelShaders[0]); i++) {
         if (this->m_pixelShaders[i]) {
-            g_theGxDevicePtr->ShaderDestroy(this->m_pixelShaders[i]);
+            GxShaderDestroy(this->m_pixelShaders[i]);
         }
     }
 }
@@ -212,12 +208,12 @@ PassFogCombine::PassFogCombine(FFX::Tex** inputs, uint32_t count, FFX::Tex* outp
     this->m_lastHeight = 0;
     this->m_density = 0.0f;
     this->m_fadeTime = 0.0f;
-    this->m_vertexPool = g_theGxDevicePtr->PoolCreate(GxPoolTarget_Vertex, GxPoolUsage_Static, 34848, GxPoolHintBit_Unk0, nullptr);
-    this->m_indexPool = g_theGxDevicePtr->PoolCreate(GxPoolTarget_Index, GxPoolUsage_Static, 12288, GxPoolHintBit_Unk0, nullptr);
-    this->m_vertexBuf = g_theGxDevicePtr->BufCreate(this->m_vertexPool, 32, 1089, 0);
-    this->m_indexBuf = g_theGxDevicePtr->BufCreate(this->m_indexPool, 2, 6144, 0);
+    this->m_vertexPool = GxPoolCreate(GxPoolTarget_Vertex, GxPoolUsage_Static, 34848, GxPoolHintBit_Unk0, nullptr);
+    this->m_indexPool = GxPoolCreate(GxPoolTarget_Index, GxPoolUsage_Static, 12288, GxPoolHintBit_Unk0, nullptr);
+    this->m_vertexBuf = GxBufCreate(this->m_vertexPool, 32, 1089, 0);
+    this->m_indexBuf = GxBufCreate(this->m_indexPool, 2, 6144, 0);
     this->m_useRect = FFX::s_useRECT != 0;
-    g_theGxDevicePtr->ShaderCreate(this->m_pixelShaders, GxSh_Pixel, "Shaders\\Pixel", "FFXFogCombine", 2);
+    GxShaderCreate(this->m_pixelShaders, GxSh_Pixel, "Shaders\\Pixel", "FFXFogCombine", 2);
 }
 
 // VERIFY: b495395e manual
@@ -230,8 +226,8 @@ PassNetherBlur::PassNetherBlur(FFX::Tex** inputs, uint32_t count, FFX::Tex* outp
         this->m_useRect = 1;
     }
 
-    g_theGxDevicePtr->ShaderCreate(this->m_pixelShaders, GxSh_Pixel, "Shaders\\Pixel", "FFXNetherBlur", 2);
-    g_theGxDevicePtr->ShaderCreate(&this->m_vertexShader, GxSh_Vertex, "Shaders\\Vertex", "FFXNetherBlur", 1);
+    GxShaderCreate(this->m_pixelShaders, GxSh_Pixel, "Shaders\\Pixel", "FFXNetherBlur", 2);
+    GxShaderCreate(&this->m_vertexShader, GxSh_Vertex, "Shaders\\Vertex", "FFXNetherBlur", 1);
     this->m_seed.SetSeed(0xABCDEF01);
 
     for (uint32_t table = 0; table < NOISE_TABLE_ROLE::ROLE_COUNT; table++) {
@@ -252,12 +248,12 @@ PassNetherBlur::PassNetherBlur(FFX::Tex** inputs, uint32_t count, FFX::Tex* outp
 PassNetherBlur::~PassNetherBlur() {
     for (uint32_t i = 0; i < sizeof(this->m_pixelShaders) / sizeof(this->m_pixelShaders[0]); i++) {
         if (this->m_pixelShaders[i]) {
-            g_theGxDevicePtr->ShaderDestroy(this->m_pixelShaders[i]);
+            GxShaderDestroy(this->m_pixelShaders[i]);
         }
     }
 
     if (this->m_vertexShader) {
-        g_theGxDevicePtr->ShaderDestroy(this->m_vertexShader);
+        GxShaderDestroy(this->m_vertexShader);
     }
 }
 
@@ -284,7 +280,7 @@ PassNetherCombine::PassNetherCombine(FFX::Tex** inputs, uint32_t count, FFX::Tex
         this->m_useRect = 1;
     }
 
-    g_theGxDevicePtr->ShaderCreate(this->m_pixelShaders, GxSh_Pixel, "Shaders\\Pixel", "FFXNetherCombine", 2);
+    GxShaderCreate(this->m_pixelShaders, GxSh_Pixel, "Shaders\\Pixel", "FFXNetherCombine", 2);
     this->m_fade = 0.0f;
 }
 
@@ -293,7 +289,7 @@ PassNetherCombine::PassNetherCombine(FFX::Tex** inputs, uint32_t count, FFX::Tex
 PassNetherCombine::~PassNetherCombine() {
     for (uint32_t i = 0; i < sizeof(this->m_pixelShaders) / sizeof(this->m_pixelShaders[0]); i++) {
         if (this->m_pixelShaders[i]) {
-            g_theGxDevicePtr->ShaderDestroy(this->m_pixelShaders[i]);
+            GxShaderDestroy(this->m_pixelShaders[i]);
         }
     }
 }
@@ -487,15 +483,15 @@ void PassNetherBlur::Execute() {
 
     g_theGxDevicePtr->PrimVertexMask(0x51);
     FFX::SetupIB(6, 6);
-    g_theGxDevicePtr->RsSet(GxRs_VertexShader, this->m_vertexShader);
-    g_theGxDevicePtr->RsSet(GxRs_PixelShader, this->m_pixelShaders[this->m_useRect]);
+    GxRsSet(GxRs_VertexShader, this->m_vertexShader);
+    GxRsSet(GxRs_PixelShader, this->m_pixelShaders[this->m_useRect]);
 
     float constants[4];
     constants[0] = angle;
     constants[1] = 0.0f;
     constants[2] = 0.0f;
     constants[3] = 0.0f;
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 0, constants, 1);
+    GxShaderConstantsSet(GxSh_Vertex, 0, constants, 1);
 
     if (FFX::s_useRECT) {
         scale = 4.0f;
@@ -508,39 +504,37 @@ void PassNetherBlur::Execute() {
 
     constants[2] = 0.0f;
     constants[3] = 0.0f;
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 1, constants, 1);
+    GxShaderConstantsSet(GxSh_Vertex, 1, constants, 1);
 
     float convergence = g_theGxDevicePtr->StereoGetConvergence();
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 2, &convergence, 1);
+    GxShaderConstantsSet(GxSh_Vertex, 2, &convergence, 1);
 
     CGxTex* target = TextureGetGxTex(FFX::s_quart[1].texture, 1, nullptr);
-    GxRsSet(GxRs_ScissorTest, 0);
-    g_theGxDevicePtr->DeviceSetRenderTarget(GxBuffers_Color, target, 0);
+    GxRenderTargetSet(GxBuffers_Color, target, 0);
     GxXformSetViewport(0.0f, static_cast<float>(FFX::s_quart[1].size.x) / FFX::s_quart[1].texSize.x, 0.0f, static_cast<float>(FFX::s_quart[1].size.y) / FFX::s_quart[1].texSize.y, 0.0f, 1.0f);
     GxSceneClear(GxBufferBit_Color, CImVector(COLOR_WHITE_BGRA));
 
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, TextureGetGxTex(this->m_inputs[0]->texture, 1, nullptr));
-    g_theGxDevicePtr->RsSet(GxRs_Texture1, TextureGetGxTex(this->m_inputs[0]->texture, 1, nullptr));
-    g_theGxDevicePtr->RsSet(GxRs_Texture2, TextureGetGxTex(this->m_inputs[0]->texture, 1, nullptr));
-    g_theGxDevicePtr->RsSet(GxRs_Texture3, TextureGetGxTex(this->m_inputs[0]->texture, 1, nullptr));
+    GxRsSet(GxRs_Texture0, TextureGetGxTex(this->m_inputs[0]->texture, 1, nullptr));
+    GxRsSet(GxRs_Texture1, TextureGetGxTex(this->m_inputs[0]->texture, 1, nullptr));
+    GxRsSet(GxRs_Texture2, TextureGetGxTex(this->m_inputs[0]->texture, 1, nullptr));
+    GxRsSet(GxRs_Texture3, TextureGetGxTex(this->m_inputs[0]->texture, 1, nullptr));
 
     if (FFX::s_useRECT) {
         FFX::SetupGeo_Grid(FFX::s_quart[1].size, this->m_inputs[0]->size, this->m_inputs[0]->texSize, FFX::s_gridPos, FFX::s_gridTex, 6, this->m_flip);
         FFX::SetupVB_PCT(36, FFX::s_gridPos, FFX::s_gridTex, this->m_blendedNoise);
     }
 
-    g_theGxDevicePtr->Draw(&FFX::s_gridBatch, 1);
+    GxDraw(&FFX::s_gridBatch, 1);
 
     target = TextureGetGxTex(this->m_output->texture, 1, nullptr);
-    GxRsSet(GxRs_ScissorTest, 0);
-    g_theGxDevicePtr->DeviceSetRenderTarget(GxBuffers_Color, target, 0);
+    GxRenderTargetSet(GxBuffers_Color, target, 0);
     GxXformSetViewport(0.0f, static_cast<float>(this->m_output->size.x) / this->m_output->texSize.x, 0.0f, static_cast<float>(this->m_output->size.y) / this->m_output->texSize.y, 0.0f, 1.0f);
     GxSceneClear(GxBufferBit_Color, CImVector(COLOR_WHITE_BGRA));
 
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, TextureGetGxTex(FFX::s_quart[1].texture, 1, nullptr));
-    g_theGxDevicePtr->RsSet(GxRs_Texture1, TextureGetGxTex(FFX::s_quart[1].texture, 1, nullptr));
-    g_theGxDevicePtr->RsSet(GxRs_Texture2, TextureGetGxTex(FFX::s_quart[1].texture, 1, nullptr));
-    g_theGxDevicePtr->RsSet(GxRs_Texture3, TextureGetGxTex(FFX::s_quart[1].texture, 1, nullptr));
+    GxRsSet(GxRs_Texture0, TextureGetGxTex(FFX::s_quart[1].texture, 1, nullptr));
+    GxRsSet(GxRs_Texture1, TextureGetGxTex(FFX::s_quart[1].texture, 1, nullptr));
+    GxRsSet(GxRs_Texture2, TextureGetGxTex(FFX::s_quart[1].texture, 1, nullptr));
+    GxRsSet(GxRs_Texture3, TextureGetGxTex(FFX::s_quart[1].texture, 1, nullptr));
 
     if (FFX::s_useRECT) {
         constants[0] = 0.0f;
@@ -551,12 +545,12 @@ void PassNetherBlur::Execute() {
         constants[1] = scale * (this->m_inputs[0]->texelSize.y / FFX::s_quart[1].texelSize.y);
         constants[2] = 0.0f;
         constants[3] = 0.0f;
-        g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 1, constants, 1);
+        GxShaderConstantsSet(GxSh_Vertex, 1, constants, 1);
         FFX::SetupGeo_Grid(this->m_output->size, FFX::s_quart[1].size, FFX::s_quart[1].texSize, FFX::s_gridPos, FFX::s_gridTex, 6, this->m_flip);
         FFX::SetupVB_PCT(36, FFX::s_gridPos, FFX::s_gridTex, this->m_blendedNoise);
     }
 
-    g_theGxDevicePtr->Draw(&FFX::s_gridBatch, 1);
+    GxDraw(&FFX::s_gridBatch, 1);
     FFX::SetupReset();
 }
 
@@ -578,16 +572,16 @@ void PassPropagateFog::Execute() {
     g_theGxDevicePtr->PrimVertexMask(0x3D1);
     FFX::SetupIB();
     CGxTex* texture = TextureGetGxTex(this->m_inputs[0]->texture, 1, nullptr);
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, texture);
-    g_theGxDevicePtr->RsSet(GxRs_Texture1, texture);
-    g_theGxDevicePtr->RsSet(GxRs_Texture2, texture);
-    g_theGxDevicePtr->RsSet(GxRs_Texture3, texture);
+    GxRsSet(GxRs_Texture0, texture);
+    GxRsSet(GxRs_Texture1, texture);
+    GxRsSet(GxRs_Texture2, texture);
+    GxRsSet(GxRs_Texture3, texture);
 
     for (int32_t state = GxRs_Texture4; state <= GxRs_Texture15; state++) {
         GxRsSet(static_cast<EGxRenderState>(state), 0);
     }
 
-    g_theGxDevicePtr->RsSet(GxRs_PixelShader, this->m_pixelShaders[this->m_useRect]);
+    GxRsSet(GxRs_PixelShader, this->m_pixelShaders[this->m_useRect]);
     float constants[4];
     constants[0] = this->unk_005C;
     constants[1] = constants[0];
@@ -595,7 +589,7 @@ void PassPropagateFog::Execute() {
     constants[3] = constants[0];
     GxShaderConstantsSet(GxSh_Pixel, 0, constants, 1);
     GxRsSet(GxRs_BlendingMode, this->m_blend);
-    g_theGxDevicePtr->Draw(&FFX::s_quadBatch, 1);
+    GxDraw(&FFX::s_quadBatch, 1);
     FFX::SetupReset();
 }
 
@@ -654,9 +648,9 @@ void PassFogCombine::BuildVertices(const C2iVector& size, FFX::Tex* tex0, FFX::T
     float scaleU1 = tex1->size.x * tex1->texelSize.x;
     float scaleV1 = tex1->size.y * tex1->texelSize.y;
 
-    bool flip = this->m_flip && !g_theGxDevicePtr->DeviceApi();
+    bool flip = this->m_flip && !GxDevApi();
 
-    FFX::VertexPCT2* vertex = reinterpret_cast<FFX::VertexPCT2*>(g_theGxDevicePtr->BufLock(this->m_vertexBuf));
+    FFX::VertexPCT2* vertex = reinterpret_cast<FFX::VertexPCT2*>(GxBufLock(this->m_vertexBuf));
 
     for (uint32_t y = 0; y <= 32; y++) {
         float py = stepY * y;
@@ -691,14 +685,13 @@ void PassFogCombine::BuildVertices(const C2iVector& size, FFX::Tex* tex0, FFX::T
     }
 
     CGxBuf* buf = this->m_vertexBuf;
-    g_theGxDevicePtr->BufUnlock(buf, 0);
-    buf->m_hasData = 1;
+    GxBufUnlock(buf, 0);
 }
 
 // VERIFY: 7f8f703f manual
 // OFFSET: 0x007E8600
 void PassFogCombine::BuildIndices() {
-    uint16_t* index = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(this->m_indexBuf));
+    uint16_t* index = reinterpret_cast<uint16_t*>(GxBufLock(this->m_indexBuf));
 
     for (uint32_t y = 0; y < 32; y++) {
         for (uint32_t x = 0; x < 32; x++) {
@@ -714,8 +707,7 @@ void PassFogCombine::BuildIndices() {
     }
 
     CGxBuf* buf = this->m_indexBuf;
-    g_theGxDevicePtr->BufUnlock(buf, 0);
-    buf->m_hasData = 1;
+    GxBufUnlock(buf, 0);
 }
 
 // VERIFY: d096b4ea manual
@@ -735,9 +727,9 @@ void PassDeath::Execute() {
     FFX::SetupGeo_Quad(this->m_output->size, this->m_inputs[0]->size, this->m_inputs[0]->texSize, FFX::s_gridPos, texCoords0, this->m_flip);
     FFX::SetupGeo_Quad(this->m_output->size, this->m_inputs[1]->size, this->m_inputs[1]->texSize, FFX::s_gridPos, texCoords1, this->m_flip);
 
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, TextureGetGxTex(this->m_inputs[0]->texture, 1, nullptr));
-    g_theGxDevicePtr->RsSet(GxRs_Texture1, TextureGetGxTex(this->m_inputs[1]->texture, 1, nullptr));
-    g_theGxDevicePtr->RsSet(GxRs_PixelShader, this->m_shaders[this->m_useRect]);
+    GxRsSet(GxRs_Texture0, TextureGetGxTex(this->m_inputs[0]->texture, 1, nullptr));
+    GxRsSet(GxRs_Texture1, TextureGetGxTex(this->m_inputs[1]->texture, 1, nullptr));
+    GxRsSet(GxRs_PixelShader, this->m_shaders[this->m_useRect]);
 
     CImVector color;
     color.b = 0xA8;
@@ -747,7 +739,7 @@ void PassDeath::Execute() {
 
     GxPrimVertexPtr(4, FFX::s_gridPos, sizeof(C3Vector), nullptr, 0, &color, 0, texCoords0, sizeof(C2Vector), texCoords1, sizeof(C2Vector));
     GxPrimIndexPtr(4, FFX::s_quadIndices);
-    g_theGxDevicePtr->Draw(&FFX::s_quadBatch, 1);
+    GxDraw(&FFX::s_quadBatch, 1);
 
     FFX::SetupReset();
 }
@@ -769,9 +761,9 @@ void PassNetherCombine::Execute() {
     FFX::SetupGeo_Quad(this->m_output->size, this->m_inputs[0]->size, this->m_inputs[0]->texSize, FFX::s_gridPos, texCoords0, this->m_flip);
     FFX::SetupGeo_Quad(this->m_output->size, this->m_inputs[1]->size, this->m_inputs[1]->texSize, FFX::s_gridPos, texCoords1, this->m_flip);
 
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, TextureGetGxTex(this->m_inputs[0]->texture, 1, nullptr));
-    g_theGxDevicePtr->RsSet(GxRs_Texture1, TextureGetGxTex(this->m_inputs[1]->texture, 1, nullptr));
-    g_theGxDevicePtr->RsSet(GxRs_PixelShader, this->m_pixelShaders[this->m_useRect]);
+    GxRsSet(GxRs_Texture0, TextureGetGxTex(this->m_inputs[0]->texture, 1, nullptr));
+    GxRsSet(GxRs_Texture1, TextureGetGxTex(this->m_inputs[1]->texture, 1, nullptr));
+    GxRsSet(GxRs_PixelShader, this->m_pixelShaders[this->m_useRect]);
 
     CImVector color;
     *reinterpret_cast<uint32_t*>(&color) = COLOR_WHITE_ARGB;
@@ -782,11 +774,11 @@ void PassNetherCombine::Execute() {
     }
 
     s_netherCombineConstants[3] = this->m_fade;
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Pixel, 0, s_netherCombineConstants, 1);
+    GxShaderConstantsSet(GxSh_Pixel, 0, s_netherCombineConstants, 1);
 
     GxPrimVertexPtr(4, FFX::s_gridPos, sizeof(C3Vector), nullptr, 0, &color, 0, texCoords0, sizeof(C2Vector), texCoords1, sizeof(C2Vector));
     GxPrimIndexPtr(4, FFX::s_quadIndices);
-    g_theGxDevicePtr->Draw(&FFX::s_quadBatch, 1);
+    GxDraw(&FFX::s_quadBatch, 1);
 
     FFX::SetupReset();
 }
@@ -819,14 +811,14 @@ void PassFogCombine::Execute() {
         this->BuildIndices();
     }
 
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, TextureGetGxTex(this->m_inputs[0]->texture, 1, nullptr));
-    g_theGxDevicePtr->RsSet(GxRs_Texture1, TextureGetGxTex(this->m_inputs[1]->texture, 1, nullptr));
+    GxRsSet(GxRs_Texture0, TextureGetGxTex(this->m_inputs[0]->texture, 1, nullptr));
+    GxRsSet(GxRs_Texture1, TextureGetGxTex(this->m_inputs[1]->texture, 1, nullptr));
 
     for (int32_t rs = 23; rs < 37; rs++) {
         GxRsSet(static_cast<EGxRenderState>(rs), 0);
     }
 
-    g_theGxDevicePtr->RsSet(GxRs_PixelShader, this->m_pixelShaders[this->m_useRect]);
+    GxRsSet(GxRs_PixelShader, this->m_pixelShaders[this->m_useRect]);
 
     float density;
     float minimum;
@@ -848,11 +840,11 @@ void PassFogCombine::Execute() {
 
     float densityConstants[4] = { density, density, density, density };
     float minimumConstants[4] = { minimum, minimum, minimum, minimum };
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Pixel, 0, densityConstants, 1);
-    g_theGxDevicePtr->ShaderConstantsSet(GxSh_Pixel, 1, minimumConstants, 1);
+    GxShaderConstantsSet(GxSh_Pixel, 0, densityConstants, 1);
+    GxShaderConstantsSet(GxSh_Pixel, 1, minimumConstants, 1);
 
     GxPrimVertexPtr(this->m_vertexBuf, GxVBF_PCT2);
-    g_theGxDevicePtr->PrimIndexPtr(this->m_indexBuf);
+    GxPrimIndexPtr(this->m_indexBuf);
     GxRsSet(GxRs_BlendingMode, this->m_blend);
     GxRsDefault(GxRs_AlphaRef);
 
@@ -862,7 +854,7 @@ void PassFogCombine::Execute() {
     batch.m_count = 6144;
     batch.m_minIndex = 0;
     batch.m_maxIndex = 1088;
-    g_theGxDevicePtr->Draw(&batch, 1);
+    GxDraw(&batch, 1);
 
     FFX::SetupReset();
 }

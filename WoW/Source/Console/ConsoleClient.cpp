@@ -439,7 +439,7 @@ static void DrawBackground() {
 
     uint16_t indices[4] = { 0, 1, 2, 3 };
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
 
     GxRsSet(GxRs_Lighting, 0);
     GxRsSet(GxRs_Fog, 0);
@@ -454,7 +454,7 @@ static void DrawBackground() {
     GxDrawLockedElements(GxPrim_TriangleStrip, 4, indices);
     GxPrimUnlockVertexPtrs();
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // VERIFY: cbd1e215 manual
@@ -469,7 +469,7 @@ static void DrawHighLight() {
 
     uint16_t indices[4] = { 0, 1, 2, 3 };
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
 
     GxRsSet(GxRs_Lighting, 0);
     GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
@@ -479,7 +479,7 @@ static void DrawHighLight() {
     GxDrawLockedElements(GxPrim_TriangleStrip, 4, indices);
     GxPrimUnlockVertexPtrs();
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // VERIFY: dd3a5a44 manual
@@ -494,7 +494,7 @@ static void DrawCaret(const C3Vector& caretpos) {
 
     uint16_t indices[4] = { 0, 1, 2, 3 };
 
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
 
     GxRsSet(GxRs_Lighting, 0);
     GxRsSet(GxRs_Fog, 0);
@@ -509,7 +509,7 @@ static void DrawCaret(const C3Vector& caretpos) {
     GxDrawLockedElements(GxPrim_TriangleStrip, 4, indices);
     GxPrimUnlockVertexPtrs();
 
-    g_theGxDevicePtr->RsPop();
+    GxRsPop();
 }
 
 // VERIFY: 265f30fc manual
@@ -1280,7 +1280,7 @@ static void UnregisterHandlers() {
 // OFFSET: 0x00766140
 void ConsoleScreenInitialize(const char* title) {
     CRect windowSize;
-    g_theGxDevicePtr->CapsWindowSize(windowSize);
+    GxCapsWindowSize(windowSize);
 
     float width = windowSize.maxX - windowSize.minX;
     s_caretpixwidth = width == 0.0f ? 1.0f : 1.0f / width;

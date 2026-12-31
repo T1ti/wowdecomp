@@ -1,4 +1,5 @@
 #include "Liquid.h"
+#include "Engine/Source/Gx/Gx.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
 #include "Engine/Source/Services/SysMessage.h"
@@ -242,8 +243,8 @@ Liquid::IMaterial* Liquid::CMaterialBank::GetMaterial(uint32_t liquidType) {
         return Liquid::CMaterialBank::m_materials.m_data[materialId];
     }
 
-    bool vertexShaders = g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Vertex] >= GxShVS_vs_1_1;
-    bool shaders = Liquid::s_shadersEnabled && vertexShaders && g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Pixel] >= GxShPS_ps_2_0;
+    bool vertexShaders = GxCaps().m_shaderTargets[GxSh_Vertex] >= GxShVS_vs_1_1;
+    bool shaders = Liquid::s_shadersEnabled && vertexShaders && GxCaps().m_shaderTargets[GxSh_Pixel] >= GxShPS_ps_2_0;
 
     Liquid::IMaterial* mat = nullptr;
 
@@ -586,7 +587,7 @@ void Liquid::CRenderer::Flush(const C3Vector& cameraPos, uint32_t pass) {
     CGxLight lights[4];
 
     for (uint32_t i = 0; i < 4; i++) {
-        g_theGxDevicePtr->Light(i, lights[i]);
+        GxLight(i, lights[i]);
     }
 
     TSGrowableArray<Liquid::CInstance*>& instances = this->m_drawList[pass];
@@ -604,8 +605,7 @@ void Liquid::CRenderer::Flush(const C3Vector& cameraPos, uint32_t pass) {
 
     for (uint32_t i = 0; i < 4; i++) {
         if (lights[i].m_flags & CGxLight::FLAGS::F_ENABLED) {
-            g_theGxDevicePtr->LightSet(i, lights[i], C3Vector(0.0f, 0.0f, 0.0f));
-            g_theGxDevicePtr->LightEnable(i, 1);
+            GxLightSet(i, lights[i], C3Vector(0.0f, 0.0f, 0.0f), 1);
         }
     }
 }

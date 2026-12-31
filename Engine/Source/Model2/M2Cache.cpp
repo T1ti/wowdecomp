@@ -6,6 +6,7 @@
 #include "Engine/Source/Base/ObjectAlloc.h"
 #include "Engine/Source/BlizzardCore/SFile2-Core.h"
 #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
+#include "Engine/Source/Gx/Gx.h"
 #include "Engine/Source/Model2/M2Model.h"
 #include "Engine/Source/Model2/M2Scene.h"
 #include "Engine/Source/Os/Processor.h"
@@ -127,8 +128,8 @@ int32_t CM2Cache::Initialize(uint32_t flags) {
     }
 
     if (flags & CM2Cache::CACHE_FLAGS::CACHE_GPU_SHADERS) {
-        int32_t vertexTarget = g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Vertex];
-        int32_t pixelTarget = g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Pixel];
+        int32_t vertexTarget = GxCaps().m_shaderTargets[GxSh_Vertex];
+        int32_t pixelTarget = GxCaps().m_shaderTargets[GxSh_Pixel];
 
         if (vertexTarget > GxShVS_none && pixelTarget > GxShPS_none) {
             this->m_flags |= CM2Cache::CACHE_FLAGS::CACHE_GPU_SHADERS;
@@ -139,12 +140,12 @@ int32_t CM2Cache::Initialize(uint32_t flags) {
         this->m_flags |= CM2Cache::CACHE_FLAGS::CACHE_SINGLE_BONE_SHARED_VERTICES;
     }
 
-    if (g_theGxDevicePtr->Caps().m_colorWrite) {
+    if (GxCaps().m_colorWrite) {
         this->m_flags |= flags & CM2Cache::CACHE_FLAGS::CACHE_Z_FILL;
     }
 
-    if (g_theGxDevicePtr->Caps().m_maxClipPlanes) {
-        uint32_t vertexTarget = g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Vertex];
+    if (GxCaps().m_maxClipPlanes) {
+        uint32_t vertexTarget = GxCaps().m_shaderTargets[GxSh_Vertex];
 
         if (vertexTarget - 6 > 1) {
             this->m_flags |= flags & CM2Cache::CACHE_FLAGS::CACHE_CLIP_PLANES;

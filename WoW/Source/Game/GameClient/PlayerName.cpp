@@ -410,7 +410,7 @@ void PLAYERNAMEDESC::Render() {
 
     C44Matrix view;
     GxXformView(view);
-    g_theGxDevicePtr->RsPush();
+    GxRsPush();
     GxRsSet(GxRs_Lighting, 0);
     GxRsSet(GxRs_Fog, 0);
     GxRsSet(GxRs_Culling, 0);
@@ -421,8 +421,8 @@ void PLAYERNAMEDESC::Render() {
 
     uint8_t alpha = PlayerNameIconAlpha(position);
 
-    CGxBuf* vertexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT0), 4);
-    CGxVertexPCT0* vertices = reinterpret_cast<CGxVertexPCT0*>(g_theGxDevicePtr->BufLock(vertexBuf));
+    CGxBuf* vertexBuf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT0), 4);
+    CGxVertexPCT0* vertices = reinterpret_cast<CGxVertexPCT0*>(GxBufLock(vertexBuf));
     float u = static_cast<int32_t>(raidTarget & 3) * 0.25f;
     float v = 0.25f * static_cast<int32_t>(raidTarget >> 2);
 
@@ -443,24 +443,22 @@ void PLAYERNAMEDESC::Render() {
     vertices[3].tc.y = s_iconTexCoords[3].y + v;
     vertices[3].c = CImVector(0xFF, 0xFF, 0xFF, alpha);
 
-    g_theGxDevicePtr->BufUnlock(vertexBuf, 0);
-    vertexBuf->m_hasData = 1;
+    GxBufUnlock(vertexBuf, 0);
     GxPrimVertexPtr(vertexBuf, GxVBF_PCT);
 
-    CGxBuf* indexBuf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, sizeof(uint16_t), 6);
-    uint16_t* indices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(indexBuf));
+    CGxBuf* indexBuf = GxBufStream(GxPoolTarget_Index, sizeof(uint16_t), 6);
+    uint16_t* indices = reinterpret_cast<uint16_t*>(GxBufLock(indexBuf));
     indices[0] = 0;
     indices[1] = 1;
     indices[2] = 3;
     indices[3] = 3;
     indices[4] = 1;
     indices[5] = 2;
-    g_theGxDevicePtr->BufUnlock(indexBuf, 0);
-    indexBuf->m_hasData = 1;
-    g_theGxDevicePtr->PrimIndexPtr(indexBuf);
+    GxBufUnlock(indexBuf, 0);
+    GxPrimIndexPtr(indexBuf);
 
-    g_theGxDevicePtr->XformPush(GxXform_World);
-    g_theGxDevicePtr->RsSet(GxRs_Texture0, gxTex);
+    GxXformPush(GxXform_World);
+    GxRsSet(GxRs_Texture0, gxTex);
 
     C44Matrix world;
     world.Translate(position * view);
@@ -474,16 +472,10 @@ void PLAYERNAMEDESC::Render() {
     batch.m_count = 6;
     batch.m_minIndex = 0;
     batch.m_maxIndex = 3;
-    g_theGxDevicePtr->Draw(&batch, 1);
+    GxDraw(&batch, 1);
 
-    CGxMatrixStack& popStack = g_theGxDevicePtr->m_xforms[GxXform_World];
-
-    if (popStack.m_level) {
-        popStack.m_level--;
-    }
-
-    popStack.m_dirty = 1;
-    g_theGxDevicePtr->RsPop();
+    GxXformPop(GxXform_World);
+    GxRsPop();
 }
 
 // VERIFY: 090254ae manual

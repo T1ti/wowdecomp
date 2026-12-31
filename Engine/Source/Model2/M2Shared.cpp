@@ -248,8 +248,8 @@ static void ConvertTextureComboEntry(TextureComboList* list, int32_t adjust, uin
 // OFFSET: 0x008360A0
 int32_t CM2Shared::SetIndices() {
     if (!this->m_indexPool) {
-        this->m_indexPool = g_theGxDevicePtr->PoolCreate(GxPoolTarget_Index, GxPoolUsage_Dynamic, sizeof(uint16_t) * this->m_instances * this->m_skinData->indices.count, GxPoolHintBit_Unk1, this->m_fileNameWithoutPath);
-        this->m_indexBuf = g_theGxDevicePtr->BufCreate(this->m_indexPool, sizeof(uint16_t), this->m_instances * this->m_skinData->indices.count, 0);
+        this->m_indexPool = GxPoolCreate(GxPoolTarget_Index, GxPoolUsage_Dynamic, sizeof(uint16_t) * this->m_instances * this->m_skinData->indices.count, GxPoolHintBit_Unk1, this->m_fileNameWithoutPath);
+        this->m_indexBuf = GxBufCreate(this->m_indexPool, sizeof(uint16_t), this->m_instances * this->m_skinData->indices.count, 0);
 
         if (!this->m_indexPool || !this->m_indexBuf) {
             return 0;
@@ -257,7 +257,7 @@ int32_t CM2Shared::SetIndices() {
     }
 
     if (!this->m_indexBuf->m_hasData || !this->m_indexBuf->m_valid) {
-        uint16_t* indices = reinterpret_cast<uint16_t*>(g_theGxDevicePtr->BufLock(this->m_indexBuf));
+        uint16_t* indices = reinterpret_cast<uint16_t*>(GxBufLock(this->m_indexBuf));
 
         if (!indices) {
             return 0;
@@ -285,11 +285,10 @@ int32_t CM2Shared::SetIndices() {
         }
 
         CGxBuf* buf = this->m_indexBuf;
-        g_theGxDevicePtr->BufUnlock(buf, 0);
-        buf->m_hasData = 1;
+        GxBufUnlock(buf, 0);
     }
 
-    g_theGxDevicePtr->PrimIndexPtr(this->m_indexBuf);
+    GxPrimIndexPtr(this->m_indexBuf);
 
     return 1;
 }
@@ -298,8 +297,8 @@ int32_t CM2Shared::SetIndices() {
 // OFFSET: 0x008362B0
 int32_t CM2Shared::SetVertices(uint32_t texCoordIndex) {
     if (!this->m_vertexPool) {
-        this->m_vertexPool = g_theGxDevicePtr->PoolCreate(GxPoolTarget_Vertex, GxPoolUsage_Static, sizeof(M2Vertex) * this->m_instances * this->m_skinData->vertices.count, GxPoolHintBit_Unk1, this->m_fileNameWithoutPath);
-        this->m_vertexBuf = g_theGxDevicePtr->BufCreate(this->m_vertexPool, sizeof(M2Vertex), this->m_instances * this->m_skinData->vertices.count, 0);
+        this->m_vertexPool = GxPoolCreate(GxPoolTarget_Vertex, GxPoolUsage_Static, sizeof(M2Vertex) * this->m_instances * this->m_skinData->vertices.count, GxPoolHintBit_Unk1, this->m_fileNameWithoutPath);
+        this->m_vertexBuf = GxBufCreate(this->m_vertexPool, sizeof(M2Vertex), this->m_instances * this->m_skinData->vertices.count, 0);
 
         if (!this->m_vertexPool || !this->m_vertexBuf) {
             return 0;
@@ -308,7 +307,7 @@ int32_t CM2Shared::SetVertices(uint32_t texCoordIndex) {
 
     if (!CShaderEffect::s_enableShaders) {
         if (!this->m_vertexBuf->m_hasData || !this->m_vertexBuf->m_valid) {
-            M2VertexPNT2* vertices = reinterpret_cast<M2VertexPNT2*>(g_theGxDevicePtr->BufLock(this->m_vertexBuf));
+            M2VertexPNT2* vertices = reinterpret_cast<M2VertexPNT2*>(GxBufLock(this->m_vertexBuf));
 
             if (!vertices) {
                 return 0;
@@ -329,8 +328,7 @@ int32_t CM2Shared::SetVertices(uint32_t texCoordIndex) {
             }
 
             CGxBuf* buf = this->m_vertexBuf;
-            g_theGxDevicePtr->BufUnlock(buf, 0);
-            buf->m_hasData = 1;
+            GxBufUnlock(buf, 0);
         }
 
         GxPrimVertexPtr(this->m_vertexBuf, GxVBF_PNT2);
@@ -339,7 +337,7 @@ int32_t CM2Shared::SetVertices(uint32_t texCoordIndex) {
     }
 
     if (!this->m_vertexBuf->m_hasData || !this->m_vertexBuf->m_valid) {
-        M2Vertex* vertices = reinterpret_cast<M2Vertex*>(g_theGxDevicePtr->BufLock(this->m_vertexBuf));
+        M2Vertex* vertices = reinterpret_cast<M2Vertex*>(GxBufLock(this->m_vertexBuf));
 
         if (!vertices) {
             return 0;
@@ -361,8 +359,7 @@ int32_t CM2Shared::SetVertices(uint32_t texCoordIndex) {
         }
 
         CGxBuf* buf = this->m_vertexBuf;
-        g_theGxDevicePtr->BufUnlock(buf, 0);
-        buf->m_hasData = 1;
+        GxBufUnlock(buf, 0);
     }
 
     GxPrimVertexPtr(this->m_vertexBuf, GxVBF_PBNT2);
@@ -514,30 +511,26 @@ void CM2Shared::DestroyBuffers() {
     if (this->m_indexBuf) {
         CGxBuf* buf = this->m_indexBuf;
 
-        if (buf != g_theGxDevicePtr->BufStream(buf->m_pool->m_target, 0, 0)) {
-            g_theGxDevicePtr->BufDestroy(buf);
-        }
+        GxBufDestroy(buf);
 
         this->m_indexBuf = nullptr;
     }
 
     if (this->m_indexPool) {
-        g_theGxDevicePtr->PoolDestroy(this->m_indexPool);
+        GxPoolDestroy(this->m_indexPool);
         this->m_indexPool = nullptr;
     }
 
     if (this->m_vertexBuf) {
         CGxBuf* buf = this->m_vertexBuf;
 
-        if (buf != g_theGxDevicePtr->BufStream(buf->m_pool->m_target, 0, 0)) {
-            g_theGxDevicePtr->BufDestroy(buf);
-        }
+        GxBufDestroy(buf);
 
         this->m_vertexBuf = nullptr;
     }
 
     if (this->m_vertexPool) {
-        g_theGxDevicePtr->PoolDestroy(this->m_vertexPool);
+        GxPoolDestroy(this->m_vertexPool);
         this->m_vertexPool = nullptr;
     }
 }
@@ -1593,7 +1586,7 @@ int32_t CM2Shared::Initialize() {
     uint32_t maxBones = 256;
 
     if (this->m_cache->m_flags & CM2Cache::CACHE_FLAGS::CACHE_GPU_SHADERS) {
-        uint32_t constants = g_theGxDevicePtr->Caps().m_shaderConstants[0];
+        uint32_t constants = GxCaps().m_shaderConstants[0];
         uint32_t bones = (constants > 0xC0 ? constants - 64 : constants - 32) / 3;
 
         if (bones < maxBones) {

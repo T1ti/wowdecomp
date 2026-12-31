@@ -662,7 +662,7 @@ uint32_t LoadPredrawnMips(CTgaFile* image, const char* format, int32_t flags, Mi
 // VERIFY: 7a812510 auto
 // OFFSET: 0x004B5BB0
 void RequestImageDimensions(uint32_t* width, uint32_t* height, uint32_t* bestMip) {
-    CGxCaps caps = g_theGxDevicePtr->Caps();
+    CGxCaps caps = GxCaps();
     uint32_t maxSize = caps.m_texMaxSize[0];
 
     if (!maxSize) {
@@ -707,7 +707,7 @@ int32_t TextureLoadBlpMips(char* fileName, char* extension, int32_t flags, MipBi
         pixels = static_cast<PIXEL_FORMAT>(image.m_header.preferredFormat);
 
         if (pixels == PIXEL_DXT1) {
-            if (g_theGxDevicePtr->Caps().m_texFmt[GxTex_Dxt1]) {
+            if (GxCaps().m_texFmt[GxTex_Dxt1]) {
                 format = GxTex_Dxt1;
             } else if (image.m_header.alphaSize) {
                 format = GxTex_Argb1555;
@@ -717,14 +717,14 @@ int32_t TextureLoadBlpMips(char* fileName, char* extension, int32_t flags, MipBi
                 pixels = PIXEL_RGB565;
             }
         } else if (pixels == PIXEL_DXT3) {
-            if (g_theGxDevicePtr->Caps().m_texFmt[GxTex_Dxt3]) {
+            if (GxCaps().m_texFmt[GxTex_Dxt3]) {
                 format = GxTex_Dxt3;
             } else {
                 format = GxTex_Argb4444;
                 pixels = PIXEL_ARGB4444;
             }
         } else if (pixels == PIXEL_DXT5) {
-            if (g_theGxDevicePtr->Caps().m_texFmt[GxTex_Dxt5]) {
+            if (GxCaps().m_texFmt[GxTex_Dxt5]) {
                 format = GxTex_Dxt5;
             } else {
                 format = GxTex_Argb4444;
@@ -867,7 +867,7 @@ void UpdateBlpTextureAsync(EGxTexCommand command, uint32_t width, uint32_t h, ui
 void TextureGetTextureFormats(PIXEL_FORMAT& pixelFormat, EGxTexFormat& gxTexFormat, PIXEL_FORMAT preferredFormat, uint32_t alphaBits) {
     switch (preferredFormat) {
         case PIXEL_DXT1:
-            if (g_theGxDevicePtr->Caps().m_texFmt[GxTex_Dxt1]) {
+            if (GxCaps().m_texFmt[GxTex_Dxt1]) {
                 gxTexFormat = GxTex_Dxt1;
                 pixelFormat = PIXEL_DXT1;
             } else if (alphaBits) {
@@ -881,7 +881,7 @@ void TextureGetTextureFormats(PIXEL_FORMAT& pixelFormat, EGxTexFormat& gxTexForm
             break;
 
         case PIXEL_DXT3:
-            if (g_theGxDevicePtr->Caps().m_texFmt[GxTex_Dxt3]) {
+            if (GxCaps().m_texFmt[GxTex_Dxt3]) {
                 gxTexFormat = GxTex_Dxt3;
                 pixelFormat = PIXEL_DXT3;
             } else {
@@ -912,7 +912,7 @@ void TextureGetTextureFormats(PIXEL_FORMAT& pixelFormat, EGxTexFormat& gxTexForm
             break;
 
         case PIXEL_DXT5:
-            if (g_theGxDevicePtr->Caps().m_texFmt[GxTex_Dxt5]) {
+            if (GxCaps().m_texFmt[GxTex_Dxt5]) {
                 gxTexFormat = GxTex_Dxt5;
                 pixelFormat = PIXEL_DXT5;
             } else {
@@ -951,16 +951,16 @@ uint32_t TextureCacheGetMaxSize() {
         size = 0x2000000;
     }
 
-    return g_theGxDevicePtr->DeviceApi() == GxApi_D3d9Ex ? 0 : size;
+    return GxDevApi() == GxApi_D3d9Ex ? 0 : size;
 }
 
 // VERIFY: 3db7e996 auto
 // OFFSET: 0x004B61C0
 void TextureSetFilterMode(EGxTexFilter filter) {
-    if (filter >= GxTex_LinearMipLinear && !g_theGxDevicePtr->Caps().m_texFilterTrilinear) {
+    if (filter >= GxTex_LinearMipLinear && !GxCaps().m_texFilterTrilinear) {
         s_maxAnisotropy = 1;
         s_filterMode = GxTex_LinearMipNearest;
-    } else if (filter >= GxTex_Anisotropic && !g_theGxDevicePtr->Caps().m_texFilterAnisotropic) {
+    } else if (filter >= GxTex_Anisotropic && !GxCaps().m_texFilterAnisotropic) {
         s_maxAnisotropy = 1;
         s_filterMode = GxTex_LinearMipLinear;
     } else {
@@ -976,8 +976,8 @@ void TextureSetMaxAnisotropy(uint32_t maxAnisotropy) {
         return;
     }
 
-    if (maxAnisotropy > g_theGxDevicePtr->Caps().m_maxTexAnisotropy) {
-        maxAnisotropy = g_theGxDevicePtr->Caps().m_maxTexAnisotropy;
+    if (maxAnisotropy > GxCaps().m_maxTexAnisotropy) {
+        maxAnisotropy = GxCaps().m_maxTexAnisotropy;
     }
 
     s_maxAnisotropy = maxAnisotropy;
@@ -1025,7 +1025,7 @@ int32_t TextureCanUpdate(HTEXTURE texture) {
 uint32_t TextureCalcGxTexSize(EGxTexFormat format, uint32_t width, uint32_t height, EGxTexFilter filter) {
     STORM_ASSERT(format < GxTexFormats_Last);
 
-    uint32_t baseMip = g_theGxDevicePtr->DeviceBaseMipLevel();
+    uint32_t baseMip = GxDevBaseMipLevel();
     width >>= baseMip;
     height >>= baseMip;
 
@@ -1114,7 +1114,7 @@ void TextureSetCacheSize(int32_t size) {
         maxSize = 0x2000000;
     }
 
-    if (g_theGxDevicePtr->DeviceApi() == GxApi_D3d9Ex) {
+    if (GxDevApi() == GxApi_D3d9Ex) {
         maxSize = 0;
     }
 
