@@ -62,9 +62,11 @@ class CShaderEffect : public TSHashObject<CShaderEffect, HASHKEY_STRI> {
     void SetCurrent();
 
     CGxShader* GetVertexShader(uint32_t vsIndex) const { // (inferred)
+        STORM_ASSERT(vsIndex < VTX_SHADER_PERM_CNT);
         return this->m_vertexShaders[vsIndex];
     }
     CGxShader* GetPixelShader(uint32_t psIndex) const { // (inferred)
+        STORM_ASSERT(psIndex < PIX_SHADER_PERM_CNT);
         return this->m_pixelShaders[psIndex];
     }
 

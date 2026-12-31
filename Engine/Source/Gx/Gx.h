@@ -243,7 +243,7 @@ inline void GxBufSizeSet(CGxBuf* buf, uint32_t itemSize, uint32_t itemCount) {
 inline void GxBufBaseSet(CGxBuf* buf, uint32_t base) { // (inferred)
     STORM_ASSERT(buf);
     STORM_ASSERT(base < 0x7FFFFFFF);
-    buf->m_index = base;
+    buf->m_base = base;
 }
 
 void GxRenderTargetSet(EGxBuffer buffer, CGxTex* texture, uint32_t plane);

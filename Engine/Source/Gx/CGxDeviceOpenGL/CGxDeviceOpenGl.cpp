@@ -22,7 +22,7 @@ static const uint32_t kNullTmu = 0xFFFFFFFF;
 static const GLenum s_glBufferTarget[GxPoolTargets_Last] = { GL_ARRAY_BUFFER_ARB, GL_ELEMENT_ARRAY_BUFFER_ARB };
 
 // STATIC: 0x00A2E008
-static const CGxDeviceOpenGl::EDeviceState s_bufferState[GxPoolTargets_Last] = { CGxDeviceOpenGl::Ds_ArrayBuffer, CGxDeviceOpenGl::Ds_ElementArrayBuffer };
+static const CGxDeviceOpenGl::EDeviceState s_gxBufTargetToDs[GxPoolTargets_Last] = { CGxDeviceOpenGl::Ds_ArrayBuffer, CGxDeviceOpenGl::Ds_ElementArrayBuffer };
 
 // STATIC: 0x00A2E010
 static const GLenum s_glBufferUsage[GxPoolUsages_Last] = { GL_STATIC_DRAW_ARB, GL_DYNAMIC_DRAW_ARB, GL_STREAM_DRAW_ARB };
@@ -181,6 +181,8 @@ void CGxDeviceOpenGl::DsInit() {
 // VERIFY: e94dcc5a manual
 // OFFSET: 0x006918F0
 void CGxDeviceOpenGl::DsSet(EDeviceState which, uint32_t newVal, BOOL force) {
+    STORM_ASSERT(which < DeviceStates_Last);
+
     uint32_t current = this->m_deviceStates[which];
 
     if (current == newVal && !force) {
@@ -202,6 +204,8 @@ void CGxDeviceOpenGl::DsSet(EDeviceState which, uint32_t newVal, BOOL force) {
             break;
 
         case Ds_ActiveTexture:
+            STORM_ASSERT(newVal <= static_cast<uint32_t>(m_caps.m_numTmus));
+
             if (static_cast<uint32_t>(this->m_caps.m_numTmus) > 1) {
                 glActiveTextureARB(GL_TEXTURE0_ARB + newVal);
                 glClientActiveTextureARB(GL_TEXTURE0_ARB + newVal);
@@ -217,6 +221,8 @@ void CGxDeviceOpenGl::DsSet(EDeviceState which, uint32_t newVal, BOOL force) {
         case Ds_TexTarget0 + 5:
         case Ds_TexTarget0 + 6:
         case Ds_TexTarget0 + 7:
+            STORM_ASSERT(static_cast<uint32_t>(which - Ds_TexTarget0) == DsGet(Ds_ActiveTexture));
+
             if (static_cast<uint32_t>(which - Ds_TexTarget0) < static_cast<uint32_t>(glMaxTextureUnits)) {
                 if (current) {
                     glDisable(current);
@@ -237,6 +243,8 @@ void CGxDeviceOpenGl::DsSet(EDeviceState which, uint32_t newVal, BOOL force) {
         case Ds_TexGenS0 + 5:
         case Ds_TexGenS0 + 6:
         case Ds_TexGenS0 + 7:
+            STORM_ASSERT(static_cast<uint32_t>(which - Ds_TexGenS0) == DsGet(Ds_ActiveTexture));
+
             if (!newVal) {
                 glDisable(GL_TEXTURE_GEN_S);
             } else {
@@ -257,6 +265,8 @@ void CGxDeviceOpenGl::DsSet(EDeviceState which, uint32_t newVal, BOOL force) {
         case Ds_TexGenT0 + 5:
         case Ds_TexGenT0 + 6:
         case Ds_TexGenT0 + 7:
+            STORM_ASSERT(static_cast<uint32_t>(which - Ds_TexGenT0) == DsGet(Ds_ActiveTexture));
+
             if (!newVal) {
                 glDisable(GL_TEXTURE_GEN_T);
             } else {
@@ -277,6 +287,8 @@ void CGxDeviceOpenGl::DsSet(EDeviceState which, uint32_t newVal, BOOL force) {
         case Ds_TexGenR0 + 5:
         case Ds_TexGenR0 + 6:
         case Ds_TexGenR0 + 7:
+            STORM_ASSERT(static_cast<uint32_t>(which - Ds_TexGenR0) == DsGet(Ds_ActiveTexture));
+
             if (!newVal) {
                 glDisable(GL_TEXTURE_GEN_R);
             } else {
@@ -297,6 +309,8 @@ void CGxDeviceOpenGl::DsSet(EDeviceState which, uint32_t newVal, BOOL force) {
         case Ds_TexGenQ0 + 5:
         case Ds_TexGenQ0 + 6:
         case Ds_TexGenQ0 + 7:
+            STORM_ASSERT(static_cast<uint32_t>(which - Ds_TexGenQ0) == DsGet(Ds_ActiveTexture));
+
             if (!newVal) {
                 glDisable(GL_TEXTURE_GEN_Q);
             } else {
@@ -317,6 +331,8 @@ void CGxDeviceOpenGl::DsSet(EDeviceState which, uint32_t newVal, BOOL force) {
         case Ds_ColorOp0 + 5:
         case Ds_ColorOp0 + 6:
         case Ds_ColorOp0 + 7:
+            STORM_ASSERT(static_cast<uint32_t>(which - Ds_ColorOp0) == DsGet(Ds_ActiveTexture));
+
             if (static_cast<uint32_t>(which - Ds_ColorOp0) < static_cast<uint32_t>(glMaxTextureUnits)) {
                 if (glARBTextureEnvCombine) {
                     glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_COMBINE_ARB);
@@ -341,6 +357,8 @@ void CGxDeviceOpenGl::DsSet(EDeviceState which, uint32_t newVal, BOOL force) {
         case Ds_AlphaOp0 + 5:
         case Ds_AlphaOp0 + 6:
         case Ds_AlphaOp0 + 7:
+            STORM_ASSERT(static_cast<uint32_t>(which - Ds_AlphaOp0) == DsGet(Ds_ActiveTexture));
+
             if (static_cast<uint32_t>(which - Ds_AlphaOp0) < static_cast<uint32_t>(glMaxTextureUnits) && glARBTextureEnvCombine) {
                 glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_COMBINE_ARB);
                 glTexEnvf(GL_TEXTURE_ENV, GL_ALPHA_SCALE, s_texEnvOps[newVal].m_scale);
@@ -358,15 +376,15 @@ void CGxDeviceOpenGl::DsSet(EDeviceState which, uint32_t newVal, BOOL force) {
         case Ds_VertexArray0 + 3:
         case Ds_VertexArray0 + 4:
         case Ds_VertexArray0 + 5:
-        case Ds_TexCoordArray0 + 0:
-        case Ds_TexCoordArray0 + 1:
-        case Ds_TexCoordArray0 + 2:
-        case Ds_TexCoordArray0 + 3:
-        case Ds_TexCoordArray0 + 4:
-        case Ds_TexCoordArray0 + 5:
-        case Ds_TexCoordArray0 + 6:
-        case Ds_TexCoordArray0 + 7:
-            if (this->m_deviceStates[Ds_VertexProgram]) {
+        case Ds_TextureArray0 + 0:
+        case Ds_TextureArray0 + 1:
+        case Ds_TextureArray0 + 2:
+        case Ds_TextureArray0 + 3:
+        case Ds_TextureArray0 + 4:
+        case Ds_TextureArray0 + 5:
+        case Ds_TextureArray0 + 6:
+        case Ds_TextureArray0 + 7:
+            if (this->DsGet(Ds_VertexProgram)) {
                 GLuint index = which - Ds_VertexArray0;
 
                 if (!newVal) {
@@ -376,6 +394,7 @@ void CGxDeviceOpenGl::DsSet(EDeviceState which, uint32_t newVal, BOOL force) {
                 }
             } else {
                 GLenum clientStates[14] = { GL_VERTEX_ARRAY, 0, 0, GL_NORMAL_ARRAY, GL_COLOR_ARRAY, GL_COLOR_ARRAY, GL_TEXTURE_COORD_ARRAY, GL_TEXTURE_COORD_ARRAY, GL_TEXTURE_COORD_ARRAY, GL_TEXTURE_COORD_ARRAY, GL_TEXTURE_COORD_ARRAY, GL_TEXTURE_COORD_ARRAY, GL_TEXTURE_COORD_ARRAY, GL_TEXTURE_COORD_ARRAY };
+                STORM_ASSERT(which < Ds_TextureArray0 || static_cast<uint32_t>(which - Ds_TextureArray0) == DsGet(Ds_ActiveTexture));
                 GLenum clientState = clientStates[which - Ds_VertexArray0];
 
                 if (!newVal) {
@@ -464,13 +483,13 @@ void CGxDeviceOpenGl::DsSet(EDeviceState which, uint32_t newVal, BOOL force) {
 
         case Ds_VertexProgram:
             if (glARBVertexProgram) {
-                for (uint32_t i = Ds_VertexArray0; i < Ds_TexCoordArray0; i++) {
+                for (uint32_t i = Ds_VertexArray0; i < Ds_TextureArray0; i++) {
                     this->DsSet(static_cast<EDeviceState>(i), 0, 0);
                 }
 
                 for (uint32_t tmu = 0; tmu < static_cast<uint32_t>(this->m_caps.m_numTmus); tmu++) {
                     this->DsSet(Ds_ActiveTexture, tmu, 0);
-                    this->DsSet(static_cast<EDeviceState>(Ds_TexCoordArray0 + tmu), 0, 0);
+                    this->DsSet(static_cast<EDeviceState>(Ds_TextureArray0 + tmu), 0, 0);
                 }
 
                 this->m_primVertexDirty = 0xFFFFFFFF;
@@ -534,6 +553,7 @@ void CGxDeviceOpenGl::DeviceOverride(EGxOverride override, uint32_t value) {
 
     switch (override) {
         case GxOverride_PixelShader:
+            STORM_ASSERT(value >= GxShPS_nvrc && value <= GxShPS_arbfp1);
             this->m_caps.m_shaderTargets[GxSh_Pixel] = value;
             break;
 
@@ -853,7 +873,7 @@ void CGxDeviceOpenGl::DestroyPoolAPI(CGxPool* pool) {
 
     if (glARBVertexBufferObject) {
         if (this->m_useVboBroker[pool->m_target][pool->m_usage]) {
-            EDeviceState state = s_bufferState[pool->m_target];
+            EDeviceState state = s_gxBufTargetToDs[pool->m_target];
 
             if (this->m_deviceStates[state] == static_cast<uint32_t>(reinterpret_cast<uintptr_t>(pool->m_apiSpecific))) {
                 this->DsSet(state, 0, 0);
@@ -868,7 +888,7 @@ void CGxDeviceOpenGl::DestroyPoolAPI(CGxPool* pool) {
         }
 
         if (this->m_useVbo[pool->m_target][pool->m_usage]) {
-            EDeviceState state = s_bufferState[pool->m_target];
+            EDeviceState state = s_gxBufTargetToDs[pool->m_target];
 
             if (this->m_deviceStates[state] == static_cast<uint32_t>(reinterpret_cast<uintptr_t>(pool->m_apiSpecific))) {
                 this->DsSet(state, 0, 0);
@@ -1004,6 +1024,8 @@ bool CGxDeviceOpenGl::QueryGetData(CGxQuery* query, uint32_t& data) {
 // VERIFY: 0de7dfcb manual
 // OFFSET: 0x0068B300
 void CGxDeviceOpenGl::CreatePoolAPI(CGxPool* pool) {
+    STORM_ASSERT(pool->m_apiSpecific == NULL);
+
     if (glARBVertexBufferObject) {
         if (this->m_useVboBroker[pool->m_target][pool->m_usage]) {
             uint32_t maxBits = 0;
@@ -1024,7 +1046,7 @@ void CGxDeviceOpenGl::CreatePoolAPI(CGxPool* pool) {
                 glGenBuffersARB(1, reinterpret_cast<GLuint*>(&pool->m_apiSpecific));
 
                 if (pool->m_apiSpecific) {
-                    this->DsSet(s_bufferState[pool->m_target], static_cast<uint32_t>(reinterpret_cast<uintptr_t>(pool->m_apiSpecific)), 0);
+                    this->DsSet(s_gxBufTargetToDs[pool->m_target], static_cast<uint32_t>(reinterpret_cast<uintptr_t>(pool->m_apiSpecific)), 0);
                     glBufferDataARB(s_glBufferTarget[pool->m_target], pool->m_size, nullptr, s_glBufferUsage[pool->m_usage]);
                 }
             }
@@ -1047,7 +1069,7 @@ void CGxDeviceOpenGl::PoolSizeSet(CGxPool* pool, uint32_t size) {
         }
 
         if (this->m_useVbo[pool->m_target][pool->m_usage]) {
-            this->DsSet(s_bufferState[pool->m_target], static_cast<uint32_t>(reinterpret_cast<uintptr_t>(pool->m_apiSpecific)), 0);
+            this->DsSet(s_gxBufTargetToDs[pool->m_target], static_cast<uint32_t>(reinterpret_cast<uintptr_t>(pool->m_apiSpecific)), 0);
             glBufferDataARB(s_glBufferTarget[pool->m_target], size, nullptr, s_glBufferUsage[pool->m_usage]);
             pool->Invalidate();
             pool->m_size = size;
@@ -1088,20 +1110,21 @@ char* CGxDeviceOpenGl::BufLock(CGxBuf* buf) {
             GLuint vbo;
             uint32_t offset;
             static_cast<CGxVboBroker*>(pool->m_apiSpecific)->SelectVbo(buf->m_size, vbo, offset);
-            this->DsSet(s_bufferState[pool->m_target], vbo, 0);
+            this->DsSet(s_gxBufTargetToDs[pool->m_target], vbo, 0);
             pool->m_mem = glMapBufferARB(s_glBufferTarget[pool->m_target], GL_WRITE_ONLY_ARB);
-            buf->m_index = offset;
+            STORM_ASSERT(pool->m_mem != NULL);
+            buf->m_base = offset;
             return static_cast<char*>(pool->m_mem) + offset;
         }
 
         if (this->m_useVbo[pool->m_target][pool->m_usage]) {
-            this->DsSet(s_bufferState[pool->m_target], static_cast<uint32_t>(reinterpret_cast<uintptr_t>(mem)), 0);
+            this->DsSet(s_gxBufTargetToDs[pool->m_target], static_cast<uint32_t>(reinterpret_cast<uintptr_t>(mem)), 0);
 
             if (pool->m_usage == GxPoolUsage_Stream) {
                 glBufferDataARB(s_glBufferTarget[pool->m_target], buf->m_size, nullptr, GL_STREAM_DRAW_ARB);
                 mem = static_cast<char*>(s_emergencyMem[pool->m_target].Lock(buf->m_size));
                 pool->m_mem = mem;
-                buf->m_index = 0;
+                buf->m_base = 0;
                 return mem;
             }
 
@@ -1117,13 +1140,13 @@ char* CGxDeviceOpenGl::BufLock(CGxBuf* buf) {
 
     if (pool->m_usage == GxPoolUsage_Stream) {
         pool->m_mem = mem;
-        buf->m_index = 0;
+        buf->m_base = 0;
         return mem;
     }
 
     if (pool->m_usage <= GxPoolUsage_Dynamic) {
         pool->m_mem = mem;
-        return mem + buf->m_index;
+        return mem + buf->m_base;
     }
 
     return nullptr;
@@ -1145,23 +1168,23 @@ void CGxDeviceOpenGl::BufData(CGxBuf* buf, const void* data, uint32_t size, uint
             GLuint vbo;
             uint32_t vboOffset;
             static_cast<CGxVboBroker*>(pool->m_apiSpecific)->SelectVbo(size, vbo, vboOffset);
-            this->DsSet(s_bufferState[pool->m_target], vbo, 0);
+            this->DsSet(s_gxBufTargetToDs[pool->m_target], vbo, 0);
             glBufferSubDataARB(s_glBufferTarget[pool->m_target], vboOffset, size, data);
-            buf->m_index = vboOffset;
+            buf->m_base = vboOffset;
             return;
         }
 
         if (this->m_useVbo[pool->m_target][pool->m_usage]) {
-            this->DsSet(s_bufferState[pool->m_target], static_cast<uint32_t>(reinterpret_cast<uintptr_t>(pool->m_apiSpecific)), 0);
+            this->DsSet(s_gxBufTargetToDs[pool->m_target], static_cast<uint32_t>(reinterpret_cast<uintptr_t>(pool->m_apiSpecific)), 0);
 
             if (pool->m_usage == GxPoolUsage_Stream) {
                 glBufferDataARB(s_glBufferTarget[pool->m_target], size, data, GL_STREAM_DRAW_ARB);
-                buf->m_index = 0;
+                buf->m_base = 0;
             } else if (pool->m_usage <= GxPoolUsage_Dynamic) {
                 if (size == static_cast<uint32_t>(pool->m_size)) {
                     glBufferDataARB(s_glBufferTarget[pool->m_target], size, data, s_glBufferUsage[pool->m_usage]);
                 } else {
-                    glBufferSubDataARB(s_glBufferTarget[pool->m_target], offset + buf->m_index, size, data);
+                    glBufferSubDataARB(s_glBufferTarget[pool->m_target], offset + buf->m_base, size, data);
                 }
             }
 
@@ -1170,10 +1193,10 @@ void CGxDeviceOpenGl::BufData(CGxBuf* buf, const void* data, uint32_t size, uint
     }
 
     if (pool->m_usage == GxPoolUsage_Stream) {
-        buf->m_index = 0;
+        buf->m_base = 0;
         memcpy(static_cast<char*>(pool->m_apiSpecific) + offset, data, size);
     } else if (pool->m_usage <= GxPoolUsage_Dynamic) {
-        memcpy(static_cast<char*>(pool->m_apiSpecific) + offset + buf->m_index, data, size);
+        memcpy(static_cast<char*>(pool->m_apiSpecific) + offset + buf->m_base, data, size);
     }
 }
 
@@ -1307,7 +1330,7 @@ int32_t CGxDeviceOpenGl::BufUnlock(CGxBuf* buf, uint32_t size) {
 
     if (glARBVertexBufferObject) {
         if (this->m_useVboBroker[pool->m_target][pool->m_usage]) {
-            static_cast<CGxVboBroker*>(pool->m_apiSpecific)->UnlockVbo(buf->m_index, size);
+            static_cast<CGxVboBroker*>(pool->m_apiSpecific)->UnlockVbo(buf->m_base, size);
             result = glUnmapBufferARB(s_glBufferTarget[pool->m_target]);
             buf->m_valid = result;
             pool->m_mem = nullptr;
@@ -1321,9 +1344,13 @@ int32_t CGxDeviceOpenGl::BufUnlock(CGxBuf* buf, uint32_t size) {
                 this->m_emergencyMem[target].Unlock();
                 result = 0;
                 this->m_intF5C = 1;
-            } else if (s_emergencyMem[target].m_lock) {
-                glBufferSubDataARB(s_glBufferTarget[target], buf->m_index, buf->m_size, s_emergencyMem[target].m_data.m_data);
-                s_emergencyMem[pool->m_target].Unlock();
+            } else {
+                STORM_ASSERT(DsGet(s_gxBufTargetToDs[pool->m_target]) == static_cast<uint32_t>(reinterpret_cast<uintptr_t>(pool->m_apiSpecific)));
+
+                if (s_emergencyMem[target].m_lock) {
+                    glBufferSubDataARB(s_glBufferTarget[target], buf->m_base, buf->m_size, s_emergencyMem[target].m_data.m_data);
+                    s_emergencyMem[pool->m_target].Unlock();
+                }
             }
 
             buf->m_valid = result;
@@ -2873,15 +2900,17 @@ void CGxDeviceOpenGl::IStateSyncIndexPtr() {
     if (glARBVertexBufferObject) {
         if (this->m_useVboBroker[pool->m_target][pool->m_usage]) {
             GLuint vbo;
-            uint32_t offset;
-            static_cast<CGxVboBroker*>(pool->m_apiSpecific)->GetLastSelectedVbo(vbo, offset);
+            uint32_t vboOffset;
+            static_cast<CGxVboBroker*>(pool->m_apiSpecific)->GetLastSelectedVbo(vbo, vboOffset);
 
-            if (this->m_deviceStates[Ds_ElementArrayBuffer] != vbo) {
+            if (this->DsGet(Ds_ElementArrayBuffer) != vbo) {
                 glBindBufferARB(GL_ELEMENT_ARRAY_BUFFER_ARB, vbo);
                 this->m_deviceStates[Ds_ElementArrayBuffer] = vbo;
             }
 
-            this->m_indexPtr = this->m_primIndexBuf->m_index;
+            STORM_ASSERT(m_primIndexBuf->m_base == vboOffset);
+
+            this->m_indexPtr = this->m_primIndexBuf->m_base;
             this->m_primIndexDirty = 0;
             return;
         }
@@ -2889,22 +2918,22 @@ void CGxDeviceOpenGl::IStateSyncIndexPtr() {
         if (this->m_useVbo[pool->m_target][pool->m_usage]) {
             GLuint name = static_cast<GLuint>(reinterpret_cast<uintptr_t>(pool->m_apiSpecific));
 
-            if (this->m_deviceStates[Ds_ElementArrayBuffer] != name) {
+            if (this->DsGet(Ds_ElementArrayBuffer) != name) {
                 glBindBufferARB(GL_ELEMENT_ARRAY_BUFFER_ARB, name);
                 this->m_deviceStates[Ds_ElementArrayBuffer] = name;
             }
 
-            this->m_indexPtr = this->m_primIndexBuf->m_index;
+            this->m_indexPtr = this->m_primIndexBuf->m_base;
             this->m_primIndexDirty = 0;
             return;
         }
     }
 
     if (buf->unk_001F) {
-        this->m_indexPtr = buf->m_index;
+        this->m_indexPtr = buf->m_base;
         this->m_primIndexDirty = 0;
     } else {
-        uintptr_t indexPtr = reinterpret_cast<uintptr_t>(pool->m_apiSpecific) + buf->m_index;
+        uintptr_t indexPtr = reinterpret_cast<uintptr_t>(pool->m_apiSpecific) + buf->m_base;
         this->m_primIndexDirty = 0;
         this->m_indexPtr = indexPtr;
     }
@@ -3072,7 +3101,7 @@ void CGxDeviceOpenGl::IStateSyncVertexPtrs() {
 
                     if (tmu < static_cast<uint32_t>(this->m_caps.m_numTmus)) {
                         this->DsSet(Ds_ActiveTexture, tmu, 0);
-                        this->DsSet(static_cast<EDeviceState>(Ds_TexCoordArray0 + tmu), 0, 0);
+                        this->DsSet(static_cast<EDeviceState>(Ds_TextureArray0 + tmu), 0, 0);
                     }
 
                     break;
@@ -3089,31 +3118,33 @@ void CGxDeviceOpenGl::IStateSyncVertexPtrs() {
 
         if (glARBVertexBufferObject && this->m_useVboBroker[pool->m_target][pool->m_usage]) {
             GLuint vbo;
-            uint32_t offset;
-            static_cast<CGxVboBroker*>(pool->m_apiSpecific)->GetLastSelectedVbo(vbo, offset);
+            uint32_t vboOffset;
+            static_cast<CGxVboBroker*>(pool->m_apiSpecific)->GetLastSelectedVbo(vbo, vboOffset);
 
-            if (this->m_deviceStates[Ds_ArrayBuffer] != vbo) {
+            if (this->DsGet(Ds_ArrayBuffer) != vbo) {
                 glBindBufferARB(GL_ARRAY_BUFFER_ARB, vbo);
                 this->m_deviceStates[Ds_ArrayBuffer] = vbo;
             }
 
-            base = buf->m_index;
+            STORM_ASSERT(vboOffset == buf->m_base);
+
+            base = buf->m_base;
         } else if (glARBVertexBufferObject && this->m_useVbo[pool->m_target][pool->m_usage]) {
             GLuint name = static_cast<GLuint>(reinterpret_cast<uintptr_t>(pool->m_apiSpecific));
 
-            if (this->m_deviceStates[Ds_ArrayBuffer] != name) {
+            if (this->DsGet(Ds_ArrayBuffer) != name) {
                 glBindBufferARB(GL_ARRAY_BUFFER_ARB, name);
                 this->m_deviceStates[Ds_ArrayBuffer] = name;
             }
 
-            base = buf->m_index;
+            base = buf->m_base;
         } else {
-            base = buf->m_index + reinterpret_cast<uintptr_t>(pool->m_apiSpecific);
+            base = buf->m_base + reinterpret_cast<uintptr_t>(pool->m_apiSpecific);
         }
 
         const GLvoid* pointer = reinterpret_cast<const GLvoid*>(base + vertexAttrib.m_offset);
 
-        if (!this->m_deviceStates[Ds_VertexProgram]) {
+        if (!this->DsGet(Ds_VertexProgram)) {
             switch (attrib) {
                 case GxVA_Position:
                     this->DsSet(Ds_VertexArray0, 1, 0);
@@ -3147,7 +3178,7 @@ void CGxDeviceOpenGl::IStateSyncVertexPtrs() {
                     if (tmu < static_cast<uint32_t>(this->m_caps.m_numTmus)) {
                         this->DsSet(Ds_ActiveTexture, tmu, 0);
                         glTexCoordPointer(s_glAttribSize[vertexAttrib.m_type], s_glAttribType[vertexAttrib.m_type], vertexAttrib.m_bufSize, pointer);
-                        this->DsSet(static_cast<EDeviceState>(Ds_TexCoordArray0 + tmu), 1, 0);
+                        this->DsSet(static_cast<EDeviceState>(Ds_TextureArray0 + tmu), 1, 0);
                     }
 
                     break;
@@ -3878,9 +3909,9 @@ void CGxDeviceOpenGl::IStateSync() {
 void CGxDeviceOpenGl::SceneClear(uint32_t mask, CImVector color) {
     glClearColor(color.r * oo255, color.g * oo255, color.b * oo255, color.a * oo255);
 
-    uint32_t depthMask = this->m_deviceStates[Ds_DepthMask];
+    uint32_t depthMask = this->DsGet(Ds_DepthMask);
     this->DsSet(Ds_DepthMask, 1, 0);
-    uint32_t colorMask = this->m_deviceStates[Ds_ColorMask];
+    uint32_t colorMask = this->DsGet(Ds_ColorMask);
     this->DsSet(Ds_ColorMask, 0xF, 0);
 
     GLbitfield bits = 0;
@@ -4015,10 +4046,15 @@ void CGxDeviceOpenGl::PrimLineWidth(float w) {
 // VERIFY: 9ddcedf6 manual
 // OFFSET: 0x0069D5D0
 void CGxDeviceOpenGl::BindTexture(CGxTex* texId, uint32_t tmu) {
+    uint32_t tmuToUse = tmu;
+
     if (tmu == kNullTmu) {
+        tmuToUse = 0;
         this->DsSet(Ds_ActiveTexture, 0, 0);
         this->IRsForceUpdate(GxRs_Texture0);
     }
+
+    STORM_ASSERT(DsGet(Ds_ActiveTexture) == tmuToUse);
 
     GLuint name = static_cast<GLuint>(reinterpret_cast<uintptr_t>(texId->m_apiSpecificData));
     glBindTexture(s_glTexTarget[texId->m_target], name);
@@ -4293,6 +4329,8 @@ void CGxDeviceOpenGl::ITexDownload(CGxTex* texId, uint32_t width, uint32_t heigh
 // VERIFY: 5a0e66a1 manual
 // OFFSET: 0x0069DE60
 void CGxDeviceOpenGl::ITexMarkAsUpdated(CGxTex* texId, uint32_t tmu) {
+    STORM_ASSERT(texId);
+
     if (!this->m_context) {
         return;
     }
@@ -4308,11 +4346,12 @@ void CGxDeviceOpenGl::ITexMarkAsUpdated(CGxTex* texId, uint32_t tmu) {
             this->ITexSetFlags(texId);
 
             if (glUnkC60498 && (texId->m_format == GxTex_Dxt1 || texId->m_format == GxTex_Dxt3 || texId->m_format == GxTex_Dxt5)) {
-                uint32_t size = width >= height ? height : width;
+                uint32_t shortEdge = width >= height ? height : width;
+                STORM_ASSERT(shortEdge >= 4);
                 uint32_t levels = 0;
 
-                while (size > 4) {
-                    size >>= 1;
+                while (shortEdge > 4) {
+                    shortEdge >>= 1;
                     levels++;
                 }
 
@@ -4525,6 +4564,7 @@ void CGxDeviceOpenGl::IShaderDeletePixel(CGxShader*& shader) {
 // OFFSET: 0x0069E970
 void CGxDeviceOpenGl::ShaderConstantsSet(EGxShTarget target, uint32_t index, const float* constants, uint32_t count) {
     if (target) {
+        STORM_ASSERT((index + count - 1) <= 255);
         ShadowConstants& shadow = CGxDevice::s_shadowConstants[0];
 
         if (shadow.dirtyMin > index) {
@@ -4549,6 +4589,7 @@ void CGxDeviceOpenGl::ShaderConstantsSet(EGxShTarget target, uint32_t index, con
         return;
     }
 
+    STORM_ASSERT((index + count - 1) <= 255);
     ShadowConstants& shadow = CGxDevice::s_shadowConstants[1];
     float* dest = &shadow.constants[index * 4];
 
@@ -4592,10 +4633,12 @@ void CGxDeviceOpenGl::ShaderConstantsSet(EGxShTarget target, uint32_t index, con
 
 // VERIFY: de631ae6 auto
 // OFFSET: 0x0069EB10
-void CGxDeviceOpenGl::IShaderCreatePixel(CGxShader* shader) {
-    uint32_t codeSize = shader->code.Count();
-    shader->loaded = 1;
-    shader->valid = 0;
+void CGxDeviceOpenGl::IShaderCreatePixel(CGxShader* sh) {
+    STORM_ASSERT(!sh->loaded);
+
+    uint32_t codeSize = sh->code.Count();
+    sh->loaded = 1;
+    sh->valid = 0;
 
     if (!codeSize) {
         return;
@@ -4608,18 +4651,22 @@ void CGxDeviceOpenGl::IShaderCreatePixel(CGxShader* shader) {
     }
 
     if (target <= GxShPS_nvts3) {
-        shader->apiSpecific = reinterpret_cast<void*>(1);
-        shader->valid = 1;
+        sh->apiSpecific = reinterpret_cast<void*>(1);
+        sh->valid = 1;
     } else if (target == GxShPS_arbfp1) {
+        STORM_ASSERT(glARBFragmentProgram);
         GLint current;
         glGetProgramivARB(GL_FRAGMENT_PROGRAM_ARB, GL_PROGRAM_BINDING_ARB, &current);
 
-        if (!shader->apiSpecific) {
-            glGenProgramsARB(1, reinterpret_cast<GLuint*>(&shader->apiSpecific));
+        if (!sh->apiSpecific) {
+            glGenProgramsARB(1, reinterpret_cast<GLuint*>(&sh->apiSpecific));
         }
 
-        glBindProgramARB(GL_FRAGMENT_PROGRAM_ARB, static_cast<GLuint>(reinterpret_cast<uintptr_t>(shader->apiSpecific)));
-        glProgramStringARB(GL_FRAGMENT_PROGRAM_ARB, GL_PROGRAM_FORMAT_ASCII_ARB, shader->code.Count() - 1, shader->code.Ptr());
+        glBindProgramARB(GL_FRAGMENT_PROGRAM_ARB, static_cast<GLuint>(reinterpret_cast<uintptr_t>(sh->apiSpecific)));
+        const char* codeStr = reinterpret_cast<const char*>(sh->code.Ptr());
+        uint32_t codeLen = sh->code.Count() - 1;
+        STORM_ASSERT(codeStr[codeLen] == '\0');
+        glProgramStringARB(GL_FRAGMENT_PROGRAM_ARB, GL_PROGRAM_FORMAT_ASCII_ARB, codeLen, codeStr);
 
         GLint errorPosition;
         glGetIntegerv(GL_PROGRAM_ERROR_POSITION_ARB, &errorPosition);
@@ -4627,17 +4674,19 @@ void CGxDeviceOpenGl::IShaderCreatePixel(CGxShader* shader) {
         GLint underNativeLimits;
         glGetProgramivARB(GL_FRAGMENT_PROGRAM_ARB, GL_PROGRAM_UNDER_NATIVE_LIMITS_ARB, &underNativeLimits);
 
-        shader->valid = errorPosition == -1 && underNativeLimits;
+        sh->valid = errorPosition == -1 && underNativeLimits;
         glBindProgramARB(GL_FRAGMENT_PROGRAM_ARB, current);
     }
 }
 
 // VERIFY: ec0a4edc auto
 // OFFSET: 0x0069EC10
-void CGxDeviceOpenGl::IShaderCreateVertex(CGxShader* shader) {
-    uint32_t codeSize = shader->code.Count();
-    shader->loaded = 1;
-    shader->valid = 0;
+void CGxDeviceOpenGl::IShaderCreateVertex(CGxShader* sh) {
+    STORM_ASSERT(!sh->loaded);
+
+    uint32_t codeSize = sh->code.Count();
+    sh->loaded = 1;
+    sh->valid = 0;
 
     if (!codeSize) {
         return;
@@ -4649,12 +4698,15 @@ void CGxDeviceOpenGl::IShaderCreateVertex(CGxShader* shader) {
             GLint current;
             glGetProgramivARB(GL_VERTEX_PROGRAM_ARB, GL_PROGRAM_BINDING_ARB, &current);
 
-            if (!shader->apiSpecific) {
-                glGenProgramsARB(1, reinterpret_cast<GLuint*>(&shader->apiSpecific));
+            if (!sh->apiSpecific) {
+                glGenProgramsARB(1, reinterpret_cast<GLuint*>(&sh->apiSpecific));
             }
 
-            glBindProgramARB(GL_VERTEX_PROGRAM_ARB, static_cast<GLuint>(reinterpret_cast<uintptr_t>(shader->apiSpecific)));
-            glProgramStringARB(GL_VERTEX_PROGRAM_ARB, GL_PROGRAM_FORMAT_ASCII_ARB, shader->code.Count() - 1, shader->code.Ptr());
+            glBindProgramARB(GL_VERTEX_PROGRAM_ARB, static_cast<GLuint>(reinterpret_cast<uintptr_t>(sh->apiSpecific)));
+            const char* codeStr = reinterpret_cast<const char*>(sh->code.Ptr());
+            uint32_t codeLen = sh->code.Count() - 1;
+            STORM_ASSERT(codeStr[codeLen] == '\0');
+            glProgramStringARB(GL_VERTEX_PROGRAM_ARB, GL_PROGRAM_FORMAT_ASCII_ARB, codeLen, codeStr);
 
             GLint errorPosition;
             glGetIntegerv(GL_PROGRAM_ERROR_POSITION_ARB, &errorPosition);
@@ -4662,19 +4714,19 @@ void CGxDeviceOpenGl::IShaderCreateVertex(CGxShader* shader) {
             GLint underNativeLimits;
             glGetProgramivARB(GL_VERTEX_PROGRAM_ARB, GL_PROGRAM_UNDER_NATIVE_LIMITS_ARB, &underNativeLimits);
 
-            shader->valid = errorPosition == -1 && underNativeLimits;
+            sh->valid = errorPosition == -1 && underNativeLimits;
             glBindProgramARB(GL_VERTEX_PROGRAM_ARB, current);
             break;
         }
 
         case GxShVS_nvvp:
         case GxShVS_nvvp2: {
-            glGenProgramsNV(1, reinterpret_cast<GLuint*>(&shader->apiSpecific));
-            glLoadProgramNV(GL_VERTEX_PROGRAM_ARB, static_cast<GLuint>(reinterpret_cast<uintptr_t>(shader->apiSpecific)), shader->code.Count() - 1, shader->code.Ptr());
+            glGenProgramsNV(1, reinterpret_cast<GLuint*>(&sh->apiSpecific));
+            glLoadProgramNV(GL_VERTEX_PROGRAM_ARB, static_cast<GLuint>(reinterpret_cast<uintptr_t>(sh->apiSpecific)), sh->code.Count() - 1, sh->code.Ptr());
 
             GLint errorPosition;
             glGetIntegerv(GL_PROGRAM_ERROR_POSITION_ARB, &errorPosition);
-            shader->valid = errorPosition == -1;
+            sh->valid = errorPosition == -1;
             break;
         }
 
@@ -5213,6 +5265,7 @@ bool CGxDeviceOpenGl::StereoEnabled() {
 }
 
 int32_t CGxDeviceOpenGl::TexStretch(CGxTex* dest, const CiRect* destRect, const CiRect* sourceRect, uint32_t level, uint32_t face) {
+    STORM_ASSERT(0 && "TODO: Add Support!");
     return 0;
 }
 

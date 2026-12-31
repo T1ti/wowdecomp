@@ -210,6 +210,7 @@ int32_t CTextureBlob::CreateTexture(CTexture* texture, CTextureBlobTexture* blob
         texture->gxTexFlags.m_filter = filter == GxTex_NearestMipNearest ? GxTex_Nearest : GxTex_Linear;
     }
 
+    STORM_ASSERT(texture->m_gxTex == NULL); // 12213: "texture->m_gxTex == __null"
     texture->m_gxTex = TextureAllocGxTex(target, width, height, 0, gxTexFormat, texture->gxTexFlags, texture, UpdateBlobTexture, dataFormat, texture->filename);
 
     if (!texture->m_gxTex) {

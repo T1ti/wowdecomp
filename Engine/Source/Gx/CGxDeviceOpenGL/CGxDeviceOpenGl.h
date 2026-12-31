@@ -34,7 +34,7 @@ class CGxDeviceOpenGl : public CGxDevice {
         Ds_ColorOp0 = 43,
         Ds_AlphaOp0 = 51,
         Ds_VertexArray0 = 59,
-        Ds_TexCoordArray0 = 65,
+        Ds_TextureArray0 = 65,
         Ds_Reserved73 = 73,
         Ds_PolygonOffsetFill = 74,
         Ds_PolygonOffset = 75,
@@ -211,6 +211,9 @@ class CGxDeviceOpenGl : public CGxDevice {
     void IXformGLModelView(const C44Matrix& gxm, C44Matrix& oglm);
     void IXformSetModelView(const C44Matrix& m);
     void IXformSetProjection(const C44Matrix& m);
+    uint32_t DsGet(EDeviceState which) const {
+        return this->m_deviceStates[which];
+    }
     void DsSet(EDeviceState which, uint32_t newVal, BOOL force);
 };
 

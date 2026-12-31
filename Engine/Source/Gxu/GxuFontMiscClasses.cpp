@@ -405,6 +405,8 @@ void TEXTURECACHEROW::EvictGlyph(CHARCODEDESC* desc) {
         glyph = this->m_glyphlist.Next(glyph);
     }
 
+    STORM_ASSERT(glyph);
+
     uint32_t freedPixels = 0;
 
     while (freedPixels < pixelsNeeded) {

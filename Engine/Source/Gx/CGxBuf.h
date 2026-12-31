@@ -11,7 +11,7 @@ struct CGxBuf : public TSLinkedNode<CGxBuf> {
     /* 000C */ uint32_t m_itemSize;
     /* 0010 */ uint32_t m_itemCount;
     /* 0014 */ uint32_t m_size;
-    /* 0018 */ uint32_t m_index;
+    /* 0018 */ uint32_t m_base;
     /* 001C */ uint8_t m_hasData;
     /* 001D */ uint8_t m_valid;
     /* 001E */ uint8_t m_dirty;

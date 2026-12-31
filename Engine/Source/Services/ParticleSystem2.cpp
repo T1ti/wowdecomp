@@ -91,16 +91,17 @@ static uint32_t PartTrackSearch(const M2Array<fixed16>& times, float t) {
     }
 
     while (1) {
-        uint32_t mid = (hi + lo) >> 1;
+        uint32_t keyIndexMid = (hi + lo) >> 1;
 
-        if (times[mid].m_value * FIXED16_TO_FLOAT <= t) {
-            lo = mid + 1;
+        if (times[keyIndexMid].m_value * FIXED16_TO_FLOAT <= t) {
+            lo = keyIndexMid + 1;
 
-            if (mid + 1 >= times.count - 1 || times[mid + 1].m_value * FIXED16_TO_FLOAT > t) {
-                return mid;
+            if (keyIndexMid + 1 >= times.count - 1 || times[keyIndexMid + 1].m_value * FIXED16_TO_FLOAT > t) {
+                return keyIndexMid;
             }
         } else {
-            hi = mid - 1;
+            STORM_ASSERT(keyIndexMid > 0);
+            hi = keyIndexMid - 1;
         }
 
         if (lo >= hi) {
@@ -112,10 +113,10 @@ static uint32_t PartTrackSearch(const M2Array<fixed16>& times, float t) {
 // VERIFY: e650aa30 manual
 // OFFSET: 0x009793B0
 // Parameter names keyTimes and nextKey from the 12213 asserts (ParticleSystem2.cpp:439/444).
-static float PartTrackKeys(const M2Array<fixed16>& keyTimes, float t, uint32_t& prevKey, uint32_t& nextKey) {
+static float PartTrackKeys(const M2Array<fixed16>& keyTimes, float t, uint32_t* prevKey, uint32_t* nextKey) {
     if (keyTimes.count == 2) {
-        prevKey = 0;
-        nextKey = 1;
+        *prevKey = 0;
+        *nextKey = 1;
         return t;
     }
 
@@ -123,25 +124,25 @@ static float PartTrackKeys(const M2Array<fixed16>& keyTimes, float t, uint32_t& 
         float mid = keyTimes[1].m_value * FIXED16_TO_FLOAT;
 
         if (t >= mid) {
-            prevKey = 1;
-            nextKey = 2;
+            *prevKey = 1;
+            *nextKey = 2;
             return (t - mid) / (1.0f - mid);
         }
 
-        prevKey = 0;
-        nextKey = 1;
+        *prevKey = 0;
+        *nextKey = 1;
         return t / mid;
     }
 
-    prevKey = PartTrackSearch(keyTimes, t);
-    nextKey = prevKey + 1;
-    STORM_ASSERT_INT(nextKey < keyTimes.count, nextKey);
+    *prevKey = PartTrackSearch(keyTimes, t);
+    *nextKey = *prevKey + 1;
+    STORM_ASSERT_INT(*nextKey < keyTimes.count, *nextKey);
 #if defined(WOWDECOMP_ASSERTIONS)
-    int32_t interpTime = keyTimes[nextKey].m_value - keyTimes[prevKey].m_value;
+    int32_t interpTime = keyTimes[*nextKey].m_value - keyTimes[*prevKey].m_value;
     STORM_ASSERT_FLOAT(interpTime > 0, interpTime * FIXED16_TO_FLOAT);
 #endif
 
-    return (t - keyTimes[prevKey].m_value * FIXED16_TO_FLOAT) / (FIXED16_TO_FLOAT * (keyTimes[nextKey].m_value - keyTimes[prevKey].m_value));
+    return (t - keyTimes[*prevKey].m_value * FIXED16_TO_FLOAT) / (FIXED16_TO_FLOAT * (keyTimes[*nextKey].m_value - keyTimes[*prevKey].m_value));
 }
 
 // VERIFY: 91ba216a auto
@@ -156,7 +157,7 @@ static C2Vector __stdcall PartTrackSample(const M2PartTrack<C2Vector>& track, fl
 
     uint32_t key0;
     uint32_t key1;
-    float blend = PartTrackKeys(track.m_times, t, key0, key1);
+    float blend = PartTrackKeys(track.m_times, t, &key0, &key1);
 
     result.x = (track.m_values[key1].x - track.m_values[key0].x) * blend + track.m_values[key0].x;
     result.y = blend * (track.m_values[key1].y - track.m_values[key0].y) + track.m_values[key0].y;
@@ -173,7 +174,7 @@ static float __stdcall PartTrackSample(const M2PartTrack<fixed16>& track, float 
 
     uint32_t key0;
     uint32_t key1;
-    float blend = PartTrackKeys(track.m_times, t, key0, key1);
+    float blend = PartTrackKeys(track.m_times, t, &key0, &key1);
 
     return blend * (FIXED16_TO_FLOAT * track.m_values[key1].m_value - track.m_values[key0].m_value * FIXED16_TO_FLOAT) + track.m_values[key0].m_value * FIXED16_TO_FLOAT;
 }
@@ -187,7 +188,7 @@ static int32_t __stdcall PartTrackSample(const M2PartTrack<uint16_t>& track, flo
 
     uint32_t key0;
     uint32_t key1;
-    float blend = PartTrackKeys(track.m_times, t, key0, key1);
+    float blend = PartTrackKeys(track.m_times, t, &key0, &key1);
 
     return static_cast<int32_t>(CMath::fint_(blend * (track.m_values[key1] - track.m_values[key0]) + track.m_values[key0]));
 }
@@ -446,7 +447,7 @@ CImVector CParticleEmitter2::InterpolateColorTrack(float t) {
 
     uint32_t key0;
     uint32_t key1;
-    float blend = PartTrackKeys(track->m_times, t, key0, key1);
+    float blend = PartTrackKeys(track->m_times, t, &key0, &key1);
 
     float r;
     float g;
@@ -972,6 +973,7 @@ int32_t CParticleEmitter2::RenderParticle(CParticle2_Model& particle, const C44M
 // OFFSET: 0x0097A990
 void CParticleEmitter2::SetParticleColors(const CImVector& color0, const CImVector& color1, const CImVector& color2) {
     STORM_ASSERT(m_particle.colorTrack != nullptr); // 12213: "m_particle.colorTrack != __null"
+    STORM_ASSERT_INT(m_particle.colorTrack->m_values.count == 3, m_particle.colorTrack->m_values.count);
 
     this->m_particle.replacementColors[0].x = color0.r;
     this->m_particle.replacementColors[0].y = color0.g;
@@ -1198,10 +1200,12 @@ void CParticleEmitter2::SetSimpleColorKeys() {
         this->m_particle.simpleKeys[1].m_deltaG = 0;
         this->m_particle.simpleKeys[1].m_deltaB = 0;
     } else if (this->m_particle.colorTrack->m_values.count == 2) {
+        STORM_ASSERT_FLOAT(m_particle.colorTrack->m_times[1].m_value == fixed16(1.0f).m_value, m_particle.colorTrack->m_times[1].m_value * FIXED16_TO_FLOAT);
         this->m_particle.simpleKeys[1].m_deltaR = static_cast<int32_t>(CMath::fint_((this->m_particle.colorTrack->m_values[1].x - this->m_particle.colorTrack->m_values[0].x) * (1.0f - this->m_particle.simpleMidTime)));
         this->m_particle.simpleKeys[1].m_deltaG = static_cast<int32_t>(CMath::fint_((this->m_particle.colorTrack->m_values[1].y - this->m_particle.colorTrack->m_values[0].y) * (1.0f - this->m_particle.simpleMidTime)));
         this->m_particle.simpleKeys[1].m_deltaB = static_cast<int32_t>(CMath::fint_((this->m_particle.colorTrack->m_values[1].z - this->m_particle.colorTrack->m_values[0].z) * (1.0f - this->m_particle.simpleMidTime)));
     } else if (this->m_particle.colorTrack->m_values.count == 3) {
+        STORM_ASSERT_FLOAT(m_particle.colorTrack->m_times[2].m_value == fixed16(1.0f).m_value, m_particle.colorTrack->m_times[2].m_value * FIXED16_TO_FLOAT);
         this->m_particle.simpleKeys[1].m_deltaR = static_cast<int32_t>(CMath::fint_(this->m_particle.colorTrack->m_values[2].x - this->m_particle.colorTrack->m_values[1].x));
         this->m_particle.simpleKeys[1].m_deltaG = static_cast<int32_t>(CMath::fint_(this->m_particle.colorTrack->m_values[2].y - this->m_particle.colorTrack->m_values[1].y));
         this->m_particle.simpleKeys[1].m_deltaB = static_cast<int32_t>(CMath::fint_(this->m_particle.colorTrack->m_values[2].z - this->m_particle.colorTrack->m_values[1].z));
@@ -1234,9 +1238,11 @@ void CParticleEmitter2::SetSimpleAlphaKeys() {
     if (this->m_particle.alphaTrack->m_values.count == 1) {
         this->m_particle.simpleKeys[1].m_deltaA = 0;
     } else if (this->m_particle.alphaTrack->m_values.count == 2) {
+        STORM_ASSERT_FLOAT(m_particle.alphaTrack->m_times[1].m_value == fixed16(1.0f).m_value, m_particle.alphaTrack->m_times[1].m_value * FIXED16_TO_FLOAT);
         int32_t delta = this->m_particle.alphaTrack->m_values[1].m_value - this->m_particle.alphaTrack->m_values[0].m_value;
         this->m_particle.simpleKeys[1].m_deltaA = static_cast<int32_t>(CMath::fint_((1.0f - this->m_particle.simpleMidTime) * (delta * FIXED16_TO_FLOAT) * 255.0f));
     } else if (this->m_particle.alphaTrack->m_values.count == 3) {
+        STORM_ASSERT_FLOAT(m_particle.alphaTrack->m_times[2].m_value == fixed16(1.0f).m_value, m_particle.alphaTrack->m_times[2].m_value * FIXED16_TO_FLOAT);
         int32_t delta = this->m_particle.alphaTrack->m_values[2].m_value - this->m_particle.alphaTrack->m_values[1].m_value;
         this->m_particle.simpleKeys[1].m_deltaA = static_cast<int32_t>(CMath::fint_(delta * FIXED16_TO_FLOAT * 255.0f));
     }
@@ -1271,8 +1277,10 @@ void CParticleEmitter2::SetSimpleScaleKeys() {
     if (track->m_values.count == 1) {
         this->m_particle.simpleKeys[1].m_deltaScale = delta;
     } else if (track->m_values.count == 2) {
+        STORM_ASSERT_FLOAT(m_particle.scaleTrack->m_times[1].m_value == fixed16(1.0f).m_value, m_particle.scaleTrack->m_times[1].m_value * FIXED16_TO_FLOAT);
         this->m_particle.simpleKeys[1].m_deltaScale = (1.0f - this->m_particle.simpleMidTime) * (track->m_values[1].x - track->m_values[0].x);
     } else if (track->m_values.count == 3) {
+        STORM_ASSERT_FLOAT(m_particle.scaleTrack->m_times[2].m_value == fixed16(1.0f).m_value, m_particle.scaleTrack->m_times[2].m_value * FIXED16_TO_FLOAT);
         delta = track->m_values[2].x - track->m_values[1].x;
         this->m_particle.simpleKeys[1].m_deltaScale = delta;
     }
@@ -1316,14 +1324,17 @@ void CParticleEmitter2::SetSimpleHeadCellKeys() {
             break;
 
         case 2:
+            STORM_ASSERT_FLOAT(m_particle.headCellTrack->m_times[1].m_value == fixed16(1.0f).m_value, m_particle.headCellTrack->m_times[1].m_value * FIXED16_TO_FLOAT);
             this->m_particle.simpleKeys[1].m_deltaHeadCell = static_cast<int32_t>(CMath::fint_((1.0f - this->m_particle.simpleMidTime) * (this->m_particle.headCellTrack->m_values[1] - this->m_particle.headCellTrack->m_values[0])));
             break;
 
         case 3:
+            STORM_ASSERT_FLOAT(m_particle.headCellTrack->m_times[2].m_value == fixed16(1.0f).m_value, m_particle.headCellTrack->m_times[2].m_value * FIXED16_TO_FLOAT);
             this->m_particle.simpleKeys[1].m_deltaHeadCell = this->m_particle.headCellTrack->m_values[2] - this->m_particle.headCellTrack->m_values[1];
             break;
 
         case 4:
+            STORM_ASSERT_FLOAT(m_particle.headCellTrack->m_times[3].m_value == fixed16(1.0f).m_value, m_particle.headCellTrack->m_times[3].m_value * FIXED16_TO_FLOAT);
             this->m_particle.simpleKeys[1].m_deltaHeadCell = this->m_particle.headCellTrack->m_values[3] - this->m_particle.headCellTrack->m_values[2];
             break;
     }
@@ -1367,14 +1378,17 @@ void CParticleEmitter2::SetSimpleTailCellKeys() {
             break;
 
         case 2:
+            STORM_ASSERT_FLOAT(m_particle.tailCellTrack->m_times[1].m_value == fixed16(1.0f).m_value, m_particle.tailCellTrack->m_times[1].m_value * FIXED16_TO_FLOAT);
             this->m_particle.simpleKeys[1].m_deltaTailCell = static_cast<int32_t>(CMath::fint_((1.0f - this->m_particle.simpleMidTime) * (this->m_particle.tailCellTrack->m_values[1] - this->m_particle.tailCellTrack->m_values[0])));
             break;
 
         case 3:
+            STORM_ASSERT_FLOAT(m_particle.tailCellTrack->m_times[2].m_value == fixed16(1.0f).m_value, m_particle.tailCellTrack->m_times[2].m_value * FIXED16_TO_FLOAT);
             this->m_particle.simpleKeys[1].m_deltaTailCell = this->m_particle.tailCellTrack->m_values[2] - this->m_particle.tailCellTrack->m_values[1];
             break;
 
         case 4:
+            STORM_ASSERT_FLOAT(m_particle.tailCellTrack->m_times[3].m_value == fixed16(1.0f).m_value, m_particle.tailCellTrack->m_times[3].m_value * FIXED16_TO_FLOAT);
             this->m_particle.simpleKeys[1].m_deltaTailCell = this->m_particle.tailCellTrack->m_values[3] - this->m_particle.tailCellTrack->m_values[2];
             break;
     }

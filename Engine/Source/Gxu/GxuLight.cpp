@@ -262,6 +262,7 @@ static void GxuLightShutdownImpl() {
 // VERIFY: 7579993a manual
 // OFFSET: 0x006BC960
 static void GxuLightUnlockImpl(CGxuLight* light) {
+    STORM_ASSERT(light->m_lockCount != 0);
     light->m_lockCount--;
     s_dirty = 1;
     light->ClearLinks();

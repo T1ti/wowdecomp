@@ -194,8 +194,9 @@ bool fequal(float a, float b) {
 
 // VERIFY: c85c4f7f manual
 // OFFSET: 0x00493B60
-uint32_t CeilToInt64(float value) {
-    return static_cast<uint32_t>(static_cast<int64_t>(value + 0.99995f));
+uint32_t CeilToInt64(float r) {
+    STORM_ASSERT(r >= 0.0f); // 12213: "r >= .0f", cmath.h:260
+    return static_cast<uint32_t>(static_cast<int64_t>(r + 0.99995f));
 }
 
 // VERIFY: dd4c8f48 manual

@@ -227,7 +227,8 @@ int32_t TextureBuildAliasPath(char* buffer, const char* fileName) {
 
 // VERIFY: a6ae9dde manual
 // OFFSET: 0x004B5280
-MipBits* GetDefaultTexture(uint32_t width, uint32_t height) {
+MipBits* GetDefaultTexture(uint32_t width, uint32_t height, EGxTexFormat format) {
+    STORM_ASSERT(format == GxTex_Argb8888);
     STORM_ASSERT(s_mipBits);
 
     MipBits* images = s_mipBits;
@@ -598,7 +599,7 @@ void ResolveMipLevel(EGxTexCommand command, uint32_t width, uint32_t height, uin
 
 // VERIFY: 30b88d54 manual
 // OFFSET: 0x004B5A00
-uint32_t LoadPredrawnMips(CTgaFile* image, const char* format, int32_t flags, MipBits* buffer) {
+uint32_t LoadPredrawnMips(CTgaFile* image, const char* filemask, int32_t flags, MipBits* buffer) {
     STORM_ASSERT(buffer);
 
     uint32_t level = 1;
@@ -616,7 +617,7 @@ uint32_t LoadPredrawnMips(CTgaFile* image, const char* format, int32_t flags, Mi
 
     do {
         char fileName[260];
-        SStrPrintf(fileName, sizeof(fileName), format, level);
+        SStrPrintf(fileName, sizeof(fileName), filemask, level);
 
         if (!SFile::FileExistsEx(fileName, onDisk)) {
             break;
@@ -799,7 +800,7 @@ void UpdateBlpTextureAsync(EGxTexCommand command, uint32_t width, uint32_t h, ui
     switch (command) {
         case GxTex_Lock:
             if (!s_pumping && !LoadBlpWithAlias(texture->filename, texture->flags & CTexture::FLAGS::DIRECT_ACCESS, &s_mipBits)) {
-                GetDefaultTexture(width, h);
+                GetDefaultTexture(width, h, GxTex_Argb8888);
                 GetGlobalStatusObj().Add(STATUS_ERROR, "Texture %s not loaded -- replaced with default.\n", texture->filename);
             }
 
@@ -1758,7 +1759,7 @@ void UpdateTgaTexture(EGxTexCommand command, uint32_t width, uint32_t height, ui
                 *extension = '\0';
 
                 if (!result) {
-                    GetDefaultTexture(width, height);
+                    GetDefaultTexture(width, height, GxTex_Argb8888);
                     GetGlobalStatusObj().Add(STATUS_ERROR, "Texture %s not loaded -- replaced with default.\n", texture->filename);
                 }
             }

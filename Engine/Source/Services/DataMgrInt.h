@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include "Engine/Source/Base/Handle.h"
+#include "Engine/Source/Services/Types.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Storm/H/stpl.h"
 
@@ -77,6 +78,10 @@ class CDataMgr : public CHandleObject {
     }
 
     private:
+    // The setters' assertions read m_managedArray.
+    friend void DataMgrSetCoord(HDATAMGR mgr, uint32_t fieldId, const C3Vector& value, uint32_t keepMask);
+    friend void DataMgrSetFloat(HDATAMGR mgr, uint32_t fieldId, float val);
+
     void InsertByPriority(CBaseManaged* data);
 
     /* 0008 */ TSFixedArray<CBaseManaged*> m_managedArray;

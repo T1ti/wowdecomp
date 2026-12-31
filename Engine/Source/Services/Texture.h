@@ -124,10 +124,10 @@ CTexture* CreateBlpSync(const char* fileName, char* extension, uint32_t flags, C
 HTEXTURE CreateBlpTexture(const char* fileName, char* extension, uint32_t flags, CGxTexFlags texFlags);
 HTEXTURE CreateTgaTexture(const char* fileName, char* extension, int32_t flags, CGxTexFlags texFlags, CStatus* status);
 void FillInSolidTexture(const CImVector& color, CTexture* texture);
-MipBits* GetDefaultTexture(uint32_t width, uint32_t height);
+MipBits* GetDefaultTexture(uint32_t width, uint32_t height, EGxTexFormat format);
 int32_t LoadBlpMips(char* fileName, char* extension, int32_t flags, MipBits** images, uint32_t* width, uint32_t* height, int32_t* opaque, uint32_t* alphaBits, PIXEL_FORMAT* pixelFormat);
 int32_t LoadBlpWithAlias(char* fileName, int32_t flags, MipBits** images);
-uint32_t LoadPredrawnMips(CTgaFile* image, const char* format, int32_t flags, MipBits* images);
+uint32_t LoadPredrawnMips(CTgaFile* image, const char* filemask, int32_t flags, MipBits* images);
 int32_t LoadTgaMips(char* fileName, char* extension, int32_t flags, MipBits** images, uint32_t* width, uint32_t* height, EGxTexFormat* gxTexFormat, int32_t* opaque, uint32_t* alphaBits, PIXEL_FORMAT* pixelFormat);
 char* OsPathFindExtensionWithDot(const char* path);
 int32_t PumpBlpTextureAsync(CTexture* texture, void* data);

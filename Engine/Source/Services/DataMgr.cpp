@@ -98,6 +98,8 @@ void DataMgrSetCoord(HDATAMGR mgr, uint32_t fieldId, const C3Vector& value, uint
 
     STORM_ASSERT(mgr);
     CDataMgr* mgrPtr = reinterpret_cast<CDataMgr*>(mgr);
+    STORM_ASSERT(mgrPtr);
+    STORM_ASSERT(fieldId < mgrPtr->m_managedArray.Count());
     CBaseManaged* manage = mgrPtr ? mgrPtr->GetManagedField(fieldId) : nullptr;
     if (!manage || manage->GetDataTypeId() != CBaseManaged::DATA_TYPE::VECTOR3 || manage->HasFlag(CBaseManaged::READONLY)) {
         SErrSetLastError(STORM_ERROR_INVALID_PARAMETER);
@@ -115,6 +117,8 @@ void DataMgrSetFloat(HDATAMGR mgr, uint32_t fieldId, float val) {
     STORM_ASSERT_FLOAT(CMath::finite_(val), val); // 12213 DataMgr.cpp:258; parameter name from it.
     STORM_ASSERT(mgr);
     CDataMgr* mgrPtr = reinterpret_cast<CDataMgr*>(mgr);
+    STORM_ASSERT(mgrPtr);
+    STORM_ASSERT(fieldId < mgrPtr->m_managedArray.Count());
     CBaseManaged* manage = mgrPtr ? mgrPtr->GetManagedField(fieldId) : nullptr;
     if (!manage || manage->GetDataTypeId() != CBaseManaged::DATA_TYPE::FLOAT || manage->HasFlag(CBaseManaged::READONLY)) {
         SErrSetLastError(STORM_ERROR_INVALID_PARAMETER);

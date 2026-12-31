@@ -147,11 +147,11 @@ char* CGxDeviceD3d9Ex::IBufLock(CGxBuf* buf) {
         if (index + buf->m_size > static_cast<uint32_t>(pool->m_size)) {
             flags = D3DLOCK_DISCARD;
             pool->Discard();
-            buf->m_index = 0;
+            buf->m_base = 0;
             pool->m_offset = buf->m_size;
         } else {
             flags = D3DLOCK_NOOVERWRITE;
-            buf->m_index = index;
+            buf->m_base = index;
             pool->m_offset = index + buf->m_size;
         }
     } else if (pool->m_usage == GxPoolUsage_Dynamic) {
@@ -177,11 +177,11 @@ char* CGxDeviceD3d9Ex::IBufLock(CGxBuf* buf) {
 
     switch (pool->m_target) {
         case GxPoolTarget_Vertex:
-            result = static_cast<LPDIRECT3DVERTEXBUFFER9>(pool->m_apiSpecific)->Lock(buf->m_index, buf->m_size, reinterpret_cast<void**>(&data), flags);
+            result = static_cast<LPDIRECT3DVERTEXBUFFER9>(pool->m_apiSpecific)->Lock(buf->m_base, buf->m_size, reinterpret_cast<void**>(&data), flags);
             break;
 
         case GxPoolTarget_Index:
-            result = static_cast<LPDIRECT3DINDEXBUFFER9>(pool->m_apiSpecific)->Lock(buf->m_index, buf->m_size, reinterpret_cast<void**>(&data), flags);
+            result = static_cast<LPDIRECT3DINDEXBUFFER9>(pool->m_apiSpecific)->Lock(buf->m_base, buf->m_size, reinterpret_cast<void**>(&data), flags);
             break;
 
         default:
@@ -1971,7 +1971,7 @@ void CGxDeviceD3d9Ex::IStateSyncVertexPtrs() {
             this->m_d3dCurrentVertexDecl = decl;
         }
 
-        this->ISetVertexBuffer(0, static_cast<LPDIRECT3DVERTEXBUFFER9>(buf->m_pool->m_apiSpecific), buf->m_index, this->m_primVertexSize);
+        this->ISetVertexBuffer(0, static_cast<LPDIRECT3DVERTEXBUFFER9>(buf->m_pool->m_apiSpecific), buf->m_base, this->m_primVertexSize);
 
         return;
     }
@@ -2027,7 +2027,7 @@ void CGxDeviceD3d9Ex::IStateSyncVertexPtrs() {
 
     for (uint32_t stream = 0; stream < streamCount; stream++) {
         CGxBuf* buf = streamBufs[stream];
-        this->ISetVertexBuffer(stream, static_cast<LPDIRECT3DVERTEXBUFFER9>(buf->m_pool->m_apiSpecific), buf->m_index, streamStrides[stream]);
+        this->ISetVertexBuffer(stream, static_cast<LPDIRECT3DVERTEXBUFFER9>(buf->m_pool->m_apiSpecific), buf->m_base, streamStrides[stream]);
     }
 }
 
@@ -3122,12 +3122,12 @@ void CGxDeviceD3d9Ex::Draw(CGxBatch* batch, int32_t count) {
     uint32_t baseVertexIndex = 0;
 
     if (!this->m_caps.m_streamOffset) {
-        baseVertexIndex = this->m_primVertexFormatBuf[0]->m_index / this->m_primVertexFormatBuf[0]->m_itemSize;
+        baseVertexIndex = this->m_primVertexFormatBuf[0]->m_base / this->m_primVertexFormatBuf[0]->m_itemSize;
     }
 
     if (count) {
         uint32_t primCount = this->PrimCalcCount(batch->m_primType, batch->m_count);
-        this->m_d3dDevice->DrawIndexedPrimitive(s_primitiveConversion[batch->m_primType], baseVertexIndex, batch->m_minIndex, batch->m_maxIndex - batch->m_minIndex + 1, batch->m_start + (this->m_primIndexBuf->m_index >> 1), primCount);
+        this->m_d3dDevice->DrawIndexedPrimitive(s_primitiveConversion[batch->m_primType], baseVertexIndex, batch->m_minIndex, batch->m_maxIndex - batch->m_minIndex + 1, batch->m_start + (this->m_primIndexBuf->m_base >> 1), primCount);
 #ifdef WOWDECOMP_DEBUG_FEATURES
         GxPerfAdd(GxPerf_Batches, 1);
         GxPerfAdd(GxPerf_Primitives, primCount);

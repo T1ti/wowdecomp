@@ -178,6 +178,8 @@ static float GetCharacterWidth(const char* text, uint32_t flags, uint32_t code, 
 // VERIFY: 49530e5d manual
 // OFFSET: 0x006C0A60
 void* FreeTypeAlloc(FT_Memory memory, long size) {
+    STORM_ASSERT(size > 0);
+
     return SMemAlloc(size, __FILE__, __LINE__, 0);
 }
 
@@ -659,7 +661,7 @@ uint32_t InternalGetMaxCharsWithinWidth(CGxFont* face, const char* text, float f
     double pixelHeight = fontPixelHeight;
     float ratio = pixelHeight / face->GetPixelSize();
 
-    float* widthOut = widthArray;
+    float* widthIndex = widthArray;
     const char* start = text;
 
     while (*text && numBytes) {
@@ -724,12 +726,12 @@ uint32_t InternalGetMaxCharsWithinWidth(CGxFont* face, const char* text, float f
             float scaled = ratio * width;
 
             if (unscaled) {
-                *widthOut = scaled;
+                *widthIndex = scaled;
             } else {
-                *widthOut = scaled / g_widthPixels;
+                *widthIndex = scaled / g_widthPixels;
             }
 
-            widthOut++;
+            widthIndex++;
         }
     }
 

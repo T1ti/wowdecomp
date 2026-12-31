@@ -19,15 +19,17 @@ static int32_t FREETYPE_RenderGlyph(FT_Face face, uint32_t code, bool monochrome
 
 // VERIFY: d81e8b25 manual
 // OFFSET: 0x006C8C60
-static void CalculateYOffset(uint32_t pixelSize, int32_t baseline, FT_Face face, uint32_t glyphHeight, int32_t* yOffsetPtr, uint32_t* glyphYStart) {
+static void CalculateYOffset(uint32_t pixelHeight, int32_t baseline, FT_Face face, uint32_t glyphHeight, int32_t* yOffsetPtr, uint32_t* glyphYStart) {
+    STORM_ASSERT(face);
     STORM_ASSERT(yOffsetPtr);
     STORM_ASSERT(glyphYStart);
+    STORM_ASSERT(pixelHeight);
     STORM_ASSERT(glyphHeight);
 
     int32_t offset = 0;
     int32_t start;
 
-    if (glyphHeight <= pixelSize) {
+    if (glyphHeight <= pixelHeight) {
         int32_t top = face->glyph->bitmap_top;
 
         if (top <= baseline) {
@@ -42,21 +44,21 @@ static void CalculateYOffset(uint32_t pixelSize, int32_t baseline, FT_Face face,
 
     start = start <= 0 ? 0 : start;
 
-    int32_t available = pixelSize - glyphHeight;
+    int32_t available = pixelHeight - glyphHeight;
 
     if (available >= start) {
         *yOffsetPtr = offset;
         *glyphYStart = start;
     } else {
-        *yOffsetPtr = pixelSize - start - glyphHeight;
-        *glyphYStart = pixelSize - glyphHeight;
+        *yOffsetPtr = pixelHeight - start - glyphHeight;
+        *glyphYStart = pixelHeight - glyphHeight;
     }
 }
 
 // VERIFY: 86715750 manual
 // OFFSET: 0x006C8CC0
-bool IGxuFontGlyphRenderGlyph(FT_Face face, uint32_t pixelSize, uint32_t code, uint32_t baseline, GLYPHBITMAPDATA* dataPtr, int32_t monochrome, uint32_t padding) {
-    if (!face || !pixelSize || !dataPtr) {
+bool IGxuFontGlyphRenderGlyph(FT_Face face, uint32_t pixelHeight, uint32_t code, uint32_t baseline, GLYPHBITMAPDATA* dataPtr, int32_t monochrome, uint32_t padding) {
+    if (!face || !pixelHeight || !dataPtr) {
         SErrSetLastError(STORM_ERROR_INVALID_PARAMETER);
         return false;
     }
@@ -70,7 +72,8 @@ bool IGxuFontGlyphRenderGlyph(FT_Face face, uint32_t pixelSize, uint32_t code, u
     }
 
     uint32_t width = face->glyph->bitmap.width;
-    uint32_t height = pixelSize >= static_cast<uint32_t>(face->glyph->bitmap.rows) ? face->glyph->bitmap.rows : pixelSize;
+    uint32_t height = pixelHeight >= static_cast<uint32_t>(face->glyph->bitmap.rows) ? face->glyph->bitmap.rows : pixelHeight;
+    STORM_ASSERT(height <= pixelHeight);
     int32_t pitch = face->glyph->bitmap.pitch;
     uint32_t size = pitch * face->glyph->bitmap.rows;
     const uint8_t* source = face->glyph->bitmap.buffer;
@@ -78,11 +81,11 @@ bool IGxuFontGlyphRenderGlyph(FT_Face face, uint32_t pixelSize, uint32_t code, u
     int32_t placeholder = 0;
 
     if (!width || !height || !source || !pitch || !size) {
-        width = (pixelSize + 3) >> 2;
-        height = pixelSize;
+        width = (pixelHeight + 3) >> 2;
+        height = pixelHeight;
 
         if (!width) {
-            width = pixelSize;
+            width = pixelHeight;
         }
 
         if (monochrome) {
@@ -91,7 +94,7 @@ bool IGxuFontGlyphRenderGlyph(FT_Face face, uint32_t pixelSize, uint32_t code, u
             dataPitch = width;
         }
 
-        size = pixelSize * dataPitch;
+        size = pixelHeight * dataPitch;
         placeholder = 1;
     }
 
@@ -117,7 +120,7 @@ bool IGxuFontGlyphRenderGlyph(FT_Face face, uint32_t pixelSize, uint32_t code, u
     dataPtr->m_glyphBearing = face->glyph->metrics.horiBearingX * (1.0 / 64.0);
 
     if (width && data && !placeholder) {
-        CalculateYOffset(pixelSize, baseline, face, height, &dataPtr->m_yOffset, &dataPtr->m_yStart);
+        CalculateYOffset(pixelHeight, baseline, face, height, &dataPtr->m_yOffset, &dataPtr->m_yStart);
     }
 
     return true;

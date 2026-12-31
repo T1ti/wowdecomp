@@ -121,7 +121,7 @@ float fclamp(float value, float min, float max);
 bool fequal(float a, float b);
 int32_t fequalz(float a, float b, float z);
 int32_t fnotequalz(float a, float b, float z);
-uint32_t CeilToInt64(float value);
+uint32_t CeilToInt64(float r);
 int32_t FloatToInt64(float value);
 void ClampInPlace(float& value, float min, float max);
 bool fnotequal(float a, float b);
