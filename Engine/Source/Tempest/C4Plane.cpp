@@ -25,9 +25,6 @@ void C4Plane::From3Pos(const C3Vector& p0, const C3Vector& p1, const C3Vector& p
     this->n.y = fz * ex - ez * fx;
     this->n.z = ey * fx - ex * fy;
 
-    float scale = 1.0f / CMath::sqrt_(this->n.z * this->n.z + this->n.y * this->n.y + this->n.x * this->n.x);
-    this->n.x = this->n.x * scale;
-    this->n.y = this->n.y * scale;
-    this->n.z = scale * this->n.z;
+    this->n.Normalize();
     this->d = -(this->n.z * p0.z + this->n.x * p0.x + this->n.y * p0.y);
 }

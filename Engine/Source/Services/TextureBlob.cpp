@@ -105,7 +105,7 @@ CTextureBlob* CTextureBlob::FindBlob(const char* fileName) {
 // VERIFY: 28ffc9a7 auto
 // OFFSET: 0x004C02F0
 CTextureBlobTexture* CTextureBlob::GetTexture(const char* fileName) {
-    if (!s_textureBlobList.Head()) {
+    if (s_textureBlobList.IsEmpty()) {
         return nullptr;
     }
 
@@ -194,7 +194,7 @@ void CTextureBlob::UnloadAll() {
         s_textureBlobList.DeleteNode(blob);
         blob = next;
     }
-    STORM_ASSERT(s_textureBlobList.Head() == nullptr); // 12213: "s_textureBlobList.Head() == __null"
+    STORM_ASSERT(s_textureBlobList.IsEmpty()); // 12213: "s_textureBlobList.Head() == __null"
     STORM_ASSERT(s_textureBlobTextureHash.Head() == nullptr); // 12213: "s_textureBlobTextureHash.Head() == __null"
 }
 

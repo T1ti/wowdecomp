@@ -201,7 +201,7 @@ int32_t CSimpleSlider::GetScriptMetaTable() {
 // VERIFY: d8c76476 auto
 // OFFSET: 0x0096BF00
 bool CSimpleSlider::IsA(int32_t type) {
-    return type == CSimpleSlider::s_objectType || type == CSimpleFrame::s_objectType || type == CScriptRegion::s_objectType || type == CScriptObject::s_objectType;
+    return type == CSimpleSlider::s_objectType || CSimpleFrame::IsA(type);
 }
 
 // VERIFY: 6fe163ff auto
@@ -256,7 +256,7 @@ void CSimpleSlider::SetValue(float value) {
     value = maxValue < value + this->m_valueStep ? maxValue : value;
     value = value - this->m_valueStep < this->m_baseValue ? this->m_baseValue : value;
 
-    if (this->m_valueSet && fabsf(value - this->m_value) < FEQUAL_EPSILON) {
+    if (this->m_valueSet && fequal(value, this->m_value)) {
         return;
     }
 
@@ -278,7 +278,7 @@ void CSimpleSlider::SetValueStep(float step) {
 
     step = std::max(step, FLT_EPSILON);
 
-    if (fabsf(step - this->m_valueStep) < FEQUAL_EPSILON) {
+    if (fequal(step, this->m_valueStep)) {
         return;
     }
 
@@ -359,7 +359,7 @@ void CSimpleSlider::SetMinMaxValues(float min, float max) {
 
     float range = max - min;
 
-    if (this->m_rangeSet && fabsf(range - this->m_range) < FEQUAL_EPSILON && fabsf(this->m_baseValue - min) < FEQUAL_EPSILON) {
+    if (this->m_rangeSet && fequal(range, this->m_range) && fequal(this->m_baseValue, min)) {
         return;
     }
 

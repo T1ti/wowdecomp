@@ -257,10 +257,7 @@ C33Matrix C33Matrix::Rotation(float angle, const C3Vector& axis, bool normalized
     C3Vector axis_ = axis;
 
     if (!normalized) {
-        float scale = 1.0f / CMath::sqrt_(axis_.z * axis_.z + axis_.y * axis_.y + axis_.x * axis_.x);
-        axis_.x = axis_.x * scale;
-        axis_.y = axis_.y * scale;
-        axis_.z = axis_.z * scale;
+        axis_.Normalize();
     }
 
     STORM_ASSERT(CMath::fequal_(axis_.Mag(), 1.0f));

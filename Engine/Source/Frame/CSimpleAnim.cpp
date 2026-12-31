@@ -362,13 +362,13 @@ CSimpleAnim::~CSimpleAnim() {
 // VERIFY: 0e40cb2a auto
 // OFFSET: 0x00498CB0
 bool CSimpleAnim::IsA(int32_t type) {
-    return type == CSimpleAnim::s_objectType || type == CScriptObject::s_objectType;
+    return type == CSimpleAnim::s_objectType || CScriptObject::IsA(type);
 }
 
 // VERIFY: 0489e386 auto
 // OFFSET: 0x00498CE0
 bool CSimpleAnim::IsA(const char* typeName) {
-    return !SStrCmpI(typeName, CSimpleAnim::s_objectTypeName, STORM_MAX_STR) || !SStrCmpI(typeName, CScriptObject::s_objectTypeName, STORM_MAX_STR);
+    return !SStrCmpI(typeName, CSimpleAnim::s_objectTypeName, STORM_MAX_STR) || CScriptObject::IsA(typeName);
 }
 
 // VERIFY: 80ff8422 auto
@@ -708,13 +708,13 @@ int32_t CSimpleAlphaAnim::GetObjectType() {
 // VERIFY: 5e0d6557 auto
 // OFFSET: 0x00499670
 bool CSimpleAlphaAnim::IsA(int32_t type) {
-    return type == CSimpleAlphaAnim::s_objectType || type == CSimpleAnim::s_objectType || type == CScriptObject::s_objectType;
+    return type == CSimpleAlphaAnim::s_objectType || CSimpleAnim::IsA(type);
 }
 
 // VERIFY: b32b8c67 auto
 // OFFSET: 0x004996A0
 bool CSimpleAlphaAnim::IsA(const char* typeName) {
-    return !SStrCmpI(typeName, CSimpleAlphaAnim::s_objectTypeName, STORM_MAX_STR) || !SStrCmpI(typeName, CSimpleAnim::s_objectTypeName, STORM_MAX_STR) || !SStrCmpI(typeName, CScriptObject::s_objectTypeName, STORM_MAX_STR);
+    return !SStrCmpI(typeName, CSimpleAlphaAnim::s_objectTypeName, STORM_MAX_STR) || CSimpleAnim::IsA(typeName);
 }
 
 // VERIFY: 76fd86c5 auto
@@ -1015,7 +1015,7 @@ TSList<SIMPLEANIMNODE, TSGetLink<SIMPLEANIMNODE> >* CSimpleAnimGroup::FindAnimLi
         uint32_t middle = static_cast<uint32_t>(high + low) >> 1;
         TSList<SIMPLEANIMNODE, TSGetLink<SIMPLEANIMNODE> >* list = this->m_animLists[middle];
 
-        if (list->Head()) {
+        if (!list->IsEmpty()) {
             int32_t listOrder = list->Head()->m_anim->m_order;
 
             if (listOrder < order) {
@@ -1131,13 +1131,13 @@ CScriptObject* CSimpleAnimGroup::GetScriptObjectParent() {
 // VERIFY: 43ebb9ad auto
 // OFFSET: 0x00499FC0
 bool CSimpleAnimGroup::IsA(int32_t type) {
-    return type == CSimpleAnimGroup::s_objectType || type == CScriptObject::s_objectType;
+    return type == CSimpleAnimGroup::s_objectType || CScriptObject::IsA(type);
 }
 
 // VERIFY: 66a44196 auto
 // OFFSET: 0x00499FF0
 bool CSimpleAnimGroup::IsA(const char* typeName) {
-    return !SStrCmpI(typeName, CSimpleAnimGroup::s_objectTypeName, STORM_MAX_STR) || !SStrCmpI(typeName, CScriptObject::s_objectTypeName, STORM_MAX_STR);
+    return !SStrCmpI(typeName, CSimpleAnimGroup::s_objectTypeName, STORM_MAX_STR) || CScriptObject::IsA(typeName);
 }
 
 // VERIFY: dc9c3f61 auto
@@ -1302,7 +1302,7 @@ CSimpleAnimGroup::~CSimpleAnimGroup() {
 // VERIFY: 107e34e8 manual
 // OFFSET: 0x0049A8F0
 bool CSimpleAnimGroup::Play() {
-    if (!this->m_animations.Head()) {
+    if (this->m_animations.IsEmpty()) {
         return false;
     }
 
@@ -1517,7 +1517,7 @@ void CSimpleAnimGroup::Stop(bool requested) {
 void CSimpleAnimGroup::SortAnimations() {
     this->Stop(false);
 
-    if (!this->m_animations.Head()) {
+    if (this->m_animations.IsEmpty()) {
         for (uint32_t i = 0; i < this->m_animLists.Count(); i++) {
             this->m_animLists[i]->Clear();
             delete this->m_animLists[i];
@@ -1694,7 +1694,7 @@ bool CSimpleAnimGroup::RemoveAnimListNode(TSList<SIMPLEANIMNODE, TSGetLink<SIMPL
         if (node->m_anim == anim) {
             list->DeleteNode(node);
 
-            if (!list->Head()) {
+            if (list->IsEmpty()) {
                 this->SortAnimations();
             }
 
@@ -1874,13 +1874,13 @@ int32_t CSimpleControlPoint::GetObjectType() {
 // VERIFY: 387d7ed2 auto
 // OFFSET: 0x00498740
 bool CSimpleControlPoint::IsA(int32_t type) {
-    return type == CSimpleControlPoint::s_objectType || type == CScriptObject::s_objectType;
+    return type == CSimpleControlPoint::s_objectType || CScriptObject::IsA(type);
 }
 
 // VERIFY: c865c60a auto
 // OFFSET: 0x00498770
 bool CSimpleControlPoint::IsA(const char* typeName) {
-    return !SStrCmpI(typeName, CSimpleControlPoint::s_objectTypeName, STORM_MAX_STR) || !SStrCmpI(typeName, CScriptObject::s_objectTypeName, STORM_MAX_STR);
+    return !SStrCmpI(typeName, CSimpleControlPoint::s_objectTypeName, STORM_MAX_STR) || CScriptObject::IsA(typeName);
 }
 
 // VERIFY: 70589995 auto
@@ -2043,13 +2043,13 @@ int32_t CSimplePathAnim::GetObjectType() {
 // VERIFY: efbd8198 auto
 // OFFSET: 0x00499940
 bool CSimplePathAnim::IsA(int32_t type) {
-    return type == CSimplePathAnim::s_objectType || type == CSimpleAnim::s_objectType || type == CScriptObject::s_objectType;
+    return type == CSimplePathAnim::s_objectType || CSimpleAnim::IsA(type);
 }
 
 // VERIFY: 7c5c147c auto
 // OFFSET: 0x00499970
 bool CSimplePathAnim::IsA(const char* typeName) {
-    return !SStrCmpI(typeName, CSimplePathAnim::s_objectTypeName, STORM_MAX_STR) || !SStrCmpI(typeName, CSimpleAnim::s_objectTypeName, STORM_MAX_STR) || !SStrCmpI(typeName, CScriptObject::s_objectTypeName, STORM_MAX_STR);
+    return !SStrCmpI(typeName, CSimplePathAnim::s_objectTypeName, STORM_MAX_STR) || CSimpleAnim::IsA(typeName);
 }
 
 // VERIFY: 932c67c7 auto
@@ -2349,7 +2349,7 @@ void CSimplePathAnim::LoadXML_ControlPoint(XMLNode* node, CStatus* status) {
 void CSimplePathAnim::BuildSpline() {
     this->Stop(false);
 
-    if (!this->m_controlPoints.Head()) {
+    if (this->m_controlPoints.IsEmpty()) {
         this->m_sortedPoints.Clear();
         return;
     }
@@ -2495,13 +2495,13 @@ int32_t CSimpleRotationAnim::GetObjectType() {
 // VERIFY: 1314989f auto
 // OFFSET: 0x00498EC0
 bool CSimpleRotationAnim::IsA(int32_t type) {
-    return type == CSimpleRotationAnim::s_objectType || type == CSimpleAnim::s_objectType || type == CScriptObject::s_objectType;
+    return type == CSimpleRotationAnim::s_objectType || CSimpleAnim::IsA(type);
 }
 
 // VERIFY: 2bc3e3cb auto
 // OFFSET: 0x00498EF0
 bool CSimpleRotationAnim::IsA(const char* typeName) {
-    return !SStrCmpI(typeName, CSimpleRotationAnim::s_objectTypeName, STORM_MAX_STR) || !SStrCmpI(typeName, CSimpleAnim::s_objectTypeName, STORM_MAX_STR) || !SStrCmpI(typeName, CScriptObject::s_objectTypeName, STORM_MAX_STR);
+    return !SStrCmpI(typeName, CSimpleRotationAnim::s_objectTypeName, STORM_MAX_STR) || CSimpleAnim::IsA(typeName);
 }
 
 // VERIFY: eb41dcd6 auto
@@ -2592,13 +2592,13 @@ int32_t CSimpleScaleAnim::GetObjectType() {
 // VERIFY: d7142d24 auto
 // OFFSET: 0x00498F70
 bool CSimpleScaleAnim::IsA(int32_t type) {
-    return type == CSimpleScaleAnim::s_objectType || type == CSimpleAnim::s_objectType || type == CScriptObject::s_objectType;
+    return type == CSimpleScaleAnim::s_objectType || CSimpleAnim::IsA(type);
 }
 
 // VERIFY: 0caaa318 auto
 // OFFSET: 0x00498FA0
 bool CSimpleScaleAnim::IsA(const char* typeName) {
-    return !SStrCmpI(typeName, CSimpleScaleAnim::s_objectTypeName, STORM_MAX_STR) || !SStrCmpI(typeName, CSimpleAnim::s_objectTypeName, STORM_MAX_STR) || !SStrCmpI(typeName, CScriptObject::s_objectTypeName, STORM_MAX_STR);
+    return !SStrCmpI(typeName, CSimpleScaleAnim::s_objectTypeName, STORM_MAX_STR) || CSimpleAnim::IsA(typeName);
 }
 
 // VERIFY: b62e6600 auto
@@ -2731,13 +2731,13 @@ int32_t CSimpleTranslationAnim::GetObjectType() {
 // VERIFY: 2d763647 auto
 // OFFSET: 0x00498E10
 bool CSimpleTranslationAnim::IsA(int32_t type) {
-    return type == CSimpleTranslationAnim::s_objectType || type == CSimpleAnim::s_objectType || type == CScriptObject::s_objectType;
+    return type == CSimpleTranslationAnim::s_objectType || CSimpleAnim::IsA(type);
 }
 
 // VERIFY: 700dd37a auto
 // OFFSET: 0x00498E40
 bool CSimpleTranslationAnim::IsA(const char* typeName) {
-    return !SStrCmpI(typeName, CSimpleTranslationAnim::s_objectTypeName, STORM_MAX_STR) || !SStrCmpI(typeName, CSimpleAnim::s_objectTypeName, STORM_MAX_STR) || !SStrCmpI(typeName, CScriptObject::s_objectTypeName, STORM_MAX_STR);
+    return !SStrCmpI(typeName, CSimpleTranslationAnim::s_objectTypeName, STORM_MAX_STR) || CSimpleAnim::IsA(typeName);
 }
 
 // VERIFY: d1d66ef7 auto

@@ -44,7 +44,7 @@ void CStatus::Add(const CStatus& source) {
 // VERIFY: d9203a7f manual
 // OFFSET: 0x0047C0F0
 int32_t CStatus::IsEmpty() {
-    return this->m_statusList.Head() == nullptr;
+    return this->m_statusList.IsEmpty();
 }
 
 // VERIFY: d68224ab manual

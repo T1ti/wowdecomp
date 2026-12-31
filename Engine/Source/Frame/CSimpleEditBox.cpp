@@ -2671,7 +2671,7 @@ int32_t CSimpleEditBox::GetScriptMetaTable() {
 // VERIFY: 5d8f0f26 auto
 // OFFSET: 0x00966F50
 bool CSimpleEditBox::IsA(int32_t type) {
-    return type == CSimpleEditBox::s_objectType || type == CSimpleFrame::s_objectType || type == CScriptRegion::s_objectType || type == CScriptObject::s_objectType;
+    return type == CSimpleEditBox::s_objectType || CSimpleFrame::IsA(type);
 }
 
 // VERIFY: 9f181853 auto

@@ -834,7 +834,7 @@ void* CM2Scene::EndHitTestCollisionWorld(const C3Vector& start, const C3Vector& 
             continue;
         }
 
-        C44Matrix inverse = model->m_worldTransform.Inverse(model->m_worldTransform.Determinant());
+        C44Matrix inverse = model->m_worldTransform.Inverse();
         C3Vector localStart = start * inverse;
         C3Vector localEnd = end * inverse;
 
@@ -1731,7 +1731,7 @@ int32_t CM2Scene::Animate(const C3Vector& cameraPos) {
     GxXformView(this->m_view);
     C3Vector move(-cameraPos.x, -cameraPos.y, -cameraPos.z);
     this->m_view.Translate(move);
-    this->m_viewInv = this->m_view.Inverse(this->m_view.Determinant());
+    this->m_viewInv = this->m_view.Inverse();
 #if defined(WOWDECOMP_ASSERTIONS)
     CMath::checkfloats(reinterpret_cast<const float*>(&this->m_viewInv), 16, "CM2Scene::Animate: m_viewInv", -9.9999996e24f, 9.9999996e24f); // 12213
 #endif
@@ -1960,7 +1960,7 @@ int32_t CM2Scene::Animate(const C3Vector& cameraPos) {
                         position.z = normal.z * radius + position.z;
                     }
 
-                    depth = position.y * position.y + position.x * position.x + position.z * position.z;
+                    depth = position.SquaredMag();
 
                     if (position.z < 0.0f) {
                         depth = -depth;
@@ -3200,7 +3200,7 @@ void CM2SceneRender::Draw(M2PASS pass, M2Element* elements, uint32_t* indices, u
         C44Matrix projection;
         GxXformProjNative(projection);
 
-        this->m_matrix = projection.Inverse(projection.Determinant());
+        this->m_matrix = projection.Inverse();
         this->m_matrix = this->m_matrix.Transpose();
         CShaderEffect::UpdateProjMatrix();
         CShadowCache::SetShadowMapGenericGlobal();

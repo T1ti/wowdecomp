@@ -791,7 +791,7 @@ void OsNet::TCPCONN::Send(const void* data, uint32_t bytes) {
     }
 
     const char* buffer = static_cast<const char*>(data);
-    int32_t oldOutput = this->m_outputList.Head() != nullptr;
+    int32_t oldOutput = !this->m_outputList.IsEmpty();
 
     if (!oldOutput) {
         int32_t sent = send(this->m_sock, buffer, bytes, 0);
@@ -1033,7 +1033,7 @@ void OsNet::SLTCPCONN::AddToSelectSets(NETSELECTSETS* selectSets) {
 
     selectSets->AddToSet(this, SELECTSET_R);
 
-    if (this->m_outputList.Head()) {
+    if (!this->m_outputList.IsEmpty()) {
         selectSets->AddToSet(this, SELECTSET_W);
     }
 }

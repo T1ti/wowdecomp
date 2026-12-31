@@ -572,13 +572,13 @@ int32_t CSimpleFontString::GetObjectType() {
 // VERIFY: a08564ec auto
 // OFFSET: 0x00485390
 bool CSimpleFontString::IsA(int32_t type) {
-    return type == CSimpleFontString::s_objectType || type == CScriptRegion::s_objectType || type == CScriptObject::s_objectType;
+    return type == CSimpleFontString::s_objectType || CScriptRegion::IsA(type);
 }
 
 // VERIFY: 9da7e913 auto
 // OFFSET: 0x004853C0
 bool CSimpleFontString::IsA(const char* typeName) {
-    return !SStrCmpI(typeName, CSimpleFontString::s_objectTypeName, STORM_MAX_STR) || !SStrCmpI(typeName, CScriptRegion::s_objectTypeName, STORM_MAX_STR) || !SStrCmpI(typeName, CScriptObject::s_objectTypeName, STORM_MAX_STR);
+    return !SStrCmpI(typeName, CSimpleFontString::s_objectTypeName, STORM_MAX_STR) || CScriptRegion::IsA(typeName);
 }
 
 // VERIFY: 3a930695 auto
@@ -1027,8 +1027,7 @@ void CSimpleFontString::FreeEmbeddedTextures() {
     while (!TSList<CSimpleEmbeddedTexture, TSGetExplicitLink<CSimpleEmbeddedTexture> >::IsEnd(embedded)) {
         CSimpleEmbeddedTexture* next = this->m_textures.RawNext(embedded);
         this->m_textures.UnlinkNode(embedded);
-        embedded->m_texture->m_shown = 0;
-        embedded->m_texture->HideThis();
+        embedded->m_texture->Hide();
         s_embeddedTextureStorage.LinkToTail(embedded);
         embedded = next;
     }
@@ -1402,7 +1401,7 @@ void CSimpleFontString::AddShadow(const CImVector& color, const C2Vector& offset
         C2Vector shadowOffset;
         shadowOffset.x = this->m_shadowOffset.x * this->m_layoutScale;
         shadowOffset.y = this->m_shadowOffset.y * this->m_layoutScale;
-        uint8_t alpha = this->m_parent->m_alpha * this->m_parent->m_parentAlpha / 255;
+        uint8_t alpha = this->m_parent->GetEffectiveAlpha();
         shadowColor.a = this->m_shadowColor.a * alpha / 255;
         TextBlockAddShadow(this->m_string, shadowColor, shadowOffset);
     }
@@ -1564,7 +1563,7 @@ void CSimpleFontString::OnColorChanged(bool changed) {
             C2Vector shadowOffset;
             shadowOffset.x = this->m_shadowOffset.x * this->m_layoutScale;
             shadowOffset.y = this->m_shadowOffset.y * this->m_layoutScale;
-            uint8_t alpha = this->m_parent->m_alpha * this->m_parent->m_parentAlpha / 255;
+            uint8_t alpha = this->m_parent->GetEffectiveAlpha();
             shadowColor.a = this->m_shadowColor.a * alpha / 255;
             TextBlockAddShadow(this->m_string, shadowColor, shadowOffset);
         }
@@ -1872,8 +1871,7 @@ void CSimpleFontString::LoadXML(XMLNode* node, CStatus* status) {
 
     if (hidden && *hidden) {
         if (StringToBOOL(hidden)) {
-            this->m_shown = 0;
-            this->HideThis();
+            this->Hide();
         } else {
             this->m_shown = 1;
             this->ShowThis();
@@ -2224,13 +2222,13 @@ BOOL CSimpleTexture::IsObjectLoaded() {
 // VERIFY: bced6855 auto
 // OFFSET: 0x00482C60
 bool CSimpleTexture::IsA(int32_t type) {
-    return type == CSimpleTexture::s_objectType || type == CScriptRegion::s_objectType || type == CScriptObject::s_objectType;
+    return type == CSimpleTexture::s_objectType || CScriptRegion::IsA(type);
 }
 
 // VERIFY: 3165fe90 auto
 // OFFSET: 0x00482C90
 bool CSimpleTexture::IsA(const char* typeName) {
-    return !SStrCmpI(typeName, CSimpleTexture::s_objectTypeName, STORM_MAX_STR) || !SStrCmpI(typeName, CScriptRegion::s_objectTypeName, STORM_MAX_STR) || !SStrCmpI(typeName, CScriptObject::s_objectTypeName, STORM_MAX_STR);
+    return !SStrCmpI(typeName, CSimpleTexture::s_objectTypeName, STORM_MAX_STR) || CScriptRegion::IsA(typeName);
 }
 
 // VERIFY: 465f6c7c auto
@@ -2530,8 +2528,7 @@ void CSimpleEmbeddedTexture::InitEmbeddedTexture(CSimpleFontString* string, cons
     }
 
     if (this->m_texture) {
-        this->m_texture->m_shown = 0;
-        this->m_texture->HideThis();
+        this->m_texture->Hide();
     }
 }
 
@@ -2565,8 +2562,7 @@ void CSimpleTexture::LoadXML(XMLNode* node, CStatus* status) {
 
     if (hidden && *hidden) {
         if (StringToBOOL(hidden)) {
-            this->m_shown = 0;
-            this->HideThis();
+            this->Hide();
         } else {
             this->m_shown = 1;
             this->ShowThis();
@@ -2961,7 +2957,7 @@ void CRenderBatch::QueueFontString(CSimpleFontString* string) {
         return;
     }
 
-    if (rect.maxY < 0.0f || rect.minY > 1.0f || rect.maxX < 0.0f || rect.minX > 1.0f) {
+    if (IsRectOffscreen(rect)) {
         return;
     }
 

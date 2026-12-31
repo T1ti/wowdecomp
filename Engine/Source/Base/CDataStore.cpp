@@ -400,7 +400,7 @@ CDataStore& CDataStore::GetString(char* pval, uint32_t maxChars) {
         return *this;
     }
 
-    if (this->m_read <= this->m_size) {
+    if (this->IsValid()) {
         uint32_t copied = 0;
 
         if (this->FetchRead(this->m_read, 1)) {
@@ -434,7 +434,7 @@ CDataStore& CDataStore::GetString(char* pval, uint32_t maxChars) {
         }
     }
 
-    if (this->m_read > this->m_size) {
+    if (!this->IsValid()) {
         pval[0] = '\0';
     }
 
@@ -451,7 +451,7 @@ CDataStore& CDataStore::GetArray(uint8_t* pval, uint32_t count) {
         return *this;
     }
 
-    if (this->m_read <= this->m_size) {
+    if (this->IsValid()) {
         while (count) {
             uint32_t bytes = this->m_size - this->m_read < count ? this->m_size - this->m_read : count;
             bytes = bytes < this->m_alloc ? bytes : this->m_alloc;
@@ -489,7 +489,7 @@ CDataStore& CDataStore::GetArray(uint32_t* pval, uint32_t count) {
         return *this;
     }
 
-    if (this->m_read <= this->m_size) {
+    if (this->IsValid()) {
         uint32_t remaining = count * sizeof(uint32_t);
 
         while (remaining) {

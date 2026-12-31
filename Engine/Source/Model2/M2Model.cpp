@@ -673,7 +673,7 @@ BOOL CM2Model::IsDrawable(BOOL wait, int32_t recursive) {
 void CM2Model::LinkToAsyncHeadRecursive(int32_t textures) {
     CAsyncObject* object = this->m_shared->m_asyncObject;
 
-    if (object && !object->isCurrent && !object->isRead && !object->isProcessed) {
+    if (object && object->IsPending()) {
         AsyncFileReadLinkObject(object, 1);
     }
 
@@ -2798,7 +2798,7 @@ int32_t CM2Model::GetRegionBounds(M2SkinSection* section, CAaBox& box, C44Matrix
 
     uint32_t mid = 3 - high - low;
 
-    if (fabsf(positions[low].y - positions[high].y) < FEQUAL_EPSILON) {
+    if (fequal(positions[low].y, positions[high].y)) {
         return 0;
     }
 
@@ -2829,7 +2829,7 @@ int32_t CM2Model::GetRegionBounds(M2SkinSection* section, CAaBox& box, C44Matrix
 
     mid = 3 - high - low;
 
-    if (fabsf(positions[low].x - positions[high].x) < FEQUAL_EPSILON) {
+    if (fequal(positions[low].x, positions[high].x)) {
         return 0;
     }
 

@@ -386,7 +386,7 @@ int32_t CSimpleMessageScrollFrame::GetScriptMetaTable() {
 // VERIFY: f7a01043 auto
 // OFFSET: 0x00969DE0
 bool CSimpleMessageScrollFrame::IsA(int32_t type) {
-    return type == CSimpleMessageScrollFrame::s_objectType || type == CSimpleFrame::s_objectType || type == CScriptRegion::s_objectType || type == CScriptObject::s_objectType;
+    return type == CSimpleMessageScrollFrame::s_objectType || CSimpleFrame::IsA(type);
 }
 
 // VERIFY: 651a3515 auto
@@ -436,8 +436,7 @@ void CSimpleMessageScrollFrame::OnLayerUpdate(float elapsedSec) {
             if (hide) {
                 line->isVisible = 0;
                 CSimpleFontStringRecord* string = node.string;
-                string->m_shown = 0;
-                string->HideThis();
+                string->Hide();
                 this->m_hyperlinksDirty = 1;
             }
         }
@@ -536,8 +535,7 @@ void CSimpleMessageScrollFrame::ScrollMessages(int32_t scroll) {
                     string->m_shown = 1;
                     string->ShowThis();
                 } else {
-                    string->m_shown = 0;
-                    string->HideThis();
+                    string->Hide();
                 }
 
                 height = height - lineHeight;
@@ -558,8 +556,7 @@ void CSimpleMessageScrollFrame::ScrollMessages(int32_t scroll) {
 
         for (uint32_t j = i; j < this->m_displayNodes.Count(); j++) {
             CSimpleFontStringRecord* string = this->m_displayNodes[j].string;
-            string->m_shown = 0;
-            string->HideThis();
+            string->Hide();
         }
     }
 

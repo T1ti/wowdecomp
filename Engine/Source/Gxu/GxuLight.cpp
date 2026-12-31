@@ -112,10 +112,10 @@ static void GxuLightInvalidateImpl() {
 // OFFSET: 0x006BB5E0
 float CGxuLight::CalcIntensity(const C3Vector& point, float linearAttenuation, float quadraticAttenuation) {
     C3Vector delta = point - this->m_light.m_dir;
-    float distance = CMath::sqrt_(delta.SquaredMag());
-    float dirMag = CMath::sqrt_(this->m_light.m_dirColor.SquaredMag());
+    float distance = delta.Mag();
+    float dirMag = this->m_light.m_dirColor.Mag();
     double intensity = dirMag / (distance * distance * quadraticAttenuation + distance * linearAttenuation + 1.0);
-    float ambientMag = CMath::sqrt_(this->m_light.m_ambientColor.SquaredMag());
+    float ambientMag = this->m_light.m_ambientColor.Mag();
 
     return ambientMag + intensity;
 }
@@ -139,7 +139,7 @@ void CGxuLight::ClearLinks() {
         if (this->m_light.m_flags & CGxLight::FLAGS::F_OMNI) {
             CLightList* list = link->m_list;
 
-            if (list->m_links.Head()) {
+            if (!list->m_links.IsEmpty()) {
                 s_lightGrid.Delete(list);
             }
         }
@@ -206,7 +206,7 @@ static CGxuLight* GxuLightCreateImpl() {
 // VERIFY: 442981c1 manual
 // OFFSET: 0x006BBF40
 static void GxuLightApplyImpl(float x, float y, int32_t unused, const C3Vector& viewPos, uint32_t maxLights) {
-    if (!s_lights.Head()) {
+    if (s_lights.IsEmpty()) {
         return;
     }
 
@@ -280,8 +280,8 @@ static void GxuLightUnlockImpl(CGxuLight* light) {
         return;
     }
 
-    float ambientMag = CMath::sqrt_(light->m_light.m_ambientColor.SquaredMag());
-    float dirMag = CMath::sqrt_(light->m_light.m_dirColor.SquaredMag());
+    float ambientMag = light->m_light.m_ambientColor.Mag();
+    float dirMag = light->m_light.m_dirColor.Mag();
     float radius = (dirMag + ambientMag) / 0.05f;
 
     if (light->m_light.m_linearAttenuation != 0.0f) {

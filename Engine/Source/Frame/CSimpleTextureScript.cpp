@@ -224,8 +224,7 @@ static int32_t Script_Show(lua_State* L) {
 static int32_t Script_Hide(lua_State* L) {
     CSimpleTexture* texture = static_cast<CSimpleTexture*>(FrameScript_GetObjectThis(L, CSimpleTexture::GetObjectType()));
 
-    texture->m_shown = 0;
-    texture->HideThis();
+    texture->Hide();
 
     return 0;
 }

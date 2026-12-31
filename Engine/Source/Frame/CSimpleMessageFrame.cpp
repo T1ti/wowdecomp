@@ -77,8 +77,7 @@ void CSimpleMessageFrame::SetFadeDuration(float duration) {
 void CSimpleMessageFrame::HideLineNode(CSimpleMessageFrameLineNode* node) {
     if (node->isVisible) {
         CSimpleFontString* string = node->string;
-        string->m_shown = 0;
-        string->HideThis();
+        string->Hide();
         node->timeLeft = 0.0f;
         node->fadeLeft = 0.0f;
         node->isVisible = false;
@@ -241,7 +240,7 @@ int32_t CSimpleMessageFrame::GetScriptMetaTable() {
 // VERIFY: 2b059924 auto
 // OFFSET: 0x00968640
 bool CSimpleMessageFrame::IsA(int32_t type) {
-    return type == CSimpleMessageFrame::s_objectType || type == CSimpleFrame::s_objectType || type == CScriptRegion::s_objectType || type == CScriptObject::s_objectType;
+    return type == CSimpleMessageFrame::s_objectType || CSimpleFrame::IsA(type);
 }
 
 // VERIFY: e420b1cc auto

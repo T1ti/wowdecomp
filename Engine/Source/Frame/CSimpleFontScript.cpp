@@ -273,7 +273,7 @@ int32_t CSimpleFont_SetSpacing(const char* name, CSimpleFont* font, lua_State* L
         float value = static_cast<float>(lua_tonumber(L, 2));
         float spacing = NDCToDDCWidth(value / (CoordinateGetAspectCompensation() * 1024.0f));
 
-        if (!(fabsf(spacing - font->m_spacing) < FEQUAL_EPSILON) || !(font->m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_SPACING_PRESENT)) {
+        if (fnotequal(spacing, font->m_spacing) || !(font->m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_SPACING_PRESENT)) {
             font->m_flags |= FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_SPACING_PRESENT | FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_SPACING_UPDATE;
             font->m_spacing = spacing;
         }

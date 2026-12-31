@@ -206,7 +206,7 @@ void CSimpleRegion::AddAnimAlpha(int16_t alpha) {
 // OFFSET: 0x00487D70
 void CSimpleRegion::OnColorChanged(bool changed) {
     if (this->m_parent) {
-        if ((uint8_t)(this->m_parent->m_alpha * this->m_parent->m_parentAlpha / 255) < 0xFE) {
+        if ((uint8_t)(this->m_parent->GetEffectiveAlpha()) < 0xFE) {
             if (!this->m_colorCount) {
                 this->m_alphaCount = 1;
                 this->m_colorCount = 1;
@@ -236,7 +236,7 @@ void CSimpleRegion::OnColorChanged(bool changed) {
 
         for (uint32_t i = this->m_colorCount; i; ) {
             i--;
-            this->m_colors[i].a = this->m_alphas[i] * (uint8_t)(this->m_parent->m_alpha * this->m_parent->m_parentAlpha / 255) / 255;
+            this->m_colors[i].a = this->m_alphas[i] * (uint8_t)(this->m_parent->GetEffectiveAlpha()) / 255;
         }
     }
 

@@ -38,13 +38,13 @@ CScriptObject* CScriptRegion::GetScriptObjectParent() {
 // VERIFY: 35de1b9a auto
 // OFFSET: 0x00482B50
 bool CScriptRegion::IsA(int32_t type) {
-    return type == CScriptRegion::s_objectType || type == CScriptObject::s_objectType;
+    return type == CScriptRegion::s_objectType || CScriptObject::IsA(type);
 }
 
 // VERIFY: 25d91e66 auto
 // OFFSET: 0x00482B80
 bool CScriptRegion::IsA(const char* typeName) {
-    return !SStrCmpI(typeName, CScriptRegion::s_objectTypeName, STORM_MAX_STR) || !SStrCmpI(typeName, CScriptObject::s_objectTypeName, STORM_MAX_STR);
+    return !SStrCmpI(typeName, CScriptRegion::s_objectTypeName, STORM_MAX_STR) || CScriptObject::IsA(typeName);
 }
 
 // VERIFY: 0eb6bce3 auto

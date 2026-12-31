@@ -585,7 +585,7 @@ void CGxStringBatch::RenderBatch() {
     }
 
     for (BATCHEDRENDERFONTDESC* desc = this->m_fontBatch.m_fulllist.Head(); desc; ) {
-        if (!desc->m_strings.Head()) {
+        if (desc->m_strings.IsEmpty()) {
             desc = this->m_fontBatch.DeleteNode(desc);
             continue;
         }

@@ -225,7 +225,7 @@ float CSimpleStatusBar::GetAnimValue() const {
 // VERIFY: 74ee586d auto
 // OFFSET: 0x00961980
 bool CSimpleStatusBar::IsA(int32_t type) {
-    return type == CSimpleStatusBar::s_objectType || type == CSimpleFrame::s_objectType || type == CScriptRegion::s_objectType || type == CScriptObject::s_objectType;
+    return type == CSimpleStatusBar::s_objectType || CSimpleFrame::IsA(type);
 }
 
 // VERIFY: eb1c4628 auto
@@ -309,8 +309,7 @@ void CSimpleStatusBar::OnLayerUpdate(float elapsedSec) {
 
         this->m_changed = 0;
     } else {
-        this->m_barTexture->m_shown = 0;
-        this->m_barTexture->HideThis();
+        this->m_barTexture->Hide();
         this->m_changed = 0;
     }
 }

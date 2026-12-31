@@ -1234,7 +1234,7 @@ void CHuffman::BuildTree(uint8_t hint) {
     HUFFNODE* node;
 
     while ((node = this->m_nodelist.Head()) != nullptr) {
-        this->m_nodefreelist.LinkNode(node, TSLIST_LINK_AFTER, nullptr);
+        this->m_nodefreelist.LinkToHead(node);
     }
 
     memset(this->m_symbol, 0, sizeof(this->m_symbol));

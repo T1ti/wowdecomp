@@ -181,7 +181,7 @@ void CSimpleColorSelect::RunOnColorSelectScript() {
 // VERIFY: 33027447 auto
 // OFFSET: 0x0096DE40
 bool CSimpleColorSelect::IsA(int32_t type) {
-    return type == CSimpleColorSelect::s_objectType || type == CSimpleFrame::s_objectType || type == CScriptRegion::s_objectType || type == CScriptObject::s_objectType;
+    return type == CSimpleColorSelect::s_objectType || CSimpleFrame::IsA(type);
 }
 
 // VERIFY: 6a35e770 auto

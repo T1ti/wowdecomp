@@ -501,7 +501,7 @@ void CParticleEmitter2::ProjectParticle(CParticle2& particle) {
 // VERIFY: 04d61ed6 manual
 // OFFSET: 0x00979870
 void CParticleEmitter2::CreateParticle(CParticle2& particle, float time, const C44Matrix& transform) {
-    float age = CRandom::ufloat_(this->m_random) * time;
+    float age = CRandom::ufloat_(time, this->m_random);
     float lifeSeed = CRandom::sfloat_(this->m_random);
 
     particle.m_lifeSeed = fixed16(lifeSeed);
@@ -558,7 +558,7 @@ void CParticleEmitter2::CreateParticle(CParticle2_Model& particle, float time, c
     float tumbleZ = CRandom::ufloat_(this->m_random);
     float tumbleY = CRandom::ufloat_(this->m_random);
 
-    particle.m_angularVelocity.x = CRandom::ufloat_(this->m_random) * this->m_tumbleSpanX + this->m_tumbleBaseX;
+    particle.m_angularVelocity.x = CRandom::ufloat_(this->m_tumbleSpanX, this->m_random) + this->m_tumbleBaseX;
     particle.m_angularVelocity.y = (tumbleY + 1.0f) * this->m_tumbleSpanY;
     particle.m_angularVelocity.z = (tumbleZ + 1.0f) * this->m_tumbleSpanZ;
 
@@ -2752,7 +2752,7 @@ CPlaneParticleEmitter::~CPlaneParticleEmitter() {
 // VERIFY: b135d8e8 manual
 // OFFSET: 0x009815C0
 void CPlaneParticleEmitter::CreateParticle(CParticle2& particle, float time, const C44Matrix& transform) {
-    particle.m_age = CRandom::ufloat_(this->m_random) * time;
+    particle.m_age = CRandom::ufloat_(time, this->m_random);
     particle.m_randomSeed = static_cast<uint16_t>(CRandom::uint32_(this->m_random));
 
     float heightScale = CRandom::sfloat_(this->m_random);
@@ -2778,7 +2778,7 @@ void CPlaneParticleEmitter::CreateParticle(CParticle2& particle, float time, con
         velocity.z = speed * ((cosLongitude + 1.0f - cosLongitude) * cosLatitude);
     } else {
         C3Vector direction(particle.m_position.x, particle.m_position.y, particle.m_position.z - this->m_particle.zsource);
-        float scale = speed / CMath::sqrt_(direction.y * direction.y + direction.x * direction.x + direction.z * direction.z);
+        float scale = speed / direction.Mag();
         velocity.x = direction.x * scale;
         velocity.y = direction.y * scale;
         velocity.z = scale * direction.z;
@@ -2813,10 +2813,10 @@ CSphereParticleEmitter::~CSphereParticleEmitter() {
 // VERIFY: 681f68f1 manual
 // OFFSET: 0x00981950
 void CSphereParticleEmitter::CreateParticle(CParticle2& particle, float time, const C44Matrix& transform) {
-    particle.m_age = CRandom::ufloat_(this->m_random) * time;
+    particle.m_age = CRandom::ufloat_(time, this->m_random);
     particle.m_randomSeed = static_cast<uint16_t>(CRandom::uint32_(this->m_random));
 
-    float radius = CRandom::ufloat_(this->m_random) * this->m_radiusSpan + this->m_minRadius;
+    float radius = CRandom::ufloat_(this->m_radiusSpan, this->m_random) + this->m_minRadius;
     float latitude = CRandom::sfloat_(this->m_random) * this->m_latitude;
     float longitude = CRandom::sfloat_(this->m_random) * this->m_longitude;
     float cosLatitude = cos(latitude);
@@ -2834,7 +2834,7 @@ void CSphereParticleEmitter::CreateParticle(CParticle2& particle, float time, co
 
     if (0.0f != this->m_particle.zsource) {
         direction = C3Vector(particle.m_position.x, particle.m_position.y, particle.m_position.z - this->m_particle.zsource);
-        float lengthSq = direction.y * direction.y + direction.x * direction.x + direction.z * direction.z;
+        float lengthSq = direction.SquaredMag();
 
         if (lengthSq > FEQUAL_EPSILON) {
             float scale = CMath::sqrtinv_(lengthSq);
@@ -2923,7 +2923,7 @@ void CSplineParticleEmitter::SetLongitude(float radius) {
 // VERIFY: 4df0155e manual
 // OFFSET: 0x00981D40
 void CSplineParticleEmitter::CreateParticle(CParticle2& particle, float time, const C44Matrix& transform) {
-    particle.m_age = CRandom::ufloat_(this->m_random) * time;
+    particle.m_age = CRandom::ufloat_(time, this->m_random);
     particle.m_randomSeed = static_cast<uint16_t>(CRandom::uint32_(this->m_random));
 
     float t;
@@ -2945,10 +2945,7 @@ void CSplineParticleEmitter::CreateParticle(CParticle2& particle, float time, co
             C3Vector tangent(0.0f, 0.0f, 0.0f);
             this->m_spline.Vel(t, tangent, C3Spline::EVAL_ARCLENGTH);
 
-            float scale = 1.0f / CMath::sqrt_(tangent.z * tangent.z + tangent.y * tangent.y + tangent.x * tangent.x);
-            tangent.x = tangent.x * scale;
-            tangent.y = tangent.y * scale;
-            tangent.z = scale * tangent.z;
+            tangent.Normalize();
 
             if (fabs(tangent.z + (tangent.x + tangent.y) * 0.0f) > 0.9f) {
                 up.z = 1.0f;
@@ -2969,7 +2966,7 @@ void CSplineParticleEmitter::CreateParticle(CParticle2& particle, float time, co
         }
     } else {
         C3Vector direction(particle.m_position.x, particle.m_position.y, particle.m_position.z - this->m_particle.zsource);
-        float scale = velocity.z / CMath::sqrt_(direction.y * direction.y + direction.x * direction.x + direction.z * direction.z);
+        float scale = velocity.z / direction.Mag();
         velocity = C3Vector(direction.x * scale, direction.y * scale, scale * direction.z);
     }
 

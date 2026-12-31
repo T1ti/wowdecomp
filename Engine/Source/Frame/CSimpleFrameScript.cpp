@@ -849,7 +849,7 @@ static int32_t Script_SetScale(lua_State* L) {
 static int32_t Script_GetEffectiveAlpha(lua_State* L) {
     CSimpleFrame* frame = static_cast<CSimpleFrame*>(FrameScript_GetObjectThis(L, CSimpleFrame::GetObjectType()));
 
-    uint8_t alpha = frame->m_alpha * frame->m_parentAlpha / 255;
+    uint8_t alpha = frame->GetEffectiveAlpha();
     lua_pushnumber(L, alpha / 255.0);
     return 1;
 }

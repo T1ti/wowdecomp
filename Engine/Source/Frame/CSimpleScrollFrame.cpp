@@ -162,7 +162,7 @@ CSimpleScrollFrame::~CSimpleScrollFrame() {
 // VERIFY: 9fdd996a auto
 // OFFSET: 0x0096B250
 bool CSimpleScrollFrame::IsA(int32_t type) {
-    return type == CSimpleScrollFrame::s_objectType || type == CSimpleFrame::s_objectType || type == CScriptRegion::s_objectType || type == CScriptObject::s_objectType;
+    return type == CSimpleScrollFrame::s_objectType || CSimpleFrame::IsA(type);
 }
 
 // VERIFY: 8a8d8651 auto
@@ -244,7 +244,7 @@ void CSimpleScrollFrame::UpdateScrollChildRect(float w, float h) {
     float rangeY = rect.maxY - rect.minY - h;
     this->m_scrollRange.y = (rangeY > 0.0f ? rangeY : 0.0f) * scale;
 
-    if (!(fabsf(this->m_scrollRange.x - lastRange.x) < FEQUAL8_EPSILON) || !(fabsf(this->m_scrollRange.y - lastRange.y) < FEQUAL8_EPSILON)) {
+    if (CMath::fnotequal8_(this->m_scrollRange.x, lastRange.x) || CMath::fnotequal8_(this->m_scrollRange.y, lastRange.y)) {
         this->RunOnScrollRangeChangedScript();
     }
 }

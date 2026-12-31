@@ -615,7 +615,7 @@ int32_t CSimpleTop::OnMouseWheel(const void* data, void* param) {
     C2Vector pt;
     CSimpleTop::s_eventTime = mouseData->time;
     evt.id = EVENT_MOUSE_WHEEL;
-    NDCToDDC(top->m_mousePosition.x, top->m_mousePosition.y, &pt.x, &pt.y);
+    top->GetCursorPosition(pt);
 
     for (int32_t strata = FRAME_STRATA_TOOLTIP; strata >= 0; strata--) {
         if (handled) {
@@ -819,7 +819,7 @@ void CSimpleTop::CompressStrata(int32_t strata) {
     uint32_t level = 0;
 
     while (level < topLevel) {
-        int32_t used = this->m_strata[strata]->levels[level]->frames.Head() != nullptr;
+        int32_t used = !this->m_strata[strata]->levels[level]->frames.IsEmpty();
 
         if (!used) {
             for (CSimpleFrame* frame = this->m_frames.Head(); frame; frame = this->m_frames.Next(frame)) {

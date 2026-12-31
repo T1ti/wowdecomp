@@ -25,7 +25,7 @@ int32_t CSimpleFontStringAttributes::SetFont(const char* fontName, float fontHei
         return 0;
     }
 
-    if (this->m_font.m_str && !SStrCmpI(fontName, this->m_font.m_str, STORM_MAX_STR) && fabsf(fontHeight - this->m_fontHeight) < FEQUAL_EPSILON && fontFlags == this->m_fontFlags) {
+    if (this->m_font.m_str && !SStrCmpI(fontName, this->m_font.m_str, STORM_MAX_STR) && fequal(fontHeight, this->m_fontHeight) && fontFlags == this->m_fontFlags) {
         return 1;
     }
 

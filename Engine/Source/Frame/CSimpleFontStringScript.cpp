@@ -168,8 +168,7 @@ static int32_t Script_Show(lua_State* L) {
 // OFFSET: 0x0048D200
 static int32_t Script_Hide(lua_State* L) {
     CSimpleFontString* string = static_cast<CSimpleFontString*>(FrameScript_GetObjectThis(L, CSimpleFontString::GetObjectType()));
-    string->m_shown = 0;
-    string->HideThis();
+    string->Hide();
 
     return 0;
 }

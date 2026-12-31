@@ -76,7 +76,7 @@ BOOL CSimpleModel::IsDrawable() {
 // VERIFY: 9bb9dd69 auto
 // OFFSET: 0x004E60D0
 bool CSimpleModel::IsA(int32_t type) {
-    return type == CSimpleModel::s_objectType || type == CSimpleFrame::s_objectType || type == CScriptRegion::s_objectType || type == CScriptObject::s_objectType;
+    return type == CSimpleModel::s_objectType || CSimpleFrame::IsA(type);
 }
 
 // VERIFY: 3d38f994 auto
@@ -384,7 +384,7 @@ void CSimpleModel::UpdateAlpha() {
     CM2Model* model = this->m_model;
 
     if (model) {
-        model->SetFadeAlpha(static_cast<uint8_t>(this->m_alpha * this->m_parentAlpha / 255) * ONE_OVER_255);
+        model->SetFadeAlpha(static_cast<uint8_t>(this->GetEffectiveAlpha()) * ONE_OVER_255);
     }
 }
 
@@ -516,7 +516,7 @@ void CSimpleModel::SetModel(CM2Model* model) {
     this->m_model = model;
 
     if (model) {
-        model->SetFadeAlpha(static_cast<uint8_t>(this->m_alpha * this->m_parentAlpha / 255) * ONE_OVER_255);
+        model->SetFadeAlpha(static_cast<uint8_t>(this->GetEffectiveAlpha()) * ONE_OVER_255);
         this->m_model->SetSequenceCallback(&AnimFinishedCallback, reinterpret_cast<uintptr_t>(this));
         this->m_model->m_lightingCallback = &CSimpleModel::LightingCallback;
         this->m_model->m_lightingArg = this;

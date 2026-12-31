@@ -525,7 +525,7 @@ void AsyncFileReadInitialize(uint32_t threadSleep, uint32_t handlerTimeout) {
         s_handlerTimeout = 20;
     }
 
-    EventRegisterEx(EVENT_ID_POLL, AsyncFileReadPollHandler, nullptr, EVENT_PRIORITY_NORMAL);
+    EventRegister(EVENT_ID_POLL, AsyncFileReadPollHandler);
 
     if (SFile::IsStreamingMode()) {
         EventRegisterEx(EVENT_ID_IDLE, NetQueuePromoteLocalFiles, nullptr, EVENT_PRIORITY_BELOW_NORMAL);
@@ -623,7 +623,7 @@ void AsyncFileReadDestroy() {
 
 #if defined(WOWDECOMP_ASSERTIONS)
     for (CAsyncQueue* queue = s_asyncQueueList.Head(); !s_asyncQueueList.IsEnd(queue); queue = s_asyncQueueList.RawNext(queue)) {
-        STORM_ASSERT(queue->readList.Head() == nullptr); // 12213: "queue->readList.Head() == __null"
+        STORM_ASSERT(queue->readList.IsEmpty()); // 12213: "queue->readList.Head() == __null"
     }
 #endif
 
@@ -650,7 +650,7 @@ void AsyncFileReadDestroy() {
         EventUnregisterEx(EVENT_ID_IDLE, NetQueuePromoteLocalFiles, nullptr, 2);
     }
 
-    EventUnregisterEx(EVENT_ID_POLL, AsyncFileReadPollHandler, nullptr, 0xFFFFFFFF);
+    EventUnregister(EVENT_ID_POLL, AsyncFileReadPollHandler);
 }
 
 // VERIFY: e7566958 auto
@@ -667,12 +667,12 @@ bool AsyncFileReadIsReading() {
     }
 
     for (CAsyncQueue* queue = s_asyncQueueList.Head(); !s_asyncQueueList.IsEnd(queue); queue = s_asyncQueueList.RawNext(queue)) {
-        if (queue->readList.Head()) {
+        if (!queue->readList.IsEmpty()) {
             reading = true;
         }
     }
 
-    if (s_asyncFileReadPostList.Head()) {
+    if (!s_asyncFileReadPostList.IsEmpty()) {
         reading = true;
     }
 

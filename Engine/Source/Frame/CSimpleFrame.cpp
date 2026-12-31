@@ -287,13 +287,13 @@ CSimpleFrame::~CSimpleFrame() {
 // VERIFY: bfa0f3ed auto
 // OFFSET: 0x004926C0
 bool CSimpleFrame::IsA(int32_t type) {
-    return type == CSimpleFrame::s_objectType || type == CScriptRegion::s_objectType || type == CScriptObject::s_objectType;
+    return type == CSimpleFrame::s_objectType || CScriptRegion::IsA(type);
 }
 
 // VERIFY: bb492e3f auto
 // OFFSET: 0x004926F0
 bool CSimpleFrame::IsA(const char* typeName) {
-    return !SStrCmpI(typeName, CSimpleFrame::s_objectTypeName, STORM_MAX_STR) || !SStrCmpI(typeName, CScriptRegion::s_objectTypeName, STORM_MAX_STR) || !SStrCmpI(typeName, CScriptObject::s_objectTypeName, STORM_MAX_STR);
+    return !SStrCmpI(typeName, CSimpleFrame::s_objectTypeName, STORM_MAX_STR) || CScriptRegion::IsA(typeName);
 }
 
 // VERIFY: 734071a8 auto
@@ -879,7 +879,7 @@ int32_t CSimpleFrame::TestHitRect(const C2Vector& pt) {
 
     CRect rect = scrollFrame->m_hitRect;
     CRect clip = rect &= this->m_hitRect;
-    return clip.minX <= pt.x && clip.maxX >= pt.x && clip.minY <= pt.y && clip.maxY >= pt.y;
+    return clip.IsPointInside(pt);
 }
 
 // VERIFY: 5bdccee1 auto
@@ -910,7 +910,7 @@ int32_t CSimpleFrame::GetHitRect(CRect& rect) {
 // VERIFY: a9240fc0 manual
 // OFFSET: 0x0048F8E0
 void CSimpleFrame::AddAnimAlpha(int16_t alpha) {
-    int16_t value = alpha + static_cast<uint8_t>(this->m_alpha * this->m_parentAlpha / 255);
+    int16_t value = alpha + static_cast<uint8_t>(this->GetEffectiveAlpha());
     uint8_t newAlpha;
 
     if (value > 255) {
@@ -1357,7 +1357,7 @@ void CSimpleFrame::PostLoadXML(XMLNode* node, CStatus* status) {
     if (active) {
         this->StoreAnimPosition();
         this->m_animAlpha = activeAlpha;
-        this->m_animSavedAlpha = this->m_alpha * this->m_parentAlpha / 255;
+        this->m_animSavedAlpha = this->GetEffectiveAlpha();
 
         for (CSimpleRegion* region = this->m_regions.Head(); region; region = this->m_regions.Next(region)) {
             region->AnimActivated(nullptr, 1, activeAlpha);
@@ -1711,7 +1711,7 @@ void CSimpleFrame::SetParent(CSimpleFrame* parent) {
         this->SetFrameLevel(this->m_parent->m_level + 1, 1);
         this->UpdateScale(false);
 
-        uint8_t alpha = this->m_parent->m_alpha * this->m_parent->m_parentAlpha / 255;
+        uint8_t alpha = this->m_parent->GetEffectiveAlpha();
 
         if (alpha != this->m_parentAlpha) {
             this->m_parentAlpha = alpha;
@@ -1831,7 +1831,7 @@ void CSimpleFrame::UpdateAlpha() {
         region->OnColorChanged(false);
     }
 
-    uint8_t alpha = this->m_alpha * this->m_parentAlpha / 255;
+    uint8_t alpha = this->GetEffectiveAlpha();
 
     for (SIMPLEFRAMENODE* node = this->m_children.Head(); node; node = this->m_children.Next(node)) {
         CSimpleFrame* child = node->frame;
@@ -1961,7 +1961,7 @@ void CSimpleFrame::AnimActivated(CSimpleAnimGroup* group, int32_t first, BOOL ha
 
     if (!this->m_animAlpha && hasAlpha) {
         this->m_animAlpha = 1;
-        this->m_animSavedAlpha = this->m_alpha * this->m_parentAlpha / 255;
+        this->m_animSavedAlpha = this->GetEffectiveAlpha();
     }
 
     for (SIMPLEFRAMENODE* node = this->m_children.Head(); node; node = this->m_children.Next(node)) {

@@ -487,11 +487,7 @@ float C3Spline_CatmullRom::SegLength(uint32_t seg) {
     const C3Vector& a = this->Point(seg + 1);
     const C3Vector& b = this->Point(seg + 2);
 
-    float dy = b.y - a.y;
-    float dz = b.z - a.z;
-    float dx = b.x - a.x;
-
-    return CMath::sqrt_(dx * dx + dz * dz + dy * dy);
+    return C3Vector::Distance(b, a);
 }
 
 // VERIFY: 6f5dd97e manual

@@ -52,7 +52,7 @@ int32_t CSimpleButton::GetObjectType() {
 // VERIFY: cf256644 auto
 // OFFSET: 0x009621E0
 bool CSimpleButton::IsA(int32_t type) {
-    return type == CSimpleButton::s_objectType || type == CSimpleFrame::s_objectType || type == CScriptRegion::s_objectType || type == CScriptObject::s_objectType;
+    return type == CSimpleButton::s_objectType || CSimpleFrame::IsA(type);
 }
 
 // VERIFY: 296f9512 auto
@@ -909,8 +909,7 @@ void CSimpleButton::SetButtonState(CSimpleButtonState state, int32_t stateLocked
     }
 
     if (this->m_activeTexture && (this->m_stateTextures[state] || state == BUTTONSTATE_NORMAL)) {
-        this->m_activeTexture->m_shown = 0;
-        this->m_activeTexture->HideThis();
+        this->m_activeTexture->Hide();
         this->m_activeTexture = nullptr;
     }
 

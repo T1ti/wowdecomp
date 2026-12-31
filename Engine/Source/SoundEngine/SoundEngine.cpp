@@ -1814,7 +1814,7 @@ void SEFileSound::CompleteNonBlockingLoad() {
             return;
         }
 
-        if (CMath::sqrt_(this->m_coneOrientation.SquaredMag()) < 0.0001f) {
+        if (this->m_coneOrientation.Mag() < 0.0001f) {
             this->m_coneOrientation.x = 0.0f;
             this->m_coneOrientation.y = 0.0f;
             this->m_coneOrientation.z = 1.0f;

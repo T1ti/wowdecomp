@@ -109,7 +109,7 @@ int32_t CSimpleHTML::GetScriptMetaTable() {
 // VERIFY: 7cbd791b auto
 // OFFSET: 0x0096C960
 bool CSimpleHTML::IsA(int32_t type) {
-    return type == CSimpleHTML::s_objectType || type == CSimpleFrame::s_objectType || type == CScriptRegion::s_objectType || type == CScriptObject::s_objectType;
+    return type == CSimpleHTML::s_objectType || CSimpleFrame::IsA(type);
 }
 
 // VERIFY: 5016a1a3 auto

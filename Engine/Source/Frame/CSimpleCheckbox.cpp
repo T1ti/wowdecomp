@@ -83,13 +83,13 @@ CSimpleCheckbox::~CSimpleCheckbox() {
 // VERIFY: 335846d3 auto
 // OFFSET: 0x00962260
 bool CSimpleCheckbox::IsA(int32_t type) {
-    return type == CSimpleCheckbox::s_objectType || type == CSimpleButton::s_objectType || type == CSimpleFrame::s_objectType || type == CScriptRegion::s_objectType || type == CScriptObject::s_objectType;
+    return type == CSimpleCheckbox::s_objectType || CSimpleButton::IsA(type);
 }
 
 // VERIFY: d502bdb9 auto
 // OFFSET: 0x009622A0
 bool CSimpleCheckbox::IsA(const char* typeName) {
-    return !SStrCmpI(typeName, CSimpleCheckbox::s_objectTypeName, STORM_MAX_STR) || !SStrCmpI(typeName, CSimpleButton::s_objectTypeName, STORM_MAX_STR) || CSimpleFrame::IsA(typeName);
+    return !SStrCmpI(typeName, CSimpleCheckbox::s_objectTypeName, STORM_MAX_STR) || CSimpleButton::IsA(typeName);
 }
 
 // VERIFY: 0e5dc769 manual
@@ -102,13 +102,11 @@ void CSimpleCheckbox::SetChecked(int32_t state, BOOL force) {
     this->m_checked = state;
 
     if (this->m_checkedTexture) {
-        this->m_checkedTexture->m_shown = 0;
-        this->m_checkedTexture->HideThis();
+        this->m_checkedTexture->Hide();
     }
 
     if (this->m_disabledCheckedTexture) {
-        this->m_disabledCheckedTexture->m_shown = 0;
-        this->m_disabledCheckedTexture->HideThis();
+        this->m_disabledCheckedTexture->Hide();
     }
 
     if (!this->m_checked) {

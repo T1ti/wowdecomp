@@ -1353,7 +1353,7 @@ void TextureIncreasePriority(HTEXTURE texture) {
         AsyncFile::EnterQueueLock();
         CAsyncObject* object = textureptr->asyncObject;
 
-        if (!object->isCurrent && !object->isRead && !object->isProcessed) {
+        if (object->IsPending()) {
             AsyncFileReadIncreasePriority(textureptr->asyncObject);
         }
 
@@ -1994,7 +1994,7 @@ void TextureInitialize() {
     s_currentTime = OsGetAsyncTimeMs();
     s_gxTexCacheSize = 0;
     s_gxTexCacheMaxSize = 0;
-    EventRegisterEx(EVENT_ID_POLL, TextureUpdate, nullptr, EVENT_PRIORITY_NORMAL);
+    EventRegister(EVENT_ID_POLL, TextureUpdate);
 }
 
 // VERIFY: 7711ba71 manual
@@ -2153,7 +2153,7 @@ void TextureDestroy() {
         DebugLog("TextureDestroy() found unfreed texture: %s\n", texture->filename);
     }
 
-    EventUnregisterEx(EVENT_ID_POLL, TextureUpdate, nullptr, 0xFFFFFFFF);
+    EventUnregister(EVENT_ID_POLL, TextureUpdate);
 }
 
 // VERIFY: 3e889496 manual
@@ -2344,7 +2344,7 @@ CTexture* CreateBlpAsync(char* extension, const char* fileName, uint32_t flags, 
     CAsyncObject* object = texture->asyncObject;
 
     if (0x400000 - s_asyncLoadBufferUsed < object->size) {
-        s_asyncTextureList.LinkNode(object, TSLIST_LINK_BEFORE, nullptr);
+        s_asyncTextureList.LinkToTail(object);
     } else {
         AsyncTextureProcess(object, 0);
     }

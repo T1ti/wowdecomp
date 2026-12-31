@@ -649,7 +649,7 @@ int32_t CSimpleMovieFrame::GetScriptMetaTable() {
 // VERIFY: e8219013 auto
 // OFFSET: 0x0095E800
 bool CSimpleMovieFrame::IsA(int32_t type) {
-    return type == CSimpleMovieFrame::s_objectType || type == CSimpleFrame::s_objectType || type == CScriptRegion::s_objectType || type == CScriptObject::s_objectType;
+    return type == CSimpleMovieFrame::s_objectType || CSimpleFrame::IsA(type);
 }
 
 // VERIFY: 68c5960a auto

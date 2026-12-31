@@ -146,8 +146,8 @@ void GxuXformCreateOrthoDepth(float minX, float maxX, float minY, float maxY, fl
 // VERIFY: 659431cb auto
 // OFFSET: 0x006BF6D0
 void GxuXformCalcFrustumCorners(const C44Matrix& view, const C44Matrix& proj, C3Vector* corners) {
-    C44Matrix invView = view.Inverse(view.Determinant());
-    C44Matrix invProj = proj.Inverse(proj.Determinant());
+    C44Matrix invView = view.Inverse();
+    C44Matrix invProj = proj.Inverse();
     C44Matrix toWorld = invProj * invView;
     C4Vector v;
 
