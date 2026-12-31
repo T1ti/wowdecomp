@@ -50,7 +50,7 @@ bool CMap::QueryGroundTypeTerrain(C3Vector* pos, uint32_t* groundType) {
     float y = -(pos->y - HALF_WORLD_SIZE);
     float x = -(pos->x - HALF_WORLD_SIZE);
 
-    if (y < 0.0f || x < 0.0f || y >= 34133.332f || x >= 34133.332f) {
+    if (y < 0.0f || x < 0.0f || y >= WORLD_SIZE || x >= WORLD_SIZE) {
         return false;
     }
 
@@ -74,7 +74,7 @@ bool CMap::QueryGroundTypeTerrain(C3Vector* pos, uint32_t* groundType) {
     int32_t col = cellX & MAP_CELL_INDEX_MASK;
     int32_t row = cellY & MAP_CELL_INDEX_MASK;
 
-    if (chunk->header->holes & CMap::s_holeMask[4 * (row >> 1) + (col >> 1)]) {
+    if (chunk->IsHole(col, row)) {
         return false;
     }
 
@@ -95,13 +95,13 @@ bool CMap::QueryShadow(C3Vector* pos) {
     float y = -(pos->y - HALF_WORLD_SIZE);
     float x = -(pos->x - HALF_WORLD_SIZE);
 
-    if (y < 0.0f || x < 0.0f || y >= 34133.332f || x >= 34133.332f) {
+    if (y < 0.0f || x < 0.0f || y >= WORLD_SIZE || x >= WORLD_SIZE) {
         return false;
     }
 
     int32_t cellX = CMath::fint_(y * OO_COORD_TO_CHUNK - 0.5f);
     int32_t cellY = CMath::fint_(x * OO_COORD_TO_CHUNK - 0.5f);
-    CMapArea* area = CMap::GetLoadedArea((cellX >> 4) & MAP_AREA_INDEX_MASK, (cellY >> 4) & MAP_AREA_INDEX_MASK);
+    CMapArea* area = CMap::GetLoadedArea((cellX >> MAP_CHUNK_TO_AREA_SHIFT) & MAP_AREA_INDEX_MASK, (cellY >> MAP_CHUNK_TO_AREA_SHIFT) & MAP_AREA_INDEX_MASK);
 
     if (!area) {
         return false;

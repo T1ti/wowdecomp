@@ -11,6 +11,7 @@
 #include "WoW/Source/SoundInterface/SoundInterface2.h"
 #include "WoW/Source/SoundInterface/SoundInterface2Internal.h"
 #include "Engine/Source/Tempest/cmath.h"
+#include "Engine/Source/Os/TimeManager.h"
 
 // STATIC: 0x00AC390C
 static uint32_t s_nextAdvancedId = 1;
@@ -45,8 +46,8 @@ static BOOL IsInTimeWindow(SI2AdvancedSound* sound) {
     int32_t offset = sound->m_randomOffset;
     int32_t now = s_dayTime;
 
-    if (sound->m_timeD + offset >= 86400000 && now < offset + sound->m_timeA) {
-        now += 86400000;
+    if (sound->m_timeD + offset >= TIME_MILLISECONDS_PER_DAY && now < offset + sound->m_timeA) {
+        now += TIME_MILLISECONDS_PER_DAY;
     }
 
     return (sound->m_timeA + offset <= now && sound->m_timeD + offset >= now) || (!sound->m_timeA && !sound->m_timeB && !sound->m_timeC && !sound->m_timeD);
@@ -310,7 +311,7 @@ void SI2::UpdateDucking(int32_t elapsed) {
 // VERIFY: 2e8555db manual
 // OFFSET: 0x004CA7B0
 int32_t SI2::UpdateAdvancedSounds(const void* data, void* param) {
-    int32_t now = static_cast<int32_t>(g_clientGameTime.GameTimeGetDayProgression() * 86400000.0f);
+    int32_t now = static_cast<int32_t>(g_clientGameTime.GameTimeGetDayProgression() * TIME_MILLISECONDS_PER_DAY_FLOAT);
     int32_t elapsed = now - s_lastDayTime;
     s_dayTime = now;
 
@@ -416,8 +417,8 @@ int32_t SI2::UpdateAdvancedSounds(const void* data, void* param) {
                 int32_t offset = sound->m_randomOffset;
                 int32_t time = s_dayTime;
 
-                if (sound->m_timeD + offset >= 86400000 && time < offset + sound->m_timeA) {
-                    time += 86400000;
+                if (sound->m_timeD + offset >= TIME_MILLISECONDS_PER_DAY && time < offset + sound->m_timeA) {
+                    time += TIME_MILLISECONDS_PER_DAY;
                 }
 
                 if (time < offset + sound->m_timeB) {
@@ -697,15 +698,15 @@ SI2_RESULT SI2::AddAdvancedSound(SoundEntriesAdvancedRec* rec, int32_t soundKitI
     sound->m_timeD = rec->m_timeD;
 
     if (sound->m_timeB < sound->m_timeA) {
-        sound->m_timeB = rec->m_timeB + 86400000;
+        sound->m_timeB = rec->m_timeB + TIME_MILLISECONDS_PER_DAY;
     }
 
     if (sound->m_timeC < sound->m_timeB) {
-        sound->m_timeC = rec->m_timeC + 86400000;
+        sound->m_timeC = rec->m_timeC + TIME_MILLISECONDS_PER_DAY;
     }
 
     if (sound->m_timeD < sound->m_timeC) {
-        sound->m_timeD += 86400000;
+        sound->m_timeD += TIME_MILLISECONDS_PER_DAY;
     }
 
     sound->m_randomOffsetRange = rec->m_randomOffsetRange;

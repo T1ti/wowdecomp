@@ -48,19 +48,13 @@
 #include "WoW/Source/WorldClient/DayNight.h"
 #include "Engine/Source/Model2/M2Light.h"
 
-// STATIC: 0x00A405E8
-static const int32_t s_subVertexTriangles[12] = { 17, 9, 0, 9, 1, 0, 9, 17, 18, 9, 18, 1 };
-
-// STATIC: 0x00A40618
-static const int32_t s_subVertexIndexFlat[5] = { 0, 9, 17, 1, 18 };
-
 
 // VERIFY: 774ebb1a manual
 // OFFSET: 0x007D8730
 int32_t CMapChunk::Intersect(int32_t subX, int32_t subY, const C3Ray& ray, float* t) {
     BOOL hit = 0;
 
-    if (this->header->holes & CMap::s_holeMask[4 * (subY >> 1) + (subX >> 1)]) {
+    if (this->IsHole(subX, subY)) {
         return 0;
     }
 
@@ -88,7 +82,7 @@ int32_t CMapChunk::Intersect(int32_t subX, int32_t subY, const C3Ray& ray, float
 // VERIFY: ba2b9143 manual
 // OFFSET: 0x007D8840
 void CMapChunk::Intersect(CiRect* rect, CAaBox* box, TSGrowableArray<CFacet>* facets) {
-    STORM_ASSERT(s_subVertexIndexFlat[4] == 18); // 12213: "CMap::m_subVertexIndex[2][2] == 18"
+    STORM_ASSERT(CMap::s_subVertexIndexFlat[4] == 18); // 12213: "CMap::m_subVertexIndex[2][2] == 18"
 
     int32_t base = TERRAIN_CHUNK_VERTEX_ROW_STRIDE * rect->minY + rect->minX;
     float* height = &this->height[base];
@@ -97,20 +91,20 @@ void CMapChunk::Intersect(CiRect* rect, CAaBox* box, TSGrowableArray<CFacet>* fa
 
     for (int32_t y = rect->minY; y <= rect->maxY; y++) {
         for (int32_t x = rect->minX; x <= rect->maxX; x++, height++, vertices++) {
-            if (this->header->holes & CMap::s_holeMask[4 * (y >> 1) + (x >> 1)]) {
+            if (this->IsHole(x, y)) {
                 continue;
             }
 
             uint8_t outcodes[20];
 
-            for (uint32_t i = 0; i < sizeof(s_subVertexIndexFlat) / sizeof(s_subVertexIndexFlat[0]); i++) {
-                int32_t index = s_subVertexIndexFlat[i];
+            for (uint32_t i = 0; i < sizeof(CMap::s_subVertexIndexFlat) / sizeof(CMap::s_subVertexIndexFlat[0]); i++) {
+                int32_t index = CMap::s_subVertexIndexFlat[i];
                 vertices[index].z = height[index];
                 outcodes[index] = static_cast<uint8_t>(CWorldMath::ComputeAaBoxOutcode(box, &vertices[index]));
             }
 
-            for (uint32_t tri = 0; tri < sizeof(s_subVertexTriangles) / sizeof(s_subVertexTriangles[0]); tri += 3) {
-                const int32_t* indices = &s_subVertexTriangles[tri];
+            for (uint32_t tri = 0; tri < sizeof(CMap::s_subVertexTriangles) / sizeof(CMap::s_subVertexTriangles[0]); tri += 3) {
+                const int32_t* indices = &CMap::s_subVertexTriangles[tri];
 
                 if (outcodes[indices[0]] & outcodes[indices[1]] & outcodes[indices[2]]) {
                     if (!(CWorld::enables & Enables::Enable_CollisionDebug)) {
@@ -184,7 +178,7 @@ void CMapChunk::Intersect(CiRect* rect, CAaBox* box, TSGrowableArray<CFacet>* fa
 // VERIFY: 2452b304 manual
 // OFFSET: 0x007D8E00
 void CMapChunk::Intersect(CiRect* rect, const CFrustum* frustum, TSGrowableArray<CFacet>* facets) {
-    STORM_ASSERT(s_subVertexIndexFlat[4] == 18); // 12213: "CMap::m_subVertexIndex[2][2] == 18"
+    STORM_ASSERT(CMap::s_subVertexIndexFlat[4] == 18); // 12213: "CMap::m_subVertexIndex[2][2] == 18"
 
     int32_t base = TERRAIN_CHUNK_VERTEX_ROW_STRIDE * rect->minY + rect->minX;
     C3Vector* vertices = &CMapChunk::vertexList[base];
@@ -193,20 +187,20 @@ void CMapChunk::Intersect(CiRect* rect, const CFrustum* frustum, TSGrowableArray
 
     for (int32_t y = rect->minY; y <= rect->maxY; y++) {
         for (int32_t x = rect->minX; x <= rect->maxX; x++, vertices++, height++) {
-            if (this->header->holes & CMap::s_holeMask[4 * (y >> 1) + (x >> 1)]) {
+            if (this->IsHole(x, y)) {
                 continue;
             }
 
             uint8_t outcodes[20];
 
-            for (uint32_t i = 0; i < sizeof(s_subVertexIndexFlat) / sizeof(s_subVertexIndexFlat[0]); i++) {
-                int32_t index = s_subVertexIndexFlat[i];
+            for (uint32_t i = 0; i < sizeof(CMap::s_subVertexIndexFlat) / sizeof(CMap::s_subVertexIndexFlat[0]); i++) {
+                int32_t index = CMap::s_subVertexIndexFlat[i];
                 vertices[index].z = height[index];
                 frustum->Cull(vertices[index], outcodes[index]);
             }
 
-            for (uint32_t tri = 0; tri < sizeof(s_subVertexTriangles) / sizeof(s_subVertexTriangles[0]); tri += 3) {
-                const int32_t* indices = &s_subVertexTriangles[tri];
+            for (uint32_t tri = 0; tri < sizeof(CMap::s_subVertexTriangles) / sizeof(CMap::s_subVertexTriangles[0]); tri += 3) {
+                const int32_t* indices = &CMap::s_subVertexTriangles[tri];
 
                 if (outcodes[indices[0]] & outcodes[indices[1]] & outcodes[indices[2]]) {
                     continue;

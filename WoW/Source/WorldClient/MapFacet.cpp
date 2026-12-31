@@ -97,13 +97,13 @@ static const int32_t s_flightBoundsTriangles[24] = { 3, 0, 4, 0, 1, 4, 1, 2, 4, 
 // STATIC: 0x00ADFDF0
 static const float s_flightBoundsOffsets[9][2] = {
     { 0.0f, 0.0f },
-    { 0.0f, -266.66666f },
+    { 0.0f, -HALF_AREA_POLY_SIZE },
     { 0.0f, -MD_AREA_POLY_SIZE },
-    { -266.66666f, 0.0f },
-    { -266.66666f, -266.66666f },
-    { -266.66666f, -MD_AREA_POLY_SIZE },
+    { -HALF_AREA_POLY_SIZE, 0.0f },
+    { -HALF_AREA_POLY_SIZE, -HALF_AREA_POLY_SIZE },
+    { -HALF_AREA_POLY_SIZE, -MD_AREA_POLY_SIZE },
     { -MD_AREA_POLY_SIZE, 0.0f },
-    { -MD_AREA_POLY_SIZE, -266.66666f },
+    { -MD_AREA_POLY_SIZE, -HALF_AREA_POLY_SIZE },
     { -MD_AREA_POLY_SIZE, -MD_AREA_POLY_SIZE },
 };
 
@@ -607,7 +607,7 @@ bool CMap::GetChunkFacets(int32_t chunkX, int32_t chunkY, CiRect* subRect, CAaBo
     STORM_ASSERT(facetData);
 
     uint32_t first = facetData->facets.Count();
-    int32_t areaIndex = CMap::GetAreaIndex((chunkX >> 4) & MAP_AREA_INDEX_MASK, (chunkY >> 4) & MAP_AREA_INDEX_MASK);
+    int32_t areaIndex = CMap::GetAreaIndex((chunkX >> MAP_CHUNK_TO_AREA_SHIFT) & MAP_AREA_INDEX_MASK, (chunkY >> MAP_CHUNK_TO_AREA_SHIFT) & MAP_AREA_INDEX_MASK);
     CMapArea* area = CMap::m_areaTable[areaIndex];
 
     if (area && !area->asyncObject) {
@@ -688,11 +688,11 @@ bool CMap::GetChunkFacets(int32_t chunkX, int32_t chunkY, CiRect* subRect, CAaBo
     }
 
     CAaBox cellBox = *box;
-    cellBox.b.x = (chunkY + 1) * -33.333332f + HALF_WORLD_SIZE;
-    cellBox.b.y = (chunkX + 1) * -33.333332f + HALF_WORLD_SIZE;
+    cellBox.b.x = (chunkY + 1) * -MD_CHUNK_POLY_SIZE + HALF_WORLD_SIZE;
+    cellBox.b.y = (chunkX + 1) * -MD_CHUNK_POLY_SIZE + HALF_WORLD_SIZE;
     cellBox.b.z = box->b.z - 1000.0f;
-    cellBox.t.x = chunkY * -33.333332f + HALF_WORLD_SIZE;
-    cellBox.t.y = -33.333332f * chunkX + HALF_WORLD_SIZE;
+    cellBox.t.x = chunkY * -MD_CHUNK_POLY_SIZE + HALF_WORLD_SIZE;
+    cellBox.t.y = -MD_CHUNK_POLY_SIZE * chunkX + HALF_WORLD_SIZE;
     cellBox.t.z = box->t.z + 1000.0f;
 
     if (cellBox.Intersects(*queryBox)) {
@@ -768,7 +768,7 @@ bool CMap::GetFacets(CAaBox* queryBox, CAaBox* box, World::FacetData* facetData,
 
     float bottomY = -(box->b.y - HALF_WORLD_SIZE);
 
-    if (topX < 0.0f || bottomY >= 34133.332f || bottomX >= 34133.332f) {
+    if (topX < 0.0f || bottomY >= WORLD_SIZE || bottomX >= WORLD_SIZE) {
 #if defined(WOWDECOMP_ASSERTIONS)
         // Assertion builds only (12213 MapFacet.cpp:407).
         SErrPrepareAppFatal(__FILE__, __LINE__);
@@ -793,8 +793,8 @@ bool CMap::GetFacets(CAaBox* queryBox, CAaBox* box, World::FacetData* facetData,
     }
 
     if (flags & WORLD_QUERY_FLIGHT_BOUNDS) {
-        for (int32_t y = (rect.minY >> 3) >> 4; y <= (rect.maxY >> 3) >> 4; y++) {
-            for (int32_t x = (rect.minX >> 3) >> 4; x <= (rect.maxX >> 3) >> 4; x++) {
+        for (int32_t y = (rect.minY >> MAP_CELL_TO_CHUNK_SHIFT) >> MAP_CHUNK_TO_AREA_SHIFT; y <= (rect.maxY >> MAP_CELL_TO_CHUNK_SHIFT) >> MAP_CHUNK_TO_AREA_SHIFT; y++) {
+            for (int32_t x = (rect.minX >> MAP_CELL_TO_CHUNK_SHIFT) >> MAP_CHUNK_TO_AREA_SHIFT; x <= (rect.maxX >> MAP_CELL_TO_CHUNK_SHIFT) >> MAP_CHUNK_TO_AREA_SHIFT; x++) {
                 if (!CMap::CreateFlightBoundsFacets(x, y, box, facetData)) {
                     result = false;
                 }

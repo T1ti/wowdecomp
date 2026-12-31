@@ -605,7 +605,7 @@ bool CMap::VectorIntersect(C3Vector* start, C3Vector* end, uint32_t flags, uint3
             continue;
         }
 
-        uint32_t groupCount = def->defGroups.m_count == 0xFFFFFFFF ? def->defGroups.m_dynamic.m_count : def->defGroups.m_count;
+        uint32_t groupCount = def->defGroups.Count();
 
         for (uint32_t i = 0; i < groupCount; i++) {
             CMapObjDefGroup* group = def->defGroups[i];

@@ -1318,14 +1318,14 @@ int32_t CGlueMgr::Idle(const void* data, void* param) {
                 char timeLeft[256];
                 int32_t remaining;
 
-                if (CGlueMgr::m_estimatedWaitTime + CGlueMgr::m_queueTime[0] - OsGetAsyncTimeMs() == 0 || (remaining = CGlueMgr::m_estimatedWaitTime + CGlueMgr::m_queueTime[0] - OsGetAsyncTimeMs()) < 60000) {
+                if (CGlueMgr::m_estimatedWaitTime + CGlueMgr::m_queueTime[0] - OsGetAsyncTimeMs() == 0 || (remaining = CGlueMgr::m_estimatedWaitTime + CGlueMgr::m_queueTime[0] - OsGetAsyncTimeMs()) < TIME_MILLISECONDS_PER_MINUTE) {
                     if (hasRealmName) {
                         SStrPrintf(timeLeft, sizeof(timeLeft), FrameScript_GetText("QUEUE_NAME_TIME_LEFT_SECONDS", -1, GENDER_NOT_APPLICABLE), realmName, CGlueMgr::m_queuePosition[0]);
                     } else {
                         SStrPrintf(timeLeft, sizeof(timeLeft), FrameScript_GetText("QUEUE_TIME_LEFT_SECONDS", -1, GENDER_NOT_APPLICABLE), CGlueMgr::m_queuePosition[0]);
                     }
                 } else {
-                    int32_t minutes = remaining / 60000;
+                    int32_t minutes = remaining / TIME_MILLISECONDS_PER_MINUTE;
 
                     if (hasRealmName) {
                         SStrPrintf(timeLeft, sizeof(timeLeft), FrameScript_GetText("QUEUE_NAME_TIME_LEFT", -1, GENDER_NOT_APPLICABLE), realmName, CGlueMgr::m_queuePosition[0], minutes);

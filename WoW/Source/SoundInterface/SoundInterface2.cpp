@@ -1481,15 +1481,15 @@ int32_t SI2::GetChunkLocation(int32_t* mapId, int32_t* chunkX, int32_t* chunkY, 
     }
 
     C3Vector position = player->GetPosition();
-    float x = -(position.x - 17066.666f);
-    float y = -(position.y - 17066.666f) * OO_COORD_TO_CHUNK;
+    float x = -(position.x - HALF_WORLD_SIZE);
+    float y = -(position.y - HALF_WORLD_SIZE) * OO_COORD_TO_CHUNK;
     *subchunkX = CMath::fint_(y - s_subchunkRound);
     x *= OO_COORD_TO_CHUNK;
     *subchunkY = CMath::fint_(x - s_subchunkRound);
-    *chunkX = (*subchunkX >> 4) & 0x3F;
-    *chunkY = (*subchunkY >> 4) & 0x3F;
-    *subchunkX &= 0xF;
-    *subchunkY &= 0xF;
+    *chunkX = (*subchunkX >> MAP_CHUNK_TO_AREA_SHIFT) & MAP_AREA_INDEX_MASK;
+    *chunkY = (*subchunkY >> MAP_CHUNK_TO_AREA_SHIFT) & MAP_AREA_INDEX_MASK;
+    *subchunkX &= MAP_CHUNK_INDEX_MASK;
+    *subchunkY &= MAP_CHUNK_INDEX_MASK;
     return 1;
 }
 

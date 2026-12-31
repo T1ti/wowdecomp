@@ -68,12 +68,6 @@
 #include "Engine/Source/ConsoleBase/ConsoleVar.h"
 #include "Engine/Source/Gx/CGxMatrixStack.h"
 
-// STATIC: 0x00A405E8
-static const int32_t s_subVertexTriangles[12] = { 17, 9, 0, 9, 1, 0, 9, 17, 18, 9, 18, 1 };
-
-// STATIC: 0x00A40618
-static const int32_t s_subVertexIndexFlat[5] = { 0, 9, 17, 1, 18 };
-
 #if defined(_MSC_VER)
 #include <cfloat>
 #include <malloc.h>
@@ -204,7 +198,7 @@ uint16_t* __stdcall World::TriData::AllocIndices(uint32_t count) {
 // VERIFY: 599297b5 manual
 // OFFSET: 0x007A6260
 bool CMap::GetTriSubchunk(CMapChunk* chunk, const CiRect* rect, const CAaBox* box) {
-    STORM_ASSERT(s_subVertexIndexFlat[4] == 18); // 12213: "m_subVertexIndex[2][2] == 18"
+    STORM_ASSERT(CMap::s_subVertexIndexFlat[4] == 18); // 12213: "m_subVertexIndex[2][2] == 18"
 
     int32_t base = TERRAIN_CHUNK_VERTEX_ROW_STRIDE * rect->minY + rect->minX;
     C3Vector* vertices = &CMapChunk::vertexList[base];
@@ -216,22 +210,22 @@ bool CMap::GetTriSubchunk(CMapChunk* chunk, const CiRect* rect, const CAaBox* bo
 
     for (int32_t y = rect->minY; y <= rect->maxY; y++, vertices += rowSkip, height += rowSkip) {
         for (int32_t x = rect->minX; x <= rect->maxX; x++, vertices++, height++) {
-            if (chunk->header->holes & CMap::s_holeMask[4 * (y >> 1) + (x >> 1)]) {
+            if (chunk->IsHole(x, y)) {
                 continue;
             }
 
             uint8_t outcodes[20];
 
-            for (uint32_t i = 0; i < 5; i++) {
-                int32_t index = s_subVertexIndexFlat[i];
+            for (uint32_t i = 0; i < ARRSIZE(CMap::s_subVertexIndexFlat); i++) {
+                int32_t index = CMap::s_subVertexIndexFlat[i];
                 vertices[index].z = height[index];
                 outcodes[index] = static_cast<uint8_t>(CWorldMath::ComputeAaBoxOutcode(const_cast<CAaBox*>(box), &vertices[index]));
             }
 
             uint16_t vertexIndex = static_cast<uint16_t>(vertices - CMapChunk::vertexList);
 
-            for (uint32_t tri = 0; tri < 12; tri += 3) {
-                const int32_t* triangle = &s_subVertexTriangles[tri];
+            for (uint32_t tri = 0; tri < ARRSIZE(CMap::s_subVertexTriangles); tri += 3) {
+                const int32_t* triangle = &CMap::s_subVertexTriangles[tri];
 
                 if (outcodes[triangle[0]] & outcodes[triangle[1]] & outcodes[triangle[2]]) {
                     continue;

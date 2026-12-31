@@ -1713,8 +1713,8 @@ void CWorldScene::PrepareLiquidInstances() {
 
                 if (!typeRec) {
                     SysMsgPrintf(SYSMSG_ERROR, SYSMSG_FILTER_WORLD, "WMO: Liquid type [%d] not found, defaulting to water!", liquidType);
-                    STORM_ASSERT(liquidType != 1);
-                    liquidType = 1;
+                    STORM_ASSERT(liquidType != LIQUID_TYPE_WATER);
+                    liquidType = LIQUID_TYPE_WATER;
                     typeRec = g_liquidTypeDB.GetRecord(liquidType);
                 }
 
@@ -1725,7 +1725,7 @@ void CWorldScene::PrepareLiquidInstances() {
                 } else {
                     exterior = 0;
 
-                    if (liquidType < NUM_BASIC_LIQUID_TYPES && liquidType && ((liquidType - 1) & 3) == LIQUID_BASIC_TYPE_WATER) {
+                    if (liquidType < NUM_BASIC_LIQUID_TYPES && liquidType && GetLiquidBasicType(liquidType) == LIQUID_BASIC_TYPE_WATER) {
                         liquidType = LIQUID_TYPE_WMO_WATER_INTERIOR;
                         typeRec = g_liquidTypeDB.GetRecord(liquidType);
                     }

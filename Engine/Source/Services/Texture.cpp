@@ -249,11 +249,7 @@ MipBits* GetDefaultTexture(uint32_t width, uint32_t height) {
 // VERIFY: ec360367 manual
 // OFFSET: 0x004B5300
 void AsyncTextureFailureCallback(CTexture* texture) {
-    CAsyncObject* object = texture->asyncObject;
-    s_asyncLoadBufferUsed -= object->size;
-    void* buffer = object->buffer;
-    AsyncFileReadDestroyObject(object);
-    SMemFree(buffer, __FILE__, __LINE__, 0);
+    AsyncTextureDestroyedCallback(texture->asyncObject);
 }
 
 // VERIFY: 83041e31 auto

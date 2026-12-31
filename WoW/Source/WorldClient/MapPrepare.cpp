@@ -50,9 +50,9 @@ CMapArea* CMap::PrepareArea(int32_t areaIndexX, int32_t areaIndexY) {
     area->index.x = areaIndexX;
     area->tileChunkIndex.y = MAP_CHUNKS_PER_AREA_AXIS * areaIndexY;
 
-    area->topLeft2.x = HALF_WORLD_SIZE - area->tileChunkIndex.y * 33.333332f;
+    area->topLeft2.x = HALF_WORLD_SIZE - area->tileChunkIndex.y * MD_CHUNK_POLY_SIZE;
     area->bounds.t.x = area->topLeft2.x;
-    area->topLeft2.y = area->tileChunkIndex.x * -33.333332f + HALF_WORLD_SIZE;
+    area->topLeft2.y = area->tileChunkIndex.x * -MD_CHUNK_POLY_SIZE + HALF_WORLD_SIZE;
     area->bounds.t.y = area->topLeft2.y;
     area->bounds.b.x = area->topLeft2.x - MD_AREA_POLY_SIZE;
     area->bounds.b.y = area->topLeft2.y - MD_AREA_POLY_SIZE;

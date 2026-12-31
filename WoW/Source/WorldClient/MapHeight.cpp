@@ -47,13 +47,13 @@ static const uint32_t s_flightTriangles[8][3] = {
 // STATIC: 0x00AEDFB8
 static const float s_flightVertices[9][2] = {
     { 0.0f, 0.0f },
-    { 0.0f, -266.66666f },
+    { 0.0f, -HALF_AREA_POLY_SIZE },
     { 0.0f, -MD_AREA_POLY_SIZE },
-    { -266.66666f, 0.0f },
-    { -266.66666f, -266.66666f },
-    { -266.66666f, -MD_AREA_POLY_SIZE },
+    { -HALF_AREA_POLY_SIZE, 0.0f },
+    { -HALF_AREA_POLY_SIZE, -HALF_AREA_POLY_SIZE },
+    { -HALF_AREA_POLY_SIZE, -MD_AREA_POLY_SIZE },
     { -MD_AREA_POLY_SIZE, 0.0f },
-    { -MD_AREA_POLY_SIZE, -266.66666f },
+    { -MD_AREA_POLY_SIZE, -HALF_AREA_POLY_SIZE },
     { -MD_AREA_POLY_SIZE, -MD_AREA_POLY_SIZE },
 };
 
@@ -63,7 +63,7 @@ bool CMap::GetHeightTerrain(CMapChunk* chunk, C3Vector& pos, int32_t cellX, int3
     int32_t col = cellX & MAP_CELL_INDEX_MASK;
     int32_t row = cellY & MAP_CELL_INDEX_MASK;
 
-    if (chunk->header->holes & CMap::s_holeMask[4 * (row >> 1) + (col >> 1)]) {
+    if (chunk->IsHole(col, row)) {
         return false;
     }
 

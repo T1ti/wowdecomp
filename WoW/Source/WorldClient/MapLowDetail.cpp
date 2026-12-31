@@ -75,17 +75,17 @@ void CMapLowDetail::Purge() {
 // VERIFY: 3b80ddc7 manual
 // OFFSET: 0x007CC0B0
 void CMapLowDetail::CullHorizonAreas(const C3Vector* pos) {
-    float y = -(pos->y - 17066.666f);
-    float x = -(pos->x - 17066.666f) * OO_COORD_TO_CHUNK;
+    float y = -(pos->y - HALF_WORLD_SIZE);
+    float x = -(pos->x - HALF_WORLD_SIZE) * OO_COORD_TO_CHUNK;
     int32_t row = CMath::fint_(x - 0.5f);
     y = y * OO_COORD_TO_CHUNK;
     int32_t col = CMath::fint_(y - 0.5f);
     int32_t radius = static_cast<int32_t>(static_cast<int64_t>(World::s_horizonFarClipScale * World::farClip * 0.030000001f));
 
-    int32_t minCol = ((col - radius) >> 4) - 2;
-    int32_t minRow = ((row - radius) >> 4) - 2;
-    int32_t maxCol = ((col + radius) >> 4) + 2;
-    int32_t maxRow = ((radius + row) >> 4) + 2;
+    int32_t minCol = ((col - radius) >> MAP_CHUNK_TO_AREA_SHIFT) - 2;
+    int32_t minRow = ((row - radius) >> MAP_CHUNK_TO_AREA_SHIFT) - 2;
+    int32_t maxCol = ((col + radius) >> MAP_CHUNK_TO_AREA_SHIFT) + 2;
+    int32_t maxRow = ((radius + row) >> MAP_CHUNK_TO_AREA_SHIFT) + 2;
 
     if (minRow < 0) {
         minRow = 0;
@@ -209,19 +209,19 @@ void CMapLowDetail::Load(const char* mapPath, const char* mapName) {
                     }
                 }
 
-                mapAreaLow->index.x = x >> 4;
-                mapAreaLow->index.y = y >> 4;
+                mapAreaLow->index.x = x >> MAP_CHUNK_TO_AREA_SHIFT;
+                mapAreaLow->index.y = y >> MAP_CHUNK_TO_AREA_SHIFT;
 
-                float top = 17066.666f - static_cast<float>(y) * 33.333332f;
+                float top = HALF_WORLD_SIZE - static_cast<float>(y) * MD_CHUNK_POLY_SIZE;
                 mapAreaLow->topLeft.x = top;
                 mapAreaLow->bbox.t.x = top;
 
-                float left = static_cast<float>(x) * -33.333332f + 17066.666f;
+                float left = static_cast<float>(x) * -MD_CHUNK_POLY_SIZE + HALF_WORLD_SIZE;
                 mapAreaLow->topLeft.y = left;
                 mapAreaLow->bbox.t.y = left;
                 mapAreaLow->bbox.t.z = static_cast<float>(maxHeight);
-                mapAreaLow->bbox.b.x = top - 533.33331f;
-                mapAreaLow->bbox.b.y = left - 533.33331f;
+                mapAreaLow->bbox.b.x = top - MD_AREA_POLY_SIZE;
+                mapAreaLow->bbox.b.y = left - MD_AREA_POLY_SIZE;
                 mapAreaLow->bbox.b.z = static_cast<float>(minHeight);
 
                 mapAreaLow->sphere.c.x = (mapAreaLow->bbox.t.x + mapAreaLow->bbox.b.x) * 0.5f;
@@ -254,7 +254,7 @@ void CMapLowDetail::Load(const char* mapPath, const char* mapName) {
         }
     }
 
-    C3Vector center(17066.666f, 17066.666f, 0.0f);
+    C3Vector center(HALF_WORLD_SIZE, HALF_WORLD_SIZE, 0.0f);
     this->m_mapObjDefList.SetCount(this->m_mapObjDefCount);
 
     for (uint32_t i = 0; i < this->m_mapObjDefCount; i++) {

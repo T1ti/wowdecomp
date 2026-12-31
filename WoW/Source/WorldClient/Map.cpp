@@ -293,6 +293,12 @@ C3Vector CMap::s_subchunkCoords[5] = { C3Vector(0.0f, 0.0f, 0.0f), C3Vector(0.0f
 // STATIC: 0x00A3FAF0
 uint32_t CMap::s_holeMask[16] = { 0x1, 0x2, 0x4, 0x8, 0x10, 0x20, 0x40, 0x80, 0x100, 0x200, 0x400, 0x800, 0x1000, 0x2000, 0x4000, 0x8000 };
 
+// STATIC: 0x00A405E8
+const int32_t CMap::s_subVertexTriangles[12] = { 17, 9, 0, 9, 1, 0, 9, 17, 18, 9, 18, 1 };
+
+// STATIC: 0x00A40618
+const int32_t CMap::s_subVertexIndexFlat[5] = { 0, 9, 17, 1, 18 };
+
 // STATIC: 0x00A3FB30
 int32_t CMap::s_fanIndices[8] = { 17, 0, 0, 1, 18, 17, 1, 18 };
 
@@ -1531,7 +1537,7 @@ const LiquidTypeRec* GetLiquidTypeRecForArea(uint32_t areaId, uint16_t liquidTyp
     }
 
     if (areaId && liquidType < NUM_BASIC_LIQUID_TYPES) {
-        uint32_t index = (liquidType - 1) & 3;
+        uint32_t index = GetLiquidBasicType(liquidType);
         AreaTableRec* area = g_areaTableDB.GetRecord(areaId);
 
         if (area) {

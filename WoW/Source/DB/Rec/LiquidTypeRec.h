@@ -39,6 +39,11 @@ enum LIQUID_BASIC_TYPE : int32_t {
     NUM_LIQUID_BASIC_TYPES  = 4,
 };
 
+// INLINED (name inferred): the basic kind of a basic liquid ID.
+inline uint32_t GetLiquidBasicType(uint32_t liquidType) {
+    return (liquidType - 1) & (NUM_LIQUID_BASIC_TYPES - 1);
+}
+
 // LiquidType.dbc rows the client uses directly, named after m_name.
 enum LIQUID_TYPE_ID : int32_t {
     LIQUID_TYPE_WATER              = 1,

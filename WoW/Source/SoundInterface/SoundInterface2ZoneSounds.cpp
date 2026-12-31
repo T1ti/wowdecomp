@@ -435,7 +435,7 @@ void SI2::IntroMusicFinished(SESound* sound, void* param) {
     uint32_t now = OsGetAsyncTimeMs();
 
     if (soundKitId < SI2::sm_aIntroMusicNextValidPlayTime.Count()) {
-        SI2::sm_aIntroMusicNextValidPlayTime[soundKitId] = now + 60000 * minutes;
+        SI2::sm_aIntroMusicNextValidPlayTime[soundKitId] = now + TIME_MILLISECONDS_PER_MINUTE * minutes;
     }
 
     delete pCallbackData;

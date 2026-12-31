@@ -57,16 +57,16 @@ void CMap::BuildLowDetailGridVertices(CMapAreaLow* area, CGxBuf* buf) {
             vertex->p.z = area->heights[index++];
             vertex->c = CImVector(COLOR_WHITE_BGRA);
             vertex++;
-            y -= 33.333332f;
+            y -= MD_CHUNK_POLY_SIZE;
         }
 
-        x -= 33.333332f;
+        x -= MD_CHUNK_POLY_SIZE;
     }
 
-    x = area->topLeft.x - 16.666666f;
+    x = area->topLeft.x - HALF_CHUNK_POLY_SIZE;
 
     for (int32_t row = 0; row < LOW_DETAIL_CELLS_PER_AXIS; row++) {
-        float y = area->topLeft.y - 16.666666f;
+        float y = area->topLeft.y - HALF_CHUNK_POLY_SIZE;
 
         for (int32_t col = 0; col < LOW_DETAIL_CELLS_PER_AXIS; col++) {
             vertex->p.x = x;
@@ -74,10 +74,10 @@ void CMap::BuildLowDetailGridVertices(CMapAreaLow* area, CGxBuf* buf) {
             vertex->p.z = area->heights[index++];
             vertex->c = CImVector(COLOR_WHITE_BGRA);
             vertex++;
-            y -= 33.333332f;
+            y -= MD_CHUNK_POLY_SIZE;
         }
 
-        x -= 33.333332f;
+        x -= MD_CHUNK_POLY_SIZE;
     }
 
     GxBufUnlock(buf, 0);

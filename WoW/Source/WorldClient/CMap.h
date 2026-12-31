@@ -267,6 +267,8 @@ class CMap {
     static char mapPath[256];
     static C3Vector s_subchunkCoords[5];
     static uint32_t s_holeMask[16];
+    static const int32_t s_subVertexTriangles[12]; // the four triangles of a terrain tile
+    static const int32_t s_subVertexIndexFlat[5];  // its corners and center
     static int32_t s_subchunkIndices[8];
     static int32_t s_fanIndices[8];
     static uint16_t s_2bitSplatMask[8];

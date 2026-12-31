@@ -237,7 +237,7 @@ static bool IntersectMapObjFaces(const C3Vector& start, const C3Vector& end, uin
             continue;
         }
 
-        const uint32_t groupCount = def->defGroups.m_count == 0xFFFFFFFF ? def->defGroups.m_dynamic.m_count : def->defGroups.m_count;
+        const uint32_t groupCount = def->defGroups.Count();
 
         for (uint32_t i = 0; i < groupCount; i++) {
             if (!mapObj->IsGroupLoaded(i) || WorldEditHidesMapObjGroup(def, i) || !CWorldMath::VectorIntersectAABox2(def->defGroups[i]->aaBox, s, e)) {

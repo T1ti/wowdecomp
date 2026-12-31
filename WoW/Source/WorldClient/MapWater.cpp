@@ -596,7 +596,7 @@ void CMapArea::QueryLiquidSounds(C3Vector* pos, float radius, TSGrowableArray<Wo
 
             for (uint32_t row = 0; row < LIQUID_TILES_PER_CHUNK_AXIS; row++) {
                 for (uint32_t col = 0; col < LIQUID_TILES_PER_CHUNK_AXIS; col++) {
-                    if ((reinterpret_cast<const uint8_t*>(liquid->tiles)[row * LIQUID_TILES_PER_CHUNK_AXIS + col] & 0xF) != 0xF) {
+                    if ((reinterpret_cast<const uint8_t*>(liquid->tiles)[row * LIQUID_TILES_PER_CHUNK_AXIS + col] & SMOLTile::LIQUID_TYPE_MASK) != SMOLTile::LIQUID_TYPE_NONE) {
                         if (dx * dx + dy * dy + dz * dz > radiusSq) {
                             continue;
                         }

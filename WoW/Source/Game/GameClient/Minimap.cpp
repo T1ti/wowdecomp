@@ -131,7 +131,7 @@ static TSGrowableArray<AreaPOIRec*> s_visiblePOIs;
 static TSHashTable<MINIMAPMD5NAME, HASHKEY_STRI> s_md5Names;
 
 // STATIC: 0x00AF4E78
-static C2Vector s_halfTile(266.66666f, 266.66666f);
+static C2Vector s_halfTile(HALF_AREA_POLY_SIZE, HALF_AREA_POLY_SIZE);
 
 // STATIC: 0x00AF4F88
 static C2Vector s_tileSize(1066.6666f, 1066.6666f);
@@ -191,7 +191,7 @@ static const char* s_minimapTileFormat = "%s\\map%d_%02d.blp";
 static const char* s_minimapQuadFormat = "%s_%03d_%02d_%02d.blp";
 
 // STATIC: 0x00AF4E84
-static float s_mapOrigin = 17066.666f;
+static float s_mapOrigin = HALF_WORLD_SIZE;
 
 // STATIC: 0x00AF4E88
 static C44Matrix s_mapObjMatrix;
@@ -270,7 +270,7 @@ float MinimapGetViewRadius() {
     }
 
     STORM_ASSERT(static_cast<uint32_t>(s_currentZoom) < NUM_ZOOMS); // 12213: "s_currentZoom < NUM_ZOOMS"
-    return s_chunksPerSizeAtZoom[s_currentZoom] * 0.5f * 33.333332f;
+    return s_chunksPerSizeAtZoom[s_currentZoom] * 0.5f * MD_CHUNK_POLY_SIZE;
 }
 
 // VERIFY: aba21c39 auto
@@ -282,8 +282,8 @@ AreaPOIRec* MinimapGetGossipPoi() {
 // VERIFY: 6880c908 manual
 // OFFSET: 0x007F3C80
 static void MinimapWorldToTileCoords(const C3Vector* position, int32_t* tile) {
-    float y = (17066.666f - position->y) * 0.0018750001f;
-    float x = 0.0018750001f * (17066.666f - position->x);
+    float y = (HALF_WORLD_SIZE - position->y) * 0.0018750001f;
+    float x = 0.0018750001f * (HALF_WORLD_SIZE - position->x);
 
     if (y < 0.0f) {
         y = y - 1.0f;
@@ -455,7 +455,7 @@ static void SetMemberData(WOWGUID guid, MEMBERINFO* member, CGPlayer_C* player, 
         }
     }
 
-    float minimapVisRadius = s_isIndoors ? s_indoorZoomRadius[s_indoorZoom] : static_cast<float>(s_chunksPerSizeAtZoom[s_currentZoom]) * 0.5f * 33.333332f;
+    float minimapVisRadius = s_isIndoors ? s_indoorZoomRadius[s_indoorZoom] : static_cast<float>(s_chunksPerSizeAtZoom[s_currentZoom]) * 0.5f * MD_CHUNK_POLY_SIZE;
 
     STORM_ASSERT(minimapVisRadius > 0.0f);
 
@@ -977,7 +977,7 @@ static int32_t MinimapUpdatePosition(int32_t mapId, const C3Vector* pos, C2Vecto
     uint32_t halfTiles = s_chunksPerSizeAtZoom[s_currentZoom] >> 1;
     float centerX = (origin2.y - pos->y) * inv;
     float centerY = (origin2.x - pos->x) / s_tileSize.x;
-    *radius = inv * (halfTiles * 33.333332f);
+    *radius = inv * (halfTiles * MD_CHUNK_POLY_SIZE);
     centerPoint->x = centerX;
     centerPoint->y = centerY;
     AdditionalCheck1();

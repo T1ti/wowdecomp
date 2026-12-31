@@ -2513,8 +2513,8 @@ static void DisplayErrorLevelStatus() {
 static bool ErrorDisplayMinLevelCallback(CVar* var, const char* oldValue, const char* value, void* arg) {
     uint32_t level = SStrToInt(value);
 
-    if (level > 3) {
-        ConsoleWriteA("%i is not valid, valid values are 0 - %i", DEFAULT_COLOR, level, 3);
+    if (level > SYSMSG_FATAL) {
+        ConsoleWriteA("%i is not valid, valid values are 0 - %i", DEFAULT_COLOR, level, SYSMSG_FATAL);
         return false;
     }
 
@@ -2529,8 +2529,8 @@ static bool ErrorDisplayMinLevelCallback(CVar* var, const char* oldValue, const 
 static bool ErrorDisplayMaxLevelCallback(CVar* var, const char* oldValue, const char* value, void* arg) {
     uint32_t level = SStrToInt(value);
 
-    if (level > 3) {
-        ConsoleWriteA("%i is not valid, valid values are 0 - %i", DEFAULT_COLOR, level, 3);
+    if (level > SYSMSG_FATAL) {
+        ConsoleWriteA("%i is not valid, valid values are 0 - %i", DEFAULT_COLOR, level, SYSMSG_FATAL);
         return false;
     }
 

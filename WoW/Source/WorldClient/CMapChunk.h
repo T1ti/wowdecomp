@@ -5,6 +5,7 @@
 #include <cstdint>
 #include "Engine/Source/Tempest/C2Vector.h"
 #include "WoW/Source/WorldClient/CChunkLiquid.h"
+#include "WoW/Source/WorldClient/CMap.h"
 #include "Engine/Source/Base/BitArray.h"
 #include "Engine/Source/Tempest/C3Vector.h"
 #include "Engine/Source/Tempest/CAaBox.h"
@@ -118,6 +119,7 @@ class CMapChunk : public CMapBaseObj {
     ~CMapChunk() override;
     void Create(SIffChunk* data, bool firstUse);
     void ProcessIffChunks(bool firstUse);
+    bool IsHole(int32_t x, int32_t y) const;
     void CreateBounds();
     int32_t Intersect(int32_t subX, int32_t subY, const C3Ray& ray, float* t);
     void RenderPrep();
@@ -250,5 +252,10 @@ struct SMLiquidChunk {
     /* 02D0 */ uint32_t m_nFlowvs;
     /* 02D4 */ SWFlowv m_flowvs [2];
 };
+
+// INLINED (name inferred): whether the terrain tile lies in one of the chunk's holes.
+inline bool CMapChunk::IsHole(int32_t x, int32_t y) const {
+    return (this->header->holes & CMap::s_holeMask[TERRAIN_HOLES_PER_CHUNK_AXIS * (y / TERRAIN_TILES_PER_HOLE_AXIS) + x / TERRAIN_TILES_PER_HOLE_AXIS]) != 0;
+}
 
 #endif

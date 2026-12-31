@@ -170,7 +170,6 @@ static void UpdateBrushPoint() {
 // Area IDs (WOWEDITOVERLAY_AREAS): each map chunk in the color of its area (CMapChunk::m_areaId, the MCNK area ID, a
 // zone or a subzone), a color of its own per area ID, so that area borders show as color changes along chunk edges.
 // Chunks without area stay clear. The cell colors are unused (the area ID is per chunk): the cell texture is clear.
-static const float CHUNK_SIZE = 33.333332f;
 static const float OVERLAY_ALPHA = 0.4f;
 static CGxTex* s_overlayCellTexture;
 
@@ -235,8 +234,8 @@ static void SetBlockConstants(CMapRenderChunk* renderChunk, float (&constants)[N
 // A map chunk's place in the block, as the shaders count it from corner: x along world y, y along world x. False
 // outside the 2 x 2 block.
 static bool BlockPlace(const CMapChunk& chunk, const float (&constants)[NUM_WOWEDITCONSTS][4], int32_t& blockX, int32_t& blockY) {
-    blockX = static_cast<int32_t>((constants[WOWEDITCONST_CORNER][1] - chunk.bbox.t.y) / CHUNK_SIZE + 0.5f);
-    blockY = static_cast<int32_t>((constants[WOWEDITCONST_CORNER][0] - chunk.bbox.t.x) / CHUNK_SIZE + 0.5f);
+    blockX = static_cast<int32_t>((constants[WOWEDITCONST_CORNER][1] - chunk.bbox.t.y) / MD_CHUNK_POLY_SIZE + 0.5f);
+    blockY = static_cast<int32_t>((constants[WOWEDITCONST_CORNER][0] - chunk.bbox.t.x) / MD_CHUNK_POLY_SIZE + 0.5f);
     return blockX >= 0 && blockX <= 1 && blockY >= 0 && blockY <= 1;
 }
 
@@ -521,7 +520,7 @@ static void TerrainPass(CMapRenderChunk* const* chunks, uint32_t count) {
         C2Vector center(s_brushPoint.x, s_brushPoint.y);
 
         if (!s_chunkBrushOn[s_chunkTool]) {
-            const float size = s_chunkTool == WOWEDITCHUNKTOOL_HOLES ? 2.0f * SMOLTILE_SIZE : CHUNK_SIZE;
+            const float size = s_chunkTool == WOWEDITCHUNKTOOL_HOLES ? 2.0f * SMOLTILE_SIZE : MD_CHUNK_POLY_SIZE;
             radius = 0.5f * size;
             center.x = HALF_WORLD_SIZE - (floorf((HALF_WORLD_SIZE - s_brushPoint.x) / size) + 0.5f) * size;
             center.y = HALF_WORLD_SIZE - (floorf((HALF_WORLD_SIZE - s_brushPoint.y) / size) + 0.5f) * size;

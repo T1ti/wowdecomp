@@ -224,11 +224,10 @@ int16_t CMapChunk::CreateIndices(char* buf, int32_t baseVertex) {
 
     for (int row = 0; row < TERRAIN_TILES_PER_CHUNK_AXIS; ++row) {
         for (int col = 0; col < TERRAIN_TILES_PER_CHUNK_AXIS; ++col) {
-            int holeMaskIndex = (row / 2) * 4 + (col / 2);
 #ifdef WOWDECOMP_TOOL_FEATURES
             if (!WorldEditIgnoresHoles())
 #endif
-            if (this->header->holes & CMap::s_holeMask[holeMaskIndex])
+            if (this->IsHole(col, row))
                 continue;
 
             uint16_t TL = baseVertex + col;
@@ -286,26 +285,26 @@ void CMapChunk::CreateVerticesWorld(CGxVertexPN* v, const C3Vector& offset) {
     static float cols[TERRAIN_VERTICES_PER_CHUNK_AXIS];
     static float rows[TERRAIN_VERTICES_PER_CHUNK_AXIS];
 
-    float left = 17066.666f - this->cOffset.x * 33.333332f;
-    float top = 17066.666f - this->cOffset.y * 33.333332f;
+    float left = HALF_WORLD_SIZE - this->cOffset.x * MD_CHUNK_POLY_SIZE;
+    float top = HALF_WORLD_SIZE - this->cOffset.y * MD_CHUNK_POLY_SIZE;
     rows[0] = top;
     cols[0] = left;
     rows[1] = top - SMOLTILE_SIZE;
     rows[2] = top - 8.333333f;
     rows[3] = top - 12.5f;
-    rows[4] = top - 16.666666f;
+    rows[4] = top - HALF_CHUNK_POLY_SIZE;
     rows[5] = top - 20.833332f;
     rows[6] = top - 25.0f;
     rows[7] = top - 29.166666f;
     cols[1] = left - SMOLTILE_SIZE;
     cols[2] = left - 8.333333f;
     cols[3] = left - 12.5f;
-    cols[4] = left - 16.666666f;
+    cols[4] = left - HALF_CHUNK_POLY_SIZE;
     cols[5] = left - 20.833332f;
     cols[6] = left - 25.0f;
     cols[7] = left - 29.166666f;
-    rows[8] = 17066.666f - 33.333332f * (this->cOffset.y + 1);
-    cols[8] = 17066.666f - (this->cOffset.x + 1) * 33.333332f;
+    rows[8] = HALF_WORLD_SIZE - MD_CHUNK_POLY_SIZE * (this->cOffset.y + 1);
+    cols[8] = HALF_WORLD_SIZE - (this->cOffset.x + 1) * MD_CHUNK_POLY_SIZE;
 
     float* height = this->height;
     int8_t* normals = this->normals;
@@ -347,26 +346,26 @@ void CMapChunk::CreateVerticesWorld(CGxVertexPNC* v, const C3Vector& offset) {
     static float cols[TERRAIN_VERTICES_PER_CHUNK_AXIS];
     static float rows[TERRAIN_VERTICES_PER_CHUNK_AXIS];
 
-    float left = 17066.666f - this->cOffset.x * 33.333332f;
-    float top = 17066.666f - this->cOffset.y * 33.333332f;
+    float left = HALF_WORLD_SIZE - this->cOffset.x * MD_CHUNK_POLY_SIZE;
+    float top = HALF_WORLD_SIZE - this->cOffset.y * MD_CHUNK_POLY_SIZE;
     rows[0] = top;
     cols[0] = left;
     rows[1] = top - SMOLTILE_SIZE;
     rows[2] = top - 8.333333f;
     rows[3] = top - 12.5f;
-    rows[4] = top - 16.666666f;
+    rows[4] = top - HALF_CHUNK_POLY_SIZE;
     rows[5] = top - 20.833332f;
     rows[6] = top - 25.0f;
     rows[7] = top - 29.166666f;
     cols[1] = left - SMOLTILE_SIZE;
     cols[2] = left - 8.333333f;
     cols[3] = left - 12.5f;
-    cols[4] = left - 16.666666f;
+    cols[4] = left - HALF_CHUNK_POLY_SIZE;
     cols[5] = left - 20.833332f;
     cols[6] = left - 25.0f;
     cols[7] = left - 29.166666f;
-    rows[8] = 17066.666f - 33.333332f * (this->cOffset.y + 1);
-    cols[8] = 17066.666f - (this->cOffset.x + 1) * 33.333332f;
+    rows[8] = HALF_WORLD_SIZE - MD_CHUNK_POLY_SIZE * (this->cOffset.y + 1);
+    cols[8] = HALF_WORLD_SIZE - (this->cOffset.x + 1) * MD_CHUNK_POLY_SIZE;
 
     int8_t* normals = this->normals;
     uint32_t* shading = this->vertexShading;
@@ -432,8 +431,8 @@ void CMapChunk::CreateVerticesWorld(CGxVertexPNC* v, const C3Vector& offset) {
 // VERIFY: 421200ee manual
 // OFFSET: 0x007C4960
 void CMapChunk::CreateVerticesLocal(CGxVertexPN* v) {
-    const float stepX = (17066.666f - (float)this->cOffset.x * 33.333332f - (17066.666f - (float)(this->cOffset.x + 1) * 33.333332f)) * -0.125f;
-    const float stepY = (17066.666f - (float)this->cOffset.y * 33.333332f - (17066.666f - (float)(this->cOffset.y + 1) * 33.333332f)) * -0.125f;
+    const float stepX = (HALF_WORLD_SIZE - (float)this->cOffset.x * MD_CHUNK_POLY_SIZE - (HALF_WORLD_SIZE - (float)(this->cOffset.x + 1) * MD_CHUNK_POLY_SIZE)) * -0.125f;
+    const float stepY = (HALF_WORLD_SIZE - (float)this->cOffset.y * MD_CHUNK_POLY_SIZE - (HALF_WORLD_SIZE - (float)(this->cOffset.y + 1) * MD_CHUNK_POLY_SIZE)) * -0.125f;
 
     const float halfStepX = stepX * 0.5f;
 
@@ -478,8 +477,8 @@ void CMapChunk::CreateVerticesLocal(CGxVertexPN* v) {
 // VERIFY: 682ff916 manual
 // OFFSET: 0x007C4F10
 void CMapChunk::CreateVerticesLocal(CGxVertexPNC* v) {
-    float stepX = (17066.666f - this->cOffset.x * 33.333332f - (17066.666f - (this->cOffset.x + 1) * 33.333332f)) * -0.125f;
-    float stepY = -0.125f * (17066.666f - this->cOffset.y * 33.333332f - (17066.666f - 33.333332f * (this->cOffset.y + 1)));
+    float stepX = (HALF_WORLD_SIZE - this->cOffset.x * MD_CHUNK_POLY_SIZE - (HALF_WORLD_SIZE - (this->cOffset.x + 1) * MD_CHUNK_POLY_SIZE)) * -0.125f;
+    float stepY = -0.125f * (HALF_WORLD_SIZE - this->cOffset.y * MD_CHUNK_POLY_SIZE - (HALF_WORLD_SIZE - MD_CHUNK_POLY_SIZE * (this->cOffset.y + 1)));
     float halfStepX = stepX * 0.5f;
     float halfStepY = 0.5f * stepY;
 
@@ -586,10 +585,10 @@ void CMapChunk::CreateBounds() {
     int32_t tileX = this->cOffset.x;
     int32_t tileY = this->cOffset.y;
 
-    this->bbox.b.x = 17066.666f - 33.333332f * (tileY + 1);
-    this->bbox.t.x = 17066.666f - 33.333332f * tileY;
-    this->bbox.b.y = 17066.666f - 33.333332f * (tileX + 1);
-    this->bbox.t.y = 17066.666f - 33.333332f * tileX;
+    this->bbox.b.x = HALF_WORLD_SIZE - MD_CHUNK_POLY_SIZE * (tileY + 1);
+    this->bbox.t.x = HALF_WORLD_SIZE - MD_CHUNK_POLY_SIZE * tileY;
+    this->bbox.b.y = HALF_WORLD_SIZE - MD_CHUNK_POLY_SIZE * (tileX + 1);
+    this->bbox.t.y = HALF_WORLD_SIZE - MD_CHUNK_POLY_SIZE * tileX;
     this->bbox.b.z = FLT_MAX;
     this->bbox.t.z = -FLT_MAX;
 
@@ -634,8 +633,8 @@ void CMapChunk::Batch() {
         CMapArea* area = static_cast<CMapArea*>(this->m_parentLinkList.Head()->ref);
 
         C2iVector pos;
-        pos.x = this->aIndex.x & ~1;
-        pos.y = this->aIndex.y & ~1;
+        pos.x = this->aIndex.x & ~(MAP_CHUNKS_PER_BATCH_AXIS - 1);
+        pos.y = this->aIndex.y & ~(MAP_CHUNKS_PER_BATCH_AXIS - 1);
         area->BatchChunks(pos);
     } else {
         this->AllocRenderChunkAndBatch();
@@ -717,7 +716,7 @@ void CMapChunk::CreateLiquids(bool firstUse) {
     if (mclq) {
         uint32_t flag = SMChunk::FLAGS::LIQUID_WATER;
 
-        for (uint32_t i = 0; i < 4; i++) {
+        for (uint32_t i = 0; i < NUM_LIQUID_BASIC_TYPES; i++) {
             if (flag & this->header->flags) {
                 uint32_t type = LIQUID_TYPE_WATER + i;
 
@@ -891,7 +890,7 @@ void CMapChunk::CreateRefs(CMapArea* area, uint32_t* ref, uint32_t doodadCnt, ui
     STORM_ASSERT(area);
     STORM_ASSERT(ref);
 
-    C3Vector center(17066.666f, 17066.666f, 0.0f);
+    C3Vector center(HALF_WORLD_SIZE, HALF_WORLD_SIZE, 0.0f);
     uint32_t* mapObjRefList = &ref[doodadCnt];
 
     for (uint32_t i = 0; i < mapObjCnt; i++) {
@@ -960,8 +959,8 @@ void CMapChunk::Create(SIffChunk* data, bool firstUse) {
     this->ProcessIffChunks(firstUse);
 
     this->areaId = this->header->areaid;
-    this->topLeftCoords.x = 17066.666f - this->cOffset.y * 33.333332f;
-    this->topLeftCoords.y = 17066.666f - this->cOffset.x * 33.333332f;
+    this->topLeftCoords.x = HALF_WORLD_SIZE - this->cOffset.y * MD_CHUNK_POLY_SIZE;
+    this->topLeftCoords.y = HALF_WORLD_SIZE - this->cOffset.x * MD_CHUNK_POLY_SIZE;
     this->topLeftCoords.z = 0.0f;
     this->topLeftCoords.z = this->header->position.z;
     this->predTex = this->header->predTex;

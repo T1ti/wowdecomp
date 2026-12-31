@@ -1347,7 +1347,7 @@ CMapObjGroup::~CMapObjGroup() {
 // OFFSET: 0x007D7310
 int32_t CMapObjGroup::GetLiquidType(uint32_t groupLiquid) const {
     if (groupLiquid < NUM_BASIC_LIQUID_TYPES && groupLiquid) {
-        switch ((groupLiquid - 1) & 3) {
+        switch (GetLiquidBasicType(groupLiquid)) {
             case LIQUID_BASIC_TYPE_WATER:
                 return (this->flags & CMapObjGroup::MOGP_FLAGS::F_USE_ALTERNATE_LIQUID_TYPE) ? LIQUID_TYPE_WMO_OCEAN : LIQUID_TYPE_WMO_WATER;
 

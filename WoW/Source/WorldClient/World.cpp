@@ -570,8 +570,8 @@ static void ZonesInitialize() {
         for (int32_t j = 0; j < zonePath.m_pointCount; j++, point++) {
             point->x += zonePath.m_offsetX;
             float y = (point->y + zonePath.m_offsetY) / 1024.0f;
-            point->x *= 33.333332f;
-            point->y = y * 34133.332f;
+            point->x *= MD_CHUNK_POLY_SIZE;
+            point->y = y * WORLD_SIZE;
 
             if (point->x < zonePath.m_bounds.minX) {
                 zonePath.m_bounds.minX = point->x;
@@ -1373,10 +1373,10 @@ void World::PrepareAreaOfInterest(const C3Vector& position
         StreamingSetAreaOfInterest(chunkY, chunkX);
     }
 
-    CWorld::chunkRect.minX = (chunkY - radius) & ~1;
-    CWorld::chunkRect.maxX = ((chunkY + radius) & ~1) + 1;
-    CWorld::chunkRect.minY = (chunkX - radius) & ~1;
-    CWorld::chunkRect.maxY = ((chunkX + radius) & ~1) + 1;
+    CWorld::chunkRect.minX = (chunkY - radius) & ~(MAP_CHUNKS_PER_BATCH_AXIS - 1);
+    CWorld::chunkRect.maxX = ((chunkY + radius) & ~(MAP_CHUNKS_PER_BATCH_AXIS - 1)) + MAP_CHUNKS_PER_BATCH_AXIS - 1;
+    CWorld::chunkRect.minY = (chunkX - radius) & ~(MAP_CHUNKS_PER_BATCH_AXIS - 1);
+    CWorld::chunkRect.maxY = ((chunkX + radius) & ~(MAP_CHUNKS_PER_BATCH_AXIS - 1)) + MAP_CHUNKS_PER_BATCH_AXIS - 1;
 
     CWorld::gbChunkRect.minX = CWorld::chunkRect.minX - 2;
     CWorld::gbChunkRect.minY = CWorld::chunkRect.minY - 2;
@@ -1385,10 +1385,10 @@ void World::PrepareAreaOfInterest(const C3Vector& position
 
     if (CWorld::gbChunkRect.maxX - chunkY < 8) {
         int32_t grow = 8 - (CWorld::gbChunkRect.maxX - chunkY);
-        CWorld::gbChunkRect.minY = (CWorld::gbChunkRect.minY - grow) & ~1;
-        CWorld::gbChunkRect.maxX = ((CWorld::gbChunkRect.maxX + grow) & ~1) + 1;
-        CWorld::gbChunkRect.maxY = ((CWorld::gbChunkRect.maxY + grow) & ~1) + 1;
-        CWorld::gbChunkRect.minX = (CWorld::gbChunkRect.minX - grow) & ~1;
+        CWorld::gbChunkRect.minY = (CWorld::gbChunkRect.minY - grow) & ~(MAP_CHUNKS_PER_BATCH_AXIS - 1);
+        CWorld::gbChunkRect.maxX = ((CWorld::gbChunkRect.maxX + grow) & ~(MAP_CHUNKS_PER_BATCH_AXIS - 1)) + MAP_CHUNKS_PER_BATCH_AXIS - 1;
+        CWorld::gbChunkRect.maxY = ((CWorld::gbChunkRect.maxY + grow) & ~(MAP_CHUNKS_PER_BATCH_AXIS - 1)) + MAP_CHUNKS_PER_BATCH_AXIS - 1;
+        CWorld::gbChunkRect.minX = (CWorld::gbChunkRect.minX - grow) & ~(MAP_CHUNKS_PER_BATCH_AXIS - 1);
     }
 
 #ifdef WOWDECOMP_TOOL_FEATURES
@@ -1991,7 +1991,7 @@ bool World::IsValidPosition(float x, float y, float z, float margin) {
             return 0;
         }
 
-        if (34133.332f - margin > v4 && margin <= v5 && v5 < 34133.332f - margin) {
+        if (WORLD_SIZE - margin > v4 && margin <= v5 && v5 < WORLD_SIZE - margin) {
             return 1;
         }
     }

@@ -89,9 +89,13 @@ static const int LOW_DETAIL_INDICES_PER_CELL = 12;
 static const int LOW_DETAIL_INDEX_COUNT = LOW_DETAIL_CELLS_PER_AXIS * LOW_DETAIL_CELLS_PER_AXIS * LOW_DETAIL_INDICES_PER_CELL;
 
 static const float MD_AREA_POLY_SIZE = 533.33331f; // adt size
-// half tile size : 266.66666f
+static const float HALF_AREA_POLY_SIZE = 266.66666f;
+// One map chunk: 1/16 of an area. Named after its siblings MD_AREA_POLY_SIZE and MD_LIQUID_POLY_SIZE.
+static const float MD_CHUNK_POLY_SIZE = 33.333332f;
+static const float HALF_CHUNK_POLY_SIZE = 16.666666f;
 static const float TERRAIN_SPEC_EXP = 20.0f;
 static const float HALF_WORLD_SIZE = 17066.666f; // adt size * 32
+static const float WORLD_SIZE = 34133.332f; // adt size * 64
 
 static const float LIQUID_TILE_GRID_SIZE = 33.333332f; // Span of an 8 x 8 liquid tile grid.
 static const float HALF_LIQUID_TILE_GRID_SIZE = 16.666666f;

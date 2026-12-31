@@ -190,10 +190,10 @@ void CMap::SnapBaseObjToSubChunk(CMapBaseObj* baseObj, const C3Vector* position,
 // OFFSET: 0x007B4BC0
 void CMap::UpdateBarriers() {
     int32_t mode = CWorldScene::s_barrier.m_mode;
-    int32_t minX = CWorld::gbChunkRect.minX >> 4;
-    int32_t maxX = CWorld::gbChunkRect.maxX >> 4;
-    int32_t minY = CWorld::gbChunkRect.minY >> 4;
-    int32_t maxY = CWorld::gbChunkRect.maxY >> 4;
+    int32_t minX = CWorld::gbChunkRect.minX >> MAP_CHUNK_TO_AREA_SHIFT;
+    int32_t maxX = CWorld::gbChunkRect.maxX >> MAP_CHUNK_TO_AREA_SHIFT;
+    int32_t minY = CWorld::gbChunkRect.minY >> MAP_CHUNK_TO_AREA_SHIFT;
+    int32_t maxY = CWorld::gbChunkRect.maxY >> MAP_CHUNK_TO_AREA_SHIFT;
 
     if (!mode) {
         return;
@@ -599,10 +599,10 @@ void CMap::UpdateDoodadDef(CMapDoodadDef* doodadDef, const C3Vector* position, f
 // VERIFY: d6c4755a manual
 // OFFSET: 0x007B5950
 void CMap::PreUpdateAreas(bool addToScene) {
-    int32_t maxY = CWorld::gbChunkRect.maxY >> 4;
-    int32_t minX = CWorld::gbChunkRect.minX >> 4;
-    int32_t minY = CWorld::gbChunkRect.minY >> 4;
-    int32_t maxX = CWorld::gbChunkRect.maxX >> 4;
+    int32_t maxY = CWorld::gbChunkRect.maxY >> MAP_CHUNK_TO_AREA_SHIFT;
+    int32_t minX = CWorld::gbChunkRect.minX >> MAP_CHUNK_TO_AREA_SHIFT;
+    int32_t minY = CWorld::gbChunkRect.minY >> MAP_CHUNK_TO_AREA_SHIFT;
+    int32_t maxX = CWorld::gbChunkRect.maxX >> MAP_CHUNK_TO_AREA_SHIFT;
     int32_t sortCount = 0;
     constexpr int32_t maxCount = 1024;
     CMapAreaEntry* entries = static_cast<CMapAreaEntry*>(alloca(maxCount * sizeof(CMapAreaEntry)));
@@ -680,8 +680,8 @@ void CMap::PreUpdateAreas(bool addToScene) {
         } else {
             rect.minX = area->tileChunkIndex.x;
             rect.minY = area->tileChunkIndex.y;
-            rect.maxX = area->tileChunkIndex.x + 15;
-            rect.maxY = area->tileChunkIndex.y + 15;
+            rect.maxX = area->tileChunkIndex.x + MAP_CHUNKS_PER_AREA_AXIS - 1;
+            rect.maxY = area->tileChunkIndex.y + MAP_CHUNKS_PER_AREA_AXIS - 1;
             CMap::UpdateArea(addToScene, area, &rect, 0);
         }
     }

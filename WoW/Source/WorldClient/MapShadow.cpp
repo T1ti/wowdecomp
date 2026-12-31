@@ -633,10 +633,10 @@ bool CWorldScene::IsBeyondFadeDistance(const C3Vector& position, uint32_t fadeLe
 // VERIFY: 18313b4e auto
 // OFFSET: 0x007BB460
 static void GetChunkRect(const CAaBox& box, CiRect& rect) {
-    float minY = -(box.t.x - 17066.666f);
-    float minX = -(box.t.y - 17066.666f);
-    float maxY = -(box.b.x - 17066.666f);
-    float maxX = -(box.b.y - 17066.666f);
+    float minY = -(box.t.x - HALF_WORLD_SIZE);
+    float minX = -(box.t.y - HALF_WORLD_SIZE);
+    float maxY = -(box.b.x - HALF_WORLD_SIZE);
+    float maxX = -(box.b.y - HALF_WORLD_SIZE);
 
     if (minX < 0.0f) {
         minX = 0.0f;
@@ -646,12 +646,12 @@ static void GetChunkRect(const CAaBox& box, CiRect& rect) {
         minY = 0.0f;
     }
 
-    if (maxX >= 34133.332f) {
-        maxX = 34132.332f;
+    if (maxX >= WORLD_SIZE) {
+        maxX = WORLD_SIZE - 1.0f;
     }
 
-    if (maxY >= 34133.332f) {
-        maxY = 34132.332f;
+    if (maxY >= WORLD_SIZE) {
+        maxY = WORLD_SIZE - 1.0f;
     }
 
     int32_t cellMaxX = CMath::fint_(maxX * OO_COORD_TO_SUBCHUNK - 0.5f);
@@ -714,7 +714,7 @@ void CShadowQuery::QueryMapObjDefsBand(CShadowCacheQueryData& data, int32_t band
             continue;
         }
 
-        uint32_t groupCount = def->defGroups.m_count == 0xFFFFFFFF ? def->defGroups.m_dynamic.m_count : def->defGroups.m_count;
+        uint32_t groupCount = def->defGroups.Count();
 
         for (uint32_t i = 0; i < groupCount; i++) {
             CMapObjDefGroup* defGroup = def->defGroups[i];
@@ -787,7 +787,7 @@ void CShadowQuery::QueryMapObjDefs(CShadowCacheQueryData& data, int32_t firstBan
             continue;
         }
 
-        uint32_t groupCount = def->defGroups.m_count == 0xFFFFFFFF ? def->defGroups.m_dynamic.m_count : def->defGroups.m_count;
+        uint32_t groupCount = def->defGroups.Count();
 
         for (uint32_t i = 0; i < groupCount; i++) {
             CMapObjDefGroup* defGroup = def->defGroups[i];

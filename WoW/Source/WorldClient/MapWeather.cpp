@@ -503,7 +503,7 @@ Weather::Weather() {
 
     uint32_t forcedType = 0;
 
-    if (SRegLoadValue("Internal", "force-weather-type-on", 0, &forcedType) && forcedType > 0 && forcedType < 4) {
+    if (SRegLoadValue("Internal", "force-weather-type-on", 0, &forcedType) && forcedType > WEATHER_EFFECT_NONE && forcedType <= WEATHER_EFFECT_SAND) {
         this->SetType(forcedType, 1.0f, nullptr, false, 1.0f);
         s_weatherTypeForced = 1;
     }

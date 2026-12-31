@@ -96,10 +96,10 @@ void CChunkLiquid::CreateVertXY() {
     C3Vector* vert = this->verts;
     uint32_t index = 0;
 
-    float stepY = -(HALF_WORLD_SIZE - chunkX * 33.333332f - (HALF_WORLD_SIZE - (chunkX + 1) * 33.333332f)) * 0.125f;
+    float stepY = -(HALF_WORLD_SIZE - chunkX * MD_CHUNK_POLY_SIZE - (HALF_WORLD_SIZE - (chunkX + 1) * MD_CHUNK_POLY_SIZE)) * 0.125f;
 
     for (int32_t row = 0; row < rows; row++) {
-        float stepX = 0.125f * -(HALF_WORLD_SIZE - chunkY * 33.333332f - (HALF_WORLD_SIZE - (chunkY + 1) * 33.333332f));
+        float stepX = 0.125f * -(HALF_WORLD_SIZE - chunkY * MD_CHUNK_POLY_SIZE - (HALF_WORLD_SIZE - (chunkY + 1) * MD_CHUNK_POLY_SIZE));
         float x = (row + beginX) * stepX;
 
         for (int32_t col = 0; col < cols; col++) {
@@ -142,11 +142,11 @@ bool CChunkLiquid::GetTileInfo(const C2iVector& pos, int32_t* type, int32_t* fla
 
     STORM_ASSERT(pos.x >= 0 && pos.x < Liquid::CHUNK_TILES_X && pos.y >= 0 && pos.y < Liquid::CHUNK_TILES_Y);
     const uint8_t* entry = &reinterpret_cast<const uint8_t*>(this->tiles)[pos.x + Liquid::CHUNK_TILES_X * pos.y];
-    *type = *entry & 0xF;
+    *type = *entry & SMOLTile::LIQUID_TYPE_MASK;
     *flag6 = (*entry >> 6) & 1;
     *flag7 = *entry >> 7;
 
-    return *type != 15 && ((*type ^ (this->type - 1)) & 3) == 0;
+    return *type != SMOLTile::LIQUID_TYPE_NONE && ((*type ^ (this->type - 1)) & 3) == 0;
 }
 
 // VERIFY: b3cebac0 auto

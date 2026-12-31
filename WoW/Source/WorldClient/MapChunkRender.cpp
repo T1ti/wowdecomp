@@ -293,9 +293,9 @@ void CMapRenderChunk::RenderPrepBufs(CGxBuf* vertexBuf, CGxBuf* indexBuf) {
             offset.z = this->m_chunks[1]->topLeftCoords.z - this->m_chunks[0]->topLeftCoords.z;
 
             if (this->m_batchFlags & BATCH_FLAGS::BATCH_PAIR_HORIZONTAL) {
-                offset.y = -33.333332f;
+                offset.y = -MD_CHUNK_POLY_SIZE;
             } else {
-                offset.x = -33.333332f;
+                offset.x = -MD_CHUNK_POLY_SIZE;
             }
 
             this->m_chunks[1]->CreateVertices(vertices, TERRAIN_CHUNK_VERTEX_COUNT, offset);
@@ -1181,7 +1181,7 @@ void CMapChunk::CreateDetailDoodads() {
             continue;
         }
 
-        if (this->header->holes & CMap::s_holeMask[4 * (y >> 1) + (x >> 1)]) {
+        if (this->IsHole(x, y)) {
             continue;
         }
 
