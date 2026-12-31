@@ -2,6 +2,8 @@
 #include <new>
 #include "SEvt.h"
 #include "Engine/Source/Storm/H/SCritSect.h"
+#include "Engine/Source/Storm/H/SInterlocked.h"
+#include "Engine/Source/Storm/H/stpl.h"
 #include "Engine/Source/Storm/H/storm.h"
 
 // STATIC: 0x00CB74F8
@@ -112,9 +114,39 @@ int32_t STORMAPI SEvtUnregisterType(uint32_t type, uintptr_t subtype) {
 }
 
 #if defined(WOWDECOMP_TOOL_FEATURES)
-// The event half of SEvt from 0.5.3 (0x00654260, 0x006545C0, 0x00654920). 3.3.5 still links SEvtDestroy and
-// SEvtUnregisterType over the same tables, without 0.5.3's list of broken handler chains.
-static LONG s_dispatchesinprogress;
+// The event half of SEvt from 0.5.3 (0x00654100-0x00654920). 3.3.5 still links SEvtDestroy and SEvtUnregisterType over
+// the same tables.
+struct BREAKCMD : TSLinkedNode<BREAKCMD> {
+    void* data;
+};
+
+static long s_dispatchesinprogress;
+static TSList<BREAKCMD, TSGetLink<BREAKCMD>> s_breakcmdlist;
+
+static void CopyIdHashTable(_IDHASHTABLE* dest, const _IDHASHTABLE* source) {
+    dest->data = nullptr;
+    dest->size = source->size;
+    dest->used = source->used;
+
+    if (!source->size) {
+        return;
+    }
+
+    dest->data = static_cast<_IDHASHENTRY**>(SMemAlloc(source->size * sizeof(_IDHASHENTRY*), __FILE__, __LINE__, SMEM_FLAG_ZEROMEMORY));
+
+    for (uint32_t i = 0; i < source->size; i++) {
+        _IDHASHENTRY** tail = &dest->data[i];
+
+        for (const _IDHASHENTRY* curr = source->data[i]; curr; curr = curr->next) {
+            _IDHASHENTRY* entry = new (SMemAlloc(sizeof(_IDHASHENTRY), __FILE__, __LINE__, SMEM_FLAG_ZEROMEMORY)) _IDHASHENTRY();
+            entry->id = curr->id;
+            entry->sequence = curr->sequence;
+            entry->handler = curr->handler;
+            *tail = entry;
+            tail = &entry->next;
+        }
+    }
+}
 
 static uint32_t ComputeNewTableSize(uint32_t size) {
     uint32_t result = 1;
@@ -126,16 +158,37 @@ static uint32_t ComputeNewTableSize(uint32_t size) {
     return result;
 }
 
+// Takes the breaks for the data off the list: whether there were any (name inferred: 0.5.3 writes it out). In s_critsect
+static int32_t RemoveBreakCommands(const void* data) {
+    int32_t result = 0;
+
+    for (BREAKCMD* curr = s_breakcmdlist.Head(); curr;) {
+        if (curr->data == data) {
+            curr = s_breakcmdlist.DeleteNode(curr);
+            result = 1;
+        } else {
+            curr = s_breakcmdlist.Next(curr);
+        }
+    }
+
+    return result;
+}
+
 // Calls the handlers of an event, the last registered first. A handler may register and unregister handlers.
 int32_t STORMAPI SEvtDispatch(uint32_t type, uintptr_t subtype, uint32_t id, void* data) {
-    InterlockedIncrement(&s_dispatchesinprogress);
+    SInterlockedIncrement(&s_dispatchesinprogress);
 
     int32_t success = 0;
-    uint32_t currsequence = 0xFFFFFFFF;
+    uint32_t currsequence = UINT32_MAX;
     _IDHASHENTRY* entry = nullptr;
 
     do {
         s_critsect.Enter();
+
+        if (RemoveBreakCommands(data)) {
+            s_critsect.Leave();
+            break;
+        }
 
         if (!entry || s_modified) {
             entry = nullptr;
@@ -173,8 +226,64 @@ int32_t STORMAPI SEvtDispatch(uint32_t type, uintptr_t subtype, uint32_t id, voi
         }
     } while (entry);
 
-    InterlockedDecrement(&s_dispatchesinprogress);
+    SInterlockedDecrement(&s_dispatchesinprogress);
+
+    // One that the last handler left
+    s_critsect.Enter();
+    RemoveBreakCommands(data);
+    s_critsect.Leave();
     return success;
+}
+
+// From a handler: the event with this data goes to no more handlers.
+int32_t STORMAPI SEvtBreakHandlerChain(void* data) {
+    s_critsect.Enter();
+    s_breakcmdlist.NewNode(TSLIST_LINK_BEFORE, 0, 0)->data = data;
+    s_critsect.Leave();
+    return 1;
+}
+
+// Back to the handlers from before the last SEvtPushState; without one, they all go.
+int32_t STORMAPI SEvtPopState(uint32_t type, uintptr_t subtype) {
+    int32_t result = 0;
+    s_critsect.Enter();
+    _TYPEHASHENTRY* typeentry = FindTypeHashEntry(type, subtype);
+
+    if (typeentry) {
+        _IDHASHTABLE* next = typeentry->idhashtable->next;
+
+        if (next) {
+            // 0.5.3 returns 0 here all the same.
+            DeleteIdHashTable(typeentry->idhashtable);
+            typeentry->idhashtable = next;
+            result = 1;
+        } else {
+            result = SEvtUnregisterType(type, subtype);
+        }
+    }
+
+    s_modified = 1;
+    s_critsect.Leave();
+    return result;
+}
+
+// Handlers registered and unregistered from here on last until SEvtPopState.
+int32_t STORMAPI SEvtPushState(uint32_t type, uintptr_t subtype) {
+    int32_t result = 0;
+    s_critsect.Enter();
+    _TYPEHASHENTRY* typeentry = FindTypeHashEntry(type, subtype);
+
+    if (typeentry) {
+        _IDHASHTABLE* idhashtable = new (SMemAlloc(sizeof(_IDHASHTABLE), __FILE__, __LINE__, SMEM_FLAG_ZEROMEMORY)) _IDHASHTABLE();
+        CopyIdHashTable(idhashtable, typeentry->idhashtable);
+        idhashtable->next = typeentry->idhashtable;
+        typeentry->idhashtable = idhashtable;
+        s_modified = 1;
+        result = 1;
+    }
+
+    s_critsect.Leave();
+    return result;
 }
 
 int32_t STORMAPI SEvtRegisterHandler(uint32_t type, uintptr_t subtype, uint32_t id, uint32_t flags, void (STORMAPI* handler)(void*)) {

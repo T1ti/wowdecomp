@@ -7,6 +7,14 @@
 #include "SOption.h"
 #include "Engine/Source/Storm/H/storm.h"
 
+// Where a hash starts, for a seed of 0 (names inferred)
+#define SSTR_HASH_SEED 0x7FED7FED
+#define SSTR_HASH_ADJUST 0xEEEEEEEE
+#if defined(WOWDECOMP_TOOL_FEATURES)
+#define SSTR_HASH64_SEED 0x7FED7FED7FED7FED
+#define SSTR_HASH64_ADJUST 0xEEEEEEEEEEEEEEEE
+#endif
+
 #define mix(a, b, c) \
     { \
         a -= b; a -= c; a ^= (c >> 13); \
@@ -144,7 +152,7 @@ static int32_t GetNextTextUpper(const char** string, uint32_t* code, uint32_t* u
 
     if (bytes == 1) {
         if (ch >= 'a' && ch <= 'z') {
-            ch -= 32;
+            ch -= 'a' - 'A';
         }
     } else if (bytes == 2) {
         if (ch >= 0xE0 && ch <= 0xFE) {
@@ -216,7 +224,7 @@ static int32_t SStrCmpGetNextTextUpper(const char** string, uint32_t* code, uint
 
     if (bytes == 1) {
         if (ch >= 'a' && ch <= 'z') {
-            ch -= 32;
+            ch -= 'a' - 'A';
         }
     } else if (bytes == 2) {
         if (ch >= 0xE0 && ch <= 0xFE) {
@@ -791,8 +799,8 @@ uint32_t STORMAPI SStrHash(const char* string, uint32_t flags, uint32_t seed) {
         return 0;
     }
 
-    uint32_t result = seed ? seed : 0x7FED7FED;
-    uint32_t adjust = 0xEEEEEEEE;
+    uint32_t result = seed ? seed : SSTR_HASH_SEED;
+    uint32_t adjust = SSTR_HASH_ADJUST;
 
     if (flags & SSTR_HASH_CASESENSITIVE) {
         for (; *string; string++) {
@@ -805,7 +813,7 @@ uint32_t STORMAPI SStrHash(const char* string, uint32_t flags, uint32_t seed) {
             uint32_t ch = static_cast<uint8_t>(*string);
 
             if (ch >= 'a' && ch <= 'z') {
-                ch -= 32;
+                ch -= 'a' - 'A';
             }
 
             if (ch == '/') {
@@ -1073,7 +1081,7 @@ int64_t STORMAPI SStrToInt64(const char* string) {
         value = 10 * value + digit;
         string++;
 
-        if (value >= 0x19999999) {
+        if (value >= UINT32_MAX / 10) {
             result = value + static_cast<int64_t>(pow(10.0, string - start) + 0.5) * result;
             value = 0;
             start = string;
@@ -1121,7 +1129,7 @@ float STORMAPI SStrToFloat(const char* string) {
         value = 10 * value + digit;
         string++;
 
-        if (value >= 0x19999999) {
+        if (value >= UINT32_MAX / 10) {
             result = pow(10.0, string - start) * result + value;
             value = 0;
             start = string;
@@ -1186,7 +1194,7 @@ double STORMAPI SStrToDouble(const char* string) {
         value = 10 * value + digit;
         string++;
 
-        if (value >= 0x19999999) {
+        if (value >= UINT32_MAX / 10) {
             result = pow(10.0, string - start) * result + value;
             value = 0;
             start = string;
@@ -1240,15 +1248,15 @@ uint64_t STORMAPI SStrHash64(const char* string, uint32_t flags, uint64_t seed) 
         return 0;
     }
 
-    uint64_t result = seed ? seed : 0x7FED7FED7FED7FED;
-    uint64_t adjust = 0xEEEEEEEEEEEEEEEE;
+    uint64_t result = seed ? seed : SSTR_HASH64_SEED;
+    uint64_t adjust = SSTR_HASH64_ADJUST;
 
     for (; *string; string++) {
         uint32_t ch = static_cast<uint8_t>(*string);
 
         if (!(flags & SSTR_HASH_CASESENSITIVE)) {
             if (ch >= 'a' && ch <= 'z') {
-                ch -= 32;
+                ch -= 'a' - 'A';
             }
 
             if (ch == '/') {

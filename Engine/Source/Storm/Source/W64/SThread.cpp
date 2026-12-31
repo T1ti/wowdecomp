@@ -4,6 +4,7 @@
 #include <cstring>
 #include <new>
 #include <windows.h>
+#include "Engine/Source/Storm/H/SInterlocked.h"
 #include "Engine/Source/Storm/Source/SThread.h"
 #include "Engine/Source/Storm/H/storm.h"
 
@@ -83,7 +84,7 @@ int32_t CInitCritSect::Enter() {
     int32_t result = 0;
 
     if (!this->m_critsect) {
-        while (InterlockedExchange(&this->m_spinLock, 1)) {
+        while (SInterlockedExchange(&this->m_spinLock, 1)) {
         }
 
         if (!this->m_critsect) {

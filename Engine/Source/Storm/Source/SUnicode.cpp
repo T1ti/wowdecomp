@@ -11,6 +11,17 @@
 #define UNI_HALF_SHIFT 10
 #define UNI_HALF_BASE 0x10000
 
+// The bytes of UTF-8 after the first: 10xxxxxx (names inferred, as below)
+#define UTF8_TRAIL_BITS 6
+#define UTF8_TRAIL_DATA 0x3F
+#define UTF8_TRAIL_MASK 0xC0
+#define UTF8_TRAIL_MARK 0x80
+
+// The first character that needs more than so many bytes
+#define UTF8_LIMIT_1 0x80
+#define UTF8_LIMIT_2 0x800
+#define UTF8_LIMIT_3 0x10000
+
 // STATIC: 0x00A3A240
 static const uint32_t offsetsFromUTF8[6] = { 0x00000000, 0x00003080, 0x000E2080, 0x03C82080, 0xFA082080, 0x82082080 };
 
@@ -63,7 +74,7 @@ int32_t STORMAPI SUniConvertUTF16to8(char* dst, uint32_t dstmaxchars, const uint
 
         uint32_t bytesToWrite;
 
-        if (ch < 0x80) {
+        if (ch < UTF8_LIMIT_1) {
             bytesToWrite = 1;
 
             if (!ch) {
@@ -76,9 +87,9 @@ int32_t STORMAPI SUniConvertUTF16to8(char* dst, uint32_t dstmaxchars, const uint
 
                 break;
             }
-        } else if (ch < 0x800) {
+        } else if (ch < UTF8_LIMIT_2) {
             bytesToWrite = 2;
-        } else if (ch < 0x10000) {
+        } else if (ch < UTF8_LIMIT_3) {
             bytesToWrite = 3;
         } else if (ch < 0x200000) {
             bytesToWrite = 4;
@@ -100,20 +111,20 @@ int32_t STORMAPI SUniConvertUTF16to8(char* dst, uint32_t dstmaxchars, const uint
 
         switch (bytesToWrite) {
             case 6:
-                *--dst = static_cast<char>((ch & 0x3F) | 0x80);
-                ch >>= 6;
+                *--dst = static_cast<char>((ch & UTF8_TRAIL_DATA) | UTF8_TRAIL_MARK);
+                ch >>= UTF8_TRAIL_BITS;
             case 5:
-                *--dst = static_cast<char>((ch & 0x3F) | 0x80);
-                ch >>= 6;
+                *--dst = static_cast<char>((ch & UTF8_TRAIL_DATA) | UTF8_TRAIL_MARK);
+                ch >>= UTF8_TRAIL_BITS;
             case 4:
-                *--dst = static_cast<char>((ch & 0x3F) | 0x80);
-                ch >>= 6;
+                *--dst = static_cast<char>((ch & UTF8_TRAIL_DATA) | UTF8_TRAIL_MARK);
+                ch >>= UTF8_TRAIL_BITS;
             case 3:
-                *--dst = static_cast<char>((ch & 0x3F) | 0x80);
-                ch >>= 6;
+                *--dst = static_cast<char>((ch & UTF8_TRAIL_DATA) | UTF8_TRAIL_MARK);
+                ch >>= UTF8_TRAIL_BITS;
             case 2:
-                *--dst = static_cast<char>((ch & 0x3F) | 0x80);
-                ch >>= 6;
+                *--dst = static_cast<char>((ch & UTF8_TRAIL_DATA) | UTF8_TRAIL_MARK);
+                ch >>= UTF8_TRAIL_BITS;
             case 1:
                 *--dst = static_cast<char>(ch | firstByteMark[bytesToWrite]);
         }
@@ -170,19 +181,19 @@ int32_t STORMAPI SUniConvertUTF8to16Len(const char* srcStart, uint32_t srcmaxcha
         switch (extraBytesToRead) {
             case 5:
                 ch += *src++;
-                ch <<= 6;
+                ch <<= UTF8_TRAIL_BITS;
             case 4:
                 ch += *src++;
-                ch <<= 6;
+                ch <<= UTF8_TRAIL_BITS;
             case 3:
                 ch += *src++;
-                ch <<= 6;
+                ch <<= UTF8_TRAIL_BITS;
             case 2:
                 ch += *src++;
-                ch <<= 6;
+                ch <<= UTF8_TRAIL_BITS;
             case 1:
                 ch += *src++;
-                ch <<= 6;
+                ch <<= UTF8_TRAIL_BITS;
             case 0:
                 ch += *src++;
         }
@@ -246,19 +257,19 @@ int32_t STORMAPI SUniConvertUTF8to16(uint16_t* dst, uint32_t dstmaxchars, const 
         switch (extraBytesToRead) {
             case 5:
                 ch += *next++;
-                ch <<= 6;
+                ch <<= UTF8_TRAIL_BITS;
             case 4:
                 ch += *next++;
-                ch <<= 6;
+                ch <<= UTF8_TRAIL_BITS;
             case 3:
                 ch += *next++;
-                ch <<= 6;
+                ch <<= UTF8_TRAIL_BITS;
             case 2:
                 ch += *next++;
-                ch <<= 6;
+                ch <<= UTF8_TRAIL_BITS;
             case 1:
                 ch += *next++;
-                ch <<= 6;
+                ch <<= UTF8_TRAIL_BITS;
             case 0:
                 ch += *next++;
         }
@@ -312,7 +323,9 @@ int32_t STORMAPI SUniConvertUTF8to16(uint16_t* dst, uint32_t dstmaxchars, const 
 
 #if defined(WOWDECOMP_TOOL_FEATURES)
 // From 0.5.3 (0x00643790-0x00644130). The tables are the Windows, DOS and Mac code pages: 0x0080E6E0, 0x0080EAE0, 0x0080E8E0.
-static const uint16_t CP1252[256] = {
+static const uint32_t CODEPAGE_CHARS = 256;
+
+static const uint16_t CP1252[CODEPAGE_CHARS] = {
     0x0000, 0x0001, 0x0002, 0x0003, 0x0004, 0x0005, 0x0006, 0x0007, 0x0008, 0x0009, 0x000A, 0x000B, 0x000C, 0x000D, 0x000E, 0x000F,
     0x0010, 0x0011, 0x0012, 0x0013, 0x0014, 0x0015, 0x0016, 0x0017, 0x0018, 0x0019, 0x001A, 0x001B, 0x001C, 0x001D, 0x001E, 0x001F,
     0x0020, 0x0021, 0x0022, 0x0023, 0x0024, 0x0025, 0x0026, 0x0027, 0x0028, 0x0029, 0x002A, 0x002B, 0x002C, 0x002D, 0x002E, 0x002F,
@@ -331,7 +344,7 @@ static const uint16_t CP1252[256] = {
     0x00F0, 0x00F1, 0x00F2, 0x00F3, 0x00F4, 0x00F5, 0x00F6, 0x00F7, 0x00F8, 0x00F9, 0x00FA, 0x00FB, 0x00FC, 0x00FD, 0x00FE, 0x00FF,
 };
 
-static const uint16_t CP437[256] = {
+static const uint16_t CP437[CODEPAGE_CHARS] = {
     0x0000, 0x0001, 0x0002, 0x0003, 0x0004, 0x0005, 0x0006, 0x0007, 0x0008, 0x0009, 0x000A, 0x000B, 0x000C, 0x000D, 0x000E, 0x000F,
     0x0010, 0x0011, 0x0012, 0x0013, 0x0014, 0x0015, 0x0016, 0x0017, 0x0018, 0x0019, 0x001A, 0x001B, 0x001C, 0x001D, 0x001E, 0x001F,
     0x0020, 0x0021, 0x0022, 0x0023, 0x0024, 0x0025, 0x0026, 0x0027, 0x0028, 0x0029, 0x002A, 0x002B, 0x002C, 0x002D, 0x002E, 0x002F,
@@ -350,7 +363,7 @@ static const uint16_t CP437[256] = {
     0x2261, 0x00B1, 0x2265, 0x2264, 0x2320, 0x2321, 0x00F7, 0x2248, 0x00B0, 0x2219, 0x00B7, 0x221A, 0x207F, 0x00B2, 0x25A0, 0x00A0,
 };
 
-static const uint16_t CP10000[256] = {
+static const uint16_t CP10000[CODEPAGE_CHARS] = {
     0x0000, 0x0001, 0x0002, 0x0003, 0x0004, 0x0005, 0x0006, 0x0007, 0x0008, 0x0009, 0x000A, 0x000B, 0x000C, 0x000D, 0x000E, 0x000F,
     0x0010, 0x0011, 0x0012, 0x0013, 0x0014, 0x0015, 0x0016, 0x0017, 0x0018, 0x0019, 0x001A, 0x001B, 0x001C, 0x001D, 0x001E, 0x001F,
     0x0020, 0x0021, 0x0022, 0x0023, 0x0024, 0x0025, 0x0026, 0x0027, 0x0028, 0x0029, 0x002A, 0x002B, 0x002C, 0x002D, 0x002E, 0x002F,
@@ -400,7 +413,7 @@ int32_t STORMAPI SUniConvertUTF16to8Len(const uint16_t* src, uint32_t srcmaxchar
             }
         }
 
-        bytes += ch < 0x80 ? 1 : ch < 0x800 ? 2 : ch < 0x10000 ? 3 : 4;
+        bytes += ch < UTF8_LIMIT_1 ? 1 : ch < UTF8_LIMIT_2 ? 2 : ch < UTF8_LIMIT_3 ? 3 : 4;
 
         if (!ch) {
             result = bytes;
@@ -415,14 +428,17 @@ int32_t STORMAPI SUniConvertUTF16to8Len(const uint16_t* src, uint32_t srcmaxchar
     return result;
 }
 
-// Reads one character. Returns 0xFFFFFFFF at the end of the string and 0x80000000 for a malformed character.
+// Reads one character, or SUNI_END_OF_STRING or SUNI_MALFORMED.
 uint32_t STORMAPI SUniSGetUTF8(const char* strptr, int32_t* chars) {
+    static const int32_t UTF8_MAX_BYTES = 6;
+    static const uint32_t UTF8_FIRST_MASK = 0xFE; // of a first byte, the bits that tell the longest form
+
     if (chars) {
         *chars = 0;
     }
 
     if (!strptr || !*strptr) {
-        return 0xFFFFFFFF;
+        return SUNI_END_OF_STRING;
     }
 
     uint32_t result = static_cast<uint8_t>(*strptr++);
@@ -432,41 +448,40 @@ uint32_t STORMAPI SUniSGetUTF8(const char* strptr, int32_t* chars) {
         ++*chars;
     }
 
-    if ((result & 0xFE) == 0xFC) {
-        result &= 0x1;
-        trailing = 5;
-    } else if ((result & 0xFC) == 0xF8) {
-        result &= 0x3;
-        trailing = 4;
-    } else if ((result & 0xF8) == 0xF0) {
-        result &= 0x7;
-        trailing = 3;
-    } else if ((result & 0xF0) == 0xE0) {
-        result &= 0xF;
-        trailing = 2;
-    } else if ((result & 0xE0) == 0xC0) {
-        result &= 0x1F;
-        trailing = 1;
-    } else if (result & 0x80) {
-        return 0x80000000;
+    if (result >= UTF8_LIMIT_1) {
+        int32_t bytes = UTF8_MAX_BYTES;
+        uint32_t mask = UTF8_FIRST_MASK;
+
+        // 1111110x, 111110xx, ... 110xxxxx
+        while (bytes > 1 && (result & mask) != firstByteMark[bytes]) {
+            mask = (mask << 1) & UTF8_FIRST_MASK;
+            bytes--;
+        }
+
+        if (bytes == 1) {
+            return SUNI_MALFORMED;
+        }
+
+        result &= ~mask;
+        trailing = bytes - 1;
     }
 
     for (; trailing; trailing--) {
         uint32_t ch = static_cast<uint8_t>(*strptr++);
 
         if (!ch) {
-            return 0xFFFFFFFF;
+            return SUNI_END_OF_STRING;
         }
 
         if (chars) {
             ++*chars;
         }
 
-        if ((ch & 0xC0) != 0x80) {
-            return 0x80000000;
+        if ((ch & UTF8_TRAIL_MASK) != UTF8_TRAIL_MARK) {
+            return SUNI_MALFORMED;
         }
 
-        result = (result << 6) | (ch & 0x3F);
+        result = (result << UTF8_TRAIL_BITS) | (ch & UTF8_TRAIL_DATA);
     }
 
     return result;
@@ -478,16 +493,18 @@ char* STORMAPI SUniSPutUTF8(uint32_t c, char* strptr) {
         return nullptr;
     }
 
-    // 0.5.3 starts the six byte form at 0x400000, not 0x4000000.
-    int32_t bytes = c < 0x80 ? 1 : c < 0x800 ? 2 : c < 0x10000 ? 3 : c < 0x200000 ? 4 : c < 0x400000 ? 5 : c < 0x80000000 ? 6 : 0;
+    static const uint32_t UTF8_LIMIT_4 = 0x200000;
+    static const uint32_t UTF8_LIMIT_5 = 0x400000; // as in 0.5.3; the five byte form could go to 0x4000000
+    static const uint32_t UTF8_LIMIT_6 = 0x80000000;
+    int32_t bytes = c < UTF8_LIMIT_1 ? 1 : c < UTF8_LIMIT_2 ? 2 : c < UTF8_LIMIT_3 ? 3 : c < UTF8_LIMIT_4 ? 4 : c < UTF8_LIMIT_5 ? 5 : c < UTF8_LIMIT_6 ? 6 : 0;
 
     if (bytes == 1) {
         *strptr++ = static_cast<char>(c);
     } else if (bytes) {
-        *strptr++ = static_cast<char>((c >> (6 * (bytes - 1))) | firstByteMark[bytes]);
+        *strptr++ = static_cast<char>((c >> (UTF8_TRAIL_BITS * (bytes - 1))) | firstByteMark[bytes]);
 
         for (int32_t i = bytes - 2; i >= 0; i--) {
-            *strptr++ = static_cast<char>(((c >> (6 * i)) & 0x3F) | 0x80);
+            *strptr++ = static_cast<char>(((c >> (UTF8_TRAIL_BITS * i)) & UTF8_TRAIL_DATA) | UTF8_TRAIL_MARK);
         }
     }
 
@@ -496,7 +513,7 @@ char* STORMAPI SUniSPutUTF8(uint32_t c, char* strptr) {
 }
 
 static int32_t FindUTF8Character(const char* utf8String, int32_t index, int32_t direction) {
-    while (index > 0 && (utf8String[index] & 0xC0) == 0x80) {
+    while (index > 0 && (utf8String[index] & UTF8_TRAIL_MASK) == UTF8_TRAIL_MARK) {
         index += direction;
     }
 
@@ -518,8 +535,8 @@ static uint32_t SUniConvertUTF16ToCP(const uint16_t* codepage, char* dest, const
     for (; *source && destsize; source++, destsize--) {
         uint32_t ch = *source;
 
-        if (ch >= 256 || codepage[ch] != ch) {
-            uint32_t i = 255;
+        if (ch >= CODEPAGE_CHARS || codepage[ch] != ch) {
+            uint32_t i = CODEPAGE_CHARS - 1;
 
             while (i && codepage[i] != ch) {
                 i--;

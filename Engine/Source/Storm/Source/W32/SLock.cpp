@@ -2,6 +2,7 @@
 
 #include <cstring>
 #include <intrin.h>
+#include "Engine/Source/Storm/H/SInterlocked.h"
 #include "Engine/Source/Storm/Source/SLock.h"
 #include "Engine/Source/Storm/Source/SThread.h"
 #include "Engine/Source/Storm/H/storm.h"
@@ -94,18 +95,18 @@ void SRWLock::IDestroy() {
 // VERIFY: 4ad1b9c5 auto
 // OFFSET: 0x00774360
 uint32_t SRWLock::IAllocEvent(uint32_t type) {
-    if (InterlockedDecrement(&s_eventCount[type]) < 0) {
+    if (SInterlockedDecrement(&s_eventCount[type]) < 0) {
         DebugLog("IAllocEvent: too many %s event allocs", type ? "SUMREVTYPE" : "SUAREVTYPE");
     }
 
-    volatile LONG* slot = &s_eventIds[type][InterlockedIncrement(&s_allocIndex[type]) & 0x7FF];
-    uint32_t event = InterlockedExchange(slot, 0);
+    volatile LONG* slot = &s_eventIds[type][SInterlockedIncrement(&s_allocIndex[type]) & 0x7FF];
+    uint32_t event = SInterlockedExchange(slot, 0);
 
     while (!event) {
         uint32_t spin = s_spinCount;
 
         while (true) {
-            event = InterlockedExchange(slot, 0);
+            event = SInterlockedExchange(slot, 0);
 
             if (event) {
                 return event;
@@ -127,7 +128,7 @@ uint32_t SRWLock::IAllocEvent(uint32_t type) {
 // VERIFY: 8b6bca1c auto
 // OFFSET: 0x00774410
 void SRWLock::IFreeEvent(uint32_t event, uint32_t type, int32_t reset) {
-    if (InterlockedIncrement(&s_eventCount[type]) > 1024) {
+    if (SInterlockedIncrement(&s_eventCount[type]) > 1024) {
         DebugLog("IFreeEvent: too many %s event frees", type ? "SUMREVTYPE" : "SUAREVTYPE");
     }
 
@@ -135,14 +136,14 @@ void SRWLock::IFreeEvent(uint32_t event, uint32_t type, int32_t reset) {
         ResetEvent(s_events[type][(event >> 21) - 1]);
     }
 
-    volatile LONG* slot = &s_eventIds[type][InterlockedIncrement(&s_freeIndex[type]) & 0x7FF];
-    LONG value = InterlockedExchange(slot, event & 0xFFE00000);
+    volatile LONG* slot = &s_eventIds[type][SInterlockedIncrement(&s_freeIndex[type]) & 0x7FF];
+    LONG value = SInterlockedExchange(slot, event & 0xFFE00000);
 
     while (value) {
         uint32_t spin = s_spinCount;
 
         while (true) {
-            value = InterlockedExchange(slot, value);
+            value = SInterlockedExchange(slot, value);
 
             if (!value) {
                 return;
@@ -163,15 +164,15 @@ void SRWLock::IFreeEvent(uint32_t event, uint32_t type, int32_t reset) {
 // OFFSET: 0x007744F0
 uint32_t SRWLock::IAddWaiter(volatile LONG* waiters, uint32_t type, uint32_t increment) {
     uint32_t event = IAllocEvent(type);
-    LONG value = InterlockedCompareExchange(waiters, event, 0);
+    LONG value = SInterlockedCompareExchange(waiters, event, 0);
 
     while (value) {
-        if (InterlockedCompareExchange(waiters, value + increment, value) == value) {
+        if (SInterlockedCompareExchange(waiters, value + increment, value) == value) {
             IFreeEvent(event, type, 0);
             return value + increment;
         }
 
-        value = InterlockedCompareExchange(waiters, event, 0);
+        value = SInterlockedCompareExchange(waiters, event, 0);
     }
 
     return event;
@@ -180,14 +181,14 @@ uint32_t SRWLock::IAddWaiter(volatile LONG* waiters, uint32_t type, uint32_t inc
 // VERIFY: a620113f auto
 // OFFSET: 0x00774550
 int32_t SRWLock::IRemoveWaiter(volatile LONG* waiters, uint32_t expected, uint32_t type, uint32_t decrement) {
-    LONG value = InterlockedCompareExchange(waiters, 0, expected);
+    LONG value = SInterlockedCompareExchange(waiters, 0, expected);
 
     while (value != static_cast<LONG>(expected)) {
-        if (InterlockedCompareExchange(waiters, value - decrement, value) == value) {
+        if (SInterlockedCompareExchange(waiters, value - decrement, value) == value) {
             return 0;
         }
 
-        value = InterlockedCompareExchange(waiters, 0, expected);
+        value = SInterlockedCompareExchange(waiters, 0, expected);
     }
 
     IFreeEvent(expected, type, 1);
@@ -375,13 +376,13 @@ inline void SRWLock::SURWLockInitialize(volatile SURWLOCK* surwlock) {
 inline void SRWLock::SURWLockDelete(volatile SURWLOCK* surwlock) {
     surwlock->m_mutex.m_state = 0;
 
-    uint32_t event = InterlockedExchange(&surwlock->m_mutex.m_event, 0);
+    uint32_t event = SInterlockedExchange(&surwlock->m_mutex.m_event, 0);
 
     if (event) {
         IFreeEvent(event, 0, 1);
     }
 
-    event = InterlockedExchange(&surwlock->m_readerEvent, 0);
+    event = SInterlockedExchange(&surwlock->m_readerEvent, 0);
 
     if (event) {
         IFreeEvent(event, 1, 1);
@@ -522,7 +523,7 @@ void SRWLock::SUNNLockEnter(volatile SUNNLOCK* sunnlock) {
         uint32_t spin = s_spinCount;
 
         while (true) {
-            if (InterlockedExchange(&sunnlock->m_state, 0)) {
+            if (SInterlockedExchange(&sunnlock->m_state, 0)) {
                 return;
             }
 
@@ -540,7 +541,7 @@ void SRWLock::SUNNLockEnter(volatile SUNNLOCK* sunnlock) {
         uint32_t spin = s_spinCount;
 
         while (true) {
-            if (InterlockedExchange(&sunnlock->m_state, 0)) {
+            if (SInterlockedExchange(&sunnlock->m_state, 0)) {
                 IRemoveWaiter(&sunnlock->m_event, event, 0, 1);
                 return;
             }
@@ -553,7 +554,7 @@ void SRWLock::SUNNLockEnter(volatile SUNNLOCK* sunnlock) {
         }
 
         if (WaitForSingleObject(s_events[0][(static_cast<uint32_t>(sunnlock->m_event) >> 21) - 1], 60000)) {
-            InterlockedExchangeAdd(&s_stallCount, 1);
+            SInterlockedExchangeAdd(&s_stallCount, 1);
             CDebugSCritSect::DumpAllEntries();
             CDebugSRWLock::DumpAllEntries();
         }
@@ -572,7 +573,7 @@ void SRWLock::SURWLockEnter(volatile SURWLOCK* surwlock, int32_t forwriting) {
 
     if (event == (event & 0xFFE00000)) {
         SUNNLockEnter(&surwlock->m_mutex);
-        InterlockedExchangeAdd(&surwlock->m_readerEvent, 1);
+        SInterlockedExchangeAdd(&surwlock->m_readerEvent, 1);
 
         if (event) {
             SetEvent(s_events[1][(event >> 21) - 1]);
@@ -600,7 +601,7 @@ void SRWLock::SURWLockEnter(volatile SURWLOCK* surwlock, int32_t forwriting) {
             return;
         }
 
-        InterlockedExchangeAdd(&s_stallCount, 1);
+        SInterlockedExchangeAdd(&s_stallCount, 1);
         CDebugSCritSect::DumpAllEntries();
         CDebugSRWLock::DumpAllEntries();
     }

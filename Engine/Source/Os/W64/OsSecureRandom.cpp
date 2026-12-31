@@ -6,6 +6,7 @@
 #include <wincrypt.h>
 #include "Engine/Source/BlizzardCore/Source/Packages/Util/SHA1.h"
 #include "Engine/Source/Os/OsSecureRandom.h"
+#include "Engine/Source/Storm/H/SInterlocked.h"
 #include "Engine/Source/Storm/H/storm.h"
 
 struct OsSecureRandomEntropy {
@@ -57,7 +58,7 @@ void IOsSecureRandom(uint8_t* buffer, uint32_t size) {
         SMemFree(entropy.m_heapPointer, __FILE__, __LINE__, 0);
     }
 
-    entropy.m_counter = InterlockedIncrement(&s_counter);
+    entropy.m_counter = SInterlockedIncrement(&s_counter);
 
     SHA1_CONTEXT context;
     uint8_t digest[20];

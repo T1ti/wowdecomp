@@ -31,8 +31,14 @@ class CStatus {
     char* GetErrorStr(char* buffer, size_t bufchars, STATUS_TYPE minSeverity, const char* separator);
     char* GetErrorStrAlloc(STATUS_TYPE minSeverity, const char* separator);
     uint32_t GetErrorStrLen(STATUS_TYPE minSeverity, const char* separator);
+    STATUS_TYPE GetHighestSeverity() const;
     int32_t IsEmpty();
 };
+
+// INLINED: 0.5.3 (0x0040DD90) and 0.9.1 name it; they take the first entry's, before the status kept the highest one.
+inline STATUS_TYPE CStatus::GetHighestSeverity() const {
+    return this->m_highestSeverity;
+}
 
 CStatus& GetGlobalStatusObj();
 

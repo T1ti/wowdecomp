@@ -205,7 +205,7 @@ class TSCArray {
 
     protected:
     void FatalArrayBounds() const {
-        SErrDisplayError(0x85100080, typeid(T).raw_name(), SLOG_OBJECT, nullptr, 1, 1, 0x11111111);
+        SErrDisplayError(STORM_ERROR_OUT_OF_BOUNDS, typeid(T).raw_name(), SLOG_OBJECT, nullptr, 1, 1, 0x11111111);
     }
 };
 #endif

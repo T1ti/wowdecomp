@@ -574,6 +574,13 @@ static const uint32_t SMALL_PRIMES[171] = {
 
 static const uint32_t FERMAT_WITNESS[1] = { 2 };
 
+// (names inferred)
+static const uint32_t MILLER_RABIN_WITNESSES = 6; // the first small primes
+static const uint32_t RAND_WORDS = 2; // of Rand's seed
+static const uint32_t DECIMAL = 10;
+static const uint32_t STREAM_BASE = 255; // of a stream's length
+static const uint8_t STREAM_LENGTH_END = 0xFF; // no digit of that base
+
 static void Add(BigBuffer& a, const BigBuffer& b, uint32_t c) {
     uint64_t carry = c;
     uint32_t i = 0;
@@ -808,7 +815,7 @@ static int32_t IsPrime(const BigBuffer& a, BigStack& stack) {
             Shr(m, m, b);
         }
 
-        for (uint32_t i = 0; prime && i < 6; ++i) {
+        for (uint32_t i = 0; prime && i < MILLER_RABIN_WITNESSES; ++i) {
             FromUnsigned(witness, SMALL_PRIMES[i]);
 
             if (Compare(witness, a) >= 0) {
@@ -897,8 +904,8 @@ static void FindPrime(BigBuffer& a, uint32_t bits, const BigBuffer& c, const Big
 
 // A repeatable generator, not a secure one: the result is below d, and the seed advances.
 static void Rand(BigBuffer& a, const BigBuffer& d, BigBuffer& seed, BigStack& stack) {
-    static const uint8_t initSeed[8] = { 0xB5, 0x3B, 0x12, 0x1F, 0xE5, 0x55, 0x9A, 0x15 };
-    static const uint8_t initMul[8] = { 0x50, 0x46, 0x00, 0x00, 0x69, 0x90, 0x00, 0x00 };
+    static const uint8_t initSeed[RAND_WORDS * sizeof(uint32_t)] = { 0xB5, 0x3B, 0x12, 0x1F, 0xE5, 0x55, 0x9A, 0x15 };
+    static const uint8_t initMul[RAND_WORDS * sizeof(uint32_t)] = { 0x50, 0x46, 0x00, 0x00, 0x69, 0x90, 0x00, 0x00 };
 
     uint32_t allocCount = 0;
     BigBuffer& mul = stack.Alloc(&allocCount);
@@ -907,14 +914,14 @@ static void Rand(BigBuffer& a, const BigBuffer& d, BigBuffer& seed, BigStack& st
     BigBuffer& ss = stack.MakeDistinct(seed, &seed == &d);
 
     ss.Trim();
-    int32_t useInitSeed = ss.Count() < 2;
-    ss.SetCount(2);
+    int32_t useInitSeed = ss.Count() < RAND_WORDS;
+    ss.SetCount(RAND_WORDS);
 
     if (useInitSeed) {
         memcpy(&ss[0], initSeed, sizeof(initSeed));
     }
 
-    mul.SetCount(2);
+    mul.SetCount(RAND_WORDS);
     memcpy(&mul[0], initMul, sizeof(initMul));
 
     d.Trim();
@@ -924,7 +931,7 @@ static void Rand(BigBuffer& a, const BigBuffer& d, BigBuffer& seed, BigStack& st
         Mul(ss, ss, mul, stack);
         Shr(temp, ss, 16);
         Add(ss, temp, ss);
-        ss.SetCount(2);
+        ss.SetCount(RAND_WORDS);
         Shl(aa, aa, 32);
         Add(aa, aa, ss);
         Shr(temp, ss, 32);
@@ -941,7 +948,7 @@ static void FromStr(BigBuffer& a, const char* str) {
     SetZero(a);
 
     while (*str) {
-        Mul(a, a, 10);
+        Mul(a, a, DECIMAL);
         Add(a, a, static_cast<uint32_t>(*str++ - '0'));
     }
 }
@@ -954,7 +961,7 @@ static void ToStr(TSGrowableArray<uint8_t>& output, const BigBuffer& a, BigStack
 
     do {
         uint32_t remainder;
-        Div(temp, &remainder, temp, 10);
+        Div(temp, &remainder, temp, DECIMAL);
         *output.New() = static_cast<uint8_t>(remainder + '0');
     } while (Compare(temp, 0u));
 
@@ -970,11 +977,11 @@ static void ToStr(TSGrowableArray<uint8_t>& output, const BigBuffer& a, BigStack
 
 // A stream holds the number of data bytes in base 255, lowest digit first, then 0xFF, then the data.
 static void EncodeDataBytes(TSGrowableArray<uint8_t>& output, uint32_t dataBytes) {
-    for (; dataBytes; dataBytes /= 255) {
-        *output.New() = static_cast<uint8_t>(dataBytes % 255);
+    for (; dataBytes; dataBytes /= STREAM_BASE) {
+        *output.New() = static_cast<uint8_t>(dataBytes % STREAM_BASE);
     }
 
-    *output.New() = 0xFF;
+    *output.New() = STREAM_LENGTH_END;
 }
 
 // 0.5.3 reads the digits back highest first, the other way round from EncodeDataBytes (0x0065FF90), so a stream of
@@ -987,12 +994,12 @@ static void DecodeDataBytes(const uint8_t* data, uint32_t maxBytes, uint32_t* of
     while (*offset < maxBytes) {
         uint8_t digit = data[(*offset)++];
 
-        if (digit == 0xFF) {
+        if (digit == STREAM_LENGTH_END) {
             break;
         }
 
         *dataBytes += digit * place;
-        place *= 255;
+        place *= STREAM_BASE;
     }
 
     if (*dataBytes > maxBytes - *offset) {

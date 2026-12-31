@@ -265,7 +265,10 @@ void STORMAPI SErrSetLogTitleString(const char* title);
 int32_t STORMAPI SEvtDestroy();
 int32_t STORMAPI SEvtUnregisterType(uint32_t type, uintptr_t subtype);
 #if defined(WOWDECOMP_TOOL_FEATURES)
+int32_t STORMAPI SEvtBreakHandlerChain(void* data);
 int32_t STORMAPI SEvtDispatch(uint32_t type, uintptr_t subtype, uint32_t id, void* data);
+int32_t STORMAPI SEvtPopState(uint32_t type, uintptr_t subtype);
+int32_t STORMAPI SEvtPushState(uint32_t type, uintptr_t subtype);
 int32_t STORMAPI SEvtRegisterHandler(uint32_t type, uintptr_t subtype, uint32_t id, uint32_t flags, void (STORMAPI* handler)(void*));
 int32_t STORMAPI SEvtUnregisterHandler(uint32_t type, uintptr_t subtype, uint32_t id, void (STORMAPI* handler)(void*));
 #endif
@@ -333,6 +336,22 @@ void STORMAPI SRgnCreate(HSRGN* handle, uint32_t reserved);
 void STORMAPI SRgnDelete(HSRGN handle);
 void STORMAPI SRgnDestroy();
 void STORMAPI SRgnGetBoundingRectf(HSRGN handle, RECTF* rect);
+#if defined(WOWDECOMP_TOOL_FEATURES)
+void STORMAPI SRgnClear(HSRGN handle);
+void STORMAPI SRgnCombineRecti(HSRGN handle, const RECT* rect, void* param, int32_t combinemode);
+void STORMAPI SRgnDuplicate(HSRGN orighandle, HSRGN* handle, uint32_t reserved);
+void STORMAPI SRgnGetBoundingRecti(HSRGN handle, RECT* rect);
+void STORMAPI SRgnGetRectParamsf(HSRGN handle, const RECTF* rect, uint32_t* numparams, void** buffer);
+void STORMAPI SRgnGetRectParamsi(HSRGN handle, const RECT* rect, uint32_t* numparams, void** buffer);
+void STORMAPI SRgnGetRectsf(HSRGN handle, uint32_t* numrects, RECTF* buffer);
+void STORMAPI SRgnGetRectsi(HSRGN handle, uint32_t* numrects, RECT* buffer);
+int32_t STORMAPI SRgnIsPointInRegionf(HSRGN handle, float x, float y);
+int32_t STORMAPI SRgnIsPointInRegioni(HSRGN handle, int32_t x, int32_t y);
+int32_t STORMAPI SRgnIsRectInRegionf(HSRGN handle, const RECTF* rect);
+int32_t STORMAPI SRgnIsRectInRegioni(HSRGN handle, const RECT* rect);
+void STORMAPI SRgnOffsetf(HSRGN handle, float xoffset, float yoffset);
+void STORMAPI SRgnOffseti(HSRGN handle, int32_t xoffset, int32_t yoffset);
+#endif
 
 int32_t SSignatureGenerate(const uint8_t* data, uint32_t size, const char* name, const uint8_t* modulus, uint32_t modulusSize, const uint8_t* pubExponent, uint32_t pubExponentSize, const uint8_t* privExponent, uint32_t privExponentSize, uint8_t* signature);
 int32_t SSignatureVerify(const uint8_t* data, uint32_t size, const uint8_t* modulus, uint32_t modulusSize, const uint8_t* pubExponent, uint32_t pubExponentSize);
@@ -407,6 +426,10 @@ uint32_t STORMAPI SUniConvertUTF16ToMac(char* dest, const uint16_t* source, uint
 uint32_t STORMAPI SUniConvertUTF16ToWin(char* dest, const uint16_t* source, uint32_t destsize);
 int32_t STORMAPI SUniFindAfterUTF8Chr(const char* utf8String, int32_t index);
 int32_t STORMAPI SUniFindUTF8ChrStart(const char* utf8String, int32_t index);
+// What SUniSGetUTF8 returns instead of a character (names inferred)
+#define SUNI_END_OF_STRING 0xFFFFFFFF
+#define SUNI_MALFORMED 0x80000000
+
 uint32_t STORMAPI SUniSGetUTF8(const char* strptr, int32_t* chars);
 char* STORMAPI SUniSPutUTF8(uint32_t c, char* strptr);
 #endif

@@ -14,6 +14,7 @@
 #include "Engine/Source/Os/TimeManager.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Event/CSBasePriorityQueue.h"
+#include "Engine/Source/Storm/H/SInterlocked.h"
 
 namespace Event {
     // STATIC: 0x00AC0DC0
@@ -267,7 +268,7 @@ void SynthesizeDestroy(EvtContext* context) {
     SynthesizeInitialize(context);
     STORM_ASSERT(context->SchedGetClosed());
 
-    if ((context->SchedGetFlags() & EvtContext::SCHED_INTERACTIVE) && !InterlockedDecrement(&Event::s_interactiveCount)) {
+    if ((context->SchedGetFlags() & EvtContext::SCHED_INTERACTIVE) && !SInterlockedDecrement(&Event::s_interactiveCount)) {
         IEvtSchedulerShutdown();
     }
 
@@ -348,7 +349,7 @@ EvtContext::~EvtContext() {
 // VERIFY: 1a6d7021 manual
 // OFFSET: 0x0047E910
 uint32_t InitializeSchedulerThread() {
-    InterlockedIncrement(&Event::s_threadListContention);
+    SInterlockedIncrement(&Event::s_threadListContention);
     Event::s_threadListCritsect.Enter();
 
     uint32_t slot = Event::s_threadSlotCount;
@@ -382,7 +383,7 @@ uint32_t InitializeSchedulerThread() {
     thread->m_threadCount++;
 
     Event::s_threadListCritsect.Leave();
-    InterlockedDecrement(&Event::s_threadListContention);
+    SInterlockedDecrement(&Event::s_threadListContention);
 
     return slot;
 }
@@ -392,7 +393,7 @@ uint32_t InitializeSchedulerThread() {
 void DestroySchedulerThread(uint32_t hThread) {
     TSGrowableArray<EvtContext*> contexts;
 
-    InterlockedIncrement(&Event::s_threadListContention);
+    SInterlockedIncrement(&Event::s_threadListContention);
     Event::s_threadListCritsect.Enter();
 
     EvtThread* thread = Event::s_threadSlots[hThread];
@@ -414,7 +415,7 @@ void DestroySchedulerThread(uint32_t hThread) {
     }
 
     Event::s_threadListCritsect.Leave();
-    InterlockedDecrement(&Event::s_threadListContention);
+    SInterlockedDecrement(&Event::s_threadListContention);
 
     for (uint32_t i = contexts.Count(); i; i--) {
         EvtContext* context = contexts[i - 1];
@@ -434,7 +435,7 @@ void DestroySchedulerThread(uint32_t hThread) {
 HEVENTCONTEXT AttachContextToThread(EvtContext* context) {
     HEVENTCONTEXT handle = nullptr;
 
-    InterlockedIncrement(&Event::s_threadListContention);
+    SInterlockedIncrement(&Event::s_threadListContention);
     Event::s_threadListCritsect.Enter();
 
     EvtThread* found = nullptr;
@@ -464,7 +465,7 @@ HEVENTCONTEXT AttachContextToThread(EvtContext* context) {
     }
 
     Event::s_threadListCritsect.Leave();
-    InterlockedDecrement(&Event::s_threadListContention);
+    SInterlockedDecrement(&Event::s_threadListContention);
 
     return handle;
 }
@@ -472,7 +473,7 @@ HEVENTCONTEXT AttachContextToThread(EvtContext* context) {
 // VERIFY: 06f63a78 manual
 // OFFSET: 0x0047ED30
 void DetachContextFromThread(uint32_t hThread, EvtContext* context) {
-    InterlockedIncrement(&Event::s_threadListContention);
+    SInterlockedIncrement(&Event::s_threadListContention);
     Event::s_threadListCritsect.Enter();
 
     EvtThread* thread = Event::s_threadSlots[hThread];
@@ -495,7 +496,7 @@ void DetachContextFromThread(uint32_t hThread, EvtContext* context) {
     }
 
     Event::s_threadListCritsect.Leave();
-    InterlockedDecrement(&Event::s_threadListContention);
+    SInterlockedDecrement(&Event::s_threadListContention);
 }
 
 // VERIFY: 86cbefd2 manual
@@ -513,7 +514,7 @@ void PutContext(uint32_t nextWakeTime, uint32_t newSmoothWeight, EvtContext* con
 
     uint32_t slot = hThread;
 
-    if (InterlockedIncrement(&Event::s_threadListContention) == 0) {
+    if (SInterlockedIncrement(&Event::s_threadListContention) == 0) {
         Event::s_threadListCritsect.Enter();
 
         EvtThread* thread = Event::s_threadSlots[hThread];
@@ -574,7 +575,7 @@ void PutContext(uint32_t nextWakeTime, uint32_t newSmoothWeight, EvtContext* con
         Event::s_threadListCritsect.Leave();
     }
 
-    InterlockedDecrement(&Event::s_threadListContention);
+    SInterlockedDecrement(&Event::s_threadListContention);
 
     if (slot < Event::s_threadSlotCount) {
         Event::s_threadSlotCritsects[slot].Enter();
@@ -802,7 +803,7 @@ HEVENTCONTEXT IEvtSchedulerCreateContext(int32_t interactive, EVENTHANDLERFUNC i
     EvtContext* context = new (SMemAlloc(sizeof(EvtContext), __FILE__, __LINE__, 0)) EvtContext(interactive ? EvtContext::SCHED_INTERACTIVE : EvtContext::SCHED_NONE, idleTime, interactive ? 1000 : 1, callContext, (debugFlags & EvtContext::DEBUG_START_WATCHDOG) != 0);
 
     if (interactive) {
-        InterlockedIncrement(&Event::s_interactiveCount);
+        SInterlockedIncrement(&Event::s_interactiveCount);
     }
 
     if (initializeHandler) {

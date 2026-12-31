@@ -7,6 +7,7 @@
 #include "Engine/Source/ConsoleBase/IConsole.h"
 #include "Engine/Source/Event/Types.h"
 #include "Engine/Source/Os/TimeManager.h"
+#include "Engine/Source/Storm/H/SInterlocked.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "WoW/Source/Glue/CGlueMgr.h"
 #include "WoW/Source/WowServices/HMAC.h"
@@ -80,7 +81,7 @@ void NetClient::WCMessageReady(WowConnection* conn, uint32_t timeStamp, CDataSto
     uint32_t size = msg->m_size;
     void* data;
     msg->GetDataInSitu(data, size);
-    InterlockedExchangeAdd(reinterpret_cast<volatile LONG*>(&this->m_bytesReceived), msg->m_size);
+    SInterlockedExchangeAdd(reinterpret_cast<volatile LONG*>(&this->m_bytesReceived), msg->m_size);
     msg->m_read = 0;
 
     uint16_t msgId;

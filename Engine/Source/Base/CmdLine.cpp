@@ -44,3 +44,10 @@ int32_t CmdLineProcess() {
     SCmdRegisterArgList(s_argList, sizeof(s_argList) / sizeof(s_argList[0]));
     return SCmdProcessCommandLine(nullptr, nullptr);
 }
+
+#if defined(WOWDECOMP_TOOL_FEATURES)
+// From 0.5.3 (0x0040D770).
+uint32_t CmdLineGetUint(CMDOPT opt) {
+    return SCmdGetNum(opt);
+}
+#endif

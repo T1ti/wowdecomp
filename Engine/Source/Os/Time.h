@@ -10,6 +10,8 @@ struct OSFILETIME {
     /* 0000 */ uint64_t m_value;
 };
 
+static const uint64_t OSFILETIME_PER_SECOND = 10000000ULL; // (name inferred)
+
 struct OSSYSTEMTIME {
     /* 0000 */ uint16_t year;
     /* 0002 */ uint16_t month;

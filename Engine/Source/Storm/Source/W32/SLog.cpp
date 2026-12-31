@@ -472,7 +472,7 @@ void STORMAPI SLogVWrite(HSLOG log, const char* format, va_list arglist) {
 
         logptr->pendpoint = logptr->bufferused;
 
-        if (logptr->bufferused >= 0xC000) {
+        if (logptr->bufferused >= SLOG_FLUSH_SIZE) {
             FlushLog(logptr);
         }
     }
@@ -491,6 +491,10 @@ void SLogWrite(HSLOG log, const char* format, ...) {
 
 #if defined(WOWDECOMP_TOOL_FEATURES)
 // From 0.5.3 (0x00642D50-0x006433E0).
+static const uint32_t DUMP_LINE_BYTES = 8;
+static const uint32_t DUMP_GROUP_BYTES = 4;
+static const uint8_t ASCII_DEL = 0x7F;
+
 void STORMAPI SLogDump(HSLOG log, const void* data, uint32_t bytes) {
     HLOCKEDLOG lockedhandle;
     _LOG* logptr = LockLog(log, &lockedhandle, 0);
@@ -502,22 +506,22 @@ void STORMAPI SLogDump(HSLOG log, const void* data, uint32_t bytes) {
     if (PrepareLog(logptr)) {
         const uint8_t* curr = static_cast<const uint8_t*>(data);
 
-        for (uint32_t line = 0; line < bytes; line += 8) {
+        for (uint32_t line = 0; line < bytes; line += DUMP_LINE_BYTES) {
             char text[80];
             char* dest = text + wsprintfA(text, "%04x: ", line);
 
-            for (uint32_t i = line; i < line + 8; i++) {
+            for (uint32_t i = line; i < line + DUMP_LINE_BYTES; i++) {
                 dest += i < bytes ? wsprintfA(dest, "%02x ", curr[i]) : wsprintfA(dest, "   ");
 
-                if ((i & 3) == 3) {
+                if (i % DUMP_GROUP_BYTES == DUMP_GROUP_BYTES - 1) {
                     dest += wsprintfA(dest, "  ");
                 }
             }
 
-            for (uint32_t i = line; i < line + 8; i++) {
-                *dest++ = i >= bytes ? ' ' : curr[i] < ' ' || curr[i] == 0x7F ? '.' : static_cast<char>(curr[i]);
+            for (uint32_t i = line; i < line + DUMP_LINE_BYTES; i++) {
+                *dest++ = i >= bytes ? ' ' : curr[i] < ' ' || curr[i] == ASCII_DEL ? '.' : static_cast<char>(curr[i]);
 
-                if ((i & 7) == 3) {
+                if (i % DUMP_LINE_BYTES == DUMP_GROUP_BYTES - 1) {
                     *dest++ = ' ';
                 }
             }
@@ -525,7 +529,7 @@ void STORMAPI SLogDump(HSLOG log, const void* data, uint32_t bytes) {
             *dest = 0;
 
             // 0.5.3 only flushes after the last line, so a long dump ran past the buffer.
-            if (logptr->bufferused >= 0xC000) {
+            if (logptr->bufferused >= SLOG_FLUSH_SIZE) {
                 FlushLog(logptr);
             }
 
@@ -541,7 +545,7 @@ void STORMAPI SLogDump(HSLOG log, const void* data, uint32_t bytes) {
 
         logptr->pendpoint = logptr->bufferused;
 
-        if (logptr->bufferused >= 0xC000) {
+        if (logptr->bufferused >= SLOG_FLUSH_SIZE) {
             FlushLog(logptr);
         }
     }

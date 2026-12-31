@@ -51,6 +51,11 @@ struct HSRGN__ {
 
 typedef HSRGN__* HSRGN;
 
+#if defined(WOWDECOMP_TOOL_FEATURES)
+struct tagRECT;
+typedef tagRECT RECT;
+#endif
+
 struct RECTF {
     /* 0000 */ float left;
     /* 0004 */ float bottom;

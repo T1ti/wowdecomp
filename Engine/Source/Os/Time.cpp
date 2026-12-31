@@ -22,8 +22,10 @@ void OsTimeShutdown() {
 
 #if defined(WOWDECOMP_TOOL_FEATURES)
 // From 0.5.3 (0x0045BCD0, 0x0045BDD0, 0x0045BE50, 0x0045BFC0). The rest is in W32 and W64.
+static const uint64_t SECONDS_1601_TO_1970 = 11644473600ULL;
+
 void OsFileTimeAdd(OSFILETIME* fileTime, uint32_t seconds) {
-    fileTime->m_value += 10000000ULL * seconds;
+    fileTime->m_value += OSFILETIME_PER_SECOND * seconds;
 }
 
 int32_t OsSystemTimeCompare(const OSSYSTEMTIME* sysTime1, const OSSYSTEMTIME* sysTime2) {
@@ -58,7 +60,7 @@ int32_t OsSystemTimeCompare(const OSSYSTEMTIME* sysTime1, const OSSYSTEMTIME* sy
 
 // time is in seconds since 1970.
 void OsTimeToFileTime(uint32_t time, OSFILETIME* fileTime) {
-    fileTime->m_value = 10000000ULL * (time + 11644473600ULL);
+    fileTime->m_value = OSFILETIME_PER_SECOND * (time + SECONDS_1601_TO_1970);
 }
 
 void OsTimeToLocalSystemTime(uint32_t time, OSSYSTEMTIME* localSysTime) {

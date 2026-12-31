@@ -10,6 +10,7 @@
 #include <ddraw.h>
 #include <mmsystem.h>
 #include <dsound.h>
+#include "Engine/Source/Storm/H/SInterlocked.h"
 #include "Engine/Source/Storm/Source/SOption.h"
 #include "Engine/Source/Storm/H/stpl.h"
 #include "Engine/Source/Storm/H/storm.h"
@@ -182,8 +183,8 @@ inline void AddStormMessages() {
 
 // OFFSET: 0x00770FF0
 static void InternalEnterCriticalSection(CRITICAL_SECTION* critsect) {
-    if (InterlockedIncrement(&s_critsectinit)) {
-        InterlockedDecrement(&s_critsectinit);
+    if (SInterlockedIncrement(&s_critsectinit)) {
+        SInterlockedDecrement(&s_critsectinit);
     } else {
         InitializeCriticalSection(&s_critsect);
         InitializeCriticalSection(&s_exceptioncritsect);

@@ -5,6 +5,10 @@
 #include <windows.h>
 #include "Engine/Source/Storm/H/storm.h"
 
+// (names inferred)
+#define SLOG_BUFFER_SIZE 0x10000
+#define SLOG_FLUSH_SIZE 0xC000 // a buffer this full is written out
+
 struct HLOCKEDLOG__ {
     /* 0000 */ int32_t unused;
 };
@@ -21,7 +25,7 @@ struct _LOG {
     /* 0118 */ uint32_t pendpoint;
     /* 011C */ int32_t indent;
     /* 0120 */ int32_t timeStamp;
-    /* 0124 */ char buffer[65536];
+    /* 0124 */ char buffer[SLOG_BUFFER_SIZE];
 };
 
 #endif

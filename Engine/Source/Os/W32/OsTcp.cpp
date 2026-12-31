@@ -10,6 +10,7 @@
 #include <windows.h>
 #include "Engine/Source/Os/W32/OsTcpConn.h"
 #include "Engine/Source/Os/TimeManager.h"
+#include "Engine/Source/Storm/H/SInterlocked.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Storm/Source/SLock.h"
 
@@ -166,7 +167,7 @@ int32_t OsNet::NETCONN::NoteDisconnect() {
 
 // INLINED
 void OsNet::NETCONN::DecRef() {
-    if (!InterlockedDecrement(&this->m_refCount.m_value)) {
+    if (!SInterlockedDecrement(&this->m_refCount.m_value)) {
         delete this;
     }
 }
@@ -292,7 +293,7 @@ void OsNet::TCPCONN::SetRecvTimeout(uint32_t timeout) {
 // VERIFY: deda69fb manual
 // OFFSET: 0x0086D9B0
 void OsNet::IOTCPCONN::IncIo() {
-    InterlockedIncrement(&this->m_ioCount.m_value);
+    SInterlockedIncrement(&this->m_ioCount.m_value);
 }
 
 // VERIFY: 288f39c6 auto
@@ -668,14 +669,14 @@ OsNet::NETCONN::NETCONN(TCPNET* net, SOCKET sock, NETEVENTPROC eventProc, void* 
 // OFFSET: 0x0086E350
 template <class T, int LINKOFFSET, int SLOTS>
 uint8_t OsNet::TSSlottedListEx<T, LINKOFFSET, SLOTS>::LinkNode(T* ptr) {
-    InterlockedIncrement(&this->m_linkSlot.m_value);
+    SInterlockedIncrement(&this->m_linkSlot.m_value);
     uint8_t slot = this->m_linkSlot.m_value & (SLOTS - 1);
 
     this->m_locks[slot].Enter();
     this->m_lists[slot].LinkToTail(ptr);
     this->m_locks[slot].Leave();
 
-    InterlockedIncrement(&this->m_count.m_value);
+    SInterlockedIncrement(&this->m_count.m_value);
 
     return slot;
 }
@@ -689,7 +690,7 @@ void OsNet::TSSlottedListEx<T, LINKOFFSET, SLOTS>::UnlinkNode(T* ptr, uint8_t sl
     this->m_lists[slot].UnlinkNode(ptr);
     this->m_locks[slot].Leave();
 
-    InterlockedDecrement(&this->m_count.m_value);
+    SInterlockedDecrement(&this->m_count.m_value);
 }
 
 // VERIFY: fdcef125 auto
@@ -833,7 +834,7 @@ void OsNet::TCPCONN::Send(const void* data, uint32_t bytes) {
 void OsNet::IOTCPCONN::DecIo() {
     this->m_lock.Enter();
 
-    if (InterlockedDecrement(&this->m_ioCount.m_value)) {
+    if (SInterlockedDecrement(&this->m_ioCount.m_value)) {
         this->m_lock.Leave();
         return;
     }

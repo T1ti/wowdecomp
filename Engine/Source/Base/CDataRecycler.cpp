@@ -1,6 +1,7 @@
 #include <cstdint>
 #include <windows.h>
 #include "Engine/Source/Base/CDataRecycler.h"
+#include "Engine/Source/Storm/H/SInterlocked.h"
 #include "Engine/Source/Storm/H/storm.h"
 
 // VERIFY: a2b3cf86 manual
@@ -65,7 +66,7 @@ void CDataRecycler::Link(Node** list, NodeBlock* nodeBlock) {
     do {
         head = *list;
         last->m_next = head;
-    } while (InterlockedCompareExchangePointer(reinterpret_cast<void**>(list), nodeBlock->m_nodes, head) != head);
+    } while (SInterlockedCompareExchangePointer(reinterpret_cast<void**>(list), nodeBlock->m_nodes, head) != head);
 }
 
 // VERIFY: 1f959b49 manual
@@ -76,7 +77,7 @@ void CDataRecycler::Link(void** list, void* item) {
     do {
         head = *list;
         *static_cast<void**>(item) = head;
-    } while (InterlockedCompareExchangePointer(list, item, head) != head);
+    } while (SInterlockedCompareExchangePointer(list, item, head) != head);
 }
 
 // INLINED
@@ -84,7 +85,7 @@ void* CDataRecycler::Unlink(void** list) {
     void* item;
 
     for (item = *list; *list; item = *list) {
-        if (InterlockedCompareExchangePointer(list, *static_cast<void**>(item), item) == item) {
+        if (SInterlockedCompareExchangePointer(list, *static_cast<void**>(item), item) == item) {
             break;
         }
     }
@@ -112,7 +113,7 @@ void CDataRecycler::GetData(void*& data, uint32_t& bytes, const char* fileName, 
     Node* node = static_cast<Node*>(this->Unlink(reinterpret_cast<void**>(&this->m_nodeFullList)));
 
     if (node) {
-        InterlockedIncrement(reinterpret_cast<volatile LONG*>(&this->m_nodesRecyclable));
+        SInterlockedIncrement(reinterpret_cast<volatile LONG*>(&this->m_nodesRecyclable));
         data = node->m_data;
         bytes = node->m_bytes;
         this->Link(reinterpret_cast<void**>(&this->m_nodeEmptyList), node);
@@ -125,7 +126,7 @@ void CDataRecycler::GetData(void*& data, uint32_t& bytes, const char* fileName, 
 // VERIFY: 6af524b4 manual
 // OFFSET: 0x0095CFB0
 void CDataRecycler::PutData(void* data, uint32_t bytes, const char* fileName, int32_t lineNumber) {
-    if (InterlockedDecrement(reinterpret_cast<volatile LONG*>(&this->m_nodesRecyclable)) >= 0) {
+    if (SInterlockedDecrement(reinterpret_cast<volatile LONG*>(&this->m_nodesRecyclable)) >= 0) {
         Node* node;
 
         for (node = static_cast<Node*>(this->Unlink(reinterpret_cast<void**>(&this->m_nodeEmptyList))); !node; node = static_cast<Node*>(this->Unlink(reinterpret_cast<void**>(&this->m_nodeEmptyList)))) {
@@ -138,7 +139,7 @@ void CDataRecycler::PutData(void* data, uint32_t bytes, const char* fileName, in
         node->m_bytes = bytes;
         this->Link(reinterpret_cast<void**>(&this->m_nodeFullList), node);
     } else {
-        InterlockedIncrement(reinterpret_cast<volatile LONG*>(&this->m_nodesRecyclable));
+        SInterlockedIncrement(reinterpret_cast<volatile LONG*>(&this->m_nodesRecyclable));
         this->FreeData(data, fileName, lineNumber);
     }
 }

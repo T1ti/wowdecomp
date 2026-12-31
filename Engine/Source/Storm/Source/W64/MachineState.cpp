@@ -9,6 +9,7 @@
 #include <dbghelp.h>
 #include <tlhelp32.h>
 #include <winternl.h>
+#include "Engine/Source/Storm/H/SInterlocked.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Storm/Source/MachineState.h"
 
@@ -755,7 +756,7 @@ void UnloadMachineStateSymbols() {
 
 // OFFSET: 0x0077DE30
 void LogComputerInfoHeader(uint32_t logOptions, void (*logLineProc)(void*, const char*, ...), void* logLineProcParam, const char* headerTitleLine, const SYSTEMTIME* time) {
-    if (InterlockedIncrement(&sgRecursionLevel) == 1) {
+    if (SInterlockedIncrement(&sgRecursionLevel) == 1) {
         if (!logOptions || (logOptions & LOG_OPTION_DEFAULT)) {
             logOptions |= LOG_OPTION_EXEFILE | LOG_OPTION_DATETIME | LOG_OPTION_COMPUTERNAME | LOG_OPTION_USERNAME;
 
@@ -797,7 +798,7 @@ void LogComputerInfoHeader(uint32_t logOptions, void (*logLineProc)(void*, const
         sLogSeparatorLine(logLineProc, logLineProcParam, '-', 1);
     }
 
-    InterlockedDecrement(&sgRecursionLevel);
+    SInterlockedDecrement(&sgRecursionLevel);
 }
 
 // OFFSET: 0x0077DF40
@@ -848,7 +849,7 @@ int32_t LogMiniDump(void* logfile, EXCEPTION_POINTERS* exceptionpointers, uint32
     int32_t result = 0;
     DWORD threadId = 0;
 
-    if (InterlockedIncrement(&sgRecursionLevel) == 1) {
+    if (SInterlockedIncrement(&sgRecursionLevel) == 1) {
         MiniDumpParam miniDumpParam;
         miniDumpParam.logfile = logfile;
         miniDumpParam.threadId = GetCurrentThreadId();
@@ -869,7 +870,7 @@ int32_t LogMiniDump(void* logfile, EXCEPTION_POINTERS* exceptionpointers, uint32
         }
     }
 
-    InterlockedDecrement(&sgRecursionLevel);
+    SInterlockedDecrement(&sgRecursionLevel);
 
     return result;
 }
@@ -1046,7 +1047,7 @@ static void sLogLoadedModules(void (*logLineProc)(void*, const char*, ...), void
 
 // OFFSET: 0x0077E670
 void LogMachineState(uint32_t logOptions, void (*logLineProc)(void*, const char*, ...), void* logLineProcParam, uint32_t stackFramesToSkip, CONTEXT* context) {
-    if (InterlockedIncrement(&sgRecursionLevel) == 1) {
+    if (SInterlockedIncrement(&sgRecursionLevel) == 1) {
         if (!logOptions || (logOptions & LOG_OPTION_DEFAULT)) {
             logOptions |= LOG_OPTION_DBGHELPSTACK | LOG_OPTION_MANUALSTACK | LOG_OPTION_STACK | LOG_OPTION_MODULES;
 
@@ -1100,7 +1101,7 @@ void LogMachineState(uint32_t logOptions, void (*logLineProc)(void*, const char*
         sShowOutOfMemory(logLineProc, logLineProcParam);
     }
 
-    InterlockedDecrement(&sgRecursionLevel);
+    SInterlockedDecrement(&sgRecursionLevel);
 }
 
 #endif
