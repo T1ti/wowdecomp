@@ -111,11 +111,8 @@ class CDetailDoodadInst;
 class CMapBaseObj;
 class CMapChunk;
 #ifdef WOWDECOMP_TOOL_FEATURES
-class CGCamera;
 class CSimpleCamera;
-#ifdef WOWDECOMP_TOOL_FEATURES
 struct WorldStreamingView;
-#endif
 #endif
 class CMapDoodadDef;
 class CMapDoodadDefMapChunkLink;
@@ -432,7 +429,6 @@ class WMOAreaTableRec;
 namespace World {
 #ifdef WOWDECOMP_TOOL_FEATURES
     CSimpleCamera* GetViewCamera();
-    void GetViewCameraPosition(C3Vector* position);
 #endif
     class TriData;
     class HitTestDebug {

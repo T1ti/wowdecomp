@@ -91,6 +91,9 @@
 #include "WoW/Source/WorldClient/MapEntity.h"
 #include "WoW/Source/WorldClient/MapWeather.h"
 #include "WoW/Source/WorldClient/World.h"
+#ifdef WOWDECOMP_TOOL_FEATURES
+#include "WoW/Source/WorldClient/WorldEditHooks.h"
+#endif
 #include <cfloat>
 #include <cmath>
 #include "WoW/Source/Ui/SpellBookFrame.h"
@@ -300,6 +303,13 @@ int32_t CGWorldFrame::GetLineSegment(float mouseX, float mouseY, C3Vector* a, C3
 // VERIFY: 0b3308f3 manual
 // OFFSET: 0x004F6650
 void CGWorldFrame::GetCameraPosition(C3Vector* position) {
+#ifdef WOWDECOMP_TOOL_FEATURES
+    // The world editor has no world frame: its own camera, for the shadows and the projected textures.
+    if (const WorldEditView* editorView = WorldEditGetView()) {
+        *position = editorView->m_camera->m_position;
+        return;
+    }
+#endif
     STORM_ASSERT(s_currentWorldFrame->m_camera);
 
     STORM_ASSERT(position);

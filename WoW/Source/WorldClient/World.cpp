@@ -1445,18 +1445,6 @@ CSimpleCamera* World::GetViewCamera() {
     }
     return CGWorldFrame::GetActiveCamera();
 }
-
-void World::GetViewCameraPosition(C3Vector* position) {
-    if (const WorldEditView* editorView = WorldEditGetView()) {
-        *position = editorView->m_camera->m_position;
-        return;
-    }
-    if (!CGWorldFrame::GetActiveCamera()) {
-        *position = *World::GetCamPos();
-        return;
-    }
-    CGWorldFrame::GetCameraPosition(position);
-}
 #endif
 
 // VERIFY: 21d7eb14 auto
