@@ -889,14 +889,14 @@ void CM2Scene::SelectLights(CM2Lighting* lighting) {
     }
 
     const CAaSphere& sphere = lighting->m_sphere4;
-    uint32_t maxX = static_cast<int32_t>(floorf((sphere.c.x + sphere.r) * s_lightGridScale + 0.5f)) & 0x3F;
-    uint32_t minY = static_cast<int32_t>(floorf((sphere.c.y - sphere.r) * s_lightGridScale - 0.5f)) & 0x3F;
-    uint32_t maxY = static_cast<int32_t>(floorf((sphere.r + sphere.c.y) * s_lightGridScale + 0.5f)) & 0x3F;
-    uint32_t minX = static_cast<int32_t>(floorf((sphere.c.x - sphere.r) * s_lightGridScale - 0.5f)) & 0x3F;
+    uint32_t maxX = static_cast<int32_t>(floorf((sphere.c.x + sphere.r) * s_lightGridScale + 0.5f)) & (M2_LIGHT_GRID_SIZE - 1);
+    uint32_t minY = static_cast<int32_t>(floorf((sphere.c.y - sphere.r) * s_lightGridScale - 0.5f)) & (M2_LIGHT_GRID_SIZE - 1);
+    uint32_t maxY = static_cast<int32_t>(floorf((sphere.r + sphere.c.y) * s_lightGridScale + 0.5f)) & (M2_LIGHT_GRID_SIZE - 1);
+    uint32_t minX = static_cast<int32_t>(floorf((sphere.c.x - sphere.r) * s_lightGridScale - 0.5f)) & (M2_LIGHT_GRID_SIZE - 1);
 
-    for (uint32_t x = minX; ; x = (x + 1) & 0x3F) {
-        for (uint32_t y = minY; ; y = (y + 1) & 0x3F) {
-            CM2Light* light = this->m_lightGrid[x + 64 * y];
+    for (uint32_t x = minX; ; x = (x + 1) & (M2_LIGHT_GRID_SIZE - 1)) {
+        for (uint32_t y = minY; ; y = (y + 1) & (M2_LIGHT_GRID_SIZE - 1)) {
+            CM2Light* light = this->m_lightGrid[x + M2_LIGHT_GRID_SIZE * y];
 
             while (light) {
                 CM2Light* next = light->m_lightNext;
@@ -1930,7 +1930,7 @@ int32_t CM2Scene::Animate(const C3Vector& cameraPos) {
                 sortDepth = model->m_scaleSq;
             } else if (data->flags & M2Data::FLAGS::SORT_BY_DISTANCE) {
                 C3Vector position = section->sortCenterPosition * model->m_boneMatrices[section->centerBoneIndex];
-                element->m_depth = position.z * position.z + position.y * position.y + position.x * position.x;
+                element->m_depth = C3Vector::Dot(position, position);
                 sortDepth = model->m_scaleSq;
             } else {
                 const C44Matrix& bone = model->m_boneMatrices[section->centerBoneIndex];
@@ -1967,7 +1967,7 @@ int32_t CM2Scene::Animate(const C3Vector& cameraPos) {
                     }
                 } else {
                     C3Vector position = section->sortCenterPosition * bone;
-                    depth = position.z * position.z + position.y * position.y + position.x * position.x;
+                    depth = C3Vector::Dot(position, position);
                 }
 
                 element->m_depth = depth;
@@ -2152,7 +2152,7 @@ int32_t CM2Scene::Animate(const C3Vector& cameraPos) {
 
             M2Particle* particle = &data->particles[i];
             C3Vector position = particle->m_position * model->m_boneMatrices[particle->m_boneIndex];
-            float depth = position.z * position.z + position.y * position.y + position.x * position.x;
+            float depth = C3Vector::Dot(position, position);
 
             this->AddParticleElement(emitter, model, depth, alpha, split, elementIndex, additiveCount);
 
@@ -2994,7 +2994,7 @@ uint32_t CM2SceneRender::DrawBatchedParticle(uint32_t index, M2Element* elements
     uint32_t live = emitter->m_liveList.m_count;
     uint32_t maxVertices = 0x100000 / vertexSize;
     HTEXTURE texture = emitter->m_texture;
-    uint32_t particles = 0x4000 / emitter->m_vertsPerParticle;
+    uint32_t particles = CParticleEmitter2::MAX_VERTICES_PER_BATCH / emitter->m_vertsPerParticle;
 
     if (particles >= live) {
         particles = live;
@@ -3002,8 +3002,8 @@ uint32_t CM2SceneRender::DrawBatchedParticle(uint32_t index, M2Element* elements
 
     uint32_t numVertices = particles * emitter->m_vertsPerParticle;
 
-    if (0x4000 / emitter->m_vertsPerParticle < live) {
-        live = 0x4000 / emitter->m_vertsPerParticle;
+    if (CParticleEmitter2::MAX_VERTICES_PER_BATCH / emitter->m_vertsPerParticle < live) {
+        live = CParticleEmitter2::MAX_VERTICES_PER_BATCH / emitter->m_vertsPerParticle;
     }
 
     uint32_t numIndices = live * emitter->m_indicesPerParticle;
@@ -3017,7 +3017,7 @@ uint32_t CM2SceneRender::DrawBatchedParticle(uint32_t index, M2Element* elements
         }
 
         CParticleEmitter2* otherEmitter = other->emitter;
-        uint32_t otherParticles = 0x4000 / otherEmitter->m_vertsPerParticle;
+        uint32_t otherParticles = CParticleEmitter2::MAX_VERTICES_PER_BATCH / otherEmitter->m_vertsPerParticle;
         uint32_t otherLive = otherEmitter->m_liveList.m_count;
 
         if (otherParticles >= otherLive) {
@@ -3026,8 +3026,8 @@ uint32_t CM2SceneRender::DrawBatchedParticle(uint32_t index, M2Element* elements
 
         uint32_t otherVertices = otherParticles * otherEmitter->m_vertsPerParticle;
 
-        if (0x4000 / otherEmitter->m_vertsPerParticle < otherLive) {
-            otherLive = 0x4000 / otherEmitter->m_vertsPerParticle;
+        if (CParticleEmitter2::MAX_VERTICES_PER_BATCH / otherEmitter->m_vertsPerParticle < otherLive) {
+            otherLive = CParticleEmitter2::MAX_VERTICES_PER_BATCH / otherEmitter->m_vertsPerParticle;
         }
 
         uint32_t otherIndices = otherLive * otherEmitter->m_indicesPerParticle;

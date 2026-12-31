@@ -8,6 +8,7 @@
 #include "Engine/Source/Tempest/CImVector.h"
 #include "Engine/Source/lua-5.1/src/lauxlib.h"
 #include "Engine/Source/lua-5.1/src/lua.h"
+#include "Engine/Source/Frame/Types.h"
 
 // VERIFY: bbf92432 auto
 // OFFSET: 0x00971A20
@@ -54,13 +55,11 @@ static int32_t Script_SetOrientation(lua_State* L) {
             return 0;
         }
 
-        const char* name = statusBar->GetName();
-        luaL_error(L, "%s:SetOrientation(): Unknown orientation: %s", name ? name : "<unnamed>", lua_tolstring(L, 2, nullptr));
+        luaL_error(L, "%s:SetOrientation(): Unknown orientation: %s", statusBar->GetDisplayName(), lua_tolstring(L, 2, nullptr));
         return 0;
     }
 
-    const char* name = statusBar->GetName();
-    luaL_error(L, "Usage: %s:SetOrientation(\"orientation\")", name ? name : "<unnamed>");
+    luaL_error(L, "Usage: %s:SetOrientation(\"orientation\")", statusBar->GetDisplayName());
     return 0;
 }
 
@@ -80,8 +79,7 @@ static int32_t Script_SetMinMaxValues(lua_State* L) {
     CSimpleStatusBar* statusBar = static_cast<CSimpleStatusBar*>(FrameScript_GetObjectThis(L, CSimpleStatusBar::GetObjectType()));
 
     if (!lua_isnumber(L, 2) || !lua_isnumber(L, 3)) {
-        const char* name = statusBar->GetName();
-        luaL_error(L, "Usage: %s:SetMinMaxValues(min, max)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetMinMaxValues(min, max)", statusBar->GetDisplayName());
         return 0;
     }
 
@@ -121,8 +119,7 @@ static int32_t Script_SetValue(lua_State* L) {
         return 0;
     }
 
-    const char* name = statusBar->GetName();
-    luaL_error(L, "Usage: %s:SetValue(value)", name ? name : "<unnamed>");
+    luaL_error(L, "Usage: %s:SetValue(value)", statusBar->GetDisplayName());
     return 0;
 }
 
@@ -157,14 +154,12 @@ static int32_t Script_SetStatusBarTexture(lua_State* L) {
         lua_settop(L, -2);
 
         if (!texture) {
-            const char* name = statusBar->GetName();
-            luaL_error(L, "%s:SetCheckedTexture(): Couldn't find 'this' in texture", name ? name : "<unnamed>");
+            luaL_error(L, "%s:SetCheckedTexture(): Couldn't find 'this' in texture", statusBar->GetDisplayName());
             return 0;
         }
 
         if (!texture->IsA(CSimpleTexture::GetObjectType())) {
-            const char* name = statusBar->GetName();
-            luaL_error(L, "%s:SetCheckedTexture(): Wrong object type, expected texture", name ? name : "<unnamed>");
+            luaL_error(L, "%s:SetCheckedTexture(): Wrong object type, expected texture", statusBar->GetDisplayName());
             return 0;
         }
 
@@ -178,12 +173,11 @@ static int32_t Script_SetStatusBarTexture(lua_State* L) {
     }
 
     if (lua_type(L, 2) != LUA_TNIL) {
-        const char* name = statusBar->GetName();
-        luaL_error(L, "Usage: %s:SetStatusBarTexture(texture or \"texture\" or nil [, \"layer\"])", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetStatusBarTexture(texture or \"texture\" or nil [, \"layer\"])", statusBar->GetDisplayName());
         return 0;
     }
 
-    statusBar->SetBarTexture(static_cast<CSimpleTexture*>(nullptr), 2);
+    statusBar->SetBarTexture(static_cast<CSimpleTexture*>(nullptr), DRAWLAYER_ARTWORK);
     return 0;
 }
 

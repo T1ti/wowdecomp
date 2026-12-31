@@ -14,16 +14,15 @@ static int32_t Script_SetOffset(lua_State* L) {
     CSimpleTranslationAnim* anim = static_cast<CSimpleTranslationAnim*>(FrameScript_GetObjectThis(L, CSimpleTranslationAnim::GetObjectType()));
 
     if (!lua_isnumber(L, 2) || !lua_isnumber(L, 3)) {
-        const char* name = anim->GetName();
-        luaL_error(L, "Usage: %s:SetOffset(x, y)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetOffset(x, y)", anim->GetDisplayName());
         return 0;
     }
 
     C2Vector offset;
     float x = lua_tonumber(L, 2);
-    offset.x = NDCToDDCWidth(x / (CoordinateGetAspectCompensation() * 1024.0f));
+    offset.x = UIToDDCWidth(x);
     float y = lua_tonumber(L, 3);
-    offset.y = NDCToDDCWidth(y / (CoordinateGetAspectCompensation() * 1024.0f));
+    offset.y = UIToDDCWidth(y);
     anim->SetOffset(offset);
 
     return 0;
@@ -36,8 +35,8 @@ static int32_t Script_GetOffset(lua_State* L) {
 
     float x = anim->m_offset.x;
     float y = anim->m_offset.y;
-    x = DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * x);
-    y = DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * y);
+    x = DDCToUIWidth(x);
+    y = DDCToUIWidth(y);
 
     lua_pushnumber(L, x);
     lua_pushnumber(L, y);

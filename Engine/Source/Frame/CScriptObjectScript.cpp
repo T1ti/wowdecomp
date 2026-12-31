@@ -44,8 +44,7 @@ static int32_t Script_IsObjectType(lua_State* L) {
     CScriptObject* object = FrameScript_GetObjectThis(L, CScriptObject::GetObjectType());
 
     if (!lua_isstring(L, 2)) {
-        const char* name = object->GetName();
-        luaL_error(L, "Usage: %s:IsObjectType(\"type\")", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:IsObjectType(\"type\")", object->GetDisplayName());
         return 0;
     }
 

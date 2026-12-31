@@ -19,10 +19,10 @@ void ReadOrigin(lua_State* L, int32_t index, FRAMEPOINT& point, C2Vector& offset
     }
 
     float x = lua_tonumber(L, index + 1);
-    offset.x = NDCToDDCWidth(x / (CoordinateGetAspectCompensation() * 1024.0f));
+    offset.x = UIToDDCWidth(x);
 
     float y = lua_tonumber(L, index + 2);
-    offset.y = NDCToDDCWidth(y / (CoordinateGetAspectCompensation() * 1024.0f));
+    offset.y = UIToDDCWidth(y);
 }
 
 // VERIFY: 8b4c1c68 manual
@@ -95,8 +95,7 @@ static int32_t Script_SetStartDelay(lua_State* L) {
     CSimpleAnim* anim = static_cast<CSimpleAnim*>(FrameScript_GetObjectThis(L, CSimpleAnim::GetObjectType()));
 
     if (!lua_isnumber(L, 2)) {
-        const char* name = anim->GetName();
-        luaL_error(L, "Usage: %s:SetStartDelay(delaySec)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetStartDelay(delaySec)", anim->GetDisplayName());
         return 0;
     }
 
@@ -118,8 +117,7 @@ static int32_t Script_SetEndDelay(lua_State* L) {
     CSimpleAnim* anim = static_cast<CSimpleAnim*>(FrameScript_GetObjectThis(L, CSimpleAnim::GetObjectType()));
 
     if (!lua_isnumber(L, 2)) {
-        const char* name = anim->GetName();
-        luaL_error(L, "Usage: %s:SetEndDelay(delaySec)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetEndDelay(delaySec)", anim->GetDisplayName());
         return 0;
     }
 
@@ -141,8 +139,7 @@ static int32_t Script_SetDuration(lua_State* L) {
     CSimpleAnim* anim = static_cast<CSimpleAnim*>(FrameScript_GetObjectThis(L, CSimpleAnim::GetObjectType()));
 
     if (!lua_isnumber(L, 2)) {
-        const char* name = anim->GetName();
-        luaL_error(L, "Usage: %s:SetDuration(durationSec)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetDuration(durationSec)", anim->GetDisplayName());
         return 0;
     }
 
@@ -172,8 +169,7 @@ static int32_t Script_SetSmoothProgress(lua_State* L) {
     CSimpleAnim* anim = static_cast<CSimpleAnim*>(FrameScript_GetObjectThis(L, CSimpleAnim::GetObjectType()));
 
     if (!lua_isnumber(L, 2)) {
-        const char* name = anim->GetName();
-        luaL_error(L, "Usage: %s:SetSmoothProgress(smoothProgress)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetSmoothProgress(smoothProgress)", anim->GetDisplayName());
         return 0;
     }
 
@@ -203,8 +199,7 @@ static int32_t Script_SetMaxFramerate(lua_State* L) {
     CSimpleAnim* anim = static_cast<CSimpleAnim*>(FrameScript_GetObjectThis(L, CSimpleAnim::GetObjectType()));
 
     if (!lua_isnumber(L, 2)) {
-        const char* name = anim->GetName();
-        luaL_error(L, "Usage: %s:SetMaxFramerate(framesPerSec)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetMaxFramerate(framesPerSec)", anim->GetDisplayName());
         return 0;
     }
 
@@ -234,8 +229,7 @@ static int32_t Script_SetOrder(lua_State* L) {
     CSimpleAnim* anim = static_cast<CSimpleAnim*>(FrameScript_GetObjectThis(L, CSimpleAnim::GetObjectType()));
 
     if (!lua_isnumber(L, 2)) {
-        const char* name = anim->GetName();
-        luaL_error(L, "Usage: %s:SetOrder(order)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetOrder(order)", anim->GetDisplayName());
         return 0;
     }
 
@@ -257,8 +251,7 @@ static int32_t Script_SetSmoothing(lua_State* L) {
     CSimpleAnim* anim = static_cast<CSimpleAnim*>(FrameScript_GetObjectThis(L, CSimpleAnim::GetObjectType()));
 
     if (!lua_isstring(L, 2)) {
-        const char* name = anim->GetName();
-        luaL_error(L, "Usage: %s:SetSmoothing(\"smoothingType\")", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetSmoothing(\"smoothingType\")", anim->GetDisplayName());
         return 0;
     }
 
@@ -270,8 +263,7 @@ static int32_t Script_SetSmoothing(lua_State* L) {
         return 0;
     }
 
-    const char* name = anim->GetName();
-    luaL_error(L, "%s:SetSmoothing(): Unknown smoothing type specified", name ? name : "<unnamed>");
+    luaL_error(L, "%s:SetSmoothing(): Unknown smoothing type specified", anim->GetDisplayName());
     return 0;
 }
 
@@ -294,8 +286,7 @@ static int32_t Script_SetParent(lua_State* L) {
     CSimpleAnim* anim = static_cast<CSimpleAnim*>(FrameScript_GetObjectThis(L, CSimpleAnim::GetObjectType()));
 
     if (lua_type(L, 2) == LUA_TNIL) {
-        const char* name = anim->GetName();
-        luaL_error(L, "%s:SetParent(): Cannot set a 'nil' parent for animations", name ? name : "<unnamed>");
+        luaL_error(L, "%s:SetParent(): Cannot set a 'nil' parent for animations", anim->GetDisplayName());
         return 0;
     }
 
@@ -309,8 +300,7 @@ static int32_t Script_SetParent(lua_State* L) {
         lua_settop(L, -2);
 
         if (!group) {
-            const char* name = anim->GetName();
-            luaL_error(L, "%s:SetParent(): Couldn't find 'this' in parent object", name ? name : "<unnamed>");
+            luaL_error(L, "%s:SetParent(): Couldn't find 'this' in parent object", anim->GetDisplayName());
             return 0;
         }
 
@@ -321,8 +311,7 @@ static int32_t Script_SetParent(lua_State* L) {
     }
 
     if (!group) {
-        const char* name = anim->GetName();
-        luaL_error(L, "%s:SetParent(): Couldn't find animation group named '%s'", name ? name : "<unnamed>", lua_tolstring(L, 2, nullptr));
+        luaL_error(L, "%s:SetParent(): Couldn't find animation group named '%s'", anim->GetDisplayName(), lua_tolstring(L, 2, nullptr));
         return 0;
     }
 
@@ -368,8 +357,7 @@ static int32_t Script_HasScript(lua_State* L) {
     CSimpleAnim* anim = static_cast<CSimpleAnim*>(FrameScript_GetObjectThis(L, CSimpleAnim::GetObjectType()));
 
     if (!lua_isstring(L, 2)) {
-        const char* name = anim->GetName();
-        luaL_error(L, "Usage: %s:HasScript(\"type\")", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:HasScript(\"type\")", anim->GetDisplayName());
         return 0;
     }
 
@@ -390,8 +378,7 @@ static int32_t Script_GetScript(lua_State* L) {
     CSimpleAnim* anim = static_cast<CSimpleAnim*>(FrameScript_GetObjectThis(L, CSimpleAnim::GetObjectType()));
 
     if (!lua_isstring(L, 2)) {
-        const char* name = anim->GetName();
-        luaL_error(L, "Usage: %s:GetScript(\"type\")", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:GetScript(\"type\")", anim->GetDisplayName());
         return 0;
     }
 
@@ -399,8 +386,7 @@ static int32_t Script_GetScript(lua_State* L) {
     FrameScript_Object::ScriptIx* script = anim->GetScriptByName(lua_tolstring(L, 2, nullptr), data);
 
     if (!script) {
-        const char* name = anim->GetName();
-        luaL_error(L, "%s doesn't have a \"%s\" script", name ? name : "<unnamed>", lua_tolstring(L, 2, nullptr));
+        luaL_error(L, "%s doesn't have a \"%s\" script", anim->GetDisplayName(), lua_tolstring(L, 2, nullptr));
         return 0;
     }
 
@@ -423,8 +409,7 @@ static int32_t Script_SetScript(lua_State* L) {
     CSimpleAnim* anim = static_cast<CSimpleAnim*>(FrameScript_GetObjectThis(L, CSimpleAnim::GetObjectType()));
 
     if (!lua_isstring(L, 2) || (lua_type(L, 3) != LUA_TFUNCTION && lua_type(L, 3) != LUA_TNIL)) {
-        const char* name = anim->GetName();
-        luaL_error(L, "Usage: %s:SetScript(\"type\", function)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetScript(\"type\", function)", anim->GetDisplayName());
         return 0;
     }
 
@@ -432,8 +417,7 @@ static int32_t Script_SetScript(lua_State* L) {
     FrameScript_Object::ScriptIx* script = anim->GetScriptByName(lua_tolstring(L, 2, nullptr), data);
 
     if (!script) {
-        const char* name = anim->GetName();
-        luaL_error(L, "%s doesn't have a \"%s\" script", name ? name : "<unnamed>", lua_tolstring(L, 2, nullptr));
+        luaL_error(L, "%s doesn't have a \"%s\" script", anim->GetDisplayName(), lua_tolstring(L, 2, nullptr));
         return 0;
     }
 
@@ -454,8 +438,7 @@ static int32_t Script_HookScript(lua_State* L) {
     CSimpleAnim* anim = static_cast<CSimpleAnim*>(FrameScript_GetObjectThis(L, CSimpleAnim::GetObjectType()));
 
     if (!lua_isstring(L, 2) || lua_type(L, 3) != LUA_TFUNCTION) {
-        const char* name = anim->GetName();
-        luaL_error(L, "Usage: %s:HookScript(\"type\", function)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:HookScript(\"type\", function)", anim->GetDisplayName());
         return 0;
     }
 
@@ -463,8 +446,7 @@ static int32_t Script_HookScript(lua_State* L) {
     FrameScript_Object::ScriptIx* script = anim->GetScriptByName(lua_tolstring(L, 2, nullptr), data);
 
     if (!script) {
-        const char* name = anim->GetName();
-        luaL_error(L, "%s doesn't have a \"%s\" script", name ? name : "<unnamed>", lua_tolstring(L, 2, nullptr));
+        luaL_error(L, "%s doesn't have a \"%s\" script", anim->GetDisplayName(), lua_tolstring(L, 2, nullptr));
         return 0;
     }
 

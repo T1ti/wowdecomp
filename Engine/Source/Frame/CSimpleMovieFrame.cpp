@@ -55,7 +55,7 @@ static uint32_t s_frameWidth[NUM_MOVIE_LAYOUTS] = { 800, 1024, 800, 1024, 800, 1
 static uint32_t s_frameHeight[NUM_MOVIE_LAYOUTS] = { 384, 512, 512, 576, 384, 512 };
 
 // STATIC: 0x00A9E900
-static MOVIETEXTURERECT s_textureRects[NUM_MOVIE_LAYOUTS][6] = {
+static MOVIETEXTURERECT s_textureRects[NUM_MOVIE_LAYOUTS][MAX_MOVIE_TEXTURES] = {
     {
         { 0.0f, 0.64f, 0.11f, -0.33f },
         { 0.64f, 0.96f, 0.11f, -0.33f },
@@ -107,7 +107,7 @@ static MOVIETEXTURERECT s_textureRects[NUM_MOVIE_LAYOUTS][6] = {
 };
 
 // STATIC: 0x00A9EB40
-static MOVIETEXTUREINFO s_textureInfo[NUM_MOVIE_LAYOUTS][6] = {
+static MOVIETEXTUREINFO s_textureInfo[NUM_MOVIE_LAYOUTS][MAX_MOVIE_TEXTURES] = {
     {
         { 512, 256, 0, 3200 },
         { 256, 256, 2048, 3200 },
@@ -159,7 +159,7 @@ static MOVIETEXTUREINFO s_textureInfo[NUM_MOVIE_LAYOUTS][6] = {
 };
 
 // STATIC: 0x00A9ED80
-static MOVIEUPDATERECT s_updateRects[NUM_MOVIE_LAYOUTS][6] = {
+static MOVIEUPDATERECT s_updateRects[NUM_MOVIE_LAYOUTS][MAX_MOVIE_TEXTURES] = {
     {
         { 0, 6, 512, 256 },
         { 0, 6, 256, 256 },
@@ -458,7 +458,7 @@ void CSimpleMovieFrame::CloseVideo() {
         this->m_videoData = nullptr;
     }
 
-    for (uint32_t i = 0; i < 6; i++) {
+    for (uint32_t i = 0; i < MAX_MOVIE_TEXTURES; i++) {
         if (this->m_textures[i]) {
             GxTexDestroy(this->m_textures[i]);
             this->m_textures[i] = nullptr;
@@ -629,7 +629,7 @@ CSimpleMovieFrame::CSimpleMovieFrame(CSimpleFrame* parent) : CSimpleFrame(parent
     this->m_size.y = 0;
     this->m_frameCount = 0;
 
-    for (uint32_t i = 0; i < 6; i++) {
+    for (uint32_t i = 0; i < MAX_MOVIE_TEXTURES; i++) {
         this->m_textures[i] = nullptr;
     }
 }

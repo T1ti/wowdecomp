@@ -272,7 +272,7 @@ void SynthesizeDestroy(EvtContext* context) {
         IEvtSchedulerShutdown();
     }
 
-    IEvtQueueDispatch(context, EVENT_ID_3, nullptr);
+    IEvtQueueDispatch(context, EVENT_ID_CLOSE, nullptr);
 
     context->SchedSetDestroyed();
 

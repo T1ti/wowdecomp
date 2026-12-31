@@ -93,10 +93,10 @@ static uint32_t PartTrackSearch(const M2Array<fixed16>& times, float t) {
     while (1) {
         uint32_t mid = (hi + lo) >> 1;
 
-        if (times[mid].m_value * 0.000030518509f <= t) {
+        if (times[mid].m_value * FIXED16_TO_FLOAT <= t) {
             lo = mid + 1;
 
-            if (mid + 1 >= times.count - 1 || times[mid + 1].m_value * 0.000030518509f > t) {
+            if (mid + 1 >= times.count - 1 || times[mid + 1].m_value * FIXED16_TO_FLOAT > t) {
                 return mid;
             }
         } else {
@@ -120,7 +120,7 @@ static float PartTrackKeys(const M2Array<fixed16>& keyTimes, float t, uint32_t& 
     }
 
     if (keyTimes.count == 3) {
-        float mid = keyTimes[1].m_value * 0.000030518509f;
+        float mid = keyTimes[1].m_value * FIXED16_TO_FLOAT;
 
         if (t >= mid) {
             prevKey = 1;
@@ -138,10 +138,10 @@ static float PartTrackKeys(const M2Array<fixed16>& keyTimes, float t, uint32_t& 
     STORM_ASSERT_INT(nextKey < keyTimes.count, nextKey);
 #if defined(WOWDECOMP_ASSERTIONS)
     int32_t interpTime = keyTimes[nextKey].m_value - keyTimes[prevKey].m_value;
-    STORM_ASSERT_FLOAT(interpTime > 0, interpTime * 0.000030518509f);
+    STORM_ASSERT_FLOAT(interpTime > 0, interpTime * FIXED16_TO_FLOAT);
 #endif
 
-    return (t - keyTimes[prevKey].m_value * 0.000030518509f) / (0.000030518509f * (keyTimes[nextKey].m_value - keyTimes[prevKey].m_value));
+    return (t - keyTimes[prevKey].m_value * FIXED16_TO_FLOAT) / (FIXED16_TO_FLOAT * (keyTimes[nextKey].m_value - keyTimes[prevKey].m_value));
 }
 
 // VERIFY: 91ba216a auto
@@ -168,14 +168,14 @@ static C2Vector __stdcall PartTrackSample(const M2PartTrack<C2Vector>& track, fl
 // OFFSET: 0x009794F0
 static float __stdcall PartTrackSample(const M2PartTrack<fixed16>& track, float t) {
     if (track.m_values.count == 1) {
-        return track.m_values[0].m_value * 0.000030518509f;
+        return track.m_values[0].m_value * FIXED16_TO_FLOAT;
     }
 
     uint32_t key0;
     uint32_t key1;
     float blend = PartTrackKeys(track.m_times, t, key0, key1);
 
-    return blend * (0.000030518509f * track.m_values[key1].m_value - track.m_values[key0].m_value * 0.000030518509f) + track.m_values[key0].m_value * 0.000030518509f;
+    return blend * (FIXED16_TO_FLOAT * track.m_values[key1].m_value - track.m_values[key0].m_value * FIXED16_TO_FLOAT) + track.m_values[key0].m_value * FIXED16_TO_FLOAT;
 }
 
 // VERIFY: 3e432a29 auto
@@ -483,7 +483,7 @@ void CParticleEmitter2::ProjectParticle(CParticle2& particle) {
         return;
     }
 
-    float life = particle.m_lifeSeed.m_value * this->m_particle.lifeVariation * 0.000030518509f + this->m_particle.life;
+    float life = particle.m_lifeSeed.m_value * this->m_particle.lifeVariation * FIXED16_TO_FLOAT + this->m_particle.life;
 
     if (life <= 0.001f) {
         life = 0.001f;
@@ -542,7 +542,7 @@ void CParticleEmitter2::CreateParticle(CParticle2_Model& particle, float time, c
     if (!(this->m_flags & CParticleEmitter2::RUNTIME_FLAGS::LOCAL_SPACE)) {
         C33Matrix rotation(transform);
         C3Vector axis(rotation.a0, rotation.a1, rotation.a2);
-        float lengthSq = axis.y * axis.y + axis.z * axis.z + axis.x * axis.x;
+        float lengthSq = C3Vector::Dot(axis, axis);
 
         if (lengthSq > FEQUAL_EPSILON) {
             float scale = CMath::sqrtinv_(lengthSq);
@@ -674,7 +674,7 @@ void CParticleEmitter2::InterpolateAllTracksSimple(const CParticle2& particle, C
 // VERIFY: ab700f4c manual
 // OFFSET: 0x00979E90
 void CParticleEmitter2::InterpolateAllTracks(const CParticle2& particle, CImVector* color, C2Vector* scale, int32_t* headCell, int32_t* tailCell) {
-    float life = particle.m_lifeSeed.m_value * this->m_particle.lifeVariation * 0.000030518509f + this->m_particle.life;
+    float life = particle.m_lifeSeed.m_value * this->m_particle.lifeVariation * FIXED16_TO_FLOAT + this->m_particle.life;
 
     if (life <= 0.001f) {
         life = 0.001f;
@@ -830,7 +830,7 @@ void CParticleEmitter2::RenderParticlesPrep(const C44Matrix* frameOfReference, c
     this->m_billboardAxis.y = s_billboardXform.c1;
     this->m_billboardAxis.z = s_billboardXform.c2;
 
-    float lengthSq = this->m_billboardAxis.z * this->m_billboardAxis.z + this->m_billboardAxis.y * this->m_billboardAxis.y + this->m_billboardAxis.x * this->m_billboardAxis.x;
+    float lengthSq = C3Vector::Dot(this->m_billboardAxis, this->m_billboardAxis);
 
     if (lengthSq > FEQUAL_EPSILON) {
         float scale = 1.0f / CMath::sqrt_(lengthSq);
@@ -897,7 +897,7 @@ int32_t CParticleEmitter2::RenderParticle(CParticle2_Model& particle, const C44M
         return 0;
     }
 
-    float life = particle.m_lifeSeed.m_value * this->m_particle.lifeVariation * 0.000030518509f + this->m_particle.life;
+    float life = particle.m_lifeSeed.m_value * this->m_particle.lifeVariation * FIXED16_TO_FLOAT + this->m_particle.life;
 
     if (life <= 0.001f) {
         life = 0.001f;
@@ -1211,7 +1211,7 @@ void CParticleEmitter2::SetSimpleColorKeys() {
 // VERIFY: 0d763968 manual
 // OFFSET: 0x0097B440
 void CParticleEmitter2::SetSimpleAlphaKeys() {
-    this->m_particle.simpleKeys[0].m_color.a = static_cast<uint8_t>(CMath::ftol_round_0_255_(this->m_particle.alphaTrack->m_values[0].m_value * 0.000030518509f * 255.0f));
+    this->m_particle.simpleKeys[0].m_color.a = static_cast<uint8_t>(CMath::ftol_round_0_255_(this->m_particle.alphaTrack->m_values[0].m_value * FIXED16_TO_FLOAT * 255.0f));
 
     const M2PartTrack<fixed16>* track = this->m_particle.alphaTrack;
 
@@ -1221,11 +1221,11 @@ void CParticleEmitter2::SetSimpleAlphaKeys() {
             break;
 
         case 2:
-            this->m_particle.simpleKeys[0].m_deltaA = static_cast<int32_t>(CMath::fint_((track->m_values[1].m_value - track->m_values[0].m_value) * 0.000030518509f * this->m_particle.simpleMidTime * 255.0f));
+            this->m_particle.simpleKeys[0].m_deltaA = static_cast<int32_t>(CMath::fint_((track->m_values[1].m_value - track->m_values[0].m_value) * FIXED16_TO_FLOAT * this->m_particle.simpleMidTime * 255.0f));
             break;
 
         case 3:
-            this->m_particle.simpleKeys[0].m_deltaA = static_cast<int32_t>(CMath::fint_((track->m_values[1].m_value - track->m_values[0].m_value) * 0.000030518509f * 255.0f));
+            this->m_particle.simpleKeys[0].m_deltaA = static_cast<int32_t>(CMath::fint_((track->m_values[1].m_value - track->m_values[0].m_value) * FIXED16_TO_FLOAT * 255.0f));
             break;
     }
 
@@ -1235,10 +1235,10 @@ void CParticleEmitter2::SetSimpleAlphaKeys() {
         this->m_particle.simpleKeys[1].m_deltaA = 0;
     } else if (this->m_particle.alphaTrack->m_values.count == 2) {
         int32_t delta = this->m_particle.alphaTrack->m_values[1].m_value - this->m_particle.alphaTrack->m_values[0].m_value;
-        this->m_particle.simpleKeys[1].m_deltaA = static_cast<int32_t>(CMath::fint_((1.0f - this->m_particle.simpleMidTime) * (delta * 0.000030518509f) * 255.0f));
+        this->m_particle.simpleKeys[1].m_deltaA = static_cast<int32_t>(CMath::fint_((1.0f - this->m_particle.simpleMidTime) * (delta * FIXED16_TO_FLOAT) * 255.0f));
     } else if (this->m_particle.alphaTrack->m_values.count == 3) {
         int32_t delta = this->m_particle.alphaTrack->m_values[2].m_value - this->m_particle.alphaTrack->m_values[1].m_value;
-        this->m_particle.simpleKeys[1].m_deltaA = static_cast<int32_t>(CMath::fint_(delta * 0.000030518509f * 255.0f));
+        this->m_particle.simpleKeys[1].m_deltaA = static_cast<int32_t>(CMath::fint_(delta * FIXED16_TO_FLOAT * 255.0f));
     }
 }
 
@@ -1513,7 +1513,7 @@ void CParticleEmitter2::SetEmissionRate(float particlesPerSecond) {
 // VERIFY: 05fb6744 manual
 // OFFSET: 0x0097BDB0
 int32_t CParticleEmitter2::MoveParticle(CParticle2_Model& particle, float elapsedTime) {
-    float speed = CMath::sqrt_(particle.m_angularVelocity.z * particle.m_angularVelocity.z + particle.m_angularVelocity.y * particle.m_angularVelocity.y + particle.m_angularVelocity.x * particle.m_angularVelocity.x);
+    float speed = CMath::sqrt_(C3Vector::Dot(particle.m_angularVelocity, particle.m_angularVelocity));
 
     if (speed > 0.0001f) {
         float halfAngle = speed * elapsedTime * 0.5f;
@@ -1589,13 +1589,13 @@ int32_t CParticleEmitter2::BuildVertex(const CParticle2& particle, ParticleVerte
         int32_t row = headCell >> this->m_textureCellShift;
         float v = row * this->m_textureCellHeight;
 
-        if ((flags & CParticleEmitter2::RUNTIME_FLAGS::VELOCITY_ALIGNED_HEAD) && particle.m_velocity.z * particle.m_velocity.z + particle.m_velocity.y * particle.m_velocity.y + particle.m_velocity.x * particle.m_velocity.x > FEQUAL_EPSILON) {
+        if ((flags & CParticleEmitter2::RUNTIME_FLAGS::VELOCITY_ALIGNED_HEAD) && C3Vector::Dot(particle.m_velocity, particle.m_velocity) > FEQUAL_EPSILON) {
             C3Vector reverse(-particle.m_velocity.x, -particle.m_velocity.y, -particle.m_velocity.z);
             C3Vector direction = TransformDirection(reverse, s_particleXform);
             C2Vector flat(direction);
 
             float flatSq = flat.y * flat.y + flat.x * flat.x;
-            float directionSq = direction.y * direction.y + direction.z * direction.z + direction.x * direction.x;
+            float directionSq = C3Vector::Dot(direction, direction);
             float inv = 0.0f;
 
             if (flatSq > FEQUAL_EPSILON) {
@@ -1837,7 +1837,7 @@ void CParticleEmitter2::DetermineIfSimple() {
     }
 
     this->m_flags |= CParticleEmitter2::RUNTIME_FLAGS::SIMPLE_TRACKS;
-    this->m_particle.simpleMidTime = midTime * 0.000030518509f;
+    this->m_particle.simpleMidTime = midTime * FIXED16_TO_FLOAT;
 
     this->SetSimpleColorKeys();
     this->SetSimpleAlphaKeys();
@@ -2032,7 +2032,7 @@ void CParticleEmitter2::StepUpdate(float elapsedTime, int32_t child) {
             CParticle2* particle = this->m_particle.particleType ? static_cast<CParticle2*>(&this->m_particleModels[index]) : &this->m_particles[index];
             particle->m_age = particle->m_age + elapsedTime;
 
-            float particleLife = particle->m_lifeSeed.m_value * this->m_particle.lifeVariation * 0.000030518509f + this->m_particle.life;
+            float particleLife = particle->m_lifeSeed.m_value * this->m_particle.lifeVariation * FIXED16_TO_FLOAT + this->m_particle.life;
 
             if (particleLife > 0.001f) {
                 life = particleLife;
@@ -2411,7 +2411,7 @@ void CParticleEmitter2::Update(float deltaTime, const C44Matrix& transform, cons
         this->m_followOffset.z = this->m_xform.d2 - this->m_parentPosition.z;
 
         zero = 0.0f;
-        float lengthSq = this->m_followOffset.z * this->m_followOffset.z + this->m_followOffset.y * this->m_followOffset.y + this->m_followOffset.x * this->m_followOffset.x;
+        float lengthSq = C3Vector::Dot(this->m_followOffset, this->m_followOffset);
         float speed = 0.0f;
 
         if (lengthSq > 0.0f) {

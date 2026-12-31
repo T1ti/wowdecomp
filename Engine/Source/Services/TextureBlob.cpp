@@ -5,6 +5,7 @@
 #include "Engine/Source/Gx/Gx.h"
 #include "Engine/Source/Services/Texture.h"
 #include "Engine/Source/Storm/H/storm.h"
+#include "Engine/Source/Services/TextureInt.h"
 
 // STATIC: 0x00AC3754
 static TSExplicitList<CTextureBlob, offsetof(CTextureBlob, m_link)> s_textureBlobList;
@@ -152,36 +153,8 @@ static void UpdateBlobTexture(EGxTexCommand command, uint32_t width, uint32_t he
     texels = bits;
 
     if (texture->gxTexTarget == GxTex_CubeMap) {
-        uint32_t order = face;
-
-        switch (face) {
-            case 0:
-                order = 0;
-                break;
-
-            case 1:
-                order = 2;
-                break;
-
-            case 2:
-                order = 4;
-                break;
-
-            case 3:
-                order = 5;
-                break;
-
-            case 4:
-                order = 3;
-                break;
-
-            case 5:
-                order = 1;
-                break;
-        }
-
-        texels = bits + order * texelStrideInBytes;
-        texelStrideInBytes *= 6;
+        texels = bits + TextureCubeFaceColumn(face) * texelStrideInBytes;
+        texelStrideInBytes *= GxTexCubeFaces_Last;
     }
 }
 

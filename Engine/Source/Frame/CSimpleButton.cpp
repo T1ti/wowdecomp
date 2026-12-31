@@ -20,6 +20,7 @@
 #include "Engine/Source/Tempest/CImVector.h"
 #include "Engine/Source/lua-5.1/src/lauxlib.h"
 #include "Engine/Source/lua-5.1/src/lua.h"
+#include "Engine/Source/Frame/Types.h"
 
 // STATIC: 0x00B2D528
 int32_t CSimpleButton::s_metatable = LUA_NOREF;
@@ -482,7 +483,7 @@ void CSimpleButton::SetHighlight(CSimpleTexture* texture, EGxBlend blend) {
     }
 
     if (texture) {
-        texture->SetFrame(this, 4, 1);
+        texture->SetFrame(this, DRAWLAYER_HIGHLIGHT, 1);
         texture->SetBlendMode(blend);
     }
 
@@ -625,7 +626,7 @@ void CSimpleButton::SetFontString(CSimpleFontString* fontString) {
     }
 
     if (fontString) {
-        fontString->SetFrame(this, 2, 1);
+        fontString->SetFrame(this, DRAWLAYER_ARTWORK, 1);
 
         if (!fontString->HasAnyFramepoints()) {
             uint32_t styleFlags = this->m_normalFont ? this->m_normalFont->m_styleFlags : 0;
@@ -693,7 +694,7 @@ void CSimpleButton::SetStateTexture(CSimpleButtonState state, CSimpleTexture* te
     }
 
     if (texture) {
-        texture->SetFrame(this, 2, 0);
+        texture->SetFrame(this, DRAWLAYER_ARTWORK, 0);
     }
 
     this->m_stateTextures[state] = texture;
@@ -717,7 +718,7 @@ int32_t CSimpleButton::SetHighlight(const char* fileName, EGxBlend blend) {
     }
 
     void* data = CSimpleTexture::Allocate(sizeof(CSimpleTexture));
-    texture = data ? new (data) CSimpleTexture(this, 4, 1) : nullptr;
+    texture = data ? new (data) CSimpleTexture(this, DRAWLAYER_HIGHLIGHT, 1) : nullptr;
 
     if (!texture->SetTexture(fileName, 0, 0, CSimpleTexture::s_textureFilterMode, ImageMode_Normal)) {
         if (texture) {
@@ -1045,7 +1046,7 @@ int32_t CSimpleButton::SetStateTexture(CSimpleButtonState state, const char* tex
     }
 
     void* data = CSimpleTexture::Allocate(sizeof(CSimpleTexture));
-    CSimpleTexture* texture = data ? new (data) CSimpleTexture(nullptr, 2, 1) : nullptr;
+    CSimpleTexture* texture = data ? new (data) CSimpleTexture(nullptr, DRAWLAYER_ARTWORK, 1) : nullptr;
 
     if (!texture->SetTexture(texFile, 0, 0, CSimpleTexture::s_textureFilterMode, ImageMode_Normal)) {
         if (texture) {

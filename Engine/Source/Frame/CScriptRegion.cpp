@@ -84,8 +84,7 @@ void CScriptRegion::LoadXML_Animations(XMLNode* node, CStatus* status) {
 
     for (XMLNode* child = animations->m_child; child; child = child->m_next) {
         if (SStrCmpI(child->m_name.m_str, "AnimationGroup", STORM_MAX_STR)) {
-            const char* name = this->GetName();
-            status->Add(STATUS_WARNING, "%s %s: Unknown child node in %s element: %s", this->GetObjectTypeName(), name ? name : "<unnamed>", animations->m_name.m_str, child->m_name.m_str);
+            status->Add(STATUS_WARNING, "%s %s: Unknown child node in %s element: %s", this->GetObjectTypeName(), this->GetDisplayName(), animations->m_name.m_str, child->m_name.m_str);
         } else {
             LoadXML_AnimGroup(child, this, status);
         }

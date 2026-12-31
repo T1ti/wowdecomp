@@ -34,6 +34,7 @@
 #include "Engine/Source/lua-5.1/src/lauxlib.h"
 #include "Engine/Source/lua-5.1/src/lua.h"
 #include "Engine/Source/Tempest/cmath.h"
+#include "Engine/Source/Frame/Types.h"
 
 // STATIC: 0x00B2D3E0
 int32_t CSimpleEditBox::s_metatable = LUA_NOREF;
@@ -191,7 +192,7 @@ CSimpleEditBox::CSimpleEditBox(CSimpleFrame* parent) : CSimpleFrame(parent) {
 
     for (uint32_t i = 0; i < 3; i++) {
         data = CSimpleTexture::Allocate(sizeof(CSimpleTexture));
-        this->m_highlight[i] = data ? new (data) CSimpleTexture(this, 2, 0) : nullptr;
+        this->m_highlight[i] = data ? new (data) CSimpleTexture(this, DRAWLAYER_ARTWORK, 0) : nullptr;
     }
 
     CImVector highlightColor;
@@ -205,7 +206,7 @@ CSimpleEditBox::CSimpleEditBox(CSimpleFrame* parent) : CSimpleFrame(parent) {
     }
 
     data = CSimpleTexture::Allocate(sizeof(CSimpleTexture));
-    this->m_cursor = data ? new (data) CSimpleTexture(this, 3, 1) : nullptr;
+    this->m_cursor = data ? new (data) CSimpleTexture(this, DRAWLAYER_ARTWORK_OVERLAY, 1) : nullptr;
     this->m_cursor->Hide();
 
     CImVector cursorColor;
@@ -293,10 +294,10 @@ void CSimpleEditBox::RunOnCursorChangedScript(float x, float y, float width, flo
     }
 
     lua_State* L = FrameScript_GetContext();
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * x));
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * y));
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * width));
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * height));
+    lua_pushnumber(L, DDCToUIWidth(x));
+    lua_pushnumber(L, DDCToUIWidth(y));
+    lua_pushnumber(L, DDCToUIWidth(width));
+    lua_pushnumber(L, DDCToUIWidth(height));
     this->RunScript(this->m_onCursorChanged, 4, nullptr);
 }
 
@@ -851,7 +852,7 @@ void CSimpleEditBox::CreateClauseHighlight() {
     }
 
     void* data = CSimpleTexture::Allocate(sizeof(CSimpleTexture));
-    this->m_clauseHighlight = data ? new (data) CSimpleTexture(this, 3, 1) : nullptr;
+    this->m_clauseHighlight = data ? new (data) CSimpleTexture(this, DRAWLAYER_ARTWORK_OVERLAY, 1) : nullptr;
 
     CImVector color;
     color.b = 0x10;
@@ -952,7 +953,7 @@ void CSimpleEditBox::UpdateSizes() {
         this->m_clauseHighlight->SetHeight(fontHeight);
     }
 
-    float cursorWidth = NDCToDDCWidth(4.0f / (CoordinateGetAspectCompensation() * 1024.0f));
+    float cursorWidth = UIToDDCWidth(4.0f);
     this->m_cursor->MarkFramePointsUnused();
     this->m_cursor->SetWidth(cursorWidth);
     this->m_cursor->SetHeight(fontHeight);
@@ -2165,7 +2166,7 @@ void CSimpleEditBox::Insert(const char* text, const char* taint, int32_t runScri
     for (const char* c = text;; c += chars) {
         uint32_t ch = sgetu8(reinterpret_cast<const uint8_t*>(c), &chars);
 
-        if (ch == 0xFFFFFFFF) {
+        if (ch == SUNI_END_OF_STRING) {
             return;
         }
 
@@ -2422,7 +2423,7 @@ int32_t CSimpleEditBox::OnLayerIme(const CImeEvent& evt) {
         case OS_INPUT_IME_COMPOSITION: {
             char buffer[512];
 
-            if (evt.lParam & 0x4) {
+            if (evt.lParam & OS_IME_COMPOSITION_RESULT) {
                 OsIMEGetCompositionResult(buffer, sizeof(buffer));
 
                 int32_t chars;
@@ -2432,13 +2433,13 @@ int32_t CSimpleEditBox::OnLayerIme(const CImeEvent& evt) {
                 }
             }
 
-            if (evt.lParam & 0x2) {
+            if (evt.lParam & OS_IME_COMPOSITION_STRING) {
                 OsIMEGetCompositionString(buffer, sizeof(buffer));
                 this->Insert(buffer, nullptr, 0, 1, 0);
                 this->RunOnCharCompositionScript(buffer);
             }
 
-            if (evt.lParam & 0x1) {
+            if (evt.lParam & OS_IME_COMPOSITION_CURSORPOS) {
                 this->UpdateClauseInfo();
             }
 
@@ -2562,7 +2563,7 @@ void CSimpleEditBox::UpdateVisibleText() {
         this->m_visibleLines.m_data[lines] = SStrLen(text);
         this->m_visibleLen = this->m_visibleLines.m_data[lines];
     } else {
-        float textWidth = stringWidth - NDCToDDCWidth(4.0f / (CoordinateGetAspectCompensation() * 1024.0f));
+        float textWidth = stringWidth - UIToDDCWidth(4.0f);
 
         if (textWidth <= 0.0f) {
             textWidth = stringWidth;
@@ -2739,8 +2740,7 @@ void CSimpleEditBox::LoadXML(XMLNode* node, CStatus* status) {
         if (font) {
             this->m_font->SetFontObject(font);
         } else {
-            const char* name = this->GetName();
-            status->Add(STATUS_WARNING, "%s %s: Couldn't find font object named %s", this->GetObjectTypeName(), name ? name : "<unnamed>", fontName);
+            status->Add(STATUS_WARNING, "%s %s: Couldn't find font object named %s", this->GetObjectTypeName(), this->GetDisplayName(), fontName);
         }
     }
 
@@ -2802,8 +2802,7 @@ void CSimpleEditBox::LoadXML(XMLNode* node, CStatus* status) {
         if (!SStrCmpI(child->m_name.m_str, "FontString", STORM_MAX_STR)) {
             if (this->m_font->m_fontObject) {
                 CSimpleFont* fontObject = this->m_font->m_fontObject;
-                const char* name = this->GetName();
-                status->Add(STATUS_WARNING, "%s: FontString element overriding font %s", name ? name : "<unnamed>", fontObject->GetName());
+                status->Add(STATUS_WARNING, "%s: FontString element overriding font %s", this->GetDisplayName(), fontObject->GetName());
             }
 
             this->m_font->LoadXML(child, status);

@@ -172,8 +172,8 @@ void CSimpleModel::SetCamera(HCAMERA camera) {
     }
 
     this->m_camera = newCamera;
-    this->m_pendingCameraIndex = 0xFFFFFFFF;
-    this->m_pendingCameraId = 0xFFFFFFFF;
+    this->m_pendingCameraIndex = NO_PENDING_CAMERA;
+    this->m_pendingCameraId = NO_PENDING_CAMERA;
 }
 
 // VERIFY: 26f68f9c auto
@@ -194,8 +194,8 @@ void CSimpleModel::SetCameraByID(uint32_t id) {
     }
 
     this->m_camera = nullptr;
-    this->m_pendingCameraIndex = 0xFFFFFFFF;
-    this->m_pendingCameraId = 0xFFFFFFFF;
+    this->m_pendingCameraIndex = NO_PENDING_CAMERA;
+    this->m_pendingCameraId = NO_PENDING_CAMERA;
 }
 
 // VERIFY: 99c16903 auto
@@ -268,8 +268,7 @@ void CSimpleModel::LoadXML(XMLNode* node, CStatus* status) {
         this->SetModel(file);
 
         if (!this->m_model) {
-            const char* name = this->GetName();
-            status->Add(STATUS_WARNING, "Frame %s: Bad model file: %s", name ? name : "<unnamed>", file);
+            status->Add(STATUS_WARNING, "Frame %s: Bad model file: %s", this->GetDisplayName(), file);
         }
     }
 
@@ -281,8 +280,7 @@ void CSimpleModel::LoadXML(XMLNode* node, CStatus* status) {
         if (value > 0.0f) {
             this->m_modelScale = value;
         } else {
-            const char* name = this->GetName();
-            status->Add(STATUS_WARNING, "Frame %s: Invalid model scale: %s", name ? name : "<unnamed>", scale);
+            status->Add(STATUS_WARNING, "Frame %s: Invalid model scale: %s", this->GetDisplayName(), scale);
         }
     }
 
@@ -348,8 +346,8 @@ void CSimpleModel::SetCameraByIndex(uint32_t index) {
     }
 
     this->m_camera = nullptr;
-    this->m_pendingCameraIndex = 0xFFFFFFFF;
-    this->m_pendingCameraId = 0xFFFFFFFF;
+    this->m_pendingCameraIndex = NO_PENDING_CAMERA;
+    this->m_pendingCameraId = NO_PENDING_CAMERA;
 }
 
 // VERIFY: 2982168f auto
@@ -476,7 +474,7 @@ void CSimpleModel::RenderModel(void* arg) {
     CShaderEffect::UpdateProjMatrix();
     simpleModel->UpdateModel();
 
-    if (simpleModel->m_pendingCameraIndex == 0xFFFFFFFF) {
+    if (simpleModel->m_pendingCameraIndex == NO_PENDING_CAMERA) {
         simpleModel->GetScene()->Animate(cameraPos);
         simpleModel->GetScene()->Draw(M2PASS_0);
         simpleModel->GetScene()->Draw(M2PASS_1);
@@ -532,9 +530,9 @@ void CSimpleModel::OnModelLoaded(CM2Model* model) {
     model->SetAnimating(1);
     model->m_scene->Animate(C3Vector());
 
-    if (this->m_pendingCameraIndex != 0xFFFFFFFF) {
+    if (this->m_pendingCameraIndex != NO_PENDING_CAMERA) {
         this->SetCameraByIndex(this->m_pendingCameraIndex);
-    } else if (this->m_pendingCameraId != 0xFFFFFFFF) {
+    } else if (this->m_pendingCameraId != NO_PENDING_CAMERA) {
         this->SetCameraByID(this->m_pendingCameraId);
     }
 
@@ -557,7 +555,7 @@ void CSimpleModel::OnFrameRender(CRenderBatch* batch, uint32_t layer) {
 void CSimpleModel::OnLayerUpdate(float elapsedSec) {
     this->CSimpleFrame::OnLayerUpdate(elapsedSec);
 
-    if (this->m_model && this->IsVisible() && this->m_pendingCameraIndex == 0xFFFFFFFF) {
+    if (this->m_model && this->IsVisible() && this->m_pendingCameraIndex == NO_PENDING_CAMERA) {
         this->m_model->SetAnimating(1);
 
         CM2Model* model = this->m_model;
@@ -587,7 +585,7 @@ void CSimpleModel::OnLayerUpdate(float elapsedSec) {
 void CSimpleModel::ReplaceTexture(uint32_t materialID, const char* textureName) {
     if (this->m_model) {
         CStatus status;
-        HTEXTURE texture = TextureCreate(textureName, CGxTexFlags(GxTex_LinearMipNearest, 0, 0, 0, 0, 0, 1), &status, 2);
+        HTEXTURE texture = TextureCreate(textureName, CGxTexFlags(GxTex_LinearMipNearest, 0, 0, 0, 0, 0, 1), &status, TEXTURE_CREATE_DIRECT_ACCESS);
         SysMsgAdd(&status);
         this->m_model->ReplaceTexture(materialID, texture);
         HandleClose(reinterpret_cast<HOBJECT>(texture));

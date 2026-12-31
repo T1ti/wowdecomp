@@ -8,6 +8,7 @@
 #include "Engine/Source/FrameXML/LoadXML.h"
 #include "Engine/Source/lua-5.1/src/lauxlib.h"
 #include "Engine/Source/lua-5.1/src/lua.h"
+#include "Engine/Source/Frame/Types.h"
 
 // VERIFY: d9708ab2 manual
 // OFFSET: 0x00971A90
@@ -35,18 +36,16 @@ static int32_t Script_SetThumbTexture(lua_State* L) {
         lua_settop(L, -2);
 
         if (!texture) {
-            const char* name = slider->GetName();
-            luaL_error(L, "%s:SetThumbTexture(): Couldn't find 'this' in texture", name ? name : "<unnamed>");
+            luaL_error(L, "%s:SetThumbTexture(): Couldn't find 'this' in texture", slider->GetDisplayName());
             return 0;
         }
 
         if (!texture->IsA(CSimpleTexture::GetObjectType())) {
-            const char* name = slider->GetName();
-            luaL_error(L, "%s:SetThumbTexture(): Wrong object type, expected texture", name ? name : "<unnamed>");
+            luaL_error(L, "%s:SetThumbTexture(): Wrong object type, expected texture", slider->GetDisplayName());
             return 0;
         }
 
-        slider->SetThumbTexture(texture, 3);
+        slider->SetThumbTexture(texture, DRAWLAYER_ARTWORK_OVERLAY);
         return 0;
     }
 
@@ -56,12 +55,11 @@ static int32_t Script_SetThumbTexture(lua_State* L) {
     }
 
     if (lua_type(L, 2) != LUA_TNIL) {
-        const char* name = slider->GetName();
-        luaL_error(L, "Usage: %s:SetThumbTexture(texture or \"texture\" or nil)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetThumbTexture(texture or \"texture\" or nil)", slider->GetDisplayName());
         return 0;
     }
 
-    slider->SetThumbTexture(nullptr, 3);
+    slider->SetThumbTexture(nullptr, DRAWLAYER_ARTWORK_OVERLAY);
     return 0;
 }
 
@@ -87,13 +85,11 @@ static int32_t Script_SetOrientation(lua_State* L) {
             return 0;
         }
 
-        const char* name = slider->GetName();
-        luaL_error(L, "%s:SetOrientation(): Unknown orientation: %s", name ? name : "<unnamed>", lua_tolstring(L, 2, nullptr));
+        luaL_error(L, "%s:SetOrientation(): Unknown orientation: %s", slider->GetDisplayName(), lua_tolstring(L, 2, nullptr));
         return 0;
     }
 
-    const char* name = slider->GetName();
-    luaL_error(L, "Usage: %s:SetOrientation(\"orientation\")", name ? name : "<unnamed>");
+    luaL_error(L, "Usage: %s:SetOrientation(\"orientation\")", slider->GetDisplayName());
     return 0;
 }
 
@@ -115,8 +111,7 @@ static int32_t Script_SetMinMaxValues(lua_State* L) {
     double maxValue;
 
     if (!lua_isnumber(L, 2) || !lua_isnumber(L, 3) || (minValue = static_cast<float>(lua_tonumber(L, 2)), maxValue = lua_tonumber(L, 3), minValue > maxValue)) {
-        const char* name = slider->GetName();
-        luaL_error(L, "Usage: %s:SetMinMaxValues(min, max)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetMinMaxValues(min, max)", slider->GetDisplayName());
         return 0;
     }
 
@@ -143,8 +138,7 @@ static int32_t Script_SetValue(lua_State* L) {
         return 0;
     }
 
-    const char* name = slider->GetName();
-    luaL_error(L, "Usage: %s:SetValue(value)", name ? name : "<unnamed>");
+    luaL_error(L, "Usage: %s:SetValue(value)", slider->GetDisplayName());
     return 0;
 }
 
@@ -167,8 +161,7 @@ static int32_t Script_SetValueStep(lua_State* L) {
         return 0;
     }
 
-    const char* name = slider->GetName();
-    luaL_error(L, "Usage: %s:SetValueStep(value)", name ? name : "<unnamed>");
+    luaL_error(L, "Usage: %s:SetValueStep(value)", slider->GetDisplayName());
     return 0;
 }
 

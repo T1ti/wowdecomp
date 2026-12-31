@@ -596,8 +596,8 @@ int32_t CSimpleFrame::AttributeChangesAllowed() {
 void CSimpleFrame::RunOnSizeChangedScript(float width, float height) {
     if (this->m_onSizeChanged.m_luaRef) {
         lua_State* L = FrameScript_GetContext();
-        lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * width));
-        lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * height));
+        lua_pushnumber(L, DDCToUIWidth(width));
+        lua_pushnumber(L, DDCToUIWidth(height));
         this->RunScript(this->m_onSizeChanged, 2, nullptr);
     }
 }
@@ -655,8 +655,7 @@ void CSimpleFrame::RunOnKeyUpScript(const char* key) {
 void CSimpleFrame::LoadXML_Layers(XMLNode* node, CStatus* status) {
     for (XMLNode* layerNode = node->m_child; layerNode; layerNode = layerNode->m_next) {
         if (SStrCmpI(layerNode->m_name.m_str, "Layer", STORM_MAX_STR)) {
-            const char* frameName = this->GetName();
-            status->Add(STATUS_WARNING, "Frame %s: Unknown child node in %s element: %s", frameName ? frameName : "<unnamed>", node->m_name.m_str, layerNode->m_name.m_str);
+            status->Add(STATUS_WARNING, "Frame %s: Unknown child node in %s element: %s", this->GetDisplayName(), node->m_name.m_str, layerNode->m_name.m_str);
             continue;
         }
 
@@ -675,8 +674,7 @@ void CSimpleFrame::LoadXML_Layers(XMLNode* node, CStatus* status) {
                 CSimpleFontString* string = LoadXML_String(child, this, status);
                 string->SetFrame(this, drawLayer, string->m_shown);
             } else {
-                const char* frameName = this->GetName();
-                status->Add(STATUS_WARNING, "Frame %s: Unknown child node in %s element: %s", frameName ? frameName : "<unnamed>", layerNode->m_name.m_str, child->m_name.m_str);
+                status->Add(STATUS_WARNING, "Frame %s: Unknown child node in %s element: %s", this->GetDisplayName(), layerNode->m_name.m_str, child->m_name.m_str);
             }
         }
     }
@@ -1185,8 +1183,7 @@ void CSimpleFrame::LoadXML_Scripts(XMLNode* node, CStatus* status) {
         FrameScript_Object::ScriptIx* script = this->GetScriptByName(scriptName, data);
 
         if (!script) {
-            const char* frameName = this->GetName();
-            status->Add(STATUS_WARNING, "Frame %s: Unknown script element %s", frameName ? frameName : "<unnamed>", scriptName);
+            status->Add(STATUS_WARNING, "Frame %s: Unknown script element %s", this->GetDisplayName(), scriptName);
             continue;
         }
 
@@ -1210,8 +1207,7 @@ void CSimpleFrame::LoadXML_Scripts(XMLNode* node, CStatus* status) {
             int32_t ref = luaL_ref(L, LUA_REGISTRYINDEX);
 
             if (ref == -1) {
-                const char* frameName = this->GetName();
-                status->Add(STATUS_WARNING, "Frame %s: Unknown function %s in element %s", frameName ? frameName : "<unnamed>", function, scriptName);
+                status->Add(STATUS_WARNING, "Frame %s: Unknown function %s in element %s", this->GetDisplayName(), function, scriptName);
                 script->m_luaRef = 0;
             } else {
                 script->m_luaRef = ref;
@@ -2106,16 +2102,14 @@ void CSimpleFrame::LoadXML_Attributes(XMLNode* node, CStatus* status) {
 
     for (XMLNode* child = node->m_child; child; child = child->m_next) {
         if (SStrCmpI(child->m_name.m_str, "Attribute", STORM_MAX_STR)) {
-            const char* frameName = this->GetName();
-            status->Add(STATUS_WARNING, "Frame %s: Unknown attributes element %s", frameName ? frameName : "<unnamed>", child->m_name.m_str);
+            status->Add(STATUS_WARNING, "Frame %s: Unknown attributes element %s", this->GetDisplayName(), child->m_name.m_str);
             continue;
         }
 
         const char* name = child->GetAttributeByName("name");
 
         if (!name) {
-            const char* frameName = this->GetName();
-            status->Add(STATUS_WARNING, "Frame %s: unnamed attribute element", frameName ? frameName : "<unnamed>");
+            status->Add(STATUS_WARNING, "Frame %s: unnamed attribute element", this->GetDisplayName());
             continue;
         }
 
@@ -2128,8 +2122,7 @@ void CSimpleFrame::LoadXML_Attributes(XMLNode* node, CStatus* status) {
         const char* value = child->GetAttributeByName("value");
 
         if (!value && SStrCmpI(type, "nil", STORM_MAX_STR)) {
-            const char* frameName = this->GetName();
-            status->Add(STATUS_WARNING, "Frame %s: attribute element named %s missing value", frameName ? frameName : "<unnamed>", name);
+            status->Add(STATUS_WARNING, "Frame %s: attribute element named %s missing value", this->GetDisplayName(), name);
             continue;
         }
 
@@ -2279,8 +2272,7 @@ void CSimpleFrame::LoadXML(XMLNode* node, CStatus* status) {
         if (StringToFrameStrata(frameStrata, strata)) {
             this->SetFrameStrata(strata);
         } else {
-            const char* frameName = this->GetName();
-            status->Add(STATUS_WARNING, "Frame %s: Unknown frame strata: %s", frameName ? frameName : "<unnamed>", frameStrata);
+            status->Add(STATUS_WARNING, "Frame %s: Unknown frame strata: %s", this->GetDisplayName(), frameStrata);
         }
     }
 
@@ -2292,8 +2284,7 @@ void CSimpleFrame::LoadXML(XMLNode* node, CStatus* status) {
         if (level > 0) {
             this->SetFrameLevel(level, 1);
         } else {
-            const char* frameName = this->GetName();
-            status->Add(STATUS_WARNING, "Frame %s: Unknown frame level: %s", frameName ? frameName : "<unnamed>", frameLevel);
+            status->Add(STATUS_WARNING, "Frame %s: Unknown frame level: %s", this->GetDisplayName(), frameLevel);
         }
     }
 

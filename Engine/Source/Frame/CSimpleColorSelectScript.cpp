@@ -49,14 +49,12 @@ static int32_t Script_SetColorWheelTexture(lua_State* L) {
         lua_settop(L, -2);
 
         if (!texture) {
-            const char* name = colorSelect->GetName();
-            luaL_error(L, "%s:SetColorWheelTexture(): Couldn't find 'this' in texture", name ? name : "<unnamed>");
+            luaL_error(L, "%s:SetColorWheelTexture(): Couldn't find 'this' in texture", colorSelect->GetDisplayName());
             return 0;
         }
 
         if (!texture->IsA(CSimpleTexture::GetObjectType())) {
-            const char* name = colorSelect->GetName();
-            luaL_error(L, "%s:SetColorWheelTexture(): Wrong object type, expected texture", name ? name : "<unnamed>");
+            luaL_error(L, "%s:SetColorWheelTexture(): Wrong object type, expected texture", colorSelect->GetDisplayName());
             return 0;
         }
 
@@ -65,8 +63,7 @@ static int32_t Script_SetColorWheelTexture(lua_State* L) {
     }
 
     if (lua_type(L, 2) != LUA_TNIL) {
-        const char* name = colorSelect->GetName();
-        luaL_error(L, "Usage: %s:SetColorWheelTexture(texture or nil)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetColorWheelTexture(texture or nil)", colorSelect->GetDisplayName());
         return 0;
     }
 
@@ -100,14 +97,12 @@ static int32_t Script_SetColorWheelThumbTexture(lua_State* L) {
         lua_settop(L, -2);
 
         if (!texture) {
-            const char* name = colorSelect->GetName();
-            luaL_error(L, "%s:SetColorWheelThumbTexture(): Couldn't find 'this' in texture", name ? name : "<unnamed>");
+            luaL_error(L, "%s:SetColorWheelThumbTexture(): Couldn't find 'this' in texture", colorSelect->GetDisplayName());
             return 0;
         }
 
         if (!texture->IsA(CSimpleTexture::GetObjectType())) {
-            const char* name = colorSelect->GetName();
-            luaL_error(L, "%s:SetColorWheelThumbTexture(): Wrong object type, expected texture", name ? name : "<unnamed>");
+            luaL_error(L, "%s:SetColorWheelThumbTexture(): Wrong object type, expected texture", colorSelect->GetDisplayName());
             return 0;
         }
 
@@ -121,8 +116,7 @@ static int32_t Script_SetColorWheelThumbTexture(lua_State* L) {
     }
 
     if (lua_type(L, 2) != LUA_TNIL) {
-        const char* name = colorSelect->GetName();
-        luaL_error(L, "Usage: %s:SetColorWheelThumbTexture(texture or \"texture\" or nil)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetColorWheelThumbTexture(texture or \"texture\" or nil)", colorSelect->GetDisplayName());
         return 0;
     }
 
@@ -156,14 +150,12 @@ static int32_t Script_SetColorValueTexture(lua_State* L) {
         lua_settop(L, -2);
 
         if (!texture) {
-            const char* name = colorSelect->GetName();
-            luaL_error(L, "%s:SetColorValueTexture(): Couldn't find 'this' in texture", name ? name : "<unnamed>");
+            luaL_error(L, "%s:SetColorValueTexture(): Couldn't find 'this' in texture", colorSelect->GetDisplayName());
             return 0;
         }
 
         if (!texture->IsA(CSimpleTexture::GetObjectType())) {
-            const char* name = colorSelect->GetName();
-            luaL_error(L, "%s:SetColorValueTexture(): Wrong object type, expected texture", name ? name : "<unnamed>");
+            luaL_error(L, "%s:SetColorValueTexture(): Wrong object type, expected texture", colorSelect->GetDisplayName());
             return 0;
         }
 
@@ -172,8 +164,7 @@ static int32_t Script_SetColorValueTexture(lua_State* L) {
     }
 
     if (lua_type(L, 2) != LUA_TNIL) {
-        const char* name = colorSelect->GetName();
-        luaL_error(L, "Usage: %s:SetColorValueTexture(texture or nil)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetColorValueTexture(texture or nil)", colorSelect->GetDisplayName());
         return 0;
     }
 
@@ -207,14 +198,12 @@ static int32_t Script_SetColorValueThumbTexture(lua_State* L) {
         lua_settop(L, -2);
 
         if (!texture) {
-            const char* name = colorSelect->GetName();
-            luaL_error(L, "%s:SetColorValueThumbTexture(): Couldn't find 'this' in texture", name ? name : "<unnamed>");
+            luaL_error(L, "%s:SetColorValueThumbTexture(): Couldn't find 'this' in texture", colorSelect->GetDisplayName());
             return 0;
         }
 
         if (!texture->IsA(CSimpleTexture::GetObjectType())) {
-            const char* name = colorSelect->GetName();
-            luaL_error(L, "%s:SetColorValueThumbTexture(): Wrong object type, expected texture", name ? name : "<unnamed>");
+            luaL_error(L, "%s:SetColorValueThumbTexture(): Wrong object type, expected texture", colorSelect->GetDisplayName());
             return 0;
         }
 
@@ -228,8 +217,7 @@ static int32_t Script_SetColorValueThumbTexture(lua_State* L) {
     }
 
     if (lua_type(L, 2) != LUA_TNIL) {
-        const char* name = colorSelect->GetName();
-        luaL_error(L, "Usage: %s:SetColorValueThumbTexture(texture or \"texture\" or nil)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetColorValueThumbTexture(texture or \"texture\" or nil)", colorSelect->GetDisplayName());
         return 0;
     }
 

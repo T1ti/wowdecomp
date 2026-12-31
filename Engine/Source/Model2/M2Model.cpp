@@ -3306,12 +3306,12 @@ void M2AnimateTrack<fixed16, float>(CM2Model* model, M2ModelBone* bone, const M2
         model->FindKey(&bone->sequence, track, modelTrack.m_currentKey, key1, ratio);
 
         if (track.m_trackType == M2TRACK_NONE) {
-            modelTrack.m_currentValue = keys[modelTrack.m_currentKey].m_value * 0.000030518509f;
+            modelTrack.m_currentValue = keys[modelTrack.m_currentKey].m_value * FIXED16_TO_FLOAT;
             return;
         }
 
-        float value0 = keys[modelTrack.m_currentKey].m_value * 0.000030518509f;
-        modelTrack.m_currentValue = value0 + (keys[key1].m_value * 0.000030518509f - value0) * ratio;
+        float value0 = keys[modelTrack.m_currentKey].m_value * FIXED16_TO_FLOAT;
+        modelTrack.m_currentValue = value0 + (keys[key1].m_value * FIXED16_TO_FLOAT - value0) * ratio;
     } else {
         modelTrack.m_currentValue = defaultValue;
 
@@ -3329,8 +3329,8 @@ void M2AnimateTrack<fixed16, float>(CM2Model* model, M2ModelBone* bone, const M2
             uint32_t key1;
             float ratio;
             model->FindKey(&bone->secondarySequence, track, modelTrack.m_secondaryKey, key1, ratio);
-            float value0 = blendKeys[modelTrack.m_secondaryKey].m_value * 0.000030518509f;
-            blend = value0 + (blendKeys[key1].m_value * 0.000030518509f - value0) * ratio;
+            float value0 = blendKeys[modelTrack.m_secondaryKey].m_value * FIXED16_TO_FLOAT;
+            blend = value0 + (blendKeys[key1].m_value * FIXED16_TO_FLOAT - value0) * ratio;
         } else {
             blend = defaultValue;
         }

@@ -15,8 +15,7 @@ static int32_t Script_SetOrigin(lua_State* L) {
     CSimpleRotationAnim* anim = static_cast<CSimpleRotationAnim*>(FrameScript_GetObjectThis(L, CSimpleRotationAnim::GetObjectType()));
 
     if (!lua_isstring(L, 2) || !lua_isnumber(L, 3) || !lua_isnumber(L, 4)) {
-        const char* name = anim->GetName();
-        luaL_error(L, "Usage: %s:SetOrigin(point, offsetX, offsetY)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetOrigin(point, offsetX, offsetY)", anim->GetDisplayName());
         return 0;
     }
 
@@ -50,8 +49,7 @@ static int32_t Script_SetDegrees(lua_State* L) {
     CSimpleRotationAnim* anim = static_cast<CSimpleRotationAnim*>(FrameScript_GetObjectThis(L, CSimpleRotationAnim::GetObjectType()));
 
     if (!lua_isnumber(L, 2)) {
-        const char* name = anim->GetName();
-        luaL_error(L, "Usage: %s:SetDegrees(degrees)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetDegrees(degrees)", anim->GetDisplayName());
         return 0;
     }
 
@@ -73,8 +71,7 @@ static int32_t Script_SetRadians(lua_State* L) {
     CSimpleRotationAnim* anim = static_cast<CSimpleRotationAnim*>(FrameScript_GetObjectThis(L, CSimpleRotationAnim::GetObjectType()));
 
     if (!lua_isnumber(L, 2)) {
-        const char* name = anim->GetName();
-        luaL_error(L, "Usage: %s:SetRadians(radians)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetRadians(radians)", anim->GetDisplayName());
         return 0;
     }
 

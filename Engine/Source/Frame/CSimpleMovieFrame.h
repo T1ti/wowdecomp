@@ -13,6 +13,9 @@
 #include "Engine/Source/Storm/H/stpl.h"
 #include "Engine/Source/Tempest/C2iVector.h"
 
+// Inferred name: the most textures one movie layout is split into.
+static const uint32_t MAX_MOVIE_TEXTURES = 6;
+
 class CGxTex;
 class CRenderBatch;
 struct lua_State;
@@ -96,8 +99,8 @@ class CSimpleMovieFrame : public CSimpleFrame {
     /* 03D4 */ C2iVector m_size; // Decoded frame width/height in pixels, from the AVI video format.
     /* 03DC */ int32_t m_frameCount;
     /* 03E0 */ uint32_t m_layout; // MOVIE_LAYOUT
-    /* 03E4 */ CGxTex* m_textures[6];
-    /* 03FC */ MOVIETEXTUREDATA m_textureData[6];
+    /* 03E4 */ CGxTex* m_textures[MAX_MOVIE_TEXTURES];
+    /* 03FC */ MOVIETEXTUREDATA m_textureData[MAX_MOVIE_TEXTURES];
     /* 042C */ uint8_t* m_frameBuffer;
     /* 0430 */ uint8_t* m_videoData;
     /* 0434 */ uint8_t* m_videoPos;

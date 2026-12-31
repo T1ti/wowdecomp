@@ -57,14 +57,12 @@ static int32_t Script_SetCheckedTexture(lua_State* L) {
         lua_settop(L, -2);
 
         if (!texture) {
-            const char* name = checkbox->GetName();
-            luaL_error(L, "%s:SetCheckedTexture(): Couldn't find 'this' in texture", name ? name : "<unnamed>");
+            luaL_error(L, "%s:SetCheckedTexture(): Couldn't find 'this' in texture", checkbox->GetDisplayName());
             return 0;
         }
 
         if (!texture->IsA(CSimpleTexture::GetObjectType())) {
-            const char* name = checkbox->GetName();
-            luaL_error(L, "%s:SetCheckedTexture(): Wrong object type, expected texture", name ? name : "<unnamed>");
+            luaL_error(L, "%s:SetCheckedTexture(): Wrong object type, expected texture", checkbox->GetDisplayName());
             return 0;
         }
 
@@ -78,8 +76,7 @@ static int32_t Script_SetCheckedTexture(lua_State* L) {
     }
 
     if (lua_type(L, 2) != LUA_TNIL) {
-        const char* name = checkbox->GetName();
-        luaL_error(L, "Usage: %s:SetCheckedTexture(texture or \"texture\" or nil)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetCheckedTexture(texture or \"texture\" or nil)", checkbox->GetDisplayName());
         return 0;
     }
 
@@ -113,14 +110,12 @@ static int32_t Script_SetDisabledCheckedTexture(lua_State* L) {
         lua_settop(L, -2);
 
         if (!texture) {
-            const char* name = checkbox->GetName();
-            luaL_error(L, "%s:SetDisabledCheckedTexture(): Couldn't find 'this' in texture", name ? name : "<unnamed>");
+            luaL_error(L, "%s:SetDisabledCheckedTexture(): Couldn't find 'this' in texture", checkbox->GetDisplayName());
             return 0;
         }
 
         if (!texture->IsA(CSimpleTexture::GetObjectType())) {
-            const char* name = checkbox->GetName();
-            luaL_error(L, "%s:SetDisabledCheckedTexture(): Wrong object type, expected texture", name ? name : "<unnamed>");
+            luaL_error(L, "%s:SetDisabledCheckedTexture(): Wrong object type, expected texture", checkbox->GetDisplayName());
             return 0;
         }
 
@@ -134,8 +129,7 @@ static int32_t Script_SetDisabledCheckedTexture(lua_State* L) {
     }
 
     if (lua_type(L, 2) != LUA_TNIL) {
-        const char* name = checkbox->GetName();
-        luaL_error(L, "Usage: %s:SetDisabledCheckedTexture(texture or \"texture\" or nil)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetDisabledCheckedTexture(texture or \"texture\" or nil)", checkbox->GetDisplayName());
         return 0;
     }
 

@@ -50,6 +50,9 @@ class CSimpleModel : public CSimpleFrame {
     /* 029C */ CM2Scene* m_scene;
     /* 02A0 */ CM2Model* m_model;
     /* 02A4 */ HCAMERA m_camera;
+    // Inferred name: no camera waits for the model to load.
+    static const uint32_t NO_PENDING_CAMERA = 0xFFFFFFFF;
+
     /* 02A8 */ uint32_t m_pendingCameraIndex;
     /* 02AC */ uint32_t m_pendingCameraId;
     /* 02B0 */ CM2Light m_light;

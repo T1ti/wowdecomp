@@ -416,6 +416,11 @@ int32_t STORMAPI SSetCurrentThreadPriority(int32_t priority);
 int32_t STORMAPI SUniConvertUTF16to8(char* dst, uint32_t dstmaxchars, const uint16_t* src, uint32_t srcmaxchars, uint32_t* dstchars, uint32_t* srcchars);
 int32_t STORMAPI SUniConvertUTF8to16(uint16_t* dst, uint32_t dstmaxchars, const char* src, uint32_t srcmaxchars, uint32_t* dstchars, uint32_t* srcchars);
 int32_t STORMAPI SUniConvertUTF8to16Len(const char* src, uint32_t srcmaxchars, uint32_t* srcchars);
+
+// What SUniSGetUTF8 and sgetu8 return instead of a character (names inferred)
+#define SUNI_END_OF_STRING 0xFFFFFFFF
+#define SUNI_MALFORMED 0x80000000
+
 #if defined(WOWDECOMP_TOOL_FEATURES)
 int32_t STORMAPI SUniConvertUTF16to8Len(const uint16_t* src, uint32_t srcmaxchars, uint32_t* srcchars);
 uint32_t STORMAPI SUniConvertDosToUTF16(uint16_t* dest, const char* source, uint32_t destsize);
@@ -426,10 +431,6 @@ uint32_t STORMAPI SUniConvertUTF16ToMac(char* dest, const uint16_t* source, uint
 uint32_t STORMAPI SUniConvertUTF16ToWin(char* dest, const uint16_t* source, uint32_t destsize);
 int32_t STORMAPI SUniFindAfterUTF8Chr(const char* utf8String, int32_t index);
 int32_t STORMAPI SUniFindUTF8ChrStart(const char* utf8String, int32_t index);
-// What SUniSGetUTF8 returns instead of a character (names inferred)
-#define SUNI_END_OF_STRING 0xFFFFFFFF
-#define SUNI_MALFORMED 0x80000000
-
 uint32_t STORMAPI SUniSGetUTF8(const char* strptr, int32_t* chars);
 char* STORMAPI SUniSPutUTF8(uint32_t c, char* strptr);
 #endif

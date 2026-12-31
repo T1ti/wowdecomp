@@ -54,7 +54,7 @@ int32_t CSimpleScrollFrame::GetObjectType() {
 void CSimpleScrollFrame::RunOnHorizontalScrollScript() {
     if (this->m_onHorizontalScroll.m_luaRef) {
         lua_State* L = FrameScript_GetContext();
-        lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * this->m_scrollOffset.x));
+        lua_pushnumber(L, DDCToUIWidth(this->m_scrollOffset.x));
         this->RunScript(this->m_onHorizontalScroll, 1, nullptr);
     }
 }
@@ -64,7 +64,7 @@ void CSimpleScrollFrame::RunOnHorizontalScrollScript() {
 void CSimpleScrollFrame::RunOnVerticalScrollScript() {
     if (this->m_onVerticalScroll.m_luaRef) {
         lua_State* L = FrameScript_GetContext();
-        lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * this->m_scrollOffset.y));
+        lua_pushnumber(L, DDCToUIWidth(this->m_scrollOffset.y));
         this->RunScript(this->m_onVerticalScroll, 1, nullptr);
     }
 }
@@ -74,8 +74,8 @@ void CSimpleScrollFrame::RunOnVerticalScrollScript() {
 void CSimpleScrollFrame::RunOnScrollRangeChangedScript() {
     if (this->m_onScrollRangeChanged.m_luaRef) {
         lua_State* L = FrameScript_GetContext();
-        lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * this->m_scrollRange.x));
-        lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * this->m_scrollRange.y));
+        lua_pushnumber(L, DDCToUIWidth(this->m_scrollRange.x));
+        lua_pushnumber(L, DDCToUIWidth(this->m_scrollRange.y));
         this->RunScript(this->m_onScrollRangeChanged, 2, nullptr);
     }
 }
@@ -371,8 +371,7 @@ void CSimpleScrollFrame::LoadXML(XMLNode* node, CStatus* status) {
             this->SetScrollChild(child);
         }
     } else {
-        const char* name = this->GetName();
-        status->Add(STATUS_WARNING, "Frame %s: Scroll frame created without scroll child", name ? name : "<unnamed>");
+        status->Add(STATUS_WARNING, "Frame %s: Scroll frame created without scroll child", this->GetDisplayName());
     }
 }
 

@@ -15,8 +15,7 @@ static int32_t Script_SetParent(lua_State* L) {
     CSimpleControlPoint* point = static_cast<CSimpleControlPoint*>(FrameScript_GetObjectThis(L, CSimpleControlPoint::GetObjectType()));
 
     if (lua_type(L, 2) == LUA_TNIL) {
-        const char* name = point->GetName();
-        luaL_error(L, "%s:SetParent(): Cannot set a 'nil' parent for control points", name ? name : "<unnamed>");
+        luaL_error(L, "%s:SetParent(): Cannot set a 'nil' parent for control points", point->GetDisplayName());
         return 0;
     }
 
@@ -30,8 +29,7 @@ static int32_t Script_SetParent(lua_State* L) {
         lua_settop(L, -2);
 
         if (!path) {
-            const char* name = point->GetName();
-            luaL_error(L, "%s:SetParent(): Couldn't find 'this' in parent object", name ? name : "<unnamed>");
+            luaL_error(L, "%s:SetParent(): Couldn't find 'this' in parent object", point->GetDisplayName());
             return 0;
         }
 
@@ -42,8 +40,7 @@ static int32_t Script_SetParent(lua_State* L) {
     }
 
     if (!path) {
-        const char* name = point->GetName();
-        luaL_error(L, "%s:SetParent(): Couldn't find Path named '%s'", name ? name : "<unnamed>", lua_tolstring(L, 2, nullptr));
+        luaL_error(L, "%s:SetParent(): Couldn't find Path named '%s'", point->GetDisplayName(), lua_tolstring(L, 2, nullptr));
         return 0;
     }
 
@@ -74,16 +71,15 @@ static int32_t Script_SetOffset(lua_State* L) {
     CSimpleControlPoint* point = static_cast<CSimpleControlPoint*>(FrameScript_GetObjectThis(L, CSimpleControlPoint::GetObjectType()));
 
     if (!lua_isnumber(L, 2) || !lua_isnumber(L, 3)) {
-        const char* name = point->GetName();
-        luaL_error(L, "Usage: %s:SetOffset(x, y)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetOffset(x, y)", point->GetDisplayName());
         return 0;
     }
 
     C2Vector offset;
     float x = lua_tonumber(L, 2);
-    offset.x = NDCToDDCWidth(x / (CoordinateGetAspectCompensation() * 1024.0f));
+    offset.x = UIToDDCWidth(x);
     float y = lua_tonumber(L, 3);
-    offset.y = NDCToDDCWidth(y / (CoordinateGetAspectCompensation() * 1024.0f));
+    offset.y = UIToDDCWidth(y);
     point->SetOffset(offset);
 
     return 0;
@@ -96,8 +92,8 @@ static int32_t Script_GetOffset(lua_State* L) {
 
     float x = point->m_offset.x;
     float y = point->m_offset.y;
-    x = DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * x);
-    y = DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * y);
+    x = DDCToUIWidth(x);
+    y = DDCToUIWidth(y);
 
     lua_pushnumber(L, x);
     lua_pushnumber(L, y);
@@ -110,8 +106,7 @@ static int32_t Script_SetOrder(lua_State* L) {
     CSimpleControlPoint* point = static_cast<CSimpleControlPoint*>(FrameScript_GetObjectThis(L, CSimpleControlPoint::GetObjectType()));
 
     if (!lua_isnumber(L, 2)) {
-        const char* name = point->GetName();
-        luaL_error(L, "Usage: %s:SetOrder(order)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetOrder(order)", point->GetDisplayName());
         return 0;
     }
 

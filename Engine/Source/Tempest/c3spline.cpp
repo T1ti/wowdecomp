@@ -403,7 +403,7 @@ void C3Spline_Bezier3::IFrameArclength(float t, C44Matrix& frame) {
     C3Vector vel(0.0f, 0.0f, 0.0f);
     this->EvaluateDer1(seg, segT, vel);
 
-    float length = CMath::sqrt_(vel.z * vel.z + vel.y * vel.y + vel.x * vel.x);
+    float length = CMath::sqrt_(C3Vector::Dot(vel, vel));
 
     if (!(fabs(length) < 0.01f)) {
         float inv = 1.0f / length;
@@ -588,7 +588,7 @@ void C3Spline_CatmullRom::IFrameArclength(float t, C44Matrix& frame) {
     const C3Vector& b = this->Point(seg + 2);
 
     C3Vector dir(b.x - a.x, b.y - a.y, b.z - a.z);
-    float dirSq = dir.z * dir.z + dir.y * dir.y + dir.x * dir.x;
+    float dirSq = C3Vector::Dot(dir, dir);
 
     if (dirSq > FEQUAL_EPSILON) {
         float inv = CMath::sqrtinv_(dirSq);
@@ -601,7 +601,7 @@ void C3Spline_CatmullRom::IFrameArclength(float t, C44Matrix& frame) {
         C3Vector vel(0.0f, 0.0f, 0.0f);
         C3Spline::EvaluateDer1(seg, segT, C44Matrix(s_catmullRomDer1), vel);
 
-        float velSq = vel.z * vel.z + vel.y * vel.y + vel.x * vel.x;
+        float velSq = C3Vector::Dot(vel, vel);
 
         if (velSq > 0.0001f) {
             float inv = 1.0f / CMath::sqrt_(velSq);

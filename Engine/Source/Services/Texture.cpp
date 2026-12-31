@@ -95,6 +95,9 @@ static int32_t s_gxTexCacheSize;
 // STATIC: 0x00B49C9C
 static int32_t s_gxTexCacheMaxSize;
 
+// Inferred name: how much of the files may be in memory at once.
+static const uint32_t ASYNC_LOAD_BUFFER_SIZE = 0x400000;
+
 // STATIC: 0x00B49CA0
 static uint32_t s_asyncLoadBufferUsed;
 
@@ -795,7 +798,7 @@ void UpdateBlpTextureAsync(EGxTexCommand command, uint32_t width, uint32_t h, ui
 
     switch (command) {
         case GxTex_Lock:
-            if (!s_pumping && !LoadBlpWithAlias(texture->filename, texture->flags & CTexture::FLAGS::UNKNOWN_2, &s_mipBits)) {
+            if (!s_pumping && !LoadBlpWithAlias(texture->filename, texture->flags & CTexture::FLAGS::DIRECT_ACCESS, &s_mipBits)) {
                 GetDefaultTexture(width, h);
                 GetGlobalStatusObj().Add(STATUS_ERROR, "Texture %s not loaded -- replaced with default.\n", texture->filename);
             }
@@ -818,35 +821,7 @@ void UpdateBlpTextureAsync(EGxTexCommand command, uint32_t width, uint32_t h, ui
 
             if (texture->gxTexTarget == GxTex_CubeMap) {
                 // Cube faces are stored side by side in the order +X, -Z, -X, +Z, +Y, -Y.
-                uint32_t order = d;
-
-                switch (d) {
-                    case GxTex_PositiveX:
-                        order = 0;
-                        break;
-
-                    case GxTex_NegativeX:
-                        order = 2;
-                        break;
-
-                    case GxTex_PositiveY:
-                        order = 4;
-                        break;
-
-                    case GxTex_NegativeY:
-                        order = 5;
-                        break;
-
-                    case GxTex_PositiveZ:
-                        order = 3;
-                        break;
-
-                    case GxTex_NegativeZ:
-                        order = 1;
-                        break;
-                }
-
-                texels = bits + order * texelStrideInBytes;
+                texels = bits + TextureCubeFaceColumn(d) * texelStrideInBytes;
                 texelStrideInBytes *= GxTexCubeFaces_Last;
             }
 
@@ -1067,7 +1042,7 @@ void CTextureAtlas::Reload() {
         s_pumping = 1;
         STORM_ASSERT(s_mipBits);
 
-        if (!LoadBlpWithAlias(texture->filename, texture->flags & CTexture::FLAGS::UNKNOWN_2, &s_mipBits)) {
+        if (!LoadBlpWithAlias(texture->filename, texture->flags & CTexture::FLAGS::DIRECT_ACCESS, &s_mipBits)) {
             GetGlobalStatusObj().Add(STATUS_ERROR, "Texture %s not loaded.\n", texture->filename);
         }
 
@@ -1104,15 +1079,7 @@ void AsyncTextureWait(CTexture* texture) {
 // VERIFY: 6e25a772 manual
 // OFFSET: 0x004B6580
 void TextureSetCacheSize(int32_t size) {
-    uint32_t maxSize = 0x4000000;
-
-    if (OsGetPhysicalMemory() <= 0x40000000) {
-        maxSize = 0x2000000;
-    }
-
-    if (GxDevApi() == GxApi_D3d9Ex) {
-        maxSize = 0;
-    }
+    uint32_t maxSize = TextureCacheGetMaxSize();
 
     if (size < 0) {
         s_gxTexCacheMaxSize = 0;
@@ -1146,11 +1113,7 @@ int32_t TextureGetDimensions(HTEXTURE texture, uint32_t* width, uint32_t* height
             return 0;
         }
 
-        if (!object->buffer) {
-            AsyncTextureProcess(object, 1);
-        }
-
-        AsyncFileReadWait(textureptr->asyncObject);
+        AsyncTextureWait(textureptr);
     }
 
     if (width) {
@@ -1271,7 +1234,7 @@ void FillInSolidTexture(const CImVector& color, CTexture* texture) {
 // VERIFY: f77dd4dd manual
 // OFFSET: 0x004B69E0
 void AsyncTextureHandler() {
-    uint32_t available = 0x400000 - s_asyncLoadBufferUsed;
+    uint32_t available = ASYNC_LOAD_BUFFER_SIZE - s_asyncLoadBufferUsed;
 
     for (CAsyncObject* object = s_asyncLoadList.Head(); !s_asyncLoadList.IsEnd(object); ) {
         CAsyncObject* next = s_asyncLoadList.RawNext(object);
@@ -1791,7 +1754,7 @@ void UpdateTgaTexture(EGxTexCommand command, uint32_t width, uint32_t height, ui
         case GxTex_Lock:
             if (!s_pumping) {
                 char* extension = texture->filename + SStrLen(texture->filename);
-                int32_t result = LoadTgaMips(texture->filename, extension, texture->flags & CTexture::FLAGS::UNKNOWN_2, &s_mipBits, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+                int32_t result = LoadTgaMips(texture->filename, extension, texture->flags & CTexture::FLAGS::DIRECT_ACCESS, &s_mipBits, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
                 *extension = '\0';
 
                 if (!result) {
@@ -1810,35 +1773,7 @@ void UpdateTgaTexture(EGxTexCommand command, uint32_t width, uint32_t height, ui
 
             if (texture->gxTexTarget == GxTex_CubeMap) {
                 // Cube faces are stored side by side in the order +X, -Z, -X, +Z, +Y, -Y.
-                uint32_t order = face;
-
-                switch (face) {
-                    case GxTex_PositiveX:
-                        order = 0;
-                        break;
-
-                    case GxTex_NegativeX:
-                        order = 2;
-                        break;
-
-                    case GxTex_PositiveY:
-                        order = 4;
-                        break;
-
-                    case GxTex_NegativeY:
-                        order = 5;
-                        break;
-
-                    case GxTex_PositiveZ:
-                        order = 3;
-                        break;
-
-                    case GxTex_NegativeZ:
-                        order = 1;
-                        break;
-                }
-
-                texels = bits + order * texelStrideInBytes;
+                texels = bits + TextureCubeFaceColumn(face) * texelStrideInBytes;
                 texelStrideInBytes *= GxTexCubeFaces_Last;
             }
 
@@ -2227,7 +2162,7 @@ CTexture* CreateBlpSync(const char* fileName, char* extension, uint32_t flags, C
     SFileImpl* file = nullptr;
     SErrSetLastError(0);
 
-    if (!SFile::OpenEx(nullptr, fileName, (flags >> 1) & 1, &file)) {
+    if (!SFile::OpenEx(nullptr, fileName, (flags & TEXTURE_CREATE_DIRECT_ACCESS) != 0, &file)) {
         if (!SErrGetLastError()) {
             SErrSetLastError(STORM_ERROR_FILE_NOT_FOUND);
         }
@@ -2242,11 +2177,11 @@ CTexture* CreateBlpSync(const char* fileName, char* extension, uint32_t flags, C
     CTexture* texture = new ("HTEXTURE", SLOG_OBJECT) CTexture;
     texture->gxTexFlags = texFlags;
 
-    if (flags & 2) {
-        texture->flags |= CTexture::FLAGS::UNKNOWN_2;
+    if (flags & TEXTURE_CREATE_DIRECT_ACCESS) {
+        texture->flags |= CTexture::FLAGS::DIRECT_ACCESS;
     }
 
-    if ((flags & 4) && s_atlasEnable) {
+    if ((flags & TEXTURE_CREATE_ATLAS) && s_atlasEnable) {
         texture->flags |= CTexture::FLAGS::USE_ATLAS;
     }
 
@@ -2278,7 +2213,7 @@ CTexture* CreateBlpAsync(char* extension, const char* fileName, uint32_t flags, 
     SFileImpl* file = nullptr;
     SErrSetLastError(0);
 
-    if (!SFile::OpenEx(nullptr, fileName, (flags >> 1) & 1, &file)) {
+    if (!SFile::OpenEx(nullptr, fileName, (flags & TEXTURE_CREATE_DIRECT_ACCESS) != 0, &file)) {
         if (!SErrGetLastError()) {
             SErrSetLastError(STORM_ERROR_FILE_NOT_FOUND);
         }
@@ -2296,22 +2231,22 @@ CTexture* CreateBlpAsync(char* extension, const char* fileName, uint32_t flags, 
 
     CTextureBlobTexture* blobTexture = nullptr;
 
-    if (!(flags & 4)) {
+    if (!(flags & TEXTURE_CREATE_ATLAS)) {
         blobTexture = CTextureBlob::GetTexture(fileName);
     }
 
     CTexture* texture = new ("HTEXTURE", SLOG_OBJECT) CTexture;
     texture->gxTexFlags = texFlags;
 
-    if (flags & 2) {
-        texture->flags |= CTexture::FLAGS::UNKNOWN_2;
+    if (flags & TEXTURE_CREATE_DIRECT_ACCESS) {
+        texture->flags |= CTexture::FLAGS::DIRECT_ACCESS;
     }
 
-    if ((flags & 4) && s_atlasEnable) {
+    if ((flags & TEXTURE_CREATE_ATLAS) && s_atlasEnable) {
         texture->flags |= CTexture::FLAGS::USE_ATLAS;
     }
 
-    if ((flags & 0x20) && SFile::IsStreamingMode()) {
+    if ((flags & TEXTURE_CREATE_DEFERRED_CANCEL) && SFile::IsStreamingMode()) {
         texture->flags |= CTexture::FLAGS::STREAMING_ASYNC;
     }
 
@@ -2331,7 +2266,7 @@ CTexture* CreateBlpAsync(char* extension, const char* fileName, uint32_t flags, 
 
     if (blobTexture) {
         texture->asyncObject->priority = 131;
-    } else if (flags & 0x10) {
+    } else if (flags & TEXTURE_CREATE_HIGH_PRIORITY) {
         texture->asyncObject->priority = 129;
     } else {
         texture->asyncObject->priority = 130;
@@ -2339,7 +2274,7 @@ CTexture* CreateBlpAsync(char* extension, const char* fileName, uint32_t flags, 
 
     CAsyncObject* object = texture->asyncObject;
 
-    if (0x400000 - s_asyncLoadBufferUsed < object->size) {
+    if (ASYNC_LOAD_BUFFER_SIZE - s_asyncLoadBufferUsed < object->size) {
         s_asyncTextureList.LinkToTail(object);
     } else {
         AsyncTextureProcess(object, 0);
@@ -2555,7 +2490,7 @@ HTEXTURE CreateTgaTexture(const char* fileName, char* extension, int32_t flags, 
     }
 
     if (flags) {
-        texture->flags |= CTexture::FLAGS::UNKNOWN_2;
+        texture->flags |= CTexture::FLAGS::DIRECT_ACCESS;
     }
 
     if (extension) {
@@ -2601,7 +2536,7 @@ HTEXTURE TextureCreate(const char* fileName, CGxTexFlags texFlags, CStatus* stat
         return nullptr;
     }
 
-    if (!(flags & 1)) {
+    if (!(flags & TEXTURE_CREATE_KEEP_FILTER)) {
         texFlags.m_filter = s_filterMode;
     }
 
@@ -2614,7 +2549,7 @@ HTEXTURE TextureCreate(const char* fileName, CGxTexFlags texFlags, CStatus* stat
     SStrCopy(name, fileName, 260);
     char* extension = OsPathFindExtensionWithDot(name);
 
-    if ((flags & 8) && extension) {
+    if ((flags & TEXTURE_CREATE_EXACT_EXTENSION) && extension) {
         tries = 1;
         type = SStrCmpI(extension, ".blp", STORM_MAX_STR) == 0;
         extension = nullptr;
@@ -2628,7 +2563,7 @@ HTEXTURE TextureCreate(const char* fileName, CGxTexFlags texFlags, CStatus* stat
 
     for (int32_t i = 0; i < tries; i++) {
         if (type == 0) {
-            texture = CreateTgaTexture(name, extension, flags & 2, texFlags, status);
+            texture = CreateTgaTexture(name, extension, flags & TEXTURE_CREATE_DIRECT_ACCESS, texFlags, status);
         } else if (type == 1) {
             texture = CreateBlpTexture(name, extension, flags, texFlags);
         } else {
@@ -2688,7 +2623,7 @@ bool TextureReloadFile(const char* path) {
             }
 
             CTexture* replacement = nullptr;
-            const uint32_t flags = texture->flags & CTexture::FLAGS::UNKNOWN_2;
+            const uint32_t flags = texture->flags & CTexture::FLAGS::DIRECT_ACCESS;
             const bool blp = TextureDiscoverFileType(file) == TEXFILETYPE_BLP;
             const bool exists = SFile::FileExists(file);
             if (exists && blp) {

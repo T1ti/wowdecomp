@@ -86,14 +86,12 @@ static int32_t Script_CreateTexture(lua_State* L) {
         inheritNode = FrameXML_AcquireHashNode(inherits, taint, locked);
 
         if (!inheritNode) {
-            const char* frameName = frame->GetName();
-            luaL_error(L, "%s:CreateTexture(): Couldn't find inherited node \"%s\"", frameName ? frameName : "<unnamed>", inherits);
+            luaL_error(L, "%s:CreateTexture(): Couldn't find inherited node \"%s\"", frame->GetDisplayName(), inherits);
             return 0;
         }
 
         if (locked) {
-            const char* frameName = frame->GetName();
-            luaL_error(L, "%s:CreateTexture(): Recursively inherited node \"%s\"", frameName ? frameName : "<unnamed>", inherits);
+            luaL_error(L, "%s:CreateTexture(): Recursively inherited node \"%s\"", frame->GetDisplayName(), inherits);
             return 0;
         }
     }
@@ -153,14 +151,12 @@ static int32_t Script_CreateFontString(lua_State* L) {
             inheritNode = FrameXML_AcquireHashNode(inherits, taint, locked);
 
             if (!inheritNode) {
-                const char* frameName = frame->GetName();
-                luaL_error(L, "%s:CreateFontString(): Couldn't find inherited node \"%s\"", frameName ? frameName : "<unnamed>", inherits);
+                luaL_error(L, "%s:CreateFontString(): Couldn't find inherited node \"%s\"", frame->GetDisplayName(), inherits);
                 return 0;
             }
 
             if (locked) {
-                const char* frameName = frame->GetName();
-                luaL_error(L, "%s:CreateFontString(): Recursively inherited node \"%s\"", frameName ? frameName : "<unnamed>", inherits);
+                luaL_error(L, "%s:CreateFontString(): Recursively inherited node \"%s\"", frame->GetDisplayName(), inherits);
                 return 0;
             }
         }
@@ -240,8 +236,7 @@ static int32_t Script_GetRegions(lua_State* L) {
     }
 
     if (!lua_checkstack(L, count)) {
-        const char* name = frame->GetName();
-        luaL_error(L, "%s:GetRegions(): Stack overflow", name ? name : "<unnamed>");
+        luaL_error(L, "%s:GetRegions(): Stack overflow", frame->GetDisplayName());
         return 0;
     }
 
@@ -277,8 +272,7 @@ static int32_t Script_GetChildren(lua_State* L) {
     }
 
     if (!lua_checkstack(L, count)) {
-        const char* name = frame->GetName();
-        luaL_error(L, "%s:GetChildren(): Stack overflow", name ? name : "<unnamed>");
+        luaL_error(L, "%s:GetChildren(): Stack overflow", frame->GetDisplayName());
         return 0;
     }
 
@@ -312,16 +306,14 @@ static int32_t Script_SetFrameStrata(lua_State* L) {
     }
 
     if (!lua_isstring(L, 2)) {
-        const char* name = frame->GetName();
-        luaL_error(L, "Usage: %s:SetFrameStrata(level)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetFrameStrata(level)", frame->GetDisplayName());
         return 0;
     }
 
     FRAME_STRATA strata;
 
     if (!StringToFrameStrata(lua_tolstring(L, 2, nullptr), strata)) {
-        const char* name = frame->GetName();
-        luaL_error(L, "%s:SetFrameStrata(): Unknown frame strata: %s", name ? name : "<unnamed>", lua_tolstring(L, 2, nullptr));
+        luaL_error(L, "%s:SetFrameStrata(): Unknown frame strata: %s", frame->GetDisplayName(), lua_tolstring(L, 2, nullptr));
         return 0;
     }
 
@@ -350,16 +342,14 @@ static int32_t Script_SetFrameLevel(lua_State* L) {
     }
 
     if (!lua_isnumber(L, 2)) {
-        const char* name = frame->GetName();
-        luaL_error(L, "Usage: %s:SetFrameLevel(level)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetFrameLevel(level)", frame->GetDisplayName());
         return 0;
     }
 
     int32_t level = static_cast<int32_t>(lua_tonumber(L, 2));
 
     if (level < 0) {
-        const char* name = frame->GetName();
-        luaL_error(L, "%s:SetFrameLevel(): Passed negative frame level: %d", name ? name : "<unnamed>", level);
+        luaL_error(L, "%s:SetFrameLevel(): Passed negative frame level: %d", frame->GetDisplayName(), level);
         return 0;
     }
 
@@ -373,8 +363,7 @@ static int32_t Script_HasScript(lua_State* L) {
     CSimpleFrame* frame = static_cast<CSimpleFrame*>(FrameScript_GetObjectThis(L, CSimpleFrame::GetObjectType()));
 
     if (!lua_isstring(L, 2)) {
-        const char* name = frame->GetName();
-        luaL_error(L, "Usage: %s:HasScript(\"type\")", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:HasScript(\"type\")", frame->GetDisplayName());
         return 0;
     }
 
@@ -395,8 +384,7 @@ static int32_t Script_GetScript(lua_State* L) {
     CSimpleFrame* frame = static_cast<CSimpleFrame*>(FrameScript_GetObjectThis(L, CSimpleFrame::GetObjectType()));
 
     if (!lua_isstring(L, 2)) {
-        const char* name = frame->GetName();
-        luaL_error(L, "Usage: %s:GetScript(\"type\")", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:GetScript(\"type\")", frame->GetDisplayName());
         return 0;
     }
 
@@ -404,8 +392,7 @@ static int32_t Script_GetScript(lua_State* L) {
     FrameScript_Object::ScriptIx* script = frame->GetScriptByName(lua_tolstring(L, 2, nullptr), data);
 
     if (!script) {
-        const char* name = frame->GetName();
-        luaL_error(L, "%s doesn't have a \"%s\" script", name ? name : "<unnamed>", lua_tolstring(L, 2, nullptr));
+        luaL_error(L, "%s doesn't have a \"%s\" script", frame->GetDisplayName(), lua_tolstring(L, 2, nullptr));
         return 0;
     }
 
@@ -428,8 +415,7 @@ static int32_t Script_SetScript(lua_State* L) {
     CSimpleFrame* frame = static_cast<CSimpleFrame*>(FrameScript_GetObjectThis(L, CSimpleFrame::GetObjectType()));
 
     if (!lua_isstring(L, 2) || (lua_type(L, 3) != LUA_TFUNCTION && lua_type(L, 3) != LUA_TNIL)) {
-        const char* name = frame->GetName();
-        luaL_error(L, "Usage: %s:SetScript(\"type\", function)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetScript(\"type\", function)", frame->GetDisplayName());
         return 0;
     }
 
@@ -437,8 +423,7 @@ static int32_t Script_SetScript(lua_State* L) {
     FrameScript_Object::ScriptIx* script = frame->GetScriptByName(lua_tolstring(L, 2, nullptr), data);
 
     if (!script) {
-        const char* name = frame->GetName();
-        luaL_error(L, "%s doesn't have a \"%s\" script", name ? name : "<unnamed>", lua_tolstring(L, 2, nullptr));
+        luaL_error(L, "%s doesn't have a \"%s\" script", frame->GetDisplayName(), lua_tolstring(L, 2, nullptr));
         return 0;
     }
 
@@ -459,8 +444,7 @@ static int32_t Script_HookScript(lua_State* L) {
     CSimpleFrame* frame = static_cast<CSimpleFrame*>(FrameScript_GetObjectThis(L, CSimpleFrame::GetObjectType()));
 
     if (!lua_isstring(L, 2) || lua_type(L, 3) != LUA_TFUNCTION) {
-        const char* name = frame->GetName();
-        luaL_error(L, "Usage: %s:HookScript(\"type\", function)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:HookScript(\"type\", function)", frame->GetDisplayName());
         return 0;
     }
 
@@ -468,8 +452,7 @@ static int32_t Script_HookScript(lua_State* L) {
     FrameScript_Object::ScriptIx* script = frame->GetScriptByName(lua_tolstring(L, 2, nullptr), data);
 
     if (!script) {
-        const char* name = frame->GetName();
-        luaL_error(L, "%s doesn't have a \"%s\" script", name ? name : "<unnamed>", lua_tolstring(L, 2, nullptr));
+        luaL_error(L, "%s doesn't have a \"%s\" script", frame->GetDisplayName(), lua_tolstring(L, 2, nullptr));
         return 0;
     }
 
@@ -531,8 +514,7 @@ static int32_t Script_RegisterEvent(lua_State* L) {
     CSimpleFrame* frame = static_cast<CSimpleFrame*>(FrameScript_GetObjectThis(L, CSimpleFrame::GetObjectType()));
 
     if (!lua_isstring(L, 2)) {
-        const char* name = frame->GetName();
-        luaL_error(L, "Usage: %s:RegisterEvent(\"event\")", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:RegisterEvent(\"event\")", frame->GetDisplayName());
         return 0;
     }
 
@@ -546,8 +528,7 @@ static int32_t Script_UnregisterEvent(lua_State* L) {
     CSimpleFrame* frame = static_cast<CSimpleFrame*>(FrameScript_GetObjectThis(L, CSimpleFrame::GetObjectType()));
 
     if (!lua_isstring(L, 2)) {
-        const char* name = frame->GetName();
-        luaL_error(L, "Usage: %s:UnregisterEvent(\"event\")", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:UnregisterEvent(\"event\")", frame->GetDisplayName());
         return 0;
     }
 
@@ -579,8 +560,7 @@ static int32_t Script_IsEventRegistered(lua_State* L) {
     CSimpleFrame* frame = static_cast<CSimpleFrame*>(FrameScript_GetObjectThis(L, CSimpleFrame::GetObjectType()));
 
     if (!lua_isstring(L, 2)) {
-        const char* name = frame->GetName();
-        luaL_error(L, "Usage: %s:IsEventRegistered(\"event\")", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:IsEventRegistered(\"event\")", frame->GetDisplayName());
         return 0;
     }
 
@@ -827,16 +807,14 @@ static int32_t Script_SetScale(lua_State* L) {
     }
 
     if (!lua_isnumber(L, 2)) {
-        const char* name = frame->GetName();
-        luaL_error(L, "Usage: %s:SetScale(scale)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetScale(scale)", frame->GetDisplayName());
         return 0;
     }
 
     double scale = lua_tonumber(L, 2);
 
     if (scale <= 0.0) {
-        const char* name = frame->GetName();
-        luaL_error(L, "%s:SetScale(): Scale must be > 0", name ? name : "<unnamed>");
+        luaL_error(L, "%s:SetScale(): Scale must be > 0", frame->GetDisplayName());
         return 0;
     }
 
@@ -869,8 +847,7 @@ static int32_t Script_SetAlpha(lua_State* L) {
     CSimpleFrame* frame = static_cast<CSimpleFrame*>(FrameScript_GetObjectThis(L, CSimpleFrame::GetObjectType()));
 
     if (!lua_isnumber(L, 2)) {
-        const char* name = frame->GetName();
-        luaL_error(L, "Usage: %s:SetAlpha(alpha 0 to 1)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetAlpha(alpha 0 to 1)", frame->GetDisplayName());
         return 0;
     }
 
@@ -907,8 +884,7 @@ static int32_t Script_SetID(lua_State* L) {
     }
 
     if (!lua_isnumber(L, 2)) {
-        const char* name = frame->GetName();
-        luaL_error(L, "Usage: %s:SetID(ID)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetID(ID)", frame->GetDisplayName());
         return 0;
     }
 
@@ -1072,10 +1048,10 @@ static int32_t Script_GetHitRectInsets(lua_State* L) {
     float bottom;
     frame->GetHitRectInsets(left, right, top, bottom);
 
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * left));
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * right));
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * top));
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * bottom));
+    lua_pushnumber(L, DDCToUIWidth(left));
+    lua_pushnumber(L, DDCToUIWidth(right));
+    lua_pushnumber(L, DDCToUIWidth(top));
+    lua_pushnumber(L, DDCToUIWidth(bottom));
 
     return 4;
 }
@@ -1092,19 +1068,18 @@ static int32_t Script_SetHitRectInsets(lua_State* L) {
     }
 
     if (!lua_isnumber(L, 2) || !lua_isnumber(L, 3) || !lua_isnumber(L, 4) || !lua_isnumber(L, 5)) {
-        const char* name = frame->GetName();
-        luaL_error(L, "Usage: %s:SetHitRectInsets(left, right, top, bottom)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetHitRectInsets(left, right, top, bottom)", frame->GetDisplayName());
         return 0;
     }
 
     float left = lua_tonumber(L, 2);
-    left = NDCToDDCWidth(left / (CoordinateGetAspectCompensation() * 1024.0f));
+    left = UIToDDCWidth(left);
     float right = lua_tonumber(L, 3);
-    right = NDCToDDCWidth(right / (CoordinateGetAspectCompensation() * 1024.0f));
+    right = UIToDDCWidth(right);
     float top = lua_tonumber(L, 4);
-    top = NDCToDDCWidth(top / (CoordinateGetAspectCompensation() * 1024.0f));
+    top = UIToDDCWidth(top);
     float bottom = lua_tonumber(L, 5);
-    bottom = NDCToDDCWidth(bottom / (CoordinateGetAspectCompensation() * 1024.0f));
+    bottom = UIToDDCWidth(bottom);
 
     frame->SetHitRectInsets(left, right, top, bottom);
     return 0;
@@ -1121,10 +1096,10 @@ static int32_t Script_GetClampRectInsets(lua_State* L) {
     float bottom;
     frame->GetClampRectInsets(left, right, top, bottom);
 
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * left));
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * right));
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * top));
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * bottom));
+    lua_pushnumber(L, DDCToUIWidth(left));
+    lua_pushnumber(L, DDCToUIWidth(right));
+    lua_pushnumber(L, DDCToUIWidth(top));
+    lua_pushnumber(L, DDCToUIWidth(bottom));
 
     return 4;
 }
@@ -1135,19 +1110,18 @@ static int32_t Script_SetClampRectInsets(lua_State* L) {
     CSimpleFrame* frame = static_cast<CSimpleFrame*>(FrameScript_GetObjectThis(L, CSimpleFrame::GetObjectType()));
 
     if (!lua_isnumber(L, 2) || !lua_isnumber(L, 3) || !lua_isnumber(L, 4) || !lua_isnumber(L, 5)) {
-        const char* name = frame->GetName();
-        luaL_error(L, "Usage: %s:SetClampRectInsets(left, right, top, bottom)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetClampRectInsets(left, right, top, bottom)", frame->GetDisplayName());
         return 0;
     }
 
     float left = lua_tonumber(L, 2);
-    left = NDCToDDCWidth(left / (CoordinateGetAspectCompensation() * 1024.0f));
+    left = UIToDDCWidth(left);
     float right = lua_tonumber(L, 3);
-    right = NDCToDDCWidth(right / (CoordinateGetAspectCompensation() * 1024.0f));
+    right = UIToDDCWidth(right);
     float top = lua_tonumber(L, 4);
-    top = NDCToDDCWidth(top / (CoordinateGetAspectCompensation() * 1024.0f));
+    top = UIToDDCWidth(top);
     float bottom = lua_tonumber(L, 5);
-    bottom = NDCToDDCWidth(bottom / (CoordinateGetAspectCompensation() * 1024.0f));
+    bottom = UIToDDCWidth(bottom);
 
     frame->SetClampRectInsets(left, right, top, bottom);
     return 0;
@@ -1159,8 +1133,8 @@ static int32_t Script_GetMinResize(lua_State* L) {
     CSimpleFrame* frame = static_cast<CSimpleFrame*>(FrameScript_GetObjectThis(L, CSimpleFrame::GetObjectType()));
     CRect bounds = frame->m_resizeRect;
 
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * bounds.minX));
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * bounds.minY));
+    lua_pushnumber(L, DDCToUIWidth(bounds.minX));
+    lua_pushnumber(L, DDCToUIWidth(bounds.minY));
 
     return 2;
 }
@@ -1172,15 +1146,14 @@ static int32_t Script_SetMinResize(lua_State* L) {
     CRect bounds = frame->m_resizeRect;
 
     if (!lua_isnumber(L, 2) || !lua_isnumber(L, 3)) {
-        const char* name = frame->GetName();
-        luaL_error(L, "Usage: %s:SetMinResize(minWidth, minHeight)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetMinResize(minWidth, minHeight)", frame->GetDisplayName());
         return 0;
     }
 
     float width = lua_tonumber(L, 2);
-    bounds.minX = NDCToDDCWidth(width / (CoordinateGetAspectCompensation() * 1024.0f));
+    bounds.minX = UIToDDCWidth(width);
     float height = lua_tonumber(L, 3);
-    bounds.minY = NDCToDDCWidth(height / (CoordinateGetAspectCompensation() * 1024.0f));
+    bounds.minY = UIToDDCWidth(height);
 
     frame->m_resizeRect = bounds;
     return 0;
@@ -1192,8 +1165,8 @@ static int32_t Script_GetMaxResize(lua_State* L) {
     CSimpleFrame* frame = static_cast<CSimpleFrame*>(FrameScript_GetObjectThis(L, CSimpleFrame::GetObjectType()));
     CRect bounds = frame->m_resizeRect;
 
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * bounds.maxX));
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * bounds.maxY));
+    lua_pushnumber(L, DDCToUIWidth(bounds.maxX));
+    lua_pushnumber(L, DDCToUIWidth(bounds.maxY));
 
     return 2;
 }
@@ -1205,15 +1178,14 @@ static int32_t Script_SetMaxResize(lua_State* L) {
     CRect bounds = frame->m_resizeRect;
 
     if (!lua_isnumber(L, 2) || !lua_isnumber(L, 3)) {
-        const char* name = frame->GetName();
-        luaL_error(L, "Usage: %s:SetMaxResize(maxWidth, maxHeight)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetMaxResize(maxWidth, maxHeight)", frame->GetDisplayName());
         return 0;
     }
 
     float width = lua_tonumber(L, 2);
-    bounds.maxX = NDCToDDCWidth(width / (CoordinateGetAspectCompensation() * 1024.0f));
+    bounds.maxX = UIToDDCWidth(width);
     float height = lua_tonumber(L, 3);
-    bounds.maxY = NDCToDDCWidth(height / (CoordinateGetAspectCompensation() * 1024.0f));
+    bounds.maxY = UIToDDCWidth(height);
 
     frame->m_resizeRect = bounds;
     return 0;
@@ -1294,8 +1266,7 @@ static int32_t Script_StartMoving(lua_State* L) {
     CSimpleFrame* frame = static_cast<CSimpleFrame*>(FrameScript_GetObjectThis(L, CSimpleFrame::GetObjectType()));
 
     if (!(frame->m_frameFlags & CSimpleFrame::FrameFlags::FRAME_MOVABLE)) {
-        const char* name = frame->GetName();
-        luaL_error(L, "Frame %s is not movable", name ? name : "<unnamed>");
+        luaL_error(L, "Frame %s is not movable", frame->GetDisplayName());
         return 0;
     }
 
@@ -1320,8 +1291,7 @@ static int32_t Script_StartSizing(lua_State* L) {
     CSimpleFrame* frame = static_cast<CSimpleFrame*>(FrameScript_GetObjectThis(L, CSimpleFrame::GetObjectType()));
 
     if (!(frame->m_frameFlags & CSimpleFrame::FrameFlags::FRAME_RESIZABLE)) {
-        const char* name = frame->GetName();
-        luaL_error(L, "Frame %s is not resizable", name ? name : "<unnamed>");
+        luaL_error(L, "Frame %s is not resizable", frame->GetDisplayName());
         return 0;
     }
 
@@ -1365,8 +1335,7 @@ static int32_t Script_SetUserPlaced(lua_State* L) {
     CSimpleFrame* frame = static_cast<CSimpleFrame*>(FrameScript_GetObjectThis(L, CSimpleFrame::GetObjectType()));
 
     if (!(frame->m_frameFlags & CSimpleFrame::FrameFlags::FRAME_MOVABLE_OR_RESIZABLE_MASK)) {
-        const char* name = frame->GetName();
-        luaL_error(L, "Frame %s is not movable or resizable", name ? name : "<unnamed>");
+        luaL_error(L, "Frame %s is not movable or resizable", frame->GetDisplayName());
         return 0;
     }
 
@@ -1600,11 +1569,11 @@ static int32_t Script_GetBackdrop(lua_State* L) {
     lua_settable(L, -3);
 
     lua_pushstring(L, "tileSize");
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * backdrop->m_backgroundSize));
+    lua_pushnumber(L, DDCToUIWidth(backdrop->m_backgroundSize));
     lua_settable(L, -3);
 
     lua_pushstring(L, "edgeSize");
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * backdrop->m_cornerSize));
+    lua_pushnumber(L, DDCToUIWidth(backdrop->m_cornerSize));
     lua_settable(L, -3);
 
     lua_pushstring(L, "insets");
@@ -1625,19 +1594,19 @@ static int32_t Script_GetBackdrop(lua_State* L) {
     float bottom = backdrop->m_bottomInset;
 
     lua_pushstring(L, "left");
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * left));
+    lua_pushnumber(L, DDCToUIWidth(left));
     lua_settable(L, -3);
 
     lua_pushstring(L, "right");
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * right));
+    lua_pushnumber(L, DDCToUIWidth(right));
     lua_settable(L, -3);
 
     lua_pushstring(L, "top");
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * top));
+    lua_pushnumber(L, DDCToUIWidth(top));
     lua_settable(L, -3);
 
     lua_pushstring(L, "bottom");
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * bottom));
+    lua_pushnumber(L, DDCToUIWidth(bottom));
     lua_settable(L, -3);
 
     lua_settop(L, -2);
@@ -1655,8 +1624,7 @@ static int32_t Script_SetBackdrop(lua_State* L) {
     }
 
     if (lua_type(L, 2) != LUA_TTABLE) {
-        const char* name = frame->GetName();
-        luaL_error(L, "Usage: %s:SetBackdrop(nil or {bgFile = \"bgFile\", edgeFile = \"edgeFile\", tile = false, tileSize = 0, edgeSize = 32, insets = { left = 0, right = 0, top = 0, bottom = 0 }})", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetBackdrop(nil or {bgFile = \"bgFile\", edgeFile = \"edgeFile\", tile = false, tileSize = 0, edgeSize = 32, insets = { left = 0, right = 0, top = 0, bottom = 0 }})", frame->GetDisplayName());
         return 0;
     }
 
@@ -1690,7 +1658,7 @@ static int32_t Script_SetBackdrop(lua_State* L) {
 
     if (lua_isnumber(L, -1)) {
         float tileSize = lua_tonumber(L, -1);
-        backdrop->m_backgroundSize = NDCToDDCWidth(tileSize / (CoordinateGetAspectCompensation() * 1024.0f));
+        backdrop->m_backgroundSize = UIToDDCWidth(tileSize);
     }
 
     lua_settop(L, -2);
@@ -1700,7 +1668,7 @@ static int32_t Script_SetBackdrop(lua_State* L) {
 
     if (lua_isnumber(L, -1)) {
         float edgeSize = lua_tonumber(L, -1);
-        backdrop->m_cornerSize = NDCToDDCWidth(edgeSize / (CoordinateGetAspectCompensation() * 1024.0f));
+        backdrop->m_cornerSize = UIToDDCWidth(edgeSize);
     }
 
     lua_settop(L, -2);
@@ -1719,7 +1687,7 @@ static int32_t Script_SetBackdrop(lua_State* L) {
 
         if (lua_isnumber(L, -1)) {
             left = lua_tonumber(L, -1);
-            left = NDCToDDCWidth(left / (CoordinateGetAspectCompensation() * 1024.0f));
+            left = UIToDDCWidth(left);
         }
 
         lua_settop(L, -2);
@@ -1729,7 +1697,7 @@ static int32_t Script_SetBackdrop(lua_State* L) {
 
         if (lua_isnumber(L, -1)) {
             right = lua_tonumber(L, -1);
-            right = NDCToDDCWidth(right / (CoordinateGetAspectCompensation() * 1024.0f));
+            right = UIToDDCWidth(right);
         }
 
         lua_settop(L, -2);
@@ -1739,7 +1707,7 @@ static int32_t Script_SetBackdrop(lua_State* L) {
 
         if (lua_isnumber(L, -1)) {
             top = lua_tonumber(L, -1);
-            top = NDCToDDCWidth(top / (CoordinateGetAspectCompensation() * 1024.0f));
+            top = UIToDDCWidth(top);
         }
 
         lua_settop(L, -2);
@@ -1749,7 +1717,7 @@ static int32_t Script_SetBackdrop(lua_State* L) {
 
         if (lua_isnumber(L, -1)) {
             bottom = lua_tonumber(L, -1);
-            bottom = NDCToDDCWidth(bottom / (CoordinateGetAspectCompensation() * 1024.0f));
+            bottom = UIToDDCWidth(bottom);
         }
 
         lua_settop(L, -2);
@@ -1847,8 +1815,7 @@ static int32_t Script_SetDepth(lua_State* L) {
     CSimpleFrame* frame = static_cast<CSimpleFrame*>(FrameScript_GetObjectThis(L, CSimpleFrame::GetObjectType()));
 
     if (!lua_isnumber(L, 2)) {
-        const char* name = frame->GetName();
-        luaL_error(L, "Usage: %s:SetDepth(additiveDepth)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetDepth(additiveDepth)", frame->GetDisplayName());
         return 0;
     }
 
@@ -1888,8 +1855,7 @@ static int32_t Script_IgnoreDepth(lua_State* L) {
     CSimpleFrame* frame = static_cast<CSimpleFrame*>(FrameScript_GetObjectThis(L, CSimpleFrame::GetObjectType()));
 
     if (lua_type(L, 2) != LUA_TBOOLEAN) {
-        const char* name = frame->GetName();
-        luaL_error(L, "Usage: %s:IgnoreDepth(ignore)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:IgnoreDepth(ignore)", frame->GetDisplayName());
         return 0;
     }
 

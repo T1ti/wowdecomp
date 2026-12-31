@@ -29,7 +29,10 @@ struct CONSOLECOMMAND : public TSHashObject<CONSOLECOMMAND, HASHKEY_CONSTSTRI> {
     /* 0020 */ CATEGORY m_category;
 };
 
-extern char g_commandHistory[32][1024];
+// Inferred name.
+static const uint32_t COMMAND_HISTORY_SIZE = 32;
+
+extern char g_commandHistory[COMMAND_HISTORY_SIZE][1024];
 extern EXECMODE s_execState;
 extern uint32_t g_commandHistoryIndex;
 extern COMMANDHANDLER g_defaultCommand;

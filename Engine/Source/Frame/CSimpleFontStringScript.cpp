@@ -40,8 +40,7 @@ static int32_t Script_IsObjectType(lua_State* L) {
     CSimpleFontString* string = static_cast<CSimpleFontString*>(FrameScript_GetObjectThis(L, CSimpleFontString::GetObjectType()));
 
     if (!lua_isstring(L, 2)) {
-        const char* name = string->GetName();
-        luaL_error(L, "Usage: %s:IsObjectType(\"TYPE\")", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:IsObjectType(\"TYPE\")", string->GetDisplayName());
         return 0;
     }
 
@@ -70,8 +69,7 @@ static int32_t Script_SetDrawLayer(lua_State* L) {
     uint32_t layer;
 
     if (!lua_isstring(L, 2) || (layer = string->m_drawLayer, !StringToDrawLayer(lua_tolstring(L, 2, nullptr), layer))) {
-        const char* name = string->GetName();
-        luaL_error(L, "Usage: %s:SetDrawLayer(\"layer\")", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetDrawLayer(\"layer\")", string->GetDisplayName());
         return 0;
     }
 
@@ -119,8 +117,7 @@ static int32_t Script_SetAlpha(lua_State* L) {
     CSimpleFontString* string = static_cast<CSimpleFontString*>(FrameScript_GetObjectThis(L, CSimpleFontString::GetObjectType()));
 
     if (!lua_isnumber(L, 2)) {
-        const char* name = string->GetName();
-        luaL_error(L, "Usage: %s:SetAlpha(alpha)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetAlpha(alpha)", string->GetDisplayName());
         return 0;
     }
 
@@ -137,8 +134,7 @@ static int32_t Script_SetAlphaGradient(lua_State* L) {
     CSimpleFontString* string = static_cast<CSimpleFontString*>(FrameScript_GetObjectThis(L, CSimpleFontString::GetObjectType()));
 
     if (!lua_isnumber(L, 2) || !lua_isnumber(L, 3)) {
-        const char* name = string->GetName();
-        luaL_error(L, "Usage: %s:SetAlphaGradient(start, length)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetAlphaGradient(start, length)", string->GetDisplayName());
         return 0;
     }
 
@@ -229,27 +225,23 @@ static int32_t Script_SetFontObject(lua_State* L) {
         lua_settop(L, -2);
 
         if (!font) {
-            const char* name = string->GetName();
-            luaL_error(L, "%s:SetFontObject(): Couldn't find 'this' in font object", name ? name : "<unnamed>");
+            luaL_error(L, "%s:SetFontObject(): Couldn't find 'this' in font object", string->GetDisplayName());
             return 0;
         }
 
         if (!font->IsA(CSimpleFont::GetObjectType())) {
-            const char* name = string->GetName();
-            luaL_error(L, "%s:SetFontObject(): Wrong object type, expected font", name ? name : "<unnamed>");
+            luaL_error(L, "%s:SetFontObject(): Wrong object type, expected font", string->GetDisplayName());
             return 0;
         }
     } else if (lua_type(L, 2) == LUA_TSTRING) {
         font = CSimpleFont::GetFont(lua_tolstring(L, 2, nullptr), 0);
 
         if (!font) {
-            const char* name = string->GetName();
-            luaL_error(L, "%s:SetFontObject(): Couldn't find font named %s", name ? name : "<unnamed>", lua_tolstring(L, 2, nullptr));
+            luaL_error(L, "%s:SetFontObject(): Couldn't find font named %s", string->GetDisplayName(), lua_tolstring(L, 2, nullptr));
             return 0;
         }
     } else if (lua_type(L, 2) != LUA_TNIL) {
-        const char* name = string->GetName();
-        luaL_error(L, "Usage: %s:SetFontObject(font or \"font\" or nil)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetFontObject(font or \"font\" or nil)", string->GetDisplayName());
         return 0;
     }
 
@@ -265,7 +257,7 @@ static int32_t Script_GetFont(lua_State* L) {
 
     lua_pushstring(L, string->GetFontName());
     float fontHeight = string->GetFontHeight(false);
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * fontHeight));
+    lua_pushnumber(L, DDCToUIWidth(fontHeight));
     lua_pushstring(L, FontFlagsToString(string->GetFontFlags()));
 
     return 3;
@@ -277,18 +269,16 @@ static int32_t Script_SetFont(lua_State* L) {
     CSimpleFontString* string = static_cast<CSimpleFontString*>(FrameScript_GetObjectThis(L, CSimpleFontString::GetObjectType()));
 
     if (!lua_isstring(L, 2) || !lua_isnumber(L, 3)) {
-        const char* name = string->GetName();
-        luaL_error(L, "Usage: %s:SetFont(\"font\", fontHeight [, flags])", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetFont(\"font\", fontHeight [, flags])", string->GetDisplayName());
         return 0;
     }
 
     const char* fontName = lua_tolstring(L, 2, nullptr);
     float height = static_cast<float>(lua_tonumber(L, 3));
-    float fontHeight = NDCToDDCWidth(height / (CoordinateGetAspectCompensation() * 1024.0f));
+    float fontHeight = UIToDDCWidth(height);
 
     if (fontHeight <= FLT_EPSILON) {
-        const char* name = string->GetName();
-        luaL_error(L, "ERROR: %s:SetFont(): invalid fontHeight: %f, height must be > 0", name ? name : "<unnamed>", fontHeight);
+        luaL_error(L, "ERROR: %s:SetFont(): invalid fontHeight: %f, height must be > 0", string->GetDisplayName(), fontHeight);
         return 0;
     }
 
@@ -336,8 +326,7 @@ static int32_t Script_SetText(lua_State* L) {
     CSimpleFontString* string = static_cast<CSimpleFontString*>(FrameScript_GetObjectThis(L, CSimpleFontString::GetObjectType()));
 
     if (!string->m_fontHandle) {
-        const char* name = string->GetName();
-        luaL_error(L, "%s:SetText(): Font not set", name ? name : "<unnamed>");
+        luaL_error(L, "%s:SetText(): Font not set", string->GetDisplayName());
     }
 
     string->SetText(lua_tolstring(L, 2, nullptr), 1);
@@ -351,8 +340,7 @@ static int32_t Script_SetFormattedText(lua_State* L) {
     CSimpleFontString* string = static_cast<CSimpleFontString*>(FrameScript_GetObjectThis(L, CSimpleFontString::GetObjectType()));
 
     if (!string->m_fontHandle) {
-        const char* name = string->GetName();
-        luaL_error(L, "%s:SetFormattedText(): Font not set", name ? name : "<unnamed>");
+        luaL_error(L, "%s:SetFormattedText(): Font not set", string->GetDisplayName());
     }
 
     char buffer[4096];
@@ -422,8 +410,8 @@ static int32_t Script_GetShadowOffset(lua_State* L) {
     CSimpleFontString* string = static_cast<CSimpleFontString*>(FrameScript_GetObjectThis(L, CSimpleFontString::GetObjectType()));
 
     C2Vector offset = string->m_shadowOffset;
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * offset.x));
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * offset.y));
+    lua_pushnumber(L, DDCToUIWidth(offset.x));
+    lua_pushnumber(L, DDCToUIWidth(offset.y));
 
     return 2;
 }
@@ -434,8 +422,7 @@ static int32_t Script_SetShadowOffset(lua_State* L) {
     CSimpleFontString* string = static_cast<CSimpleFontString*>(FrameScript_GetObjectThis(L, CSimpleFontString::GetObjectType()));
 
     if (!lua_isnumber(L, 2) || !lua_isnumber(L, 3)) {
-        const char* name = string->GetName();
-        luaL_error(L, "Usage: %s:SetShadowOffset(x, y)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetShadowOffset(x, y)", string->GetDisplayName());
         return 0;
     }
 
@@ -443,8 +430,8 @@ static int32_t Script_SetShadowOffset(lua_State* L) {
     float y = static_cast<float>(lua_tonumber(L, 3));
 
     C2Vector offset;
-    offset.x = NDCToDDCWidth(x / (CoordinateGetAspectCompensation() * 1024.0f));
-    offset.y = NDCToDDCWidth(y / (CoordinateGetAspectCompensation() * 1024.0f));
+    offset.x = UIToDDCWidth(x);
+    offset.y = UIToDDCWidth(y);
     string->SetShadowOffset(offset);
     string->m_fontableFlags &= ~FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_SHADOW_UPDATE;
 
@@ -456,7 +443,7 @@ static int32_t Script_SetShadowOffset(lua_State* L) {
 static int32_t Script_GetSpacing(lua_State* L) {
     CSimpleFontString* string = static_cast<CSimpleFontString*>(FrameScript_GetObjectThis(L, CSimpleFontString::GetObjectType()));
     float spacing = string->m_spacing;
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * spacing));
+    lua_pushnumber(L, DDCToUIWidth(spacing));
 
     return 1;
 }
@@ -468,13 +455,12 @@ static int32_t Script_SetSpacing(lua_State* L) {
 
     if (lua_isnumber(L, 2)) {
         float spacing = static_cast<float>(lua_tonumber(L, 2));
-        string->SetSpacing(NDCToDDCWidth(spacing / (CoordinateGetAspectCompensation() * 1024.0f)));
+        string->SetSpacing(UIToDDCWidth(spacing));
         string->m_fontableFlags &= ~FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_SPACING_UPDATE;
         return 0;
     }
 
-    const char* name = string->GetName();
-    luaL_error(L, "Usage: %s:SetSpacing(spacing)", name ? name : "<unnamed>");
+    luaL_error(L, "Usage: %s:SetSpacing(spacing)", string->GetDisplayName());
     return 0;
 }
 
@@ -487,17 +473,15 @@ static int32_t Script_SetTextHeight(lua_State* L) {
         float height = static_cast<float>(lua_tonumber(L, 2));
 
         if (!(height > FLT_EPSILON)) {
-            const char* name = string->GetName();
-            luaL_error(L, "%s:SetTextHeight(): invalid texHeight: %f, height must be > 0", name ? name : "<unnamed>", height);
+            luaL_error(L, "%s:SetTextHeight(): invalid texHeight: %f, height must be > 0", string->GetDisplayName(), height);
             return 0;
         }
 
-        string->SetTextHeight(NDCToDDCWidth(height / (CoordinateGetAspectCompensation() * 1024.0f)));
+        string->SetTextHeight(UIToDDCWidth(height));
         return 0;
     }
 
-    const char* name = string->GetName();
-    luaL_error(L, "Usage: %s:SetTextHeight(pixelHeight)", name ? name : "<unnamed>");
+    luaL_error(L, "Usage: %s:SetTextHeight(pixelHeight)", string->GetDisplayName());
     return 0;
 }
 
@@ -506,7 +490,7 @@ static int32_t Script_SetTextHeight(lua_State* L) {
 static int32_t Script_GetStringWidth(lua_State* L) {
     CSimpleFontString* string = static_cast<CSimpleFontString*>(FrameScript_GetObjectThis(L, CSimpleFontString::GetObjectType()));
     float width = string->GetStringWidth();
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * width));
+    lua_pushnumber(L, DDCToUIWidth(width));
 
     return 1;
 }
@@ -516,7 +500,7 @@ static int32_t Script_GetStringWidth(lua_State* L) {
 static int32_t Script_GetStringHeight(lua_State* L) {
     CSimpleFontString* string = static_cast<CSimpleFontString*>(FrameScript_GetObjectThis(L, CSimpleFontString::GetObjectType()));
     float height = string->GetStringHeight();
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * height));
+    lua_pushnumber(L, DDCToUIWidth(height));
 
     return 1;
 }
@@ -537,8 +521,7 @@ static int32_t Script_SetJustifyH(lua_State* L) {
     uint32_t justify;
 
     if (!lua_isstring(L, 2) || !StringToJustify(lua_tolstring(L, 2, nullptr), justify)) {
-        const char* name = string->GetName();
-        luaL_error(L, "Usage: %s:SetJustifyH(\"justify\")", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetJustifyH(\"justify\")", string->GetDisplayName());
         return 0;
     }
 
@@ -574,8 +557,7 @@ static int32_t Script_SetJustifyV(lua_State* L) {
     uint32_t justify;
 
     if (!lua_isstring(L, 2) || !StringToJustify(lua_tolstring(L, 2, nullptr), justify)) {
-        const char* name = string->GetName();
-        luaL_error(L, "Usage: %s:SetJustifyV(\"justify\")", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetJustifyV(\"justify\")", string->GetDisplayName());
         return 0;
     }
 

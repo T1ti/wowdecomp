@@ -24,8 +24,7 @@ static int32_t Script_StartMovie(lua_State* L) {
     CSimpleMovieFrame* movieFrame = static_cast<CSimpleMovieFrame*>(FrameScript_GetObjectThis(L, CSimpleMovieFrame::GetObjectType()));
 
     if (!lua_isstring(L, 2) || !lua_isnumber(L, 3)) {
-        const char* name = movieFrame->GetName();
-        luaL_error(L, "Usage: %s:StartMovie(\"filename\", volume_0_to_255)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:StartMovie(\"filename\", volume_0_to_255)", movieFrame->GetDisplayName());
         return 0;
     }
 

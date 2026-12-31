@@ -13,7 +13,7 @@ EXECMODE s_execState = EXECMODE::EM_NOTACTIVE;
 static char s_execBuffer[0x2000];
 
 // STATIC: 0x00CA3A28
-char g_commandHistory[32][1024];
+char g_commandHistory[COMMAND_HISTORY_SIZE][1024];
 
 // STATIC: 0x00CABA28
 uint32_t g_commandHistoryIndex;
@@ -145,7 +145,7 @@ static int32_t ConsoleCommand_SetMap(const char* command, const char* arguments)
 // VERIFY: 2d898524 auto
 // OFFSET: 0x00768440
 const char* ConsoleCommandHistory(uint32_t index) {
-    return g_commandHistory[(g_commandHistoryIndex - index - 1) & 31];
+    return g_commandHistory[(g_commandHistoryIndex - index - 1) & (COMMAND_HISTORY_SIZE - 1)];
 }
 
 // VERIFY: af8b52a7 auto
@@ -173,7 +173,7 @@ CONSOLECOMMAND* ParseCommand(const char* commandLine, const char** command, char
     do {
         uint32_t c = sgetu8(reinterpret_cast<const uint8_t*>(src), &chars);
 
-        if (c == 0xFFFFFFFF || c == ' ' || chars > space) {
+        if (c == SUNI_END_OF_STRING || c == ' ' || chars > space) {
             break;
         }
 
@@ -193,7 +193,7 @@ CONSOLECOMMAND* ParseCommand(const char* commandLine, const char** command, char
     }
 
     if (arguments) {
-        for (uint32_t c = sgetu8(reinterpret_cast<const uint8_t*>(src), &chars); c != 0xFFFFFFFF && c == ' '; c = sgetu8(reinterpret_cast<const uint8_t*>(src), &chars)) {
+        for (uint32_t c = sgetu8(reinterpret_cast<const uint8_t*>(src), &chars); c != SUNI_END_OF_STRING && c == ' '; c = sgetu8(reinterpret_cast<const uint8_t*>(src), &chars)) {
             src += chars;
         }
 
@@ -327,5 +327,5 @@ int32_t AddLineToExecFile(const char* line) {
 // OFFSET: 0x0076B3B0
 void AddToHistory(const char* command) {
     SStrCopy(g_commandHistory[g_commandHistoryIndex], command, sizeof(g_commandHistory[0]));
-    g_commandHistoryIndex = (g_commandHistoryIndex + 1) & 31;
+    g_commandHistoryIndex = (g_commandHistoryIndex + 1) & (COMMAND_HISTORY_SIZE - 1);
 }

@@ -97,8 +97,7 @@ static int32_t Script_SetLooping(lua_State* L) {
     CSimpleAnimGroup* group = static_cast<CSimpleAnimGroup*>(FrameScript_GetObjectThis(L, CSimpleAnimGroup::GetObjectType()));
 
     if (!lua_isstring(L, 2)) {
-        const char* name = group->GetName();
-        luaL_error(L, "Usage: %s:SetLooping(\"loopType\")", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetLooping(\"loopType\")", group->GetDisplayName());
         return 0;
     }
 
@@ -109,8 +108,7 @@ static int32_t Script_SetLooping(lua_State* L) {
         return 0;
     }
 
-    const char* name = group->GetName();
-    luaL_error(L, "%s:SetLooping(): Unknown loop type specified", name ? name : "<unnamed>");
+    luaL_error(L, "%s:SetLooping(): Unknown loop type specified", group->GetDisplayName());
     return 0;
 }
 
@@ -145,16 +143,15 @@ static int32_t Script_SetInitialOffset(lua_State* L) {
     CSimpleAnimGroup* group = static_cast<CSimpleAnimGroup*>(FrameScript_GetObjectThis(L, CSimpleAnimGroup::GetObjectType()));
 
     if (!lua_isnumber(L, 2) || !lua_isnumber(L, 3)) {
-        const char* name = group->GetName();
-        luaL_error(L, "Usage: %s:SetInitialOffset(x, y)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetInitialOffset(x, y)", group->GetDisplayName());
         return 0;
     }
 
     C2Vector offset;
     float x = lua_tonumber(L, 2);
-    offset.x = NDCToDDCWidth(x / (CoordinateGetAspectCompensation() * 1024.0f));
+    offset.x = UIToDDCWidth(x);
     float y = lua_tonumber(L, 3);
-    offset.y = NDCToDDCWidth(y / (CoordinateGetAspectCompensation() * 1024.0f));
+    offset.y = UIToDDCWidth(y);
     group->SetInitialOffset(offset);
 
     return 0;
@@ -167,8 +164,8 @@ static int32_t Script_GetInitialOffset(lua_State* L) {
 
     float x = group->m_initialOffset.x;
     float y = group->m_initialOffset.y;
-    x = DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * x);
-    y = DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * y);
+    x = DDCToUIWidth(x);
+    y = DDCToUIWidth(y);
 
     lua_pushnumber(L, x);
     lua_pushnumber(L, y);
@@ -181,8 +178,7 @@ static int32_t Script_HasScript(lua_State* L) {
     CSimpleAnimGroup* group = static_cast<CSimpleAnimGroup*>(FrameScript_GetObjectThis(L, CSimpleAnimGroup::GetObjectType()));
 
     if (!lua_isstring(L, 2)) {
-        const char* name = group->GetName();
-        luaL_error(L, "Usage: %s:HasScript(\"type\")", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:HasScript(\"type\")", group->GetDisplayName());
         return 0;
     }
 
@@ -203,8 +199,7 @@ static int32_t Script_GetScript(lua_State* L) {
     CSimpleAnimGroup* group = static_cast<CSimpleAnimGroup*>(FrameScript_GetObjectThis(L, CSimpleAnimGroup::GetObjectType()));
 
     if (!lua_isstring(L, 2)) {
-        const char* name = group->GetName();
-        luaL_error(L, "Usage: %s:GetScript(\"type\")", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:GetScript(\"type\")", group->GetDisplayName());
         return 0;
     }
 
@@ -212,8 +207,7 @@ static int32_t Script_GetScript(lua_State* L) {
     FrameScript_Object::ScriptIx* script = group->GetScriptByName(lua_tolstring(L, 2, nullptr), data);
 
     if (!script) {
-        const char* name = group->GetName();
-        luaL_error(L, "%s doesn't have a \"%s\" script", name ? name : "<unnamed>", lua_tolstring(L, 2, nullptr));
+        luaL_error(L, "%s doesn't have a \"%s\" script", group->GetDisplayName(), lua_tolstring(L, 2, nullptr));
         return 0;
     }
 
@@ -236,8 +230,7 @@ static int32_t Script_SetScript(lua_State* L) {
     CSimpleAnimGroup* group = static_cast<CSimpleAnimGroup*>(FrameScript_GetObjectThis(L, CSimpleAnimGroup::GetObjectType()));
 
     if (!lua_isstring(L, 2) || (lua_type(L, 3) != LUA_TFUNCTION && lua_type(L, 3) != LUA_TNIL)) {
-        const char* name = group->GetName();
-        luaL_error(L, "Usage: %s:SetScript(\"type\", function)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetScript(\"type\", function)", group->GetDisplayName());
         return 0;
     }
 
@@ -245,8 +238,7 @@ static int32_t Script_SetScript(lua_State* L) {
     FrameScript_Object::ScriptIx* script = group->GetScriptByName(lua_tolstring(L, 2, nullptr), data);
 
     if (!script) {
-        const char* name = group->GetName();
-        luaL_error(L, "%s doesn't have a \"%s\" script", name ? name : "<unnamed>", lua_tolstring(L, 2, nullptr));
+        luaL_error(L, "%s doesn't have a \"%s\" script", group->GetDisplayName(), lua_tolstring(L, 2, nullptr));
         return 0;
     }
 
@@ -267,8 +259,7 @@ static int32_t Script_HookScript(lua_State* L) {
     CSimpleAnimGroup* group = static_cast<CSimpleAnimGroup*>(FrameScript_GetObjectThis(L, CSimpleAnimGroup::GetObjectType()));
 
     if (!lua_isstring(L, 2) || lua_type(L, 3) != LUA_TFUNCTION) {
-        const char* name = group->GetName();
-        luaL_error(L, "Usage: %s:HookScript(\"type\", function)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:HookScript(\"type\", function)", group->GetDisplayName());
         return 0;
     }
 
@@ -276,8 +267,7 @@ static int32_t Script_HookScript(lua_State* L) {
     FrameScript_Object::ScriptIx* script = group->GetScriptByName(lua_tolstring(L, 2, nullptr), data);
 
     if (!script) {
-        const char* name = group->GetName();
-        luaL_error(L, "%s doesn't have a \"%s\" script", name ? name : "<unnamed>", lua_tolstring(L, 2, nullptr));
+        luaL_error(L, "%s doesn't have a \"%s\" script", group->GetDisplayName(), lua_tolstring(L, 2, nullptr));
         return 0;
     }
 
@@ -358,8 +348,7 @@ static int32_t Script_GetAnimations(lua_State* L) {
     }
 
     if (!lua_checkstack(L, count)) {
-        const char* name = group->GetName();
-        luaL_error(L, "%s:GetAnimations(): Stack overflow", name ? name : "<unnamed>");
+        luaL_error(L, "%s:GetAnimations(): Stack overflow", group->GetDisplayName());
         return 0;
     }
 
@@ -395,14 +384,12 @@ static int32_t Script_CreateAnimation(lua_State* L) {
         inheritNode = FrameXML_AcquireHashNode(inherits, taint, locked);
 
         if (!inheritNode) {
-            const char* groupName = group->GetName();
-            luaL_error(L, "%s:CreateAnimation(): Couldn't find inherited node \"%s\"", groupName ? groupName : "<unnamed>", inherits);
+            luaL_error(L, "%s:CreateAnimation(): Couldn't find inherited node \"%s\"", group->GetDisplayName(), inherits);
             return 0;
         }
 
         if (locked) {
-            const char* groupName = group->GetName();
-            luaL_error(L, "%s:CreateAnimation(): Recursively inherited node \"%s\"", groupName ? groupName : "<unnamed>", inherits);
+            luaL_error(L, "%s:CreateAnimation(): Recursively inherited node \"%s\"", group->GetDisplayName(), inherits);
             return 0;
         }
     }

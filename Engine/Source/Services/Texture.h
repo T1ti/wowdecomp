@@ -56,7 +56,7 @@ class CTexture : public CHandleObject, public TSHashObject<CTexture, HASHKEY_TEX
     enum FLAGS : int32_t {
         NONE = 0,
         IS_OPAQUE = 1,
-        UNKNOWN_2 = 2,
+        DIRECT_ACCESS = 2, // Inferred name: opened with TEXTURE_CREATE_DIRECT_ACCESS, and again when it is reloaded.
         USE_ATLAS = 4,
         STREAMING_ASYNC = 0x20,
     };
@@ -149,6 +149,16 @@ uint32_t TextureCalcGxTexSize(EGxTexFormat format, uint32_t width, uint32_t heig
 int32_t TextureCalcMipCount(uint32_t width, uint32_t height);
 int32_t TextureCanUpdate(HTEXTURE texture);
 void TextureComputeLoadProgress(HTEXTURE texture, int64_t& loaded, int64_t& total);
+// The flags of TextureCreate(fileName), after what each one does there (inferred names).
+enum TEXTURE_CREATE_FLAGS : uint32_t {
+    TEXTURE_CREATE_KEEP_FILTER = 0x1, // Keeps the filter of texFlags instead of the default one.
+    TEXTURE_CREATE_DIRECT_ACCESS = 0x2, // Opens the file with SFILE_ACCESS_DISK.
+    TEXTURE_CREATE_ATLAS = 0x4,
+    TEXTURE_CREATE_EXACT_EXTENSION = 0x8,
+    TEXTURE_CREATE_HIGH_PRIORITY = 0x10,
+    TEXTURE_CREATE_DEFERRED_CANCEL = 0x20,
+};
+
 HTEXTURE TextureCreate(const char* fileName, CGxTexFlags texFlags, CStatus* status, uint32_t flags);
 HTEXTURE TextureCreate(EGxTexTarget target, uint32_t width, uint32_t height, uint32_t depth, EGxTexFormat format, EGxTexFormat dataFormat, CGxTexFlags texFlags, void* userArg, GxTexUserFunc userFunc, const char* name, int32_t defaultFilter);
 HTEXTURE TextureCreate(uint32_t width, uint32_t height, EGxTexFormat format, EGxTexFormat dataFormat, CGxTexFlags texFlags, void* userArg, GxTexUserFunc userFunc, const char* name, int32_t defaultFilter);

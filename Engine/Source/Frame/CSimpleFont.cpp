@@ -228,8 +228,7 @@ void CSimpleFont::LoadXML(XMLNode* node, CStatus* status) {
             }
 
             if (!(fontHeight > 0.0f)) {
-                const char* name = this->GetName();
-                status->Add(STATUS_WARNING, "Font %s: Missing font height in %s element", name ? name : "<unnamed>", node->m_name.m_str);
+                status->Add(STATUS_WARNING, "Font %s: Missing font height in %s element", this->GetDisplayName(), node->m_name.m_str);
                 return;
             }
 
@@ -262,7 +261,7 @@ void CSimpleFont::LoadXML(XMLNode* node, CStatus* status) {
 
     if (spacingAttr && *spacingAttr) {
         float spacing = SStrToFloat(spacingAttr);
-        float ddcSpacing = NDCToDDCWidth(spacing / (CoordinateGetAspectCompensation() * 1024.0f));
+        float ddcSpacing = UIToDDCWidth(spacing);
 
         if (fabsf(ddcSpacing - this->m_spacing) >= FEQUAL_EPSILON || !(this->m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_SPACING_PRESENT)) {
             this->m_flags |= FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_SPACING_PRESENT | FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_SPACING_UPDATE;

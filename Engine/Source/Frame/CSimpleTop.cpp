@@ -1139,18 +1139,18 @@ void CSimpleTop::EnableEvents() {
 // VERIFY: 8b4e6642 auto
 // OFFSET: 0x00495B00
 void CSimpleTop::DisableEvents() {
-    EventUnregisterEx(EVENT_ID_CHAR, &CSimpleTop::OnChar, this, 0xFFFFFFFF);
-    EventUnregisterEx(EVENT_ID_IME, &CSimpleTop::OnIme, this, 0xFFFFFFFF);
-    EventUnregisterEx(EVENT_ID_KEYDOWN, &CSimpleTop::OnKeyDown, this, 0xFFFFFFFF);
-    EventUnregisterEx(EVENT_ID_KEYUP, &CSimpleTop::OnKeyUp, this, 0xFFFFFFFF);
-    EventUnregisterEx(EVENT_ID_KEYDOWN_REPEATING, &CSimpleTop::OnKeyDownRepeat, this, 0xFFFFFFFF);
-    EventUnregisterEx(EVENT_ID_MOUSEMOVE, &CSimpleTop::OnMouseMove, this, 0xFFFFFFFF);
-    EventUnregisterEx(EVENT_ID_MOUSEMOVE_RELATIVE, &CSimpleTop::OnMouseMoveRelative, this, 0xFFFFFFFF);
-    EventUnregisterEx(EVENT_ID_MOUSEDOWN, &CSimpleTop::OnMouseDown, this, 0xFFFFFFFF);
-    EventUnregisterEx(EVENT_ID_MOUSEUP, &CSimpleTop::OnMouseUp, this, 0xFFFFFFFF);
-    EventUnregisterEx(EVENT_ID_MOUSEWHEEL, &CSimpleTop::OnMouseWheel, this, 0xFFFFFFFF);
-    EventUnregisterEx(EVENT_ID_SIZE, &CSimpleTop::OnDisplaySizeChanged, this, 0xFFFFFFFF);
-    EventUnregisterEx(EVENT_ID_FOCUS, &CSimpleTop::OnFocusChanged, this, 0xFFFFFFFF);
+    EventUnregisterEx(EVENT_ID_CHAR, &CSimpleTop::OnChar, this, EVENT_UNREGISTER_MATCH_ALL);
+    EventUnregisterEx(EVENT_ID_IME, &CSimpleTop::OnIme, this, EVENT_UNREGISTER_MATCH_ALL);
+    EventUnregisterEx(EVENT_ID_KEYDOWN, &CSimpleTop::OnKeyDown, this, EVENT_UNREGISTER_MATCH_ALL);
+    EventUnregisterEx(EVENT_ID_KEYUP, &CSimpleTop::OnKeyUp, this, EVENT_UNREGISTER_MATCH_ALL);
+    EventUnregisterEx(EVENT_ID_KEYDOWN_REPEATING, &CSimpleTop::OnKeyDownRepeat, this, EVENT_UNREGISTER_MATCH_ALL);
+    EventUnregisterEx(EVENT_ID_MOUSEMOVE, &CSimpleTop::OnMouseMove, this, EVENT_UNREGISTER_MATCH_ALL);
+    EventUnregisterEx(EVENT_ID_MOUSEMOVE_RELATIVE, &CSimpleTop::OnMouseMoveRelative, this, EVENT_UNREGISTER_MATCH_ALL);
+    EventUnregisterEx(EVENT_ID_MOUSEDOWN, &CSimpleTop::OnMouseDown, this, EVENT_UNREGISTER_MATCH_ALL);
+    EventUnregisterEx(EVENT_ID_MOUSEUP, &CSimpleTop::OnMouseUp, this, EVENT_UNREGISTER_MATCH_ALL);
+    EventUnregisterEx(EVENT_ID_MOUSEWHEEL, &CSimpleTop::OnMouseWheel, this, EVENT_UNREGISTER_MATCH_ALL);
+    EventUnregisterEx(EVENT_ID_SIZE, &CSimpleTop::OnDisplaySizeChanged, this, EVENT_UNREGISTER_MATCH_ALL);
+    EventUnregisterEx(EVENT_ID_FOCUS, &CSimpleTop::OnFocusChanged, this, EVENT_UNREGISTER_MATCH_ALL);
 }
 
 // INLINED

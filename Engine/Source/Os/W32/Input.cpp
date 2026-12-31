@@ -1437,13 +1437,13 @@ intptr_t OsWindowProc(void* window, uint32_t message, uintptr_t wparam, intptr_t
         case WM_IME_COMPOSITION: {
             int32_t flags = 0;
             if (lparam & GCS_CURSORPOS) {
-                flags = 1;
+                flags = OS_IME_COMPOSITION_CURSORPOS;
             }
             if (lparam & GCS_COMPSTR) {
-                flags |= 2;
+                flags |= OS_IME_COMPOSITION_STRING;
             }
             if (lparam & GCS_RESULTSTR) {
-                flags |= 4;
+                flags |= OS_IME_COMPOSITION_RESULT;
             }
 
             OsQueuePut(OS_INPUT_IME, OS_INPUT_IME_COMPOSITION, 0, flags, 0);

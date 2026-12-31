@@ -18,8 +18,7 @@ static int32_t Script_SetCurve(lua_State* L) {
     CSimplePathAnim* path = static_cast<CSimplePathAnim*>(FrameScript_GetObjectThis(L, CSimplePathAnim::GetObjectType()));
 
     if (!lua_isstring(L, 2)) {
-        const char* name = path->GetName();
-        luaL_error(L, "Usage: %s:SetCurve(\"curveType\")", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetCurve(\"curveType\")", path->GetDisplayName());
         return 0;
     }
 
@@ -30,8 +29,7 @@ static int32_t Script_SetCurve(lua_State* L) {
         return 0;
     }
 
-    const char* name = path->GetName();
-    luaL_error(L, "%s:SetCurve(): Unknown curve type specified", name ? name : "<unnamed>");
+    luaL_error(L, "%s:SetCurve(): Unknown curve type specified", path->GetDisplayName());
     return 0;
 }
 
@@ -63,8 +61,7 @@ static int32_t Script_GetControlPoints(lua_State* L) {
     }
 
     if (!lua_checkstack(L, count)) {
-        const char* name = path->GetName();
-        luaL_error(L, "%s:GetControlPoints(): Stack overflow", name ? name : "<unnamed>");
+        luaL_error(L, "%s:GetControlPoints(): Stack overflow", path->GetDisplayName());
         return 0;
     }
 
@@ -95,14 +92,12 @@ static int32_t Script_CreateControlPoint(lua_State* L) {
         inheritNode = FrameXML_AcquireHashNode(inherits, taint, locked);
 
         if (!inheritNode) {
-            const char* pathName = path->GetName();
-            luaL_error(L, "%s:CreateControlPoint(): Couldn't find inherited node \"%s\"", pathName ? pathName : "<unnamed>", inherits);
+            luaL_error(L, "%s:CreateControlPoint(): Couldn't find inherited node \"%s\"", path->GetDisplayName(), inherits);
             return 0;
         }
 
         if (locked) {
-            const char* pathName = path->GetName();
-            luaL_error(L, "%s:CreateControlPoint(): Recursively inherited node \"%s\"", pathName ? pathName : "<unnamed>", inherits);
+            luaL_error(L, "%s:CreateControlPoint(): Recursively inherited node \"%s\"", path->GetDisplayName(), inherits);
             return 0;
         }
     }

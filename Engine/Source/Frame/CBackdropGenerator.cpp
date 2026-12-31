@@ -11,6 +11,7 @@
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Tempest/C2Vector.h"
 #include "Engine/Source/Tempest/CRect.h"
+#include "Engine/Source/Frame/Types.h"
 
 static const float DEFAULT_CORNER_SIZE = 0.025f;
 
@@ -313,7 +314,7 @@ void CBackdropGenerator::SetOutput(CSimpleFrame* output) {
 
     if (this->m_background.m_str && *this->m_background.m_str) {
         void* data = CSimpleTexture::Allocate(sizeof(CSimpleTexture));
-        CSimpleTexture* texture = data ? new (data) CSimpleTexture(output, 0, 1) : nullptr;
+        CSimpleTexture* texture = data ? new (data) CSimpleTexture(output, DRAWLAYER_BACKGROUND, 1) : nullptr;
         this->m_backgroundTexture = texture;
 
         texture->SetPoint(FRAMEPOINT_TOPLEFT, output, FRAMEPOINT_TOPLEFT, this->m_leftInset, -this->m_topInset, 0);
@@ -326,7 +327,7 @@ void CBackdropGenerator::SetOutput(CSimpleFrame* output) {
 
     if (this->m_pieces & BACKDROPPIECES::LEFTSIDE) {
         void* data = CSimpleTexture::Allocate(sizeof(CSimpleTexture));
-        CSimpleTexture* texture = data ? new (data) CSimpleTexture(output, 1, 1) : nullptr;
+        CSimpleTexture* texture = data ? new (data) CSimpleTexture(output, DRAWLAYER_BACKGROUND_BORDER, 1) : nullptr;
         this->m_leftTexture = texture;
 
         texture->SetWidth(this->m_cornerSize);
@@ -339,7 +340,7 @@ void CBackdropGenerator::SetOutput(CSimpleFrame* output) {
 
     if (this->m_pieces & BACKDROPPIECES::RIGHTSIDE) {
         void* data = CSimpleTexture::Allocate(sizeof(CSimpleTexture));
-        CSimpleTexture* texture = data ? new (data) CSimpleTexture(output, 1, 1) : nullptr;
+        CSimpleTexture* texture = data ? new (data) CSimpleTexture(output, DRAWLAYER_BACKGROUND_BORDER, 1) : nullptr;
         this->m_rightTexture = texture;
 
         texture->SetWidth(this->m_cornerSize);
@@ -352,7 +353,7 @@ void CBackdropGenerator::SetOutput(CSimpleFrame* output) {
 
     if (this->m_pieces & BACKDROPPIECES::TOPSIDE) {
         void* data = CSimpleTexture::Allocate(sizeof(CSimpleTexture));
-        CSimpleTexture* texture = data ? new (data) CSimpleTexture(output, 1, 1) : nullptr;
+        CSimpleTexture* texture = data ? new (data) CSimpleTexture(output, DRAWLAYER_BACKGROUND_BORDER, 1) : nullptr;
         this->m_topTexture = texture;
 
         texture->SetHeight(this->m_cornerSize);
@@ -365,7 +366,7 @@ void CBackdropGenerator::SetOutput(CSimpleFrame* output) {
 
     if (this->m_pieces & BACKDROPPIECES::BOTTOMSIDE) {
         void* data = CSimpleTexture::Allocate(sizeof(CSimpleTexture));
-        CSimpleTexture* texture = data ? new (data) CSimpleTexture(output, 1, 1) : nullptr;
+        CSimpleTexture* texture = data ? new (data) CSimpleTexture(output, DRAWLAYER_BACKGROUND_BORDER, 1) : nullptr;
         this->m_bottomTexture = texture;
 
         texture->SetHeight(this->m_cornerSize);
@@ -378,7 +379,7 @@ void CBackdropGenerator::SetOutput(CSimpleFrame* output) {
 
     if (this->m_pieces & BACKDROPPIECES::TOPLEFTCORNER) {
         void* data = CSimpleTexture::Allocate(sizeof(CSimpleTexture));
-        CSimpleTexture* texture = data ? new (data) CSimpleTexture(output, 1, 1) : nullptr;
+        CSimpleTexture* texture = data ? new (data) CSimpleTexture(output, DRAWLAYER_BACKGROUND_BORDER, 1) : nullptr;
         this->m_topLeftTexture = texture;
 
         texture->SetWidth(this->m_cornerSize);
@@ -399,7 +400,7 @@ void CBackdropGenerator::SetOutput(CSimpleFrame* output) {
 
     if (this->m_pieces & BACKDROPPIECES::TOPRIGHTCORNER) {
         void* data = CSimpleTexture::Allocate(sizeof(CSimpleTexture));
-        CSimpleTexture* texture = data ? new (data) CSimpleTexture(output, 1, 1) : nullptr;
+        CSimpleTexture* texture = data ? new (data) CSimpleTexture(output, DRAWLAYER_BACKGROUND_BORDER, 1) : nullptr;
         this->m_topRightTexture = texture;
 
         texture->SetWidth(this->m_cornerSize);
@@ -420,7 +421,7 @@ void CBackdropGenerator::SetOutput(CSimpleFrame* output) {
 
     if (this->m_pieces & BACKDROPPIECES::BOTTOMLEFTCORNER) {
         void* data = CSimpleTexture::Allocate(sizeof(CSimpleTexture));
-        CSimpleTexture* texture = data ? new (data) CSimpleTexture(output, 1, 1) : nullptr;
+        CSimpleTexture* texture = data ? new (data) CSimpleTexture(output, DRAWLAYER_BACKGROUND_BORDER, 1) : nullptr;
         this->m_bottomLeftTexture = texture;
 
         texture->SetWidth(this->m_cornerSize);
@@ -441,7 +442,7 @@ void CBackdropGenerator::SetOutput(CSimpleFrame* output) {
 
     if (this->m_pieces & BACKDROPPIECES::BOTTOMRIGHTCORNER) {
         void* data = CSimpleTexture::Allocate(sizeof(CSimpleTexture));
-        CSimpleTexture* texture = data ? new (data) CSimpleTexture(output, 1, 1) : nullptr;
+        CSimpleTexture* texture = data ? new (data) CSimpleTexture(output, DRAWLAYER_BACKGROUND_BORDER, 1) : nullptr;
         this->m_bottomRightTexture = texture;
 
         texture->SetWidth(this->m_cornerSize);

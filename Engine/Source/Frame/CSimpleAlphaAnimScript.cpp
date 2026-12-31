@@ -12,8 +12,7 @@ static int32_t Script_SetChange(lua_State* L) {
     CSimpleAlphaAnim* anim = static_cast<CSimpleAlphaAnim*>(FrameScript_GetObjectThis(L, CSimpleAlphaAnim::GetObjectType()));
 
     if (!lua_isnumber(L, 2)) {
-        const char* name = anim->GetName();
-        luaL_error(L, "Usage: %s:SetChange(change)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetChange(change)", anim->GetDisplayName());
         return 0;
     }
 

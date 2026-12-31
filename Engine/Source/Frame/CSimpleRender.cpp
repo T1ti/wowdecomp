@@ -515,7 +515,7 @@ const char* LanguageProcess(const char* text) {
         uint32_t ch;
         int32_t rule = 0;
 
-        while ((ch = sgetu8(src, &chars)) != 0xFFFFFFFF) {
+        while ((ch = sgetu8(src, &chars)) != SUNI_END_OF_STRING) {
             src += chars;
 
             if (ch != '|') {
@@ -536,7 +536,7 @@ const char* LanguageProcess(const char* text) {
             }
         }
 
-        if (ch == 0xFFFFFFFF) {
+        if (ch == SUNI_END_OF_STRING) {
             return text;
         }
 
@@ -1448,7 +1448,7 @@ float CSimpleFontString::GetWidth() {
         width = this->GetStringWidth();
     }
 
-    return width > NDCToDDCWidth(1.0f / (CoordinateGetAspectCompensation() * 1024.0f)) ? width : NDCToDDCWidth(1.0f / (CoordinateGetAspectCompensation() * 1024.0f));
+    return width > UIToDDCWidth(1.0f) ? width : UIToDDCWidth(1.0f);
 }
 
 // VERIFY: 5c920bfb auto
@@ -1477,7 +1477,7 @@ float CSimpleFontString::GetHeight() {
         height = this->GetStringHeight();
     }
 
-    return height > NDCToDDCWidth(1.0f / (CoordinateGetAspectCompensation() * 1024.0f)) ? height : NDCToDDCWidth(1.0f / (CoordinateGetAspectCompensation() * 1024.0f));
+    return height > UIToDDCWidth(1.0f) ? height : UIToDDCWidth(1.0f);
 }
 
 // VERIFY: 4a6b69f4 auto
@@ -1967,7 +1967,7 @@ void CSimpleFontString::LoadXML(XMLNode* node, CStatus* status) {
 
     if (spacing && *spacing) {
         float value = SStrToFloat(spacing);
-        this->SetSpacing(NDCToDDCWidth(value / (CoordinateGetAspectCompensation() * 1024.0f)));
+        this->SetSpacing(UIToDDCWidth(value));
         this->m_fontableFlags &= ~FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_SPACING_UPDATE;
     }
 
@@ -2186,7 +2186,7 @@ float CSimpleTexture::GetWidth() {
         uint32_t textureWidth;
 
         if (TextureGetDimensions(this->m_texture, &textureWidth, nullptr, 0)) {
-            return NDCToDDCWidth(static_cast<float>(textureWidth) / (CoordinateGetAspectCompensation() * 1024.0f));
+            return UIToDDCWidth(static_cast<float>(textureWidth));
         }
     }
 
@@ -2202,7 +2202,7 @@ float CSimpleTexture::GetHeight() {
         uint32_t textureHeight;
 
         if (TextureGetDimensions(this->m_texture, nullptr, &textureHeight, 0)) {
-            return NDCToDDCWidth(static_cast<float>(textureHeight) / (CoordinateGetAspectCompensation() * 1024.0f));
+            return UIToDDCWidth(static_cast<float>(textureHeight));
         }
     }
 
@@ -2426,7 +2426,7 @@ int32_t CSimpleTexture::SetTexture(const char* fileName, int32_t wrapU, int32_t 
 
     if (fileName && *fileName) {
         CStatus status;
-        texture = TextureCreate(fileName, CGxTexFlags(filter, wrapU, wrapV, 0, 0, 0, 1), &status, 0x17);
+        texture = TextureCreate(fileName, CGxTexFlags(filter, wrapU, wrapV, 0, 0, 0, 1), &status, TEXTURE_CREATE_KEEP_FILTER | TEXTURE_CREATE_DIRECT_ACCESS | TEXTURE_CREATE_ATLAS | TEXTURE_CREATE_HIGH_PRIORITY);
 
         if (status.GetHighestSeverity() >= STATUS_ERROR) {
             HandleClose(reinterpret_cast<HOBJECT>(texture));
@@ -2604,8 +2604,7 @@ void CSimpleTexture::LoadXML(XMLNode* node, CStatus* status) {
                     ulx = SStrToFloat(value);
 
                     if (ulx < -10000.0f || ulx > 10000.0f) {
-                        const char* name = this->GetName();
-                        status->Add(STATUS_ERROR, "Texture %s: Invalid rect value (out of range)", name ? name : "<unnamed>");
+                        status->Add(STATUS_ERROR, "Texture %s: Invalid rect value (out of range)", this->GetDisplayName());
                         valid = 0;
                     }
                 }
@@ -2616,8 +2615,7 @@ void CSimpleTexture::LoadXML(XMLNode* node, CStatus* status) {
                     uly = SStrToFloat(value);
 
                     if (uly < -10000.0f || uly > 10000.0f) {
-                        const char* name = this->GetName();
-                        status->Add(STATUS_ERROR, "Texture %s: Invalid rect value (out of range)", name ? name : "<unnamed>");
+                        status->Add(STATUS_ERROR, "Texture %s: Invalid rect value (out of range)", this->GetDisplayName());
                         valid = 0;
                     }
                 }
@@ -2628,8 +2626,7 @@ void CSimpleTexture::LoadXML(XMLNode* node, CStatus* status) {
                     llx = SStrToFloat(value);
 
                     if (llx < -10000.0f || llx > 10000.0f) {
-                        const char* name = this->GetName();
-                        status->Add(STATUS_ERROR, "Texture %s: Invalid rect value (out of range)", name ? name : "<unnamed>");
+                        status->Add(STATUS_ERROR, "Texture %s: Invalid rect value (out of range)", this->GetDisplayName());
                         valid = 0;
                     }
                 }
@@ -2640,8 +2637,7 @@ void CSimpleTexture::LoadXML(XMLNode* node, CStatus* status) {
                     lly = SStrToFloat(value);
 
                     if (lly < -10000.0f || lly > 10000.0f) {
-                        const char* name = this->GetName();
-                        status->Add(STATUS_ERROR, "Texture %s: Invalid rect value (out of range)", name ? name : "<unnamed>");
+                        status->Add(STATUS_ERROR, "Texture %s: Invalid rect value (out of range)", this->GetDisplayName());
                         valid = 0;
                     }
                 }
@@ -2652,8 +2648,7 @@ void CSimpleTexture::LoadXML(XMLNode* node, CStatus* status) {
                     urx = SStrToFloat(value);
 
                     if (urx < -10000.0f || urx > 10000.0f) {
-                        const char* name = this->GetName();
-                        status->Add(STATUS_ERROR, "Texture %s: Invalid rect value (out of range)", name ? name : "<unnamed>");
+                        status->Add(STATUS_ERROR, "Texture %s: Invalid rect value (out of range)", this->GetDisplayName());
                         valid = 0;
                     }
                 }
@@ -2664,8 +2659,7 @@ void CSimpleTexture::LoadXML(XMLNode* node, CStatus* status) {
                     ury = SStrToFloat(value);
 
                     if (ury < -10000.0f || ury > 10000.0f) {
-                        const char* name = this->GetName();
-                        status->Add(STATUS_ERROR, "Texture %s: Invalid rect value (out of range)", name ? name : "<unnamed>");
+                        status->Add(STATUS_ERROR, "Texture %s: Invalid rect value (out of range)", this->GetDisplayName());
                         valid = 0;
                     }
                 }
@@ -2676,8 +2670,7 @@ void CSimpleTexture::LoadXML(XMLNode* node, CStatus* status) {
                     lrx = SStrToFloat(value);
 
                     if (lrx < -10000.0f || lrx > 10000.0f) {
-                        const char* name = this->GetName();
-                        status->Add(STATUS_ERROR, "Texture %s: Invalid rect value (out of range)", name ? name : "<unnamed>");
+                        status->Add(STATUS_ERROR, "Texture %s: Invalid rect value (out of range)", this->GetDisplayName());
                         valid = 0;
                     }
                 }
@@ -2688,8 +2681,7 @@ void CSimpleTexture::LoadXML(XMLNode* node, CStatus* status) {
                     lry = SStrToFloat(value);
 
                     if (lry < -10000.0f || lry > 10000.0f) {
-                        const char* name = this->GetName();
-                        status->Add(STATUS_ERROR, "Texture %s: Invalid rect value (out of range)", name ? name : "<unnamed>");
+                        status->Add(STATUS_ERROR, "Texture %s: Invalid rect value (out of range)", this->GetDisplayName());
                         valid = 0;
                     }
                 }
@@ -2699,15 +2691,13 @@ void CSimpleTexture::LoadXML(XMLNode* node, CStatus* status) {
 
             if (left && *left) {
                 if (this->m_textureFlags & TEXTURE_FLAGS::FLAG_HORIZ_TILE) {
-                    const char* name = this->GetName();
-                    status->Add(STATUS_ERROR, "Texture %s: Invalid TexCoords value (horizTile is on)", name ? name : "<unnamed>");
+                    status->Add(STATUS_ERROR, "Texture %s: Invalid TexCoords value (horizTile is on)", this->GetDisplayName());
                 } else {
                     llx = SStrToFloat(left);
                     ulx = llx;
 
                     if (llx < -10000.0f || llx > 10000.0f) {
-                        const char* name = this->GetName();
-                        status->Add(STATUS_ERROR, "Texture %s: Invalid TexCoords value (out of range)", name ? name : "<unnamed>");
+                        status->Add(STATUS_ERROR, "Texture %s: Invalid TexCoords value (out of range)", this->GetDisplayName());
                         valid = 0;
                     }
                 }
@@ -2717,15 +2707,13 @@ void CSimpleTexture::LoadXML(XMLNode* node, CStatus* status) {
 
             if (right && *right) {
                 if (this->m_textureFlags & TEXTURE_FLAGS::FLAG_HORIZ_TILE) {
-                    const char* name = this->GetName();
-                    status->Add(STATUS_ERROR, "Texture %s: Invalid TexCoords value (horizTile is on)", name ? name : "<unnamed>");
+                    status->Add(STATUS_ERROR, "Texture %s: Invalid TexCoords value (horizTile is on)", this->GetDisplayName());
                 } else {
                     lrx = SStrToFloat(right);
                     urx = lrx;
 
                     if (lrx < -10000.0f || lrx > 10000.0f) {
-                        const char* name = this->GetName();
-                        status->Add(STATUS_ERROR, "Texture %s: Invalid TexCoords value (out of range)", name ? name : "<unnamed>");
+                        status->Add(STATUS_ERROR, "Texture %s: Invalid TexCoords value (out of range)", this->GetDisplayName());
                         valid = 0;
                     }
                 }
@@ -2735,15 +2723,13 @@ void CSimpleTexture::LoadXML(XMLNode* node, CStatus* status) {
 
             if (top && *top) {
                 if (this->m_textureFlags & TEXTURE_FLAGS::FLAG_VERT_TILE) {
-                    const char* name = this->GetName();
-                    status->Add(STATUS_ERROR, "Texture %s: Invalid TexCoords value (vertTile is on)", name ? name : "<unnamed>");
+                    status->Add(STATUS_ERROR, "Texture %s: Invalid TexCoords value (vertTile is on)", this->GetDisplayName());
                 } else {
                     ury = SStrToFloat(top);
                     uly = ury;
 
                     if (ury < -10000.0f || ury > 10000.0f) {
-                        const char* name = this->GetName();
-                        status->Add(STATUS_ERROR, "Texture %s: Invalid TexCoords value (out of range)", name ? name : "<unnamed>");
+                        status->Add(STATUS_ERROR, "Texture %s: Invalid TexCoords value (out of range)", this->GetDisplayName());
                         valid = 0;
                     }
                 }
@@ -2753,15 +2739,13 @@ void CSimpleTexture::LoadXML(XMLNode* node, CStatus* status) {
 
             if (bottom && *bottom) {
                 if (this->m_textureFlags & TEXTURE_FLAGS::FLAG_VERT_TILE) {
-                    const char* name = this->GetName();
-                    status->Add(STATUS_ERROR, "Texture %s: Invalid TexCoords value (vertTile is on)", name ? name : "<unnamed>");
+                    status->Add(STATUS_ERROR, "Texture %s: Invalid TexCoords value (vertTile is on)", this->GetDisplayName());
                 } else {
                     lly = SStrToFloat(bottom);
                     lry = lly;
 
                     if (lly < -10000.0f || lly > 10000.0f) {
-                        const char* name = this->GetName();
-                        status->Add(STATUS_ERROR, "Texture %s: Invalid TexCoords value (out of range)", name ? name : "<unnamed>");
+                        status->Add(STATUS_ERROR, "Texture %s: Invalid TexCoords value (out of range)", this->GetDisplayName());
                         continue;
                     }
                 }
@@ -2805,8 +2789,7 @@ void CSimpleTexture::LoadXML(XMLNode* node, CStatus* status) {
                 this->SetVertexColor(color);
             }
         } else {
-            const char* name = this->GetName();
-            status->Add(STATUS_WARNING, "Texture %s: Unable to load texture file %s", name ? name : "<unnamed>", file);
+            status->Add(STATUS_WARNING, "Texture %s: Unable to load texture file %s", this->GetDisplayName(), file);
 
             CImVector missingColor;
             missingColor.b = 0x00;

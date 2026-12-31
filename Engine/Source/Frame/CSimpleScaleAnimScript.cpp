@@ -14,8 +14,7 @@ static int32_t Script_SetOrigin(lua_State* L) {
     CSimpleScaleAnim* anim = static_cast<CSimpleScaleAnim*>(FrameScript_GetObjectThis(L, CSimpleScaleAnim::GetObjectType()));
 
     if (!lua_isstring(L, 2) || !lua_isnumber(L, 3) || !lua_isnumber(L, 4)) {
-        const char* name = anim->GetName();
-        luaL_error(L, "Usage: %s:SetOrigin(point, offsetX, offsetY)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetOrigin(point, offsetX, offsetY)", anim->GetDisplayName());
         return 0;
     }
 
@@ -49,8 +48,7 @@ static int32_t Script_SetScale(lua_State* L) {
     CSimpleScaleAnim* anim = static_cast<CSimpleScaleAnim*>(FrameScript_GetObjectThis(L, CSimpleScaleAnim::GetObjectType()));
 
     if (!lua_isnumber(L, 2) || !lua_isnumber(L, 3)) {
-        const char* name = anim->GetName();
-        luaL_error(L, "Usage: %s:SetScale(x, y)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetScale(x, y)", anim->GetDisplayName());
         return 0;
     }
 

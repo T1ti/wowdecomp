@@ -23,6 +23,7 @@
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Tempest/CRect.h"
 #include "Engine/Source/lua-5.1/src/lauxlib.h"
+#include "Engine/Source/Frame/Types.h"
 
 // STATIC: 0x00B2D208
 int32_t CSimpleHTML::s_metatable = LUA_NOREF;
@@ -149,7 +150,7 @@ void CSimpleHTML::ParseIMG(XMLNode* node, CStatus* status) {
     }
 
     void* data = CSimpleTexture::Allocate(sizeof(CSimpleTexture));
-    CSimpleTexture* texture = data ? new (data) CSimpleTexture(this, 2, 1) : nullptr;
+    CSimpleTexture* texture = data ? new (data) CSimpleTexture(this, DRAWLAYER_ARTWORK, 1) : nullptr;
 
     texture->SetWidth(width);
     texture->SetHeight(height);
@@ -189,7 +190,7 @@ void CSimpleHTML::ParseIMG(XMLNode* node, CStatus* status) {
 // OFFSET: 0x0096CC90
 void CSimpleHTML::AddText(const char* text, HTML_TEXT_TYPE type, uint32_t justify) {
     void* data = CSimpleFontString::Allocate(sizeof(CSimpleFontString));
-    CSimpleFontString* string = data ? new (data) CSimpleFontString(this, 2, 1) : nullptr;
+    CSimpleFontString* string = data ? new (data) CSimpleFontString(this, DRAWLAYER_ARTWORK, 1) : nullptr;
 
     if (this->m_layoutAnchor) {
         string->SetPoint(FRAMEPOINT_TOPLEFT, this->m_layoutAnchor, FRAMEPOINT_BOTTOMLEFT, 0.0f, this->m_layoutOffset, 1);
@@ -312,8 +313,7 @@ void CSimpleHTML::ParseP(XMLNode* node, HTML_TEXT_TYPE type, CStatus* status) {
                 offset += SStrLen(link);
             }
         } else {
-            const char* name = this->GetName();
-            status->Add(STATUS_WARNING, "Frame %s: Unknown element type: %s", name ? name : "<unnamed>", child->m_name.m_str);
+            status->Add(STATUS_WARNING, "Frame %s: Unknown element type: %s", this->GetDisplayName(), child->m_name.m_str);
         }
     }
 
@@ -437,8 +437,7 @@ void CSimpleHTML::ParseBODY(XMLNode* node, CStatus* status) {
         } else if (!SStrCmpI(child->m_name.m_str, "IMG", STORM_MAX_STR)) {
             this->ParseIMG(child, status);
         } else {
-            const char* name = this->GetName();
-            status->Add(STATUS_WARNING, "Frame %s: Unknown element type: %s", name ? name : "<unnamed>", child->m_name.m_str);
+            status->Add(STATUS_WARNING, "Frame %s: Unknown element type: %s", this->GetDisplayName(), child->m_name.m_str);
         }
     }
 }
@@ -469,8 +468,7 @@ bool CSimpleHTML::SetText(const char* text, CStatus* status) {
         XMLNode* root = XMLTree_GetRoot(tree);
 
         if (SStrCmpI(root->m_name.m_str, "HTML", STORM_MAX_STR)) {
-            const char* name = this->GetName();
-            status->Add(STATUS_WARNING, "Frame %s: Unknown element type: %s (expected HTML)", name ? name : "<unnamed>", root->m_name.m_str);
+            status->Add(STATUS_WARNING, "Frame %s: Unknown element type: %s (expected HTML)", this->GetDisplayName(), root->m_name.m_str);
         } else {
             for (XMLNode* child = root->m_child; child; child = child->m_next) {
                 if (!SStrCmpI(child->m_name.m_str, "BODY", STORM_MAX_STR)) {
@@ -479,8 +477,7 @@ bool CSimpleHTML::SetText(const char* text, CStatus* status) {
                     break;
                 }
 
-                const char* name = this->GetName();
-                status->Add(STATUS_WARNING, "Frame %s: Unknown element type: %s (expected BODY)", name ? name : "<unnamed>", child->m_name.m_str);
+                status->Add(STATUS_WARNING, "Frame %s: Unknown element type: %s (expected BODY)", this->GetDisplayName(), child->m_name.m_str);
             }
         }
 
@@ -510,8 +507,7 @@ void CSimpleHTML::LoadXML(XMLNode* node, CStatus* status) {
                 this->m_fonts[i]->SetFontObject(font);
             }
         } else {
-            const char* name = this->GetName();
-            status->Add(STATUS_WARNING, "%s %s: Couldn't find font object named %s", this->GetObjectTypeName(), name ? name : "<unnamed>", fontName);
+            status->Add(STATUS_WARNING, "%s %s: Couldn't find font object named %s", this->GetObjectTypeName(), this->GetDisplayName(), fontName);
         }
     }
 

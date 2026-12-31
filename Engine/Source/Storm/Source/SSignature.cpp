@@ -51,7 +51,7 @@ void SSignatureVerifyStream_Begin(SSignatureData** token, uint32_t modulusSize, 
     (*token)->pubExponentSize = pubExponentSize;
     (*token)->magicBufferUsed = 0;
     (*token)->magicBufferSize = modulusSize + 4;
-    (*token)->magicBuffer = static_cast<uint8_t*>(SMemAlloc((*token)->magicBufferSize, __FILE__, __LINE__, 0x8));
+    (*token)->magicBuffer = static_cast<uint8_t*>(SMemAlloc((*token)->magicBufferSize, __FILE__, __LINE__, SMEM_FLAG_ZEROMEMORY));
     (*token)->sha.Initialize();
 }
 

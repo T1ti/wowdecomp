@@ -9,6 +9,9 @@
 #include "Engine/Source/Tempest/CAaSphere.h"
 #include "Engine/Source/Model2/Types.h"
 
+// Inferred name: the cells of the light grid per axis, over which positions wrap.
+static const int32_t M2_LIGHT_GRID_SIZE = 64;
+
 class CM2Light;
 class CM2Scene;
 

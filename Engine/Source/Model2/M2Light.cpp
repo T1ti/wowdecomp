@@ -145,13 +145,13 @@ void CM2Light::Link() {
 
     if (this->m_type == M2LIGHT_POINT) {
         if (!this->m_scene->m_lightGrid) {
-            this->m_scene->m_lightGrid = static_cast<CM2Light**>(SMemAlloc(sizeof(CM2Light*) * 64 * 64, __FILE__, __LINE__, 0));
-            memset(this->m_scene->m_lightGrid, 0, sizeof(CM2Light*) * 64 * 64);
+            this->m_scene->m_lightGrid = static_cast<CM2Light**>(SMemAlloc(sizeof(CM2Light*) * M2_LIGHT_GRID_SIZE * M2_LIGHT_GRID_SIZE, __FILE__, __LINE__, 0));
+            memset(this->m_scene->m_lightGrid, 0, sizeof(CM2Light*) * M2_LIGHT_GRID_SIZE * M2_LIGHT_GRID_SIZE);
         }
 
-        int32_t y = static_cast<int32_t>(floor(this->m_pos.y * s_lightGridScale)) & 63;
-        int32_t x = static_cast<int32_t>(floor(this->m_pos.x * s_lightGridScale)) & 63;
-        CM2Light** head = &this->m_scene->m_lightGrid[y * 64 + x];
+        int32_t y = static_cast<int32_t>(floor(this->m_pos.y * s_lightGridScale)) & (M2_LIGHT_GRID_SIZE - 1);
+        int32_t x = static_cast<int32_t>(floor(this->m_pos.x * s_lightGridScale)) & (M2_LIGHT_GRID_SIZE - 1);
+        CM2Light** head = &this->m_scene->m_lightGrid[y * M2_LIGHT_GRID_SIZE + x];
 
         this->m_lightPrev = head;
         this->m_lightNext = *head;
@@ -301,7 +301,7 @@ void CM2Lighting::SetupSunlight() {
 
     this->m_sunDir = this->m_luminanceDirectionSum;
 
-    if (this->m_sunDir.z * this->m_sunDir.z + this->m_sunDir.y * this->m_sunDir.y + this->m_sunDir.x * this->m_sunDir.x <= 0.00001f) {
+    if (C3Vector::Dot(this->m_sunDir, this->m_sunDir) <= 0.00001f) {
         this->m_sunDir = C3Vector(0.0f, 0.0f, -1.0f);
     } else {
         this->m_sunDir.NormalizeSafe();

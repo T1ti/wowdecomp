@@ -89,9 +89,7 @@ static int32_t Script_SetParent(lua_State* L) {
         if (parent) {
             for (CSimpleFrame* ancestor = parent; ancestor; ancestor = ancestor->m_parent) {
                 if (ancestor == region) {
-                    const char* parentName = parent->GetName();
-                    const char* regionName = region->GetName();
-                    luaL_error(L, "%s:SetParent(): Would create a loop parenting to %s", regionName ? regionName : "<unnamed>", parentName ? parentName : "<unnamed>");
+                    luaL_error(L, "%s:SetParent(): Would create a loop parenting to %s", region->GetDisplayName(), parent->GetDisplayName());
                     return 0;
                 }
             }
@@ -100,14 +98,12 @@ static int32_t Script_SetParent(lua_State* L) {
             return 0;
         }
 
-        const char* name = region->GetName();
-        luaL_error(L, "%s:SetParent(): Couldn't find region named '%s'", name ? name : "<unnamed>", lua_tolstring(L, 2, nullptr));
+        luaL_error(L, "%s:SetParent(): Couldn't find region named '%s'", region->GetDisplayName(), lua_tolstring(L, 2, nullptr));
         return 0;
     }
 
     if (region->IsA(CSimpleFontString::GetObjectType()) || region->IsA(CSimpleTexture::GetObjectType())) {
-        const char* name = region->GetName();
-        luaL_error(L, "%s:SetParent(): Cannot set a 'nil' parent for fonts or textures", name ? name : "<unnamed>");
+        luaL_error(L, "%s:SetParent(): Cannot set a 'nil' parent for fonts or textures", region->GetDisplayName());
         return 0;
     }
 
@@ -263,7 +259,7 @@ static int32_t Script_GetWidth(lua_State* L) {
         }
     }
 
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * width));
+    lua_pushnumber(L, DDCToUIWidth(width));
     return 1;
 }
 
@@ -279,13 +275,12 @@ static int32_t Script_SetWidth(lua_State* L) {
     }
 
     if (!lua_isnumber(L, 2)) {
-        const char* name = region->GetName();
-        luaL_error(L, "Usage: %s:SetWidth(width)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetWidth(width)", region->GetDisplayName());
         return 0;
     }
 
     float width = lua_tonumber(L, 2);
-    region->SetWidth(NDCToDDCWidth(width / (CoordinateGetAspectCompensation() * 1024.0f)));
+    region->SetWidth(UIToDDCWidth(width));
     return 0;
 }
 
@@ -307,7 +302,7 @@ static int32_t Script_GetHeight(lua_State* L) {
         }
     }
 
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * height));
+    lua_pushnumber(L, DDCToUIWidth(height));
     return 1;
 }
 
@@ -323,13 +318,12 @@ static int32_t Script_SetHeight(lua_State* L) {
     }
 
     if (!lua_isnumber(L, 2)) {
-        const char* name = region->GetName();
-        luaL_error(L, "Usage: %s:SetHeight(height)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetHeight(height)", region->GetDisplayName());
         return 0;
     }
 
     float height = lua_tonumber(L, 2);
-    region->SetHeight(NDCToDDCWidth(height / (CoordinateGetAspectCompensation() * 1024.0f)));
+    region->SetHeight(UIToDDCWidth(height));
     return 0;
 }
 
@@ -347,8 +341,8 @@ static int32_t Script_GetSize(lua_State* L) {
     float height;
     region->GetSize(width, height, ignoreRect);
 
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * width));
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * height));
+    lua_pushnumber(L, DDCToUIWidth(width));
+    lua_pushnumber(L, DDCToUIWidth(height));
     return 2;
 }
 
@@ -364,15 +358,14 @@ static int32_t Script_SetSize(lua_State* L) {
     }
 
     if (!lua_isnumber(L, 2) || !lua_isnumber(L, 3)) {
-        const char* name = region->GetName();
-        luaL_error(L, "Usage: %s:SetSize(width, height)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetSize(width, height)", region->GetDisplayName());
         return 0;
     }
 
     float height = lua_tonumber(L, 3);
     float width = lua_tonumber(L, 2);
-    float ddcHeight = NDCToDDCWidth(height / (CoordinateGetAspectCompensation() * 1024.0f));
-    float ddcWidth = NDCToDDCWidth(width / (CoordinateGetAspectCompensation() * 1024.0f));
+    float ddcHeight = UIToDDCWidth(height);
+    float ddcWidth = UIToDDCWidth(width);
     region->SetSize(ddcWidth, ddcHeight);
     return 0;
 }
@@ -427,8 +420,8 @@ static int32_t Script_GetPoint(lua_State* L) {
 
     if (framePoint->GetFlags() & CFramePoint::POINT_FLAGS::FLAG_ABSOLUTE_COORDINATES) {
         lua_pushstring(L, FramePointToString(static_cast<FRAMEPOINT>(point)));
-        lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * framePoint->GetXOffset()));
-        lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * framePoint->GetYOffset()));
+        lua_pushnumber(L, DDCToUIWidth(framePoint->GetXOffset()));
+        lua_pushnumber(L, DDCToUIWidth(framePoint->GetYOffset()));
         return 3;
     }
 
@@ -444,8 +437,8 @@ static int32_t Script_GetPoint(lua_State* L) {
     }
 
     lua_pushstring(L, FramePointToString(framePoint->GetFramePoint()));
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * framePoint->GetXOffset()));
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * framePoint->GetYOffset()));
+    lua_pushnumber(L, DDCToUIWidth(framePoint->GetXOffset()));
+    lua_pushnumber(L, DDCToUIWidth(framePoint->GetYOffset()));
     return 5;
 }
 
@@ -464,8 +457,7 @@ static int32_t Script_SetPoint(lua_State* L) {
     }
 
     if (!lua_isstring(L, 2)) {
-        const char* name = region->GetName();
-        luaL_error(L, "Usage: %s:SetPoint(\"point\" [, region or nil] [, \"relativePoint\"] [, offsetX, offsetY])", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetPoint(\"point\" [, region or nil] [, \"relativePoint\"] [, offsetX, offsetY])", region->GetDisplayName());
         return 0;
     }
 
@@ -474,8 +466,7 @@ static int32_t Script_SetPoint(lua_State* L) {
     FRAMEPOINT point;
 
     if (!StringToFramePoint(lua_tolstring(L, 2, nullptr), point)) {
-        const char* name = region->GetName();
-        luaL_error(L, "%s:SetPoint(): Unknown region point", name ? name : "<unnamed>");
+        luaL_error(L, "%s:SetPoint(): Unknown region point", region->GetDisplayName());
         return 0;
     }
 
@@ -496,8 +487,7 @@ static int32_t Script_SetPoint(lua_State* L) {
     }
 
     if (!relative) {
-        const char* name = region->GetName();
-        luaL_error(L, "%s:SetPoint(): Couldn't find region named '%s'", name ? name : "<unnamed>", lua_tolstring(L, 3, nullptr));
+        luaL_error(L, "%s:SetPoint(): Couldn't find region named '%s'", region->GetDisplayName(), lua_tolstring(L, 3, nullptr));
         return 0;
     }
 
@@ -524,9 +514,9 @@ static int32_t Script_SetPoint(lua_State* L) {
 
     if (lua_isnumber(L, argIndex) && lua_isnumber(L, argIndex + 1)) {
         offsetX = lua_tonumber(L, argIndex);
-        offsetX = NDCToDDCWidth(offsetX / (CoordinateGetAspectCompensation() * 1024.0f));
+        offsetX = UIToDDCWidth(offsetX);
         offsetY = lua_tonumber(L, argIndex + 1);
-        offsetY = NDCToDDCWidth(offsetY / (CoordinateGetAspectCompensation() * 1024.0f));
+        offsetY = UIToDDCWidth(offsetY);
     } else {
         offsetY = 0.0f;
     }
@@ -562,21 +552,18 @@ static int32_t Script_SetAllPoints(lua_State* L) {
     }
 
     if (!relative) {
-        const char* name = region->GetName();
-        luaL_error(L, "%s:SetAllPoints(): Couldn't find region named '%s'", name ? name : "<unnamed>", lua_tolstring(L, 2, nullptr));
+        luaL_error(L, "%s:SetAllPoints(): Couldn't find region named '%s'", region->GetDisplayName(), lua_tolstring(L, 2, nullptr));
         return 0;
     }
 
     if (relative == region) {
-        const char* name = region->GetName();
-        luaL_error(L, "%s:SetAllPoints(): trying to anchor to itself", name ? name : "<unnamed>");
+        luaL_error(L, "%s:SetAllPoints(): trying to anchor to itself", region->GetDisplayName());
         return 0;
     }
 
     if (relative->IsResizeDependency(region)) {
         const char* relativeName = static_cast<CScriptRegion*>(relative)->GetName();
-        const char* name = region->GetName();
-        luaL_error(L, "%s:SetAllPoints(): %s is dependent on this", name ? name : "<unnamed>", relativeName ? relativeName : "<unnamed>");
+        luaL_error(L, "%s:SetAllPoints(): %s is dependent on this", region->GetDisplayName(), relativeName ? relativeName : "<unnamed>");
         return 0;
     }
 
@@ -627,10 +614,10 @@ static int32_t Script_IsMouseOver(lua_State* L) {
     float left = lua_isnumber(L, 4) ? static_cast<float>(lua_tonumber(L, 4)) : 0.0f;
     float right = lua_isnumber(L, 5) ? static_cast<float>(lua_tonumber(L, 5)) : 0.0f;
 
-    top = NDCToDDCWidth(top / (CoordinateGetAspectCompensation() * 1024.0f));
-    bottom = NDCToDDCWidth(bottom / (CoordinateGetAspectCompensation() * 1024.0f));
-    left = NDCToDDCWidth(left / (CoordinateGetAspectCompensation() * 1024.0f));
-    right = NDCToDDCWidth(right / (CoordinateGetAspectCompensation() * 1024.0f));
+    top = UIToDDCWidth(top);
+    bottom = UIToDDCWidth(bottom);
+    left = UIToDDCWidth(left);
+    right = UIToDDCWidth(right);
 
     lua_pushboolean(L, region->IsMouseOver(top, bottom, left, right));
     return 1;
@@ -653,8 +640,7 @@ static int32_t Script_GetAnimationGroups(lua_State* L) {
     }
 
     if (!lua_checkstack(L, count)) {
-        const char* name = region->GetName();
-        luaL_error(L, "%s:GetAnimationGroups(): Stack overflow", name ? name : "<unnamed>");
+        luaL_error(L, "%s:GetAnimationGroups(): Stack overflow", region->GetDisplayName());
         return 0;
     }
 
@@ -683,14 +669,12 @@ static int32_t Script_CreateAnimationGroup(lua_State* L) {
         inheritNode = FrameXML_AcquireHashNode(inherits, taint, locked);
 
         if (!inheritNode) {
-            const char* regionName = region->GetName();
-            luaL_error(L, "%s:CreateAnimationGroup(): Couldn't find inherited node \"%s\"", regionName ? regionName : "<unnamed>", inherits);
+            luaL_error(L, "%s:CreateAnimationGroup(): Couldn't find inherited node \"%s\"", region->GetDisplayName(), inherits);
             return 0;
         }
 
         if (locked) {
-            const char* regionName = region->GetName();
-            luaL_error(L, "%s:CreateAnimationGroup(): Recursively inherited node \"%s\"", regionName ? regionName : "<unnamed>", inherits);
+            luaL_error(L, "%s:CreateAnimationGroup(): Recursively inherited node \"%s\"", region->GetDisplayName(), inherits);
             return 0;
         }
     }

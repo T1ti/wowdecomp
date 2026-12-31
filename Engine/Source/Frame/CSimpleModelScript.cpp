@@ -89,8 +89,7 @@ static int32_t Script_SetModel(lua_State* L) {
         return 0;
     }
 
-    const char* name = model->GetName();
-    luaL_error(L, "Usage: %s:SetModel(\"file\")", name ? name : "<unnamed>");
+    luaL_error(L, "Usage: %s:SetModel(\"file\")", model->GetDisplayName());
     return 0;
 }
 
@@ -140,8 +139,7 @@ static int32_t Script_SetFacing(lua_State* L) {
         return 0;
     }
 
-    const char* name = model->GetName();
-    luaL_error(L, "Usage: %s:SetFacing(facing)", name ? name : "<unnamed>");
+    luaL_error(L, "Usage: %s:SetFacing(facing)", model->GetDisplayName());
     return 0;
 }
 
@@ -155,8 +153,7 @@ static int32_t Script_SetModelScale(lua_State* L) {
         return 0;
     }
 
-    const char* name = model->GetName();
-    luaL_error(L, "Usage: %s:SetScale(scale)", name ? name : "<unnamed>");
+    luaL_error(L, "Usage: %s:SetScale(scale)", model->GetDisplayName());
     return 0;
 }
 
@@ -166,16 +163,14 @@ static int32_t Script_SetSequence(lua_State* L) {
     CSimpleModel* model = static_cast<CSimpleModel*>(FrameScript_GetObjectThis(L, CSimpleModel::GetObjectType()));
 
     if (!lua_isnumber(L, 2)) {
-        const char* name = model->GetName();
-        luaL_error(L, "Usage: %s:SetSequence(sequence)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetSequence(sequence)", model->GetDisplayName());
         return 0;
     }
 
     uint32_t sequence = static_cast<uint32_t>(lua_tonumber(L, 2));
 
     if (sequence >= ANIM_COUNT) {
-        const char* name = model->GetName();
-        luaL_error(L, "Error: %s:SetSequence(sequence) exceeds valid range of 0 - %d", name ? name : "<unnamed>", ANIM_COUNT);
+        luaL_error(L, "Error: %s:SetSequence(sequence) exceeds valid range of 0 - %d", model->GetDisplayName(), ANIM_COUNT);
         return 0;
     }
 
@@ -195,8 +190,7 @@ static int32_t Script_SetSequenceTime(lua_State* L) {
         return 0;
     }
 
-    const char* name = model->GetName();
-    luaL_error(L, "Usage: %s:SetSequenceTime(sequence, time)", name ? name : "<unnamed>");
+    luaL_error(L, "Usage: %s:SetSequenceTime(sequence, time)", model->GetDisplayName());
     return 0;
 }
 
@@ -210,8 +204,7 @@ static int32_t Script_SetCamera(lua_State* L) {
         return 0;
     }
 
-    const char* name = model->GetName();
-    luaL_error(L, "Usage: %s:SetCamera(index)", name ? name : "<unnamed>");
+    luaL_error(L, "Usage: %s:SetCamera(index)", model->GetDisplayName());
     return 0;
 }
 
@@ -421,8 +414,7 @@ static int32_t Script_ReplaceIconTexture(lua_State* L) {
         return 0;
     }
 
-    const char* name = model->GetName();
-    luaL_error(L, "Usage: %s:ReplaceIconTexture(\"texture\")", name ? name : "<unnamed>");
+    luaL_error(L, "Usage: %s:ReplaceIconTexture(\"texture\")", model->GetDisplayName());
     return 0;
 }
 
@@ -463,8 +455,7 @@ static int32_t Script_SetFogNear(lua_State* L) {
         return 0;
     }
 
-    const char* name = model->GetName();
-    luaL_error(L, "Usage: %s:SetFogNear(value)", name ? name : "<unnamed>");
+    luaL_error(L, "Usage: %s:SetFogNear(value)", model->GetDisplayName());
     return 0;
 }
 
@@ -487,8 +478,7 @@ static int32_t Script_SetFogFar(lua_State* L) {
         return 0;
     }
 
-    const char* name = model->GetName();
-    luaL_error(L, "Usage: %s:SetFogFar(value)", name ? name : "<unnamed>");
+    luaL_error(L, "Usage: %s:SetFogFar(value)", model->GetDisplayName());
     return 0;
 }
 
@@ -516,8 +506,7 @@ static int32_t Script_SetGlow(lua_State* L) {
     CSimpleModel* model = static_cast<CSimpleModel*>(FrameScript_GetObjectThis(L, CSimpleModel::GetObjectType()));
 
     if (!lua_isnumber(L, 2)) {
-        const char* name = model->GetName();
-        luaL_error(L, "Usage: %s:SetGlow(value)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetGlow(value)", model->GetDisplayName());
         return 0;
     }
 

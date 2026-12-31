@@ -27,8 +27,7 @@ void CSimpleMessageFrame::DestroyScriptMetaTable() {
 static int32_t Script_SetFontObject(lua_State* L) {
     CSimpleMessageFrame* frame = static_cast<CSimpleMessageFrame*>(FrameScript_GetObjectThis(L, CSimpleMessageFrame::GetObjectType()));
     CSimpleFont* font = frame->m_font;
-    const char* name = frame->GetName();
-    return CSimpleFont_SetFontObject(name ? name : "<unnamed>", font, L);
+    return CSimpleFont_SetFontObject(frame->GetDisplayName(), font, L);
 }
 
 // VERIFY: 901ab291 auto
@@ -36,8 +35,7 @@ static int32_t Script_SetFontObject(lua_State* L) {
 static int32_t Script_GetFontObject(lua_State* L) {
     CSimpleMessageFrame* frame = static_cast<CSimpleMessageFrame*>(FrameScript_GetObjectThis(L, CSimpleMessageFrame::GetObjectType()));
     CSimpleFont* font = frame->m_font;
-    const char* name = frame->GetName();
-    return CSimpleFont_GetFontObject(name ? name : "<unnamed>", font, L);
+    return CSimpleFont_GetFontObject(frame->GetDisplayName(), font, L);
 }
 
 // VERIFY: f96498b1 auto
@@ -49,8 +47,7 @@ static int32_t Script_SetFont(lua_State* L) {
         return 0;
     }
 
-    const char* name = frame->GetName();
-    return CSimpleFont_SetFont(name ? name : "<unnamed>", frame->m_font, L);
+    return CSimpleFont_SetFont(frame->GetDisplayName(), frame->m_font, L);
 }
 
 // VERIFY: 9a29d66b auto
@@ -58,8 +55,7 @@ static int32_t Script_SetFont(lua_State* L) {
 static int32_t Script_GetFont(lua_State* L) {
     CSimpleMessageFrame* frame = static_cast<CSimpleMessageFrame*>(FrameScript_GetObjectThis(L, CSimpleMessageFrame::GetObjectType()));
     CSimpleFont* font = frame->m_font;
-    const char* name = frame->GetName();
-    return CSimpleFont_GetFont(name ? name : "<unnamed>", font, L);
+    return CSimpleFont_GetFont(frame->GetDisplayName(), font, L);
 }
 
 // VERIFY: 175cc51c auto
@@ -67,8 +63,7 @@ static int32_t Script_GetFont(lua_State* L) {
 static int32_t Script_SetTextColor(lua_State* L) {
     CSimpleMessageFrame* frame = static_cast<CSimpleMessageFrame*>(FrameScript_GetObjectThis(L, CSimpleMessageFrame::GetObjectType()));
     CSimpleFont* font = frame->m_font;
-    const char* name = frame->GetName();
-    return CSimpleFont_SetTextColor(name ? name : "<unnamed>", font, L);
+    return CSimpleFont_SetTextColor(frame->GetDisplayName(), font, L);
 }
 
 // VERIFY: 537beb20 auto
@@ -76,8 +71,7 @@ static int32_t Script_SetTextColor(lua_State* L) {
 static int32_t Script_GetTextColor(lua_State* L) {
     CSimpleMessageFrame* frame = static_cast<CSimpleMessageFrame*>(FrameScript_GetObjectThis(L, CSimpleMessageFrame::GetObjectType()));
     CSimpleFont* font = frame->m_font;
-    const char* name = frame->GetName();
-    return CSimpleFont_GetTextColor(name ? name : "<unnamed>", font, L);
+    return CSimpleFont_GetTextColor(frame->GetDisplayName(), font, L);
 }
 
 // VERIFY: 3aee71b2 auto
@@ -85,8 +79,7 @@ static int32_t Script_GetTextColor(lua_State* L) {
 static int32_t Script_SetShadowColor(lua_State* L) {
     CSimpleMessageFrame* frame = static_cast<CSimpleMessageFrame*>(FrameScript_GetObjectThis(L, CSimpleMessageFrame::GetObjectType()));
     CSimpleFont* font = frame->m_font;
-    const char* name = frame->GetName();
-    return CSimpleFont_SetShadowColor(name ? name : "<unnamed>", font, L);
+    return CSimpleFont_SetShadowColor(frame->GetDisplayName(), font, L);
 }
 
 // VERIFY: 597183cc auto
@@ -94,8 +87,7 @@ static int32_t Script_SetShadowColor(lua_State* L) {
 static int32_t Script_GetShadowColor(lua_State* L) {
     CSimpleMessageFrame* frame = static_cast<CSimpleMessageFrame*>(FrameScript_GetObjectThis(L, CSimpleMessageFrame::GetObjectType()));
     CSimpleFont* font = frame->m_font;
-    const char* name = frame->GetName();
-    return CSimpleFont_GetShadowColor(name ? name : "<unnamed>", font, L);
+    return CSimpleFont_GetShadowColor(frame->GetDisplayName(), font, L);
 }
 
 // VERIFY: 6cd5145b auto
@@ -103,8 +95,7 @@ static int32_t Script_GetShadowColor(lua_State* L) {
 static int32_t Script_SetShadowOffset(lua_State* L) {
     CSimpleMessageFrame* frame = static_cast<CSimpleMessageFrame*>(FrameScript_GetObjectThis(L, CSimpleMessageFrame::GetObjectType()));
     CSimpleFont* font = frame->m_font;
-    const char* name = frame->GetName();
-    return CSimpleFont_SetShadowOffset(name ? name : "<unnamed>", font, L);
+    return CSimpleFont_SetShadowOffset(frame->GetDisplayName(), font, L);
 }
 
 // VERIFY: 6ebe9800 auto
@@ -112,8 +103,7 @@ static int32_t Script_SetShadowOffset(lua_State* L) {
 static int32_t Script_GetShadowOffset(lua_State* L) {
     CSimpleMessageFrame* frame = static_cast<CSimpleMessageFrame*>(FrameScript_GetObjectThis(L, CSimpleMessageFrame::GetObjectType()));
     CSimpleFont* font = frame->m_font;
-    const char* name = frame->GetName();
-    return CSimpleFont_GetShadowOffset(name ? name : "<unnamed>", font, L);
+    return CSimpleFont_GetShadowOffset(frame->GetDisplayName(), font, L);
 }
 
 // VERIFY: 1178b1d4 auto
@@ -121,8 +111,7 @@ static int32_t Script_GetShadowOffset(lua_State* L) {
 static int32_t Script_SetSpacing(lua_State* L) {
     CSimpleMessageFrame* frame = static_cast<CSimpleMessageFrame*>(FrameScript_GetObjectThis(L, CSimpleMessageFrame::GetObjectType()));
     CSimpleFont* font = frame->m_font;
-    const char* name = frame->GetName();
-    return CSimpleFont_SetSpacing(name ? name : "<unnamed>", font, L);
+    return CSimpleFont_SetSpacing(frame->GetDisplayName(), font, L);
 }
 
 // VERIFY: 56fcbcca auto
@@ -130,8 +119,7 @@ static int32_t Script_SetSpacing(lua_State* L) {
 static int32_t Script_GetSpacing(lua_State* L) {
     CSimpleMessageFrame* frame = static_cast<CSimpleMessageFrame*>(FrameScript_GetObjectThis(L, CSimpleMessageFrame::GetObjectType()));
     CSimpleFont* font = frame->m_font;
-    const char* name = frame->GetName();
-    return CSimpleFont_GetSpacing(name ? name : "<unnamed>", font, L);
+    return CSimpleFont_GetSpacing(frame->GetDisplayName(), font, L);
 }
 
 // VERIFY: 40820160 auto
@@ -139,8 +127,7 @@ static int32_t Script_GetSpacing(lua_State* L) {
 static int32_t Script_SetJustifyH(lua_State* L) {
     CSimpleMessageFrame* frame = static_cast<CSimpleMessageFrame*>(FrameScript_GetObjectThis(L, CSimpleMessageFrame::GetObjectType()));
     CSimpleFont* font = frame->m_font;
-    const char* name = frame->GetName();
-    return CSimpleFont_SetJustifyH(name ? name : "<unnamed>", font, L);
+    return CSimpleFont_SetJustifyH(frame->GetDisplayName(), font, L);
 }
 
 // VERIFY: c3b14c84 auto
@@ -148,8 +135,7 @@ static int32_t Script_SetJustifyH(lua_State* L) {
 static int32_t Script_GetJustifyH(lua_State* L) {
     CSimpleMessageFrame* frame = static_cast<CSimpleMessageFrame*>(FrameScript_GetObjectThis(L, CSimpleMessageFrame::GetObjectType()));
     CSimpleFont* font = frame->m_font;
-    const char* name = frame->GetName();
-    return CSimpleFont_GetJustifyH(name ? name : "<unnamed>", font, L);
+    return CSimpleFont_GetJustifyH(frame->GetDisplayName(), font, L);
 }
 
 // VERIFY: f2d42f88 auto
@@ -157,8 +143,7 @@ static int32_t Script_GetJustifyH(lua_State* L) {
 static int32_t Script_SetJustifyV(lua_State* L) {
     CSimpleMessageFrame* frame = static_cast<CSimpleMessageFrame*>(FrameScript_GetObjectThis(L, CSimpleMessageFrame::GetObjectType()));
     CSimpleFont* font = frame->m_font;
-    const char* name = frame->GetName();
-    return CSimpleFont_SetJustifyV(name ? name : "<unnamed>", font, L);
+    return CSimpleFont_SetJustifyV(frame->GetDisplayName(), font, L);
 }
 
 // VERIFY: 74e23e98 auto
@@ -166,8 +151,7 @@ static int32_t Script_SetJustifyV(lua_State* L) {
 static int32_t Script_GetJustifyV(lua_State* L) {
     CSimpleMessageFrame* frame = static_cast<CSimpleMessageFrame*>(FrameScript_GetObjectThis(L, CSimpleMessageFrame::GetObjectType()));
     CSimpleFont* font = frame->m_font;
-    const char* name = frame->GetName();
-    return CSimpleFont_GetJustifyV(name ? name : "<unnamed>", font, L);
+    return CSimpleFont_GetJustifyV(frame->GetDisplayName(), font, L);
 }
 
 // VERIFY: ac8f3e00 auto
@@ -189,8 +173,7 @@ static int32_t Script_SetInsertMode(lua_State* L) {
         }
     }
 
-    const char* name = frame->GetName();
-    luaL_error(L, "Usage: %s:SetInsertMode(\"TOP\" or \"BOTTOM\")", name ? name : "<unnamed>");
+    luaL_error(L, "Usage: %s:SetInsertMode(\"TOP\" or \"BOTTOM\")", frame->GetDisplayName());
     return 0;
 }
 
@@ -218,8 +201,7 @@ static int32_t Script_GetInsertMode(lua_State* L) {
 static int32_t Script_SetIndentedWordWrap(lua_State* L) {
     CSimpleMessageFrame* frame = static_cast<CSimpleMessageFrame*>(FrameScript_GetObjectThis(L, CSimpleMessageFrame::GetObjectType()));
     CSimpleFont* font = frame->m_font;
-    const char* name = frame->GetName();
-    return CSimpleFont_SetIndentedWordWrap(name ? name : "<unnamed>", font, L);
+    return CSimpleFont_SetIndentedWordWrap(frame->GetDisplayName(), font, L);
 }
 
 // VERIFY: dfa42553 auto
@@ -227,8 +209,7 @@ static int32_t Script_SetIndentedWordWrap(lua_State* L) {
 static int32_t Script_GetIndentedWordWrap(lua_State* L) {
     CSimpleMessageFrame* frame = static_cast<CSimpleMessageFrame*>(FrameScript_GetObjectThis(L, CSimpleMessageFrame::GetObjectType()));
     CSimpleFont* font = frame->m_font;
-    const char* name = frame->GetName();
-    return CSimpleFont_GetIndentedWordWrap(name ? name : "<unnamed>", font, L);
+    return CSimpleFont_GetIndentedWordWrap(frame->GetDisplayName(), font, L);
 }
 
 // VERIFY: 5488bb1e manual
@@ -263,8 +244,7 @@ static int32_t Script_SetTimeVisible(lua_State* L) {
         return 0;
     }
 
-    const char* name = frame->GetName();
-    luaL_error(L, "Usage: %s:SetTimeVisible(seconds)", name ? name : "<unnamed>");
+    luaL_error(L, "Usage: %s:SetTimeVisible(seconds)", frame->GetDisplayName());
     return 0;
 }
 
@@ -286,8 +266,7 @@ static int32_t Script_SetFadeDuration(lua_State* L) {
         return 0;
     }
 
-    const char* name = frame->GetName();
-    luaL_error(L, "Usage: %s:SetFadeDuration(seconds)", name ? name : "<unnamed>");
+    luaL_error(L, "Usage: %s:SetFadeDuration(seconds)", frame->GetDisplayName());
     return 0;
 }
 

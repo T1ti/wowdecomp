@@ -11,6 +11,7 @@
 #include <cmath>
 #include "Engine/Source/Tempest/CImVector.h"
 #include "Engine/Source/Tempest/cmath.h"
+#include "Engine/Source/Frame/Types.h"
 
 // VERIFY: 8fb2cb5e auto
 // OFFSET: 0x00482BD0
@@ -356,7 +357,7 @@ CSimpleRegion::CSimpleRegion(CSimpleFrame* frame, uint32_t drawlayer, BOOL show)
 // VERIFY: d3e924a1 manual
 // OFFSET: [0x004881B0, 0x004881D0, 0x004882E0]
 CSimpleRegion::~CSimpleRegion() {
-    this->SetFrame(nullptr, 1, 0);
+    this->SetFrame(nullptr, DRAWLAYER_BACKGROUND_BORDER, 0);
 }
 
 // VERIFY: a61fca48 manual

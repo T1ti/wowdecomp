@@ -12,6 +12,7 @@
 #include "Engine/Source/FrameXML/XMLTree.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/lua-5.1/src/lauxlib.h"
+#include "Engine/Source/Frame/Types.h"
 
 // STATIC: 0x00B2D414
 int32_t CSimpleCheckbox::s_metatable = LUA_NOREF;
@@ -148,7 +149,7 @@ void CSimpleCheckbox::SetCheckedTexture(CSimpleTexture* texture) {
     }
 
     if (texture) {
-        texture->SetFrame(this, 3, 0);
+        texture->SetFrame(this, DRAWLAYER_ARTWORK_OVERLAY, 0);
     }
 
     this->m_checkedTexture = texture;
@@ -167,7 +168,7 @@ void CSimpleCheckbox::SetDisabledCheckedTexture(CSimpleTexture* texture) {
     }
 
     if (texture) {
-        texture->SetFrame(this, 3, 0);
+        texture->SetFrame(this, DRAWLAYER_ARTWORK_OVERLAY, 0);
     }
 
     this->m_disabledCheckedTexture = texture;
@@ -210,7 +211,7 @@ int32_t CSimpleCheckbox::SetCheckedTexture(const char* texFile) {
     }
 
     void* data = CSimpleTexture::Allocate(sizeof(CSimpleTexture));
-    CSimpleTexture* texture = data ? new (data) CSimpleTexture(nullptr, 2, 1) : nullptr;
+    CSimpleTexture* texture = data ? new (data) CSimpleTexture(nullptr, DRAWLAYER_ARTWORK, 1) : nullptr;
 
     if (!texture->SetTexture(texFile, 0, 0, CSimpleTexture::s_textureFilterMode, ImageMode_Normal)) {
         if (texture) {
@@ -235,7 +236,7 @@ int32_t CSimpleCheckbox::SetDisabledCheckedTexture(const char* texFile) {
     }
 
     void* data = CSimpleTexture::Allocate(sizeof(CSimpleTexture));
-    CSimpleTexture* texture = data ? new (data) CSimpleTexture(nullptr, 2, 1) : nullptr;
+    CSimpleTexture* texture = data ? new (data) CSimpleTexture(nullptr, DRAWLAYER_ARTWORK, 1) : nullptr;
 
     if (!texture->SetTexture(texFile, 0, 0, CSimpleTexture::s_textureFilterMode, ImageMode_Normal)) {
         if (texture) {

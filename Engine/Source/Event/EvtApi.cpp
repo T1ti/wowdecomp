@@ -337,5 +337,5 @@ void EventRegister(EVENTID id, EVENTHANDLERFUNC handler) {
 // VERIFY: b58fec50 auto
 // OFFSET: 0x0047D790
 void EventUnregister(EVENTID id, EVENTHANDLERFUNC handler) {
-    EventUnregisterEx(id, handler, nullptr, 0xFFFFFFFF);
+    EventUnregisterEx(id, handler, nullptr, EVENT_UNREGISTER_MATCH_ALL);
 }

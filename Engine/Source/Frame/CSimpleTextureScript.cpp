@@ -32,8 +32,7 @@ static int32_t Script_IsObjectType(lua_State* L) {
     CSimpleTexture* texture = static_cast<CSimpleTexture*>(FrameScript_GetObjectThis(L, CSimpleTexture::GetObjectType()));
 
     if (!lua_isstring(L, 2)) {
-        const char* name = texture->GetName();
-        luaL_error(L, "Usage: %s:IsObjectType(\"TYPE\")", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:IsObjectType(\"TYPE\")", texture->GetDisplayName());
         return 0;
     }
 
@@ -69,8 +68,7 @@ static int32_t Script_SetDrawLayer(lua_State* L) {
         }
     }
 
-    const char* name = texture->GetName();
-    luaL_error(L, "Usage: %s:SetDrawLayer(\"layer\")", name ? name : "<unnamed>");
+    luaL_error(L, "Usage: %s:SetDrawLayer(\"layer\")", texture->GetDisplayName());
     return 0;
 }
 
@@ -97,8 +95,7 @@ static int32_t Script_SetBlendMode(lua_State* L) {
         }
     }
 
-    const char* name = texture->GetName();
-    luaL_error(L, "Usage: %s:SetBlendMode(\"mode\")", name ? name : "<unnamed>");
+    luaL_error(L, "Usage: %s:SetBlendMode(\"mode\")", texture->GetDisplayName());
     return 0;
 }
 
@@ -142,8 +139,7 @@ static int32_t Script_SetGradient(lua_State* L) {
     ORIENTATION orientation;
 
     if (!lua_isstring(L, 2) || !StringToOrientation(lua_tolstring(L, 2, nullptr), orientation)) {
-        const char* name = texture->GetName();
-        luaL_error(L, "Usage: %s:SetGradient(\"orientation\", minR, minG, minB, maxR, maxG, maxB)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetGradient(\"orientation\", minR, minG, minB, maxR, maxG, maxB)", texture->GetDisplayName());
         return 0;
     }
 
@@ -163,8 +159,7 @@ static int32_t Script_SetGradientAlpha(lua_State* L) {
     ORIENTATION orientation;
 
     if (!lua_isstring(L, 2) || !StringToOrientation(lua_tolstring(L, 2, nullptr), orientation)) {
-        const char* name = texture->GetName();
-        luaL_error(L, "Usage: %s:SetGradientAlpha(\"orientation\", minR, minG, minB, minA, maxR, maxG, maxB, maxA)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetGradientAlpha(\"orientation\", minR, minG, minB, minA, maxR, maxG, maxB, maxA)", texture->GetDisplayName());
         return 0;
     }
 
@@ -183,8 +178,7 @@ static int32_t Script_SetAlpha(lua_State* L) {
     CSimpleTexture* texture = static_cast<CSimpleTexture*>(FrameScript_GetObjectThis(L, CSimpleTexture::GetObjectType()));
 
     if (!lua_isnumber(L, 2)) {
-        const char* name = texture->GetName();
-        luaL_error(L, "Usage: %s:SetAlpha(alpha)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetAlpha(alpha)", texture->GetDisplayName());
         return 0;
     }
 
@@ -316,8 +310,7 @@ static int32_t Script_SetRotation(lua_State* L) {
     CSimpleTexture* texture = static_cast<CSimpleTexture*>(FrameScript_GetObjectThis(L, CSimpleTexture::GetObjectType()));
 
     if (!lua_isnumber(L, 2)) {
-        const char* name = texture->GetName();
-        luaL_error(L, "Usage: %s:SetRotation(angle, [cx, cy])", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetRotation(angle, [cx, cy])", texture->GetDisplayName());
     }
 
     float angle = static_cast<float>(lua_tonumber(L, 2) - 0.78539819f);
@@ -472,8 +465,7 @@ static int32_t Script_SetTexCoord(lua_State* L) {
     }
 
     if (count != 8) {
-        const char* name = texture->GetName();
-        luaL_error(L, "Usage: %s:SetTexCoord(minX, maxX, minY, maxY) or SetTexCoord(ULx, ULy, LLx, LLy, URx, URy, LRx, LRy)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetTexCoord(minX, maxX, minY, maxY) or SetTexCoord(ULx, ULy, LLx, LLy, URx, URy, LRx, LRy)", texture->GetDisplayName());
         return 0;
     }
 

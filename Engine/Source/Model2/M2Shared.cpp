@@ -627,21 +627,21 @@ CShaderEffect* CM2Shared::GetEffect(M2Batch* batch) {
         EGxTexOp alphaOp = GxTexOp_Mod;
 
         switch (batch->m_shader & M2Batch::SHADER_ID::SPECIAL_INDEX_MASK) {
-            case 0:
+            case M2Batch::SHADER_ID::SPECIAL_COMBINED & M2Batch::SHADER_ID::SPECIAL_INDEX_MASK:
                 return nullptr;
-            case 1:
+            case M2Batch::SHADER_ID::SPECIAL_OPAQUE_MOD2XNA_ALPHA & M2Batch::SHADER_ID::SPECIAL_INDEX_MASK:
                 pixelShader = "Combiners_Opaque_Mod2xNA_Alpha";
                 vertexShader = "Diffuse_T1_Env";
                 colorOp = GxTexOp_Mod;
                 alphaOp = GxTexOp_PassThru;
                 break;
-            case 2:
+            case M2Batch::SHADER_ID::SPECIAL_OPAQUE_ADDALPHA & M2Batch::SHADER_ID::SPECIAL_INDEX_MASK:
                 pixelShader = "Combiners_Opaque_AddAlpha";
                 vertexShader = "Diffuse_T1_Env";
                 colorOp = GxTexOp_Mod;
                 alphaOp = GxTexOp_PassThru;
                 break;
-            case 3:
+            case M2Batch::SHADER_ID::SPECIAL_OPAQUE_ADDALPHA_ALPHA & M2Batch::SHADER_ID::SPECIAL_INDEX_MASK:
                 pixelShader = "Combiners_Opaque_AddAlpha_Alpha";
                 vertexShader = "Diffuse_T1_Env";
                 colorOp = GxTexOp_Mod;
@@ -1608,7 +1608,7 @@ int32_t CM2Shared::Initialize() {
         return 0;
     }
 
-    this->m_textures = static_cast<HTEXTURE*>(SMemAlloc(sizeof(HTEXTURE) * this->m_data->textures.count, __FILE__, __LINE__, 8));
+    this->m_textures = static_cast<HTEXTURE*>(SMemAlloc(sizeof(HTEXTURE) * this->m_data->textures.count, __FILE__, __LINE__, SMEM_FLAG_ZEROMEMORY));
 
     if (!this->m_textures) {
         DebugLog("Failed to allocate texture array: %s", this->m_fileName);
@@ -1632,10 +1632,10 @@ int32_t CM2Shared::Initialize() {
             texFlags.m_wrapU = 1;
             texFlags.m_wrapV = 1;
 
-            uint32_t flags = (this->m_flags & SHARED_FLAGS::FLAG_DIRECT_ACCESS) ? 2 : 0;
+            uint32_t flags = (this->m_flags & SHARED_FLAGS::FLAG_DIRECT_ACCESS) ? TEXTURE_CREATE_DIRECT_ACCESS : 0;
 
             if (this->m_flags & SHARED_FLAGS::FLAG_TEXTURE_PRIORITY_AND_DEFERRED_CANCEL) {
-                flags |= 0x30;
+                flags |= TEXTURE_CREATE_HIGH_PRIORITY | TEXTURE_CREATE_DEFERRED_CANCEL;
             }
 
             this->m_textures[i] = TextureCreate(texture->m_filename.Data(), texFlags, &GetGlobalStatusObj(), flags);
@@ -1680,7 +1680,7 @@ int32_t CM2Shared::FinishLoading() {
         }
     }
 
-    this->m_lowPrioritySequenceBuffers = static_cast<uint8_t**>(SMemAlloc(sizeof(uint8_t*) * count, __FILE__, __LINE__, 8));
+    this->m_lowPrioritySequenceBuffers = static_cast<uint8_t**>(SMemAlloc(sizeof(uint8_t*) * count, __FILE__, __LINE__, SMEM_FLAG_ZEROMEMORY));
     this->m_lowPrioritySequenceCapacity = count;
     this->m_flags |= SHARED_FLAGS::FLAG_MODEL_LOADED;
     this->m_lowPrioritySequenceCount = 0;

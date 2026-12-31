@@ -41,6 +41,13 @@ enum : int32_t {
     OS_INPUT_IME_ENDCOMPOSITION = 6,
 };
 
+// What changed in an OS_INPUT_IME_COMPOSITION (names inferred from the GCS_ flags they stand for).
+enum OS_IME_COMPOSITION_FLAGS : int32_t {
+    OS_IME_COMPOSITION_CURSORPOS = 0x1,
+    OS_IME_COMPOSITION_STRING = 0x2,
+    OS_IME_COMPOSITION_RESULT = 0x4,
+};
+
 enum OS_MOUSE_MODE {
     OS_MOUSE_MODE_NORMAL = 0,
     OS_MOUSE_MODE_RELATIVE = 1,

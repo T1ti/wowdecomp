@@ -27,8 +27,7 @@ void CSimpleMessageScrollFrame::DestroyScriptMetaTable() {
 static int32_t Script_SetFontObject(lua_State* L) {
     CSimpleMessageScrollFrame* frame = static_cast<CSimpleMessageScrollFrame*>(FrameScript_GetObjectThis(L, CSimpleMessageScrollFrame::GetObjectType()));
     CSimpleFont* font = frame->m_font;
-    const char* name = frame->GetName();
-    return CSimpleFont_SetFontObject(name ? name : "<unnamed>", font, L);
+    return CSimpleFont_SetFontObject(frame->GetDisplayName(), font, L);
 }
 
 // VERIFY: f32c8c4a auto
@@ -36,8 +35,7 @@ static int32_t Script_SetFontObject(lua_State* L) {
 static int32_t Script_GetFontObject(lua_State* L) {
     CSimpleMessageScrollFrame* frame = static_cast<CSimpleMessageScrollFrame*>(FrameScript_GetObjectThis(L, CSimpleMessageScrollFrame::GetObjectType()));
     CSimpleFont* font = frame->m_font;
-    const char* name = frame->GetName();
-    return CSimpleFont_GetFontObject(name ? name : "<unnamed>", font, L);
+    return CSimpleFont_GetFontObject(frame->GetDisplayName(), font, L);
 }
 
 // VERIFY: 897ad1a7 auto
@@ -45,8 +43,7 @@ static int32_t Script_GetFontObject(lua_State* L) {
 static int32_t Script_SetFont(lua_State* L) {
     CSimpleMessageScrollFrame* frame = static_cast<CSimpleMessageScrollFrame*>(FrameScript_GetObjectThis(L, CSimpleMessageScrollFrame::GetObjectType()));
     CSimpleFont* font = frame->m_font;
-    const char* name = frame->GetName();
-    return CSimpleFont_SetFont(name ? name : "<unnamed>", font, L);
+    return CSimpleFont_SetFont(frame->GetDisplayName(), font, L);
 }
 
 // VERIFY: 13650b27 auto
@@ -54,8 +51,7 @@ static int32_t Script_SetFont(lua_State* L) {
 static int32_t Script_GetFont(lua_State* L) {
     CSimpleMessageScrollFrame* frame = static_cast<CSimpleMessageScrollFrame*>(FrameScript_GetObjectThis(L, CSimpleMessageScrollFrame::GetObjectType()));
     CSimpleFont* font = frame->m_font;
-    const char* name = frame->GetName();
-    return CSimpleFont_GetFont(name ? name : "<unnamed>", font, L);
+    return CSimpleFont_GetFont(frame->GetDisplayName(), font, L);
 }
 
 // VERIFY: c58098c2 auto
@@ -63,8 +59,7 @@ static int32_t Script_GetFont(lua_State* L) {
 static int32_t Script_SetTextColor(lua_State* L) {
     CSimpleMessageScrollFrame* frame = static_cast<CSimpleMessageScrollFrame*>(FrameScript_GetObjectThis(L, CSimpleMessageScrollFrame::GetObjectType()));
     CSimpleFont* font = frame->m_font;
-    const char* name = frame->GetName();
-    return CSimpleFont_SetTextColor(name ? name : "<unnamed>", font, L);
+    return CSimpleFont_SetTextColor(frame->GetDisplayName(), font, L);
 }
 
 // VERIFY: 7992ec1a auto
@@ -72,8 +67,7 @@ static int32_t Script_SetTextColor(lua_State* L) {
 static int32_t Script_GetTextColor(lua_State* L) {
     CSimpleMessageScrollFrame* frame = static_cast<CSimpleMessageScrollFrame*>(FrameScript_GetObjectThis(L, CSimpleMessageScrollFrame::GetObjectType()));
     CSimpleFont* font = frame->m_font;
-    const char* name = frame->GetName();
-    return CSimpleFont_GetTextColor(name ? name : "<unnamed>", font, L);
+    return CSimpleFont_GetTextColor(frame->GetDisplayName(), font, L);
 }
 
 // VERIFY: d9068ba5 auto
@@ -81,8 +75,7 @@ static int32_t Script_GetTextColor(lua_State* L) {
 static int32_t Script_SetShadowColor(lua_State* L) {
     CSimpleMessageScrollFrame* frame = static_cast<CSimpleMessageScrollFrame*>(FrameScript_GetObjectThis(L, CSimpleMessageScrollFrame::GetObjectType()));
     CSimpleFont* font = frame->m_font;
-    const char* name = frame->GetName();
-    return CSimpleFont_SetShadowColor(name ? name : "<unnamed>", font, L);
+    return CSimpleFont_SetShadowColor(frame->GetDisplayName(), font, L);
 }
 
 // VERIFY: 2a6af55a auto
@@ -90,8 +83,7 @@ static int32_t Script_SetShadowColor(lua_State* L) {
 static int32_t Script_GetShadowColor(lua_State* L) {
     CSimpleMessageScrollFrame* frame = static_cast<CSimpleMessageScrollFrame*>(FrameScript_GetObjectThis(L, CSimpleMessageScrollFrame::GetObjectType()));
     CSimpleFont* font = frame->m_font;
-    const char* name = frame->GetName();
-    return CSimpleFont_GetShadowColor(name ? name : "<unnamed>", font, L);
+    return CSimpleFont_GetShadowColor(frame->GetDisplayName(), font, L);
 }
 
 // VERIFY: 57abaa8c auto
@@ -99,8 +91,7 @@ static int32_t Script_GetShadowColor(lua_State* L) {
 static int32_t Script_SetShadowOffset(lua_State* L) {
     CSimpleMessageScrollFrame* frame = static_cast<CSimpleMessageScrollFrame*>(FrameScript_GetObjectThis(L, CSimpleMessageScrollFrame::GetObjectType()));
     CSimpleFont* font = frame->m_font;
-    const char* name = frame->GetName();
-    return CSimpleFont_SetShadowOffset(name ? name : "<unnamed>", font, L);
+    return CSimpleFont_SetShadowOffset(frame->GetDisplayName(), font, L);
 }
 
 // VERIFY: 97df6f6a auto
@@ -108,8 +99,7 @@ static int32_t Script_SetShadowOffset(lua_State* L) {
 static int32_t Script_GetShadowOffset(lua_State* L) {
     CSimpleMessageScrollFrame* frame = static_cast<CSimpleMessageScrollFrame*>(FrameScript_GetObjectThis(L, CSimpleMessageScrollFrame::GetObjectType()));
     CSimpleFont* font = frame->m_font;
-    const char* name = frame->GetName();
-    return CSimpleFont_GetShadowOffset(name ? name : "<unnamed>", font, L);
+    return CSimpleFont_GetShadowOffset(frame->GetDisplayName(), font, L);
 }
 
 // VERIFY: 9921aa0a auto
@@ -117,8 +107,7 @@ static int32_t Script_GetShadowOffset(lua_State* L) {
 static int32_t Script_SetSpacing(lua_State* L) {
     CSimpleMessageScrollFrame* frame = static_cast<CSimpleMessageScrollFrame*>(FrameScript_GetObjectThis(L, CSimpleMessageScrollFrame::GetObjectType()));
     CSimpleFont* font = frame->m_font;
-    const char* name = frame->GetName();
-    return CSimpleFont_SetSpacing(name ? name : "<unnamed>", font, L);
+    return CSimpleFont_SetSpacing(frame->GetDisplayName(), font, L);
 }
 
 // VERIFY: 9d7ae4f0 auto
@@ -126,8 +115,7 @@ static int32_t Script_SetSpacing(lua_State* L) {
 static int32_t Script_GetSpacing(lua_State* L) {
     CSimpleMessageScrollFrame* frame = static_cast<CSimpleMessageScrollFrame*>(FrameScript_GetObjectThis(L, CSimpleMessageScrollFrame::GetObjectType()));
     CSimpleFont* font = frame->m_font;
-    const char* name = frame->GetName();
-    return CSimpleFont_GetSpacing(name ? name : "<unnamed>", font, L);
+    return CSimpleFont_GetSpacing(frame->GetDisplayName(), font, L);
 }
 
 // VERIFY: 982be581 auto
@@ -135,8 +123,7 @@ static int32_t Script_GetSpacing(lua_State* L) {
 static int32_t Script_SetJustifyH(lua_State* L) {
     CSimpleMessageScrollFrame* frame = static_cast<CSimpleMessageScrollFrame*>(FrameScript_GetObjectThis(L, CSimpleMessageScrollFrame::GetObjectType()));
     CSimpleFont* font = frame->m_font;
-    const char* name = frame->GetName();
-    return CSimpleFont_SetJustifyH(name ? name : "<unnamed>", font, L);
+    return CSimpleFont_SetJustifyH(frame->GetDisplayName(), font, L);
 }
 
 // VERIFY: 8cc765d1 auto
@@ -144,8 +131,7 @@ static int32_t Script_SetJustifyH(lua_State* L) {
 static int32_t Script_GetJustifyH(lua_State* L) {
     CSimpleMessageScrollFrame* frame = static_cast<CSimpleMessageScrollFrame*>(FrameScript_GetObjectThis(L, CSimpleMessageScrollFrame::GetObjectType()));
     CSimpleFont* font = frame->m_font;
-    const char* name = frame->GetName();
-    return CSimpleFont_GetJustifyH(name ? name : "<unnamed>", font, L);
+    return CSimpleFont_GetJustifyH(frame->GetDisplayName(), font, L);
 }
 
 // VERIFY: 09435a77 auto
@@ -153,8 +139,7 @@ static int32_t Script_GetJustifyH(lua_State* L) {
 static int32_t Script_SetJustifyV(lua_State* L) {
     CSimpleMessageScrollFrame* frame = static_cast<CSimpleMessageScrollFrame*>(FrameScript_GetObjectThis(L, CSimpleMessageScrollFrame::GetObjectType()));
     CSimpleFont* font = frame->m_font;
-    const char* name = frame->GetName();
-    return CSimpleFont_SetJustifyV(name ? name : "<unnamed>", font, L);
+    return CSimpleFont_SetJustifyV(frame->GetDisplayName(), font, L);
 }
 
 // VERIFY: de7dc35b auto
@@ -162,8 +147,7 @@ static int32_t Script_SetJustifyV(lua_State* L) {
 static int32_t Script_GetJustifyV(lua_State* L) {
     CSimpleMessageScrollFrame* frame = static_cast<CSimpleMessageScrollFrame*>(FrameScript_GetObjectThis(L, CSimpleMessageScrollFrame::GetObjectType()));
     CSimpleFont* font = frame->m_font;
-    const char* name = frame->GetName();
-    return CSimpleFont_GetJustifyV(name ? name : "<unnamed>", font, L);
+    return CSimpleFont_GetJustifyV(frame->GetDisplayName(), font, L);
 }
 
 // VERIFY: 0dee1d63 auto
@@ -171,8 +155,7 @@ static int32_t Script_GetJustifyV(lua_State* L) {
 static int32_t Script_SetIndentedWordWrap(lua_State* L) {
     CSimpleMessageScrollFrame* frame = static_cast<CSimpleMessageScrollFrame*>(FrameScript_GetObjectThis(L, CSimpleMessageScrollFrame::GetObjectType()));
     CSimpleFont* font = frame->m_font;
-    const char* name = frame->GetName();
-    return CSimpleFont_SetIndentedWordWrap(name ? name : "<unnamed>", font, L);
+    return CSimpleFont_SetIndentedWordWrap(frame->GetDisplayName(), font, L);
 }
 
 // VERIFY: 7bce2cea auto
@@ -180,8 +163,7 @@ static int32_t Script_SetIndentedWordWrap(lua_State* L) {
 static int32_t Script_GetIndentedWordWrap(lua_State* L) {
     CSimpleMessageScrollFrame* frame = static_cast<CSimpleMessageScrollFrame*>(FrameScript_GetObjectThis(L, CSimpleMessageScrollFrame::GetObjectType()));
     CSimpleFont* font = frame->m_font;
-    const char* name = frame->GetName();
-    return CSimpleFont_GetIndentedWordWrap(name ? name : "<unnamed>", font, L);
+    return CSimpleFont_GetIndentedWordWrap(frame->GetDisplayName(), font, L);
 }
 
 // VERIFY: 44f3a3e6 auto
@@ -191,8 +173,7 @@ static int32_t Script_AddMessage(lua_State* L) {
     CSimpleMessageScrollFrame* frame = static_cast<CSimpleMessageScrollFrame*>(FrameScript_GetObjectThis(L, CSimpleMessageScrollFrame::GetObjectType()));
 
     if (!lua_isstring(L, 2)) {
-        const char* name = frame->GetName();
-        luaL_error(L, "Usage: %s:AddMessage(\"text\", [r, g, b,] typeID, backFill, accessID, extraData)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:AddMessage(\"text\", [r, g, b,] typeID, backFill, accessID, extraData)", frame->GetDisplayName());
         return 0;
     }
 
@@ -255,8 +236,7 @@ static int32_t Script_GetMessageInfo(lua_State* L) {
     CSimpleMessageScrollFrame* frame = static_cast<CSimpleMessageScrollFrame*>(FrameScript_GetObjectThis(L, CSimpleMessageScrollFrame::GetObjectType()));
 
     if (!lua_isnumber(L, 2)) {
-        const char* name = frame->GetName();
-        luaL_error(L, "Usage: %s:GetMessageInfo(index[, accessID])", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:GetMessageInfo(index[, accessID])", frame->GetDisplayName());
         return 0;
     }
 
@@ -265,8 +245,7 @@ static int32_t Script_GetMessageInfo(lua_State* L) {
     CSimpleMessageScrollFrameLine* line = frame->GetMessageInfoByAccessID(index, accessID);
 
     if (!line) {
-        const char* name = frame->GetName();
-        luaL_error(L, "%s:GetMessageInfo - A line with accessID %d and index %d does not exist.", name ? name : "<unnamed>", accessID, index);
+        luaL_error(L, "%s:GetMessageInfo - A line with accessID %d and index %d does not exist.", frame->GetDisplayName(), accessID, index);
     }
 
     lua_pushstring(L, line->string);
@@ -282,8 +261,7 @@ static int32_t Script_RemoveMessagesByAccessID(lua_State* L) {
     CSimpleMessageScrollFrame* frame = static_cast<CSimpleMessageScrollFrame*>(FrameScript_GetObjectThis(L, CSimpleMessageScrollFrame::GetObjectType()));
 
     if (!lua_isnumber(L, 2)) {
-        const char* name = frame->GetName();
-        luaL_error(L, "Usage: %s:RemoveMessagesByAccessID(accessID)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:RemoveMessagesByAccessID(accessID)", frame->GetDisplayName());
         return 0;
     }
 
@@ -448,8 +426,7 @@ static int32_t Script_SetMaxLines(lua_State* L) {
         }
     }
 
-    const char* name = frame->GetName();
-    luaL_error(L, "Usage: %s:SetMaxLines(maxLines)", name ? name : "<unnamed>");
+    luaL_error(L, "Usage: %s:SetMaxLines(maxLines)", frame->GetDisplayName());
     return 0;
 }
 
@@ -485,8 +462,7 @@ static int32_t Script_SetTimeVisible(lua_State* L) {
         return 0;
     }
 
-    const char* name = frame->GetName();
-    luaL_error(L, "Usage: %s:SetTimeVisible(seconds)", name ? name : "<unnamed>");
+    luaL_error(L, "Usage: %s:SetTimeVisible(seconds)", frame->GetDisplayName());
     return 0;
 }
 
@@ -508,8 +484,7 @@ static int32_t Script_SetFadeDuration(lua_State* L) {
         return 0;
     }
 
-    const char* name = frame->GetName();
-    luaL_error(L, "Usage: %s:SetFadeDuration(seconds)", name ? name : "<unnamed>");
+    luaL_error(L, "Usage: %s:SetFadeDuration(seconds)", frame->GetDisplayName());
     return 0;
 }
 
@@ -548,8 +523,7 @@ static int32_t Script_SetInsertMode(lua_State* L) {
         }
     }
 
-    const char* name = frame->GetName();
-    luaL_error(L, "Usage: %s:SetInsertMode(\"TOP\" or \"BOTTOM\")", name ? name : "<unnamed>");
+    luaL_error(L, "Usage: %s:SetInsertMode(\"TOP\" or \"BOTTOM\")", frame->GetDisplayName());
     return 0;
 }
 

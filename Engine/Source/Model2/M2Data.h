@@ -22,6 +22,9 @@ class M2Array {
     void Set(const T* data);
 };
 
+// Inferred name: 1 / 32767.
+static const float FIXED16_TO_FLOAT = 0.000030518509f;
+
 class fixed16 {
     public:
     /* 0000 */ int16_t m_value;

@@ -647,7 +647,7 @@ void AsyncFileReadDestroy() {
     s_ingameStartCallback = nullptr;
 
     if (SFile::IsStreamingMode()) {
-        EventUnregisterEx(EVENT_ID_IDLE, NetQueuePromoteLocalFiles, nullptr, 2);
+        EventUnregisterEx(EVENT_ID_IDLE, NetQueuePromoteLocalFiles, nullptr, EVENT_UNREGISTER_MATCH_HANDLER);
     }
 
     EventUnregister(EVENT_ID_POLL, AsyncFileReadPollHandler);

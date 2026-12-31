@@ -17,6 +17,7 @@
 #include "Engine/Source/Tempest/C2Vector.h"
 #include "Engine/Source/Tempest/CImVector.h"
 #include "Engine/Source/lua-5.1/src/lua.h"
+#include "Engine/Source/Frame/Types.h"
 
 // STATIC: 0x00A43F38
 static const XMLENUMVALUE s_frameStrata[] = {
@@ -773,7 +774,7 @@ int32_t LoadXML_AnimOrigin(XMLNode* node, FRAMEPOINT& point, C2Vector& offset, C
 // OFFSET: 0x00815F40
 CSimpleTexture* LoadXML_Texture(XMLNode* node, CSimpleFrame* frame, CStatus* status) {
     void* data = CSimpleTexture::Allocate(sizeof(CSimpleTexture));
-    CSimpleTexture* texture = data ? new (data) CSimpleTexture(frame, 2, 1) : nullptr;
+    CSimpleTexture* texture = data ? new (data) CSimpleTexture(frame, DRAWLAYER_ARTWORK, 1) : nullptr;
 
     texture->PreLoadXML(node, status);
     texture->LoadXML(node, status);

@@ -247,7 +247,7 @@ void IEvtQueueUnregister(EvtContext* context, EVENTID id, EVENTHANDLERFUNC handl
     }
 
     for (int32_t i = 0; i < EVENTIDS; i++) {
-        if ((flags & 1) && i != id) {
+        if ((flags & EVENT_UNREGISTER_MATCH_ID) && i != id) {
             continue;
         }
 
@@ -255,7 +255,7 @@ void IEvtQueueUnregister(EvtContext* context, EVENTID id, EVENTHANDLERFUNC handl
         EvtHandler* evtHandler = list.Head();
 
         while (evtHandler) {
-            if ((evtHandler->func != handler && (flags & 2)) || (evtHandler->param != param && (flags & 4)) || evtHandler->marker) {
+            if ((evtHandler->func != handler && (flags & EVENT_UNREGISTER_MATCH_HANDLER)) || (evtHandler->param != param && (flags & EVENT_UNREGISTER_MATCH_PARAM)) || evtHandler->marker) {
                 evtHandler = list.Next(evtHandler);
             } else {
                 evtHandler = list.DeleteNode(evtHandler);

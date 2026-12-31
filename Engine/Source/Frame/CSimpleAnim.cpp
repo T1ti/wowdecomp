@@ -181,8 +181,7 @@ void CSimpleAnim::LoadXML_Scripts(XMLNode* node, CStatus* status) {
         FrameScript_Object::ScriptIx* script = this->GetScriptByName(scriptName, data);
 
         if (!script) {
-            const char* name = this->GetName();
-            status->Add(STATUS_WARNING, "%s %s: Unknown script element %s", this->GetObjectTypeName(), name ? name : "<unnamed>", scriptName);
+            status->Add(STATUS_WARNING, "%s %s: Unknown script element %s", this->GetObjectTypeName(), this->GetDisplayName(), scriptName);
             continue;
         }
 
@@ -206,8 +205,7 @@ void CSimpleAnim::LoadXML_Scripts(XMLNode* node, CStatus* status) {
             int32_t ref = luaL_ref(L, LUA_REGISTRYINDEX);
 
             if (ref == -1) {
-                const char* name = this->GetName();
-                status->Add(STATUS_WARNING, "%s %s: Unknown function %s in element %s", this->GetObjectTypeName(), name ? name : "<unnamed>", function, scriptName);
+                status->Add(STATUS_WARNING, "%s %s: Unknown function %s in element %s", this->GetObjectTypeName(), this->GetDisplayName(), function, scriptName);
                 script->m_luaRef = 0;
             } else {
                 script->m_luaRef = ref;
@@ -627,8 +625,7 @@ void CSimpleAnim::LoadXML(XMLNode* node, CStatus* status) {
         if (StringToSmoothWeights(smoothing, in, out)) {
             this->SetSmoothing(in, out);
         } else {
-            const char* name = this->GetName();
-            status->Add(STATUS_WARNING, "%s: Invalid smoothing value: %s", name ? name : "<unnamed>", smoothing);
+            status->Add(STATUS_WARNING, "%s: Invalid smoothing value: %s", this->GetDisplayName(), smoothing);
         }
     }
 
@@ -638,8 +635,7 @@ void CSimpleAnim::LoadXML(XMLNode* node, CStatus* status) {
         int32_t order = SStrToInt(orderString) - 1;
 
         if (order < 0 || order > 99) {
-            const char* name = this->GetName();
-            status->Add(STATUS_WARNING, "%s: Invalid order value: %s. Order must be between %d and %d.", name ? name : "<unnamed>", orderString, 1, 100);
+            status->Add(STATUS_WARNING, "%s: Invalid order value: %s. Order must be between %d and %d.", this->GetDisplayName(), orderString, 1, 100);
         }
 
         this->m_order = order < 0 ? 0 : (order > 99 ? 99 : order);
@@ -775,8 +771,7 @@ void CSimpleAlphaAnim::LoadXML(XMLNode* node, CStatus* status) {
         value = SStrToFloat(change);
 
         if (value < -1.0f || value > 1.0f) {
-            const char* name = this->GetName();
-            status->Add(STATUS_WARNING, "%s: Invalid change value: %s. Value must be between %d and %d, inclusive.", name ? name : "<unnamed>", change, -1.0f, 1.0f);
+            status->Add(STATUS_WARNING, "%s: Invalid change value: %s. Value must be between %d and %d, inclusive.", this->GetDisplayName(), change, -1.0f, 1.0f);
         }
 
         value = value < -1.0f ? -1.0f : (value < 1.0f ? value : 1.0f);
@@ -930,8 +925,7 @@ void CSimpleAnimGroup::LoadXML_Scripts(XMLNode* node, CStatus* status) {
         FrameScript_Object::ScriptIx* script = this->GetScriptByName(scriptName, data);
 
         if (!script) {
-            const char* name = this->GetName();
-            status->Add(STATUS_WARNING, "%s %s: Unknown script element %s", this->GetObjectTypeName(), name ? name : "<unnamed>", scriptName);
+            status->Add(STATUS_WARNING, "%s %s: Unknown script element %s", this->GetObjectTypeName(), this->GetDisplayName(), scriptName);
             continue;
         }
 
@@ -955,8 +949,7 @@ void CSimpleAnimGroup::LoadXML_Scripts(XMLNode* node, CStatus* status) {
             int32_t ref = luaL_ref(L, LUA_REGISTRYINDEX);
 
             if (ref == -1) {
-                const char* name = this->GetName();
-                status->Add(STATUS_WARNING, "%s %s: Unknown function %s in element %s", this->GetObjectTypeName(), name ? name : "<unnamed>", function, scriptName);
+                status->Add(STATUS_WARNING, "%s %s: Unknown function %s in element %s", this->GetObjectTypeName(), this->GetDisplayName(), function, scriptName);
                 script->m_luaRef = 0;
             } else {
                 script->m_luaRef = ref;
@@ -1200,8 +1193,7 @@ void CSimpleAnimGroup::LoadXML(XMLNode* node, CStatus* status) {
         if (StringToLoopType(looping, loopType)) {
             this->m_loopType = loopType;
         } else {
-            const char* name = this->GetName();
-            status->Add(STATUS_WARNING, "%s %s: Invalid looping value: %s", this->GetObjectTypeName(), name ? name : "<unnamed>", looping);
+            status->Add(STATUS_WARNING, "%s %s: Invalid looping value: %s", this->GetObjectTypeName(), this->GetDisplayName(), looping);
         }
     }
 
@@ -1212,14 +1204,14 @@ void CSimpleAnimGroup::LoadXML(XMLNode* node, CStatus* status) {
 
     if (initialOffsetX && *initialOffsetX) {
         float value = SStrToFloat(initialOffsetX);
-        offsetX = NDCToDDCWidth(value / (CoordinateGetAspectCompensation() * 1024.0f));
+        offsetX = UIToDDCWidth(value);
     }
 
     const char* initialOffsetY = node->GetAttributeByName("initialOffsetY");
 
     if (initialOffsetY && *initialOffsetY) {
         float value = SStrToFloat(initialOffsetY);
-        offsetY = NDCToDDCWidth(value / (CoordinateGetAspectCompensation() * 1024.0f));
+        offsetY = UIToDDCWidth(value);
     }
 
     C2Vector offset;
@@ -1950,14 +1942,14 @@ void CSimpleControlPoint::LoadXML(XMLNode* node, CStatus* status) {
 
     if (offsetX && *offsetX) {
         float value = SStrToFloat(offsetX);
-        offset.x = NDCToDDCWidth(value / (CoordinateGetAspectCompensation() * 1024.0f));
+        offset.x = UIToDDCWidth(value);
     }
 
     const char* offsetY = node->GetAttributeByName("offsetY");
 
     if (offsetY && *offsetY) {
         float value = SStrToFloat(offsetY);
-        offset.y = NDCToDDCWidth(value / (CoordinateGetAspectCompensation() * 1024.0f));
+        offset.y = UIToDDCWidth(value);
     }
 
     this->SetOffset(offset);
@@ -2414,8 +2406,7 @@ void CSimplePathAnim::LoadXML(XMLNode* node, CStatus* status) {
         if (StringToCurveType(curve, curveType)) {
             this->m_curve = curveType;
         } else {
-            const char* name = this->GetName();
-            status->Add(STATUS_WARNING, "%s %s: Invalid curve value: %s", this->GetObjectTypeName(), name ? name : "<unnamed>", curve);
+            status->Add(STATUS_WARNING, "%s %s: Invalid curve value: %s", this->GetObjectTypeName(), this->GetDisplayName(), curve);
         }
     }
 
@@ -2427,8 +2418,7 @@ void CSimplePathAnim::LoadXML(XMLNode* node, CStatus* status) {
 
     for (XMLNode* child = controlPoints->m_child; child; child = child->m_next) {
         if (SStrCmpI(child->m_name.m_str, "ControlPoint", STORM_MAX_STR)) {
-            const char* name = this->GetName();
-            status->Add(STATUS_WARNING, "%s %s: Unknown child node in %s element: %s", this->GetObjectTypeName(), name ? name : "<unnamed>", controlPoints->m_name.m_str, child->m_name.m_str);
+            status->Add(STATUS_WARNING, "%s %s: Unknown child node in %s element: %s", this->GetObjectTypeName(), this->GetDisplayName(), controlPoints->m_name.m_str, child->m_name.m_str);
         } else {
             this->LoadXML_ControlPoint(child, status);
         }
@@ -2565,8 +2555,7 @@ void CSimpleRotationAnim::LoadXML(XMLNode* node, CStatus* status) {
         if (!SStrCmpI(child->m_name.m_str, "Scripts", STORM_MAX_STR)) {
             this->LoadXML_Scripts(child, status);
         } else if (!SStrCmpI(child->m_name.m_str, "Origin", STORM_MAX_STR) && !LoadXML_AnimOrigin(child, this->m_origin, this->m_originOffset, status)) {
-            const char* name = this->GetName();
-            status->Add(STATUS_WARNING, "%s %s: Error loading Origin element", this->GetObjectTypeName(), name ? name : "<unnamed>");
+            status->Add(STATUS_WARNING, "%s %s: Error loading Origin element", this->GetObjectTypeName(), this->GetDisplayName());
         }
     }
 }
@@ -2682,8 +2671,7 @@ void CSimpleScaleAnim::LoadXML(XMLNode* node, CStatus* status) {
         scale.x = SStrToFloat(scaleX);
 
         if (scale.x < 0.001f) {
-            const char* name = this->GetName();
-            status->Add(STATUS_WARNING, "%s: Invalid scaleX value: %s. Value must be at least %d.", name ? name : "<unnamed>", scaleX, 0.001f);
+            status->Add(STATUS_WARNING, "%s: Invalid scaleX value: %s. Value must be at least %d.", this->GetDisplayName(), scaleX, 0.001f);
         }
     }
 
@@ -2693,8 +2681,7 @@ void CSimpleScaleAnim::LoadXML(XMLNode* node, CStatus* status) {
         scale.y = SStrToFloat(scaleY);
 
         if (scale.y < 0.001f) {
-            const char* name = this->GetName();
-            status->Add(STATUS_WARNING, "%s: Invalid scaleY value: %s. Value must be at least %d.", name ? name : "<unnamed>", scaleY, 0.001f);
+            status->Add(STATUS_WARNING, "%s: Invalid scaleY value: %s. Value must be at least %d.", this->GetDisplayName(), scaleY, 0.001f);
         }
     }
 
@@ -2704,8 +2691,7 @@ void CSimpleScaleAnim::LoadXML(XMLNode* node, CStatus* status) {
         if (!SStrCmpI(child->m_name.m_str, "Scripts", STORM_MAX_STR)) {
             this->LoadXML_Scripts(child, status);
         } else if (!SStrCmpI(child->m_name.m_str, "Origin", STORM_MAX_STR) && !LoadXML_AnimOrigin(child, this->m_origin, this->m_originOffset, status)) {
-            const char* name = this->GetName();
-            status->Add(STATUS_WARNING, "%s %s: Error loading Origin element", this->GetObjectTypeName(), name ? name : "<unnamed>");
+            status->Add(STATUS_WARNING, "%s %s: Error loading Origin element", this->GetObjectTypeName(), this->GetDisplayName());
         }
     }
 }
@@ -2803,14 +2789,14 @@ void CSimpleTranslationAnim::LoadXML(XMLNode* node, CStatus* status) {
 
     if (offsetX && *offsetX) {
         float value = SStrToFloat(offsetX);
-        offset.x = NDCToDDCWidth(value / (CoordinateGetAspectCompensation() * 1024.0f));
+        offset.x = UIToDDCWidth(value);
     }
 
     const char* offsetY = node->GetAttributeByName("offsetY");
 
     if (offsetY && *offsetY) {
         float value = SStrToFloat(offsetY);
-        offset.y = NDCToDDCWidth(value / (CoordinateGetAspectCompensation() * 1024.0f));
+        offset.y = UIToDDCWidth(value);
     }
 
     this->SetOffset(offset);

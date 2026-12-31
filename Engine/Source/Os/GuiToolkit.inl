@@ -349,7 +349,7 @@ static HBITMAP sBitmapFromImageData(int32_t width, int32_t height, const void* d
 static HBITMAP sMaskFromImageData(int32_t width, int32_t height, const void* data, HDC dc) {
     // 0.5.3 rounds the rows to two bytes per eight pixels (DWORD aligned for the 16-pixel images it is used with).
     int32_t rowBytes = 2 * ((width - 1) / 8 + 1);
-    uint8_t* bits = static_cast<uint8_t*>(SMemAlloc(rowBytes * height, __FILE__, __LINE__, 0x8));
+    uint8_t* bits = static_cast<uint8_t*>(SMemAlloc(rowBytes * height, __FILE__, __LINE__, SMEM_FLAG_ZEROMEMORY));
     const uint8_t* alpha = static_cast<const uint8_t*>(data) + 3;
 
     for (int32_t y = 0; y < height; y++) {

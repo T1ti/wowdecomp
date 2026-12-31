@@ -43,14 +43,12 @@ static int32_t SetStateTexture(lua_State* L, CSimpleButtonState state, const cha
         lua_settop(L, -2);
 
         if (!texture) {
-            const char* name = button->GetName();
-            luaL_error(L, "%s:%s(): Couldn't find 'this' in texture", name ? name : "<unnamed>", method);
+            luaL_error(L, "%s:%s(): Couldn't find 'this' in texture", button->GetDisplayName(), method);
             return 0;
         }
 
         if (!texture->IsA(CSimpleTexture::GetObjectType())) {
-            const char* name = button->GetName();
-            luaL_error(L, "%s:%s(): Wrong object type, expected texture", name ? name : "<unnamed>", method);
+            luaL_error(L, "%s:%s(): Wrong object type, expected texture", button->GetDisplayName(), method);
             return 0;
         }
 
@@ -64,8 +62,7 @@ static int32_t SetStateTexture(lua_State* L, CSimpleButtonState state, const cha
     }
 
     if (lua_type(L, 2) != LUA_TNIL) {
-        const char* name = button->GetName();
-        luaL_error(L, "Usage: %s:%s(texture or \"texture\" or nil)", name ? name : "<unnamed>", method);
+        luaL_error(L, "Usage: %s:%s(texture or \"texture\" or nil)", button->GetDisplayName(), method);
         return 0;
     }
 
@@ -155,8 +152,7 @@ static int32_t Script_SetButtonState(lua_State* L) {
     CSimpleButtonState state = BUTTONSTATE_DISABLED;
 
     if (!lua_isstring(L, 2) || !StringToButtonState(lua_tolstring(L, 2, nullptr), state)) {
-        const char* name = button->GetName();
-        luaL_error(L, "Usage: %s:SetButtonState(\"state\", lock)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetButtonState(\"state\", lock)", button->GetDisplayName());
         return 0;
     }
 
@@ -179,8 +175,7 @@ static int32_t Script_SetNormalFontObject(lua_State* L) {
     }
 
     if (!button || !font || !font->IsA(CSimpleFont::GetObjectType())) {
-        const char* name = button->GetName();
-        luaL_error(L, "Usage: %s:SetNormalFontObject(\"fontname\" or fontObject)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetNormalFontObject(\"fontname\" or fontObject)", button->GetDisplayName());
         return 0;
     }
 
@@ -198,8 +193,7 @@ static int32_t Script_GetNormalFontObject(lua_State* L) {
         return 0;
     }
 
-    const char* name = button->GetName();
-    return CSimpleFont_GetFontObject(name ? name : "<unnamed>", button->m_normalFont, L);
+    return CSimpleFont_GetFontObject(button->GetDisplayName(), button->m_normalFont, L);
 }
 
 // VERIFY: 328d0f84 auto
@@ -217,8 +211,7 @@ static int32_t Script_SetDisabledFontObject(lua_State* L) {
     }
 
     if (!button || !font || !font->IsA(CSimpleFont::GetObjectType())) {
-        const char* name = button->GetName();
-        luaL_error(L, "Usage: %s:SetDisabledFontObject(\"fontname\")", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetDisabledFontObject(\"fontname\")", button->GetDisplayName());
         return 0;
     }
 
@@ -236,8 +229,7 @@ static int32_t Script_GetDisabledFontObject(lua_State* L) {
         return 0;
     }
 
-    const char* name = button->GetName();
-    return CSimpleFont_GetFontObject(name ? name : "<unnamed>", button->m_disabledFont, L);
+    return CSimpleFont_GetFontObject(button->GetDisplayName(), button->m_disabledFont, L);
 }
 
 // VERIFY: 3c257552 auto
@@ -255,8 +247,7 @@ static int32_t Script_SetHighlightFontObject(lua_State* L) {
     }
 
     if (!button || !font || !font->IsA(CSimpleFont::GetObjectType())) {
-        const char* name = button->GetName();
-        luaL_error(L, "Usage: %s:SetHighlightFontObject(\"fontname\")", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetHighlightFontObject(\"fontname\")", button->GetDisplayName());
         return 0;
     }
 
@@ -274,8 +265,7 @@ static int32_t Script_GetHighlightFontObject(lua_State* L) {
         return 0;
     }
 
-    const char* name = button->GetName();
-    return CSimpleFont_GetFontObject(name ? name : "<unnamed>", button->m_highlightFont, L);
+    return CSimpleFont_GetFontObject(button->GetDisplayName(), button->m_highlightFont, L);
 }
 
 // VERIFY: cb7d4ea4 auto
@@ -289,14 +279,12 @@ static int32_t Script_SetFontString(lua_State* L) {
         lua_settop(L, -2);
 
         if (!fontString) {
-            const char* name = button->GetName();
-            luaL_error(L, "%s:SetFontString(): Couldn't find 'this' in fontstring", name ? name : "<unnamed>");
+            luaL_error(L, "%s:SetFontString(): Couldn't find 'this' in fontstring", button->GetDisplayName());
             return 0;
         }
 
         if (!fontString->IsA(CSimpleFontString::GetObjectType())) {
-            const char* name = button->GetName();
-            luaL_error(L, "%s:SetFontString(): Wrong object type, expected fontstring", name ? name : "<unnamed>");
+            luaL_error(L, "%s:SetFontString(): Wrong object type, expected fontstring", button->GetDisplayName());
             return 0;
         }
 
@@ -304,8 +292,7 @@ static int32_t Script_SetFontString(lua_State* L) {
         return 0;
     }
 
-    const char* name = button->GetName();
-    luaL_error(L, "Usage: %s:SetFontString(fontstring)", name ? name : "<unnamed>");
+    luaL_error(L, "Usage: %s:SetFontString(fontstring)", button->GetDisplayName());
     return 0;
 }
 
@@ -409,14 +396,12 @@ static int32_t Script_SetHighlightTexture(lua_State* L) {
         lua_settop(L, -2);
 
         if (!texture) {
-            const char* name = button->GetName();
-            luaL_error(L, "%s:SetHighlightTexture(): Couldn't find 'this' in texture", name ? name : "<unnamed>");
+            luaL_error(L, "%s:SetHighlightTexture(): Couldn't find 'this' in texture", button->GetDisplayName());
             return 0;
         }
 
         if (!texture->IsA(CSimpleTexture::GetObjectType())) {
-            const char* name = button->GetName();
-            luaL_error(L, "%s:SetHighlightTexture(): Wrong object type, expected texture", name ? name : "<unnamed>");
+            luaL_error(L, "%s:SetHighlightTexture(): Wrong object type, expected texture", button->GetDisplayName());
             return 0;
         }
 
@@ -430,8 +415,7 @@ static int32_t Script_SetHighlightTexture(lua_State* L) {
     }
 
     if (lua_type(L, 2) != LUA_TNIL) {
-        const char* name = button->GetName();
-        luaL_error(L, "Usage: %s:SetHighlightTexture(texture or \"texture\" or nil [, \"blendmode\")", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetHighlightTexture(texture or \"texture\" or nil [, \"blendmode\")", button->GetDisplayName());
         return 0;
     }
 
@@ -460,15 +444,14 @@ static int32_t Script_SetPushedTextOffset(lua_State* L) {
     CSimpleButton* button = static_cast<CSimpleButton*>(FrameScript_GetObjectThis(L, CSimpleButton::GetObjectType()));
 
     if (!lua_isnumber(L, 2) || !lua_isnumber(L, 3)) {
-        const char* name = button->GetName();
-        luaL_error(L, "Usage: %s:SetPushedTextOffset(x, y)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetPushedTextOffset(x, y)", button->GetDisplayName());
         return 0;
     }
 
     float x = lua_tonumber(L, 2);
-    x = NDCToDDCWidth(x / (CoordinateGetAspectCompensation() * 1024.0f));
+    x = UIToDDCWidth(x);
     float y = lua_tonumber(L, 3);
-    y = NDCToDDCWidth(y / (CoordinateGetAspectCompensation() * 1024.0f));
+    y = UIToDDCWidth(y);
 
     button->m_pushedTextOffset.x = x;
     button->m_pushedTextOffset.y = y;
@@ -482,8 +465,8 @@ static int32_t Script_GetPushedTextOffset(lua_State* L) {
     float x = button->m_pushedTextOffset.x;
     float y = button->m_pushedTextOffset.y;
 
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * x));
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * y));
+    lua_pushnumber(L, DDCToUIWidth(x));
+    lua_pushnumber(L, DDCToUIWidth(y));
     return 2;
 }
 
@@ -493,7 +476,7 @@ static int32_t Script_GetTextWidth(lua_State* L) {
     CSimpleButton* button = static_cast<CSimpleButton*>(FrameScript_GetObjectThis(L, CSimpleButton::GetObjectType()));
     float width = button->m_fontString ? button->m_fontString->GetWidth() : 0.0f;
 
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * width));
+    lua_pushnumber(L, DDCToUIWidth(width));
     return 1;
 }
 
@@ -503,7 +486,7 @@ static int32_t Script_GetTextHeight(lua_State* L) {
     CSimpleButton* button = static_cast<CSimpleButton*>(FrameScript_GetObjectThis(L, CSimpleButton::GetObjectType()));
     float height = button->m_fontString ? button->m_fontString->GetHeight() : 0.0f;
 
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * height));
+    lua_pushnumber(L, DDCToUIWidth(height));
     return 1;
 }
 

@@ -26,6 +26,7 @@
 #include "Engine/Source/lua-5.1/src/lua.h"
 #include "WoW/Source/Ui/TabardModelFrame.h"
 #include "Engine/Source/Tempest/cmath.h"
+#include "Engine/Source/Frame/Types.h"
 
 // STATIC: 0x00B2CDB0
 int32_t CSimpleColorSelect::s_metatable = LUA_NOREF;
@@ -276,7 +277,7 @@ void CSimpleColorSelect::SetColorWheelThumbTexture(CSimpleTexture* texture) {
     }
 
     if (texture) {
-        texture->SetFrame(this, 3, 1);
+        texture->SetFrame(this, DRAWLAYER_ARTWORK_OVERLAY, 1);
         texture->MarkFramePointsUnused();
     }
 
@@ -312,7 +313,7 @@ void CSimpleColorSelect::SetColorValueTexture(CSimpleTexture* texture) {
         maxColor.a = 0xFF;
 
         texture->SetVertexGradient(ORIENTATION_VERTICAL, minColor, maxColor);
-        texture->SetFrame(this, 2, 1);
+        texture->SetFrame(this, DRAWLAYER_ARTWORK, 1);
 
         if (valueTexture) {
             HandleClose(reinterpret_cast<HOBJECT>(valueTexture));
@@ -335,7 +336,7 @@ void CSimpleColorSelect::SetColorValueThumbTexture(CSimpleTexture* texture) {
     }
 
     if (texture) {
-        texture->SetFrame(this, 3, 1);
+        texture->SetFrame(this, DRAWLAYER_ARTWORK_OVERLAY, 1);
         texture->MarkFramePointsUnused();
     }
 
@@ -405,7 +406,7 @@ int32_t CSimpleColorSelect::SetColorWheelThumbTexture(const char* fileName) {
     }
 
     void* data = CSimpleTexture::Allocate(sizeof(CSimpleTexture));
-    CSimpleTexture* texture = data ? new (data) CSimpleTexture(nullptr, 2, 1) : nullptr;
+    CSimpleTexture* texture = data ? new (data) CSimpleTexture(nullptr, DRAWLAYER_ARTWORK, 1) : nullptr;
 
     if (!texture->SetTexture(fileName, 0, 0, CSimpleTexture::s_textureFilterMode, ImageMode_Normal)) {
         if (texture) {
@@ -428,7 +429,7 @@ int32_t CSimpleColorSelect::SetColorValueThumbTexture(const char* fileName) {
     }
 
     void* data = CSimpleTexture::Allocate(sizeof(CSimpleTexture));
-    CSimpleTexture* texture = data ? new (data) CSimpleTexture(nullptr, 2, 1) : nullptr;
+    CSimpleTexture* texture = data ? new (data) CSimpleTexture(nullptr, DRAWLAYER_ARTWORK, 1) : nullptr;
 
     if (!texture->SetTexture(fileName, 0, 0, CSimpleTexture::s_textureFilterMode, ImageMode_Normal)) {
         if (texture) {
@@ -481,7 +482,7 @@ void CSimpleColorSelect::SetColorWheelTexture(CSimpleTexture* texture) {
 
         HTEXTURE wheelTexture = TextureCreate(128, 128, GxTex_Argb8888, GxTex_Argb8888, CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &s_wheelTexels, EmblemTextureUpdate, "WheelTexture", 0);
         texture->SetTexture(wheelTexture);
-        texture->SetFrame(this, 2, 1);
+        texture->SetFrame(this, DRAWLAYER_ARTWORK, 1);
 
         if (wheelTexture) {
             HandleClose(reinterpret_cast<HOBJECT>(wheelTexture));

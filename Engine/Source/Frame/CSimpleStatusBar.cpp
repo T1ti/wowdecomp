@@ -17,6 +17,7 @@
 #include "Engine/Source/Tempest/CRect.h"
 #include "Engine/Source/lua-5.1/src/lauxlib.h"
 #include "Engine/Source/lua-5.1/src/lua.h"
+#include "Engine/Source/Frame/Types.h"
 
 // STATIC: 0x00B2CE18
 int32_t CSimpleStatusBar::s_metatable = LUA_NOREF;
@@ -260,7 +261,7 @@ int32_t CSimpleStatusBar::SetBarTexture(const char* texFile, uint32_t layer) {
     }
 
     void* data = CSimpleTexture::Allocate(sizeof(CSimpleTexture));
-    texture = data ? new (data) CSimpleTexture(nullptr, 2, 1) : nullptr;
+    texture = data ? new (data) CSimpleTexture(nullptr, DRAWLAYER_ARTWORK, 1) : nullptr;
 
     if (!texture->SetTexture(texFile, 0, 0, CSimpleTexture::s_textureFilterMode, ImageMode_Normal)) {
         if (texture) {
@@ -371,8 +372,7 @@ void CSimpleStatusBar::LoadXML(XMLNode* node, CStatus* status) {
             float maxValue = SStrToFloat(maxValueAttr);
 
             if (minValue < -1.0e12 || minValue > 1.0e12 || maxValue < -1.0e12 || maxValue > 1.0e12) {
-                const char* name = this->GetName();
-                status->Add(STATUS_ERROR, "Frame %s: Min or Max out of range", name ? name : "<unnamed>");
+                status->Add(STATUS_ERROR, "Frame %s: Min or Max out of range", this->GetDisplayName());
             } else if (maxValue - minValue > 1.0e12) {
                 status->Add(STATUS_ERROR, "Frame %s: Min and Max too far apart", this->GetDisplayName());
             } else {
@@ -397,8 +397,7 @@ void CSimpleStatusBar::LoadXML(XMLNode* node, CStatus* status) {
             this->m_orientation = orientation;
         } else {
             const char* nodeName = node->m_name.m_str;
-            const char* name = this->GetName();
-            status->Add(STATUS_WARNING, "Frame %s: Unknown orientation %s in element %s", name ? name : "<unnamed>", orientationAttr, nodeName);
+            status->Add(STATUS_WARNING, "Frame %s: Unknown orientation %s in element %s", this->GetDisplayName(), orientationAttr, nodeName);
         }
     }
 

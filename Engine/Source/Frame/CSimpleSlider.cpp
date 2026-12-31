@@ -20,6 +20,7 @@
 #include "Engine/Source/Tempest/CRect.h"
 #include "Engine/Source/lua-5.1/src/lauxlib.h"
 #include "Engine/Source/lua-5.1/src/lua.h"
+#include "Engine/Source/Frame/Types.h"
 
 // STATIC: 0x00B2CE88
 int32_t CSimpleSlider::s_metatable = LUA_NOREF;
@@ -229,10 +230,10 @@ int32_t CSimpleSlider::SetThumbTexture(const char* fileName) {
     }
 
     void* data = CSimpleTexture::Allocate(sizeof(CSimpleTexture));
-    CSimpleTexture* texture = data ? new (data) CSimpleTexture(nullptr, 2, 1) : nullptr;
+    CSimpleTexture* texture = data ? new (data) CSimpleTexture(nullptr, DRAWLAYER_ARTWORK, 1) : nullptr;
 
     if (texture->SetTexture(fileName, 0, 0, CSimpleTexture::s_textureFilterMode, ImageMode_Normal)) {
-        this->SetThumbTexture(texture, 3);
+        this->SetThumbTexture(texture, DRAWLAYER_ARTWORK_OVERLAY);
         return 1;
     }
 
@@ -420,8 +421,7 @@ void CSimpleSlider::LoadXML(XMLNode* node, CStatus* status) {
         if (StringToOrientation(orientationAttr, orientation)) {
             this->SetOrientation(orientation);
         } else {
-            const char* name = this->GetName();
-            status->Add(STATUS_WARNING, "Frame %s: Unknown orientation %s in element %s", name ? name : "<unnamed>", orientationAttr, node->m_name.m_str);
+            status->Add(STATUS_WARNING, "Frame %s: Unknown orientation %s in element %s", this->GetDisplayName(), orientationAttr, node->m_name.m_str);
         }
     }
 }

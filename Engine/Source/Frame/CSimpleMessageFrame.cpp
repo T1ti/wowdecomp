@@ -456,8 +456,7 @@ void CSimpleMessageFrame::LoadXML(XMLNode* node, CStatus* status) {
         if (font) {
             this->m_font->SetFontObject(font);
         } else {
-            const char* name = this->GetName();
-            status->Add(STATUS_WARNING, "%s %s: Couldn't find font object named %s", this->GetObjectTypeName(), name ? name : "<unnamed>", fontName);
+            status->Add(STATUS_WARNING, "%s %s: Couldn't find font object named %s", this->GetObjectTypeName(), this->GetDisplayName(), fontName);
         }
     }
 
@@ -503,8 +502,7 @@ void CSimpleMessageFrame::LoadXML(XMLNode* node, CStatus* status) {
         if (!SStrCmpI(child->m_name.m_str, "FontString", STORM_MAX_STR)) {
             if (this->m_font->m_fontObject) {
                 CSimpleFont* fontObject = this->m_font->m_fontObject;
-                const char* name = this->GetName();
-                status->Add(STATUS_WARNING, "%s: FontString element overriding font %s", name ? name : "<unnamed>", fontObject->GetName());
+                status->Add(STATUS_WARNING, "%s: FontString element overriding font %s", this->GetDisplayName(), fontObject->GetName());
             }
 
             this->m_font->LoadXML(child, status);

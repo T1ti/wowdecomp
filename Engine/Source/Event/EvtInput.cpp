@@ -141,7 +141,7 @@ void IEvtDispatchJoystickAxis(EvtContext* context, int32_t id, int32_t value, ui
     data.m_value = value < 0 ? -(value * -(1.0f / 32768.0f)) : value * (1.0f / 32767.0f);
     data.m_time = time;
 
-    IEvtQueueDispatch(context, EVENT_ID_19, &data);
+    IEvtQueueDispatch(context, EVENT_ID_JOYSTICK_AXIS, &data);
 }
 
 // VERIFY: 6364fe70 auto
@@ -319,7 +319,7 @@ void IEvtDispatchJoystickStick(EvtContext* context, int32_t id, int32_t x, int32
     data.m_y = stickY;
     data.m_time = time;
 
-    IEvtQueueDispatch(context, EVENT_ID_18, &data);
+    IEvtQueueDispatch(context, EVENT_ID_JOYSTICK_STICK, &data);
 }
 
 // VERIFY: 2eba42b1 auto
@@ -451,7 +451,7 @@ void IEvtDispatchInput(EvtContext* context, OSINPUT id, int32_t* param, int32_t*
             data.m_state = 1;
             data.m_time = param[3];
 
-            IEvtQueueDispatch(context, EVENT_ID_20, &data);
+            IEvtQueueDispatch(context, EVENT_ID_JOYSTICK_BUTTON_DOWN, &data);
             break;
         }
 
@@ -462,7 +462,7 @@ void IEvtDispatchInput(EvtContext* context, OSINPUT id, int32_t* param, int32_t*
             data.m_state = 0;
             data.m_time = param[3];
 
-            IEvtQueueDispatch(context, EVENT_ID_21, &data);
+            IEvtQueueDispatch(context, EVENT_ID_JOYSTICK_BUTTON_UP, &data);
             break;
         }
 
@@ -473,7 +473,7 @@ void IEvtDispatchInput(EvtContext* context, OSINPUT id, int32_t* param, int32_t*
             data.m_state = param[1];
             data.m_time = param[3];
 
-            IEvtQueueDispatch(context, EVENT_ID_22, &data);
+            IEvtQueueDispatch(context, EVENT_ID_JOYSTICK_HAT, &data);
             break;
         }
 

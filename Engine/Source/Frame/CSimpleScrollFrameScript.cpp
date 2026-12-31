@@ -30,8 +30,7 @@ static int32_t Script_SetScrollChild(lua_State* L) {
         lua_settop(L, -2);
 
         if (!child) {
-            const char* name = scrollFrame->GetName();
-            luaL_error(L, "%s:SetScrollChild(): Couldn't find 'this' in child object", name ? name : "<unnamed>");
+            luaL_error(L, "%s:SetScrollChild(): Couldn't find 'this' in child object", scrollFrame->GetDisplayName());
             return 0;
         }
 
@@ -42,8 +41,7 @@ static int32_t Script_SetScrollChild(lua_State* L) {
     }
 
     if (!child) {
-        const char* name = scrollFrame->GetName();
-        luaL_error(L, "%s:SetScrollChild(): Couldn't find frame named '%s'", name ? name : "<unnamed>", lua_tolstring(L, 2, nullptr));
+        luaL_error(L, "%s:SetScrollChild(): Couldn't find frame named '%s'", scrollFrame->GetDisplayName(), lua_tolstring(L, 2, nullptr));
         return 0;
     }
 
@@ -55,9 +53,7 @@ static int32_t Script_SetScrollChild(lua_State* L) {
 
     for (CSimpleFrame* frame = scrollFrame; frame; frame = frame->m_parent) {
         if (frame == child) {
-            const char* childName = child->GetName();
-            const char* name = scrollFrame->GetName();
-            luaL_error(L, "%s:SetScrollChild(): Would create a loop adding child %s", name ? name : "<unnamed>", childName ? childName : "<unnamed>");
+            luaL_error(L, "%s:SetScrollChild(): Would create a loop adding child %s", scrollFrame->GetDisplayName(), child->GetDisplayName());
             return 0;
         }
     }
@@ -94,12 +90,11 @@ static int32_t Script_SetHorizontalScroll(lua_State* L) {
 
     if (lua_isnumber(L, 2)) {
         float offset = static_cast<float>(lua_tonumber(L, 2));
-        scrollFrame->SetHorizontalScroll(NDCToDDCWidth(offset / (CoordinateGetAspectCompensation() * 1024.0f)));
+        scrollFrame->SetHorizontalScroll(UIToDDCWidth(offset));
         return 0;
     }
 
-    const char* name = scrollFrame->GetName();
-    luaL_error(L, "Usage: %s:SetHorizontalScroll(offset)", name ? name : "<unnamed>");
+    luaL_error(L, "Usage: %s:SetHorizontalScroll(offset)", scrollFrame->GetDisplayName());
     return 0;
 }
 
@@ -116,12 +111,11 @@ static int32_t Script_SetVerticalScroll(lua_State* L) {
 
     if (lua_isnumber(L, 2)) {
         float offset = static_cast<float>(lua_tonumber(L, 2));
-        scrollFrame->SetVerticalScroll(NDCToDDCWidth(offset / (CoordinateGetAspectCompensation() * 1024.0f)));
+        scrollFrame->SetVerticalScroll(UIToDDCWidth(offset));
         return 0;
     }
 
-    const char* name = scrollFrame->GetName();
-    luaL_error(L, "Usage: %s:SetVerticalScroll(offset)", name ? name : "<unnamed>");
+    luaL_error(L, "Usage: %s:SetVerticalScroll(offset)", scrollFrame->GetDisplayName());
     return 0;
 }
 
@@ -130,7 +124,7 @@ static int32_t Script_SetVerticalScroll(lua_State* L) {
 static int32_t Script_GetHorizontalScroll(lua_State* L) {
     CSimpleScrollFrame* scrollFrame = static_cast<CSimpleScrollFrame*>(FrameScript_GetObjectThis(L, CSimpleScrollFrame::GetObjectType()));
 
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * scrollFrame->m_scrollOffset.x));
+    lua_pushnumber(L, DDCToUIWidth(scrollFrame->m_scrollOffset.x));
     return 1;
 }
 
@@ -139,7 +133,7 @@ static int32_t Script_GetHorizontalScroll(lua_State* L) {
 static int32_t Script_GetVerticalScroll(lua_State* L) {
     CSimpleScrollFrame* scrollFrame = static_cast<CSimpleScrollFrame*>(FrameScript_GetObjectThis(L, CSimpleScrollFrame::GetObjectType()));
 
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * scrollFrame->m_scrollOffset.y));
+    lua_pushnumber(L, DDCToUIWidth(scrollFrame->m_scrollOffset.y));
     return 1;
 }
 
@@ -148,7 +142,7 @@ static int32_t Script_GetVerticalScroll(lua_State* L) {
 static int32_t Script_GetHorizontalScrollRange(lua_State* L) {
     CSimpleScrollFrame* scrollFrame = static_cast<CSimpleScrollFrame*>(FrameScript_GetObjectThis(L, CSimpleScrollFrame::GetObjectType()));
 
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * scrollFrame->m_scrollRange.x));
+    lua_pushnumber(L, DDCToUIWidth(scrollFrame->m_scrollRange.x));
     return 1;
 }
 
@@ -157,7 +151,7 @@ static int32_t Script_GetHorizontalScrollRange(lua_State* L) {
 static int32_t Script_GetVerticalScrollRange(lua_State* L) {
     CSimpleScrollFrame* scrollFrame = static_cast<CSimpleScrollFrame*>(FrameScript_GetObjectThis(L, CSimpleScrollFrame::GetObjectType()));
 
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * scrollFrame->m_scrollRange.y));
+    lua_pushnumber(L, DDCToUIWidth(scrollFrame->m_scrollRange.y));
     return 1;
 }
 

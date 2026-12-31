@@ -186,7 +186,7 @@ enum EVENTID {
     EVENT_ID_0 = 0,
     EVENT_ID_CHAR = 1,
     EVENT_ID_FOCUS = 2,
-    EVENT_ID_3 = 3,
+    EVENT_ID_CLOSE = 3,
     EVENT_ID_DESTROY = 4,
     EVENT_ID_UPDATE = 5,
     EVENT_ID_IDLE = 6,
@@ -201,11 +201,11 @@ enum EVENTID {
     EVENT_ID_MOUSEUP = 15,
     EVENT_ID_MOUSEMODE_CHANGED = 16,
     EVENT_ID_MOUSEWHEEL = 17,
-    EVENT_ID_18 = 18,
-    EVENT_ID_19 = 19,
-    EVENT_ID_20 = 20,
-    EVENT_ID_21 = 21,
-    EVENT_ID_22 = 22,
+    EVENT_ID_JOYSTICK_STICK = 18,
+    EVENT_ID_JOYSTICK_AXIS = 19,
+    EVENT_ID_JOYSTICK_BUTTON_DOWN = 20,
+    EVENT_ID_JOYSTICK_BUTTON_UP = 21,
+    EVENT_ID_JOYSTICK_HAT = 22,
     EVENT_ID_PAINT = 23,
     EVENT_ID_NET_DATA = 24,
     EVENT_ID_NET_CONNECT = 25,
@@ -223,7 +223,6 @@ enum EVENTID {
 
     // Unused 0.5.3 names/values; not mapped to the current 3.3.5 placeholder IDs.
     // EVENT_ID_CAPTURECHANGED = 0,
-    // EVENT_ID_CLOSE = 3,
     // EVENT_ID_CONSOLE_INPUT = 23,
     // EVENT_ID_ENGINENET = 24,
     // EVENT_ID_BATTLENET = 25,
@@ -305,6 +304,14 @@ struct EVENT_DATA_MOUSE {
 struct EVENT_DATA_SIZE {
     /* 0000 */ int32_t w;
     /* 0004 */ int32_t h;
+};
+
+// Which fields a handler must share with the ones given to be unregistered (inferred names).
+enum EVENT_UNREGISTER_FLAGS : uint32_t {
+    EVENT_UNREGISTER_MATCH_ID = 0x1,
+    EVENT_UNREGISTER_MATCH_HANDLER = 0x2,
+    EVENT_UNREGISTER_MATCH_PARAM = 0x4,
+    EVENT_UNREGISTER_MATCH_ALL = 0xFFFFFFFF,
 };
 
 #endif
