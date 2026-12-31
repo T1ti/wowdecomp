@@ -482,12 +482,13 @@ SI2_RESULT SI2::PlaySoundFile(const char* filename, SI2_SOUND_GROUP group) {
     sound->Create2D(filename, group != SI2_SOUND_GROUP_SCRIPT_SOUND, nullptr, nullptr, false, false, 0, group != SI2_SOUND_GROUP_SCRIPT_MUSIC ? SE2_PRIORITY_DEFAULT : SI2_PRIORITY_ZONE, 0xFFFFFFFF);
     sound->SetChannelGroup(SI2::s_channelGroupNames[group], true);
 
-    SI2SoundUserData* userData = new (SMemAlloc(sizeof(SI2SoundUserData), __FILE__, __LINE__, 0)) SI2SoundUserData();
+    SI2SoundUserData* pUserData = new (SMemAlloc(sizeof(SI2SoundUserData), __FILE__, __LINE__, 0)) SI2SoundUserData();
+    STORM_ASSERT(pUserData);
 
-    if (userData) {
-        userData->m_name = group != SI2_SOUND_GROUP_SCRIPT_SOUND ? "<SCRIPT MUSIC>" : "<SCRIPT SOUND>";
-        userData->m_soundKitId = 0;
-        sound->SetUserData(userData);
+    if (pUserData) {
+        pUserData->m_name = group != SI2_SOUND_GROUP_SCRIPT_SOUND ? "<SCRIPT MUSIC>" : "<SCRIPT SOUND>";
+        pUserData->m_soundKitId = 0;
+        sound->SetUserData(pUserData);
     }
 
     sound->SetVolume(1.0f);

@@ -58,55 +58,55 @@ float GetMedian(const float* values) {
 // VERIFY: a7dc208a auto
 // OFFSET: 0x00897690
 float SPIRIT_IP_MR_V3_NAME_113(const SPIRIT_IPMR_UNK114* state) {
-    float gain = GetMedian(state->unk_0028);
+    float gain = GetMedian(state->m_pitchGainHistory);
 
-    if (state->unk_003C < gain) {
-        gain = state->unk_003C;
+    if (state->m_lastPitchGain < gain) {
+        gain = state->m_lastPitchGain;
     }
 
-    return s_ipmrTableB23358[state->unk_005A] * gain;
+    return s_ipmrTableB23358[state->m_lossState] * gain;
 }
 
 // VERIFY: cd331a0f manual
 // OFFSET: 0x008976E0
 void SPIRIT_IP_MR_V3_NAME_63(SPIRIT_IPMR_UNK114* state, SPIRIT_IPMR_SUBFRAME* subframe, SPIRIT_IPMR_TRACK* track) {
     if (subframe) {
-        if (state->unk_0058 < 143) {
-            state->unk_0058++;
+        if (state->m_lastLag < 143) {
+            state->m_lastLag++;
         }
 
-        subframe->unk_0000 = state->unk_0058;
-        subframe->unk_0002 = 0;
-        float gain = GetMedian(state->unk_0028);
+        subframe->m_lag = state->m_lastLag;
+        subframe->m_fraction = 0;
+        float gain = GetMedian(state->m_pitchGainHistory);
 
-        if (state->unk_003C < gain) {
-            gain = state->unk_003C;
+        if (state->m_lastPitchGain < gain) {
+            gain = state->m_lastPitchGain;
         }
 
-        subframe->unk_0004 = s_ipmrTableB23358[state->unk_005A] * gain;
+        subframe->m_gain = s_ipmrTableB23358[state->m_lossState] * gain;
     }
 
     if (track) {
-        float gain = GetMedian(state->unk_0040);
+        float gain = GetMedian(state->m_codeGainHistory);
 
-        if (state->unk_0054 < gain) {
-            gain = state->unk_0054;
+        if (state->m_lastCodeGain < gain) {
+            gain = state->m_lastCodeGain;
         }
 
-        gain = s_ipmrTableB23374[state->unk_005A] * gain;
+        gain = s_ipmrTableB23374[state->m_lossState] * gain;
 
         if (gain < 25.0) {
             gain = 25.0f;
         }
 
-        track->unk_0000 = 5;
+        track->m_pulseCount = 5;
         int32_t negative = 1;
 
-        for (int32_t i = 0; i < track->unk_0000; i++) {
-            state->unk_0060 = 214013 * state->unk_0060 + 2531011;
+        for (int32_t i = 0; i < track->m_pulseCount; i++) {
+            state->m_seed = 214013 * state->m_seed + 2531011;
             negative = !negative;
-            track->unk_0018[i] = static_cast<int16_t>(39 * ((state->unk_0060 >> 16) & 0x7FFF) / 32767);
-            track->unk_0004[i] = negative ? -gain : gain;
+            track->m_positions[i] = static_cast<int16_t>(39 * ((state->m_seed >> 16) & 0x7FFF) / 32767);
+            track->m_amplitudes[i] = negative ? -gain : gain;
         }
     }
 }
@@ -118,21 +118,21 @@ void SPIRIT_IP_MR_V3_UpdateGainHistory(int16_t lost, SPIRIT_IPMR_UNK114* state, 
         return;
     }
 
-    state->unk_0058 = subframe->unk_0000;
+    state->m_lastLag = subframe->m_lag;
 
     if (!lost) {
-        state->unk_003C = subframe->unk_0004;
+        state->m_lastPitchGain = subframe->m_gain;
     }
 
-    state->unk_0028[0] = state->unk_0028[1];
-    state->unk_0028[1] = state->unk_0028[2];
-    state->unk_0028[2] = state->unk_0028[3];
-    state->unk_0028[3] = state->unk_0028[4];
-    state->unk_0028[4] = subframe->unk_0004;
+    state->m_pitchGainHistory[0] = state->m_pitchGainHistory[1];
+    state->m_pitchGainHistory[1] = state->m_pitchGainHistory[2];
+    state->m_pitchGainHistory[2] = state->m_pitchGainHistory[3];
+    state->m_pitchGainHistory[3] = state->m_pitchGainHistory[4];
+    state->m_pitchGainHistory[4] = subframe->m_gain;
 
-    if (state->unk_003C > 1.0f) {
-        state->unk_003C = 1.0f;
-        state->unk_0028[4] = 1.0f;
+    if (state->m_lastPitchGain > 1.0f) {
+        state->m_lastPitchGain = 1.0f;
+        state->m_pitchGainHistory[4] = 1.0f;
     }
 }
 

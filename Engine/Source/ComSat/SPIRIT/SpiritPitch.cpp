@@ -404,27 +404,27 @@ void SPIRIT_IP_MR_V3_SearchClosedLoopPitch(int16_t open, int16_t* previous, SPIR
     if (h) {
         if (!mode) {
             if (lag <= 85) {
-                subframe->unk_0008 = static_cast<int16_t>(3 * lag + fraction - 58);
+                subframe->m_lagIndex = static_cast<int16_t>(3 * lag + fraction - 58);
             } else {
-                subframe->unk_0008 = lag + 112;
+                subframe->m_lagIndex = lag + 112;
             }
         } else if (mode == 1) {
-            subframe->unk_0008 = static_cast<int16_t>(3 * (lag - low) + fraction + 2);
+            subframe->m_lagIndex = static_cast<int16_t>(3 * (lag - low) + fraction + 2);
         } else {
-            subframe->unk_0008 = static_cast<int16_t>(3 * (lag - low) + fraction + 1);
+            subframe->m_lagIndex = static_cast<int16_t>(3 * (lag - low) + fraction + 1);
         }
     }
 
     *previous = lag;
-    subframe->unk_0002 = fraction;
-    subframe->unk_0000 = lag;
+    subframe->m_fraction = fraction;
+    subframe->m_lag = lag;
 }
 
 // VERIFY: 9c76d169 manual
 // OFFSET: 0x0089FAE0
 void SPIRIT_IP_MR_V3_NAME_14(int16_t* previous, int16_t open, SPIRIT_IPMR_SUBFRAME* subframe, const float* h, float* excitation, float* target, int16_t mode) {
     SPIRIT_IP_MR_V3_SearchClosedLoopPitch(open, previous, subframe, excitation, target, h, mode);
-    SPIRIT_IP_MR_V3_NAME_79(excitation, subframe->unk_0000, subframe->unk_0002);
+    SPIRIT_IP_MR_V3_NAME_79(excitation, subframe->m_lag, subframe->m_fraction);
     float filtered[40];
 
     for (int16_t n = 0; n < 40; n++) {
@@ -445,8 +445,8 @@ void SPIRIT_IP_MR_V3_NAME_14(int16_t* previous, int16_t open, SPIRIT_IPMR_SUBFRA
     }
 
     int16_t index = SPIRIT_IP_MR_V3_QuantizePitchGain(&gain);
-    subframe->unk_0004 = gain;
-    subframe->unk_000A = index;
+    subframe->m_gain = gain;
+    subframe->m_gainIndex = index;
 
     for (int32_t i = 0; i < 40; i++) {
         target[i] = target[i] - filtered[i] * gain;
@@ -458,7 +458,7 @@ void SPIRIT_IP_MR_V3_NAME_14(int16_t* previous, int16_t open, SPIRIT_IPMR_SUBFRA
 // OFFSET: 0x0089FCF0
 void SPIRIT_IP_MR_V3_NAME_15(int16_t* previous, int16_t open, SPIRIT_IPMR_SUBFRAME* subframe, float* excitation, const float* target, int16_t mode) {
     SPIRIT_IP_MR_V3_SearchClosedLoopPitch(open, previous, subframe, excitation, target, nullptr, mode);
-    SPIRIT_IP_MR_V3_NAME_79(excitation, subframe->unk_0000, subframe->unk_0002);
+    SPIRIT_IP_MR_V3_NAME_79(excitation, subframe->m_lag, subframe->m_fraction);
     double cross = SPIRIT_IP_MR_V3_NAME_42(target, excitation, 40);
     float gain = static_cast<float>(cross / (SPIRIT_IP_MR_V3_NAME_42(excitation, excitation, 40) + static_cast<double>(0.01f)));
 
@@ -467,7 +467,7 @@ void SPIRIT_IP_MR_V3_NAME_15(int16_t* previous, int16_t open, SPIRIT_IPMR_SUBFRA
     }
 
     gain = static_cast<float>(sqrt(gain));
-    subframe->unk_0004 = gain;
+    subframe->m_gain = gain;
     SPIRIT_IP_MR_V3_NAME_248(excitation, gain);
 }
 

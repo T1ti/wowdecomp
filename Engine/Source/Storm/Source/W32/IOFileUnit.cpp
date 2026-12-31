@@ -10,6 +10,8 @@
 
 namespace Storm {
 
+static const uint32_t k_alignedBufferSize = 0x100000;
+
 // VERIFY: 691f0e24 auto
 // OFFSET: 0x00779C30
 static HANDLE OpenFileHandle(const IOFileParam* param) {
@@ -17,10 +19,10 @@ static HANDLE OpenFileHandle(const IOFileParam* param) {
 
     if (g_opt.unicodeenabled) {
         WCHAR widename[MAX_PATH];
-        SUniConvertUTF8to16(reinterpret_cast<uint16_t*>(widename), MAX_PATH, param->m_name, STORM_MAX_STR, nullptr, nullptr);
-        handle = CreateFileW(widename, param->m_access, param->m_share, nullptr, param->m_creation, param->m_flags, nullptr);
+        SUniConvertUTF8to16(reinterpret_cast<uint16_t*>(widename), MAX_PATH, param->ioPath, STORM_MAX_STR, nullptr, nullptr);
+        handle = CreateFileW(widename, param->ioDesiredAccess, param->m_share, nullptr, param->m_creation, param->m_flags, nullptr);
     } else {
-        handle = CreateFileA(param->m_name, param->m_access, param->m_share, nullptr, param->m_creation, param->m_flags, nullptr);
+        handle = CreateFileA(param->ioPath, param->ioDesiredAccess, param->m_share, nullptr, param->m_creation, param->m_flags, nullptr);
     }
 
     return handle != INVALID_HANDLE_VALUE ? handle : nullptr;
@@ -75,7 +77,7 @@ void IOUnit::Release() {
 
 // INLINED
 IOWin32FileUnit::IOWin32FileUnit(void* handle) {
-    this->m_handle = handle;
+    this->m_file = handle;
     this->m_position = -1;
     this->Seek(0);
 }
@@ -86,7 +88,7 @@ bool IOWin32FileUnit::Seek(int64_t offset) {
     if (this->m_position != offset) {
         LONG high = static_cast<LONG>(offset >> 32);
 
-        if (SetFilePointer(this->m_handle, static_cast<LONG>(offset), &high, FILE_BEGIN) == INVALID_SET_FILE_POINTER) {
+        if (SetFilePointer(this->m_file, static_cast<LONG>(offset), &high, FILE_BEGIN) == INVALID_SET_FILE_POINTER) {
             this->m_position = -1;
             return false;
         }
@@ -115,7 +117,7 @@ bool IOWin32FileUnit::Read(void* buffer, int64_t offset, uint32_t count, uint32_
             return false;
         }
 
-        BOOL result = ReadFile(this->m_handle, buffer, count, reinterpret_cast<LPDWORD>(bytesRead), nullptr);
+        BOOL result = ReadFile(this->m_file, buffer, count, reinterpret_cast<LPDWORD>(bytesRead), nullptr);
         this->m_position = offset + *bytesRead;
 
         if (result) {
@@ -138,7 +140,7 @@ bool IOWin32FileUnit::Write(const void* buffer, int64_t offset, uint32_t count) 
         return false;
     }
 
-    if (WriteFile(this->m_handle, buffer, count, &written, nullptr) && written == count) {
+    if (WriteFile(this->m_file, buffer, count, &written, nullptr) && written == count) {
         this->m_position = offset + written;
         return true;
     }
@@ -151,14 +153,14 @@ bool IOWin32FileUnit::Write(const void* buffer, int64_t offset, uint32_t count) 
 // VERIFY: 258aaf32 manual
 // OFFSET: 0x00779E90
 bool IOWin32FileUnit::Flush() {
-    return FlushFileBuffers(this->m_handle) != 0;
+    return FlushFileBuffers(this->m_file) != 0;
 }
 
 // VERIFY: da06c8e1 auto
 // OFFSET: 0x00779EB0
 bool IOWin32FileUnit::GetFileSize(int64_t* size) {
     DWORD high;
-    DWORD low = ::GetFileSize(this->m_handle, &high);
+    DWORD low = ::GetFileSize(this->m_file, &high);
 
     if (low == INVALID_FILE_SIZE && GetLastError()) {
         *size = 0;
@@ -177,19 +179,19 @@ bool IOWin32FileUnit::SetFileSize(int64_t size) {
         return false;
     }
 
-    return SetEndOfFile(this->m_handle) != 0;
+    return SetEndOfFile(this->m_file) != 0;
 }
 
 // VERIFY: 58328fc2 auto
 // OFFSET: 0x008C32F0
 void* IOWin32FileUnit::Win32Handle() {
-    return this->m_handle;
+    return this->m_file;
 }
 
 // VERIFY: 14b234bb manual
 // OFFSET: 0x00779FB0
 bool IOUnbufferedFileUnit::Read(void* buffer, int64_t offset, uint32_t count, uint32_t* bytesRead) {
-    if (!(this->m_alignMask & reinterpret_cast<uintptr_t>(buffer)) && !(this->m_alignMask & count)) {
+    if (!(this->m_requiredAlignment & reinterpret_cast<uintptr_t>(buffer)) && !(this->m_requiredAlignment & count)) {
         return this->m_unit->Read(buffer, offset, count, bytesRead);
     }
 
@@ -201,21 +203,23 @@ bool IOUnbufferedFileUnit::Read(void* buffer, int64_t offset, uint32_t count, ui
     bool result = true;
 
     while (count) {
-        uint32_t chunk = count >= 0x100000 ? 0x100000 : count;
-        uint32_t size = chunk;
+        uint32_t chunk = count >= k_alignedBufferSize ? k_alignedBufferSize : count;
+        uint32_t readAmount = chunk;
 
-        if (chunk & this->m_alignMask) {
-            size = (this->m_alignMask + chunk) & ~this->m_alignMask;
+        if (chunk & this->m_requiredAlignment) {
+            readAmount = (this->m_requiredAlignment + chunk) & ~this->m_requiredAlignment;
         }
 
+        STORM_ASSERT(readAmount <= k_alignedBufferSize);
+
         uint32_t read;
-        result = this->m_unit->Read(this->m_buffer, offset, size, &read);
+        result = this->m_unit->Read(this->m_buffer, offset, readAmount, &read);
 
         if (!result) {
             break;
         }
 
-        read = size < chunk ? size : chunk;
+        read = readAmount < chunk ? readAmount : chunk;
         memcpy(buffer, this->m_buffer, read);
         buffer = static_cast<uint8_t*>(buffer) + read;
         offset += read;
@@ -239,7 +243,7 @@ bool IOUnbufferedFileUnit::Read(void* buffer, int64_t offset, uint32_t count, ui
 // VERIFY: 4f575842 manual
 // OFFSET: 0x0077A0C0
 bool IOUnbufferedFileUnit::Write(const void* buffer, int64_t offset, uint32_t count) {
-    if (!(this->m_alignMask & reinterpret_cast<uintptr_t>(buffer)) && !(this->m_alignMask & count)) {
+    if (!(this->m_requiredAlignment & reinterpret_cast<uintptr_t>(buffer)) && !(this->m_requiredAlignment & count)) {
         return this->m_unit->Write(buffer, offset, count);
     }
 
@@ -250,17 +254,19 @@ bool IOUnbufferedFileUnit::Write(const void* buffer, int64_t offset, uint32_t co
     bool result = true;
 
     while (count) {
-        uint32_t chunk = count >= 0x100000 ? 0x100000 : count;
+        uint32_t chunk = count >= k_alignedBufferSize ? k_alignedBufferSize : count;
         memcpy(this->m_buffer, buffer, chunk);
         buffer = static_cast<const uint8_t*>(buffer) + chunk;
 
-        uint32_t size = chunk;
+        uint32_t writeAmount = chunk;
 
-        if (chunk & this->m_alignMask) {
-            size = (this->m_alignMask + chunk) & ~this->m_alignMask;
+        if (chunk & this->m_requiredAlignment) {
+            writeAmount = (this->m_requiredAlignment + chunk) & ~this->m_requiredAlignment;
         }
 
-        result = this->m_unit->Write(this->m_buffer, offset, size);
+        STORM_ASSERT(writeAmount <= k_alignedBufferSize);
+
+        result = this->m_unit->Write(this->m_buffer, offset, writeAmount);
 
         if (!result) {
             break;
@@ -288,7 +294,7 @@ bool IOUnbufferedFileUnit::Flush() {
 bool IOUnbufferedFileUnit::SetFileSize(int64_t size) {
     this->m_size = size;
 
-    return this->m_unit->SetFileSize((size + this->m_alignMask) & ~this->m_alignMask);
+    return this->m_unit->SetFileSize((size + this->m_requiredAlignment) & ~this->m_requiredAlignment);
 }
 
 // VERIFY: 710d0107 auto
@@ -307,8 +313,10 @@ IOUnit::~IOUnit() {
 // VERIFY: 95180380 manual
 // OFFSET: 0x0077A230
 IOWin32FileUnit::~IOWin32FileUnit() {
-    CloseHandle(this->m_handle);
-    this->m_handle = nullptr;
+    STORM_ASSERT(m_file != 0);
+
+    CloseHandle(this->m_file);
+    this->m_file = nullptr;
 }
 
 // VERIFY: 2e94c18b manual
@@ -316,9 +324,12 @@ IOWin32FileUnit::~IOWin32FileUnit() {
 IOUnbufferedFileUnit::IOUnbufferedFileUnit(void* handle, const IOFileParam* param) {
     this->m_unit = new IOWin32FileUnit(handle);
     this->m_size = 0;
-    this->m_unit->GetFileSize(&this->m_size);
-    SStrCopy(this->m_path, param->m_name, sizeof(this->m_path));
-    this->m_buffer = VirtualAlloc(nullptr, 0x100000, MEM_COMMIT, PAGE_READWRITE);
+
+    bool success = this->m_unit->GetFileSize(&this->m_size);
+    STORM_ASSERT(success);
+
+    SStrCopy(this->m_path, param->ioPath, sizeof(this->m_path));
+    this->m_buffer = VirtualAlloc(nullptr, k_alignedBufferSize, MEM_COMMIT, PAGE_READWRITE);
 
     char rootPath[MAX_PATH];
     SStrCopy(rootPath, this->m_path, OsPathGetRootChars(this->m_path) + 1);
@@ -329,9 +340,10 @@ IOUnbufferedFileUnit::IOUnbufferedFileUnit(void* handle, const IOFileParam* para
     DWORD totalClusters;
 
     if (!GetDiskFreeSpaceA(rootPath, &sectorsPerCluster, &bytesPerSector, &freeClusters, &totalClusters) || ((bytesPerSector - 1) & bytesPerSector)) {
-        this->m_alignMask = 0xFFFF;
+        this->m_requiredAlignment = 0xFFFF;
     } else {
-        this->m_alignMask = bytesPerSector - 1;
+        this->m_requiredAlignment = bytesPerSector - 1;
+        STORM_ASSERT_INT(m_requiredAlignment <= 65535, m_requiredAlignment);
     }
 }
 
@@ -369,6 +381,7 @@ IOWin32FileUnit* IOWin32FileUnit::Open(const IOFileParam* param) {
 // OFFSET: 0x0077A450
 IOUnit* IOFileUnit::Create(const IOFileParam& param, IOUnit* next) {
     if (next) {
+        STORM_ASSERT(!"IOFileUnit::Create: The File unit should be the last item in the IO chain.");
         return nullptr;
     }
 
@@ -382,15 +395,16 @@ IOUnit* IOFileUnit::Create(const IOFileParam& param, IOUnit* next) {
 // VERIFY: 3f8b0bf0 manual
 // OFFSET: [0x0077A480, 0x0077A530]
 IOUnbufferedFileUnit::~IOUnbufferedFileUnit() {
-    VirtualFree(this->m_buffer, 0, MEM_RELEASE);
+    BOOL freedVirtualBuffer = VirtualFree(this->m_buffer, 0, MEM_RELEASE);
+    STORM_ASSERT(freedVirtualBuffer);
 
     if (this->m_unit) {
         delete this->m_unit;
     }
 
     IOFileParam param;
-    param.m_name = this->m_path;
-    param.m_access = GENERIC_WRITE;
+    param.ioPath = this->m_path;
+    param.ioDesiredAccess = GENERIC_WRITE;
     param.m_share = FILE_SHARE_READ;
     param.m_creation = OPEN_EXISTING;
     param.m_flags = FILE_ATTRIBUTE_NORMAL;

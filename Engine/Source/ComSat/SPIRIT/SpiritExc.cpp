@@ -9,24 +9,24 @@ extern "C" {
 int32_t SPIRIT_IP_MR_V3_NAME_37(float* lsp, const int32_t* indices, int16_t lost, float* lsf, const float* previous, const SPIRIT_IPMR_TABLES* tables) {
     if (lost) {
         for (int32_t i = 0; i < 10; i++) {
-            lsf[i] = static_cast<float>(lsf[i] * static_cast<double>(0.9f) + tables->unk_B7C0[i] * static_cast<double>(0.100000024f));
+            lsf[i] = static_cast<float>(lsf[i] * static_cast<double>(0.9f) + tables->m_lsfMean[i] * static_cast<double>(0.100000024f));
         }
     } else if (previous) {
-        SPIRIT_IP_MR_V3_NAME_190(lsf, tables->unk_B850);
+        SPIRIT_IP_MR_V3_NAME_190(lsf, tables->m_predictiveLsfMean);
         SPIRIT_IP_MR_V3_NAME_216(previous, lsp);
         const float* codebook;
 
         if (indices[3]) {
-            codebook = tables->unk_4600;
+            codebook = tables->m_predictiveCodebook1;
 
             for (int32_t i = 0; i < 10; i++) {
-                lsf[i] = (lsp[i] - tables->unk_B850[i]) * tables->unk_B7F0[i] + lsf[i];
+                lsf[i] = (lsp[i] - tables->m_predictiveLsfMean[i]) * tables->m_lsfPredictor1[i] + lsf[i];
             }
         } else {
-            codebook = tables->unk_7800;
+            codebook = tables->m_predictiveCodebook0;
 
             for (int32_t i = 0; i < 10; i++) {
-                lsf[i] = (lsp[i] - tables->unk_B850[i]) * tables->unk_B820[i] + lsf[i];
+                lsf[i] = (lsp[i] - tables->m_predictiveLsfMean[i]) * tables->m_lsfPredictor0[i] + lsf[i];
             }
         }
 
@@ -40,8 +40,8 @@ int32_t SPIRIT_IP_MR_V3_NAME_37(float* lsp, const int32_t* indices, int16_t lost
             codebook += 10 * s_ipmrTableB23758[s];
         }
     } else {
-        SPIRIT_IP_MR_V3_NAME_190(lsf, tables->unk_B7C0);
-        const float* codebook = tables->unk_0000;
+        SPIRIT_IP_MR_V3_NAME_190(lsf, tables->m_lsfMean);
+        const float* codebook = tables->m_lsfCodebook;
 
         for (int32_t s = 0; s < 4; s++) {
             const float* vector = &codebook[10 * indices[s]];
@@ -93,15 +93,15 @@ void SPIRIT_IP_MR_V3_NAME_146(const float* excitation, float* residual, const fl
     SPIRIT_IP_MR_V3_NAME_137(excitation, residual, a);
     SPIRIT_IP_MR_V3_NAME_148(residual, synthesized, a, memory + 10, 0);
     SPIRIT_IP_MR_V3_NAME_190(saved, memory + 10);
-    SPIRIT_IP_MR_V3_NAME_137(synthesized, tracks->unk_00CC, weighted);
-    SPIRIT_IP_MR_V3_NAME_148(tracks->unk_00CC, out, weighted + 10, memory + 20, 0);
+    SPIRIT_IP_MR_V3_NAME_137(synthesized, tracks->m_zeroInputResponse, weighted);
+    SPIRIT_IP_MR_V3_NAME_148(tracks->m_zeroInputResponse, out, weighted + 10, memory + 20, 0);
 
     for (int16_t t = 0; t < count; t++) {
         SPIRIT_IP_MR_V3_NAME_190(saved, memory);
         SPIRIT_IP_MR_V3_NAME_390(synthesized, a, memory);
         SPIRIT_IP_MR_V3_NAME_190(saved, memory + 10);
-        SPIRIT_IP_MR_V3_NAME_137(synthesized, tracks->unk_00CC, weighted);
-        SPIRIT_IP_MR_V3_NAME_148(tracks->unk_00CC, tracks->unk_00CC, weighted + 10, memory + 20, 0);
+        SPIRIT_IP_MR_V3_NAME_137(synthesized, tracks->m_zeroInputResponse, weighted);
+        SPIRIT_IP_MR_V3_NAME_148(tracks->m_zeroInputResponse, tracks->m_zeroInputResponse, weighted + 10, memory + 20, 0);
         memory += 30;
         tracks++;
     }
@@ -136,18 +136,18 @@ void SPIRIT_IP_MR_V3_SortPulses(int16_t count, SPIRIT_IPMR_TRACK* tracks) {
     for (int32_t t = 0; t < count; t++) {
         SPIRIT_IPMR_TRACK* track = &tracks[t];
 
-        for (int16_t i = track->unk_0000 - 2; i >= 0; i--) {
+        for (int16_t i = track->m_pulseCount - 2; i >= 0; i--) {
             int16_t best = i;
 
-            for (int16_t j = i + 1; j < track->unk_0000; j++) {
-                int16_t position = track->unk_0018[j];
+            for (int16_t j = i + 1; j < track->m_pulseCount; j++) {
+                int16_t position = track->m_positions[j];
 
-                if (track->unk_0018[best] > position) {
-                    float amplitude = track->unk_0004[j];
-                    track->unk_0018[j] = track->unk_0018[best];
-                    track->unk_0004[j] = track->unk_0004[best];
-                    track->unk_0018[best] = position;
-                    track->unk_0004[best] = amplitude;
+                if (track->m_positions[best] > position) {
+                    float amplitude = track->m_amplitudes[j];
+                    track->m_positions[j] = track->m_positions[best];
+                    track->m_amplitudes[j] = track->m_amplitudes[best];
+                    track->m_positions[best] = position;
+                    track->m_amplitudes[best] = amplitude;
                     best = j;
                 }
             }
@@ -162,8 +162,8 @@ void SPIRIT_IP_MR_V3_EncodePulsePositions(SPIRIT_IPMR_TRACK* tracks, int16_t cou
 
     for (int16_t t = 0; t < count; t++) {
         SPIRIT_IPMR_TRACK* track = &tracks[t];
-        track->unk_0024 = 0;
-        track->unk_002A = 0;
+        track->m_positionCode = 0;
+        track->m_signs = 0;
 
         if (t >= 6) {
             for (int32_t i = 0; i < 40; i++) {
@@ -171,26 +171,26 @@ void SPIRIT_IP_MR_V3_EncodePulsePositions(SPIRIT_IPMR_TRACK* tracks, int16_t cou
             }
         }
 
-        for (int16_t k = track->unk_0000 - 1; k >= 0; k--) {
-            int16_t position = track->unk_0018[k];
+        for (int16_t k = track->m_pulseCount - 1; k >= 0; k--) {
+            int16_t position = track->m_positions[k];
             int16_t index = position - taken[position];
-            track->unk_0024 += tables->unk_B8AC[index][k];
-            track->unk_002A = static_cast<int16_t>(track->unk_002A * 2);
+            track->m_positionCode += tables->m_combinations[index][k];
+            track->m_signs = static_cast<int16_t>(track->m_signs * 2);
 
-            if (track->unk_0004[k] < 0.0f) {
-                track->unk_002A++;
+            if (track->m_amplitudes[k] < 0.0f) {
+                track->m_signs++;
             }
         }
 
-        for (int16_t i = 1; i < track->unk_0000; i++) {
-            for (int16_t q = track->unk_0018[i - 1]; q < track->unk_0018[i]; q++) {
+        for (int16_t i = 1; i < track->m_pulseCount; i++) {
+            for (int16_t q = track->m_positions[i - 1]; q < track->m_positions[i]; q++) {
                 taken[q] += i;
             }
         }
 
-        int16_t pulses = track->unk_0000;
+        int16_t pulses = track->m_pulseCount;
 
-        for (int16_t q = track->unk_0018[pulses - 1]; q < 40; q++) {
+        for (int16_t q = track->m_positions[pulses - 1]; q < 40; q++) {
             taken[q] += pulses;
         }
     }
@@ -204,8 +204,8 @@ void SPIRIT_IP_MR_V3_NAME_35(const SPIRIT_IPMR_TRACK* tracks, int16_t first, int
     for (int16_t t = first; t <= last; t++) {
         const SPIRIT_IPMR_TRACK* track = &tracks[t];
 
-        for (int16_t i = 0; i < track->unk_0000; i++) {
-            out[track->unk_0018[i]] = track->unk_0004[i] + out[track->unk_0018[i]];
+        for (int16_t i = 0; i < track->m_pulseCount; i++) {
+            out[track->m_positions[i]] = track->m_amplitudes[i] + out[track->m_positions[i]];
         }
     }
 }

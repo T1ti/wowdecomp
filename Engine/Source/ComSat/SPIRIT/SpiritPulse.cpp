@@ -43,13 +43,13 @@ void SPIRIT_IP_MR_V3_NAME_109(int16_t mode, const SPIRIT_IPMR_TRACK* tracks, int
         const SPIRIT_IPMR_TRACK* track = &tracks[t];
         float pulse[40];
         SPIRIT_IP_MR_V3_NAME_191(pulse, shape);
-        float gain = track->unk_0004[0];
+        float gain = track->m_amplitudes[0];
         SPIRIT_IP_MR_V3_NAME_248(pulse, gain);
 
-        for (int16_t i = 0; i < track->unk_0000; i++) {
-            int32_t position = track->unk_0018[i];
+        for (int16_t i = 0; i < track->m_pulseCount; i++) {
+            int32_t position = track->m_positions[i];
 
-            if (track->unk_0004[i] == gain) {
+            if (track->m_amplitudes[i] == gain) {
                 SPIRIT_IP_MR_V3_NAME_179(&out[position], pulse, 40 - position);
                 SPIRIT_IP_MR_V3_NAME_179(out, &pulse[40 - position], position);
             } else {
@@ -66,15 +66,15 @@ void SPIRIT_IP_MR_V3_NAME_156(float* excitation, const float* target, const floa
     float synthesized[40];
     float pulses[40];
 
-    for (int16_t i = 0; i < tracks->unk_0000; i++) {
-        excitation[tracks->unk_0018[i]] = tracks->unk_0004[i] + excitation[tracks->unk_0018[i]];
+    for (int16_t i = 0; i < tracks->m_pulseCount; i++) {
+        excitation[tracks->m_positions[i]] = tracks->m_amplitudes[i] + excitation[tracks->m_positions[i]];
     }
 
     SPIRIT_IP_MR_V3_NAME_148(excitation, synthesized, a, memory, 1);
 
     for (int16_t i = 0; i < 10; i++) {
         memory[10 + i] = target[30 + i] - synthesized[30 + i];
-        memory[20 + i] = response[30 + i] - tracks->unk_020C[30 + i];
+        memory[20 + i] = response[30 + i] - tracks->m_filteredPulses[30 + i];
     }
 
     SPIRIT_IP_MR_V3_NAME_191(out, synthesized);
@@ -85,14 +85,14 @@ void SPIRIT_IP_MR_V3_NAME_156(float* excitation, const float* target, const floa
         SPIRIT_IP_MR_V3_NAME_148(pulses, synthesized, a, block, 1);
         SPIRIT_IP_MR_V3_AddSubframe(out, synthesized);
         SPIRIT_IP_MR_V3_NAME_190(block + 10, &synthesized[30]);
-        SPIRIT_IP_MR_V3_NAME_190(block + 20, &tracks[t].unk_020C[30]);
+        SPIRIT_IP_MR_V3_NAME_190(block + 20, &tracks[t].m_filteredPulses[30]);
     }
 }
 
 // VERIFY: b32a662b manual
 // OFFSET: 0x0089E3A0
 void SPIRIT_IP_MR_V3_SearchTrackPulses(SPIRIT_IPMR_TRACK* track, float* target, const float* h, float* correlation, const float* phi, int16_t* used, int16_t skip) {
-    int32_t count = track->unk_0000;
+    int32_t count = track->m_pulseCount;
     float d[40];
     SPIRIT_IP_MR_V3_NAME_191(d, correlation);
     float best = 0.0f;
@@ -103,19 +103,19 @@ void SPIRIT_IP_MR_V3_SearchTrackPulses(SPIRIT_IPMR_TRACK* track, float* target, 
 
             if (best <= value) {
                 best = value;
-                track->unk_0018[0] = static_cast<int16_t>(i);
+                track->m_positions[0] = static_cast<int16_t>(i);
             }
         }
     }
 
     best = fabsf(best / phi[0]);
-    track->unk_0004[0] = d[track->unk_0018[0]] < 0.0f ? -best : best;
-    used[track->unk_0018[0]] = 1;
+    track->m_amplitudes[0] = d[track->m_positions[0]] < 0.0f ? -best : best;
+    used[track->m_positions[0]] = 1;
 
     for (int32_t k = 1; k < count; k++) {
         best = -FLT_MAX;
-        float gain = track->unk_0004[k - 1];
-        int32_t previous = track->unk_0018[k - 1];
+        float gain = track->m_amplitudes[k - 1];
+        int32_t previous = track->m_positions[k - 1];
 
         for (int32_t i = 0; i < 40; i++) {
             if (!used[i]) {
@@ -124,23 +124,23 @@ void SPIRIT_IP_MR_V3_SearchTrackPulses(SPIRIT_IPMR_TRACK* track, float* target, 
 
                 if (best < value) {
                     best = value;
-                    track->unk_0018[k] = static_cast<int16_t>(i);
+                    track->m_positions[k] = static_cast<int16_t>(i);
                 }
             }
         }
 
         best = fabsf(best / phi[0]);
-        track->unk_0004[k] = 0.0f < d[track->unk_0018[k]] ? best : -best;
-        used[track->unk_0018[k]] = 1;
+        track->m_amplitudes[k] = 0.0f < d[track->m_positions[k]] ? best : -best;
+        used[track->m_positions[k]] = 1;
     }
 
     float pulses[40];
     SPIRIT_IP_MR_V3_NAME_333(pulses);
 
     for (int32_t k = 0; k < count; k++) {
-        int32_t position = track->unk_0018[k];
+        int32_t position = track->m_positions[k];
 
-        if (0.0f < track->unk_0004[k]) {
+        if (0.0f < track->m_amplitudes[k]) {
             for (int32_t q = position; q < 40; q++) {
                 pulses[q] = h[q - position] + pulses[q];
             }
@@ -156,12 +156,12 @@ void SPIRIT_IP_MR_V3_SearchTrackPulses(SPIRIT_IPMR_TRACK* track, float* target, 
     float ratio = static_cast<float>(fabs(numerator / SPIRIT_IP_MR_V3_NAME_42(pulses, pulses, 40)));
     ratio = static_cast<float>(log(ratio));
     SPIRIT_IP_MR_V3_QuantizeUniform(32, &ratio, &index, 0.7f, 10.18f);
-    track->unk_0028 = index;
+    track->m_gainIndex = index;
     float exponent = static_cast<float>(index * static_cast<double>(0.30580646f) + static_cast<double>(0.7f));
     float gain = static_cast<float>(exp(exponent));
 
     for (int32_t k = 0; k < count; k++) {
-        track->unk_0004[k] = 0.0f < track->unk_0004[k] ? gain : -gain;
+        track->m_amplitudes[k] = 0.0f < track->m_amplitudes[k] ? gain : -gain;
     }
 
     SPIRIT_IP_MR_V3_NAME_248(pulses, gain);
@@ -170,12 +170,12 @@ void SPIRIT_IP_MR_V3_SearchTrackPulses(SPIRIT_IPMR_TRACK* track, float* target, 
     if (!skip) {
         for (int32_t m = 0; m < 40; m++) {
             for (int32_t k = 0; k < count; k++) {
-                correlation[m] = correlation[m] - phi[abs(m - track->unk_0018[k])] * track->unk_0004[k];
+                correlation[m] = correlation[m] - phi[abs(m - track->m_positions[k])] * track->m_amplitudes[k];
             }
         }
     }
 
-    SPIRIT_IP_MR_V3_NAME_191(track->unk_020C, pulses);
+    SPIRIT_IP_MR_V3_NAME_191(track->m_filteredPulses, pulses);
 }
 
 // VERIFY: 05c0b3ee manual
@@ -206,7 +206,7 @@ void SPIRIT_IP_MR_V3_NAME_59(float* target, SPIRIT_IPMR_TRACK* tracks, int16_t c
         }
 
         if (skip) {
-            SPIRIT_IP_MR_V3_NAME_322(target, tracks[t].unk_00CC);
+            SPIRIT_IP_MR_V3_NAME_322(target, tracks[t].m_zeroInputResponse);
 
             for (int16_t k = 0; k < 40; k++) {
                 correlation[k] = SPIRIT_IP_MR_V3_NAME_42(h, &target[k], 40 - k);
@@ -232,13 +232,13 @@ void SPIRIT_IP_MR_V3_NAME_149(SPIRIT_IPMR_TRACK* tracks, int16_t count, const SP
 
     for (int16_t t = 0; t < count; t++) {
         SPIRIT_IPMR_TRACK* track = &tracks[t];
-        int32_t code = track->unk_0024;
-        int16_t pulses = track->unk_0000;
+        int32_t code = track->m_positionCode;
+        int16_t pulses = track->m_pulseCount;
         int16_t k = pulses - 1;
 
         if (code < 0) {
             for (int16_t i = t; i < count; i++) {
-                tracks[i].unk_0000 = 0;
+                tracks[i].m_pulseCount = 0;
             }
 
             return;
@@ -250,16 +250,16 @@ void SPIRIT_IP_MR_V3_NAME_149(SPIRIT_IPMR_TRACK* tracks, int16_t count, const SP
             }
         }
 
-        float exponent = static_cast<float>(track->unk_0028 * static_cast<double>(0.30580646f) + static_cast<double>(0.7f));
+        float exponent = static_cast<float>(track->m_gainIndex * static_cast<double>(0.30580646f) + static_cast<double>(0.7f));
         float gain = static_cast<float>(exp(exponent));
 
         for (int16_t i = 39; i >= 0; i--) {
-            int32_t combinations = tables->unk_B8AC[i][k];
+            int32_t combinations = tables->m_combinations[i][k];
 
             if (code >= combinations) {
                 code -= combinations;
-                track->unk_0004[k] = track->unk_002A & (1 << k) ? -gain : gain;
-                track->unk_0018[k] = i;
+                track->m_amplitudes[k] = track->m_signs & (1 << k) ? -gain : gain;
+                track->m_positions[k] = i;
                 k--;
             }
 
@@ -273,12 +273,12 @@ void SPIRIT_IP_MR_V3_NAME_149(SPIRIT_IPMR_TRACK* tracks, int16_t count, const SP
 
         for (int16_t j = 0; j < 40; j++) {
             if (!used[j]) {
-                if (track->unk_0018[found] == slot) {
-                    track->unk_0018[found] = j;
+                if (track->m_positions[found] == slot) {
+                    track->m_positions[found] = j;
 
                     if (j >= 40 || j < 0) {
                         for (int16_t i = 0; i < count; i++) {
-                            tracks[i].unk_0000 = 0;
+                            tracks[i].m_pulseCount = 0;
                         }
 
                         return;

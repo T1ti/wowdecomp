@@ -78,7 +78,7 @@ static W32JoystickMouseMode s_defaultMouseMode = { 1, 0, 1.5f, 0, 1, 0 };
 static IDirectInput8A* s_directInput;
 
 // STATIC: 0x00D41894
-static TSGrowableArray<W32Joystick> s_joysticks;
+static TSGrowableArray<W32Joystick> s_joystick;
 
 // OFFSET: 0x00870060
 static void ResetState(W32Joystick* joystick, DIJOYSTATE* state) {
@@ -155,7 +155,7 @@ void OsJoystickMapStick(OsJoystickID index, int32_t stick, int32_t xAxis, int32_
         return;
     }
 
-    W32Joystick* joystick = &s_joysticks[index];
+    W32Joystick* joystick = &s_joystick[index];
 
     if (joystick->m_device && stick >= 0 && stick < 4 && xAxis >= 0 && xAxis < 8 && (joystick->m_axisMask & (1 << xAxis)) && yAxis >= 0 && yAxis < 8 && (joystick->m_axisMask & (1 << yAxis))) {
         joystick->m_sticks[stick].m_xAxis = xAxis;
@@ -167,7 +167,7 @@ void OsJoystickMapStick(OsJoystickID index, int32_t stick, int32_t xAxis, int32_
 
 // OFFSET: 0x008705C0
 static BOOL CALLBACK EnumDevicesCallback(LPCDIDEVICEINSTANCEA instance, LPVOID ref) {
-    W32Joystick* joystick = s_joysticks.New();
+    W32Joystick* joystick = s_joystick.New();
     memset(joystick, 0, sizeof(W32Joystick));
     joystick->m_instance = *instance;
 
@@ -185,14 +185,14 @@ static BOOL CALLBACK EnumDevicesCallback(LPCDIDEVICEINSTANCEA instance, LPVOID r
 
     joystick->m_mouseMode = s_defaultMouseMode;
 
-    OsJoystickMapStick(s_joysticks.Count() - 1, 0, 0, 1);
+    OsJoystickMapStick(s_joystick.Count() - 1, 0, 0, 1);
 
     return DIENUM_CONTINUE;
 }
 
 // OFFSET: 0x008706E0
 uint32_t OsJoystickCount() {
-    if (!s_joysticks.Count()) {
+    if (!s_joystick.Count()) {
         if (DirectInput8Create(GetModuleHandleA(nullptr), DIRECTINPUT_VERSION, IID_IDirectInput8A, reinterpret_cast<void**>(&s_directInput), nullptr) < 0) {
             return 0;
         }
@@ -200,7 +200,7 @@ uint32_t OsJoystickCount() {
         s_directInput->EnumDevices(DI8DEVCLASS_GAMECTRL, EnumDevicesCallback, nullptr, DIEDFL_ATTACHEDONLY);
     }
 
-    return s_joysticks.Count();
+    return s_joystick.Count();
 }
 
 // OFFSET: 0x00870730
@@ -209,7 +209,9 @@ OsJoystickID OsJoystickOpen(OsJoystickID index) {
         return 0xFFFFFFFF;
     }
 
-    W32Joystick* joystick = &s_joysticks[index];
+    STORM_ASSERT(index < s_joystick.Count());
+
+    W32Joystick* joystick = &s_joystick[index];
 
     if (s_directInput->CreateDevice(joystick->m_instance.guidInstance, &joystick->m_device, nullptr) < 0) {
         return 0xFFFFFFFF;
@@ -247,7 +249,7 @@ void OsJoystickClose(OsJoystickID index) {
         return;
     }
 
-    W32Joystick* joystick = &s_joysticks[index];
+    W32Joystick* joystick = &s_joystick[index];
 
     if (joystick->m_device) {
         joystick->m_device->Release();
@@ -261,7 +263,7 @@ char* OsJoystickGetName(OsJoystickID index, char* buffer, uint32_t size) {
         return nullptr;
     }
 
-    W32Joystick* joystick = &s_joysticks[index];
+    W32Joystick* joystick = &s_joystick[index];
 
     if (!joystick->m_device) {
         return nullptr;
@@ -278,7 +280,7 @@ void OsJoystickMapSlider(OsJoystickID index, int32_t axis) {
         return;
     }
 
-    W32Joystick* joystick = &s_joysticks[index];
+    W32Joystick* joystick = &s_joystick[index];
 
     if (joystick->m_device && axis >= 0 && axis < 8) {
         joystick->m_sliderAxis[axis] = true;
@@ -291,7 +293,7 @@ void OsJoystickMapHat(OsJoystickID index, int32_t hat, int32_t up, int32_t right
         return;
     }
 
-    W32Joystick* joystick = &s_joysticks[index];
+    W32Joystick* joystick = &s_joystick[index];
 
     if (joystick->m_device && hat >= 0 && hat < 4 && up >= 0 && up < 32 && right >= 0 && right < 32 && down >= 0 && down < 32 && left >= 0 && left < 32) {
         joystick->m_hats[hat].m_buttons[0] = up;
@@ -312,7 +314,7 @@ void OsJoystickSetMouseMode(OsJoystickID index, BOOL enable) {
         return;
     }
 
-    W32Joystick* joystick = &s_joysticks[index];
+    W32Joystick* joystick = &s_joystick[index];
 
     if (!joystick->m_device) {
         return;
@@ -361,7 +363,7 @@ void OsJoystickConfigureMouseMode(OsJoystickID index, int32_t stick, int32_t lef
         return;
     }
 
-    W32Joystick* joystick = &s_joysticks[index];
+    W32Joystick* joystick = &s_joystick[index];
 
     if (joystick->m_device && stick >= 0 && stick < 4 && joystick->m_sticks[stick].m_xAxis >= 0 && joystick->m_sticks[stick].m_yAxis >= 0) {
         joystick->m_mouseMode.m_speed = speed;
@@ -377,7 +379,7 @@ static void PollJoystick(uint32_t index, BOOL active) {
         return;
     }
 
-    W32Joystick* joystick = &s_joysticks[index];
+    W32Joystick* joystick = &s_joystick[index];
 
     if (!joystick->m_device) {
         return;
@@ -680,7 +682,7 @@ static void PollJoystick(uint32_t index, BOOL active) {
 
 // OFFSET: 0x008714B0
 void OsPollJoysticks(BOOL active) {
-    for (uint32_t i = 0; i < s_joysticks.Count(); i++) {
+    for (uint32_t i = 0; i < s_joystick.Count(); i++) {
         PollJoystick(i, active);
     }
 }

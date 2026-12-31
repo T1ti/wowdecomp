@@ -69,12 +69,12 @@ int32_t SPIRIT_IP_MR_V3_1_Decode(void* state, uint8_t* pcm, SPIRIT_IPMR_PARAMS* 
 // OFFSET: 0x008967B0
 void SPIRIT_IP_MR_V3_ResetDecoderState(SPIRIT_IPMR_DEC_UNK0020* state, const SPIRIT_IPMR_TABLES* tables) {
     SPIRIT_IP_MR_V3_NAME_334(state, sizeof(SPIRIT_IPMR_DEC_UNK0020));
-    state->unk_03B4 = &state->unk_0000[154];
-    SPIRIT_IP_MR_V3_NAME_190(state->unk_0310, s_ipmrTableB234D0);
-    SPIRIT_IP_MR_V3_NAME_190(state->unk_0340, s_ipmrTableB234D0);
-    state->unk_03B8.unk_02D0 = 0.83f;
-    state->unk_03B8.unk_02D4 = 0.9f;
-    SPIRIT_IP_MR_V3_NAME_114(&state->unk_06A8, tables->unk_B7C0);
+    state->m_excitation = &state->m_excitationBuffer[154];
+    SPIRIT_IP_MR_V3_NAME_190(state->m_previousQuantizedLsp, s_ipmrTableB234D0);
+    SPIRIT_IP_MR_V3_NAME_190(state->m_previousLsp, s_ipmrTableB234D0);
+    state->m_postfilter.unk_02D0 = 0.83f;
+    state->m_postfilter.unk_02D4 = 0.9f;
+    SPIRIT_IP_MR_V3_NAME_114(&state->m_concealment, tables->m_lsfMean);
 }
 
 // VERIFY: 1581115b auto
@@ -111,17 +111,17 @@ int32_t SPIRIT_IP_MR_V3_NAME_194(SPIRIT_IPMR_DECODER* decoder, const SPIRIT_IPMR
 // OFFSET: 0x00896D10
 void SPIRIT_IP_MR_V3_ResetEncoderState(SPIRIT_IPMR_ENC_UNK0D20* state) {
     SPIRIT_IP_MR_V3_NAME_334(state, sizeof(SPIRIT_IPMR_ENC_UNK0D20));
-    state->unk_1F98 = &state->unk_0010[200];
-    state->unk_1F9C = &state->unk_0010[160];
-    state->unk_1FA4 = &state->unk_0A70[154];
-    state->unk_1FA0 = &state->unk_05B0[143];
+    state->m_newSpeech = &state->m_speechBuffer[200];
+    state->m_speech = &state->m_speechBuffer[160];
+    state->m_excitation = &state->m_excitationBuffer[154];
+    state->m_weightedSpeech = &state->m_weightedSpeechBuffer[143];
     state->unk_1FA8 = &state->unk_0F60[154];
     state->unk_1FAC = &state->unk_1450[154];
-    SPIRIT_IP_MR_V3_NAME_189(state->unk_1960, s_ipmrTableB234D0, 10);
-    SPIRIT_IP_MR_V3_NAME_189(state->unk_1938, s_ipmrTableB234D0, 10);
-    state->unk_1F78 = 0.08f;
-    SPIRIT_IP_MR_V3_NAME_189(state->unk_1988, s_ipmrTableB234D0, 10);
-    SPIRIT_IP_MR_V3_NAME_189(state->unk_19B0, s_ipmrTableB234D0, 10);
+    SPIRIT_IP_MR_V3_NAME_189(state->m_previousQuantizedLsp, s_ipmrTableB234D0, 10);
+    SPIRIT_IP_MR_V3_NAME_189(state->m_referenceLsp, s_ipmrTableB234D0, 10);
+    state->m_stationaryThreshold = 0.08f;
+    SPIRIT_IP_MR_V3_NAME_189(state->m_previousUnquantizedLsp, s_ipmrTableB234D0, 10);
+    SPIRIT_IP_MR_V3_NAME_189(state->m_previousInterpolationLsp, s_ipmrTableB234D0, 10);
 }
 
 // VERIFY: 3f75b507 auto
@@ -171,36 +171,36 @@ void SPIRIT_IP_MR_V3_NAME_44(SPIRIT_IPMR_DEC_UNK0730* state) {
 // VERIFY: 4d0c21eb manual
 // OFFSET: 0x008974F0
 void SPIRIT_IP_MR_V3_NAME_114(SPIRIT_IPMR_UNK114* state, const float* init) {
-    state->unk_005A = 0;
-    state->unk_005C = 0;
-    state->unk_005E = 0;
-    SPIRIT_IP_MR_V3_NAME_190(state->unk_0000, init);
+    state->m_lossState = 0;
+    state->m_gainConcealed = 0;
+    state->m_codebookConcealed = 0;
+    SPIRIT_IP_MR_V3_NAME_190(state->m_lsf, init);
 
     for (int32_t i = 0; i < 5; i++) {
-        state->unk_0028[i] = 0.1f;
+        state->m_pitchGainHistory[i] = 0.1f;
     }
 
     for (int32_t i = 0; i < 5; i++) {
-        state->unk_0040[i] = 0.5f;
+        state->m_codeGainHistory[i] = 0.5f;
     }
 
-    state->unk_0058 = 40;
-    state->unk_0060 = 0x1234;
-    state->unk_003C = 1.0f;
-    state->unk_0054 = 0.5f;
+    state->m_lastLag = 40;
+    state->m_seed = 0x1234;
+    state->m_lastPitchGain = 1.0f;
+    state->m_lastCodeGain = 0.5f;
 }
 
 // VERIFY: fde4045a manual
 // OFFSET: 0x00897560
 void SPIRIT_IP_MR_V3_NAME_144(SPIRIT_IPMR_UNK114* state, int16_t flag) {
     if (flag) {
-        state->unk_005A++;
+        state->m_lossState++;
     } else {
-        state->unk_005A = state->unk_005A == 6 ? 5 : 0;
+        state->m_lossState = state->m_lossState == 6 ? 5 : 0;
     }
 
-    if (state->unk_005A > 6) {
-        state->unk_005A = 6;
+    if (state->m_lossState > 6) {
+        state->m_lossState = 6;
     }
 }
 

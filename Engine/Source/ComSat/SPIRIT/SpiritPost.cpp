@@ -7,22 +7,22 @@ extern "C" {
 // VERIFY: c9f98cee manual
 // OFFSET: 0x00897C00
 void SPIRIT_IP_MR_V3_NAME_399(SPIRIT_IPMR_DEC_UNK0730* state, SPIRIT_IPMR_FRAME* frame) {
-    if (frame->unk_029C == 1) {
+    if (frame->m_lost == 1) {
         if (state->unk_0084 <= 0 || state->unk_0084 >= 16) {
-            frame->unk_02B0 = 0;
+            frame->m_frameType = 0;
         } else {
-            frame->unk_02B0 = 4;
+            frame->m_frameType = 4;
 
             if (state->unk_0084 >= 8) {
                 state->unk_0008 = 0.0f;
                 SPIRIT_IP_MR_V3_NAME_314(state->unk_005C);
             }
         }
-    } else if (frame->unk_02B0 == 3) {
+    } else if (frame->m_frameType == 3) {
         state->unk_0084 = 0;
     }
 
-    if (frame->unk_02B0 == 3 || frame->unk_02B0 == 2 || frame->unk_02B0 == 4) {
+    if (frame->m_frameType == 3 || frame->m_frameType == 2 || frame->m_frameType == 4) {
         state->unk_0084++;
     }
 }
@@ -30,13 +30,13 @@ void SPIRIT_IP_MR_V3_NAME_399(SPIRIT_IPMR_DEC_UNK0730* state, SPIRIT_IPMR_FRAME*
 // VERIFY: 5a71de7f manual
 // OFFSET: 0x00897A60
 void SPIRIT_IP_MR_V3_NAME_400(SPIRIT_IPMR_ENC_UNK0020* state, SPIRIT_IPMR_FRAME* frame) {
-    if (!frame->unk_02B0) {
+    if (!frame->m_frameType) {
         state->unk_0166 = frame->unk_0294;
         return;
     }
 
     if (frame->unk_0294) {
-        frame->unk_02B0 = 1;
+        frame->m_frameType = 1;
         state->unk_0166 = frame->unk_0294;
         return;
     }
@@ -53,7 +53,7 @@ void SPIRIT_IP_MR_V3_NAME_400(SPIRIT_IPMR_ENC_UNK0020* state, SPIRIT_IPMR_FRAME*
         state->unk_0160 = 1;
     }
 
-    frame->unk_02B0 = (state->unk_0160 != 1) + 3;
+    frame->m_frameType = (state->unk_0160 != 1) + 3;
     state->unk_0160++;
 
     if (state->unk_0160 >= 8) {
@@ -69,20 +69,20 @@ void SPIRIT_IP_MR_V3_UpdateFixedCodebookEnergy(int16_t lost, SPIRIT_IPMR_UNK114*
     float energy = 0.0f;
 
     for (int32_t t = 0; t < count; t++) {
-        energy = tracks[t].unk_0004[0] * tracks[t].unk_0004[0] * tracks[t].unk_0000 + energy;
+        energy = tracks[t].m_amplitudes[0] * tracks[t].m_amplitudes[0] * tracks[t].m_pulseCount + energy;
     }
 
     float gain = static_cast<float>(sqrt(energy / 5.0));
 
     if (!lost) {
-        state->unk_0054 = gain;
+        state->m_lastCodeGain = gain;
     }
 
-    state->unk_0040[0] = state->unk_0040[1];
-    state->unk_0040[1] = state->unk_0040[2];
-    state->unk_0040[2] = state->unk_0040[3];
-    state->unk_0040[3] = state->unk_0040[4];
-    state->unk_0040[4] = gain;
+    state->m_codeGainHistory[0] = state->m_codeGainHistory[1];
+    state->m_codeGainHistory[1] = state->m_codeGainHistory[2];
+    state->m_codeGainHistory[2] = state->m_codeGainHistory[3];
+    state->m_codeGainHistory[3] = state->m_codeGainHistory[4];
+    state->m_codeGainHistory[4] = gain;
 }
 
 // VERIFY: 75687259 manual
@@ -93,8 +93,8 @@ void SPIRIT_IP_MR_V3_NAME_60(SPIRIT_IPMR_ENC_UNK0D20* state, SPIRIT_IPMR_FRAME* 
 
     for (int32_t sf = 0; sf < 4; sf++) {
         float* excitation = &state->unk_1FAC[40 * sf];
-        float* target = &state->unk_1F9C[40 * sf];
-        int16_t* flag = &frame->unk_02B6[sf];
+        float* target = &state->m_speech[40 * sf];
+        int16_t* flag = &frame->m_voiced[sf];
         SPIRIT_IP_MR_V3_NAME_189(excitation, target, 40);
         SPIRIT_IP_MR_V3_NAME_15(&previous, open[sf >> 1], &subframe, excitation, target, static_cast<int16_t>(sf & 1));
         float error = 0.0f;
@@ -113,19 +113,19 @@ void SPIRIT_IP_MR_V3_NAME_60(SPIRIT_IPMR_ENC_UNK0D20* state, SPIRIT_IPMR_FRAME* 
         float ratio = error / energy;
         float distance = static_cast<float>(sqrt(ratio));
 
-        if (subframe.unk_0004 < 1.0e-10f || distance >= 0.7f) {
+        if (subframe.m_gain < 1.0e-10f || distance >= 0.7f) {
             *flag = 0;
         } else {
             *flag = 1;
         }
 
-        flag[4] = 1.0f < subframe.unk_0004 ? 1 : 0;
+        flag[4] = 1.0f < subframe.m_gain ? 1 : 0;
 
         if (*flag) {
-            state->unk_1FB0 = 0;
-        } else if (state->unk_1FB0 < 1) {
+            state->m_unvoicedCount = 0;
+        } else if (state->m_unvoicedCount < 1) {
             *flag = 1;
-            state->unk_1FB0++;
+            state->m_unvoicedCount++;
         }
 
         SPIRIT_IP_MR_V3_NAME_189(excitation, target, 40);
@@ -202,15 +202,15 @@ void SPIRIT_IP_MR_V3_NAME_115(SPIRIT_IPMR_POSTFILTER* state, float* signal, cons
     float residual[40];
     float h[32];
     SPIRIT_IP_MR_V3_NAME_391(weighted, lpc, w1, w2);
-    SPIRIT_IP_MR_V3_NAME_191(state->unk_0028, signal);
-    SPIRIT_IP_MR_V3_NAME_191(&state->unk_0028[40], &signal[40]);
-    SPIRIT_IP_MR_V3_NAME_191(&state->unk_0028[80], &signal[80]);
-    SPIRIT_IP_MR_V3_NAME_191(&state->unk_0028[120], &signal[120]);
+    SPIRIT_IP_MR_V3_NAME_191(state->m_input, signal);
+    SPIRIT_IP_MR_V3_NAME_191(&state->m_input[40], &signal[40]);
+    SPIRIT_IP_MR_V3_NAME_191(&state->m_input[80], &signal[80]);
+    SPIRIT_IP_MR_V3_NAME_191(&state->m_input[120], &signal[120]);
     const float* coeffs = weighted;
     float* out = signal;
 
     for (int32_t sf = 0; sf < 4; sf++) {
-        const float* in = &state->unk_0028[40 * sf];
+        const float* in = &state->m_input[40 * sf];
         SPIRIT_IP_MR_V3_NAME_137(in, residual, coeffs);
         h[0] = 1.0f;
         SPIRIT_IP_MR_V3_NAME_190(&h[1], coeffs);
@@ -225,34 +225,34 @@ void SPIRIT_IP_MR_V3_NAME_115(SPIRIT_IPMR_POSTFILTER* state, float* signal, cons
             mu = scaled / energy;
         }
 
-        SPIRIT_IP_MR_V3_TiltCompensation(residual, &state->unk_02D8, mu);
-        SPIRIT_IP_MR_V3_NAME_148(residual, out, coeffs + 10, state->unk_02A8, 0);
-        SPIRIT_IP_MR_V3_NAME_190(state->unk_02A8, &out[30]);
-        SPIRIT_IP_MR_V3_AdaptiveGainControl(&state->unk_02DC, 0.9f, out, in);
+        SPIRIT_IP_MR_V3_TiltCompensation(residual, &state->m_tiltMemory, mu);
+        SPIRIT_IP_MR_V3_NAME_148(residual, out, coeffs + 10, state->m_synthesisMemory, 0);
+        SPIRIT_IP_MR_V3_NAME_190(state->m_synthesisMemory, &out[30]);
+        SPIRIT_IP_MR_V3_AdaptiveGainControl(&state->m_gain, 0.9f, out, in);
         coeffs += 20;
         out += 40;
     }
 
-    SPIRIT_IP_MR_V3_NAME_190(state->unk_0000, &state->unk_0028[150]);
+    SPIRIT_IP_MR_V3_NAME_190(state->m_previousInput, &state->m_input[150]);
 }
 
 // VERIFY: 4c96fea9 manual
 // OFFSET: 0x00899080
 void SPIRIT_IP_MR_V3_NAME_116(SPIRIT_IPMR_DEC_UNK0020* state, const SPIRIT_IPMR_TABLES* tables, float* signal, const float* lpc, const SPIRIT_IPMR_FRAME* frame) {
-    if (frame->unk_02AE > 5) {
-        state->unk_03B8.unk_02DC = 1.0f;
-        state->unk_03B8.unk_02D8 = signal[159];
-        SPIRIT_IP_MR_V3_NAME_190(state->unk_03B8.unk_02A8, &signal[150]);
-        SPIRIT_IP_MR_V3_NAME_190(state->unk_03B8.unk_0000, &signal[150]);
+    if (frame->m_trackCount > 5) {
+        state->m_postfilter.m_gain = 1.0f;
+        state->m_postfilter.m_tiltMemory = signal[159];
+        SPIRIT_IP_MR_V3_NAME_190(state->m_postfilter.m_synthesisMemory, &signal[150]);
+        SPIRIT_IP_MR_V3_NAME_190(state->m_postfilter.m_previousInput, &signal[150]);
         return;
     }
 
-    int32_t row = frame->unk_02AE - 1;
+    int32_t row = frame->m_trackCount - 1;
 
     if (frame->unk_0290) {
-        SPIRIT_IP_MR_V3_NAME_115(&state->unk_03B8, signal, lpc, tables->unk_B2A0[row], tables->unk_B390[row]);
+        SPIRIT_IP_MR_V3_NAME_115(&state->m_postfilter, signal, lpc, tables->unk_B2A0[row], tables->unk_B390[row]);
     } else {
-        SPIRIT_IP_MR_V3_NAME_115(&state->unk_03B8, signal, lpc, tables->unk_B480[row], tables->unk_B570[row]);
+        SPIRIT_IP_MR_V3_NAME_115(&state->m_postfilter, signal, lpc, tables->unk_B480[row], tables->unk_B570[row]);
     }
 }
 
@@ -264,7 +264,7 @@ void SPIRIT_IP_MR_V3_DecodeSubframeGains(SPIRIT_IPMR_FRAME* frame, SPIRIT_IPMR_S
     bool decode = false;
 
     if (!lost) {
-        if (!frame->unk_02B6[index]) {
+        if (!frame->m_voiced[index]) {
             SPIRIT_IP_MR_V3_NAME_63(state, subframe, nullptr);
         }
 
@@ -283,43 +283,43 @@ void SPIRIT_IP_MR_V3_DecodeSubframeGains(SPIRIT_IPMR_FRAME* frame, SPIRIT_IPMR_S
         decode = !missing;
     }
 
-    if (decode && frame->unk_02B6[index]) {
+    if (decode && frame->m_voiced[index]) {
         int16_t mode = index & 1;
 
-        if (mode && !frame->unk_02B6[index - 1]) {
+        if (mode && !frame->m_voiced[index - 1]) {
             mode = 0;
         }
 
-        SPIRIT_IP_MR_V3_NAME_153(frame->unk_02D8[index].unk_0008, previous, &subframe->unk_0000, &subframe->unk_0002, mode);
+        SPIRIT_IP_MR_V3_NAME_153(frame->m_subframes[index].m_lagIndex, previous, &subframe->m_lag, &subframe->m_fraction, mode);
     } else {
-        int16_t lag = state->unk_0058 + 1;
-        subframe->unk_0000 = lag;
+        int16_t lag = state->m_lastLag + 1;
+        subframe->m_lag = lag;
 
         if (lag > 143) {
-            subframe->unk_0000 = 143;
+            subframe->m_lag = 143;
         }
 
-        subframe->unk_0002 = 0;
+        subframe->m_fraction = 0;
     }
 
     float gain;
 
     if (conceal) {
         gain = SPIRIT_IP_MR_V3_NAME_113(state);
-    } else if (frame->unk_02B6[index]) {
-        gain = s_ipmrTableB236B0[frame->unk_02D8[index].unk_000A];
+    } else if (frame->m_voiced[index]) {
+        gain = s_ipmrTableB236B0[frame->m_subframes[index].m_gainIndex];
     } else {
         gain = 0.0f;
     }
 
-    subframe->unk_0004 = gain;
+    subframe->m_gain = gain;
 
     if (lost == 1) {
-        frame->unk_02B6[index] = subframe->unk_0004 > 0.1f ? 1 : 0;
+        frame->m_voiced[index] = subframe->m_gain > 0.1f ? 1 : 0;
     }
 
     SPIRIT_IP_MR_V3_UpdateGainHistory(conceal, state, subframe);
-    state->unk_005C = conceal;
+    state->m_gainConcealed = conceal;
 }
 
 }

@@ -104,23 +104,23 @@ int32_t SPIRIT_IP_MR_V3_NAME_323(int32_t mode, int32_t rate, int16_t a3, int16_t
             int32_t factor = rate / 8000;
             int16_t samples = static_cast<int16_t>(factor * 160);
             frame->unk_02A4 = static_cast<int16_t>(factor);
-            frame->unk_0298 = samples;
+            frame->m_sampleCount = samples;
             int32_t length = mode == 0 || mode == 2 ? 80 : 160;
             int16_t count = static_cast<int16_t>(samples / static_cast<int16_t>(factor * length));
             frame->unk_0292 = 0;
             frame->unk_0296 = 0;
-            frame->unk_02B0 = 0;
-            frame->unk_9426 = count;
+            frame->m_frameType = 0;
+            frame->m_frameCount = count;
             frame->unk_02A2 = frame->unk_02A0;
             frame->unk_02A8 = frame->unk_02A6;
-            frame->unk_9424 = static_cast<int16_t>(samples / count);
+            frame->m_samplesPerFrame = static_cast<int16_t>(samples / count);
             frame->unk_02AC = frame->unk_02AA;
             frame->unk_9422 = 1;
 
             if (a4) {
                 frame->unk_0296 = 1;
                 frame->unk_0292 = 1;
-                frame->unk_02B0 = 2;
+                frame->m_frameType = 2;
             }
 
             if (a3) {
@@ -159,7 +159,7 @@ int16_t SPIRIT_IP_MR_V3_NAME_387(SPIRIT_IPMR_FRAME* frame) {
             break;
     }
 
-    return static_cast<int16_t>(s_ipmrTableB23724[3] / (400 * frame->unk_9426) + static_cast<int16_t>(bits) / frame->unk_9426);
+    return static_cast<int16_t>(s_ipmrTableB23724[3] / (400 * frame->m_frameCount) + static_cast<int16_t>(bits) / frame->m_frameCount);
 }
 
 // VERIFY: d795f91a manual
@@ -181,11 +181,11 @@ int16_t SPIRIT_IP_MR_V3_NAME_61(int32_t index, SPIRIT_IPMR_FRAME* frame) {
             break;
     }
 
-    int16_t result = static_cast<int16_t>(bits / frame->unk_9426);
+    int16_t result = static_cast<int16_t>(bits / frame->m_frameCount);
 
-    if (frame->unk_0288 || frame->unk_02B0 == 3) {
+    if (frame->unk_0288 || frame->m_frameType == 3) {
         int32_t rate = index <= 3 ? s_ipmrTableB23724[index] : s_ipmrTableB23724[3];
-        result += static_cast<int16_t>(rate / (400 * frame->unk_9426));
+        result += static_cast<int16_t>(rate / (400 * frame->m_frameCount));
     }
 
     return result;
@@ -215,10 +215,10 @@ int32_t SPIRIT_IP_MR_V3_NAME_309(int32_t index, SPIRIT_IPMR_FRAME* frame) {
             frame->unk_02AC = 1;
 
             if (index <= 3) {
-                frame->unk_02AE = static_cast<int16_t>(index + 1);
+                frame->m_trackCount = static_cast<int16_t>(index + 1);
                 frame->unk_9422 = 0;
             } else {
-                frame->unk_02AE = 4;
+                frame->m_trackCount = 4;
                 frame->unk_9422 = 1;
             }
 
@@ -227,7 +227,7 @@ int32_t SPIRIT_IP_MR_V3_NAME_309(int32_t index, SPIRIT_IPMR_FRAME* frame) {
         case 1:
             frame->unk_02AC = 0;
             frame->unk_9422 = 1;
-            frame->unk_02AE = 0;
+            frame->m_trackCount = 0;
             break;
 
         case 2:
@@ -236,9 +236,9 @@ int32_t SPIRIT_IP_MR_V3_NAME_309(int32_t index, SPIRIT_IPMR_FRAME* frame) {
             frame->unk_9422 = 1;
 
             if (index <= 3) {
-                frame->unk_02AE = static_cast<int16_t>(index + 1);
+                frame->m_trackCount = static_cast<int16_t>(index + 1);
             } else {
-                frame->unk_02AE = 4;
+                frame->m_trackCount = 4;
             }
 
             break;
@@ -262,7 +262,7 @@ int32_t SPIRIT_IP_MR_V3_NAME_309(int32_t index, SPIRIT_IPMR_FRAME* frame) {
     }
 
     frame->unk_9428 = SPIRIT_IP_MR_V3_NAME_61(index, frame);
-    frame->unk_028C = index;
+    frame->m_rateIndex = index;
     return 0;
 }
 
@@ -292,10 +292,10 @@ float SPIRIT_IP_MR_V3_SquaredDistance10(const float* a, const float* b) {
 // VERIFY: 6534c739 auto
 // OFFSET: 0x00898540
 void SPIRIT_IP_MR_V3_NAME_85(SPIRIT_IPMR_ENC_UNK0D20* state, const float* input) {
-    SPIRIT_IP_MR_V3_NAME_189(state->unk_0010, &state->unk_0010[160], 200);
-    SPIRIT_IP_MR_V3_NAME_189(state->unk_1F98, input, 160);
-    SPIRIT_IP_MR_V3_NAME_189(state->unk_05B0, &state->unk_05B0[160], 143);
-    SPIRIT_IP_MR_V3_NAME_189(state->unk_0A70, &state->unk_0A70[160], 154);
+    SPIRIT_IP_MR_V3_NAME_189(state->m_speechBuffer, &state->m_speechBuffer[160], 200);
+    SPIRIT_IP_MR_V3_NAME_189(state->m_newSpeech, input, 160);
+    SPIRIT_IP_MR_V3_NAME_189(state->m_weightedSpeechBuffer, &state->m_weightedSpeechBuffer[160], 143);
+    SPIRIT_IP_MR_V3_NAME_189(state->m_excitationBuffer, &state->m_excitationBuffer[160], 154);
     SPIRIT_IP_MR_V3_NAME_189(state->unk_0F60, &state->unk_0F60[160], 154);
     SPIRIT_IP_MR_V3_NAME_189(state->unk_1450, &state->unk_1450[160], 154);
 }

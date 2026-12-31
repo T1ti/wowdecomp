@@ -16,8 +16,8 @@ class IORefcount {
 };
 
 struct IOFileParam {
-    /* 0000 */ const char* m_name;
-    /* 0004 */ uint32_t m_access;
+    /* 0000 */ const char* ioPath;
+    /* 0004 */ uint32_t ioDesiredAccess;
     /* 0008 */ uint32_t m_share;
     /* 000C */ uint32_t m_creation;
     /* 0010 */ uint32_t m_flags;
@@ -44,7 +44,7 @@ class IOWin32FileUnit : public IOUnit {
     public:
     static IOWin32FileUnit* Open(const IOFileParam* param);
 
-    /* 000C */ void* m_handle;
+    /* 000C */ void* m_file;
     /* 0010 */ int64_t m_position;
 
     IOWin32FileUnit(void* handle);
@@ -66,7 +66,7 @@ class IOUnbufferedFileUnit : public IOUnit {
     /* 000C */ IOUnit* m_unit;
     /* 0010 */ int64_t m_size;
     /* 0018 */ void* m_buffer;
-    /* 001C */ uint32_t m_alignMask;
+    /* 001C */ uint32_t m_requiredAlignment;
     /* 0020 */ char m_path[260];
 
     IOUnbufferedFileUnit(void* handle, const IOFileParam* param);

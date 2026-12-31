@@ -62,6 +62,8 @@ static uint32_t PathGetRootChars(const char* path) {
 // OFFSET: 0x00775140
 static void FlushLog(_LOG* logptr) {
     if (logptr->bufferused) {
+        STORM_ASSERT(logptr->file != INVALID_HANDLE_VALUE);
+
         DWORD byteswritten;
         WriteFile(logptr->file, logptr->buffer, logptr->bufferused, &byteswritten, nullptr);
         FlushFileBuffers(logptr->file);

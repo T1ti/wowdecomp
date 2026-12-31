@@ -769,24 +769,24 @@ void SPIRIT_IP_MR_V3_DequantizeTable(float* dst, const int16_t* src, float scale
 // OFFSET: 0x00896330
 void SPIRIT_IP_MR_V3_NAME_201(SPIRIT_IPMR_TABLES* tables) {
     SPIRIT_IP_MR_V3_NAME_334(tables, sizeof(SPIRIT_IPMR_TABLES));
-    SPIRIT_IP_MR_V3_DequantizeTable(tables->unk_B7C0, s_ipmrTableB1DE44, 0.82f, 10);
-    SPIRIT_IP_MR_V3_NAME_386(tables->unk_B7C0, 0.08f);
-    SPIRIT_IP_MR_V3_DequantizeTable(tables->unk_0000, s_ipmrTableB21058, 0.1846716f, 4480);
-    SPIRIT_IP_MR_V3_DequantizeTable(tables->unk_B7F0, s_ipmrTableB1DE08, 0.2f, 10);
-    SPIRIT_IP_MR_V3_NAME_386(tables->unk_B7F0, 0.8f);
-    SPIRIT_IP_MR_V3_DequantizeTable(tables->unk_B820, s_ipmrTableB1DE1C, 0.3f, 10);
-    SPIRIT_IP_MR_V3_NAME_386(tables->unk_B820, 0.45f);
-    SPIRIT_IP_MR_V3_DequantizeTable(tables->unk_B850, s_ipmrTableB1DE30, 1.0f, 10);
-    SPIRIT_IP_MR_V3_DequantizeTable(tables->unk_4600, s_ipmrTableB1DE58, 0.097397f, 3200);
-    SPIRIT_IP_MR_V3_DequantizeTable(tables->unk_7800, s_ipmrTableB1F758, 0.129581f, 3200);
+    SPIRIT_IP_MR_V3_DequantizeTable(tables->m_lsfMean, s_ipmrTableB1DE44, 0.82f, 10);
+    SPIRIT_IP_MR_V3_NAME_386(tables->m_lsfMean, 0.08f);
+    SPIRIT_IP_MR_V3_DequantizeTable(tables->m_lsfCodebook, s_ipmrTableB21058, 0.1846716f, 4480);
+    SPIRIT_IP_MR_V3_DequantizeTable(tables->m_lsfPredictor1, s_ipmrTableB1DE08, 0.2f, 10);
+    SPIRIT_IP_MR_V3_NAME_386(tables->m_lsfPredictor1, 0.8f);
+    SPIRIT_IP_MR_V3_DequantizeTable(tables->m_lsfPredictor0, s_ipmrTableB1DE1C, 0.3f, 10);
+    SPIRIT_IP_MR_V3_NAME_386(tables->m_lsfPredictor0, 0.45f);
+    SPIRIT_IP_MR_V3_DequantizeTable(tables->m_predictiveLsfMean, s_ipmrTableB1DE30, 1.0f, 10);
+    SPIRIT_IP_MR_V3_DequantizeTable(tables->m_predictiveCodebook1, s_ipmrTableB1DE58, 0.097397f, 3200);
+    SPIRIT_IP_MR_V3_DequantizeTable(tables->m_predictiveCodebook0, s_ipmrTableB1F758, 0.129581f, 3200);
 
     for (int32_t i = 0; i < 40; i++) {
-        tables->unk_B8AC[i][0] = i;
+        tables->m_combinations[i][0] = i;
     }
 
     for (int32_t i = 0; i < 39; i++) {
         for (int32_t j = 0; j < 4; j++) {
-            tables->unk_B8AC[i + 1][j + 1] = tables->unk_B8AC[i][j] + tables->unk_B8AC[i][j + 1];
+            tables->m_combinations[i + 1][j + 1] = tables->m_combinations[i][j] + tables->m_combinations[i][j + 1];
         }
     }
 
@@ -807,11 +807,11 @@ void SPIRIT_IP_MR_V3_NAME_201(SPIRIT_IPMR_TABLES* tables) {
     }
 
     for (int32_t i = 1; i <= 60; i++) {
-        tables->unk_B660[i] = static_cast<float>(cos(i * 6.283185307 / 120.0));
+        tables->m_chebyshevGrid[i] = static_cast<float>(cos(i * 6.283185307 / 120.0));
     }
 
-    tables->unk_B660[0] = 1.0f;
-    tables->unk_B660[60] = -1.0f;
+    tables->m_chebyshevGrid[0] = 1.0f;
+    tables->m_chebyshevGrid[60] = -1.0f;
 
     float value = 0.96f;
 

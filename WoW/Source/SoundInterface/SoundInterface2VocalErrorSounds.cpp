@@ -24,10 +24,11 @@ void SI2::InitVocalErrorSounds(int32_t race, uint32_t sex) {
     }
 
     for (int32_t i = 0; i < g_vocalUISoundsDB.GetNumRecords(); i++) {
-        VocalUISoundsRec* rec = g_vocalUISoundsDB.GetRecordByIndex(i);
+        VocalUISoundsRec* pRec = g_vocalUISoundsDB.GetRecordByIndex(i);
+        STORM_ASSERT(pRec);
 
-        if (rec && rec->m_vocalUIEnum < NUM_VOCALUISOUNDS && rec->m_raceID == race) {
-            s_vocalErrorSounds[rec->m_vocalUIEnum] = rec->m_NormalSoundID[sex];
+        if (pRec && pRec->m_vocalUIEnum < NUM_VOCALUISOUNDS && pRec->m_raceID == race) {
+            s_vocalErrorSounds[pRec->m_vocalUIEnum] = pRec->m_NormalSoundID[sex];
         }
     }
 }

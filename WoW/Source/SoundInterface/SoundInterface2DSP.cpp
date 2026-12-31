@@ -156,11 +156,12 @@ void SI2::DSP_CreateDsp(const char* pszDspChainName, SI2_DSP_TYPE type, const fl
         return;
     }
 
-    SI2DspNode* node = new (SMemAlloc(sizeof(SI2DspNode), __FILE__, __LINE__, 0)) SI2DspNode();
+    SI2DspNode* pDSPNode = new (SMemAlloc(sizeof(SI2DspNode), __FILE__, __LINE__, 0)) SI2DspNode();
+    STORM_ASSERT(pDSPNode);
 
-    if (type != SI2_DSP_TYPE_VOLUME && SE2::CreateDSPByType(TranslateDspType(type), &node->m_dsp)) {
-        if (node) {
-            delete node;
+    if (type != SI2_DSP_TYPE_VOLUME && SE2::CreateDSPByType(TranslateDspType(type), &pDSPNode->m_dsp)) {
+        if (pDSPNode) {
+            delete pDSPNode;
         }
 
         return;
@@ -168,37 +169,37 @@ void SI2::DSP_CreateDsp(const char* pszDspChainName, SI2_DSP_TYPE type, const fl
 
     DSP_CHAIN_HEAD_LOOKUP* pDSPChainHeadLookup = s_dspChains.Ptr(pszDspChainName);
     STORM_ASSERT(pDSPChainHeadLookup);
-    pDSPChainHeadLookup->m_chain.m_nodes.LinkToTail(node);
-    node->m_type = type;
+    pDSPChainHeadLookup->m_chain.m_nodes.LinkToTail(pDSPNode);
+    pDSPNode->m_type = type;
 
     switch (type) {
         case SI2_DSP_TYPE_PITCHSHIFT:
-            SE2::SetDspParam(node->m_dsp, 0, afParams[1]);
-            SE2::SetDspParam(node->m_dsp, 1, 512.0f);
+            SE2::SetDspParam(pDSPNode->m_dsp, 0, afParams[1]);
+            SE2::SetDspParam(pDSPNode->m_dsp, 1, 512.0f);
             break;
 
         case SI2_DSP_TYPE_HIGHPASS:
         case SI2_DSP_TYPE_LOWPASS:
-            SE2::SetDspParam(node->m_dsp, 0, afParams[1]);
-            SE2::SetDspParam(node->m_dsp, 1, afParams[2]);
+            SE2::SetDspParam(pDSPNode->m_dsp, 0, afParams[1]);
+            SE2::SetDspParam(pDSPNode->m_dsp, 1, afParams[2]);
             break;
 
         case SI2_DSP_TYPE_CHORUS:
-            SE2::SetDspParam(node->m_dsp, 0, afParams[1]);
-            SE2::SetDspParam(node->m_dsp, 1, afParams[2]);
-            SE2::SetDspParam(node->m_dsp, 2, afParams[3]);
-            SE2::SetDspParam(node->m_dsp, 3, afParams[4]);
-            SE2::SetDspParam(node->m_dsp, 4, afParams[5]);
-            SE2::SetDspParam(node->m_dsp, 5, afParams[6]);
-            SE2::SetDspParam(node->m_dsp, 6, afParams[7]);
-            SE2::SetDspParam(node->m_dsp, 7, afParams[8]);
+            SE2::SetDspParam(pDSPNode->m_dsp, 0, afParams[1]);
+            SE2::SetDspParam(pDSPNode->m_dsp, 1, afParams[2]);
+            SE2::SetDspParam(pDSPNode->m_dsp, 2, afParams[3]);
+            SE2::SetDspParam(pDSPNode->m_dsp, 3, afParams[4]);
+            SE2::SetDspParam(pDSPNode->m_dsp, 4, afParams[5]);
+            SE2::SetDspParam(pDSPNode->m_dsp, 5, afParams[6]);
+            SE2::SetDspParam(pDSPNode->m_dsp, 6, afParams[7]);
+            SE2::SetDspParam(pDSPNode->m_dsp, 7, afParams[8]);
             break;
 
         case SI2_DSP_TYPE_ECHO:
-            SE2::SetDspParam(node->m_dsp, 0, afParams[1]);
-            SE2::SetDspParam(node->m_dsp, 1, afParams[2]);
-            SE2::SetDspParam(node->m_dsp, 3, afParams[3]);
-            SE2::SetDspParam(node->m_dsp, 4, afParams[4]);
+            SE2::SetDspParam(pDSPNode->m_dsp, 0, afParams[1]);
+            SE2::SetDspParam(pDSPNode->m_dsp, 1, afParams[2]);
+            SE2::SetDspParam(pDSPNode->m_dsp, 3, afParams[3]);
+            SE2::SetDspParam(pDSPNode->m_dsp, 4, afParams[4]);
             break;
 
         case SI2_DSP_TYPE_VOLUME:
@@ -213,17 +214,18 @@ void SI2::DSP_CreateDsp(const char* pszDspChainName, SI2_DSP_TYPE type, const fl
     }
 
     if (type != SI2_DSP_TYPE_VOLUME) {
-        SE2::BypassDsp(node->m_dsp, 0.0f == afParams[0]);
-        SE2::ConnectDspToChannelGroup(node->m_dsp, pDSPChainHeadLookup->m_chain.m_channelGroup);
+        SE2::BypassDsp(pDSPNode->m_dsp, 0.0f == afParams[0]);
+        SE2::ConnectDspToChannelGroup(pDSPNode->m_dsp, pDSPChainHeadLookup->m_chain.m_channelGroup);
     }
 }
 
 // VERIFY: e4c6f172 manual
 // OFFSET: 0x004CE250
-void SI2::DSP_AttachCustomDspChain(FMOD::Channel* pFmodChannel, char* name) {
+void SI2::DSP_AttachCustomDspChain(FMOD::Channel* pFmodChannel, char* pszCustomDSPChainName) {
     STORM_ASSERT(pFmodChannel);
+    STORM_ASSERT(pszCustomDSPChainName);
 
-    DSP_CHAIN_HEAD_LOOKUP* head = s_dspChains.Ptr(name);
+    DSP_CHAIN_HEAD_LOOKUP* head = s_dspChains.Ptr(pszCustomDSPChainName);
 
     if (!head) {
         return;

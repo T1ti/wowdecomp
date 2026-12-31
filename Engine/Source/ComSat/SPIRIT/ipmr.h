@@ -6,9 +6,9 @@
 #include "Engine/Source/ComSat/ComSatSpirit.h"
 
 struct SPIRIT_IPMR_TABLES {
-    /* 0000 */ float unk_0000[4480];
-    /* 4600 */ float unk_4600[3200];
-    /* 7800 */ float unk_7800[3200];
+    /* 0000 */ float m_lsfCodebook[4480]; // (name inferred)
+    /* 4600 */ float m_predictiveCodebook1[3200]; // (name inferred)
+    /* 7800 */ float m_predictiveCodebook0[3200]; // (name inferred)
     /* AA00 */ float unk_AA00[240];
     /* ADC0 */ uint8_t unused_ADC0[192];
     /* AE80 */ float unk_AE80[11][12];
@@ -17,31 +17,31 @@ struct SPIRIT_IPMR_TABLES {
     /* B390 */ float unk_B390[5][12];
     /* B480 */ float unk_B480[5][12];
     /* B570 */ float unk_B570[5][12];
-    /* B660 */ float unk_B660[61];
+    /* B660 */ float m_chebyshevGrid[61]; // (name inferred)
     /* B754 */ uint8_t unused_B754[12];
     /* B760 */ float unk_B760[12];
     /* B790 */ float unk_B790[12];
-    /* B7C0 */ float unk_B7C0[12];
-    /* B7F0 */ float unk_B7F0[12];
-    /* B820 */ float unk_B820[12];
-    /* B850 */ float unk_B850[12];
+    /* B7C0 */ float m_lsfMean[12]; // (name inferred)
+    /* B7F0 */ float m_lsfPredictor1[12]; // (name inferred)
+    /* B820 */ float m_lsfPredictor0[12]; // (name inferred)
+    /* B850 */ float m_predictiveLsfMean[12]; // (name inferred)
     /* B880 */ float unk_B880[11];
-    /* B8AC */ int32_t unk_B8AC[40][5];
+    /* B8AC */ int32_t m_combinations[40][5]; // (name inferred)
     /* BBCC */ int16_t m_initialized;
     /* BBCE */ uint8_t unused_BBCE[2];
 };
 
 struct SPIRIT_IPMR_UNK114 {
-    /* 0000 */ float unk_0000[10];
-    /* 0028 */ float unk_0028[5];
-    /* 003C */ float unk_003C;
-    /* 0040 */ float unk_0040[5];
-    /* 0054 */ float unk_0054;
-    /* 0058 */ int16_t unk_0058;
-    /* 005A */ int16_t unk_005A;
-    /* 005C */ int16_t unk_005C;
-    /* 005E */ int16_t unk_005E;
-    /* 0060 */ int32_t unk_0060;
+    /* 0000 */ float m_lsf[10]; // (name inferred)
+    /* 0028 */ float m_pitchGainHistory[5]; // (name inferred)
+    /* 003C */ float m_lastPitchGain; // (name inferred)
+    /* 0040 */ float m_codeGainHistory[5]; // (name inferred)
+    /* 0054 */ float m_lastCodeGain; // (name inferred)
+    /* 0058 */ int16_t m_lastLag; // (name inferred)
+    /* 005A */ int16_t m_lossState; // (name inferred)
+    /* 005C */ int16_t m_gainConcealed; // (name inferred)
+    /* 005E */ int16_t m_codebookConcealed; // (name inferred)
+    /* 0060 */ int32_t m_seed; // (name inferred)
 };
 
 struct SPIRIT_IPMR_ENC_UNK0020 {
@@ -55,36 +55,36 @@ struct SPIRIT_IPMR_ENC_UNK0020 {
 };
 
 struct SPIRIT_IPMR_ENC_UNK0D20 {
-    /* 0000 */ float unk_0000[4];
-    /* 0010 */ float unk_0010[360];
-    /* 05B0 */ float unk_05B0[303];
+    /* 0000 */ float m_highPassMemory[4]; // (name inferred)
+    /* 0010 */ float m_speechBuffer[360]; // (name inferred)
+    /* 05B0 */ float m_weightedSpeechBuffer[303]; // (name inferred)
     /* 0A6C */ uint8_t unused_0A6C[4];
-    /* 0A70 */ float unk_0A70[314];
+    /* 0A70 */ float m_excitationBuffer[314]; // (name inferred)
     /* 0F58 */ uint8_t unused_0F58[8];
     /* 0F60 */ float unk_0F60[314];
     /* 1448 */ uint8_t unused_1448[8];
     /* 1450 */ float unk_1450[314];
-    /* 1938 */ float unk_1938[10];
-    /* 1960 */ float unk_1960[10];
-    /* 1988 */ float unk_1988[10];
-    /* 19B0 */ float unk_19B0[10];
+    /* 1938 */ float m_referenceLsp[10]; // (name inferred)
+    /* 1960 */ float m_previousQuantizedLsp[10]; // (name inferred)
+    /* 1988 */ float m_previousUnquantizedLsp[10]; // (name inferred)
+    /* 19B0 */ float m_previousInterpolationLsp[10]; // (name inferred)
     /* 19D8 */ uint8_t unused_19D8[40];
-    /* 1A00 */ float unk_1A00[10];
+    /* 1A00 */ float m_weightedFilterMemory[10]; // (name inferred)
     /* 1A28 */ uint8_t unused_1A28[40];
-    /* 1A50 */ float unk_1A50[330];
-    /* 1F78 */ float unk_1F78;
+    /* 1A50 */ float m_trackFilterMemory[330]; // (name inferred)
+    /* 1F78 */ float m_stationaryThreshold; // (name inferred)
     /* 1F7C */ uint8_t unused_1F7C[24];
-    /* 1F94 */ int32_t unk_1F94;
-    /* 1F98 */ float* unk_1F98;
-    /* 1F9C */ float* unk_1F9C;
-    /* 1FA0 */ float* unk_1FA0;
-    /* 1FA4 */ float* unk_1FA4;
+    /* 1F94 */ int32_t m_stationaryCount; // (name inferred)
+    /* 1F98 */ float* m_newSpeech; // (name inferred)
+    /* 1F9C */ float* m_speech; // (name inferred)
+    /* 1FA0 */ float* m_weightedSpeech; // (name inferred)
+    /* 1FA4 */ float* m_excitation; // (name inferred)
     /* 1FA8 */ float* unk_1FA8;
     /* 1FAC */ float* unk_1FAC;
-    /* 1FB0 */ int16_t unk_1FB0;
-    /* 1FB2 */ int16_t unk_1FB2;
+    /* 1FB0 */ int16_t m_unvoicedCount; // (name inferred)
+    /* 1FB2 */ int16_t m_previousTrackCount; // (name inferred)
     /* 1FB4 */ uint8_t unused_1FB4[4];
-    /* 1FB8 */ int32_t unk_1FB8;
+    /* 1FB8 */ int32_t m_previousFrameType; // (name inferred)
     /* 1FBC */ uint8_t unused_1FBC[4];
 };
 
@@ -103,13 +103,13 @@ struct SPIRIT_IPMR_ENCODER {
 };
 
 struct SPIRIT_IPMR_POSTFILTER {
-    /* 0000 */ float unk_0000[10];
-    /* 0028 */ float unk_0028[160];
-    /* 02A8 */ float unk_02A8[10];
+    /* 0000 */ float m_previousInput[10]; // (name inferred)
+    /* 0028 */ float m_input[160]; // (name inferred)
+    /* 02A8 */ float m_synthesisMemory[10]; // (name inferred)
     /* 02D0 */ float unk_02D0;
     /* 02D4 */ float unk_02D4;
-    /* 02D8 */ float unk_02D8;
-    /* 02DC */ float unk_02DC;
+    /* 02D8 */ float m_tiltMemory; // (name inferred)
+    /* 02DC */ float m_gain; // (name inferred)
 };
 
 struct SPIRIT_IPMR_UNK158 {
@@ -120,16 +120,16 @@ struct SPIRIT_IPMR_UNK158 {
 };
 
 struct SPIRIT_IPMR_DEC_UNK0020 {
-    /* 0000 */ float unk_0000[194];
+    /* 0000 */ float m_excitationBuffer[194]; // (name inferred)
     /* 0308 */ uint8_t unused_0308[8];
-    /* 0310 */ float unk_0310[12];
-    /* 0340 */ float unk_0340[12];
-    /* 0370 */ float unk_0370[10];
+    /* 0310 */ float m_previousQuantizedLsp[12]; // (name inferred)
+    /* 0340 */ float m_previousLsp[12]; // (name inferred)
+    /* 0370 */ float m_synthesisMemory[10]; // (name inferred)
     /* 0398 */ SPIRIT_IPMR_UNK158 unk_0398;
-    /* 03B4 */ float* unk_03B4;
-    /* 03B8 */ SPIRIT_IPMR_POSTFILTER unk_03B8;
+    /* 03B4 */ float* m_excitation; // (name inferred)
+    /* 03B8 */ SPIRIT_IPMR_POSTFILTER m_postfilter; // (name inferred)
     /* 0698 */ uint8_t unused_0698[16];
-    /* 06A8 */ SPIRIT_IPMR_UNK114 unk_06A8;
+    /* 06A8 */ SPIRIT_IPMR_UNK114 m_concealment; // (name inferred)
     /* 070C */ uint8_t unused_070C[4];
 };
 
@@ -161,41 +161,41 @@ struct SPIRIT_IPMR_DECODER {
 };
 
 struct SPIRIT_IPMR_SUBFRAME {
-    /* 0000 */ int16_t unk_0000;
-    /* 0002 */ int16_t unk_0002;
-    /* 0004 */ float unk_0004;
-    /* 0008 */ int16_t unk_0008;
-    /* 000A */ int16_t unk_000A;
+    /* 0000 */ int16_t m_lag; // (name inferred)
+    /* 0002 */ int16_t m_fraction; // (name inferred)
+    /* 0004 */ float m_gain; // (name inferred)
+    /* 0008 */ int16_t m_lagIndex; // (name inferred)
+    /* 000A */ int16_t m_gainIndex; // (name inferred)
 };
 
 struct SPIRIT_IPMR_TRACK {
-    /* 0000 */ int16_t unk_0000;
+    /* 0000 */ int16_t m_pulseCount; // (name inferred)
     /* 0002 */ uint8_t unused_0002[2];
-    /* 0004 */ float unk_0004[5];
-    /* 0018 */ int16_t unk_0018[6];
-    /* 0024 */ int32_t unk_0024;
-    /* 0028 */ int16_t unk_0028;
-    /* 002A */ int16_t unk_002A;
+    /* 0004 */ float m_amplitudes[5]; // (name inferred)
+    /* 0018 */ int16_t m_positions[6]; // (name inferred)
+    /* 0024 */ int32_t m_positionCode; // (name inferred)
+    /* 0028 */ int16_t m_gainIndex; // (name inferred)
+    /* 002A */ int16_t m_signs; // (name inferred)
     /* 002C */ uint8_t unused_002C[160];
-    /* 00CC */ float unk_00CC[40];
+    /* 00CC */ float m_zeroInputResponse[40]; // (name inferred)
     /* 016C */ uint8_t unused_016C[160];
-    /* 020C */ float unk_020C[40];
+    /* 020C */ float m_filteredPulses[40]; // (name inferred)
     /* 02AC */ uint8_t unused_02AC[160];
 };
 
 struct SPIRIT_IPMR_FRAME {
-    /* 0000 */ float unk_0000[160];
+    /* 0000 */ float m_synthesis[160]; // (name inferred)
     /* 0280 */ int32_t m_rate;
     /* 0284 */ int32_t m_mode;
     /* 0288 */ int32_t unk_0288;
-    /* 028C */ int32_t unk_028C;
+    /* 028C */ int32_t m_rateIndex; // (name inferred)
     /* 0290 */ int16_t unk_0290;
     /* 0292 */ int16_t unk_0292;
     /* 0294 */ int16_t unk_0294;
     /* 0296 */ int16_t unk_0296;
-    /* 0298 */ int16_t unk_0298;
+    /* 0298 */ int16_t m_sampleCount; // (name inferred)
     /* 029A */ uint8_t unused_029A[2];
-    /* 029C */ int32_t unk_029C;
+    /* 029C */ int32_t m_lost; // (name inferred)
     /* 02A0 */ int16_t unk_02A0;
     /* 02A2 */ int16_t unk_02A2;
     /* 02A4 */ int16_t unk_02A4;
@@ -203,22 +203,22 @@ struct SPIRIT_IPMR_FRAME {
     /* 02A8 */ int16_t unk_02A8;
     /* 02AA */ int16_t unk_02AA;
     /* 02AC */ int16_t unk_02AC;
-    /* 02AE */ int16_t unk_02AE;
-    /* 02B0 */ int32_t unk_02B0;
-    /* 02B4 */ int16_t unk_02B4;
-    /* 02B6 */ int16_t unk_02B6[4];
-    /* 02BE */ int16_t unk_02BE[4];
+    /* 02AE */ int16_t m_trackCount; // (name inferred)
+    /* 02B0 */ int32_t m_frameType; // (name inferred)
+    /* 02B4 */ int16_t m_lsfInterpolation; // (name inferred)
+    /* 02B6 */ int16_t m_voiced[4]; // (name inferred)
+    /* 02BE */ int16_t m_strongPitch[4]; // (name inferred)
     /* 02C6 */ uint8_t unused_02C6[2];
-    /* 02C8 */ int32_t unk_02C8[4];
-    /* 02D8 */ SPIRIT_IPMR_SUBFRAME unk_02D8[4];
-    /* 0308 */ SPIRIT_IPMR_TRACK unk_0308[4][11];
+    /* 02C8 */ int32_t m_lsfIndices[4]; // (name inferred)
+    /* 02D8 */ SPIRIT_IPMR_SUBFRAME m_subframes[4]; // (name inferred)
+    /* 0308 */ SPIRIT_IPMR_TRACK m_tracks[4][11]; // (name inferred)
     /* 9418 */ int16_t unk_9418;
     /* 941A */ uint8_t unused_941A[2];
     /* 941C */ float unk_941C;
     /* 9420 */ int16_t unk_9420;
     /* 9422 */ int16_t unk_9422;
-    /* 9424 */ int16_t unk_9424;
-    /* 9426 */ int16_t unk_9426;
+    /* 9424 */ int16_t m_samplesPerFrame; // (name inferred)
+    /* 9426 */ int16_t m_frameCount; // (name inferred)
     /* 9428 */ int16_t unk_9428;
     /* 942A */ int16_t unk_942A;
     /* 942C */ int16_t unk_942C[2];

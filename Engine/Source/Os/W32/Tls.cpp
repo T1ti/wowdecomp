@@ -24,7 +24,9 @@ void OsTlsFree(uint32_t index) {
 // OFFSET: 0x0086D6D0
 void* OsTlsGetValue(uint32_t index) {
     STORM_ASSERT(index < (64 - 1)); // 3.0: "index<(64-1)"
-    return TlsGetValue(index);
+    void* value = TlsGetValue(index);
+    STORM_ASSERT(GetLastError() == 0); // 3.0: "GetLastError()==0"
+    return value;
 }
 
 // VERIFY: ed514a94 auto

@@ -165,7 +165,7 @@ class SI2 {
     static int32_t CreditsMusicUpdate(const void* data, void* param);
     static void DestroyVSoundLookup();
     static void Detach(SI2SoundHandle* object);
-    static void DSP_AttachCustomDspChain(FMOD::Channel* pFmodChannel, char* name);
+    static void DSP_AttachCustomDspChain(FMOD::Channel* pFmodChannel, char* pszCustomDSPChainName);
     private:
     static void AIMusicFinished(SESound* sound, void* param);
     static void IntroMusicFinished(SESound* sound, void* param);

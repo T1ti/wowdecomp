@@ -892,26 +892,26 @@ void RLEZeroCompress(void* dest, uint32_t* destsize, const void* source, uint32_
     uint8_t* currdest = basedest + 4;
 
     while (curr < endsource - 32) {
-        uint32_t zeros = 0;
+        uint32_t consecutiveZeroes = 0;
         const uint8_t* literalend = curr;
 
         for (const uint8_t* scan = curr; scan < endsource; scan++) {
             if (*scan) {
-                if (zeros >= 32) {
+                if (consecutiveZeroes >= 32) {
                     break;
                 }
 
-                zeros = 0;
+                consecutiveZeroes = 0;
                 literalend = scan + 1;
             } else {
-                zeros++;
+                consecutiveZeroes++;
             }
         }
 
-        uint32_t literal = static_cast<uint32_t>(literalend - curr);
+        uint32_t dataBytesToOutput = static_cast<uint32_t>(literalend - curr);
 
-        if (literal) {
-            while (literal > 0xBF) {
+        if (dataBytesToOutput) {
+            while (dataBytesToOutput > 0xBF) {
                 if (currdest + 160 >= enddest) {
                     return;
                 }
@@ -920,10 +920,10 @@ void RLEZeroCompress(void* dest, uint32_t* destsize, const void* source, uint32_
                 memcpy(currdest, curr, 159);
                 currdest += 159;
                 curr += 159;
-                literal -= 159;
+                dataBytesToOutput -= 159;
             }
 
-            if (literal > 0x9F) {
+            if (dataBytesToOutput > 0x9F) {
                 if (currdest + 33 >= enddest) {
                     return;
                 }
@@ -932,10 +932,12 @@ void RLEZeroCompress(void* dest, uint32_t* destsize, const void* source, uint32_
                 memcpy(currdest, curr, 32);
                 currdest += 32;
                 curr += 32;
-                literal -= 32;
+                dataBytesToOutput -= 32;
             }
 
-            if (literal < 32) {
+            STORM_ASSERT((dataBytesToOutput) <= 159);
+
+            if (dataBytesToOutput < 32) {
                 if (currdest + 33 >= enddest) {
                     return;
                 }
@@ -944,58 +946,60 @@ void RLEZeroCompress(void* dest, uint32_t* destsize, const void* source, uint32_
                 memcpy(currdest, curr, 32);
                 currdest += 32;
                 curr += 32;
-                zeros = zeros + literal - 32;
+                consecutiveZeroes = consecutiveZeroes + dataBytesToOutput - 32;
             } else {
-                if (currdest + literal + 1 >= enddest) {
+                if (currdest + dataBytesToOutput + 1 >= enddest) {
                     return;
                 }
 
-                *currdest++ = static_cast<uint8_t>((literal - 32) | 0x80);
-                memcpy(currdest, curr, literal);
-                currdest += literal;
-                curr += literal;
+                *currdest++ = static_cast<uint8_t>((dataBytesToOutput - 32) | 0x80);
+                memcpy(currdest, curr, dataBytesToOutput);
+                currdest += dataBytesToOutput;
+                curr += dataBytesToOutput;
             }
         }
 
-        while (zeros > 191) {
+        while (consecutiveZeroes > 191) {
             if (currdest + 1 >= enddest) {
                 return;
             }
 
             *currdest++ = 0x7F;
             curr += 159;
-            zeros -= 159;
+            consecutiveZeroes -= 159;
         }
 
-        if (zeros > 159) {
+        if (consecutiveZeroes > 159) {
             if (currdest + 1 >= enddest) {
                 return;
             }
 
             *currdest++ = 0;
             curr += 32;
-            zeros -= 32;
+            consecutiveZeroes -= 32;
         }
 
-        if (zeros >= 32) {
+        STORM_ASSERT((consecutiveZeroes) <= 159);
+
+        if (consecutiveZeroes >= 32) {
             if (currdest + 1 >= enddest) {
                 return;
             }
 
-            *currdest++ = static_cast<uint8_t>(zeros - 32);
-            curr += zeros;
+            *currdest++ = static_cast<uint8_t>(consecutiveZeroes - 32);
+            curr += consecutiveZeroes;
         }
     }
 
     if (curr < endsource) {
         for (const uint8_t* scan = curr; scan < endsource; scan++) {
             if (*scan) {
-                uint32_t literal = static_cast<uint32_t>(endsource - curr);
+                uint32_t dataBytesToOutput = static_cast<uint32_t>(endsource - curr);
 
-                if (currdest + literal + 1 < enddest) {
+                if (currdest + dataBytesToOutput + 1 < enddest) {
                     *currdest++ = 0x80;
-                    memcpy(currdest, curr, literal);
-                    *destsize = static_cast<uint32_t>(currdest + literal - basedest);
+                    memcpy(currdest, curr, dataBytesToOutput);
+                    *destsize = static_cast<uint32_t>(currdest + dataBytesToOutput - basedest);
                 }
 
                 return;
@@ -1009,7 +1013,9 @@ void RLEZeroCompress(void* dest, uint32_t* destsize, const void* source, uint32_
         *currdest++ = 0;
     }
 
-    *destsize = static_cast<uint32_t>(currdest - basedest);
+    uint32_t finalsize = static_cast<uint32_t>(currdest - basedest);
+    STORM_ASSERT(finalsize < *destsize);
+    *destsize = finalsize;
 }
 
 // VERIFY: 95b62d68 manual

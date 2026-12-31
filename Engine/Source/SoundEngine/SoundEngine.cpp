@@ -2967,7 +2967,14 @@ int32_t SE2::CreateWaveData(FMOD::System* pSystem, const char* filename, FMOD_MO
     if (!SFile::OpenEx(nullptr, filename, 1, &pNewSESound->m_file)) {
         SE2::Log_Write(__LINE__, __FILE__, FMOD_ERR_FILE_NOTFOUND, filename);
         s_soundListCritSect.Enter();
-        goto fail;
+        pNewSESound->m_deleteDelay = 0;
+        STORM_ASSERT(pNewSESound->m_pFMODChannel == NULL);
+        s_deleteList.LinkToTail(pNewSESound);
+        s_soundListCritSect.Leave();
+
+        s_createCritSect.Leave();
+
+        return 0;
     }
 
     {
@@ -3007,7 +3014,14 @@ int32_t SE2::CreateWaveData(FMOD::System* pSystem, const char* filename, FMOD_MO
             s_soundListCritSect.Enter();
             SFileCloseFile(pNewSESound->m_file);
             pNewSESound->m_file = nullptr;
-            goto fail;
+            pNewSESound->m_deleteDelay = 0;
+            STORM_ASSERT(pNewSESound->m_pFMODChannel == NULL);
+            s_deleteList.LinkToTail(pNewSESound);
+            s_soundListCritSect.Leave();
+
+            s_createCritSect.Leave();
+
+            return 0;
         }
 
         SE_ERRCHECK(result);
@@ -3048,16 +3062,6 @@ done:
     s_createCritSect.Leave();
 
     return 1;
-
-fail:
-    pNewSESound->m_deleteDelay = 0;
-    STORM_ASSERT(pNewSESound->m_pFMODChannel == NULL);
-    s_deleteList.LinkToTail(pNewSESound);
-    s_soundListCritSect.Leave();
-
-    s_createCritSect.Leave();
-
-    return 0;
 }
 
 // VERIFY: 18ad04a7 manual

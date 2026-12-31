@@ -35,8 +35,8 @@ int32_t SPIRIT_IP_MR_V3_NAME_121(float* lsp, const float* lpc, int32_t* indices,
         float second[10];
         int32_t firstIndices[3];
         int32_t secondIndices[3];
-        SPIRIT_IP_MR_V3_NAME_331(tables->unk_4600, lsf, tables->unk_B850, tables->unk_B7F0, previousLsf, s_ipmrTableB23758, weights, first, firstIndices, 3);
-        SPIRIT_IP_MR_V3_NAME_331(tables->unk_7800, lsf, tables->unk_B850, tables->unk_B820, previousLsf, s_ipmrTableB23758, weights, second, secondIndices, 3);
+        SPIRIT_IP_MR_V3_NAME_331(tables->m_predictiveCodebook1, lsf, tables->m_predictiveLsfMean, tables->m_lsfPredictor1, previousLsf, s_ipmrTableB23758, weights, first, firstIndices, 3);
+        SPIRIT_IP_MR_V3_NAME_331(tables->m_predictiveCodebook0, lsf, tables->m_predictiveLsfMean, tables->m_lsfPredictor0, previousLsf, s_ipmrTableB23758, weights, second, secondIndices, 3);
 
         float secondError = 0.0f;
         float firstError = 0.0f;
@@ -65,7 +65,7 @@ int32_t SPIRIT_IP_MR_V3_NAME_121(float* lsp, const float* lpc, int32_t* indices,
             indices[3] = 0;
         }
     } else {
-        SPIRIT_IP_MR_V3_NAME_331(tables->unk_0000, lsf, tables->unk_B7C0, nullptr, nullptr, s_ipmrTableB23744, weights, quantized, indices, 4);
+        SPIRIT_IP_MR_V3_NAME_331(tables->m_lsfCodebook, lsf, tables->m_lsfMean, nullptr, nullptr, s_ipmrTableB23744, weights, quantized, indices, 4);
     }
 
     int32_t result = SPIRIT_IP_MR_V3_SortLsf(quantized);
@@ -84,15 +84,15 @@ void SPIRIT_IP_MR_V3_NAME_78(SPIRIT_IPMR_ENC_UNK0D20* state, const SPIRIT_IPMR_T
     float lsp[4][10];
     float weights[4][10];
     float current[10];
-    const float* signal = state->unk_0010;
+    const float* signal = state->m_speechBuffer;
 
     for (int32_t sf = 0; sf < 4; sf++) {
         SPIRIT_IP_MR_V3_ComputeLpc(analysis[sf], signal, tables);
 
-        if (SPIRIT_IP_MR_V3_LpcToLsp(analysis[sf], lsp[sf], tables->unk_B660)) {
-            SPIRIT_IP_MR_V3_NAME_190(state->unk_1988, lsp[sf]);
+        if (SPIRIT_IP_MR_V3_LpcToLsp(analysis[sf], lsp[sf], tables->m_chebyshevGrid)) {
+            SPIRIT_IP_MR_V3_NAME_190(state->m_previousUnquantizedLsp, lsp[sf]);
         } else {
-            SPIRIT_IP_MR_V3_NAME_190(lsp[sf], state->unk_1988);
+            SPIRIT_IP_MR_V3_NAME_190(lsp[sf], state->m_previousUnquantizedLsp);
         }
 
         signal += 40;
@@ -100,83 +100,83 @@ void SPIRIT_IP_MR_V3_NAME_78(SPIRIT_IPMR_ENC_UNK0D20* state, const SPIRIT_IPMR_T
 
     SPIRIT_IP_MR_V3_NAME_190(current, lsp[3]);
 
-    if (frame->unk_02B0 != 0 && frame->unk_02B0 != 1) {
+    if (frame->m_frameType != 0 && frame->m_frameType != 1) {
         SPIRIT_IP_MR_V3_NAME_189(lpc, analysis[0], 40);
-        SPIRIT_IP_MR_V3_NAME_190(state->unk_19B0, current);
+        SPIRIT_IP_MR_V3_NAME_190(state->m_previousInterpolationLsp, current);
         return;
     }
 
     if (frame->unk_0290) {
         SPIRIT_IP_MR_V3_NAME_391(weighted, analysis[0], tables->unk_B760, tables->unk_B790);
     } else {
-        SPIRIT_IP_MR_V3_NAME_391(weighted, analysis[0], tables->unk_AE80[frame->unk_02AE - 1], tables->unk_B090[frame->unk_02AE - 1]);
+        SPIRIT_IP_MR_V3_NAME_391(weighted, analysis[0], tables->unk_AE80[frame->m_trackCount - 1], tables->unk_B090[frame->m_trackCount - 1]);
     }
 
-    SPIRIT_IP_MR_V3_FilterSubframes(state->unk_1FA0, weighted, state->unk_1F9C, state->unk_1A00);
+    SPIRIT_IP_MR_V3_FilterSubframes(state->m_weightedSpeech, weighted, state->m_speech, state->m_weightedFilterMemory);
 
     for (int32_t sf = 0; sf < 4; sf++) {
         SPIRIT_IP_MR_V3_NAME_330(weights[sf], lsp[sf], analysis[sf]);
     }
 
-    float change = SPIRIT_IP_MR_V3_SquaredDistance10(state->unk_1938, lsp[3]);
+    float change = SPIRIT_IP_MR_V3_SquaredDistance10(state->m_referenceLsp, lsp[3]);
 
     for (int32_t sf = 0; sf < 3; sf++) {
-        float distance = SPIRIT_IP_MR_V3_SquaredDistance10(state->unk_1938, lsp[sf]);
+        float distance = SPIRIT_IP_MR_V3_SquaredDistance10(state->m_referenceLsp, lsp[sf]);
 
         if (distance > change) {
             change = distance;
         }
     }
 
-    if (state->unk_1F78 > change && state->unk_1F94 < 30 && state->unk_1FB8 != 3 && state->unk_1FB8 != 4) {
-        state->unk_1F94++;
+    if (state->m_stationaryThreshold > change && state->m_stationaryCount < 30 && state->m_previousFrameType != 3 && state->m_previousFrameType != 4) {
+        state->m_stationaryCount++;
 
-        if (state->unk_1F94 > 100) {
-            state->unk_1F94 = 100;
+        if (state->m_stationaryCount > 100) {
+            state->m_stationaryCount = 100;
         }
 
-        frame->unk_02B4 = -1;
-        SPIRIT_IP_MR_V3_NAME_121(current, analysis[3], frame->unk_02C8, state->unk_1960, tables);
-        SPIRIT_IP_MR_V3_NAME_205(state->unk_19B0, current, 3, lpc);
-        SPIRIT_IP_MR_V3_NAME_190(state->unk_19B0, current);
+        frame->m_lsfInterpolation = -1;
+        SPIRIT_IP_MR_V3_NAME_121(current, analysis[3], frame->m_lsfIndices, state->m_previousQuantizedLsp, tables);
+        SPIRIT_IP_MR_V3_NAME_205(state->m_previousInterpolationLsp, current, 3, lpc);
+        SPIRIT_IP_MR_V3_NAME_190(state->m_previousInterpolationLsp, current);
         return;
     }
 
-    SPIRIT_IP_MR_V3_NAME_190(state->unk_1938, current);
-    int32_t stable = state->unk_1F94;
+    SPIRIT_IP_MR_V3_NAME_190(state->m_referenceLsp, current);
+    int32_t stable = state->m_stationaryCount;
 
     if (stable >= 15) {
-        state->unk_1F78 = state->unk_1F78 - 0.006f;
+        state->m_stationaryThreshold = state->m_stationaryThreshold - 0.006f;
 
-        if (0.04f > state->unk_1F78) {
-            state->unk_1F78 = 0.04f;
+        if (0.04f > state->m_stationaryThreshold) {
+            state->m_stationaryThreshold = 0.04f;
         }
     }
 
     if (stable <= 3) {
-        state->unk_1F78 = 0.006f + state->unk_1F78;
+        state->m_stationaryThreshold = 0.006f + state->m_stationaryThreshold;
 
-        if (0.08f < state->unk_1F78) {
-            state->unk_1F78 = 0.08f;
+        if (0.08f < state->m_stationaryThreshold) {
+            state->m_stationaryThreshold = 0.08f;
         }
     }
 
-    state->unk_1F94 = 0;
+    state->m_stationaryCount = 0;
     float lsf[10];
     float lsfWeights[10];
     float quantized[10];
     SPIRIT_IP_MR_V3_NAME_216(current, lsf);
     SPIRIT_IP_MR_V3_NAME_330(lsfWeights, lsf, analysis[3]);
-    SPIRIT_IP_MR_V3_NAME_331(tables->unk_0000, lsf, tables->unk_B7C0, nullptr, nullptr, s_ipmrTableB23744, lsfWeights, quantized, frame->unk_02C8, 4);
+    SPIRIT_IP_MR_V3_NAME_331(tables->m_lsfCodebook, lsf, tables->m_lsfMean, nullptr, nullptr, s_ipmrTableB23744, lsfWeights, quantized, frame->m_lsfIndices, 4);
     SPIRIT_IP_MR_V3_SortLsf(quantized);
 
     for (int32_t i = 0; i < 10; i++) {
         current[i] = static_cast<float>(cos(quantized[i] * static_cast<double>(3.1415927f)));
     }
 
-    SPIRIT_IP_MR_V3_NAME_190(state->unk_1960, current);
+    SPIRIT_IP_MR_V3_NAME_190(state->m_previousQuantizedLsp, current);
     float best = FLT_MAX;
-    frame->unk_02B4 = 0;
+    frame->m_lsfInterpolation = 0;
     float diff[10];
 
     for (int32_t i = 0; i < 10; i++) {
@@ -190,7 +190,7 @@ void SPIRIT_IP_MR_V3_NAME_78(SPIRIT_IPMR_ENC_UNK0D20* state, const SPIRIT_IPMR_T
             float weight = s_ipmrTableA58F70[row][sf];
 
             for (int32_t i = 0; i < 10; i++) {
-                float e = current[i] * weight + state->unk_19B0[i] * (1.0f - weight) - lsp[sf][i];
+                float e = current[i] * weight + state->m_previousInterpolationLsp[i] * (1.0f - weight) - lsp[sf][i];
                 error = e * e * weights[sf][i] + error;
             }
         }
@@ -201,12 +201,12 @@ void SPIRIT_IP_MR_V3_NAME_78(SPIRIT_IPMR_ENC_UNK0D20* state, const SPIRIT_IPMR_T
 
         if (error < best) {
             best = error;
-            frame->unk_02B4 = row;
+            frame->m_lsfInterpolation = row;
         }
     }
 
-    SPIRIT_IP_MR_V3_NAME_205(state->unk_19B0, current, frame->unk_02B4, lpc);
-    SPIRIT_IP_MR_V3_NAME_190(state->unk_19B0, current);
+    SPIRIT_IP_MR_V3_NAME_205(state->m_previousInterpolationLsp, current, frame->m_lsfInterpolation, lpc);
+    SPIRIT_IP_MR_V3_NAME_190(state->m_previousInterpolationLsp, current);
 }
 
 }
