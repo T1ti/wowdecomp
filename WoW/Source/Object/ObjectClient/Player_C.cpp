@@ -2701,7 +2701,7 @@ int32_t __stdcall CGPlayer_C::OnRefundInfo(CDataStore* msg) {
     CGItem_C* item = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(guid, TYPE_ITEM, __FILE__, __LINE__));
 
     if (!item) {
-        msg->m_read = msg->m_size;
+        msg->m_pos = msg->m_size;
         return 1;
     }
 
@@ -2711,7 +2711,7 @@ int32_t __stdcall CGPlayer_C::OnRefundInfo(CDataStore* msg) {
         data = new (__FILE__, __LINE__) CGItem_C::ItemPurchaseData;
 
         if (!data) {
-            msg->m_read = msg->m_size;
+            msg->m_pos = msg->m_size;
             return 1;
         }
 
@@ -8087,7 +8087,7 @@ int32_t Packet_SMSG_INSPECT(void* param, NETMESSAGE msgId, uint32_t time, CDataS
     if (guid == CGCharacterInfo::m_inspectTarget) {
         ReadInspectItems(msg);
     } else {
-        msg->m_read = msg->m_size;
+        msg->m_pos = msg->m_size;
     }
 
     return 1;
@@ -8511,7 +8511,7 @@ int32_t CGPlayer_C::OnLootResponse(uint32_t eventTime, CDataStore* msg) {
                 release.Put(guid.m_guid);
                 release.Finalize();
                 ClientServices::Send2(&release);
-            } else if (msg->m_size != msg->m_read) {
+            } else if (msg->m_size != msg->m_pos) {
                 uint8_t error;
                 msg->Get(error);
 
@@ -8649,7 +8649,7 @@ int32_t CGPlayer_C::OnLootSlotChanged(CDataStore* msg) {
     msg->Get(slot);
 
     if (!ClntObjMgrObjectPtr(this->m_lootTarget, TYPE_OBJECT, __FILE__, __LINE__) || this->m_lootTarget != guid) {
-        msg->m_read = msg->m_size;
+        msg->m_pos = msg->m_size;
         return 1;
     }
 
@@ -11490,7 +11490,7 @@ int32_t Packet_SMSG_GROUP_LIST(void* param, NETMESSAGE msgId, uint32_t time, CDa
     if (group && sequence) {
         if (groupType & GROUP_TYPE_FLAG_BATTLEGROUND) {
             if (CGPlayer_C::s_lastUpdatePVPGroup == group && CGPlayer_C::s_lastUpdatePVPTime && CGPlayer_C::s_lastUpdatePVPSequence >= sequence && static_cast<int32_t>(static_cast<uint32_t>(::time(nullptr)) - CGPlayer_C::s_lastUpdatePVPTime - 60) < 0) {
-                msg->m_read = msg->m_size;
+                msg->m_pos = msg->m_size;
                 return 1;
             }
 
@@ -11499,7 +11499,7 @@ int32_t Packet_SMSG_GROUP_LIST(void* param, NETMESSAGE msgId, uint32_t time, CDa
             CGPlayer_C::s_lastUpdatePVPTime = static_cast<uint32_t>(::time(nullptr));
         } else {
             if (CGPlayer_C::s_lastUpdateGroup == group && CGPlayer_C::s_lastUpdateTime && CGPlayer_C::s_lastUpdateSequence >= sequence && static_cast<int32_t>(static_cast<uint32_t>(::time(nullptr)) - CGPlayer_C::s_lastUpdateTime - 60) < 0) {
-                msg->m_read = msg->m_size;
+                msg->m_pos = msg->m_size;
                 return 1;
             }
 

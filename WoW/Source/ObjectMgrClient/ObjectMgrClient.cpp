@@ -1633,7 +1633,7 @@ static void UpdateOutOfRangeObjects(CDataStore* msg) {
 
     CVehiclePassenger_C::StartAddingPendingRescueTransitions();
 
-    uint32_t read = msg->m_read;
+    uint32_t read = msg->m_pos;
 
     for (uint32_t i = count; i; i--) {
         SmartGUID guid;
@@ -1664,7 +1664,7 @@ static void UpdateOutOfRangeObjects(CDataStore* msg) {
         }
     }
 
-    msg->m_read = read;
+    msg->m_pos = read;
 
     for (uint32_t i = count; i; i--) {
         SmartGUID guid;
@@ -1690,7 +1690,7 @@ static int32_t Packet_SMSG_UPDATE_OBJECT(void* param, NETMESSAGE msgId, uint32_t
     uint32_t count;
     msg->Get(count);
 
-    uint32_t read = msg->m_read;
+    uint32_t read = msg->m_pos;
     uint32_t index = 0;
 
     OBJECT_UPDATE_TYPE type = UPDATE_PARTIAL;
@@ -1700,7 +1700,7 @@ static int32_t Packet_SMSG_UPDATE_OBJECT(void* param, NETMESSAGE msgId, uint32_t
         UpdateOutOfRangeObjects(msg);
         index = 1;
     } else {
-        msg->m_read = read;
+        msg->m_pos = read;
     }
 
     int32_t result = 0;
@@ -1710,7 +1710,7 @@ static int32_t Packet_SMSG_UPDATE_OBJECT(void* param, NETMESSAGE msgId, uint32_t
 #endif
     if (ObjectUpdateFirstPass(index, msg, time, count)) {
         STORM_ASSERT(s_localPlayerUpdates <= 1);
-        msg->m_read = read;
+        msg->m_pos = read;
         result = ObjectUpdateSecondPass(msg, time, count);
     }
 
@@ -1727,7 +1727,7 @@ static int32_t Packet_SMSG_COMPRESSED_UPDATE_OBJECT(void* param, NETMESSAGE msgI
     uint32_t origSize;
     msg->Get(origSize);
 
-    uint32_t compressedSize = msg->m_size - msg->m_read;
+    uint32_t compressedSize = msg->m_size - msg->m_pos;
     void* compressed;
     msg->GetDataInSitu(compressed, compressedSize);
 
@@ -1752,7 +1752,7 @@ static int32_t Packet_SMSG_COMPRESSED_UPDATE_OBJECT(void* param, NETMESSAGE msgI
 
         WDataStore data;
         data.PutData(buffer, destSize);
-        data.m_read = 0;
+        data.m_pos = 0;
         result = Packet_SMSG_UPDATE_OBJECT(nullptr, SMSG_UPDATE_OBJECT, time, &data);
     }
 

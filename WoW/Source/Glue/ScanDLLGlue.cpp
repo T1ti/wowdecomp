@@ -156,14 +156,14 @@ static bool VersionDownloadCallback(void* userData, const char* data, uint32_t s
 
             while (true) {
                 if (ch == '\n' || ch == '\r') {
-                    uint32_t pos = msg->m_read;
+                    uint32_t pos = msg->m_pos;
 
                     if (pos - lineStart == 5) {
                         char tag[5];
-                        msg->m_read = lineStart;
+                        msg->m_pos = lineStart;
                         msg->GetArray(reinterpret_cast<uint8_t*>(tag), 4);
                         bool valid = msg->IsValid();
-                        msg->m_read = pos;
+                        msg->m_pos = pos;
                         tag[4] = '\0';
 
                         if (valid && !SStrCmp(tag, "Scan", STORM_MAX_STR)) {
@@ -183,9 +183,9 @@ static bool VersionDownloadCallback(void* userData, const char* data, uint32_t s
             }
 
             if (found) {
-                uint32_t versionStart = msg->m_read;
+                uint32_t versionStart = msg->m_pos;
                 bool crlf = ch == '\r';
-                uint32_t versionEnd = msg->m_read;
+                uint32_t versionEnd = msg->m_pos;
                 bool first = true;
                 msg->Get(ch);
 
@@ -196,17 +196,17 @@ static bool VersionDownloadCallback(void* userData, const char* data, uint32_t s
                         break;
                     }
 
-                    versionEnd = msg->m_read;
+                    versionEnd = msg->m_pos;
                     first = false;
                     msg->Get(ch);
                 }
 
                 uint32_t length = versionEnd - versionStart;
-                msg->m_read = versionEnd;
+                msg->m_pos = versionEnd;
 
                 if (length < 24) {
                     char version[24];
-                    msg->m_read = versionStart;
+                    msg->m_pos = versionStart;
                     msg->GetArray(reinterpret_cast<uint8_t*>(version), length);
 
                     if (msg->IsValid()) {

@@ -234,7 +234,7 @@ int32_t Packet_MSG_INSPECT_HONOR_STATS(void* param, NETMESSAGE msgId, uint32_t t
     msg->Get(guid.m_guid);
 
     if (guid != CGCharacterInfo::m_inspectTarget) {
-        msg->m_read = msg->m_size;
+        msg->m_pos = msg->m_size;
         return 1;
     }
 
@@ -257,7 +257,7 @@ int32_t Packet_MSG_INSPECT_ARENA_TEAMS(void* param, NETMESSAGE msgId, uint32_t t
     msg->Get(guid.m_guid);
 
     if (guid != CGCharacterInfo::m_inspectTarget) {
-        msg->m_read = msg->m_size;
+        msg->m_pos = msg->m_size;
         return 1;
     }
 
@@ -265,7 +265,7 @@ int32_t Packet_MSG_INSPECT_ARENA_TEAMS(void* param, NETMESSAGE msgId, uint32_t t
     msg->Get(slot);
 
     if (slot > MAX_ARENA_TEAMS) { // the binary lets slot == MAX_ARENA_TEAMS through
-        msg->m_read = msg->m_size;
+        msg->m_pos = msg->m_size;
         return 1;
     }
 

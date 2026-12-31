@@ -169,7 +169,7 @@ int32_t RealmConnection::MessageHandler(void* param, NETMESSAGE msgId, uint32_t 
 
     if (!msg->IsRead()) {
         char text[64];
-        SStrPrintf(text, sizeof(text), "ID:%d Read:%d Size:%d", msgId, msg->m_read, msg->m_size);
+        SStrPrintf(text, sizeof(text), "ID:%d Read:%d Size:%d", msgId, msg->m_pos, msg->m_size);
 
         if (connection->m_realmResponse) {
             connection->m_realmResponse->GameServerResult(connection, "RealmConnection::MessageHandler", "Message Under Read!", text);
@@ -289,7 +289,7 @@ int32_t RealmConnection::HandleAuthResponse(uint32_t msgId, uint32_t time, CData
             this->m_authenticated = 1;
         }
 
-        if (msg->m_size - (result == AUTH_WAIT_QUEUE ? 5 : 0) - msg->m_read >= 10) {
+        if (msg->m_size - (result == AUTH_WAIT_QUEUE ? 5 : 0) - msg->m_pos >= 10) {
             msg->Get(this->m_billingTimeRemaining);
             msg->Get(this->m_billingFlags);
             msg->Get(this->m_billingTimeRested);

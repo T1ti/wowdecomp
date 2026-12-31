@@ -82,7 +82,7 @@ void NetClient::WCMessageReady(WowConnection* conn, uint32_t timeStamp, CDataSto
     void* data;
     msg->GetDataInSitu(data, size);
     SInterlockedExchangeAdd(reinterpret_cast<volatile LONG*>(&this->m_bytesReceived), msg->m_size);
-    msg->m_read = 0;
+    msg->m_pos = 0;
 
     uint16_t msgId;
     msg->Get(msgId);
@@ -113,7 +113,7 @@ void NetClient::WCMessageReady(WowConnection* conn, uint32_t timeStamp, CDataSto
     }
 
     if (conn == this->m_serverConnection && !this->m_suspended) {
-        msg->m_read = msg->m_size;
+        msg->m_pos = msg->m_size;
         this->m_netEventQueue->AddEvent(EVENT_ID_NET_DATA, conn, this, data, size);
     } else {
         conn->Disconnect();
@@ -592,7 +592,7 @@ void NetClient::Send(CDataStore* msg) {
         return;
     }
 
-    uint32_t size = msg->m_size - msg->m_read;
+    uint32_t size = msg->m_size - msg->m_pos;
 
     if (!size) {
         return;
@@ -600,7 +600,7 @@ void NetClient::Send(CDataStore* msg) {
 
     if (this->m_suspended) {
         NetClient::HELDMESSAGE* held = this->m_heldMessages.NewNode(TSLIST_LINK_BEFORE, 0, 0);
-        uint32_t bytes = msg->m_size - msg->m_read;
+        uint32_t bytes = msg->m_size - msg->m_pos;
         void* data;
         msg->GetDataInSitu(data, bytes);
         held->m_msg.PutData(data, bytes);

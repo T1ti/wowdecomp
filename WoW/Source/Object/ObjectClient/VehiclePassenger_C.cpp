@@ -131,7 +131,7 @@ void CVehiclePassenger_C::StartDeferringVehicleTransitionAnimSpline(CDataStore* 
     CDataStore* spline = new (SMemAlloc(sizeof(CDataStore), __FILE__, __LINE__, 0)) CDataStore();
     this->m_vehicleAnimDeferredSpline = spline;
 
-    uint32_t bytes = msg->m_size - msg->m_read;
+    uint32_t bytes = msg->m_size - msg->m_pos;
     void* data;
     msg->GetDataInSitu(data, bytes);
     spline->PutData(data, bytes);
@@ -410,7 +410,7 @@ int32_t CVehiclePassenger_C::ChooseSeatExitAnim(uint32_t unusedSelectionMask, ui
         exitAnim = seat->m_rideUpperAnimStart;
     }
 
-    if (exitAnim != ANIM_COUNT) {
+    if (exitAnim != NUM_ANIMATIONDATAENUM) {
         *anim = exitAnim;
         return 1;
     }
@@ -422,7 +422,7 @@ int32_t CVehiclePassenger_C::ChooseSeatExitAnim(uint32_t unusedSelectionMask, ui
 // OFFSET: 0x00747B20
 int32_t CVehiclePassenger_C::GetLowerAnim(const VehicleSeatRec* seat) const {
     if (!seat) {
-        return ANIM_COUNT;
+        return NUM_ANIMATIONDATAENUM;
     }
 
     int32_t anim;
@@ -431,14 +431,14 @@ int32_t CVehiclePassenger_C::GetLowerAnim(const VehicleSeatRec* seat) const {
         case TRANSITION_STATE::STATE_ENTER_DELAY:
         case TRANSITION_STATE::STATE_ENTERING: {
             if (!(seat->m_flags & VEHICLE_SEAT_FLAGS::VEHICLE_SEAT_FLAG_HAS_LOWER_ANIM_FOR_ENTER)) {
-                return ANIM_COUNT;
+                return NUM_ANIMATIONDATAENUM;
             }
 
             if ((this->m_flags & VEHICLE_PASSENGER_FLAGS::VEHICLE_PASSENGER_FLAG_LOWER_ANIM_START_DONE) || (anim = seat->m_enterAnimStart) == -1) {
                 anim = seat->m_enterAnimLoop;
 
                 if (anim == INVALID_ANIMATION) {
-                    return ANIM_COUNT;
+                    return NUM_ANIMATIONDATAENUM;
                 }
             }
 
@@ -447,14 +447,14 @@ int32_t CVehiclePassenger_C::GetLowerAnim(const VehicleSeatRec* seat) const {
 
         case TRANSITION_STATE::STATE_RIDING: {
             if (!(seat->m_flags & VEHICLE_SEAT_FLAGS::VEHICLE_SEAT_FLAG_HAS_LOWER_ANIM_FOR_RIDE)) {
-                return ANIM_COUNT;
+                return NUM_ANIMATIONDATAENUM;
             }
 
             if ((this->m_flags & VEHICLE_PASSENGER_FLAGS::VEHICLE_PASSENGER_FLAG_LOWER_ANIM_START_DONE) || (anim = seat->m_rideAnimStart) == -1) {
                 anim = seat->m_rideAnimLoop;
 
                 if (anim == INVALID_ANIMATION) {
-                    return ANIM_COUNT;
+                    return NUM_ANIMATIONDATAENUM;
                 }
             }
 
@@ -464,14 +464,14 @@ int32_t CVehiclePassenger_C::GetLowerAnim(const VehicleSeatRec* seat) const {
         case TRANSITION_STATE::STATE_EXIT_DELAY:
         case TRANSITION_STATE::STATE_EXITING: {
             if (!this->m_unit->ShouldUseVehicleSeatExitAnimation(seat)) {
-                return ANIM_COUNT;
+                return NUM_ANIMATIONDATAENUM;
             }
 
             if ((this->m_flags & VEHICLE_PASSENGER_FLAGS::VEHICLE_PASSENGER_FLAG_LOWER_ANIM_START_DONE) || (anim = seat->m_exitAnimStart) == -1) {
                 anim = seat->m_exitAnimLoop;
 
                 if (anim == INVALID_ANIMATION) {
-                    return ANIM_COUNT;
+                    return NUM_ANIMATIONDATAENUM;
                 }
             }
 
@@ -479,7 +479,7 @@ int32_t CVehiclePassenger_C::GetLowerAnim(const VehicleSeatRec* seat) const {
         }
 
         default: {
-            return ANIM_COUNT;
+            return NUM_ANIMATIONDATAENUM;
         }
     }
 
@@ -526,7 +526,7 @@ void CVehiclePassenger_C::StartMirroringVehicleAnims() {
     M2BoneSequenceInfo info;
     vehicleModel->GetBoneSequenceInfo(M2_KEY_BONE_NONE, info);
 
-    if (info.m_sequenceId >= ANIM_COUNT) {
+    if (info.m_sequenceId >= NUM_ANIMATIONDATAENUM) {
         model->SetBoneSequence(M2_KEY_BONE_NONE, ANIM_STAND, M2_RANDOM_VARIATION, 0, 1.0f, 1, 1);
     } else {
         model->SetBoneSequence(M2_KEY_BONE_NONE, info.m_sequenceId, info.m_variationIndex, info.m_time, info.m_speed, 1, 1);
@@ -543,7 +543,7 @@ void CVehiclePassenger_C::StartMirroringVehicleAnims() {
 
             vehicleModel->GetBoneSequenceInfo(bone, info);
 
-            if (info.m_sequenceId < ANIM_COUNT) {
+            if (info.m_sequenceId < NUM_ANIMATIONDATAENUM) {
                 model->SetBoneSequence(bone, info.m_sequenceId, info.m_variationIndex, info.m_time, info.m_speed, 1, 1);
                 continue;
             }
@@ -691,7 +691,7 @@ C3Vector CVehiclePassenger_C::ComputeStartWorldPosition(const C3Vector& offset, 
 void CVehiclePassenger_C::OnAnimEnd(uint32_t anim) {
     const VehicleSeatRec* seat = this->m_seatRec;
 
-    if (this->GetLowerAnim(seat) != ANIM_COUNT && seat && this->m_state == TRANSITION_STATE::STATE_RIDING && (seat->m_flags & VEHICLE_SEAT_FLAGS::VEHICLE_SEAT_FLAG_HAS_UPPER_ANIM_FOR_RIDE)) {
+    if (this->GetLowerAnim(seat) != NUM_ANIMATIONDATAENUM && seat && this->m_state == TRANSITION_STATE::STATE_RIDING && (seat->m_flags & VEHICLE_SEAT_FLAGS::VEHICLE_SEAT_FLAG_HAS_UPPER_ANIM_FOR_RIDE)) {
         int32_t upper;
 
         if ((this->m_flags & VEHICLE_PASSENGER_FLAGS::VEHICLE_PASSENGER_FLAG_UPPER_ANIM_START_DONE) || (upper = seat->m_rideUpperAnimStart) == -1) {
@@ -703,7 +703,7 @@ void CVehiclePassenger_C::OnAnimEnd(uint32_t anim) {
             }
         }
 
-        if (upper != ANIM_COUNT) {
+        if (upper != NUM_ANIMATIONDATAENUM) {
             if (anim == INVALID_ANIMATION || anim == ANIM_READY_1H) {
                 this->m_flags |= VEHICLE_PASSENGER_FLAGS::VEHICLE_PASSENGER_FLAG_LOWER_ANIM_START_DONE;
             } else {
@@ -730,7 +730,7 @@ int32_t CVehiclePassenger_C::PickHighPriorityAnimation(int32_t unusedSelectionMa
 
     int32_t lower = this->GetLowerAnim(this->m_seatRec);
 
-    if (lower == ANIM_COUNT) {
+    if (lower == NUM_ANIMATIONDATAENUM) {
         return 0;
     }
 
@@ -784,7 +784,7 @@ void CVehiclePassenger_C::StartAddingPendingRescueTransitions() {
 // OFFSET: 0x00747BD0
 int32_t CVehiclePassenger_C::GetUpperAnim(const VehicleSeatRec* seat) const {
     if (!seat || this->m_state != TRANSITION_STATE::STATE_RIDING || !(seat->m_flags & VEHICLE_SEAT_FLAGS::VEHICLE_SEAT_FLAG_HAS_UPPER_ANIM_FOR_RIDE)) {
-        return ANIM_COUNT;
+        return NUM_ANIMATIONDATAENUM;
     }
 
     int32_t anim;
@@ -793,7 +793,7 @@ int32_t CVehiclePassenger_C::GetUpperAnim(const VehicleSeatRec* seat) const {
         anim = seat->m_rideUpperAnimLoop;
 
         if (anim == INVALID_ANIMATION) {
-            return ANIM_COUNT;
+            return NUM_ANIMATIONDATAENUM;
         }
     }
 
@@ -1250,7 +1250,7 @@ void CVehiclePassenger_C::SetState(TRANSITION_STATE state, CGUnit_C* vehicle, ui
         && vehicleObject
         && seatRec
         && (seatRec->m_flags & VEHICLE_SEAT_FLAGS::VEHICLE_SEAT_FLAG_HAS_VEHICLE_RIDE_ANIM)
-        && seatRec->m_vehicleRideAnimLoop < ANIM_COUNT) {
+        && seatRec->m_vehicleRideAnimLoop < NUM_ANIMATIONDATAENUM) {
         CVehicle_C* boneVehicle = vehicleObject->FindVehicleToPlayBoneAnim();
 
         if (boneVehicle->PlayBoneAnim(seatRec->m_vehicleEnterAnimBone, seatRec->m_vehicleRideAnimLoop)) {

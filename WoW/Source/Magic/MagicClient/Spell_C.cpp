@@ -1578,11 +1578,11 @@ int32_t Packet_SMSG_PET_CAST_FAILED(void* param, NETMESSAGE msgId, uint32_t time
     uint32_t misc1 = -1;
     uint32_t misc2 = -1;
 
-    if (msg->m_read < msg->m_size) {
+    if (msg->m_pos < msg->m_size) {
         msg->Get(misc1);
     }
 
-    if (msg->m_read < msg->m_size) {
+    if (msg->m_pos < msg->m_size) {
         msg->Get(misc2);
     }
 
@@ -1712,11 +1712,11 @@ int32_t Packet_SMSG_CAST_FAILED(void* param, NETMESSAGE msgId, uint32_t time, CD
     int32_t customError = -1;
     int32_t customArg = -1;
 
-    if (msg->m_read < msg->m_size) {
+    if (msg->m_pos < msg->m_size) {
         msg->Get(reinterpret_cast<uint32_t&>(customError));
     }
 
-    if (msg->m_read < msg->m_size) {
+    if (msg->m_pos < msg->m_size) {
         msg->Get(reinterpret_cast<uint32_t&>(customArg));
     }
 

@@ -25,7 +25,7 @@ TSBitField<TSFixedArray<uint32_t> > CGTutorial::m_tutorialFlags;
 // VERIFY: 101b433c manual
 // OFFSET: 0x00530920
 int32_t CGTutorial::OnTutorialFlags(void* param, NETMESSAGE msgId, uint32_t eventTime, CDataStore* msg) {
-    uint32_t bytes = msg->m_size - msg->m_read;
+    uint32_t bytes = msg->m_size - msg->m_pos;
     void* data;
     msg->GetDataInSitu(data, bytes);
     CGTutorial::m_tutorialShown.Load(data, bytes, -1);

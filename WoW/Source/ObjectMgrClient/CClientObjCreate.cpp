@@ -138,5 +138,5 @@ int32_t CClientObjCreate::Get(CDataStore* msg) {
         this->packedRotation = 0;
     }
 
-    return msg->m_size >= msg->m_read;
+    return msg->m_size >= msg->m_pos;
 }

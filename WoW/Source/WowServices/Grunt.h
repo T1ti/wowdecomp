@@ -408,7 +408,7 @@ bool Grunt::Command<T>::Process(CDataStore& msg, Grunt::Command<T>* commands, ui
             }
 
             if (result == CMD_SUCCESS) {
-                pos = msg.m_read;
+                pos = msg.m_pos;
                 continue;
             }
 
@@ -419,7 +419,7 @@ bool Grunt::Command<T>::Process(CDataStore& msg, Grunt::Command<T>* commands, ui
             DebugLog("Bad command received [0x%02X] (Corrupt)", cmd);
         }
 
-        uint32_t bytes = msg.m_size - msg.m_read;
+        uint32_t bytes = msg.m_size - msg.m_pos;
 
         if (bytes >= 128) {
             bytes = 128;

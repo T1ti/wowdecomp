@@ -406,7 +406,7 @@ static int32_t Packet_SMSG_ACCOUNT_DATA_TIMES(void* param, NETMESSAGE msgId, uin
         }
     }
 
-    int32_t remaining = msg->m_size - msg->m_read;
+    int32_t remaining = msg->m_size - msg->m_pos;
     STORM_ASSERT(remaining >= 0);
 
     if (static_cast<uint32_t>(remaining) != numTimeBits * sizeof(uint32_t)) {
@@ -476,7 +476,7 @@ static int32_t Packet_SMSG_UPDATE_ACCOUNT_DATA(void* param, NETMESSAGE msgId, ui
     AccountDataInfo& info = s_accountData[type];
 
     if ((guid != CGlueMgr::GetActive() && !info.accountWide) || !info.downloading) {
-        msg->m_read = msg->m_size;
+        msg->m_pos = msg->m_size;
         return 1;
     }
 
@@ -491,7 +491,7 @@ static int32_t Packet_SMSG_UPDATE_ACCOUNT_DATA(void* param, NETMESSAGE msgId, ui
             msg->Get(size);
 
             if (size) {
-                uint32_t compressedSize = msg->m_size - msg->m_read;
+                uint32_t compressedSize = msg->m_size - msg->m_pos;
                 void* compressed;
                 msg->GetDataInSitu(compressed, compressedSize);
 
@@ -523,7 +523,7 @@ static int32_t Packet_SMSG_UPDATE_ACCOUNT_DATA(void* param, NETMESSAGE msgId, ui
             UpdateCachedChecksum(type, serverTime);
         }
     } else {
-        msg->m_read = msg->m_size;
+        msg->m_pos = msg->m_size;
     }
 
     info.downloading = false;

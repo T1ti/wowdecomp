@@ -1159,11 +1159,11 @@ void CGUnit_C::UpdateDisplayInfo(BOOL force) {
         return;
     }
 
-    int32_t deathAnim = ANIM_COUNT;
+    int32_t deathAnim = NUM_ANIMATIONDATAENUM;
     this->m_wheelMask = 0;
 
     if (this->IsDeadOrAttachmentDying()) {
-        int32_t behavior = ANIM_COUNT;
+        int32_t behavior = NUM_ANIMATIONDATAENUM;
         AnimationDataRec* animRec = g_animationDataDB.GetRecord(this->GetCurrentTorsoAnimId());
 
         if (animRec) {
@@ -1259,12 +1259,12 @@ void CGUnit_C::UpdateDisplayInfo(BOOL force) {
         this->m_clientFlags &= ~UNIT_CLIENT_FLAGS::UNIT_CLIENT_FLAG_HIGHLIGHT_SUPPRESSED;
     }
 
-    if (deathAnim != ANIM_COUNT) {
+    if (deathAnim != NUM_ANIMATIONDATAENUM) {
         this->PlayBaseAnimation(deathAnim, ANIM_PLAY_FLAGS::PLAY_NONE);
     } else {
         uint32_t currentAnim = this->GetCurrentTorsoAnimId();
 
-        if (!currentAnim && torsoAnim != ANIM_COUNT && torsoAnim != INVALID_ANIMATION && this->m_movementData.IsFalling()) {
+        if (!currentAnim && torsoAnim != NUM_ANIMATIONDATAENUM && torsoAnim != INVALID_ANIMATION && this->m_movementData.IsFalling()) {
             this->PlayBaseAnimation(torsoAnim, ANIM_PLAY_FLAGS::PLAY_NONE);
         } else {
             bool dying = false;
@@ -1739,7 +1739,7 @@ void CGUnit_C::PreAnimate(CGWorldFrame* worldFrame) {
 // OFFSET: 0x0071D940
 BOOL IsEmoteAnim(uint32_t animId) {
     AnimationDataRec* rec = g_animationDataDB.GetRecord(animId);
-    int32_t behavior = rec ? rec->m_behaviorID : ANIM_COUNT;
+    int32_t behavior = rec ? rec->m_behaviorID : NUM_ANIMATIONDATAENUM;
 
     switch (behavior) {
         case ANIM_EMOTE_TALK:
@@ -1783,7 +1783,7 @@ BOOL IsEmoteAnim(uint32_t animId) {
 // OFFSET: 0x0071D380
 BOOL IsSpellCastAnim(uint32_t animId) {
     AnimationDataRec* rec = g_animationDataDB.GetRecord(animId);
-    int32_t behavior = rec ? rec->m_behaviorID : ANIM_COUNT;
+    int32_t behavior = rec ? rec->m_behaviorID : NUM_ANIMATIONDATAENUM;
 
     switch (behavior) {
         case ANIM_SPELL:
@@ -2485,7 +2485,7 @@ void CGUnit_C::SendSplineDone(uint32_t time, uint32_t splineId) {
 // OFFSET: 0x0071D590
 BOOL IsMeleeAttackAnim(uint32_t animId) {
     AnimationDataRec* rec = g_animationDataDB.GetRecord(animId);
-    int32_t behavior = rec ? rec->m_behaviorID : ANIM_COUNT;
+    int32_t behavior = rec ? rec->m_behaviorID : NUM_ANIMATIONDATAENUM;
 
     switch (behavior) {
         case ANIM_COMBAT_CRITICAL:
@@ -2798,7 +2798,7 @@ BOOL CGUnit_C::ChooseStandStateAnim(uint32_t selectionMask, uint32_t* anim) {
         case UNIT_SLEEPING:
             standAnim = (this->m_animStandState != UNIT_STANDING) + ANIM_SLEEP_DOWN;
 
-            if (standAnim == ANIM_COUNT) {
+            if (standAnim == NUM_ANIMATIONDATAENUM) {
                 return TRUE;
             }
 
@@ -2827,7 +2827,7 @@ BOOL CGUnit_C::ChooseStandStateAnim(uint32_t selectionMask, uint32_t* anim) {
         case UNIT_KNEEL:
             standAnim = (this->m_animStandState != UNIT_STANDING) + ANIM_KNEEL_START;
 
-            if (standAnim == ANIM_COUNT) {
+            if (standAnim == NUM_ANIMATIONDATAENUM) {
                 return TRUE;
             }
 
@@ -2846,7 +2846,7 @@ BOOL CGUnit_C::ChooseStandStateAnim(uint32_t selectionMask, uint32_t* anim) {
 // VERIFY: c45e9335 auto
 // OFFSET: 0x00724500
 uint32_t CGUnit_C::ChooseAnimation(uint32_t selectionMask, uint32_t* playbackFlags, BOOL* usedDefault) {
-    uint32_t anim = ANIM_COUNT;
+    uint32_t anim = NUM_ANIMATIONDATAENUM;
 
     if (this->ChooseDeathAnim(selectionMask, &anim, playbackFlags) || this->ChooseSpecialIdleAnim(selectionMask, &anim) || (this->m_vehiclePassenger && this->m_vehiclePassenger->PickHighPriorityAnimation(selectionMask, &anim))) {
         return anim;
@@ -2885,7 +2885,7 @@ void CGUnit_C::UpdateBaseAnimation(uint32_t playbackFlags, int32_t flags) {
 
     uint32_t anim = this->ChooseAnimation(flags, &playbackFlags, nullptr);
 
-    if (anim == ANIM_COUNT) {
+    if (anim == NUM_ANIMATIONDATAENUM) {
         if (this->IsInVehicle()) {
             this->PlayBaseAnimation(ANIM_STAND, playbackFlags);
         }
@@ -3831,7 +3831,7 @@ BOOL IsSpellPrecastAnim(uint32_t animId) {
 // OFFSET: 0x0071D800
 BOOL IsUpperBodyAnim(uint32_t animId) {
     AnimationDataRec* rec = g_animationDataDB.GetRecord(animId);
-    int32_t behavior = rec ? rec->m_behaviorID : ANIM_COUNT;
+    int32_t behavior = rec ? rec->m_behaviorID : NUM_ANIMATIONDATAENUM;
 
     switch (behavior) {
         case ANIM_SPELL:
@@ -4034,7 +4034,7 @@ BOOL IsFishingAnim(uint32_t animId) {
 // OFFSET: 0x0071D2E0
 BOOL IsRangedWeaponAnim(uint32_t animId) {
     AnimationDataRec* rec = g_animationDataDB.GetRecord(animId);
-    int32_t behavior = rec ? rec->m_behaviorID : ANIM_COUNT;
+    int32_t behavior = rec ? rec->m_behaviorID : NUM_ANIMATIONDATAENUM;
 
     switch (behavior) {
         case ANIM_ATTACK_BOW:
@@ -4113,14 +4113,14 @@ uint32_t CGUnit_C::ResolveAnimForModel(uint32_t animId, CM2Model* model) {
     }
 
     uint32_t result = static_cast<uint16_t>(animId);
-    int32_t visited[ANIM_COUNT];
+    int32_t visited[NUM_ANIMATIONDATAENUM];
     memset(visited, 0, sizeof(visited));
     uint32_t current = animId;
 
     while (!AnimationData::FindIdByBehaviorAndTier(current, currentTier, &result) || !model->IsSequenceLoaded(result)) {
         AnimationDataRec* rec = g_animationDataDB.GetRecord(current);
 
-        if (current >= ANIM_COUNT || visited[current] || !rec || static_cast<int32_t>(current) == rec->m_fallback) {
+        if (current >= NUM_ANIMATIONDATAENUM || visited[current] || !rec || static_cast<int32_t>(current) == rec->m_fallback) {
             if (this->FindDefaultAnimForTier(currentTier, &result)) {
                 return result;
             }
@@ -4341,7 +4341,7 @@ BOOL CGUnit_C::ShouldSplitTorsoAnimation(uint32_t animId, uint32_t currentAnim) 
         return FALSE;
     }
 
-    if (this->IsSeatedInVehicle() && this->m_vehiclePassenger->GetLowerAnim(this->m_vehiclePassenger->m_seatRec) != ANIM_COUNT) {
+    if (this->IsSeatedInVehicle() && this->m_vehiclePassenger->GetLowerAnim(this->m_vehiclePassenger->m_seatRec) != NUM_ANIMATIONDATAENUM) {
         return TRUE;
     }
 
@@ -4758,7 +4758,7 @@ void CGUnit_C::PlayBaseAnimation(uint32_t animId, int32_t playbackFlags) {
         const VehicleSeatRec* seat = this->GetPassengerSeatRec();
         int32_t lowerAnim = this->m_vehiclePassenger->GetLowerAnim(seat);
 
-        if (lowerAnim != ANIM_COUNT) {
+        if (lowerAnim != NUM_ANIMATIONDATAENUM) {
             bool moveBaseToTorso = true;
 
             if (updateTorso) {
@@ -7876,7 +7876,7 @@ int32_t GetAnimBehaviorId(uint32_t animId) {
         return rec->m_behaviorID;
     }
 
-    return ANIM_COUNT;
+    return NUM_ANIMATIONDATAENUM;
 }
 
 // VERIFY: 211bd0bd auto
@@ -8114,7 +8114,7 @@ bool CGUnit_C::AnimSuppressesMovement() const {
         anim = this->m_worldModel->GetBoneSequenceId(M2_KEY_BONE_NONE);
     }
 
-    if (anim > (ANIM_COUNT - 1)) {
+    if (anim > (NUM_ANIMATIONDATAENUM - 1)) {
         return false;
     }
 
@@ -8347,7 +8347,7 @@ BOOL CGUnit_C::ChooseFallAnim(uint32_t* anim) const {
     }
 
     uint32_t current = (this->m_worldModel && this->m_worldModel->IsLoaded(0, 0)) ? this->m_worldModel->GetBoneSequenceId(M2_KEY_BONE_NONE) : 0xFFFFFFFF;
-    *anim = IsAirborneAnim(current) ? ANIM_COUNT : ANIM_FALL;
+    *anim = IsAirborneAnim(current) ? NUM_ANIMATIONDATAENUM : ANIM_FALL;
     return TRUE;
 }
 
@@ -8480,7 +8480,7 @@ float CGUnit_C::GetSmoothFacing() const {
 void CGUnit_C::ChooseDefaultAnim(uint32_t& anim, BOOL force) const {
     CVehiclePassenger_C* passenger = this->m_vehiclePassenger;
 
-    if (passenger && passenger->m_state == CVehiclePassenger_C::TRANSITION_STATE::STATE_RIDING && passenger->GetLowerAnim(passenger->m_seatRec) != ANIM_COUNT) {
+    if (passenger && passenger->m_state == CVehiclePassenger_C::TRANSITION_STATE::STATE_RIDING && passenger->GetLowerAnim(passenger->m_seatRec) != NUM_ANIMATIONDATAENUM) {
         return;
     }
 
@@ -8813,7 +8813,7 @@ void CGUnit_C::UpdateObjectEffectAnimationStates() {
             return;
         }
 
-        if (sequences[0].m_sequenceId < ANIM_COUNT) {
+        if (sequences[0].m_sequenceId < NUM_ANIMATIONDATAENUM) {
             sequences[0].m_sequenceId = this->m_mountModel->ResolveSequenceFallback(sequences[0].m_sequenceId);
         }
     }
@@ -8823,11 +8823,11 @@ void CGUnit_C::UpdateObjectEffectAnimationStates() {
             return;
         }
 
-        if (sequences[1].m_sequenceId < ANIM_COUNT) {
+        if (sequences[1].m_sequenceId < NUM_ANIMATIONDATAENUM) {
             sequences[1].m_sequenceId = this->m_worldModel->ResolveSequenceFallback(sequences[1].m_sequenceId);
         }
 
-        if (sequences[2].m_sequenceId < ANIM_COUNT) {
+        if (sequences[2].m_sequenceId < NUM_ANIMATIONDATAENUM) {
             sequences[2].m_sequenceId = this->m_worldModel->ResolveSequenceFallback(sequences[2].m_sequenceId);
         }
     }
@@ -12194,7 +12194,7 @@ BOOL CGUnit_C::HandleMovementPacket(void* param, NETMESSAGE msgId, uint32_t time
         return unit->OnMoveEvent(msgId, time, msg);
     }
 
-    msg->m_read = msg->m_size;
+    msg->m_pos = msg->m_size;
     return FALSE;
 }
 
@@ -12211,7 +12211,7 @@ BOOL CGUnit_C::HandleSpeedChangePacket(void* param, NETMESSAGE msgId, uint32_t t
         return unit->OnSpeedChangeEvent(msgId, time, msg);
     }
 
-    msg->m_read = msg->m_size;
+    msg->m_pos = msg->m_size;
     return FALSE;
 }
 
@@ -12242,7 +12242,7 @@ BOOL Packet_SplineMoveEffect(void* param, NETMESSAGE msgId, uint32_t time, CData
         return unit->OnSplineMoveEffectPacket(msgId);
     }
 
-    msg->m_read = msg->m_size;
+    msg->m_pos = msg->m_size;
     return FALSE;
 }
 
@@ -12261,7 +12261,7 @@ BOOL Packet_SplineSpeedChange(void* param, NETMESSAGE msgId, uint32_t time, CDat
         return unit->OnSplineSpeedChange(msgId, value);
     }
 
-    msg->m_read = msg->m_size;
+    msg->m_pos = msg->m_size;
     return FALSE;
 }
 
@@ -12275,7 +12275,7 @@ BOOL Packet_MSG_MOVE_TIME_SKIPPED(void* param, NETMESSAGE msgId, uint32_t time, 
     CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(guid, TYPE_UNIT, __FILE__, __LINE__));
 
     if (!unit) {
-        msg->m_read = msg->m_size;
+        msg->m_pos = msg->m_size;
         return FALSE;
     }
 
@@ -12915,7 +12915,7 @@ BOOL CGUnit_C::HandleMonsterMovePacket(void* param, NETMESSAGE msgId, uint32_t t
     CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(guid, TYPE_UNIT, __FILE__, __LINE__));
 
     if (!unit) {
-        msg->m_read = msg->m_size;
+        msg->m_pos = msg->m_size;
         return FALSE;
     }
 
@@ -13474,7 +13474,7 @@ BOOL Packet_AuraUpdate(void* param, NETMESSAGE msgId, uint32_t time, CDataStore*
     CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(guid, TYPE_UNIT, __FILE__, __LINE__));
 
     if (!unit) {
-        msg->m_read = msg->m_size;
+        msg->m_pos = msg->m_size;
         return FALSE;
     }
 
@@ -14502,7 +14502,7 @@ void CGUnit_C::AnimEndHandler(CM2Model* model, uint32_t boneId, uint32_t sequenc
     }
 
     AnimationDataRec* anim = g_animationDataDB.GetRecord(sequenceId);
-    int32_t behavior = anim ? anim->m_behaviorID : ANIM_COUNT;
+    int32_t behavior = anim ? anim->m_behaviorID : NUM_ANIMATIONDATAENUM;
 
     if (behavior == ANIM_DEATH || behavior == ANIM_DROWN || behavior == ANIM_DEATH_END) {
         if (!this->m_lootableTime) {
@@ -14624,7 +14624,7 @@ void CGUnit_C::OnBaseAnimEnd(CM2Model* model, uint32_t boneId, uint32_t sequence
         if (seat) {
             bool ride;
 
-            if (passenger->GetLowerAnim(seat) != ANIM_COUNT) {
+            if (passenger->GetLowerAnim(seat) != NUM_ANIMATIONDATAENUM) {
                 ride = (seat->m_flags & VEHICLE_SEAT_FLAGS::VEHICLE_SEAT_FLAG_HAS_LOWER_ANIM_FOR_RIDE) && (static_cast<int32_t>(sequenceId) == seat->m_rideAnimStart || static_cast<int32_t>(sequenceId) == seat->m_rideAnimLoop);
             } else {
                 ride = (seat->m_flags & VEHICLE_SEAT_FLAGS::VEHICLE_SEAT_FLAG_HAS_UPPER_ANIM_FOR_RIDE) && (static_cast<int32_t>(sequenceId) == seat->m_rideUpperAnimStart || static_cast<int32_t>(sequenceId) == seat->m_rideUpperAnimLoop);
@@ -14637,9 +14637,9 @@ void CGUnit_C::OnBaseAnimEnd(CM2Model* model, uint32_t boneId, uint32_t sequence
         }
     }
 
-    uint32_t next = ANIM_COUNT;
+    uint32_t next = NUM_ANIMATIONDATAENUM;
     AnimationDataRec* anim = g_animationDataDB.GetRecord(sequenceId);
-    int32_t behavior = anim ? anim->m_behaviorID : ANIM_COUNT;
+    int32_t behavior = anim ? anim->m_behaviorID : NUM_ANIMATIONDATAENUM;
 
     if (behavior >= ANIM_TO_FLY && behavior <= ANIM_TO_GROUND) {
         this->PlayBaseAnimation(ANIM_SETTLE, ANIM_PLAY_FLAGS::PLAY_SEQUENCE_ENDED);
@@ -14708,7 +14708,7 @@ void CGUnit_C::OnBaseAnimEnd(CM2Model* model, uint32_t boneId, uint32_t sequence
         case ANIM_SIT_GROUND: {
             next = (this->GetClientStandState() != UNIT_SITTING) + ANIM_SIT_GROUND;
 
-            if (next == ANIM_COUNT) {
+            if (next == NUM_ANIMATIONDATAENUM) {
                 break;
             }
 
@@ -14720,7 +14720,7 @@ void CGUnit_C::OnBaseAnimEnd(CM2Model* model, uint32_t boneId, uint32_t sequence
         case ANIM_SLEEP: {
             next = (this->GetClientStandState() != UNIT_SLEEPING) + ANIM_SLEEP;
 
-            if (next == ANIM_COUNT) {
+            if (next == NUM_ANIMATIONDATAENUM) {
                 break;
             }
 
@@ -14809,7 +14809,7 @@ void CGUnit_C::OnBaseAnimEnd(CM2Model* model, uint32_t boneId, uint32_t sequence
         case ANIM_KNEEL_LOOP: {
             next = (this->GetClientStandState() != UNIT_KNEEL) + ANIM_KNEEL_LOOP;
 
-            if (next == ANIM_COUNT) {
+            if (next == NUM_ANIMATIONDATAENUM) {
                 break;
             }
 
@@ -14858,7 +14858,7 @@ void CGUnit_C::OnBaseAnimEnd(CM2Model* model, uint32_t boneId, uint32_t sequence
         case ANIM_SETTLE: {
             this->ChooseDefaultAnim(next, 1);
 
-            if (next == ANIM_COUNT) {
+            if (next == NUM_ANIMATIONDATAENUM) {
                 break;
             }
 
@@ -14935,16 +14935,16 @@ void CGUnit_C::OnKeyBoneAnimEnd(CM2Model* model, uint32_t boneId, uint32_t seque
         torso.m_sequenceId = anim;
         CVehiclePassenger_C* passenger = this->m_vehiclePassenger;
         const VehicleSeatRec* seat = passenger ? passenger->m_seatRec : nullptr;
-        BOOL ridingLower = passenger && passenger->m_state == CVehiclePassenger_C::TRANSITION_STATE::STATE_RIDING && passenger->GetLowerAnim(seat) != ANIM_COUNT;
+        BOOL ridingLower = passenger && passenger->m_state == CVehiclePassenger_C::TRANSITION_STATE::STATE_RIDING && passenger->GetLowerAnim(seat) != NUM_ANIMATIONDATAENUM;
 
         if (static_cast<int32_t>(boneId) == this->m_splitBone) {
-            if (!usedDefault && chosen == ANIM_COUNT && ridingLower) {
+            if (!usedDefault && chosen == NUM_ANIMATIONDATAENUM && ridingLower) {
                 this->UpdateObjectEffectAnimationStates();
                 return;
             }
         }
 
-        if (static_cast<int32_t>(boneId) != this->m_splitBone || !ridingLower || this->m_vehiclePassenger->GetUpperAnim(seat) == ANIM_COUNT) {
+        if (static_cast<int32_t>(boneId) != this->m_splitBone || !ridingLower || this->m_vehiclePassenger->GetUpperAnim(seat) == NUM_ANIMATIONDATAENUM) {
             uint32_t current = this->m_worldModel->GetBoneSequenceId(M2_KEY_BONE_NONE);
 
             if (!IsUpperBodyAnim(anim) || !this->ShouldSplitTorsoAnimation(anim, current) || anim == current) {
@@ -15580,7 +15580,7 @@ void CGUnit_C::PlayEmoteAnimation(uint32_t emote) {
 
     int32_t anim = rec->m_animID;
 
-    if (anim < 0 || anim >= ANIM_COUNT) {
+    if (anim < 0 || anim >= NUM_ANIMATIONDATAENUM) {
         return;
     }
 
@@ -17825,7 +17825,7 @@ BOOL Packet_ThreatUpdate(void* param, NETMESSAGE msgId, uint32_t time, CDataStor
     if (unit) {
         unit->UpdateThreat(msg, msgId == SMSG_HIGHEST_THREAT_UPDATE);
     } else {
-        msg->m_read = msg->m_size;
+        msg->m_pos = msg->m_size;
     }
 
     return TRUE;
@@ -17843,7 +17843,7 @@ BOOL Packet_SMSG_THREAT_REMOVE(void* param, NETMESSAGE msgId, uint32_t time, CDa
         WOWGUID target = guid;
         unit->RemoveThreat(target);
     } else {
-        msg->m_read = msg->m_size;
+        msg->m_pos = msg->m_size;
     }
 
     return TRUE;
@@ -18075,7 +18075,7 @@ BOOL Packet_SMSG_LOOT_LIST(void* param, NETMESSAGE msgId, uint32_t time, CDataSt
     if (unit) {
         unit->ReadLootList(msg);
     } else {
-        msg->m_read = msg->m_size;
+        msg->m_pos = msg->m_size;
     }
 
     return TRUE;
@@ -19636,7 +19636,7 @@ bool CGUnit_C::IsTracked() const {
 // OFFSET: 0x0071D450
 BOOL IsUnarmedAnim(uint32_t animId) {
     AnimationDataRec* rec = g_animationDataDB.GetRecord(animId);
-    int32_t behavior = rec ? rec->m_behaviorID : ANIM_COUNT;
+    int32_t behavior = rec ? rec->m_behaviorID : NUM_ANIMATIONDATAENUM;
 
     switch (behavior) {
         case ANIM_ATTACK_UNARMED:
@@ -21224,7 +21224,7 @@ void CGUnit_C::UpdateCritterDisplay() {
 // OFFSET: 0x0071D450
 static BOOL IsWeaponAnimBehavior(uint32_t animId) {
     AnimationDataRec* animation = g_animationDataDB.GetRecord(animId);
-    int32_t behavior = animation ? animation->m_behaviorID : ANIM_COUNT;
+    int32_t behavior = animation ? animation->m_behaviorID : NUM_ANIMATIONDATAENUM;
 
     switch (behavior) {
         case ANIM_ATTACK_UNARMED:
@@ -22109,13 +22109,13 @@ static int32_t UnpackAndProcessOpcodes(CDataStore* msg, uint32_t time, int32_t c
 
     if (compressed) {
         uint8_t* buffer = static_cast<uint8_t*>(alloca(origSize));
-        uint32_t packedSize = msg->m_size - msg->m_read;
+        uint32_t packedSize = msg->m_size - msg->m_pos;
         void* packed;
         msg->GetDataInSitu(packed, packedSize);
         zlib_uncompress(buffer, &destSize, static_cast<const uint8_t*>(packed), packedSize);
         data = buffer;
     } else {
-        destSize = msg->m_size - msg->m_read;
+        destSize = msg->m_size - msg->m_pos;
         msg->GetDataInSitu(data, destSize);
     }
 
@@ -22131,7 +22131,7 @@ static int32_t UnpackAndProcessOpcodes(CDataStore* msg, uint32_t time, int32_t c
             stream.GetDataInSitu(message, length);
             CDataStore packet(static_cast<uint8_t*>(message), length);
             ClientServices::Connection()->ProcessMessage(time, &packet, 0);
-        } while (stream.m_read != stream.m_size);
+        } while (stream.m_pos != stream.m_size);
     }
 
     return 1;
@@ -23707,7 +23707,7 @@ void CGUnit_C::OnReceiveMirrorImageDataFromServer(CDataStore* msg) {
     msg->Get(displayId);
 
     if (displayId != this->m_unit->unitFieldDisplayid) {
-        msg->m_read = msg->m_size;
+        msg->m_pos = msg->m_size;
         return;
     }
 

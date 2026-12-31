@@ -169,8 +169,8 @@ static int32_t Script_SetSequence(lua_State* L) {
 
     uint32_t sequence = static_cast<uint32_t>(lua_tonumber(L, 2));
 
-    if (sequence >= ANIM_COUNT) {
-        luaL_error(L, "Error: %s:SetSequence(sequence) exceeds valid range of 0 - %d", model->GetDisplayName(), ANIM_COUNT);
+    if (sequence >= NUM_ANIMATIONDATAENUM) {
+        luaL_error(L, "Error: %s:SetSequence(sequence) exceeds valid range of 0 - %d", model->GetDisplayName(), NUM_ANIMATIONDATAENUM);
         return 0;
     }
 

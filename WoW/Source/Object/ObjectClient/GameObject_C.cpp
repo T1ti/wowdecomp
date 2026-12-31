@@ -5058,7 +5058,7 @@ static int32_t FindTransportRotationIndex(int32_t transportId) {
 
 // VERIFY: e9e508da manual
 // OFFSET: 0x00713820
-CGGameObject_C_Type_Transport::CGGameObject_C_Type_Transport(CGGameObject_C* owner) : CGGameObject_C_Type_TransportBase(owner), m_posKeys(nullptr), m_numPosKeys(0), m_currentFrame(0), m_rotKeys(nullptr), m_rotationCount(0), m_currentRotation(0), m_lastSequence(ANIM_COUNT), m_stateChangeSequenceTime(0) {
+CGGameObject_C_Type_Transport::CGGameObject_C_Type_Transport(CGGameObject_C* owner) : CGGameObject_C_Type_TransportBase(owner), m_posKeys(nullptr), m_numPosKeys(0), m_currentFrame(0), m_rotKeys(nullptr), m_rotationCount(0), m_currentRotation(0), m_lastSequence(NUM_ANIMATIONDATAENUM), m_stateChangeSequenceTime(0) {
     int32_t index = FindTransportAnimationIndex(owner->m_obj->m_entryID);
 
     if (index != -1) {
@@ -5165,7 +5165,7 @@ void CGGameObject_C_Type_Transport::PostInitWithStats() {
 // VERIFY: 1347bf69 auto
 // OFFSET: 0x0070B630
 void CGGameObject_C_Type_Transport::PostReenable() {
-    this->m_lastSequence = ANIM_COUNT;
+    this->m_lastSequence = NUM_ANIMATIONDATAENUM;
     this->CGGameObject_C_Type_TransportBase::PostReenable();
 
     if (this->m_objectId) {

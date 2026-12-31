@@ -1699,7 +1699,7 @@ int32_t CombatLog::HandleSpellLogExecute(CDataStore* msg, int32_t timeOffset) {
     SpellRec spell;
 
     if (!g_spellDB.GetRecord(spellId, &spell)) {
-        msg->m_read = msg->m_size;
+        msg->m_pos = msg->m_size;
         return 1;
     }
 
@@ -2642,7 +2642,7 @@ int32_t CombatLog::HandlePeriodicAuraLog(CDataStore* msg, int32_t timeOffset) {
     CGUnit_C* unit;
 
     if (!g_spellDB.GetRecord(spellId, &spell) || !(unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(target, TYPE_UNIT, __FILE__, __LINE__)))) {
-        msg->m_read = msg->m_size;
+        msg->m_pos = msg->m_size;
         return 1;
     }
 
@@ -2748,7 +2748,7 @@ int32_t CombatLog::HandlePeriodicAuraLog(CDataStore* msg, int32_t timeOffset) {
             }
 
             default:
-                msg->m_read = msg->m_size;
+                msg->m_pos = msg->m_size;
                 return 1;
         }
     }

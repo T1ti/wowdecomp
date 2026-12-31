@@ -690,7 +690,7 @@ static int32_t ReceiveWardenData(void* param, NETMESSAGE msgId, uint32_t time, C
 
     s_wardenCritSect.Enter();
 
-    uint32_t size = msg->m_size - msg->m_read;
+    uint32_t size = msg->m_size - msg->m_pos;
     void* data;
     msg->GetDataInSitu(data, size);
 

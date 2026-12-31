@@ -14,7 +14,7 @@ class CDataStore {
     /* 0008 */ uint32_t m_base;
     /* 000C */ uint32_t m_alloc;
     /* 0010 */ uint32_t m_size;
-    /* 0014 */ uint32_t m_read;
+    /* 0014 */ uint32_t m_pos;
 
     protected:
     virtual void InternalInitialize(uint8_t*& data, uint32_t& base, uint32_t& alloc);
@@ -82,14 +82,14 @@ inline void CDataStore::AssertFetchWrite(uint32_t pos, uint32_t bytes) {
 }
 
 // INLINED
-// A finalized store is being read (m_read is valid); an unfinalized one is being written.
+// A finalized store is being read (m_pos is valid); an unfinalized one is being written.
 inline int32_t CDataStore::IsFinal() const {
-    return this->m_read != static_cast<uint32_t>(-1);
+    return this->m_pos != static_cast<uint32_t>(-1);
 }
 
 // INLINED
 inline bool CDataStore::IsValid() const {
-    return this->m_read <= this->m_size;
+    return this->m_pos <= this->m_size;
 }
 
 // INLINED
@@ -106,7 +106,7 @@ inline uint32_t CDataStore::Size() const {
 // INLINED
 inline uint32_t CDataStore::Tell() const {
     STORM_ASSERT(IsFinal());
-    return this->m_read;
+    return this->m_pos;
 }
 
 template <uint32_t size>

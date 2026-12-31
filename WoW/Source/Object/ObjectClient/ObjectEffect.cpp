@@ -9,7 +9,7 @@
 #include "WoW/Source/Object/ObjectClient/Types.h"
 
 // STATIC: 0x00C9ECD0
-static ObjectEffectAnimState s_objectEffectAnimStateMap[ANIM_COUNT];
+static ObjectEffectAnimState s_objectEffectAnimStateMap[NUM_ANIMATIONDATAENUM];
 
 // STATIC: 0x00CA0488
 static HASHKEY_NONE s_hashKeyNone;
@@ -94,8 +94,8 @@ CObjectEffectGroupDefRef::CObjectEffectGroupDefRef() {
 // VERIFY: 918fad2d auto
 // OFFSET: 0x006F1820
 void InitObjectEffectStateMap() {
-    for (int32_t i = 0; i < ANIM_COUNT; i++) {
-        s_objectEffectAnimStateMap[i].animID = ANIM_COUNT;
+    for (int32_t i = 0; i < NUM_ANIMATIONDATAENUM; i++) {
+        s_objectEffectAnimStateMap[i].animID = NUM_ANIMATIONDATAENUM;
         s_objectEffectAnimStateMap[i].stateID = OBJECT_EFFECT_STATE_INVALID;
     }
 
@@ -524,7 +524,7 @@ void CObjectEffectModifier::Apply(CObjectEffectManager* manager, CObjectEffect* 
 // VERIFY: 07e2b193 auto
 // OFFSET: 0x006F17F0
 OBJECT_EFFECT_STATE FindObjectEffectStateFromAnimID(int32_t animID, int32_t alternate) {
-    STORM_ASSERT((s_objectEffectAnimStateMap[animID].animID == animID) || ((s_objectEffectAnimStateMap[animID].animID == ANIM_COUNT) && s_objectEffectAnimStateMap[animID].stateID == OBJECT_EFFECT_STATE_INVALID)); // 12213: "(s_objectEffectAnimStateMap[animID].animID == animID) || ((s_objectEffectAnimStateMap[animID].animID == NUM_ANIMATIONDATAENUM) && s_objectEffectAnimStateMap[animID].stateID == OES_INVALID)"
+    STORM_ASSERT((s_objectEffectAnimStateMap[animID].animID == animID) || ((s_objectEffectAnimStateMap[animID].animID == NUM_ANIMATIONDATAENUM) && s_objectEffectAnimStateMap[animID].stateID == OBJECT_EFFECT_STATE_INVALID)); // 12213: "(s_objectEffectAnimStateMap[animID].animID == animID) || ((s_objectEffectAnimStateMap[animID].animID == NUM_ANIMATIONDATAENUM) && s_objectEffectAnimStateMap[animID].stateID == OES_INVALID)"
 
     if (alternate == 1) {
         return s_objectEffectAnimStateMap[animID].altStateID;

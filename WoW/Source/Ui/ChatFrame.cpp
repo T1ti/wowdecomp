@@ -3378,7 +3378,7 @@ int32_t CGChat::OnChannelList(void* param, NETMESSAGE msgId, uint32_t time, CDat
     ChatChannel* channel = GetChannelByName(name);
 
     if (!channel) {
-        msg->m_read = msg->m_size;
+        msg->m_pos = msg->m_size;
         return 1;
     }
 
@@ -5234,7 +5234,7 @@ int32_t CGChat::OnUserListUpdate(void* param, NETMESSAGE msgId, uint32_t time, C
     msg->GetString(channelName, sizeof(channelName));
 
     if (s_activeDisplayChannelType || SStrCmpUTF8I(channelName, CGChat::s_activeDisplayChannelName, STORM_MAX_STR)) {
-        msg->m_read = msg->m_size;
+        msg->m_pos = msg->m_size;
         return 1;
     }
 
@@ -5510,7 +5510,7 @@ int32_t CGChat::OnDisplayChannelList(CDataStore* msg) {
     msg->GetString(name, sizeof(name));
 
     if (s_activeDisplayChannelType || SStrCmpUTF8I(name, CGChat::s_activeDisplayChannelName, STORM_MAX_STR)) {
-        msg->m_read = msg->m_size;
+        msg->m_pos = msg->m_size;
         return 1;
     }
 
@@ -6008,7 +6008,7 @@ int32_t CGChat::OnUserListAdded(void* param, NETMESSAGE msgId, uint32_t time, CD
     msg->GetString(name, sizeof(name));
 
     if (s_activeDisplayChannelType || SStrCmpUTF8I(name, CGChat::s_activeDisplayChannelName, STORM_MAX_STR)) {
-        msg->m_read = msg->m_size;
+        msg->m_pos = msg->m_size;
         return 1;
     }
 
@@ -6054,7 +6054,7 @@ int32_t CGChat::OnUserListRemove(void* param, NETMESSAGE msgId, uint32_t time, C
     msg->GetString(name, sizeof(name));
 
     if (s_activeDisplayChannelType || SStrCmpUTF8I(name, CGChat::s_activeDisplayChannelName, STORM_MAX_STR)) {
-        msg->m_read = msg->m_size;
+        msg->m_pos = msg->m_size;
         return 1;
     }
 

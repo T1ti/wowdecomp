@@ -1077,13 +1077,13 @@ BOOL CM2Model::HasSequence(uint32_t id) {
 // VERIFY: cf5b210a auto
 // OFFSET: 0x00825F40
 uint32_t CM2Model::ResolveSequenceFallback(uint32_t id) {
-    if (id >= ANIM_COUNT) {
+    if (id >= NUM_ANIMATIONDATAENUM) {
         return INVALID_ANIMATION;
     }
 
     this->EnsureInitialized();
 
-    int32_t visited[ANIM_COUNT];
+    int32_t visited[NUM_ANIMATIONDATAENUM];
     memset(visited, 0, sizeof(visited));
 
     M2Data* data = this->m_shared->m_data;
@@ -1092,7 +1092,7 @@ uint32_t CM2Model::ResolveSequenceFallback(uint32_t id) {
         return id;
     }
 
-    while (id < ANIM_COUNT) {
+    while (id < NUM_ANIMATIONDATAENUM) {
         AnimationDataRec* rec = g_animationDataDB.GetRecord(id);
 
         if (visited[id] || !rec) {
@@ -1119,7 +1119,7 @@ uint32_t CM2Model::ResolveSequenceFallback(uint32_t id) {
 // VERIFY: af94bf41 manual
 // OFFSET: 0x00826050
 BOOL CM2Model::IsSequenceLoaded(uint32_t id) {
-    if (id >= ANIM_COUNT) {
+    if (id >= NUM_ANIMATIONDATAENUM) {
         return 0;
     }
 
@@ -1245,7 +1245,7 @@ M2SequenceFallback* CM2Model::SequenceFallbackById(M2SequenceFallback* result, u
         defaultId = data->sequences[0].id;
     }
 
-    int32_t visited[ANIM_COUNT];
+    int32_t visited[NUM_ANIMATIONDATAENUM];
     memset(visited, 0, sizeof(visited));
 
     int32_t direction = 1;
@@ -1257,7 +1257,7 @@ M2SequenceFallback* CM2Model::SequenceFallbackById(M2SequenceFallback* result, u
         do {
             AnimationDataRec* rec = g_animationDataDB.GetRecord(id);
 
-            if (id >= ANIM_COUNT || visited[id] || !rec || id == (fallback = rec->m_fallback)) {
+            if (id >= NUM_ANIMATIONDATAENUM || visited[id] || !rec || id == (fallback = rec->m_fallback)) {
                 result->m_id = defaultId;
                 result->m_mode = M2SequenceFallback::MODE_NORMAL;
                 return result;

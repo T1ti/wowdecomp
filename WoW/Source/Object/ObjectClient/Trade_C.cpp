@@ -386,7 +386,7 @@ static int32_t Packet_SMSG_TRADE_STATUS_EXTENDED(void* param, NETMESSAGE msgId, 
     if (!whichPlayer) {
         if (clientStateIndex < s_clientStateIndex) {
             STORM_ASSERT(msg->IsFinal()); // 12213: "IsFinal()"
-            msg->m_read = msg->m_size;
+            msg->m_pos = msg->m_size;
             return 1;
         }
 
@@ -399,7 +399,7 @@ static int32_t Packet_SMSG_TRADE_STATUS_EXTENDED(void* param, NETMESSAGE msgId, 
     msg->Get(reinterpret_cast<uint32_t&>(s_tradeEnchantSpell[whichPlayer]));
 
     STORM_ASSERT(msg->IsFinal()); // 12213: "IsFinal()"
-    while (msg->m_read < msg->m_size) {
+    while (msg->m_pos < msg->m_size) {
         uint8_t slot;
         TRADE_ITEM item;
         msg->Get(slot);

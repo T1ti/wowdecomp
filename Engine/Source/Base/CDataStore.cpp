@@ -10,7 +10,7 @@ CDataStore::CDataStore() {
     this->m_base = 0;
     this->m_alloc = 0;
     this->m_size = 0;
-    this->m_read = -1;
+    this->m_pos = -1;
 }
 
 // VERIFY: 4e5e5344 auto
@@ -20,7 +20,7 @@ CDataStore::CDataStore(uint8_t* data, uint32_t size) {
     this->m_base = 0;
     this->m_alloc = -1;
     this->m_size = size;
-    this->m_read = 0;
+    this->m_pos = 0;
 }
 
 // VERIFY: 750f93c6 manual
@@ -43,7 +43,7 @@ int32_t CDataStore::FetchWrite(uint32_t pos, uint32_t bytes, const char* fileNam
 // VERIFY: 4e4a9229 auto
 // OFFSET: 0x004010D0
 int32_t CDataStore::IsRead() {
-    return this->m_read == this->m_size;
+    return this->m_pos == this->m_size;
 }
 
 // VERIFY: fb52a736 manual
@@ -55,7 +55,7 @@ void CDataStore::Reset() {
     }
 
     this->FetchWrite(0, 0, nullptr, 0);
-    this->m_read = -1;
+    this->m_pos = -1;
     this->m_size = 0;
 }
 
@@ -63,7 +63,7 @@ void CDataStore::Reset() {
 // OFFSET: 0x00401130
 void CDataStore::Finalize() {
     STORM_ASSERT(!this->IsFinal());
-    this->m_read = 0;
+    this->m_pos = 0;
 }
 
 // VERIFY: edfdbe12 auto
@@ -283,7 +283,7 @@ CDataStore& CDataStore::PutData(const void* pval, uint32_t bytes) {
 int32_t CDataStore::FetchRead(uint32_t pos, uint32_t bytes) {
     if (pos + bytes > this->m_size) {
         STORM_ASSERT(this->IsFinal());
-        this->m_read = this->m_size + 1;
+        this->m_pos = this->m_size + 1;
         return 0;
     }
 
@@ -298,7 +298,7 @@ int32_t CDataStore::FetchRead(uint32_t pos, uint32_t bytes) {
     }
 
     STORM_ASSERT(this->IsFinal());
-    this->m_read = this->m_size + 1;
+    this->m_pos = this->m_size + 1;
     return 0;
 }
 
@@ -323,9 +323,9 @@ CDataStore& CDataStore::PutString(const char* pval) {
 CDataStore& CDataStore::Get(uint8_t& val) {
     STORM_ASSERT(this->IsFinal());
 
-    if (this->FetchRead(this->m_read, sizeof(val))) {
-        val = this->m_data[this->m_read - this->m_base];
-        this->m_read += sizeof(val);
+    if (this->FetchRead(this->m_pos, sizeof(val))) {
+        val = this->m_data[this->m_pos - this->m_base];
+        this->m_pos += sizeof(val);
     }
 
     return *this;
@@ -336,9 +336,9 @@ CDataStore& CDataStore::Get(uint8_t& val) {
 CDataStore& CDataStore::Get(uint16_t& val) {
     STORM_ASSERT(this->IsFinal());
 
-    if (this->FetchRead(this->m_read, sizeof(val))) {
-        val = *reinterpret_cast<uint16_t*>(&this->m_data[this->m_read - this->m_base]);
-        this->m_read += sizeof(val);
+    if (this->FetchRead(this->m_pos, sizeof(val))) {
+        val = *reinterpret_cast<uint16_t*>(&this->m_data[this->m_pos - this->m_base]);
+        this->m_pos += sizeof(val);
     }
 
     return *this;
@@ -349,9 +349,9 @@ CDataStore& CDataStore::Get(uint16_t& val) {
 CDataStore& CDataStore::Get(uint32_t& val) {
     STORM_ASSERT(this->IsFinal());
 
-    if (this->FetchRead(this->m_read, sizeof(val))) {
-        val = *reinterpret_cast<uint32_t*>(&this->m_data[this->m_read - this->m_base]);
-        this->m_read += sizeof(val);
+    if (this->FetchRead(this->m_pos, sizeof(val))) {
+        val = *reinterpret_cast<uint32_t*>(&this->m_data[this->m_pos - this->m_base]);
+        this->m_pos += sizeof(val);
     }
 
     return *this;
@@ -362,9 +362,9 @@ CDataStore& CDataStore::Get(uint32_t& val) {
 CDataStore& CDataStore::Get(uint64_t& val) {
     STORM_ASSERT(this->IsFinal());
 
-    if (this->FetchRead(this->m_read, sizeof(val))) {
-        val = *reinterpret_cast<uint64_t*>(&this->m_data[this->m_read - this->m_base]);
-        this->m_read += sizeof(val);
+    if (this->FetchRead(this->m_pos, sizeof(val))) {
+        val = *reinterpret_cast<uint64_t*>(&this->m_data[this->m_pos - this->m_base]);
+        this->m_pos += sizeof(val);
     }
 
     return *this;
@@ -375,9 +375,9 @@ CDataStore& CDataStore::Get(uint64_t& val) {
 CDataStore& CDataStore::Get(float& val) {
     STORM_ASSERT(this->IsFinal());
 
-    if (this->FetchRead(this->m_read, sizeof(val))) {
-        val = *reinterpret_cast<float*>(&this->m_data[this->m_read - this->m_base]);
-        this->m_read += sizeof(val);
+    if (this->FetchRead(this->m_pos, sizeof(val))) {
+        val = *reinterpret_cast<float*>(&this->m_data[this->m_pos - this->m_base]);
+        this->m_pos += sizeof(val);
     }
 
     return *this;
@@ -403,11 +403,11 @@ CDataStore& CDataStore::GetString(char* pval, uint32_t maxChars) {
     if (this->IsValid()) {
         uint32_t copied = 0;
 
-        if (this->FetchRead(this->m_read, 1)) {
+        if (this->FetchRead(this->m_pos, 1)) {
             do {
                 uint32_t end = this->m_base + this->m_alloc < this->m_size ? this->m_base + this->m_alloc : this->m_size;
-                uint32_t chars = end - this->m_read < maxChars - copied ? end - this->m_read : maxChars - copied;
-                uint8_t* src = &this->m_data[this->m_read - this->m_base];
+                uint32_t chars = end - this->m_pos < maxChars - copied ? end - this->m_pos : maxChars - copied;
+                uint8_t* src = &this->m_data[this->m_pos - this->m_base];
                 uint32_t read = 0;
 
                 for (; chars; chars--) {
@@ -420,17 +420,17 @@ CDataStore& CDataStore::GetString(char* pval, uint32_t maxChars) {
                     }
                 }
 
-                this->m_read += read;
+                this->m_pos += read;
 
                 if (chars) {
                     break;
                 }
 
                 if (copied >= maxChars) {
-                    this->m_read = this->m_size + 1;
+                    this->m_pos = this->m_size + 1;
                     break;
                 }
-            } while (this->FetchRead(this->m_read, 1));
+            } while (this->FetchRead(this->m_pos, 1));
         }
     }
 
@@ -453,25 +453,25 @@ CDataStore& CDataStore::GetArray(uint8_t* pval, uint32_t count) {
 
     if (this->IsValid()) {
         while (count) {
-            uint32_t bytes = this->m_size - this->m_read < count ? this->m_size - this->m_read : count;
+            uint32_t bytes = this->m_size - this->m_pos < count ? this->m_size - this->m_pos : count;
             bytes = bytes < this->m_alloc ? bytes : this->m_alloc;
 
             if (bytes <= 1) {
                 bytes = 1;
             }
 
-            if (!this->FetchRead(this->m_read, bytes)) {
+            if (!this->FetchRead(this->m_pos, bytes)) {
                 break;
             }
 
-            uint8_t* src = &this->m_data[this->m_read - this->m_base];
+            uint8_t* src = &this->m_data[this->m_pos - this->m_base];
 
             if (pval != src) {
                 memcpy(pval, src, bytes);
             }
 
             pval += bytes;
-            this->m_read += bytes;
+            this->m_pos += bytes;
             count -= bytes;
         }
     }
@@ -493,7 +493,7 @@ CDataStore& CDataStore::GetArray(uint32_t* pval, uint32_t count) {
         uint32_t remaining = count * sizeof(uint32_t);
 
         while (remaining) {
-            uint32_t bytes = this->m_size - this->m_read < remaining ? this->m_size - this->m_read : remaining;
+            uint32_t bytes = this->m_size - this->m_pos < remaining ? this->m_size - this->m_pos : remaining;
             bytes = bytes < this->m_alloc ? bytes : this->m_alloc;
 
             if (bytes <= sizeof(uint32_t)) {
@@ -502,13 +502,13 @@ CDataStore& CDataStore::GetArray(uint32_t* pval, uint32_t count) {
 
             bytes &= ~(sizeof(uint32_t) - 1);
 
-            if (!this->FetchRead(this->m_read, bytes)) {
+            if (!this->FetchRead(this->m_pos, bytes)) {
                 break;
             }
 
-            memcpy(pval, &this->m_data[this->m_read - this->m_base], bytes / sizeof(uint32_t) * sizeof(uint32_t));
+            memcpy(pval, &this->m_data[this->m_pos - this->m_base], bytes / sizeof(uint32_t) * sizeof(uint32_t));
             pval += bytes / sizeof(uint32_t);
-            this->m_read += bytes;
+            this->m_pos += bytes;
             remaining -= bytes;
         }
     }
@@ -528,9 +528,9 @@ CDataStore& CDataStore::GetData(void* pval, uint32_t bytes) {
 CDataStore& CDataStore::GetDataInSitu(void*& pval, uint32_t bytes) {
     pval = nullptr;
 
-    if (this->FetchRead(this->m_read, bytes)) {
-        pval = &this->m_data[this->m_read - this->m_base];
-        this->m_read += bytes;
+    if (this->FetchRead(this->m_pos, bytes)) {
+        pval = &this->m_data[this->m_pos - this->m_base];
+        this->m_pos += bytes;
     }
 
     return *this;

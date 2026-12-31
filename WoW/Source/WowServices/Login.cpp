@@ -363,7 +363,7 @@ void LoginResponse::HandleRealmData(uint32_t result, CDataStore* msg) {
 // VERIFY: 21f14977 auto
 // OFFSET: 0x00465F10
 void Login::RealmListResult(CDataStore* msg) {
-    if (!msg || msg->m_read == -1) {
+    if (!msg || msg->m_pos == -1) {
         this->m_loginResponse->HandleRealmData(4, nullptr);
     } else {
         this->m_loginResponse->HandleRealmData(0, msg);

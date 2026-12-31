@@ -420,7 +420,7 @@ enum UNIT_REACTION : int32_t {
 };
 
 // Global 3.3.5 AnimationData IDs, also used by m_behaviorID for the base behavior.
-// ANIM_COUNT is the missing-record/out-of-range result; INVALID_ANIMATION is -1.
+// NUM_ANIMATIONDATAENUM is the missing-record/out-of-range result; INVALID_ANIMATION is -1.
 enum ANIMATION_ID {
     ANIM_STAND = 0,
     ANIM_DEATH = 1,
@@ -928,7 +928,7 @@ enum ANIMATION_ID {
     ANIM_CARRIED_2H = 503,
     ANIM_FLY_CARRY_2H = 504,
     ANIM_FLY_CARRIED_2H = 505,
-    ANIM_COUNT = 506,
+    NUM_ANIMATIONDATAENUM = 506,
     INVALID_ANIMATION = -1,
 };
 

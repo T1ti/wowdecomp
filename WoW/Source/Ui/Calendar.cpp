@@ -2009,7 +2009,7 @@ void CGCalendar::GetCalendar() {
 // OFFSET: 0x005BBC20
 void CGCalendar::ProcessInviteNotes(CDataStore* msg, uint8_t* clearPending) {
     if (!ClntObjMgrGetActivePlayerObj()) {
-        msg->m_read = msg->m_size;
+        msg->m_pos = msg->m_size;
         return;
     }
 
@@ -2037,7 +2037,7 @@ void CGCalendar::ProcessInviteNotesAlert(CDataStore* msg) {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
     if (!player) {
-        msg->m_read = msg->m_size;
+        msg->m_pos = msg->m_size;
         return;
     }
 
@@ -2763,7 +2763,7 @@ void CGCalendar::ProcessInviteStatus(CDataStore* msg, uint8_t* clearPending) {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
     if (!player) {
-        msg->m_read = msg->m_size;
+        msg->m_pos = msg->m_size;
         return;
     }
 
@@ -2818,7 +2818,7 @@ void CGCalendar::ProcessInviteStatusAlert(CDataStore* msg) {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
     if (!player) {
-        msg->m_read = msg->m_size;
+        msg->m_pos = msg->m_size;
         return;
     }
 
@@ -3621,7 +3621,7 @@ void CGCalendar::ProcessEventUpdatedAlert(CDataStore* msg, uint8_t* clearPending
     msg->Get(eventID);
     uint32_t oldDate;
     msg->Get(oldDate);
-    uint32_t read = msg->m_read;
+    uint32_t read = msg->m_pos;
     uint32_t flags;
     msg->Get(flags);
     uint32_t newDate;
@@ -3685,13 +3685,13 @@ void CGCalendar::ProcessEventUpdatedAlert(CDataStore* msg, uint8_t* clearPending
     }
 
     if (CGCalendar::m_curEvent && eventID == CGCalendar::m_curEvent->m_eventID) {
-        msg->m_read = read;
+        msg->m_pos = read;
 
         if (CGCalendar::m_curEvent->ProcessUpdateEvent(msg)) {
             FrameScript_SignalEvent(SCRIPT_EVENT_CALENDAR_UPDATE_EVENT, nullptr);
         }
     } else {
-        msg->m_read = msg->m_size;
+        msg->m_pos = msg->m_size;
     }
 }
 

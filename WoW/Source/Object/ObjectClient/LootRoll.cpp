@@ -396,7 +396,7 @@ int32_t LootRollStart(CDataStore* msg) {
     msg->Get(reinterpret_cast<uint32_t&>(mapId));
 
     if (mapId != CGGameUI::m_iCurrentMapID) {
-        msg->m_read = msg->m_size;
+        msg->m_pos = msg->m_size;
         return 1;
     }
 

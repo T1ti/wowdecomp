@@ -39,7 +39,7 @@ static int32_t Packet_SMSG_GAMESPEED_SET(void* param, NETMESSAGE msgId, uint32_t
     msg->Get(minutesPerSecond);
 
     if (!msg->IsRead()) {
-        ConsoleWriteA("Malformed message recieved: Id = %d, Len = %d, Read = %d\n", DEFAULT_COLOR, msgId, msg->m_size, msg->m_read);
+        ConsoleWriteA("Malformed message recieved: Id = %d, Len = %d, Read = %d\n", DEFAULT_COLOR, msgId, msg->m_size, msg->m_pos);
         return 0;
     }
 
@@ -60,7 +60,7 @@ static int32_t Packet_SMSG_LOGIN_SETTIMESPEED(void* param, NETMESSAGE msgId, uin
     msg->Get(tzHours);
 
     if (!msg->IsRead()) {
-        ConsoleWriteA("Malformed message recieved: Id = %d, Len = %d, Read = %d\n", DEFAULT_COLOR, msgId, msg->m_size, msg->m_read);
+        ConsoleWriteA("Malformed message recieved: Id = %d, Len = %d, Read = %d\n", DEFAULT_COLOR, msgId, msg->m_size, msg->m_pos);
         return 0;
     }
 
@@ -85,7 +85,7 @@ static int32_t Packet_SMSG_GAMETIME_UPDATE(void* param, NETMESSAGE msgId, uint32
     msg->Get(tzHours);
 
     if (!msg->IsRead()) {
-        ConsoleWriteA("Malformed message recieved: Id = %d, Len = %d, Read = %d\n", DEFAULT_COLOR, msgId, msg->m_size, msg->m_read);
+        ConsoleWriteA("Malformed message recieved: Id = %d, Len = %d, Read = %d\n", DEFAULT_COLOR, msgId, msg->m_size, msg->m_pos);
         return 0;
     }
 
@@ -105,7 +105,7 @@ static int32_t Packet_SMSG_SERVERTIME(void* param, NETMESSAGE msgId, uint32_t ti
     msg->Get(lastTick);
 
     if (!msg->IsRead()) {
-        ConsoleWriteA("Malformed message recieved: Id = %d, Len = %d, Read = %d\n", DEFAULT_COLOR, msgId, msg->m_size, msg->m_read);
+        ConsoleWriteA("Malformed message recieved: Id = %d, Len = %d, Read = %d\n", DEFAULT_COLOR, msgId, msg->m_size, msg->m_pos);
         return 0;
     }
 
@@ -131,7 +131,7 @@ static int32_t Packet_SMSG_GAMETIME_SET(void* param, NETMESSAGE msgId, uint32_t 
     msg->Get(tzHours);
 
     if (!msg->IsRead()) {
-        ConsoleWriteA("Malformed message recieved: Id = %d, Len = %d, Read = %d\n", DEFAULT_COLOR, msgId, msg->m_size, msg->m_read);
+        ConsoleWriteA("Malformed message recieved: Id = %d, Len = %d, Read = %d\n", DEFAULT_COLOR, msgId, msg->m_size, msg->m_pos);
         return 0;
     }
 

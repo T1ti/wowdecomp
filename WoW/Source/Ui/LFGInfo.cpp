@@ -1694,7 +1694,7 @@ int32_t Packet_SMSG_LFG_SEARCH_RESULTS(void* param, NETMESSAGE msgId, uint32_t t
     int32_t lfgID = (s_searchID & CGLookingForGroup::SLOT_PACKING::SLOT_DUNGEON_ID_MASK) | (s_searchType << CGLookingForGroup::SLOT_PACKING::SLOT_TYPE_SHIFT);
 
     if (lfgID != CGLookingForGroup::m_searchJoinedID) {
-        msg->m_read = msg->m_size;
+        msg->m_pos = msg->m_size;
         return 1;
     }
 

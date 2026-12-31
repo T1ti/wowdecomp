@@ -426,7 +426,7 @@ int32_t Packet_SMSG_BATTLEFIELD_STATUS(void* param, NETMESSAGE msgId, uint32_t t
     msg->Get(index);
 
     if (index >= 2) {
-        msg->m_read = msg->m_size;
+        msg->m_pos = msg->m_size;
         return 1;
     }
 
@@ -454,7 +454,7 @@ int32_t Packet_SMSG_BATTLEFIELD_STATUS(void* param, NETMESSAGE msgId, uint32_t t
             CGLCD::ShowBattlefieldScreen();
         }
 
-        msg->m_read = msg->m_size;
+        msg->m_pos = msg->m_size;
         FrameScript_SignalEvent(SCRIPT_EVENT_UPDATE_BATTLEFIELD_STATUS, "%d", index + 1);
         return 1;
     }

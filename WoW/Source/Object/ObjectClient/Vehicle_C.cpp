@@ -571,7 +571,7 @@ void CVehicle_C::StartMirroringAnimsToPassengers() {
 int32_t CVehicle_C::PlayBoneAnim(uint32_t boneId, uint32_t animId) {
     CM2Model* model = this->m_unit->GetObjectModel();
 
-    if (!model || animId > (ANIM_COUNT - 1)) {
+    if (!model || animId > (NUM_ANIMATIONDATAENUM - 1)) {
         return 0;
     }
 
@@ -589,7 +589,7 @@ BOOL CVehicle_C::CanPlayBoneAnim(uint32_t animId) const {
         return 0;
     }
 
-    return animId <= (ANIM_COUNT - 1);
+    return animId <= (NUM_ANIMATIONDATAENUM - 1);
 }
 
 // VERIFY: 86ddcfee manual
