@@ -2128,10 +2128,10 @@ void ClientUpdateTaxiBenchmarkMode() {
     }
 
     if (s_clientTaxiBenchIsOnTaxi) {
-        if (!(player->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) || !(player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_TAXI_BENCHMARK)) {
+        if (!(player->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) || !(player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_TAXI_BENCHMARK)) {
             ClientEndTaxiBenchmarkMode(0);
         }
-    } else if ((player->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) && (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_TAXI_BENCHMARK)) {
+    } else if ((player->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) && (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_TAXI_BENCHMARK)) {
         ClientBeginTaxiBenchmarkMode();
     }
 

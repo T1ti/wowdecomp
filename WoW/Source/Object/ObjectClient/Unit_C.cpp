@@ -590,7 +590,7 @@ int32_t UnitCharmedUpdateHandler(WOWGUID guid, uint32_t fieldOffset, uint32_t fi
         return 1;
     }
 
-    if (unit->m_unit->unitFieldCharmedby == ClntObjMgrGetActivePlayer()) {
+    if (unit->GetCharmedBy() == ClntObjMgrGetActivePlayer()) {
         unit->CheckApplyPeriodicClientTriggers();
     }
 
@@ -645,7 +645,7 @@ int32_t PetNameChangeHandler(WOWGUID guid, uint32_t fieldOffset, uint32_t fieldS
     if (unit) {
         unit->GetUnitName(nullptr, 1);
 
-        const WOWGUID* owner = unit->m_unit->unitFieldCharmedby ? &unit->m_unit->unitFieldCharmedby : &unit->m_unit->unitFieldSummonedby;
+        const WOWGUID* owner = unit->IsCharmed() ? &unit->GetCharmedBy() : &unit->m_unit->unitFieldSummonedby;
 
         if (*owner == ClntObjMgrGetActivePlayer()) {
             FrameScript_SignalEvent(SCRIPT_EVENT_LOCALPLAYER_PET_RENAMED, nullptr);
@@ -780,7 +780,7 @@ int32_t UnitHealthUpdateHandler(WOWGUID guid, uint32_t fieldOffset, uint32_t fie
 
     STORM_ASSERT(unitPtr->GetMaxHealth());
 
-    if (!(static_cast<float>(unitPtr->m_unit->unitFieldHealth) / static_cast<int32_t>(unitPtr->m_unit->unitFieldMaxhealth) < 0.2f) || unitPtr->IsDeadOrGhost()) {
+    if (!(static_cast<float>(unitPtr->m_unit->unitFieldHealth) / static_cast<int32_t>(unitPtr->GetMaxHealth()) < 0.2f) || unitPtr->IsDeadOrGhost()) {
         unitPtr->m_clientFlags &= ~UNIT_CLIENT_FLAGS::UNIT_CLIENT_FLAG_LOW_HEALTH_BLOOD_POOL;
     } else if (unitPtr->m_bloodRec) {
         unitPtr->m_clientFlags |= UNIT_CLIENT_FLAGS::UNIT_CLIENT_FLAG_LOW_HEALTH_BLOOD_POOL;
@@ -3028,7 +3028,7 @@ UNIT_REACTION CGUnit_C::UnitReaction(int32_t factionTemplate, const CGUnit_C* un
         return UNIT_REACTION_NEUTRAL;
     }
 
-    if (data->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED) {
+    if (unit->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED) {
         CGUnit_C* controller = const_cast<CGUnit_C*>(unit)->GetControllingPlayer();
 
         if (controller && controller->IsActivePlayer()) {
@@ -3066,7 +3066,7 @@ UNIT_REACTION CGUnit_C::UnitReaction(const CGUnit_C* unit) const {
     CGUnit_C* other = const_cast<CGUnit_C*>(unit);
     CGUnitData* data = this->m_unit;
 
-    if ((data->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED) && (unit->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED)) {
+    if ((this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED) && (unit->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED)) {
         CGUnit_C* controller = self->GetControllingPlayer();
         CGUnit_C* otherController = other->GetControllingPlayer();
 
@@ -3129,7 +3129,7 @@ UNIT_REACTION CGUnit_C::UnitReaction(const CGUnit_C* unit) const {
         }
     }
 
-    if (data->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED) {
+    if (this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED) {
         CGUnit_C* controller = self->GetControllingPlayer();
 
         if (controller && controller->IsActivePlayer()) {
@@ -3198,7 +3198,7 @@ float CGUnit_C::GetPlayerDiscount(const CGUnit_C* unit) const {
 // VERIFY: bf2201d9 manual
 // OFFSET: 0x004FD0E0
 const char* CGUnit_C::GetVisibleUnitName(const char** realm, int32_t followOverride) {
-    if (!(this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_UNINTERACTIBLE)) {
+    if (!(this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_UNINTERACTIBLE)) {
         return this->GetUnitName(realm, followOverride);
     }
 
@@ -3235,27 +3235,27 @@ bool CGUnit_C::CanAttack(const CGUnit_C* unit) const {
         }
     }
 
-    uint32_t targetFlags = unit->m_unit->unitFieldFlags;
+    uint32_t targetFlags = unit->GetUnitFlags();
 
     if ((targetFlags & UNIT_FLAGS::UNIT_FLAG_SPAWNING) || (targetFlags & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) || (targetFlags & UNIT_FLAGS::UNIT_FLAG_NON_ATTACKABLE_1) || (targetFlags & UNIT_FLAGS::UNIT_FLAG_NON_ATTACKABLE_2) || (targetFlags & UNIT_FLAGS::UNIT_FLAG_UNINTERACTIBLE)) {
         return false;
     }
 
-    uint32_t flags = this->m_unit->unitFieldFlags;
+    uint32_t flags = this->GetUnitFlags();
 
-    if ((flags & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED) && (unit->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_IMMUNE_TO_PC)) {
+    if ((flags & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED) && (unit->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_IMMUNE_TO_PC)) {
         return false;
     }
 
-    if (!(flags & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED) && (unit->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_IMMUNE_TO_NPC)) {
+    if (!(flags & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED) && (unit->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_IMMUNE_TO_NPC)) {
         return false;
     }
 
-    if ((unit->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED) && (flags & UNIT_FLAGS::UNIT_FLAG_IMMUNE_TO_PC)) {
+    if ((unit->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED) && (flags & UNIT_FLAGS::UNIT_FLAG_IMMUNE_TO_PC)) {
         return false;
     }
 
-    if (!(unit->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED) && (flags & UNIT_FLAGS::UNIT_FLAG_IMMUNE_TO_NPC)) {
+    if (!(unit->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED) && (flags & UNIT_FLAGS::UNIT_FLAG_IMMUNE_TO_NPC)) {
         return false;
     }
 
@@ -3277,11 +3277,11 @@ bool CGUnit_C::CanAttack(const CGUnit_C* unit) const {
 
     CGUnitData* data = this->m_unit;
 
-    if (!(data->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED) && !(unit->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED)) {
+    if (!(this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED) && !(unit->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED)) {
         return this->IsHatedTowards(unit) || unit->IsHatedTowards(this);
     }
 
-    if ((data->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED) && (unit->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED)) {
+    if ((this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED) && (unit->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED)) {
         bool result = false;
 
         if (!this->IsFriendly(unit)) {
@@ -3320,11 +3320,11 @@ bool CGUnit_C::CanAttack(const CGUnit_C* unit) const {
         return result;
     }
 
-    if ((data->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED) && (unit->m_unit->pvpFlags & UNIT_PVP_FLAG_SANCTUARY)) {
+    if ((this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED) && (unit->m_unit->pvpFlags & UNIT_PVP_FLAG_SANCTUARY)) {
         return false;
     }
 
-    if ((unit->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED) && (data->pvpFlags & UNIT_PVP_FLAG_SANCTUARY)) {
+    if ((unit->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED) && (data->pvpFlags & UNIT_PVP_FLAG_SANCTUARY)) {
         return false;
     }
 
@@ -3360,10 +3360,8 @@ void CGUnit_C::ObjectNameVisibilityChanged() {
 // VERIFY: 928c5d8c manual
 // OFFSET: 0x0071A390
 BOOL CGUnit_C::CanHighlight() const {
-    CGUnitData* data = this->m_unit;
-
-    if (data->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_UNINTERACTIBLE) {
-        if (data->unitFieldCreatedby != ClntObjMgrGetActivePlayer()) {
+    if (this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_UNINTERACTIBLE) {
+        if (this->GetCreatedBy() != ClntObjMgrGetActivePlayer()) {
             return FALSE;
         }
 
@@ -3436,7 +3434,7 @@ bool CGUnit_C::IsDuelingWith(CGUnit_C* unit) {
 
     bool dueling = false;
 
-    if (!(this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED) || !(unit->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED)) {
+    if (!(this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED) || !(unit->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED)) {
         return dueling;
     }
 
@@ -3530,10 +3528,10 @@ void CGUnit_C::UpdateSmoothFacing(float* facingOffset) {
     if (!(this->m_movement->m_flags & MOVEMENTFLAG_HORIZONTAL_MOVE_MASK)) {
         CGUnitData* data = this->m_unit;
 
-        if ((this->GetClientStandState() == UNIT_STANDING) && !emoteFacing && !(data->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_STUNNED) && !(data->unitFieldFlags2 & UNIT_FLAGS2::UNIT_FLAG2_CANNOT_TURN)) {
+        if ((this->GetClientStandState() == UNIT_STANDING) && !emoteFacing && !this->IsStunned() && !(data->unitFieldFlags2 & UNIT_FLAGS2::UNIT_FLAG2_CANNOT_TURN)) {
             if (this->m_clientFlags & UNIT_CLIENT_FLAGS::UNIT_CLIENT_FLAG_SCRIPTED_FACING) {
                 facing = this->m_scriptedFacing;
-            } else if (!(data->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_POSSESSED) && !(this->m_obj->m_type & TYPE_PLAYER) && this->CanTurnWhileCasting()) {
+            } else if (!this->IsPossessed() && !(this->m_obj->m_type & TYPE_PLAYER) && this->CanTurnWhileCasting()) {
                 bool seatAllows = true;
 
                 if (this->HasVehicleTransport()) {
@@ -3618,7 +3616,7 @@ void CGUnit_C::UpdateSmoothFacing(float* facingOffset) {
 
         this->m_smoothTarget.Chase(&facing, movementInfo->m_smoothFacingChaseRate, CGWorldFrame::GetActive()->m_elapsedSec);
         this->m_smoothTarget.m_value = CMath::normalizeangle0to2pi_(this->m_smoothTarget.m_value);
-    } else if ((this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED) && !(this->m_obj->m_type & TYPE_PLAYER)) {
+    } else if ((this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED) && !(this->m_obj->m_type & TYPE_PLAYER)) {
         if (facing + PI < this->m_smoothTarget.m_value) {
             facing = facing + TWO_PI;
         } else if (facing - PI > this->m_smoothTarget.m_value) {
@@ -4835,7 +4833,7 @@ void CGUnit_C::PlayBaseAnimation(uint32_t animId, int32_t playbackFlags) {
 // OFFSET: 0x00729C70
 BOOL CGUnit_C::ShouldRenderObjectName(uint32_t flags) const {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
-    const WOWGUID* controllerGuid = this->m_unit->unitFieldCharmedby.m_guid ? &this->m_unit->unitFieldCharmedby : &this->m_unit->unitFieldCreatedby;
+    const WOWGUID* controllerGuid = this->GetOwnerGUID();
     CGUnit_C* controller = nullptr;
 
     if (controllerGuid->m_guid) {
@@ -4873,7 +4871,7 @@ BOOL CGUnit_C::ShouldRenderObjectName(uint32_t flags) const {
             return FALSE;
         }
 
-        if ((this->HasCreator() && !this->HasSummoner() && (this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_IMMUNE_TO_NPC)) || this->GetCreatureType() == CREATURE_TYPE_CRITTER || this->GetCreatureType() == CREATURE_TYPE_NON_COMBAT_PET) {
+        if ((this->HasCreator() && !this->HasSummoner() && (this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_IMMUNE_TO_NPC)) || this->GetCreatureType() == CREATURE_TYPE_CRITTER || this->GetCreatureType() == CREATURE_TYPE_NON_COMBAT_PET) {
             return (flags & OBJECT_NAME_NON_COMBAT_CREATURE) != 0;
         }
 
@@ -4885,7 +4883,7 @@ BOOL CGUnit_C::ShouldRenderObjectName(uint32_t flags) const {
             return (flags & OBJECT_NAME_ENEMY_GUARDIAN) != 0;
         }
 
-        CGUnit_C* charmer = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(this->m_unit->unitFieldCharmedby, TYPE_UNIT, __FILE__, __LINE__));
+        CGUnit_C* charmer = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(this->GetCharmedBy(), TYPE_UNIT, __FILE__, __LINE__));
 
         if (player->CanCooperate(this)) {
             return (flags & OBJECT_NAME_FRIENDLY_PET) != 0;
@@ -4924,7 +4922,7 @@ bool CGUnit_C::CanAutoInteract() const {
 // VERIFY: 6c68fd90 manual
 // OFFSET: 0x007207E0
 BOOL CGUnit_C::IsLowPrioritySelection(uint32_t time) {
-    if (this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_UNINTERACTIBLE) {
+    if (this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_UNINTERACTIBLE) {
         return TRUE;
     }
 
@@ -4936,7 +4934,7 @@ BOOL CGUnit_C::IsLowPrioritySelection(uint32_t time) {
         return FALSE;
     }
 
-    if ((this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_SKINNABLE) && CGSpellBook::GetSkinningSpell(this)) {
+    if ((this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_SKINNABLE) && CGSpellBook::GetSkinningSpell(this)) {
         return FALSE;
     }
 
@@ -4973,7 +4971,7 @@ int32_t CGUnit_C::GetCursorOverride(int32_t unable) {
 // VERIFY: 562a89fa manual
 // OFFSET: 0x0071B130
 bool CGUnit_C::CanAutoUnshift() const {
-    if (this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) {
+    if (this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) {
         return false;
     }
 
@@ -5040,7 +5038,7 @@ bool CGUnit_C::CanBeSpellClickedByLocalPlayer(const CGPlayer_C* player) const {
 bool CGUnit_C::CanInteractNow(const CGUnit_C* unit) const {
     CGUnitData* data = this->m_unit;
 
-    if ((data->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) || data->unitFieldCharmedby || data->unitFieldHealth <= 0) {
+    if ((this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) || this->IsCharmed() || data->unitFieldHealth <= 0) {
         return false;
     }
 
@@ -5058,7 +5056,7 @@ bool CGUnit_C::CanInteractNow(const CGUnit_C* unit) const {
         return false;
     }
 
-    if (target->unitFieldCharmedby && !(unit->m_vehicle && unit->m_vehicle->m_vehicleRec)) {
+    if (unit->IsCharmed() && !(unit->m_vehicle && unit->m_vehicle->m_vehicleRec)) {
         return false;
     }
 
@@ -5106,7 +5104,7 @@ void CGUnit_C::OnRightClick() {
                     return;
                 }
 
-                if (!(data->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_SKINNABLE) || !CGSpellBook::GetSkinningSpell(this)) {
+                if (!(this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_SKINNABLE) || !CGSpellBook::GetSkinningSpell(this)) {
                     return;
                 }
 
@@ -5740,7 +5738,7 @@ uint8_t CGUnit_C::GetAuraFlags(uint32_t index) {
 // VERIFY: 649f7610 manual
 // OFFSET: 0x005D3310
 BOOL CGUnit_C::IsControllable() const {
-    uint32_t flags = this->m_unit->unitFieldFlags;
+    uint32_t flags = this->GetUnitFlags();
     return !(flags & UNIT_FLAGS::UNIT_FLAG_STUNNED) && !(flags & UNIT_FLAGS::UNIT_FLAG_FLEEING) && !(flags & UNIT_FLAGS::UNIT_FLAG_CONFUSED);
 }
 
@@ -6500,7 +6498,7 @@ BOOL CGUnit_C::IsDisarmed(int32_t hand) const {
         return FALSE;
     }
 
-    if (this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_DISARMED) {
+    if (this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_DISARMED) {
         const CGUnitVirtualItem* item = this->GetVirtualItem(VIRTUAL_MONSTER_SLOT_MAINHAND, true);
 
         if (!hand) {
@@ -6770,7 +6768,7 @@ BOOL CGUnit_C::IsInMelee() const {
 // VERIFY: 7ef7ac88 manual
 // OFFSET: 0x0071AFB0
 BOOL CGUnit_C::IsInCombat() const {
-    if (this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_PET_IN_COMBAT) {
+    if (this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_PET_IN_COMBAT) {
         return TRUE;
     }
 
@@ -6788,13 +6786,11 @@ void CGUnit_C::UnRootEffects() {
 // VERIFY: e72ba487 auto
 // OFFSET: 0x0071B600
 uint64_t CGUnit_C::GetCreatorGuid() const {
-    CGUnitData* unit = this->m_unit;
-
-    if (unit->unitFieldCharmedby || unit->unitFieldSummonedby) {
+    if (this->IsCharmed() || this->HasSummoner()) {
         return 0;
     }
 
-    return unit->unitFieldCreatedby.m_guid;
+    return this->GetCreatedBy().m_guid;
 }
 
 // VERIFY: b6dbb791 manual
@@ -6806,7 +6802,7 @@ bool CGUnit_C::CanGainXP() const {
         return false;
     }
 
-    CGUnit_C* owner = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(unit->unitFieldCreatedby, TYPE_PLAYER, __FILE__, __LINE__));
+    CGUnit_C* owner = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(this->GetCreatedBy(), TYPE_PLAYER, __FILE__, __LINE__));
     return owner && owner->m_unit->classId == CLASS_HUNTER;
 }
 
@@ -6891,14 +6887,11 @@ BOOL CGUnit_C::IsInMeleeRange(CGUnit_C* target) const {
 // VERIFY: fd381439 manual
 // OFFSET: 0x00716710
 bool CGUnit_C::IsClientControlled() const {
-    if (!(this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_SPAWNING) && (this->m_unit->unitFieldFlags & (UNIT_FLAGS::UNIT_FLAG_REMOVE_CLIENT_CONTROL | UNIT_FLAGS::UNIT_FLAG_CONFUSED | UNIT_FLAGS::UNIT_FLAG_FLEEING))) {
+    if (this->IsClientLocked()) {
         return false;
     }
 
-    CGUnitData* unit = this->m_unit;
-    uint32_t flags = unit->unitFieldFlags;
-
-    if (flags & UNIT_FLAGS::UNIT_FLAG_POSSESSED) {
+    if (this->IsPossessed()) {
         const WOWGUID* controller = this->GetOwnerGUID();
         STORM_ASSERT(*controller != GetGUID()); // 12213: "GetOwnerGUID() != GetGUID()"
         CGUnit_C* owner = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(*controller, TYPE_UNIT, __FILE__, __LINE__));
@@ -6907,14 +6900,14 @@ bool CGUnit_C::IsClientControlled() const {
             return false;
         }
 
-        return !(owner->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_SERVER_CONTROLLED);
+        return !owner->IsDisconnected();
     }
 
-    if (!(this->m_obj->m_type & TYPE_PLAYER) || unit->unitFieldCharmedby) {
+    if (!(this->m_obj->m_type & TYPE_PLAYER) || this->IsCharmed()) {
         return false;
     }
 
-    return !(flags & UNIT_FLAGS::UNIT_FLAG_SERVER_CONTROLLED);
+    return !this->IsDisconnected();
 }
 
 // VERIFY: a355861f manual
@@ -7196,8 +7189,8 @@ void CGUnit_C::ModifyPredictedHealth(int32_t delta) {
     if (health < 1) {
         this->m_predictedHealth = 1;
     } else {
-        if (health > static_cast<int32_t>(this->m_unit->unitFieldMaxhealth)) {
-            health = this->m_unit->unitFieldMaxhealth;
+        if (health > static_cast<int32_t>(this->GetMaxHealth())) {
+            health = this->GetMaxHealth();
         }
 
         this->m_predictedHealth = health;
@@ -7293,7 +7286,7 @@ PetPersonalityRec* CGUnit_C::GetPetPersonality() const {
         return nullptr;
     }
 
-    CGUnit_C* owner = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(unit->unitFieldCreatedby, TYPE_PLAYER, __FILE__, __LINE__));
+    CGUnit_C* owner = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(this->GetCreatedBy(), TYPE_PLAYER, __FILE__, __LINE__));
 
     if (!owner || owner->m_unit->classId != CLASS_HUNTER) {
         return nullptr;
@@ -7713,7 +7706,7 @@ BOOL CGUnit_C::IsLooting() const {
         return static_cast<bool>(target);
     }
 
-    return (this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_LOOTING) != 0;
+    return (this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_LOOTING) != 0;
 }
 
 // VERIFY: 51b8f049 auto
@@ -7942,7 +7935,7 @@ void CGUnit_C::SetMaxAlpha(float alpha) {
 BOOL CGUnit_C::ShouldFadeIn() const {
     CGUnitData* unit = this->m_unit;
 
-    if ((unit->unitFieldFlags2 & UNIT_FLAGS2::UNIT_FLAG2_DO_NOT_FADE_IN) || (unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_SPAWNING) || (unit->visFlags & UNIT_VIS_FLAG_CREEP)) {
+    if ((unit->unitFieldFlags2 & UNIT_FLAGS2::UNIT_FLAG2_DO_NOT_FADE_IN) || this->IsSpawning() || (unit->visFlags & UNIT_VIS_FLAG_CREEP)) {
         return FALSE;
     }
 
@@ -8260,7 +8253,7 @@ const CGUnitVirtualItem* CGUnit_C::GetVirtualItem(VIRTUAL_MONSTER_SLOT slot, boo
     }
 
     if (slot == VIRTUAL_MONSTER_SLOT_MAINHAND) {
-        if (this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_DISARMED) {
+        if (this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_DISARMED) {
             const CGUnitVirtualItem* item = this->GetVirtualItem(VIRTUAL_MONSTER_SLOT_MAINHAND, true);
 
             if (item) {
@@ -8272,7 +8265,7 @@ const CGUnitVirtualItem* CGUnit_C::GetVirtualItem(VIRTUAL_MONSTER_SLOT slot, boo
             }
         }
     } else if (slot == VIRTUAL_MONSTER_SLOT_OFFHAND) {
-        if (this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_DISARMED) {
+        if (this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_DISARMED) {
             this->GetVirtualItem(VIRTUAL_MONSTER_SLOT_MAINHAND, true);
 
             if (!this->IsDisarmed(0)) {
@@ -9154,7 +9147,7 @@ float __fastcall CGUnit_C::ComputeTrackingElevationAngle(const C3Vector& positio
 // OFFSET: 0x007222A0
 bool CGUnit_C::ShouldKneelForLoot() const {
     if (!this->IsActivePlayer()) {
-        return !(this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_DONT_PLAY_LOOT_ANIM);
+        return !(this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_DONT_PLAY_LOOT_ANIM);
     }
 
     const WOWGUID& lootTarget = static_cast<const CGPlayer_C*>(this)->m_lootTarget;
@@ -9748,7 +9741,7 @@ CGUnit_C::CGUnit_C(uint32_t time, const CClientObjCreate& create)
 
     this->SetClientInitData(create, false);
 
-    if (static_cast<float>(this->m_unit->unitFieldHealth) / static_cast<int32_t>(this->m_unit->unitFieldMaxhealth) < 0.2f && this->m_unit->unitFieldHealth > 0 && this->m_bloodRec) {
+    if (static_cast<float>(this->m_unit->unitFieldHealth) / static_cast<int32_t>(this->GetMaxHealth()) < 0.2f && this->m_unit->unitFieldHealth > 0 && this->m_bloodRec) {
         this->m_clientFlags |= UNIT_CLIENT_FLAGS::UNIT_CLIENT_FLAG_LOW_HEALTH_BLOOD_POOL;
     }
 
@@ -10061,7 +10054,7 @@ void CGUnit_C::PostInit(uint32_t time, const CClientObjCreate& create, bool reen
         this->m_alpha = this->m_fadeEndAlpha;
     }
 
-    const WOWGUID& charmedBy = this->m_unit->unitFieldCharmedby;
+    const WOWGUID& charmedBy = this->GetCharmedBy();
 
     if (charmedBy) {
         Script_SendUnitSignal(charmedBy, SCRIPT_EVENT_UNIT_PET);
@@ -10107,7 +10100,7 @@ void CGUnit_C::PostInit(uint32_t time, const CClientObjCreate& create, bool reen
         && player
         && player->IsHatedTowards(this)) {
         WOWGUID petGuid = this->m_obj->m_guid;
-        const WOWGUID* owner = this->m_unit->unitFieldCharmedby ? &this->m_unit->unitFieldCharmedby : &this->m_unit->unitFieldCreatedby;
+        const WOWGUID* owner = this->GetOwnerGUID();
         CGBattlefieldInfo::AddArenaOpponentPet(petGuid, *owner);
     }
 
@@ -10218,7 +10211,7 @@ void CGUnit_C::Reenable() {
     this->m_powerRegenRemainder = 0;
     this->m_manaRegenInterruptTime = 0;
 
-    if (static_cast<float>(this->m_unit->unitFieldHealth) / static_cast<int32_t>(this->m_unit->unitFieldMaxhealth) < 0.2f && !this->IsDeadOrGhost() && this->m_bloodRec) {
+    if (static_cast<float>(this->m_unit->unitFieldHealth) / static_cast<int32_t>(this->GetMaxHealth()) < 0.2f && !this->IsDeadOrGhost() && this->m_bloodRec) {
         this->m_clientFlags |= UNIT_CLIENT_FLAGS::UNIT_CLIENT_FLAG_LOW_HEALTH_BLOOD_POOL;
     }
 
@@ -10323,7 +10316,7 @@ void CGUnit_C::PostReenable() {
         && player
         && player->IsHatedTowards(this)) {
         WOWGUID petGuid = this->m_obj->m_guid;
-        const WOWGUID* owner = this->m_unit->unitFieldCharmedby ? &this->m_unit->unitFieldCharmedby : &this->m_unit->unitFieldCreatedby;
+        const WOWGUID* owner = this->GetOwnerGUID();
         CGBattlefieldInfo::AddArenaOpponentPet(petGuid, *owner);
     }
 
@@ -11653,7 +11646,7 @@ bool CGUnit_C::IsCastNotInterruptible() const {
 // VERIFY: e5e2f834 manual
 // OFFSET: 0x0071B0C0
 bool CGUnit_C::CanAutoDismount() const {
-    if (this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) {
+    if (this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) {
         return false;
     }
 
@@ -11835,9 +11828,9 @@ bool CGUnit_C::IsNotHostileTo(const CGUnit_C* unit) const {
 // VERIFY: 8ddba777 manual
 // OFFSET: 0x007293D0
 bool CGUnit_C::CanAssist(const CGUnit_C* unit, bool ignoreFlags) const {
-    uint32_t flags = unit->m_unit->unitFieldFlags;
+    uint32_t flags = unit->GetUnitFlags();
 
-    if ((flags & UNIT_FLAGS::UNIT_FLAG_UNINTERACTIBLE) || (!ignoreFlags && (((this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED) && (flags & UNIT_FLAGS::UNIT_FLAG_IMMUNE_TO_PC)) || (!(this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED) && (flags & UNIT_FLAGS::UNIT_FLAG_IMMUNE_TO_NPC))))) {
+    if ((flags & UNIT_FLAGS::UNIT_FLAG_UNINTERACTIBLE) || (!ignoreFlags && (((this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED) && (flags & UNIT_FLAGS::UNIT_FLAG_IMMUNE_TO_PC)) || (!(this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED) && (flags & UNIT_FLAGS::UNIT_FLAG_IMMUNE_TO_NPC))))) {
         return false;
     }
 
@@ -11845,7 +11838,7 @@ bool CGUnit_C::CanAssist(const CGUnit_C* unit, bool ignoreFlags) const {
         return false;
     }
 
-    if (unit->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED) {
+    if (unit->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED) {
         CGPlayer_C* mine = static_cast<CGPlayer_C*>(const_cast<CGUnit_C*>(this)->GetControllingPlayer());
         CGPlayer_C* theirs = static_cast<CGPlayer_C*>(const_cast<CGUnit_C*>(unit)->GetControllingPlayer());
 
@@ -11864,7 +11857,7 @@ bool CGUnit_C::CanAssist(const CGUnit_C* unit, bool ignoreFlags) const {
         return !(this->m_unit->pvpFlags & UNIT_PVP_FLAG_SANCTUARY) || (bytes & UNIT_PVP_FLAG_SANCTUARY) || !(bytes & UNIT_PVP_FLAG_PVP);
     }
 
-    if (!(this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED)) {
+    if (!(this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED)) {
         return true;
     }
 
@@ -11904,7 +11897,7 @@ bool CGUnit_C::CanCooperate(const CGUnit_C* unit) const {
         return false;
     }
 
-    if (this->m_unit->unitFieldCharmedby || unit->m_unit->unitFieldCharmedby) {
+    if (this->IsCharmed() || unit->IsCharmed()) {
         return false;
     }
 
@@ -12001,8 +11994,8 @@ int32_t CGUnit_C::GetPredictedPower(POWER_TYPE powerType) const {
 bool CGUnit_C::IgnoresAuraState(const SpellRec* spell) const {
     const CGUnit_C* unit = this;
 
-    while (unit->m_unit->unitFieldCreatedby) {
-        const CGUnit_C* creator = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(unit->m_unit->unitFieldCreatedby, TYPE_UNIT, __FILE__, __LINE__));
+    while (unit->HasCreator()) {
+        const CGUnit_C* creator = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(unit->GetCreatedBy(), TYPE_UNIT, __FILE__, __LINE__));
 
         if (!creator) {
             break;
@@ -12317,7 +12310,7 @@ BOOL Packet_MSG_MOVE_TIME_SKIPPED(void* param, NETMESSAGE msgId, uint32_t time, 
 // VERIFY: 28b98c1d auto
 // OFFSET: 0x00718890
 int32_t CGUnit_C::OnTurnStart(uint32_t eventTime, const CMovementStatus& update, int32_t left) {
-    if (this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_STUNNED) {
+    if (this->IsStunned()) {
         return 0;
     }
 
@@ -12327,7 +12320,7 @@ int32_t CGUnit_C::OnTurnStart(uint32_t eventTime, const CMovementStatus& update,
 // VERIFY: 8ad39cf4 auto
 // OFFSET: 0x007188C0
 int32_t CGUnit_C::OnPitchStart(uint32_t eventTime, const CMovementStatus& update, int32_t up) {
-    if (this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_STUNNED) {
+    if (this->IsStunned()) {
         return 0;
     }
 
@@ -13736,7 +13729,7 @@ void CGUnit_C::OnAuraUpdate(CDataStore* msg, bool updateAll) {
     int32_t arenaIndex;
     int32_t arenaOpponent = CGBattlefieldInfo::GetArenaOpponentIndex(guid, &arenaIndex);
 
-    if ((changed && (guid == ClntObjMgrGetActivePlayer() || this->m_unit->unitFieldCharmedby == ClntObjMgrGetActivePlayer() || *this->GetOwnerGUID() == ClntObjMgrGetActivePlayer() || this->m_obj->m_guid == CGGameUI::m_lockedTarget || this->m_obj->m_guid == CGGameUI::m_focusTarget)) || arenaOpponent) {
+    if ((changed && (guid == ClntObjMgrGetActivePlayer() || this->GetCharmedBy() == ClntObjMgrGetActivePlayer() || *this->GetOwnerGUID() == ClntObjMgrGetActivePlayer() || this->m_obj->m_guid == CGGameUI::m_lockedTarget || this->m_obj->m_guid == CGGameUI::m_focusTarget)) || arenaOpponent) {
         CGSpellBook::UpdateUsable();
 
         if (this->m_obj->m_guid == CGGameUI::m_lockedTarget || this->m_obj->m_guid == CGGameUI::m_focusTarget || arenaOpponent) {
@@ -13831,11 +13824,11 @@ void CGUnit_C::ModifyPredictedPower(POWER_TYPE powerType, int32_t delta) {
         return;
     }
 
-    int32_t maximum = powerType == POWER_TYPE_HEALTH ? this->m_unit->unitFieldMaxhealth : this->m_unit->unitFieldMaxpower[powerType];
+    int32_t maximum = powerType == POWER_TYPE_HEALTH ? this->GetMaxHealth() : this->m_unit->unitFieldMaxpower[powerType];
 
     if (value > maximum) {
         if (powerType == POWER_TYPE_HEALTH) {
-            this->SetPredictedPower(POWER_TYPE_HEALTH, this->m_unit->unitFieldMaxhealth);
+            this->SetPredictedPower(POWER_TYPE_HEALTH, this->GetMaxHealth());
             return;
         }
 
@@ -13886,7 +13879,7 @@ void CGUnit_C::SetLocalClientControl(bool control) {
     } else {
         this->m_clientFlags &= ~UNIT_CLIENT_FLAGS::UNIT_CLIENT_FLAG_LOCAL_CLIENT_CONTROLLED;
 
-        if (this->m_unit->unitFieldCharmedby) {
+        if (this->IsCharmed()) {
             this->m_clientFlags |= UNIT_CLIENT_FLAGS::UNIT_CLIENT_FLAG_CONTROLLED_BY_VIEWER;
         }
 
@@ -15333,7 +15326,7 @@ bool CGUnit_C::IsInMyParty(const CGUnit_C* unit) const {
         return true;
     }
 
-    if (!(this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED) || !(unit->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED)) {
+    if (!(this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED) || !(unit->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED)) {
         return false;
     }
 
@@ -15398,7 +15391,7 @@ bool CGUnit_C::IsInMyPartyOrRaid(const CGUnit_C* unit) const {
         return true;
     }
 
-    if (!(this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED) || !(unit->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED)) {
+    if (!(this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED) || !(unit->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED)) {
         return false;
     }
 
@@ -15788,7 +15781,7 @@ bool CGUnit_C::HasDispellableAura(int32_t dispelType, int32_t harmful, bool mech
 
     bool charmed = false;
 
-    if (this->m_unit->unitFieldCharmedby && !this->m_obj->m_guid.IsVehicle()) {
+    if (this->IsCharmed() && !this->m_obj->m_guid.IsVehicle()) {
         if (!harmful) {
             return false;
         }
@@ -15997,23 +15990,23 @@ bool CGUnit_C::CheckAndReportSpellInhibitFlags(PendingSpellCast* cast, const Spe
         }
 
         if (effect == SPELL_EFFECT_SUMMON_PET || effect == SPELL_EFFECT_TAMECREATURE || spell->m_effectAura[i] == SPELL_AURA_MOD_CHARM || spell->m_effectAura[i] == SPELL_AURA_MOD_POSSESS) {
-            const WOWGUID* controlled = &this->m_unit->unitFieldCharm;
+            const WOWGUID* controlled = &this->GetCharm();
 
             if (!*controlled) {
-                controlled = &this->m_unit->unitFieldSummon;
+                controlled = &this->GetSummon();
             }
 
             if (*controlled && !(spell->m_attributesEx & SPELL_ATTR1::SPELL_ATTR1_DISMISS_PET_FIRST)) {
-                Spell_C_SpellFailed(cast, spell, this->m_unit->unitFieldCharm ? SPELL_FAILED_ALREADY_HAVE_CHARM : SPELL_FAILED_ALREADY_HAVE_SUMMON, -1, -1, false);
+                Spell_C_SpellFailed(cast, spell, this->GetCharm() ? SPELL_FAILED_ALREADY_HAVE_CHARM : SPELL_FAILED_ALREADY_HAVE_SUMMON, -1, -1, false);
                 return false;
             }
         }
 
         if (spell->m_implicitTargetA[i] == SPELL_IMPLICIT_TARGET::TARGET_UNIT_PET || spell->m_implicitTargetB[i] == SPELL_IMPLICIT_TARGET::TARGET_UNIT_PET) {
-            const WOWGUID* controlled = &this->m_unit->unitFieldCharm;
+            const WOWGUID* controlled = &this->GetCharm();
 
             if (!*controlled) {
-                controlled = &this->m_unit->unitFieldSummon;
+                controlled = &this->GetSummon();
             }
 
             if (!*controlled) {
@@ -16022,10 +16015,10 @@ bool CGUnit_C::CheckAndReportSpellInhibitFlags(PendingSpellCast* cast, const Spe
             }
 
             if (effect == SPELL_EFFECT_LEARN_SPELL) {
-                const WOWGUID* pet = &this->m_unit->unitFieldCharm;
+                const WOWGUID* pet = &this->GetCharm();
 
                 if (!*pet) {
-                    pet = &this->m_unit->unitFieldSummon;
+                    pet = &this->GetSummon();
                 }
 
                 CGUnit_C* petUnit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(*pet, TYPE_UNIT, __FILE__, __LINE__));
@@ -16057,7 +16050,7 @@ bool CGUnit_C::CheckAndReportSpellInhibitFlags(PendingSpellCast* cast, const Spe
             return false;
         }
 
-        if (this->m_unit->unitFieldCharmedby && this->m_unit->unitFieldCharmedby != ClntObjMgrGetActivePlayer() && !Spell_C_CancelsCharm(this, spell, &reason)) {
+        if (this->IsCharmed() && this->GetCharmedBy() != ClntObjMgrGetActivePlayer() && !Spell_C_CancelsCharm(this, spell, &reason)) {
             if (reason) {
                 Spell_C_SpellFailed(cast, spell, SPELL_FAILED_PREVENTED_BY_MECHANIC, reason, -1, false);
             } else {
@@ -16067,7 +16060,7 @@ bool CGUnit_C::CheckAndReportSpellInhibitFlags(PendingSpellCast* cast, const Spe
             return false;
         }
 
-        if ((this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_STUNNED) && !(spell->m_attributesExE & SPELL_ATTR5::SPELL_ATTR5_ALLOW_WHILE_STUNNED) && !(spell->m_attributesExG & SPELL_ATTR7::SPELL_ATTR7_NO_CLIENT_FAIL_WHILE_STUNNED_FLEEING_CONFUSED) && !Spell_C_CancelsStun(this, spell, &reason)) {
+        if (this->IsStunned() && !(spell->m_attributesExE & SPELL_ATTR5::SPELL_ATTR5_ALLOW_WHILE_STUNNED) && !(spell->m_attributesExG & SPELL_ATTR7::SPELL_ATTR7_NO_CLIENT_FAIL_WHILE_STUNNED_FLEEING_CONFUSED) && !Spell_C_CancelsStun(this, spell, &reason)) {
             if (reason) {
                 Spell_C_SpellFailed(cast, spell, SPELL_FAILED_PREVENTED_BY_MECHANIC, reason, -1, false);
             } else {
@@ -16077,7 +16070,7 @@ bool CGUnit_C::CheckAndReportSpellInhibitFlags(PendingSpellCast* cast, const Spe
             return false;
         }
 
-        if (spell->m_preventionType == SPELL_PREVENTION_TYPE_SILENCE && (this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_SILENCED) && !Spell_C_CancelsSilence(this, spell, &reason)) {
+        if (spell->m_preventionType == SPELL_PREVENTION_TYPE_SILENCE && (this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_SILENCED) && !Spell_C_CancelsSilence(this, spell, &reason)) {
             if (reason) {
                 Spell_C_SpellFailed(cast, spell, SPELL_FAILED_PREVENTED_BY_MECHANIC, reason, -1, false);
             } else {
@@ -16087,7 +16080,7 @@ bool CGUnit_C::CheckAndReportSpellInhibitFlags(PendingSpellCast* cast, const Spe
             return false;
         }
 
-        if (spell->m_preventionType == SPELL_PREVENTION_TYPE_PACIFY && (this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_PACIFIED) && !Spell_C_CancelsPacify(this, spell, &reason)) {
+        if (spell->m_preventionType == SPELL_PREVENTION_TYPE_PACIFY && (this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_PACIFIED) && !Spell_C_CancelsPacify(this, spell, &reason)) {
             if (reason) {
                 Spell_C_SpellFailed(cast, spell, SPELL_FAILED_PREVENTED_BY_MECHANIC, reason, -1, false);
             } else {
@@ -16097,7 +16090,7 @@ bool CGUnit_C::CheckAndReportSpellInhibitFlags(PendingSpellCast* cast, const Spe
             return false;
         }
 
-        if ((this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_FLEEING) && !(spell->m_attributesExE & SPELL_ATTR5::SPELL_ATTR5_ALLOW_WHILE_FLEEING) && !(spell->m_attributesExG & SPELL_ATTR7::SPELL_ATTR7_NO_CLIENT_FAIL_WHILE_STUNNED_FLEEING_CONFUSED) && !Spell_C_CancelsFear(this, spell, &reason)) {
+        if ((this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_FLEEING) && !(spell->m_attributesExE & SPELL_ATTR5::SPELL_ATTR5_ALLOW_WHILE_FLEEING) && !(spell->m_attributesExG & SPELL_ATTR7::SPELL_ATTR7_NO_CLIENT_FAIL_WHILE_STUNNED_FLEEING_CONFUSED) && !Spell_C_CancelsFear(this, spell, &reason)) {
             if (reason) {
                 Spell_C_SpellFailed(cast, spell, SPELL_FAILED_PREVENTED_BY_MECHANIC, reason, -1, false);
             } else {
@@ -16107,7 +16100,7 @@ bool CGUnit_C::CheckAndReportSpellInhibitFlags(PendingSpellCast* cast, const Spe
             return false;
         }
 
-        if ((this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_CONFUSED) && !(spell->m_attributesExE & SPELL_ATTR5::SPELL_ATTR5_ALLOW_WHILE_CONFUSED) && !(spell->m_attributesExG & SPELL_ATTR7::SPELL_ATTR7_NO_CLIENT_FAIL_WHILE_STUNNED_FLEEING_CONFUSED) && !Spell_C_CancelsConfuse(this, spell, &reason)) {
+        if ((this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_CONFUSED) && !(spell->m_attributesExE & SPELL_ATTR5::SPELL_ATTR5_ALLOW_WHILE_CONFUSED) && !(spell->m_attributesExG & SPELL_ATTR7::SPELL_ATTR7_NO_CLIENT_FAIL_WHILE_STUNNED_FLEEING_CONFUSED) && !Spell_C_CancelsConfuse(this, spell, &reason)) {
             if (reason) {
                 Spell_C_SpellFailed(cast, spell, SPELL_FAILED_PREVENTED_BY_MECHANIC, reason, -1, false);
             } else {
@@ -16178,7 +16171,7 @@ bool CGUnit_C::CheckAndReportSpellInhibitFlags(PendingSpellCast* cast, const Spe
         return false;
     }
 
-    if ((spell->m_attributes & SPELL_ATTR0::SPELL_ATTR0_NOT_IN_COMBAT_ONLY_PEACEFUL) && (this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_IN_COMBAT) && !this->IgnoresAuraState(spell)) {
+    if ((spell->m_attributes & SPELL_ATTR0::SPELL_ATTR0_NOT_IN_COMBAT_ONLY_PEACEFUL) && (this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_IN_COMBAT) && !this->IgnoresAuraState(spell)) {
         Spell_C_SpellFailed(cast, spell, SPELL_FAILED_AFFECTING_COMBAT, -1, -1, false);
         return false;
     }
@@ -17247,7 +17240,7 @@ int32_t CGUnit_C::VerifyAttackIconPressed(WOWGUID* target, BOOL useGiven, int32_
 
         int32_t mechanic;
 
-        if (this->m_unit->unitFieldCharmedby && this->m_unit->unitFieldCharmedby != ClntObjMgrGetActivePlayer()) {
+        if (this->IsCharmed() && this->GetCharmedBy() != ClntObjMgrGetActivePlayer()) {
             Spell_C_CancelsCharm(this, nullptr, &mechanic);
 
             if (!showErrors) {
@@ -17259,7 +17252,7 @@ int32_t CGUnit_C::VerifyAttackIconPressed(WOWGUID* target, BOOL useGiven, int32_
                 return 0;
             }
         } else {
-            uint32_t flags = this->m_unit->unitFieldFlags;
+            uint32_t flags = this->GetUnitFlags();
 
             if (flags & UNIT_FLAGS::UNIT_FLAG_STUNNED) {
                 Spell_C_CancelsStun(this, nullptr, &mechanic);
@@ -17432,7 +17425,7 @@ int32_t CGUnit_C::OnAttackIconPressed(WOWGUID target, BOOL useGiven) {
     int32_t controlsPet = 0;
 
     if (player && player->GetTransportGUID() == CGPetInfo::GetPet(0).m_guid) {
-        const WOWGUID& charm = player->m_unit->unitFieldCharm ? player->m_unit->unitFieldCharm : player->m_unit->unitFieldSummon;
+        const WOWGUID& charm = player->GetCharm() ? player->GetCharm() : player->GetSummon();
 
         if (charm == CGPetInfo::GetPet(0)) {
             controlsPet = 1;
@@ -17988,7 +17981,7 @@ void CGUnit_C::DoPowerRegen(POWER_TYPE powerType, uint32_t elapsed) {
             }
         }
     } else {
-        interrupted = (this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_IN_COMBAT) || this->HasAuraEffect(SPELL_AURA_INTERRUPT_REGEN);
+        interrupted = (this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_IN_COMBAT) || this->HasAuraEffect(SPELL_AURA_INTERRUPT_REGEN);
     }
 
     float regen = this->GetPowerRegen(powerType, interrupted);
@@ -18000,7 +17993,7 @@ void CGUnit_C::DoPowerRegen(POWER_TYPE powerType, uint32_t elapsed) {
     float delta = regen * static_cast<float>(elapsed) * 0.001f;
 
     if (delta >= 0.0f) {
-        int32_t maxPower = powerType == POWER_TYPE_HEALTH ? this->m_unit->unitFieldMaxhealth : this->m_unit->unitFieldMaxpower[powerType];
+        int32_t maxPower = powerType == POWER_TYPE_HEALTH ? this->GetMaxHealth() : this->m_unit->unitFieldMaxpower[powerType];
 
         if (this->GetPredictedPower(powerType) < maxPower) {
             int32_t predicted = this->GetPredictedPower(powerType);
@@ -18204,9 +18197,9 @@ static int32_t PetColorUpdateProc(WOWGUID guid, void* param) {
         return 1;
     }
 
-    const WOWGUID& owner = unit->m_unit->unitFieldCharmedby ? unit->m_unit->unitFieldCharmedby : unit->m_unit->unitFieldCreatedby;
+    const WOWGUID& owner = *unit->GetOwnerGUID();
 
-    if (owner == static_cast<CGUnit_C*>(param)->m_obj->m_guid && !(unit->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_IMMUNE_TO_PC)) {
+    if (owner == static_cast<CGUnit_C*>(param)->m_obj->m_guid && !(unit->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_IMMUNE_TO_PC)) {
         unit->UpdateUnitNameColor();
 
         Script_SendUnitSignal(unit->m_obj->m_guid, SCRIPT_EVENT_UNIT_FACTION);
@@ -18548,7 +18541,7 @@ static int32_t UnitColorUpdateProc(WOWGUID guid, void* param) {
         return 1;
     }
 
-    const WOWGUID& owner = unit->m_unit->unitFieldCharmedby ? unit->m_unit->unitFieldCharmedby : unit->m_unit->unitFieldCreatedby;
+    const WOWGUID& owner = *unit->GetOwnerGUID();
 
     if (owner != ClntObjMgrGetActivePlayer()) {
         unit->UpdateUnitNameColor();
@@ -18593,11 +18586,11 @@ void CGUnit_C::OnFlagChangedActivePlayer(uint32_t oldFlags, uint32_t changed) {
 
     if (changed & UNIT_FLAGS::UNIT_FLAG_IN_COMBAT) {
         CGSpellBook::UpdateUsable();
-        CGGameUI::SetRegenEnabled(!(this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_IN_COMBAT));
+        CGGameUI::SetRegenEnabled(!(this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_IN_COMBAT));
     }
 
     if (changed & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) {
-        if (this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) {
+        if (this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) {
             this->ClearTrackingTarget(false, true);
         } else if (!CGGameUI::m_inCinematic) {
             CGChat::ZoneUpdate();
@@ -18608,7 +18601,7 @@ void CGUnit_C::OnFlagChangedActivePlayer(uint32_t oldFlags, uint32_t changed) {
 // VERIFY: a548f0b4 manual
 // OFFSET: 0x0073C330
 void CGUnit_C::OnFlagChanged(uint32_t oldFlags) {
-    uint32_t flags = this->m_unit->unitFieldFlags;
+    uint32_t flags = this->GetUnitFlags();
     uint32_t changed = oldFlags ^ flags;
 
     if (this->IsActivePlayer()) {
@@ -18623,7 +18616,7 @@ void CGUnit_C::OnFlagChanged(uint32_t oldFlags) {
         if (mainHand && mainHand->m_classID == ITEM_CLASS::ITEM_CLASS_WEAPON) {
             const CGUnitVirtualItem* item;
 
-            if ((this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_DISARMED) && (item = this->GetVirtualItem(VIRTUAL_MONSTER_SLOT_MAINHAND, true)) && item->m_classID == ITEM_CLASS::ITEM_CLASS_WEAPON && this->m_sheatheState <= WEAPONMODE_NORMALMODE) {
+            if ((this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_DISARMED) && (item = this->GetVirtualItem(VIRTUAL_MONSTER_SLOT_MAINHAND, true)) && item->m_classID == ITEM_CLASS::ITEM_CLASS_WEAPON && this->m_sheatheState <= WEAPONMODE_NORMALMODE) {
                 CCharacterComponent::RemoveHandItem(this->m_worldModel, INVSLOT_MAINHAND, static_cast<SHEATHE_TYPE>(this->m_sheatheState ? 0 : mainHand->m_sheatheType), false);
             } else {
                 if (this->unk_0988) {
@@ -18639,7 +18632,7 @@ void CGUnit_C::OnFlagChanged(uint32_t oldFlags) {
         if (offHand && offHand->m_classID == ITEM_CLASS::ITEM_CLASS_WEAPON) {
             const CGUnitVirtualItem* item;
 
-            if ((((this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_DISARMED) && (this->GetVirtualItem(VIRTUAL_MONSTER_SLOT_MAINHAND, true), !this->IsDisarmed(0)) && (item = this->GetVirtualItem(VIRTUAL_MONSTER_SLOT_OFFHAND, true)) && item->m_classID == ITEM_CLASS::ITEM_CLASS_WEAPON) || (this->m_unit->unitFieldFlags2 & UNIT_FLAGS2::UNIT_FLAG2_DISARM_OFFHAND)) && this->m_sheatheState == WEAPONMODE_NORMALMODE) {
+            if ((((this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_DISARMED) && (this->GetVirtualItem(VIRTUAL_MONSTER_SLOT_MAINHAND, true), !this->IsDisarmed(0)) && (item = this->GetVirtualItem(VIRTUAL_MONSTER_SLOT_OFFHAND, true)) && item->m_classID == ITEM_CLASS::ITEM_CLASS_WEAPON) || (this->m_unit->unitFieldFlags2 & UNIT_FLAGS2::UNIT_FLAG2_DISARM_OFFHAND)) && this->m_sheatheState == WEAPONMODE_NORMALMODE) {
                 CCharacterComponent::RemoveHandItem(this->m_worldModel, INVSLOT_OFFHAND, SHEATHE_NONE, false);
             } else {
                 this->AddHandItem(1);
@@ -18656,7 +18649,7 @@ void CGUnit_C::OnFlagChanged(uint32_t oldFlags) {
     }
 
     if (changed & UNIT_FLAGS::UNIT_FLAG_PET_IN_COMBAT) {
-        const WOWGUID& owner = this->m_unit->unitFieldCharmedby ? this->m_unit->unitFieldCharmedby : this->m_unit->unitFieldSummonedby;
+        const WOWGUID& owner = this->IsCharmed() ? this->GetCharmedBy() : this->m_unit->unitFieldSummonedby;
 
         if (owner == ClntObjMgrGetActivePlayer()) {
             CGPetInfo::SetIsAttackingTarget((flags & UNIT_FLAGS::UNIT_FLAG_PET_IN_COMBAT) != 0);
@@ -18671,7 +18664,7 @@ void CGUnit_C::OnFlagChanged(uint32_t oldFlags) {
         Script_SendUniqueSignal(this->m_obj->m_guid, 142);
     }
 
-    if ((changed & UNIT_FLAGS::UNIT_FLAG_UNINTERACTIBLE) && (this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_UNINTERACTIBLE)) {
+    if ((changed & UNIT_FLAGS::UNIT_FLAG_UNINTERACTIBLE) && (this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_UNINTERACTIBLE)) {
         CGGameUI::BreakTarget(this->m_obj->m_guid);
     }
 }
@@ -19219,7 +19212,7 @@ flagsDone:
         missile->m_arrivalTime = delay + missile->m_castTime;
     }
 
-    if ((this->IsLocalClientControlled()) || (this->m_obj->m_guid == CGPetInfo::GetPet(0) && !this->m_unit->unitFieldCharmedby)) {
+    if ((this->IsLocalClientControlled()) || (this->m_obj->m_guid == CGPetInfo::GetPet(0) && !this->IsCharmed())) {
         missile->m_flags |= MISSILE_FLAGS::MISSILE_FLAG_LOCAL_COLLISION_DETECTION;
     }
 
@@ -19410,7 +19403,7 @@ void CGUnit_C::CreateMissile(const SpellCastTargetPoint* point, PendingSpellCast
         missile->m_arrivalTime = delay + missile->m_castTime;
     }
 
-    if ((this->IsLocalClientControlled()) || (this->m_obj->m_guid == CGPetInfo::GetPet(0) && !this->m_unit->unitFieldCharmedby)) {
+    if ((this->IsLocalClientControlled()) || (this->m_obj->m_guid == CGPetInfo::GetPet(0) && !this->IsCharmed())) {
         missile->m_flags |= MISSILE_FLAGS::MISSILE_FLAG_LOCAL_COLLISION_DETECTION;
     }
 
@@ -19590,7 +19583,7 @@ void CGUnit_C::CreateMissile(const TSStackArray<SpellCastTargetPoint>* points, P
         missile->m_arrivalTime = delay + missile->m_castTime;
     }
 
-    if ((this->IsLocalClientControlled()) || (this->m_obj->m_guid == CGPetInfo::GetPet(0) && !this->m_unit->unitFieldCharmedby)) {
+    if ((this->IsLocalClientControlled()) || (this->m_obj->m_guid == CGPetInfo::GetPet(0) && !this->IsCharmed())) {
         missile->m_flags |= MISSILE_FLAGS::MISSILE_FLAG_LOCAL_COLLISION_DETECTION;
     }
 
@@ -19764,7 +19757,7 @@ void CGUnit_C::AddHandItem(int32_t hand) {
     if (hand == 0) {
         const CGUnitVirtualItem* mainItem;
 
-        if ((this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_DISARMED) && (mainItem = this->GetVirtualItem(VIRTUAL_MONSTER_SLOT_MAINHAND, true)) && mainItem->m_classID == ITEM_CLASS::ITEM_CLASS_WEAPON) {
+        if ((this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_DISARMED) && (mainItem = this->GetVirtualItem(VIRTUAL_MONSTER_SLOT_MAINHAND, true)) && mainItem->m_classID == ITEM_CLASS::ITEM_CLASS_WEAPON) {
             return;
         }
 
@@ -19774,7 +19767,7 @@ void CGUnit_C::AddHandItem(int32_t hand) {
     } else if (hand == 1) {
         const CGUnitVirtualItem* offItem;
 
-        if (this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_DISARMED) {
+        if (this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_DISARMED) {
             this->GetVirtualItem(VIRTUAL_MONSTER_SLOT_MAINHAND, true);
 
             if (!this->IsDisarmed(0) && (offItem = this->GetVirtualItem(VIRTUAL_MONSTER_SLOT_OFFHAND, true)) && offItem->m_classID == ITEM_CLASS::ITEM_CLASS_WEAPON) {
@@ -19868,7 +19861,7 @@ float CGUnit_C::GetMeleeChanceToCrit() const {
 // OFFSET: 0x0071B8D0
 double CGUnit_C::GetHealthModifier() {
     if (this->m_unit->unitFieldPetnumber) {
-        CGUnit_C* owner = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(this->m_unit->unitFieldCreatedby, TYPE_PLAYER, __FILE__, __LINE__));
+        CGUnit_C* owner = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(this->GetCreatedBy(), TYPE_PLAYER, __FILE__, __LINE__));
 
         if (owner && owner->m_unit->classId == CLASS_HUNTER) {
             return 1.0;
@@ -19889,7 +19882,7 @@ double CGUnit_C::GetHealthModifier() {
 // OFFSET: 0x0071B960
 double CGUnit_C::GetPowerModifier() {
     if (this->m_unit->unitFieldPetnumber) {
-        CGUnit_C* owner = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(this->m_unit->unitFieldCreatedby, TYPE_PLAYER, __FILE__, __LINE__));
+        CGUnit_C* owner = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(this->GetCreatedBy(), TYPE_PLAYER, __FILE__, __LINE__));
 
         if (owner && owner->m_unit->classId == CLASS_HUNTER) {
             return 1.0;
@@ -20397,7 +20390,7 @@ BOOL CGUnit_C::ShouldShowNamePlate(CGWorldFrame* worldFrame, C3Vector* position)
         return FALSE;
     }
 
-    if (this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_UNINTERACTIBLE) {
+    if (this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_UNINTERACTIBLE) {
         return FALSE;
     }
 
@@ -20470,7 +20463,7 @@ BOOL CGUnit_C::ShouldShowNamePlate(CGWorldFrame* worldFrame, C3Vector* position)
     CGUnit_C* owner = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(*this->GetOwnerGUID(), TYPE_UNIT, __FILE__, __LINE__));
 
     if (owner && (owner->m_obj->m_type & TYPE_PLAYER)) {
-        if (this->HasCreator() && !this->HasSummoner() && (this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_IMMUNE_TO_NPC)) {
+        if (this->HasCreator() && !this->HasSummoner() && (this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_IMMUNE_TO_NPC)) {
             return FALSE;
         }
 
@@ -20879,7 +20872,7 @@ void CGUnit_C::UpdateScriptRegistration() {
     }
 
     if (player) {
-        const WOWGUID& pet = player->m_unit->unitFieldCharm.m_guid ? player->m_unit->unitFieldCharm : player->m_unit->unitFieldSummon;
+        const WOWGUID& pet = player->GetCharm().m_guid ? player->GetCharm() : player->GetSummon();
 
         if (pet == this->m_obj->m_guid) {
             flags |= SCRIPT_REGISTRATION_PET;
@@ -22306,7 +22299,7 @@ void CGUnit_C::OnMountDisplayChanged(int32_t displayId) {
 // VERIFY: 9f0a7724 manual
 // OFFSET: 0x007412E0
 void CGUnit_C::Dismount() {
-    if (!this->IsActivePlayer() || (this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_ON_TAXI)) {
+    if (!this->IsActivePlayer() || (this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_ON_TAXI)) {
         return;
     }
 
@@ -22637,7 +22630,7 @@ bool CGPlayer_C::ClickToMove(int32_t type, const WOWGUID* guid, const C3Vector* 
 // VERIFY: ba7cd01f manual
 // OFFSET: 0x00729BD0
 bool CGUnit_C::IsValidFollowTarget(CGUnit_C* unit) {
-    if (unit == this || !(unit->m_obj->m_type & TYPE_PLAYER) || unit->m_unit->unitFieldCharmedby) {
+    if (unit == this || !(unit->m_obj->m_type & TYPE_PLAYER) || unit->IsCharmed()) {
         return false;
     }
 
@@ -22727,7 +22720,7 @@ bool CGUnit_C::SetTrackingTarget(const WOWGUID& target, int32_t type) {
                 return false;
             }
 
-            if (this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_STUNNED) {
+            if (this->IsStunned()) {
                 CGGameUI::DisplayError(ERR_GENERIC_STUNNED);
                 return false;
             }
@@ -23047,7 +23040,7 @@ void CGUnit_C::HandleTracking(float drunkness, float turnOffset) {
             if (object->m_obj->m_type & TYPE_UNIT) {
                 CGUnit_C* unit = static_cast<CGUnit_C*>(object);
 
-                if ((unit->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) || (unit->m_unit->unitFieldHealth <= 0 && CGUnit_C::s_trackingType != TRACKTYPE_SKIN && CGUnit_C::s_trackingType != TRACKTYPE_LOOT)) {
+                if ((unit->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) || (unit->m_unit->unitFieldHealth <= 0 && CGUnit_C::s_trackingType != TRACKTYPE_SKIN && CGUnit_C::s_trackingType != TRACKTYPE_LOOT)) {
                     this->ClearTrackingTarget(false, true);
                     return;
                 }
@@ -23317,7 +23310,7 @@ void CGUnit_C::RenderTargetSelection() const {
 // OFFSET: 0x00725BF0
 void CGUnit_C::RenderPetTargetSelection() const {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
-    const WOWGUID& petGuid = player->m_unit->unitFieldCharm ? player->m_unit->unitFieldCharm : player->m_unit->unitFieldSummon;
+    const WOWGUID& petGuid = player->GetCharm() ? player->GetCharm() : player->GetSummon();
     CGUnit_C* pet = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(petGuid, TYPE_UNIT, __FILE__, __LINE__));
 
     if (!pet) {
@@ -23727,7 +23720,7 @@ void CGUnit_C::FillPartyMemberPetState(CGPartyPetState* state) {
     SStrCopy(state->m_name, this->GetUnitName(nullptr, 1), sizeof(state->m_name));
     state->m_displayId = this->m_unit->unitFieldDisplayid;
     state->m_health = this->m_unit->unitFieldHealth;
-    state->m_maxHealth = this->m_unit->unitFieldMaxhealth;
+    state->m_maxHealth = this->GetMaxHealth();
     uint8_t powerType = this->m_unit->displayPower;
     state->m_powerType = powerType;
     state->m_power = this->m_unit->unitFieldPower[powerType];
@@ -23986,7 +23979,7 @@ void CGUnit_C::OnFlag2Changed(uint32_t oldFlags) {
         if (offHand) {
             bool hide = false;
 
-            if ((this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_DISARMED)) {
+            if ((this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_DISARMED)) {
                 this->GetVirtualItem(VIRTUAL_MONSTER_SLOT_MAINHAND, true);
 
                 if (!this->IsDisarmed(0)) {

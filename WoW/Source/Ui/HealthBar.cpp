@@ -25,7 +25,7 @@ static int32_t SimpleHealthUpdateHandler(WOWGUID guid, uint32_t fieldOffset, uin
 
     if (unit) {
         CGSimpleHealthBar* bar = static_cast<CGSimpleHealthBar*>(parameter);
-        bar->SetMinMaxValues(0.0f, static_cast<float>(static_cast<int32_t>(unit->m_unit->unitFieldMaxhealth)));
+        bar->SetMinMaxValues(0.0f, static_cast<float>(static_cast<int32_t>(unit->GetMaxHealth())));
         bar->SetValue(static_cast<float>(unit->m_unit->unitFieldHealth));
     }
 
@@ -113,6 +113,6 @@ void CGSimpleHealthBar::SetUnit(CGUnit_C* unit) {
 
     this->m_unitGUID = unit->m_obj->m_guid;
     this->InstallMirrorHandlers();
-    this->SetMinMaxValues(0.0f, static_cast<float>(static_cast<int32_t>(unit->m_unit->unitFieldMaxhealth)));
+    this->SetMinMaxValues(0.0f, static_cast<float>(static_cast<int32_t>(unit->GetMaxHealth())));
     this->SetValue(static_cast<float>(unit->m_unit->unitFieldHealth));
 }

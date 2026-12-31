@@ -346,7 +346,7 @@ int32_t CGActionBar::UpdateUsableAction(uint32_t slot, int32_t& noMana) {
             return 0;
         }
 
-        if (player->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) {
+        if (player->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) {
             return 1;
         }
     }
@@ -407,7 +407,7 @@ int32_t CGActionBar::UpdateUsableAction(uint32_t slot, int32_t& noMana) {
     }
 
     if (attack) {
-        return !(player->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_PACIFIED) && !(player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_DISABLE_ATTACKS);
+        return !(player->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_PACIFIED) && !(player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_DISABLE_ATTACKS);
     }
 
     if (CGActionBar::IsItem(slot) || (CGActionBar::IsMacro(slot) && CGActionBar::HasMacro(slot))) {

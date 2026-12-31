@@ -369,7 +369,7 @@ BOOL CGRaidInfo::IsPetInRaid(const WOWGUID& guid, int32_t* index) {
         bool match;
 
         if (player) {
-            const WOWGUID& pet = player->m_unit->unitFieldCharm ? player->m_unit->unitFieldCharm : player->m_unit->unitFieldSummon;
+            const WOWGUID& pet = player->GetCharm() ? player->GetCharm() : player->GetSummon();
             match = pet == guid;
         } else {
             match = (member->m_stats.m_flags & CGPartyMemberState::MEMBER_FLAG_CONNECTED) && member->m_stats.m_pet.m_guid == guid;
@@ -842,7 +842,7 @@ void CGRaidInfo::UpdateRoster(const WOWGUID* guids, const uint32_t* subgroups, c
             continue;
         }
 
-        const WOWGUID& petGuid = unit->m_unit->unitFieldCharm.m_guid ? unit->m_unit->unitFieldCharm : unit->m_unit->unitFieldSummon;
+        const WOWGUID& petGuid = unit->GetCharm().m_guid ? unit->GetCharm() : unit->GetSummon();
 
         if (petGuid) {
             CGUnit_C* pet = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(petGuid, TYPE_UNIT, __FILE__, __LINE__));
@@ -862,7 +862,7 @@ void CGRaidInfo::UpdateRoster(const WOWGUID* guids, const uint32_t* subgroups, c
 
         if (unit) {
             unit->RegisterScript(CGUnit_C::SCRIPT_REGISTRATION_RAID);
-            const WOWGUID& petGuid = unit->m_unit->unitFieldCharm.m_guid ? unit->m_unit->unitFieldCharm : unit->m_unit->unitFieldSummon;
+            const WOWGUID& petGuid = unit->GetCharm().m_guid ? unit->GetCharm() : unit->GetSummon();
             CGUnit_C* pet = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(petGuid, TYPE_UNIT, __FILE__, __LINE__));
 
             if (pet) {
@@ -976,8 +976,7 @@ BOOL CGRaidInfo::IsPlayerOrPetInRaid(const WOWGUID& guid) {
         CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(member->m_guid, TYPE_PLAYER, __FILE__, __LINE__));
 
         if (player) {
-            CGUnitData* unit = player->m_unit;
-            const WOWGUID& pet = unit->unitFieldCharm ? unit->unitFieldCharm : unit->unitFieldSummon;
+            const WOWGUID& pet = player->GetCharm() ? player->GetCharm() : player->GetSummon();
 
             if (pet == guid) {
                 return 1;

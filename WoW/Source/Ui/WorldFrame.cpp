@@ -498,7 +498,7 @@ BOOL CGWorldFrame::IsUnitLegalSelection(CGUnit_C* unit, uint32_t hitFilter) {
         uint32_t friends = hitFilter & HIT_TEST_FRIENDS;
 
         if (friends && !player->CanAssist(unit, false)) {
-            return (hitFilter & HIT_TEST_POSSESSED_FRIENDS) && unit->m_unit->unitFieldCharmedby && player->CanAttack(unit);
+            return (hitFilter & HIT_TEST_POSSESSED_FRIENDS) && unit->IsCharmed() && player->CanAttack(unit);
         }
 
         if (!((hitFilter & HIT_TEST_PARTY) && player->IsInMyPartyOrRaid(unit)) && !((hitFilter & HIT_TEST_RAID) && player->IsInMyParty(unit)) && !(friends && player->CanAssist(unit, false)) && !((hitFilter & HIT_TEST_ENEMIES) && player->CanAttack(unit))) {
@@ -520,7 +520,7 @@ BOOL CGWorldFrame::IsUnitLegalSelection(CGUnit_C* unit, uint32_t hitFilter) {
         return 1;
     }
 
-    bool restricted = unit->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_IMMUNE_TO_PC;
+    bool restricted = unit->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_IMMUNE_TO_PC;
 
     if (restricted) {
         SpellRec spell;
@@ -741,7 +741,7 @@ void __stdcall CGWorldFrame::CursorTrackUnit(CGUnit_C* unit) {
         return;
     }
 
-    if ((unit->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_SKINNABLE) && CGSpellBook::GetSkinningSpell(unit) && !((unit->m_obj->m_type & TYPE_PLAYER) && player->CanAssist(unit, false))) {
+    if ((unit->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_SKINNABLE) && CGSpellBook::GetSkinningSpell(unit) && !((unit->m_obj->m_type & TYPE_PLAYER) && player->CanAssist(unit, false))) {
         float minRange;
         float maxRange;
         Spell_C::GetSpellRange(player, CGSpellBook::GetSkinningSpell(unit), &minRange, &maxRange, unit);
@@ -779,7 +779,7 @@ void __stdcall CGWorldFrame::CursorTrackUnit(CGUnit_C* unit) {
         }
     }
 
-    if (!player->CanAttackNow(unit) || (player->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_PACIFIED) || !CGGameUI::m_hasControl) {
+    if (!player->CanAttackNow(unit) || (player->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_PACIFIED) || !CGGameUI::m_hasControl) {
         CursorResetMode();
         return;
     }
@@ -1606,7 +1606,7 @@ void CGWorldFrame::UpdateDayNight(float deltaSec) {
         info->playerPos = player->GetPosition();
     }
 
-    if (player && (player->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) && (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_TAXI_BENCHMARK)) {
+    if (player && (player->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) && (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_TAXI_BENCHMARK)) {
         info->timeOfDay = 0;
         info->dayProgression = 0.5f;
         info->day = 0.0f;
@@ -2195,7 +2195,7 @@ void CGWorldFrame::OnMouseModeRelative() {
 void CGWorldFrame::PerformDefaultAction(MOUSEBUTTON button) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-    if (!player || player->m_unit->unitFieldCharmedby) {
+    if (!player || player->IsCharmed()) {
         CWorldClickEvent evt;
         evt.segment.start = C3Vector(0.0f, 0.0f, 0.0f);
         evt.button = button;

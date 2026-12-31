@@ -314,7 +314,7 @@ void CGReputationInfo::SetAtWar(int32_t faction, bool atWar) {
         return;
     }
 
-    if (!atWar && player && (player->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_IN_COMBAT)) {
+    if (!atWar && player && (player->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_IN_COMBAT)) {
         CGGameUI::DisplayError(ERR_NOT_IN_COMBAT);
         return;
     }

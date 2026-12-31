@@ -1176,7 +1176,7 @@ void CGChat::AddChatMessage(const char* text, int32_t type, const char* senderNa
     if (type == CHAT_MSG_SAY || type == CHAT_MSG_YELL || type == CHAT_MSG_PARTY || type == CHAT_MSG_PARTY_LEADER) {
         CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(senderGuid, TYPE_UNIT, __FILE__, __LINE__));
 
-        if (unit && !(unit->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_PREVENT_EMOTES_FROM_CHAT_TEXT)) {
+        if (unit && !(unit->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_PREVENT_EMOTES_FROM_CHAT_TEXT)) {
             char token[32];
 
             for (int32_t i = 1;;) {

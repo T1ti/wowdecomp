@@ -271,8 +271,7 @@ WOWGUID CGBattlefieldInfo::GetArenaOpponentPet(uint32_t index) {
     CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGBattlefieldInfo::m_arenaOpponents[index], TYPE_UNIT, __FILE__, __LINE__));
 
     if (unit) {
-        CGUnitData* data = unit->m_unit;
-        return data->unitFieldCharm ? data->unitFieldCharm : data->unitFieldSummon;
+        return unit->GetCharm() ? unit->GetCharm() : unit->GetSummon();
     }
 
     return CGBattlefieldInfo::m_arenaOpponentPets[index][0];
@@ -398,7 +397,7 @@ void CGBattlefieldInfo::OnArenaUnitDestroyed(const WOWGUID& guid) {
             CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(opponent, TYPE_UNIT, __FILE__, __LINE__));
 
             if (unit) {
-                const WOWGUID& pet = unit->m_unit->unitFieldCharm.m_guid ? unit->m_unit->unitFieldCharm : unit->m_unit->unitFieldSummon;
+                const WOWGUID& pet = unit->GetCharm().m_guid ? unit->GetCharm() : unit->GetSummon();
 
                 if (pet == guid) {
                     SStrPrintf(token, sizeof(token), "arenapet%d", i + 1);
@@ -1546,8 +1545,7 @@ void CGBattlefieldInfo::OnArenaUnitOutOfRange(const WOWGUID& guid) {
             CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(opponent, TYPE_UNIT, __FILE__, __LINE__));
 
             if (unit) {
-                CGUnitData* data = unit->m_unit;
-                const WOWGUID& pet = data->unitFieldCharm ? data->unitFieldCharm : data->unitFieldSummon;
+                const WOWGUID& pet = unit->GetCharm() ? unit->GetCharm() : unit->GetSummon();
 
                 if (pet == guid) {
                     SStrPrintf(token, sizeof(token), "arenapet%d", i + 1);
@@ -2862,7 +2860,7 @@ static int32_t Script_GetBattlefieldVehicleInfo(lua_State* L) {
     lua_pushnumber(L, x);
     lua_pushnumber(L, y);
     lua_pushstring(L, unit->GetUnitName(nullptr, true));
-    lua_pushboolean(L, (unit->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_POSSESSED) != 0);
+    lua_pushboolean(L, unit->IsPossessed());
 
     if (hasType) {
         lua_pushstring(L, s_vehicleTypes[vehicle->m_uiLocomotionType]);
@@ -2900,7 +2898,7 @@ static int32_t Script_AcceptBattlefieldPort(lua_State* L) {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
     if (player && accept && !IsCurrentMapArena()) {
-        if (player->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_PET_IN_COMBAT) {
+        if (player->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_PET_IN_COMBAT) {
             CGGameUI::DisplayError(ERR_NOT_IN_COMBAT);
             lua_pushnil(L);
             return 1;

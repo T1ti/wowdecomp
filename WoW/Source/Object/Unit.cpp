@@ -161,7 +161,7 @@ uint32_t CGUnit::GetSavedIndexFromDataIndex(uint32_t fieldIndex, uint32_t count,
 // VERIFY: 2461627f manual
 // OFFSET: 0x004F53D0
 bool CGUnit::CanSwim() const {
-    uint32_t flags = this->m_unit->unitFieldFlags;
+    uint32_t flags = this->GetUnitFlags();
 
     if (flags & UNIT_FLAGS::UNIT_FLAG_CANNOT_SWIM) {
         return false;
@@ -354,7 +354,7 @@ float CGUnit::GetPowerRegen(POWER_TYPE powerType, bool inCombat) const {
 // VERIFY: 90149eb1 manual
 // OFFSET: 0x004F7250
 bool CGUnit::IsPossessedBy(const WOWGUID& guid) const {
-    return (this->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_POSSESSED) && *this->GetOwnerGUID() == guid;
+    return this->IsPossessed() && *this->GetOwnerGUID() == guid;
 }
 
 // VERIFY: 3c755101 auto

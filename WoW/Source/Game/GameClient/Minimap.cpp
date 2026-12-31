@@ -371,10 +371,9 @@ static void SetMemberData(WOWGUID guid, MEMBERINFO* member, CGPlayer_C* player, 
 
                 VehicleRec* vehicleRec = vehicle->m_vehicle ? vehicle->m_vehicle->m_vehicleRec : nullptr;
                 bool shown = vehicleRec && (vehicleRec->m_flags & VehicleRec::FLAGS::BATTLEFIELD_VEHICLE);
-                CGUnitData* unitData = vehicle->m_unit;
 
-                if (unitData->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_POSSESSED) {
-                    const WOWGUID& controller = unitData->unitFieldCharmedby ? unitData->unitFieldCharmedby : unitData->unitFieldCreatedby;
+                if (vehicle->IsPossessed()) {
+                    const WOWGUID& controller = *vehicle->GetOwnerGUID();
 
                     if (guid == controller && shown) {
                         member->m_offMap = 0;

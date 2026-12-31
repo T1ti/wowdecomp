@@ -40,9 +40,18 @@ class CGUnit {
     void GetResistanceAndBuffs(int32_t school, int32_t* baseValue, int32_t* total, int32_t* effective, int32_t* positive, int32_t* negative) const;
     const WOWGUID* GetOwnerGUID() const;
     uint32_t GetMaxHealth() const;
+    UNIT_FLAGS GetUnitFlags() const;
+    const WOWGUID& GetCharm() const;
+    const WOWGUID& GetSummon() const;
+    const WOWGUID& GetCharmedBy() const;
+    const WOWGUID& GetCreatedBy() const;
     bool HasCreator() const;
     bool HasSummoner() const;
     bool IsPossessedBy(const WOWGUID& guid) const;
+    bool IsPossessed() const;
+    bool IsClientLocked() const;
+    bool IsDisconnected() const;
+    bool IsSpawning() const;
     bool IsCharmed() const;
     bool IsSitting() const;
     bool IsGuildMaster() const;
@@ -273,6 +282,53 @@ inline bool CGUnit::IsStunned() const {
 // INLINED
 inline uint32_t CGUnit::GetMaxHealth() const {
     return this->m_unit->unitFieldMaxhealth;
+}
+
+// The accessors below are in place at their callers in 3.3.5; 0.9.1 has them as functions, with these names.
+// INLINED
+inline UNIT_FLAGS CGUnit::GetUnitFlags() const {
+    return this->m_unit->unitFieldFlags;
+}
+
+// INLINED
+inline const WOWGUID& CGUnit::GetCharm() const {
+    return this->m_unit->unitFieldCharm;
+}
+
+// INLINED
+inline const WOWGUID& CGUnit::GetSummon() const {
+    return this->m_unit->unitFieldSummon;
+}
+
+// INLINED
+inline const WOWGUID& CGUnit::GetCharmedBy() const {
+    return this->m_unit->unitFieldCharmedby;
+}
+
+// INLINED
+inline const WOWGUID& CGUnit::GetCreatedBy() const {
+    return this->m_unit->unitFieldCreatedby;
+}
+
+// INLINED
+inline bool CGUnit::IsPossessed() const {
+    return (this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_POSSESSED) != 0;
+}
+
+// INLINED
+inline bool CGUnit::IsSpawning() const {
+    return (this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_SPAWNING) != 0;
+}
+
+// UNIT_FLAG_SERVER_CONTROLLED is the same bit as in 0.9.1.
+// INLINED
+inline bool CGUnit::IsDisconnected() const {
+    return (this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_SERVER_CONTROLLED) != 0;
+}
+
+// INLINED
+inline bool CGUnit::IsClientLocked() const {
+    return !this->IsSpawning() && (this->GetUnitFlags() & (UNIT_FLAGS::UNIT_FLAG_REMOVE_CLIENT_CONTROL | UNIT_FLAGS::UNIT_FLAG_CONFUSED | UNIT_FLAGS::UNIT_FLAG_FLEEING));
 }
 
 #endif

@@ -382,7 +382,7 @@ int32_t CGInputControl::CameraCanTurnPlayer() const {
             return 0;
         }
 
-        if ((mover->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_STUNNED) || mover->IsAlteredFormTransitionPreventingMovement() || (mover->GetClientStandState() != UNIT_STANDING)) {
+        if (mover->IsStunned() || mover->IsAlteredFormTransitionPreventingMovement() || (mover->GetClientStandState() != UNIT_STANDING)) {
             return 0;
         }
 
@@ -489,13 +489,13 @@ void CGInputControl::SetMouselookOverrideBinding(const char* key, const char* bi
 // VERIFY: 82de0c4b manual
 // OFFSET: 0x005FA0D0
 BOOL __stdcall CGInputControl::CanTurn(CGUnit_C* unit) {
-    return CGInputControl::CanControl(unit) && !(unit->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_STUNNED) && !unit->IsVehiclePreventingTurning();
+    return CGInputControl::CanControl(unit) && !unit->IsStunned() && !unit->IsVehiclePreventingTurning();
 }
 
 // VERIFY: feb80d65 manual
 // OFFSET: 0x005FA110
 BOOL CGInputControl::CanSyncFreeLookFacing(CGUnit_C* unit) const {
-    return CGInputControl::CanControl(unit) && !(unit->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_STUNNED) && !unit->IsVehiclePreventingTurning() && (this->m_flags & INPUT_PLAYER_LOOK_MASK) && (unit->GetClientStandState() == UNIT_STANDING);
+    return CGInputControl::CanControl(unit) && !unit->IsStunned() && !unit->IsVehiclePreventingTurning() && (this->m_flags & INPUT_PLAYER_LOOK_MASK) && (unit->GetClientStandState() == UNIT_STANDING);
 }
 
 // VERIFY: 83a6aa8d manual
@@ -535,7 +535,7 @@ int32_t CGInputControl::CameraCanPitchPlayer() {
         return 0;
     }
 
-    if (mover->IsAlteredFormTransitionPreventingMovement() || (mover->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_STUNNED) || (mover->GetClientStandState() != UNIT_STANDING)) {
+    if (mover->IsAlteredFormTransitionPreventingMovement() || mover->IsStunned() || (mover->GetClientStandState() != UNIT_STANDING)) {
         return 0;
     }
 

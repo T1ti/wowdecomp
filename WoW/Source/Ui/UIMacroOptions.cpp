@@ -355,11 +355,11 @@ int32_t EvaluateCombat(const WOWGUID* unit, const TSGrowableArray<MacroSubstring
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
     int32_t combat;
 
-    if (player && (player->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_IN_COMBAT)) {
+    if (player && (player->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_IN_COMBAT)) {
         combat = 1;
     } else {
         CGUnit_C* pet = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGPetInfo::GetPet(0), TYPE_UNIT, __FILE__, __LINE__));
-        combat = pet && (pet->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_IN_COMBAT);
+        combat = pet && (pet->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_IN_COMBAT);
     }
 
     if (args->m_count) {
@@ -512,7 +512,7 @@ int32_t EvaluatePet(const WOWGUID* unit, const TSGrowableArray<MacroSubstring>* 
         return 0;
     }
 
-    const WOWGUID* petGuid = player->m_unit->unitFieldCharm.m_guid ? &player->m_unit->unitFieldCharm : &player->m_unit->unitFieldSummon;
+    const WOWGUID* petGuid = player->GetCharm().m_guid ? &player->GetCharm() : &player->GetSummon();
     CGUnit_C* pet = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(*petGuid, TYPE_UNIT, __FILE__, __LINE__));
 
     if (!pet) {

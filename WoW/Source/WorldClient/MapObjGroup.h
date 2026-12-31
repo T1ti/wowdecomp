@@ -113,7 +113,15 @@ class CAaBsp_Query {
     void GetFaceIndices(const CAaBspNode* node);
 };
 
-template <class T>
+// How near a line has to come to a node, in yards: the client's numbers (names inferred). MakePathing walks the same
+// trees with others, so the walk takes them as a parameter.
+struct CAaBsp_ClientTolerance {
+    static constexpr bool TEST_BOX = true; // leaves out a line that misses the node's box
+    static constexpr float BOX_SLACK = 0.01f; // the line counts from this far under the box, and must get this far under its top
+    static constexpr float ON_PLANE = 0.01f; // a line with an end this near to the node's plane goes to both children
+};
+
+template <class T, class Tolerance = CAaBsp_ClientTolerance>
 class CAaBsp_Query_Segment : public CAaBsp_Query<T> {
     public:
     void GetFaceIndices(uint32_t nodeIndex, const C3Segment& seg, const CAaBox& box);
@@ -522,8 +530,8 @@ void CAaBsp_Query<T>::GetFaceIndices(const CAaBspNode* node) {
 
 // VERIFY: b715a408 manual
 // OFFSET: [0x007CA180<BspQuery_Segment>, 0x007CA600<BspQuery_SegmentLink>]
-template <class T>
-void CAaBsp_Query_Segment<T>::GetFaceIndices(uint32_t nodeIndex, const C3Segment& seg, const CAaBox& box) {
+template <class T, class Tolerance>
+void CAaBsp_Query_Segment<T, Tolerance>::GetFaceIndices(uint32_t nodeIndex, const C3Segment& seg, const CAaBox& box) {
     const CAaBspNode* node = &this->m_aaBsp->nodes[nodeIndex];
 
     if (!node) {
@@ -538,15 +546,18 @@ void CAaBsp_Query_Segment<T>::GetFaceIndices(uint32_t nodeIndex, const C3Segment
     uint32_t axis = node->flags & CAaBspNode::Flag_AxisMask;
     const float* segB = &seg.start.x;
     const float* segT = &seg.end.x;
-    const float* boxB = &box.b.x;
-    const float* boxT = &box.t.x;
 
-    if (!(segB[axis] - boxB[axis] >= -0.01f || segT[axis] - boxB[axis] >= -0.01f)) {
-        return;
-    }
+    if constexpr (Tolerance::TEST_BOX) {
+        const float* boxB = &box.b.x;
+        const float* boxT = &box.t.x;
 
-    if (!(boxT[axis] - segB[axis] >= 0.01f || boxT[axis] - segT[axis] >= 0.01f)) {
-        return;
+        if (!(segB[axis] - boxB[axis] >= -Tolerance::BOX_SLACK || segT[axis] - boxB[axis] >= -Tolerance::BOX_SLACK)) {
+            return;
+        }
+
+        if (!(boxT[axis] - segB[axis] >= Tolerance::BOX_SLACK || boxT[axis] - segT[axis] >= Tolerance::BOX_SLACK)) {
+            return;
+        }
     }
 
     CAaBox posBox = box;
@@ -557,7 +568,7 @@ void CAaBsp_Query_Segment<T>::GetFaceIndices(uint32_t nodeIndex, const C3Segment
     float distB = segB[axis] - node->planeDist;
     float distT;
 
-    if ((distB >= -0.01f && distB <= 0.01f) || ((distT = segT[axis] - node->planeDist) >= -0.01f && distT <= 0.01f)) {
+    if ((distB >= -Tolerance::ON_PLANE && distB <= Tolerance::ON_PLANE) || ((distT = segT[axis] - node->planeDist) >= -Tolerance::ON_PLANE && distT <= Tolerance::ON_PLANE)) {
         if (node->posChild != CAaBspNode::Flag_NoChild) {
             this->GetFaceIndices(node->posChild, seg, posBox);
         }
@@ -569,7 +580,7 @@ void CAaBsp_Query_Segment<T>::GetFaceIndices(uint32_t nodeIndex, const C3Segment
         return;
     }
 
-    if (distB > 0.01f && distT > 0.01f) {
+    if (distB > Tolerance::ON_PLANE && distT > Tolerance::ON_PLANE) {
         if (node->posChild != CAaBspNode::Flag_NoChild) {
             this->GetFaceIndices(node->posChild, seg, posBox);
         }
@@ -577,7 +588,7 @@ void CAaBsp_Query_Segment<T>::GetFaceIndices(uint32_t nodeIndex, const C3Segment
         return;
     }
 
-    if (distB < -0.01f && distT < -0.01f) {
+    if (distB < -Tolerance::ON_PLANE && distT < -Tolerance::ON_PLANE) {
         if (node->negChild != CAaBspNode::Flag_NoChild) {
             this->GetFaceIndices(node->negChild, seg, negBox);
         }

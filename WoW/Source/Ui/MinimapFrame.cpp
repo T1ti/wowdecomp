@@ -1143,10 +1143,9 @@ void CGMinimapFrame::Render() {
             }
 
             WOWGUID playerGuid = param.m_player->m_obj->m_guid;
-            CGUnitData* unitData = vehicle->m_unit;
 
-            if (unitData->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_POSSESSED) {
-                const WOWGUID& controller = unitData->unitFieldCharmedby ? unitData->unitFieldCharmedby : unitData->unitFieldCreatedby;
+            if (vehicle->IsPossessed()) {
+                const WOWGUID& controller = *vehicle->GetOwnerGUID();
 
                 if (playerGuid == controller) {
                     playerColor = &iconColor;
@@ -1164,11 +1163,11 @@ void CGMinimapFrame::Render() {
 
             switch (vehicleRec->m_uiLocomotionType) {
                 case VEHICLE_UI_LOCOMOTION_DRIVE:
-                    list = (vehicle->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_POSSESSED) ? &s_objInfo[MINIMAP_VEHICLE_GROUND_OCCUPIED] : &s_objInfo[MINIMAP_VEHICLE_GROUND_UNOCCUPIED];
+                    list = vehicle->IsPossessed() ? &s_objInfo[MINIMAP_VEHICLE_GROUND_OCCUPIED] : &s_objInfo[MINIMAP_VEHICLE_GROUND_UNOCCUPIED];
                     break;
 
                 case VEHICLE_UI_LOCOMOTION_FLY:
-                    list = (vehicle->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_POSSESSED) ? &s_objInfo[MINIMAP_VEHICLE_AIR_OCCUPIED] : &s_objInfo[MINIMAP_VEHICLE_AIR_UNOCCUPIED];
+                    list = vehicle->IsPossessed() ? &s_objInfo[MINIMAP_VEHICLE_AIR_OCCUPIED] : &s_objInfo[MINIMAP_VEHICLE_AIR_UNOCCUPIED];
                     break;
 
                 case VEHICLE_UI_LOCOMOTION_AIRSHIP_HORDE:
@@ -1387,7 +1386,7 @@ int32_t CGMinimapFrame::ObjectEnumProc(WOWGUID guid, void* param) {
         }
 
         CGUnit_C* unit = static_cast<CGUnit_C*>(object);
-        const WOWGUID& controller = unit->m_unit->unitFieldCharmedby ? unit->m_unit->unitFieldCharmedby : unit->m_unit->unitFieldSummonedby;
+        const WOWGUID& controller = unit->IsCharmed() ? unit->GetCharmedBy() : unit->m_unit->unitFieldSummonedby;
 
         if (controller == ClntObjMgrGetActivePlayer()) {
             type = MINIMAP_PET;

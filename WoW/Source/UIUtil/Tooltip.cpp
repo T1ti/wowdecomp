@@ -645,7 +645,7 @@ static int32_t HealthUpdateHandler(WOWGUID guid, uint32_t fieldOffset, uint32_t 
     CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(guid, TYPE_UNIT, __FILE__, __LINE__));
 
     if (unit) {
-        statusbar->SetMinMaxValues(0.0f, static_cast<float>(static_cast<int32_t>(unit->m_unit->unitFieldMaxhealth)));
+        statusbar->SetMinMaxValues(0.0f, static_cast<float>(static_cast<int32_t>(unit->GetMaxHealth())));
         statusbar->SetValue(static_cast<float>(unit->m_unit->unitFieldHealth));
     }
 
@@ -1901,7 +1901,7 @@ int32_t CGTooltip::SetUnit(const WOWGUID& guid, BOOL showHealth, const WOWGUID& 
         float maxHealth;
 
         if (healthUnit) {
-            maxHealth = static_cast<float>(healthUnit->m_unit->unitFieldMaxhealth);
+            maxHealth = static_cast<float>(healthUnit->GetMaxHealth());
         } else if (state) {
             maxHealth = static_cast<float>(state->m_maxHealth);
         } else {
@@ -2163,7 +2163,7 @@ int32_t CGTooltip::SetUnit(const WOWGUID& guid, BOOL showHealth, const WOWGUID& 
             this->AddEmpathyText(unit, line, sizeof(line));
         }
 
-        if ((unit->m_unit->unitFieldFlags & UNIT_FLAGS::UNIT_FLAG_SKINNABLE) && !(unit->m_obj->m_type & TYPE_PLAYER)) {
+        if ((unit->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_SKINNABLE) && !(unit->m_obj->m_type & TYPE_PLAYER)) {
             this->AddSkinnableText(unit, line, sizeof(line));
         }
     }
@@ -5622,8 +5622,7 @@ static void AddItemRequirementLines(CGTooltip* tooltip, const ItemStats_C* stats
         CGUnit_C* learner;
 
         if (spell.m_implicitTargetA[0] == SPELL_IMPLICIT_TARGET::TARGET_UNIT_PET || spell.m_implicitTargetB[0] == SPELL_IMPLICIT_TARGET::TARGET_UNIT_PET) {
-            CGUnitData* unit = player->m_unit;
-            learner = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(unit->unitFieldCharm ? unit->unitFieldCharm : unit->unitFieldSummon, TYPE_UNIT, __FILE__, __LINE__));
+            learner = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(player->GetCharm() ? player->GetCharm() : player->GetSummon(), TYPE_UNIT, __FILE__, __LINE__));
         } else {
             learner = player;
         }
