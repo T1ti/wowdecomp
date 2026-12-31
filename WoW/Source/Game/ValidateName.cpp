@@ -158,7 +158,7 @@ static const uint16_t s_koreanSyllables[2350] = {
 };
 
 // STATIC: 0x00D37E10
-static bool s_charsetCached;
+static bool s_initialized;
 
 // STATIC: 0x00D37E14
 static int32_t s_cachedLocaleMask;
@@ -277,6 +277,8 @@ bool IsAlphaInCharSet(uint16_t c, CHARSET charset) {
 // VERIFY: 4635c34b manual
 // OFFSET: 0x007E18C0
 VALIDATE_NAME_RESULT ValidateName(uint32_t language, const uint16_t* allowed, const char* name, uint32_t* length, CHARSET* charset, bool profanity, bool chatProfanity, bool reserved, bool relaxed, bool english, int32_t charsetMask) {
+    STORM_ASSERT(s_initialized);
+
     if (!name) {
         return NAME_NO_NAME;
     }
@@ -508,13 +510,13 @@ void ValidateNameDestroy() {
         g_reservedNameTokens[i].Clear();
     }
 
-    s_charsetCached = false;
+    s_initialized = false;
 }
 
 // VERIFY: e70b1477 manual
 // OFFSET: 0x007E2250
 void ValidateNameInitialize(int32_t localeMask, int32_t charsetMask) {
-    if (s_charsetCached) {
+    if (s_initialized) {
         if (localeMask == s_cachedLocaleMask && charsetMask == s_cachedCharsetMask) {
             return;
         }
@@ -522,7 +524,7 @@ void ValidateNameInitialize(int32_t localeMask, int32_t charsetMask) {
         ValidateNameDestroy();
     }
 
-    s_charsetCached = true;
+    s_initialized = true;
     CVar::Register("forceEnglishNames", nullptr, CVAR_FLAGS::CVAR_NONE, "0", nullptr, 5, false, nullptr, false);
     s_cachedLocaleMask = localeMask;
     s_cachedCharsetMask = charsetMask;

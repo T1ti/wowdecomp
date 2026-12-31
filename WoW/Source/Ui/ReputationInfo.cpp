@@ -917,6 +917,8 @@ int32_t CGReputationInfo::Packet_SMSG_SET_FACTION_STANDING(void* param, NETMESSA
         int32_t standing;
         msg->Get(reinterpret_cast<uint32_t&>(factionIndex));
         msg->Get(reinterpret_cast<uint32_t&>(standing));
+        // 12213: "factionIndex >= 0 && factionIndex < ARRSIZE(m_factions)"
+        STORM_ASSERT_INT(factionIndex >= 0 && factionIndex < MAX_REPUTATION_FACTIONS, factionIndex);
         uint8_t flags = CGReputationInfo::m_factionStandings[factionIndex].m_flags;
         int32_t logMode = 0;
 

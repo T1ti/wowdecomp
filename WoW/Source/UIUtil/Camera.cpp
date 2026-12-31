@@ -120,6 +120,13 @@ static float s_shakeFalloffMaxSqr = 6400.0f;
 
 // VERIFY: 42a53d4c auto
 // OFFSET: 0x005FD5C0
+// INLINED (name inferred): one Camera.cpp assert behind all three calls (12213 line 3643).
+static void SetPlayerFade(uint8_t fade) {
+    CGWorldFrame* worldFrame = CGWorldFrame::GetActive();
+    STORM_ASSERT(worldFrame);
+    worldFrame->SetPlayerFadeCameraValue(fade);
+}
+
 static float UnwrapAngleToward(float target, float current, float lo, float hi) {
     while (target - current < lo) {
         current -= TWO_PI;
@@ -1115,7 +1122,7 @@ int32_t CGCamera::SetModelCamera(const char* fileName, const C3Vector* position,
 // OFFSET: 0x006066E0
 void CGCamera::SetTarget(CGObject_C* target, int32_t freeLook) {
     if (this->m_state & STATE_FLAGS::STATE_INITIALIZED) {
-        CGWorldFrame::GetActive()->SetPlayerFadeCameraValue(0xFF);
+        SetPlayerFade(0xFF);
     }
 
     WOWGUID previous = this->m_targetGUID;
@@ -2644,7 +2651,7 @@ void CGCamera::CalcTargetCamera(CGObject_C* target, uint32_t time) {
         break;
     }
 
-    CGWorldFrame::GetActive()->SetPlayerFadeCameraValue(fade);
+    SetPlayerFade(fade);
 
     state = this->m_state;
 
@@ -2670,7 +2677,7 @@ void CGCamera::CalcTargetCamera(CGObject_C* target, uint32_t time) {
                 fade = value;
             }
 
-            CGWorldFrame::GetActive()->SetPlayerFadeCameraValue(fade);
+            SetPlayerFade(fade);
         }
     }
 

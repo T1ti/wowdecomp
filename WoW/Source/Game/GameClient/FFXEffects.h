@@ -35,11 +35,15 @@ class EffectSwirlingFog : public FFX::Effect {
         PASS_COUNT = 3,
     };
 
+    enum {
+        NUM_PARAMS = 3,
+    };
+
     /* 001C */ FFX::Tex m_fogTex;
     /* 0038 */ FFX::Tex m_seedTex;
 
     virtual ~EffectSwirlingFog();
-    void SetParameters(int32_t count, const int32_t* params) override;
+    void SetParameters(int32_t numParams, const int32_t* params) override;
 
     EffectSwirlingFog();
     void Reset();

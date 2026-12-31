@@ -1108,11 +1108,15 @@ static LoadingScreenTaxiSplinesRec* FindTaxiSpline(int32_t pathID, int32_t legIn
 // VERIFY: 99e42577 manual
 // OFFSET: 0x00408E10
 void PaintDynamicLoadingBar() {
-    if (!s_dynamicElements.Count()) {
+    int32_t verts = static_cast<int32_t>(s_dynamicElements.Count());
+
+    if (!verts) {
         return;
     }
 
-    int32_t segments = (static_cast<int32_t>(s_dynamicElements.Count()) - 8) / 4;
+    STORM_ASSERT(verts > 16);
+    STORM_ASSERT((verts % 4) == 0);
+    int32_t segments = (verts - 8) / 4;
     int32_t lit = 0;
 
     while (lit < segments) {

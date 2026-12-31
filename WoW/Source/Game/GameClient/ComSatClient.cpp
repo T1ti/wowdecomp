@@ -1562,6 +1562,7 @@ static void VoiceChat_Tick() {
             ComSatThread::s_threadRunning = 0;
             ComSatThread::s_threadShutdownEvent.Set();
             ComSatThread::s_comsatThread.Wait(0xFFFFFFFF);
+            STORM_ASSERT(!ComSatThread::s_threadRunning); // 12213: "!ComSatThread::IsRunning()"
         }
 
         SE2::CaptureWork();

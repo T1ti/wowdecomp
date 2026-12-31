@@ -46,7 +46,7 @@ class PLAYERNAMEDESC {
     PLAYERNAMEDESC();
     ~PLAYERNAMEDESC();
     void Render();
-    static void RenderIfVisible(CM2Model* model, const CM2Lighting* lighting, void* arg);
+    static void RenderIfVisible(CM2Model* model, const CM2Lighting* lighting, void* param);
 };
 
 extern uint32_t s_nameMask;

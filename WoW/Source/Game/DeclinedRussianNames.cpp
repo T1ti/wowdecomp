@@ -294,7 +294,7 @@ static void GetNameInfo(const char* name, RussianNameInfo* info, int32_t sex) {
 // OFFSET: 0x0076E0B0
 static int32_t FormatCase(char* declensions, uint32_t set, const RussianNameInfo* info) {
     int32_t id = s_russianDeclensionRules[info->m_rule].m_sets[set];
-    uint16_t buffer[1024];
+    uint16_t convertedName[1024];
 
     if (id == NUM_RUSSIAN_DECLENSION_ENDING_SETS) {
         for (int32_t i = 0; i < NUM_DECLENSIONS; i++) {
@@ -305,53 +305,57 @@ static int32_t FormatCase(char* declensions, uint32_t set, const RussianNameInfo
     }
 
     if (id == 0) {
-        int32_t length = 1;
+        int32_t nameSize = 1;
 
         for (const uint16_t* c = &info->m_name[1]; *c; c++) {
-            buffer[length++] = *c;
+            convertedName[nameSize++] = *c;
         }
 
-        buffer[0] = ToUpper(info->m_name[0]);
+        convertedName[0] = ToUpper(info->m_name[0]);
 
-        if (length == 1024) {
-            length = 1023;
+        STORM_ASSERT(nameSize != sizeof(convertedName) / sizeof(convertedName[0]));
+
+        if (nameSize == 1024) {
+            nameSize = 1023;
         }
 
-        buffer[length] = 0;
+        convertedName[nameSize] = 0;
 
         for (int32_t i = 0; i < NUM_DECLENSIONS; i++) {
-            SUniConvertUTF16to8(&declensions[i * 1024], 1024, buffer, 1024, nullptr, nullptr);
+            SUniConvertUTF16to8(&declensions[i * 1024], 1024, convertedName, 1024, nullptr, nullptr);
         }
 
         return 1;
     }
 
     for (int32_t i = 0; i < 5; i++) {
-        int32_t length = 0;
+        int32_t nameSize = 0;
 
         if (info->m_stemLen > 0) {
-            memcpy(buffer, info->m_name, info->m_stemLen * sizeof(uint16_t));
-            length = info->m_stemLen;
+            memcpy(convertedName, info->m_name, info->m_stemLen * sizeof(uint16_t));
+            nameSize = info->m_stemLen;
         }
 
-        for (int32_t j = 0; j < 5 && length < 1024; j++) {
+        for (int32_t j = 0; j < 5 && nameSize < 1024; j++) {
             uint16_t ending = s_russianDeclensionEndings[id][i][j];
 
             if (!ending) {
                 break;
             }
 
-            buffer[length++] = ending;
+            convertedName[nameSize++] = ending;
         }
 
-        buffer[0] = ToUpper(buffer[0]);
+        convertedName[0] = ToUpper(convertedName[0]);
 
-        if (length == 1024) {
-            length = 1023;
+        STORM_ASSERT(nameSize != sizeof(convertedName) / sizeof(convertedName[0]));
+
+        if (nameSize == 1024) {
+            nameSize = 1023;
         }
 
-        buffer[length] = 0;
-        SUniConvertUTF16to8(&declensions[i * 1024], 1024, buffer, 1024, nullptr, nullptr);
+        convertedName[nameSize] = 0;
+        SUniConvertUTF16to8(&declensions[i * 1024], 1024, convertedName, 1024, nullptr, nullptr);
     }
 
     return 1;

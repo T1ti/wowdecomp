@@ -480,8 +480,9 @@ void PLAYERNAMEDESC::Render() {
 
 // VERIFY: 090254ae manual
 // OFFSET: 0x007E6090
-void PLAYERNAMEDESC::RenderIfVisible(CM2Model* model, const CM2Lighting* lighting, void* arg) {
-    PLAYERNAMEDESC* desc = static_cast<PLAYERNAMEDESC*>(arg);
+void PLAYERNAMEDESC::RenderIfVisible(CM2Model* model, const CM2Lighting* lighting, void* param) {
+    STORM_ASSERT(param);
+    PLAYERNAMEDESC* desc = static_cast<PLAYERNAMEDESC*>(param);
 
     if (!desc) {
         return;

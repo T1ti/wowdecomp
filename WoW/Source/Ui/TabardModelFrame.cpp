@@ -128,7 +128,7 @@ void CGTabardModelFrame::Save() {
 }
 
 // STATIC: 0x00A14908
-static const int32_t s_tabardVariationCounts[5] = { 170, 17, 6, 17, 51 };
+static const int32_t s_tabardVariationCounts[TABARDVARS_NUMVARS] = { 170, 17, 6, 17, 51 };
 
 // VERIFY: 91733c63 auto
 // OFFSET: 0x00599470
@@ -172,7 +172,7 @@ void CGTabardModelFrame::InitializeTabardColors(CGPlayer_C* player) {
         seed.SetSeed(0);
         seed.SetSeed(OsGetAsyncTimeMs());
 
-        for (uint32_t i = 0; i < 5; i++) {
+        for (uint32_t i = 0; i < TABARDVARS_NUMVARS; i++) {
             this->m_variations[i] = static_cast<int32_t>(CRandom::dice_(s_tabardVariationCounts[i], seed));
         }
     } else {
@@ -275,7 +275,7 @@ static int32_t Script_CycleVariation(lua_State* L) {
 
     uint32_t variation = static_cast<int32_t>(lua_tonumber(L, 2)) - 1;
 
-    if (variation >= 5) {
+    if (variation >= TABARDVARS_NUMVARS) {
         luaL_error(L, "Invalid variationIndex in CycleVariation");
         return 0;
     }

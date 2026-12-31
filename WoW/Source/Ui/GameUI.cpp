@@ -4115,6 +4115,12 @@ void CCapturePointUIManager::AddCapturePoint(CGGameObject_C* object, uint32_t wo
     STORM_ASSERT_FATAL(object); // 3.0: "capturePoint"
 
     WOWGUID guid = object->m_obj->m_guid;
+#if defined(WOWDECOMP_ASSERTIONS)
+    for (CapturePointUIManagerNode* other = this->m_nodes.Head(); other; other = this->m_nodes.Next(other)) {
+        STORM_ASSERT(other->m_guid != guid); // 3.0: "node->guid != guid"
+    }
+
+#endif
     CapturePointUIManagerNode* node = this->m_nodes.NewNode(TSLIST_LINK_BEFORE, 0, 0);
     node->m_guid = guid;
     node->m_radiusSquared = radius * radius;
@@ -6824,7 +6830,7 @@ int32_t CGGameUI::MessageHandler(void* param, NETMESSAGE msgId, uint32_t time, C
         }
 
         default: {
-            SErrDisplayAppFatalMessage("", "", 0);
+            STORM_ASSERT_FATAL(!"Unhandled GameUI network message");
             return 1;
         }
     }
@@ -7922,16 +7928,12 @@ static int32_t FindMovieFileDataID(int32_t movieId) {
 
     int32_t best = -1;
     int32_t bestResolution = 0;
-    CVar* var = CVar::Lookup("gxResolution");
-    const char* resolution;
-
-    if (!var || (resolution = var->m_stringValue.m_str) == nullptr) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    CVar* cvar = CVar::Lookup("gxResolution");
+    STORM_ASSERT_FATAL(cvar && cvar->m_stringValue.m_str); // 3.0: "cvar && cvar->GetString()"
 
     int32_t width;
     int32_t height;
-    sscanf(resolution, "%dx%d", &width, &height);
+    sscanf(cvar->m_stringValue.m_str, "%dx%d", &width, &height);
 
     for (int32_t i = 0; i < g_movieVariationDB.GetNumRecords(); i++) {
         MovieVariationRec* variation = g_movieVariationDB.GetRecordByIndex(i);

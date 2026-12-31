@@ -2871,7 +2871,8 @@ static bool AsyncFileReadHandlerTimeoutCallback(CVar* var, const char* oldValue,
 
 // VERIFY: aabf0f07 manual
 // OFFSET: 0x00403200
-bool TimingMethodCallback(CVar* var, const char* oldValue, const char* value, void* arg) {
+bool TimingMethodCallback(CVar* var, const char* oldValue, const char* value, void* userArg) {
+    STORM_ASSERT(userArg);
     uint32_t method = atol(value);
 
     if (method > 2) {
@@ -2885,7 +2886,7 @@ bool TimingMethodCallback(CVar* var, const char* oldValue, const char* value, vo
     }
 
     if (oldValue && method != static_cast<uint32_t>(atol(oldValue))) {
-        CVar* testError = static_cast<CVar*>(arg);
+        CVar* testError = static_cast<CVar*>(userArg);
 
         if (testError->m_intValue) {
             testError->SetReadOnly(false);

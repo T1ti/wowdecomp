@@ -193,7 +193,7 @@ class CGBattlefieldInfo {
     static int32_t m_randomLossHonor;
     static int32_t m_randomWinHonor;
     static int32_t m_randomWinArena;
-    static TSGrowableArray<int32_t> m_instances;
+    static TSGrowableArray<int32_t> m_battlefields;
     static uint8_t m_arenaFaction;
     static uint32_t m_numScores;
     static uint32_t m_numWorldStateStats;

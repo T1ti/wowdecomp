@@ -1056,9 +1056,7 @@ bool SpamFilter(char* text, bool cache) {
 // VERIFY: 812184e4 manual
 // OFFSET: 0x00509DD0
 void CGChat::AddChatMessage(const char* text, int32_t type, const char* senderName, uint32_t language, const char* channelName, const char* targetName, const char* flags, WOWGUID senderGuid, uint32_t senderUnk, WOWGUID targetGuid, int32_t achievementID, bool isGM, const ChatConversation* conversation) {
-    if (type >= CHAT_MSG_MAX) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(type < CHAT_MSG_MAX); // 3.0: "type < NUM_SLASH_CMDS"
 
     if (!text) {
         SErrSetLastError(STORM_ERROR_INVALID_PARAMETER);
@@ -1239,14 +1237,12 @@ emoteDone:
                 continue;
             }
 
-            char* separator = SStrChr(quest, ':');
-            char* level = separator ? SStrChr(separator + 1, ':') : nullptr;
+            char* questIDStart = SStrChr(quest, ':');
+            STORM_ASSERT_FATAL(questIDStart);
+            char* questLevelStart = SStrChr(questIDStart + 1, ':');
+            STORM_ASSERT_FATAL(questLevelStart);
 
-            if (!level) {
-                SErrDisplayAppFatalMessage("", "", 0);
-            }
-
-            int32_t questLevel = SStrToInt(level + 1);
+            int32_t questLevel = SStrToInt(questLevelStart + 1);
             CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
             if (player && questLevel == -1) {
@@ -4503,26 +4499,26 @@ void CGChat::LoadChatSettingsCallback(HOSFILE localFile, HOSFILE file, void* par
     }
 
     char* buffer = nullptr;
-    uint32_t size = 0;
+    uint32_t fileSize = 0;
 
     if (file != HOSFILE_INVALID) {
-        size = static_cast<uint32_t>(OsGetFileSize(file));
+        fileSize = static_cast<uint32_t>(OsGetFileSize(file));
 
-        if (size) {
-            buffer = static_cast<char*>(alloca(size + 1));
+        if (fileSize) {
+            buffer = static_cast<char*>(alloca(fileSize + 1));
             uint32_t bytesRead;
 
-            if (!OsReadFile(file, buffer, size, &bytesRead)) {
+            if (!OsReadFile(file, buffer, fileSize, &bytesRead)) {
                 buffer = nullptr;
-            } else if (bytesRead != size) {
-                SErrDisplayAppFatalMessage("", "", 0);
+            } else if (bytesRead != fileSize) {
+                STORM_ASSERT_FATAL(bytesRead == fileSize);
                 buffer = nullptr;
             }
         }
     }
 
     if (buffer) {
-        buffer[size] = '\0';
+        buffer[fileSize] = '\0';
 
         for (uint32_t i = 0; i < s_pendingChannelNames.m_count; i++) {
             if (s_pendingChannelNames.m_data[i]) {

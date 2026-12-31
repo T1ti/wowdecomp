@@ -111,7 +111,7 @@ CGInputControl::CGInputControl() : m_flags(INPUT_NONE), m_lookStartTime(0), m_pe
 void InputControlInitialize() {
     CVar::Register("Joystick", "enable joystick control", CVAR_FLAGS::CVAR_NONE, "0", JoystickCallback, 5, false, nullptr, false);
     s_cvCinematicJoystick = CVar::Register("CinematicJoystick", "enable cinematic joystick control", CVAR_FLAGS::CVAR_NONE, "0", nullptr, 5, false, nullptr, false);
-    STORM_ASSERT(!CGInputControl::s_inputControl); // 12213: "!s_inputControl"
+    STORM_ASSERT(!CGInputControl::s_inputControl); // 12213 (InputControl.h): "!s_inputControl"
     CGInputControl::s_inputControl = new (SMemAlloc(sizeof(CGInputControl), __FILE__, __LINE__, 0)) CGInputControl();
     s_cvEnableWowMouse = CVar::Register("enableWowMouse", "Enable Steelseries World of Warcraft Mouse", CVAR_FLAGS::CVAR_ARCHIVE, "0", WowMouseCVarCallback, 5, false, nullptr, false);
 }
@@ -966,10 +966,13 @@ int32_t CGInputControl::UnsetControlBit(uint32_t bit, uint32_t time, BOOL keepSm
 
     if (wasMouseDown && !(this->m_flags & INPUT_MOUSE_LOOK_MASK)) {
         if (!this->IsMouseDrag(time)) {
+            CGWorldFrame* worldFrame = CGWorldFrame::GetActive();
+            STORM_ASSERT(worldFrame);
+
             if (this->m_pendingDefaultAction == INPUT_RELEASE_SELECT) {
-                CGWorldFrame::GetActive()->PerformDefaultAction(MOUSE_BUTTON_LEFT);
+                worldFrame->PerformDefaultAction(MOUSE_BUTTON_LEFT);
             } else if (this->m_pendingDefaultAction == INPUT_RELEASE_ACTION) {
-                CGWorldFrame::GetActive()->PerformDefaultAction(MOUSE_BUTTON_RIGHT);
+                worldFrame->PerformDefaultAction(MOUSE_BUTTON_RIGHT);
             }
         }
 
@@ -1707,6 +1710,13 @@ static int32_t Script_VehicleAimDownStart(lua_State* L) {
     return 0;
 }
 
+// INLINED (name inferred): one InputControl.cpp assert behind all four calls (12213 line 1772).
+static void SetupDefaultAction() {
+    CGWorldFrame* worldFrame = CGWorldFrame::GetActive();
+    STORM_ASSERT(worldFrame);
+    worldFrame->SetupDefaultAction();
+}
+
 // VERIFY: 1a4f0ed8 auto
 // OFFSET: 0x005FC610
 static int32_t Script_TurnOrActionStart(lua_State* L) {
@@ -1717,7 +1727,7 @@ static int32_t Script_TurnOrActionStart(lua_State* L) {
 
         if (!(input->m_flags & INPUT_MOUSE_LOOK_MASK)) {
             input->m_pendingDefaultAction = INPUT_RELEASE_ACTION;
-            CGWorldFrame::GetActive()->SetupDefaultAction();
+            SetupDefaultAction();
         }
 
         if (input->SetControlBit(INPUT_TURN_PLAYER, time)) {
@@ -1758,7 +1768,7 @@ static int32_t Script_CameraOrSelectOrMoveStart(lua_State* L) {
 
         if (!(input->m_flags & INPUT_MOUSE_LOOK_MASK)) {
             input->m_pendingDefaultAction = INPUT_RELEASE_SELECT;
-            CGWorldFrame::GetActive()->SetupDefaultAction();
+            SetupDefaultAction();
         }
 
         if (input->SetControlBit(INPUT_TURN_CAMERA, time)) {
@@ -2147,7 +2157,7 @@ static int32_t Script_MoveAndSteerStart(lua_State* L) {
 
     if (!(input->m_flags & INPUT_MOUSE_LOOK_MASK)) {
         input->m_pendingDefaultAction = INPUT_RELEASE_SELECT;
-        CGWorldFrame::GetActive()->SetupDefaultAction();
+        SetupDefaultAction();
     }
 
     if (input->SetControlBit(INPUT_TURN_CAMERA, time)) {
@@ -2160,7 +2170,7 @@ static int32_t Script_MoveAndSteerStart(lua_State* L) {
 
     if (!(input->m_flags & INPUT_MOUSE_LOOK_MASK)) {
         input->m_pendingDefaultAction = INPUT_RELEASE_ACTION;
-        CGWorldFrame::GetActive()->SetupDefaultAction();
+        SetupDefaultAction();
     }
 
     if (input->SetControlBit(INPUT_TURN_PLAYER, time)) {

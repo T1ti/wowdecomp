@@ -147,7 +147,7 @@ int32_t CGBattlefieldInfo::m_randomWinHonor;
 int32_t CGBattlefieldInfo::m_randomWinArena;
 
 // STATIC: 0x00BEA5BC
-TSGrowableArray<int32_t> CGBattlefieldInfo::m_instances;
+TSGrowableArray<int32_t> CGBattlefieldInfo::m_battlefields;
 
 // STATIC: 0x00ACD170
 int32_t CGBattlefieldInfo::m_logFilterFaction = -1;
@@ -293,7 +293,7 @@ void CGBattlefieldInfo::LeaveWorld() {
         CGBattlefieldInfo::m_numVehicles = 0;
     }
 
-    CGBattlefieldInfo::m_instances.Clear();
+    CGBattlefieldInfo::m_battlefields.Clear();
     CGBattlefieldInfo::m_instanceType = MAP_INSTANCE_TYPE::MAP_INSTANCE_TYPE_NOT_INSTANCED;
 }
 
@@ -745,22 +745,24 @@ int32_t QSortBattlefields(const void* a, const void* b) {
         return 1;
     }
 
-    BattlemasterListRec* recA = g_battlemasterListDB.GetRecord(idA);
-    BattlemasterListRec* recB = g_battlemasterListDB.GetRecord(idB);
+    BattlemasterListRec* rec1 = g_battlemasterListDB.GetRecord(idA);
+    BattlemasterListRec* rec2 = g_battlemasterListDB.GetRecord(idB);
+    STORM_ASSERT(rec1);
+    STORM_ASSERT(rec2);
 
-    if (GetWorldState(recA->m_holidayWorldState)) {
+    if (GetWorldState(rec1->m_holidayWorldState)) {
         return -1;
     }
 
-    if (GetWorldState(recB->m_holidayWorldState)) {
+    if (GetWorldState(rec2->m_holidayWorldState)) {
         return 1;
     }
 
-    if (recA->m_minLevel == recB->m_minLevel) {
+    if (rec1->m_minLevel == rec2->m_minLevel) {
         return idA - idB;
     }
 
-    return recA->m_minLevel - recB->m_minLevel;
+    return rec1->m_minLevel - rec2->m_minLevel;
 }
 
 // VERIFY: a2090821 manual
@@ -860,8 +862,8 @@ void CGBattlefieldInfo::JoinBattlefield(uint32_t index, int32_t asGroup, BOOL is
     } else {
         msg.Put(static_cast<uint32_t>(CGBattlefieldInfo::m_bgTypeID));
 
-        if (index < CGBattlefieldInfo::m_instances.Count() && CGBattlefieldInfo::m_battlemaster) {
-            msg.Put(static_cast<uint32_t>(CGBattlefieldInfo::m_instances.m_data[index]));
+        if (index < CGBattlefieldInfo::m_battlefields.Count() && CGBattlefieldInfo::m_battlemaster) {
+            msg.Put(static_cast<uint32_t>(CGBattlefieldInfo::m_battlefields.m_data[index]));
         } else {
             msg.Put(static_cast<uint32_t>(0));
         }
@@ -1820,7 +1822,7 @@ void CGBattlefieldInfo::RequestBattlegroundInstanceInfo(uint32_t index) {
     msg.Put(flag);
     msg.Finalize();
     ClientServices::Send2(&msg);
-    CGBattlefieldInfo::m_instances.Clear();
+    CGBattlefieldInfo::m_battlefields.Clear();
     CGBattlefieldInfo::m_bgTypeID = rec->m_id;
 }
 
@@ -1862,10 +1864,10 @@ int32_t Packet_SMSG_BATTLEFIELD_LIST(void* param, NETMESSAGE msgId, uint32_t tim
 
     uint32_t count;
     msg->Get(count);
-    CGBattlefieldInfo::m_instances.SetCount(count);
+    CGBattlefieldInfo::m_battlefields.SetCount(count);
 
     for (int32_t i = 0; i < static_cast<int32_t>(count); i++) {
-        msg->Get(reinterpret_cast<uint32_t&>(CGBattlefieldInfo::m_instances.m_data[i]));
+        msg->Get(reinterpret_cast<uint32_t&>(CGBattlefieldInfo::m_battlefields.m_data[i]));
     }
 
     CGBattlefieldInfo::m_allowJoin = 1;
@@ -2313,7 +2315,7 @@ static int32_t Script_CanJoinBattlefieldAsGroup(lua_State* L) {
 // VERIFY: 8263ea2a manual
 // OFFSET: 0x0054BAA0
 static int32_t Script_GetNumBattlefields(lua_State* L) {
-    lua_pushnumber(L, CGBattlefieldInfo::m_instances.Count());
+    lua_pushnumber(L, CGBattlefieldInfo::m_battlefields.Count());
     return 1;
 }
 
@@ -2322,13 +2324,13 @@ static int32_t Script_GetNumBattlefields(lua_State* L) {
 static int32_t Script_GetSelectedBattlefield(lua_State* L) {
     uint32_t index = 0;
 
-    for (; index < CGBattlefieldInfo::m_instances.Count(); index++) {
-        if (CGBattlefieldInfo::m_instances.m_data[index] == CGBattlefieldInfo::m_selectedInstance) {
+    for (; index < CGBattlefieldInfo::m_battlefields.Count(); index++) {
+        if (CGBattlefieldInfo::m_battlefields.m_data[index] == CGBattlefieldInfo::m_selectedInstance) {
             break;
         }
     }
 
-    if (index >= CGBattlefieldInfo::m_instances.Count()) {
+    if (index >= CGBattlefieldInfo::m_battlefields.Count()) {
         index = -1;
     }
 
@@ -2346,10 +2348,10 @@ static int32_t Script_SetSelectedBattlefield(lua_State* L) {
 
     uint32_t index = static_cast<uint32_t>(lua_tonumber(L, 1)) - 1;
 
-    if (index >= CGBattlefieldInfo::m_instances.Count()) {
+    if (index >= CGBattlefieldInfo::m_battlefields.Count()) {
         CGBattlefieldInfo::m_selectedInstance = 0;
     } else {
-        CGBattlefieldInfo::m_selectedInstance = CGBattlefieldInfo::m_instances.m_data[index];
+        CGBattlefieldInfo::m_selectedInstance = CGBattlefieldInfo::m_battlefields.m_data[index];
     }
 
     return 0;
@@ -2369,11 +2371,11 @@ static int32_t Script_GetBattlefieldInstanceInfo(lua_State* L) {
 
     uint32_t index = static_cast<uint32_t>(lua_tonumber(L, 1)) - 1;
 
-    if (index >= CGBattlefieldInfo::m_instances.Count()) {
+    if (index >= CGBattlefieldInfo::m_battlefields.Count()) {
         return 0;
     }
 
-    lua_pushnumber(L, CGBattlefieldInfo::m_instances.m_data[index]);
+    lua_pushnumber(L, CGBattlefieldInfo::m_battlefields.m_data[index]);
     return 1;
 }
 

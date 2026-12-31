@@ -774,6 +774,7 @@ void __stdcall CGWorldFrame::CursorTrackUnit(CGUnit_C* unit) {
                 return;
 
             default:
+                STORM_ASSERT(!"Unknown skinning type");
                 CursorResetMode();
                 return;
         }

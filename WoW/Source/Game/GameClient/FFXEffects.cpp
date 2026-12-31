@@ -595,7 +595,9 @@ void PassPropagateFog::Execute() {
 
 // VERIFY: 7f8524f4 auto
 // OFFSET: 0x007E9010
-void EffectSwirlingFog::SetParameters(int32_t count, const int32_t* params) {
+void EffectSwirlingFog::SetParameters(int32_t numParams, const int32_t* params) {
+    STORM_ASSERT(numParams == NUM_PARAMS);
+
     static_cast<PassFogSeed*>(this->m_passes[PASS_STAGE::SEED_PASS])->m_color = params[0];
     static_cast<PassPropagateFog*>(this->m_passes[PASS_STAGE::PROPAGATION_PASS])->unk_005C = params[1] * ONE_OVER_255;
     PassFogCombine* combine = static_cast<PassFogCombine*>(this->m_passes[PASS_STAGE::COMBINE_PASS]);

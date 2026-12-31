@@ -372,7 +372,8 @@ void GetAddOnInfoRequest(CDataStore* msg) {
         buffer = allocated;
     }
 
-    zlib_compress(buffer, &compressedSize, static_cast<const uint8_t*>(data), size, -1);
+    int32_t res = zlib_compress(buffer, &compressedSize, static_cast<const uint8_t*>(data), size, -1);
+    STORM_ASSERT(res == 0);
     msg->PutData(buffer, compressedSize);
 
     if (allocated) {

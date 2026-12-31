@@ -237,7 +237,7 @@ class CGPartyInfo {
     static CGPartyMemberState* GetRemoteStats(const WOWGUID& guid);
     static void ClearRecruitAFriend(WOWGUID guid);
     static CGPartyMemberState* GetRemoteStatsFromPet(const WOWGUID& petGuid);
-    static CGPartyMemberState* GetMemberState(uint32_t index);
+    static CGPartyMemberState* GetMemberState(int32_t index);
     static CGPartyMemberState m_remoteStats[MAX_PARTY_MEMBERS];
     static BOOL IsPlayerOrPetInParty(const WOWGUID& guid);
     static CGPartyPetState* GetRemotePetStats(const WOWGUID& guid);
@@ -264,7 +264,8 @@ int32_t CCommand_SetDifficulty(const char* command, const char* arguments);
 // VERIFY: d7980a8a auto
 // OFFSET: 0x00572420
 // Inline in PartyFrame.h (12213 asserts it at line 63); 3.3.5a also keeps this out-of-line copy.
-inline CGPartyMemberState* CGPartyInfo::GetMemberState(uint32_t index) {
+inline CGPartyMemberState* CGPartyInfo::GetMemberState(int32_t index) {
+    STORM_ASSERT(index >= 0);
     STORM_ASSERT(index < sizeof(CGPartyInfo::m_remoteStats) / sizeof(CGPartyInfo::m_remoteStats[0]));
 
     if (CGPartyInfo::m_members[index]) {

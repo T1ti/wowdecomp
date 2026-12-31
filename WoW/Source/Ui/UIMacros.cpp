@@ -1114,10 +1114,11 @@ void CGUIMacros::SaveMacrosCallback(HOSFILE localFile, HOSFILE cacheFile, void* 
     uint32_t written = 0;
 
     for (uint32_t i = 0; i < CGUIMacros::m_numMacros[set]; i++) {
-        MACRONODE* macro = CGUIMacros::GetMacroByID(CGUIMacros::m_sortedMacros[MAX_ACCOUNT_MACROS * set + i]);
+        MACRONODE* node = CGUIMacros::GetMacroByID(CGUIMacros::m_sortedMacros[MAX_ACCOUNT_MACROS * set + i]);
+        STORM_ASSERT(node);
         char text[1536];
-        SStrPrintf(text, sizeof(text), "MACRO %d \"%s\" %s\r\n", macro->id, macro->name, macro->icon);
-        const char* body = macro->body;
+        SStrPrintf(text, sizeof(text), "MACRO %d \"%s\" %s\r\n", node->id, node->name, node->icon);
+        const char* body = node->body;
 
         while (body && *body) {
             char line[1024];

@@ -11,6 +11,9 @@ class CSimpleFrame;
 class CGPlayer_C;
 struct lua_State;
 
+// Emblem style and color, border style and color, background. 3.0: "index < TABARDVARS_NUMVARS".
+constexpr uint32_t TABARDVARS_NUMVARS = 5;
+
 class CGTabardModelFrame : public CGCharacterModelBase {
     public:
     static void operator delete(void* ptr);
@@ -40,7 +43,7 @@ class CGTabardModelFrame : public CGCharacterModelBase {
     static int32_t s_objectType;
     static const char* s_objectTypeName;
 
-    /* 0380 */ int32_t m_variations [5];
+    /* 0380 */ int32_t m_variations [TABARDVARS_NUMVARS];
     /* 0394 */ uint32_t unused_0394;
 
     void ApplyGuildColorFromPlayer();

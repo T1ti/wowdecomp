@@ -124,7 +124,8 @@ void CGGMTicketInfo::CreateTicket(const char* text, BOOL needResponse, uint32_t 
         uint32_t length = static_cast<uint32_t>(strlen(chat)) + 1;
         uint32_t size = length / 1000 + length + 13;
         uint8_t* compressed = static_cast<uint8_t*>(alloca(size));
-        zlib_compress(compressed, &size, reinterpret_cast<uint8_t*>(chat), length, -1);
+        int32_t res = zlib_compress(compressed, &size, reinterpret_cast<uint8_t*>(chat), length, -1);
+        STORM_ASSERT(res == 0);
         msg.Put(length);
         msg.PutData(compressed, size);
     } else {
