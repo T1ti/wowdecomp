@@ -304,22 +304,28 @@ void CSimpleScriptManager::Uninit() {
 // VERIFY: e64eaffe manual
 // OFFSET: 0x00758390
 SimpleScriptFunction* CSimpleScriptManager::GetFunction(uint32_t handle) {
+    STORM_ASSERT(IsInited());
+
     if (handle == 0xFFFFFFFF) {
         return nullptr;
     }
 
     TSGrowableArray<SimpleScriptFunction>* list = &this->m_buckets[handle >> 16];
 
-    if (handle >= list->m_count) {
+    uint32_t index = handle & 0xFFFF;
+
+    if (index >= list->m_count) {
         return nullptr;
     }
 
-    return &list->m_data[handle];
+    return &list->m_data[index];
 }
 
 // VERIFY: 2600d97c auto
 // OFFSET: 0x007587D0
 uint32_t CSimpleScriptManager::CreateFunction(int32_t id, const SimpleScriptFunctionDesc& desc) {
+    STORM_ASSERT(IsInited());
+
     CDynamicString script;
     script.SetCapacity(512);
     script += "return function(";
