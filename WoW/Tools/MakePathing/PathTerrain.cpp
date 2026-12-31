@@ -516,8 +516,9 @@ bool CPathCover::IsNear(const PATHSQUARE& square, const TRIANGLE& triangle, floa
         }
     }
 
+    // The difference of two near heights is exact; the sum of the bottom and minHeight would round and cover more cells.
     for (uint32_t i = 0; i < polygon.Count(); i++) {
-        if (minHeight <= 0.0f || polygon[i].z >= box.b.z + minHeight) {
+        if (minHeight <= 0.0f || polygon[i].z - box.b.z >= minHeight) {
             return true;
         }
     }
