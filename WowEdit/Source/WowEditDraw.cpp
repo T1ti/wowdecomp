@@ -25,16 +25,8 @@ const CImVector WOWEDIT_COLOR_GROUND_DISC(0xFF, 0x40, 0x20, 0x50);
 
 // ---- Vector helpers
 
-static C3Vector Cross(const C3Vector& a, const C3Vector& b) {
-    return C3Vector(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
-}
-
-static float Dot(const C3Vector& a, const C3Vector& b) {
-    return a.x * b.x + a.y * b.y + a.z * b.z;
-}
-
 static bool Normalize(C3Vector& v) {
-    float length = CMath::sqrt_(Dot(v, v));
+    float length = v.Mag();
 
     if (length <= 1.0e-6f) {
         return false;
@@ -94,7 +86,7 @@ bool WowEditGetGround(const C3Vector& position, C3Vector* ground, C3Vector* norm
     if (GroundHeight(position.x + GROUND_NORMAL_STEP, position.y, position.z, &hitX) && GroundHeight(position.x, position.y + GROUND_NORMAL_STEP, position.z, &hitY)) {
         C3Vector alongX(hitX.x - hit.x, hitX.y - hit.y, hitX.z - hit.z);
         C3Vector alongY(hitY.x - hit.x, hitY.y - hit.y, hitY.z - hit.z);
-        C3Vector n = Cross(alongX, alongY);
+        C3Vector n = C3Vector::Cross(alongX, alongY);
 
         if (n.z > 0.0f && Normalize(n)) {
             *normal = n;
@@ -136,14 +128,14 @@ static MarkerFrame PlaceMarker(const C3Vector& position, float facingAngle, uint
 
     // The facing projected into the plane of the up axis.
     C3Vector facing(cosf(facingAngle), sinf(facingAngle), 0.0f);
-    float along = Dot(facing, frame.up);
+    float along = C3Vector::Dot(facing, frame.up);
     frame.facing = C3Vector(facing.x - frame.up.x * along, facing.y - frame.up.y * along, facing.z - frame.up.z * along);
 
     if (!Normalize(frame.facing)) {
         frame.facing = facing;
     }
 
-    frame.side = Cross(frame.up, frame.facing);
+    frame.side = C3Vector::Cross(frame.up, frame.facing);
     return frame;
 }
 
@@ -194,13 +186,13 @@ void WowEditDrawGroundDisc(const C3Vector& position, const C3Vector& normal, flo
         up = C3Vector(0.0f, 0.0f, 1.0f);
     }
 
-    C3Vector side = Cross(up, C3Vector(1.0f, 0.0f, 0.0f));
+    C3Vector side = C3Vector::Cross(up, C3Vector(1.0f, 0.0f, 0.0f));
 
     if (!Normalize(side)) {
         side = C3Vector(0.0f, 1.0f, 0.0f);
     }
 
-    const C3Vector forward = Cross(side, up);
+    const C3Vector forward = C3Vector::Cross(side, up);
     const C3Vector center(position.x + up.x * GROUND_DISC_LIFT, position.y + up.y * GROUND_DISC_LIFT, position.z + up.z * GROUND_DISC_LIFT);
     GxuDebugDrawShape(GXUDEBUGSHAPE_SPHERE, AxesTransform(center, forward, side, up, C3Vector(radius, radius, GROUND_DISC_THICKNESS)), color, GXUDEBUGSTYLE_SOLID);
 }
@@ -229,13 +221,13 @@ void WowEditDrawPathPoint(const C3Vector& position, const C3Vector& direction, f
         zAxis = C3Vector(1.0f, 0.0f, 0.0f);
     }
 
-    C3Vector xAxis = Cross(zAxis, up);
+    C3Vector xAxis = C3Vector::Cross(zAxis, up);
 
     if (!Normalize(xAxis)) {
         xAxis = C3Vector(1.0f, 0.0f, 0.0f); // pointing straight up or down
     }
 
-    C3Vector yAxis = Cross(zAxis, xAxis);
+    C3Vector yAxis = C3Vector::Cross(zAxis, xAxis);
     GxuDebugDrawShape(GXUDEBUGSHAPE_DIRECTIONAL_DIAMOND, AxesTransform(position, xAxis, yAxis, zAxis, C3Vector(size, size, size)), color, GXUDEBUGSTYLE_SOLID);
 }
 

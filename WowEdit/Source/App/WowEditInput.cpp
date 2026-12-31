@@ -201,24 +201,24 @@ void WowEditInputInitialize(CWowEditAreaEdits& areaEdits, CWowEditTerrainEdits& 
     s_chunkEdits = &chunkEdits;
     s_hasFocus = true;
 
-    EventRegisterEx(EVENT_ID_KEYDOWN, OnKeyDown, nullptr, EVENT_PRIORITY_NORMAL);
-    EventRegisterEx(EVENT_ID_KEYUP, OnKeyUp, nullptr, EVENT_PRIORITY_NORMAL);
-    EventRegisterEx(EVENT_ID_FOCUS, OnFocus, nullptr, EVENT_PRIORITY_NORMAL);
-    EventRegisterEx(EVENT_ID_MOUSEDOWN, OnMouseDown, nullptr, EVENT_PRIORITY_NORMAL);
-    EventRegisterEx(EVENT_ID_MOUSEUP, OnMouseUp, nullptr, EVENT_PRIORITY_NORMAL);
-    EventRegisterEx(EVENT_ID_MOUSEMOVE, OnMouseMove, nullptr, EVENT_PRIORITY_NORMAL);
-    EventRegisterEx(EVENT_ID_MOUSEWHEEL, OnMouseWheel, nullptr, EVENT_PRIORITY_NORMAL);
+    EventRegister(EVENT_ID_KEYDOWN, OnKeyDown);
+    EventRegister(EVENT_ID_KEYUP, OnKeyUp);
+    EventRegister(EVENT_ID_FOCUS, OnFocus);
+    EventRegister(EVENT_ID_MOUSEDOWN, OnMouseDown);
+    EventRegister(EVENT_ID_MOUSEUP, OnMouseUp);
+    EventRegister(EVENT_ID_MOUSEMOVE, OnMouseMove);
+    EventRegister(EVENT_ID_MOUSEWHEEL, OnMouseWheel);
 }
 
 // The id, handler and parameter must all match (EventUnregisterEx's flags), as the client unregisters.
 void WowEditInputShutdown() {
-    EventUnregisterEx(EVENT_ID_KEYDOWN, OnKeyDown, nullptr, 0xFFFFFFFF);
-    EventUnregisterEx(EVENT_ID_KEYUP, OnKeyUp, nullptr, 0xFFFFFFFF);
-    EventUnregisterEx(EVENT_ID_FOCUS, OnFocus, nullptr, 0xFFFFFFFF);
-    EventUnregisterEx(EVENT_ID_MOUSEDOWN, OnMouseDown, nullptr, 0xFFFFFFFF);
-    EventUnregisterEx(EVENT_ID_MOUSEUP, OnMouseUp, nullptr, 0xFFFFFFFF);
-    EventUnregisterEx(EVENT_ID_MOUSEMOVE, OnMouseMove, nullptr, 0xFFFFFFFF);
-    EventUnregisterEx(EVENT_ID_MOUSEWHEEL, OnMouseWheel, nullptr, 0xFFFFFFFF);
+    EventUnregister(EVENT_ID_KEYDOWN, OnKeyDown);
+    EventUnregister(EVENT_ID_KEYUP, OnKeyUp);
+    EventUnregister(EVENT_ID_FOCUS, OnFocus);
+    EventUnregister(EVENT_ID_MOUSEDOWN, OnMouseDown);
+    EventUnregister(EVENT_ID_MOUSEUP, OnMouseUp);
+    EventUnregister(EVENT_ID_MOUSEMOVE, OnMouseMove);
+    EventUnregister(EVENT_ID_MOUSEWHEEL, OnMouseWheel);
 
     CancelClicks();
     WowEditCameraStopLook();

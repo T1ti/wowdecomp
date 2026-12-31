@@ -160,7 +160,7 @@ static const CAaBox& ModelBox(const SpawnPoint& point) {
         const M2Sequence& sequence = data->sequences[i];
         const CAaBox& box = sequence.bounds.m_extent;
 
-        if (sequence.id == ANIM_STAND && box.t.x > box.b.x && box.t.y > box.b.y && box.t.z > box.b.z) {
+        if (sequence.id == ANIM_STAND && box.IsValid()) {
             return box;
         }
     }

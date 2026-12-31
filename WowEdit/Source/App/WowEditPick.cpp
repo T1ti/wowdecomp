@@ -192,17 +192,13 @@ static const uint32_t MAX_SKIPPED_FACES = 64;
 // surfaces up to 80 degrees steep, where the player (client controlled) slides off past 50 (cos 0.64278764).
 static const float WALKABLE_COS = 0.17364818f;
 
-static float Dot(const C3Vector& a, const C3Vector& b) {
-    return a.x * b.x + a.y * b.y + a.z * b.z;
-}
-
 // The side a WMO face faces, by its winding: counterclockwise seen from the front. 3.3.5's WMOs bear it out: on 60 of
 // their groups the winding and the vertex normals (MONR) agree on 99.7% of the faces, collision-only ones included.
 static C3Vector FaceNormal(const CMapObjGroup* group, int32_t face) {
     const uint16_t* indices = &group->indices[3 * face];
     const C3Vector a = group->vertexList[indices[1]] - group->vertexList[indices[0]];
     const C3Vector b = group->vertexList[indices[2]] - group->vertexList[indices[0]];
-    return C3Vector(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
+    return C3Vector::Cross(a, b);
 }
 
 // Which WMO faces a ray can stop on.
@@ -226,14 +222,14 @@ static bool IntersectMapObjFaces(const C3Vector& start, const C3Vector& end, uin
     for (CMapObjDef* def = CMap::mapObjDefHash.m_fulllist.Head(); def; def = CMap::mapObjDefHash.m_fulllist.Next(def)) {
         CMapObj* mapObj = def->mapObj;
 
-        if ((def->flags & MAPOBJ_FLAG_NO_HITTEST) || !mapObj || !mapObj->isGroupLoaded || !CWorldMath::VectorIntersectAABox2(def->bbox, s, e)) {
+        if ((def->flags & MAPOBJ_FLAG_NO_HITTEST) || !mapObj || !mapObj->isGroupLoaded || !def->TestAABox(s, e)) {
             continue;
         }
 
         const C3Vector localStart = start * def->invMat;
         const C3Vector localEnd = end * def->invMat;
         const C3Vector direction = localEnd - localStart;
-        const float length = CMath::sqrt_(Dot(direction, direction));
+        const float length = direction.Mag();
         // The world's up in the WMO's space.
         const C3Vector up = C3Vector(0.0f, 0.0f, 1.0f) * def->invMat - C3Vector(0.0f, 0.0f, 0.0f) * def->invMat;
 
@@ -265,7 +261,7 @@ static bool IntersectMapObjFaces(const C3Vector& start, const C3Vector& end, uin
                 const float at = from + t * (1.0f - from);
                 const C3Vector normal = FaceNormal(group, face);
 
-                if (faces == WMOFACES_FRONT ? Dot(normal, direction) < 0.0f : Dot(normal, up) > WALKABLE_COS * CMath::sqrt_(Dot(normal, normal) * Dot(up, up))) {
+                if (faces == WMOFACES_FRONT ? C3Vector::Dot(normal, direction) < 0.0f : C3Vector::Dot(normal, up) > WALKABLE_COS * CMath::sqrt_(C3Vector::Dot(normal, normal) * C3Vector::Dot(up, up))) {
                     *distance = at;
                     *hitDef = def;
                     found = true;
@@ -319,10 +315,6 @@ static const float SLOPE_PROBE = 0.25f;
 // The most M2 collision faces too steep to stand on that a ray goes through.
 static const uint32_t MAX_STEEP_MODEL_FACES = 8;
 
-static float Length(const C3Vector& v) {
-    return CMath::sqrt_(Dot(v, v));
-}
-
 // The M2s' collision: those CMap::VectorIntersect finds by the map objects' groups (no WMO flag: no WMO face counts),
 // then those on the chunks the ray crosses. The second pass (CM2Scene::EndHitTestCollisionWorld) leaves the M2 scene's
 // last hit as it was, so only the distance tells. The nearest hit before 'limit', or 1.
@@ -357,7 +349,7 @@ static float IntersectTerrainBefore(const C3Vector& start, const C3Vector& end, 
 // a ray beside it misses (an edge), it can.
 static bool IsWalkableAt(float (*intersect)(const C3Vector&, const C3Vector&, float), const C3Vector& start, const C3Vector& end, float t, float limit) {
     const C3Vector direction = end - start;
-    const float length = Length(direction);
+    const float length = direction.Mag();
 
     if (length <= 0.0f) {
         return true;
@@ -367,13 +359,13 @@ static bool IsWalkableAt(float (*intersect)(const C3Vector&, const C3Vector&, fl
     // vertical ray).
     C3Vector across(direction.y, -direction.x, 0.0f);
 
-    if (Length(across) < 0.001f * length) {
+    if (across.Mag() < 0.001f * length) {
         across = C3Vector(1.0f, 0.0f, 0.0f);
     }
 
-    across = across * (SLOPE_PROBE / Length(across));
+    across = across * (SLOPE_PROBE / across.Mag());
     C3Vector along(direction.y * across.z - direction.z * across.y, direction.z * across.x - direction.x * across.z, direction.x * across.y - direction.y * across.x);
-    along = along * (SLOPE_PROBE / Length(along));
+    along = along * (SLOPE_PROBE / along.Mag());
 
     const C3Vector point = start + direction * t;
     const float reach = limit < 1.0f ? limit : 1.0f;
@@ -387,13 +379,13 @@ static bool IsWalkableAt(float (*intersect)(const C3Vector&, const C3Vector&, fl
     const C3Vector a = start + across + direction * t1 - point;
     const C3Vector b = start + along + direction * t2 - point;
     C3Vector normal(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
-    const float normalLength = Length(normal);
+    const float normalLength = normal.Mag();
 
     if (normalLength <= 0.0f) {
         return true;
     }
 
-    if (Dot(normal, direction) > 0.0f) {
+    if (C3Vector::Dot(normal, direction) > 0.0f) {
         normal = normal * -1.0f;
     }
 
@@ -413,7 +405,7 @@ static float IntersectGround(const C3Vector& start, const C3Vector& end, float l
     CMapObjDef* def = nullptr;
     IntersectMapObjFaces(start, end, WORLD_QUERY_WMO_COLLISION, WMOFACES_WALKABLE, &best, &def);
 
-    const float length = Length(end - start);
+    const float length = (end - start).Mag();
     float from = 0.0f;
 
     for (uint32_t skipped = 0; skipped < MAX_STEEP_MODEL_FACES && from < best && length > 0.0f; skipped++) {
@@ -458,7 +450,7 @@ bool WowEditPickGround(const C3Vector& start, const C3Vector& end, C3Vector& poi
 // What the view sees first there: the terrain, the WMOs as drawn (a face from its front; with see-through WMOs, not
 // the walls they leave out), the M2s' collision (not their leaves and grass, which a creature stands in).
 bool WowEditPickCursorGround(const C3Vector& start, const C3Vector& end, C3Vector& point, float* distance) {
-    const float length = Length(end - start);
+    const float length = (end - start).Mag();
     float visible = WowEditPickTerrain(start, end);
     CMapObjDef* def = nullptr;
     IntersectMapObjFaces(start, end, WORLD_QUERY_WMO_RENDER, WMOFACES_FRONT, &visible, &def);
@@ -589,7 +581,7 @@ bool WowEditPickLocation(const C3Vector& start, const C3Vector& end, WowEditLoca
         WowEditMapObjectHit hit;
         WowEditPickMapObject(start, end, true, true, &t, hit);
         const C3Vector direction = end - start;
-        const float length = CMath::sqrt_(Dot(direction, direction));
+        const float length = direction.Mag();
 
         if (t >= 1.0f || length <= 0.0f) {
             return false;
