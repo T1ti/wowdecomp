@@ -1231,8 +1231,9 @@ uint32_t CM2Model::GetSequenceVariationCount(uint32_t id) {
 
 // VERIFY: 0ce274db manual
 // OFFSET: 0x00826350
-M2SequenceFallback* CM2Model::SequenceFallbackById(M2SequenceFallback* result, uint32_t id) {
+M2SequenceFallback* CM2Model::SequenceFallbackById(M2SequenceFallback* result, uint32_t sequenceId) {
     STORM_ASSERT(m_runtimeFlags & M2_FLAGS::M2_INITIALIZED); // 12213: "m_loaded"
+    STORM_ASSERT_INT(sequenceId < NUM_ANIMATIONDATAENUM, sequenceId);
 
     M2Data* data = this->m_shared->m_data;
     uint32_t defaultId;
@@ -1251,21 +1252,21 @@ M2SequenceFallback* CM2Model::SequenceFallbackById(M2SequenceFallback* result, u
     int32_t direction = 1;
     int32_t reversals = 0;
 
-    if (!this->HasSequence(data, id)) {
+    if (!this->HasSequence(data, sequenceId)) {
         uint32_t fallback;
 
         do {
-            AnimationDataRec* rec = g_animationDataDB.GetRecord(id);
+            AnimationDataRec* rec = g_animationDataDB.GetRecord(sequenceId);
 
-            if (id >= NUM_ANIMATIONDATAENUM || visited[id] || !rec || id == (fallback = rec->m_fallback)) {
+            if (sequenceId >= NUM_ANIMATIONDATAENUM || visited[sequenceId] || !rec || sequenceId == (fallback = rec->m_fallback)) {
                 result->m_id = defaultId;
                 result->m_mode = M2SequenceFallback::MODE_NORMAL;
                 return result;
             }
 
             int32_t flags = rec->m_flags;
-            visited[id] = 1;
-            id = fallback;
+            visited[sequenceId] = 1;
+            sequenceId = fallback;
 
             if (flags & AnimationDataRec::ANIM_FLAG_REVERSE_FALLBACK) {
                 reversals += direction;
@@ -1279,7 +1280,7 @@ M2SequenceFallback* CM2Model::SequenceFallbackById(M2SequenceFallback* result, u
         } while (!this->HasSequence(data, fallback));
 
         if (direction <= 0) {
-            result->m_id = id;
+            result->m_id = sequenceId;
 
             if (direction >= 0) {
                 result->m_mode = reversals > 0 ? M2SequenceFallback::MODE_REVERSE_FREEZE : M2SequenceFallback::MODE_FREEZE;
@@ -1291,7 +1292,7 @@ M2SequenceFallback* CM2Model::SequenceFallbackById(M2SequenceFallback* result, u
         }
     }
 
-    result->m_id = id;
+    result->m_id = sequenceId;
     result->m_mode = M2SequenceFallback::MODE_NORMAL;
     return result;
 }
@@ -6094,6 +6095,16 @@ void CM2Model::AttachToParent(CM2Model* parent, uint32_t id, const C3Vector* pos
     STORM_ASSERT(parent);
 
     if (this->m_attachParent) {
+#if defined(WOWDECOMP_ASSERTIONS)
+        // 12213: "!m_attachParent", with the names of the old parent, this model and the new parent.
+        char szTemp[780];
+        SStrPrintf(szTemp, sizeof(szTemp), "P:%s, C:%s, NP:%s", this->m_attachParent->m_shared->m_fileNameWithoutPath, this->m_shared->m_fileNameWithoutPath, parent->m_shared->m_fileNameWithoutPath);
+
+        if (this->m_attachParent) {
+            SErrDisplayErrorFmt(STORM_ERROR_ASSERTION, __FILE__, __LINE__, 0, 1, "\"%s\", %s = \"%s\"", "!m_attachParent", "szTemp", szTemp);
+        }
+#endif
+
         this->DetachFromParent();
     }
 

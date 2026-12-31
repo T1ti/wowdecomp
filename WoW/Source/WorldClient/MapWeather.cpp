@@ -942,8 +942,10 @@ CVar* s_useShaders;
 
 // VERIFY: 01bb4d2e auto
 // OFFSET: 0x00784040
-bool CVarHandler_weatherDensity(CVar* var, const char* oldValue, const char* value, void* arg) {
-    switch (SStrToInt(value)) {
+bool CVarHandler_weatherDensity(CVar* var, const char* oldValue, const char* newValue, void* arg) {
+    STORM_ASSERT(newValue);
+
+    switch (SStrToInt(newValue)) {
         case 0: {
             s_weatherDensity = 0.1f;
             break;

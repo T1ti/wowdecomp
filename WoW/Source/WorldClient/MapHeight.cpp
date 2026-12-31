@@ -124,11 +124,14 @@ int32_t CMap::GetFlightBounds(const C3Vector& pos, float* height, int32_t which)
     }
 
     int32_t layer = which == 1 ? 9 : 0;
-    float x = -(pos.x - HALF_WORLD_SIZE);
-    float y = -(pos.y - HALF_WORLD_SIZE) * 0.00375f;
-    int32_t cellY = CMath::fint_(y - 0.5f);
-    x = x * 0.00375f;
-    int32_t cellX = CMath::fint_(x - 0.5f);
+    float mx = -(pos.y - HALF_WORLD_SIZE);
+    float my = -(pos.x - HALF_WORLD_SIZE);
+    STORM_ASSERT(mx >= 0.0f && my >= 0.0f);
+    // 12213: "mx < ((64*16)*((150.0f/36.0f)*8)) && my < ((64*16)*((150.0f/36.0f)*8))"
+    STORM_ASSERT(mx < 2.0f * HALF_WORLD_SIZE && my < 2.0f * HALF_WORLD_SIZE);
+
+    int32_t cellY = CMath::fint_(mx * 0.00375f - 0.5f);
+    int32_t cellX = CMath::fint_(my * 0.00375f - 0.5f);
 
     CMapArea* area = CMap::GetArea(cellY >> 1, cellX >> 1);
 
@@ -322,8 +325,14 @@ bool CMap::QueryHeight(const C3Vector& position, float range, float* height) {
     CMapChunk* chunk = nullptr;
 
     if (!CMap::bDungeon) {
-        float chunkY = -(position.y - HALF_WORLD_SIZE) * OO_COORD_TO_SUBCHUNK;
-        float chunkX = OO_COORD_TO_SUBCHUNK * -(position.x - HALF_WORLD_SIZE);
+        float mx = -(position.y - HALF_WORLD_SIZE);
+        float my = -(position.x - HALF_WORLD_SIZE);
+        STORM_ASSERT(mx >= 0.0f && my >= 0.0f);
+        // 12213: "mx < ((64*16)*((150.0f/36.0f)*8)) && my < ((64*16)*((150.0f/36.0f)*8))"
+        STORM_ASSERT(mx < 2.0f * HALF_WORLD_SIZE && my < 2.0f * HALF_WORLD_SIZE);
+
+        float chunkY = mx * OO_COORD_TO_SUBCHUNK;
+        float chunkX = OO_COORD_TO_SUBCHUNK * my;
         int32_t cellY = CMath::fint_(chunkY - 0.5f);
         int32_t cellX = CMath::fint_(chunkX - 0.5f);
         CMapArea* area = CMap::GetAreaForCell(cellY, cellX);

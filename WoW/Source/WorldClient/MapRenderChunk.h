@@ -37,6 +37,9 @@ class CMapChunkBuf {
     /* 0014 */ TSLink<CMapChunkBuf> m_link;
 
     CMapChunkBuf();
+#if defined(WOWDECOMP_ASSERTIONS)
+    ~CMapChunkBuf();
+#endif
 };
 
 class CMapChunkBufBlock {

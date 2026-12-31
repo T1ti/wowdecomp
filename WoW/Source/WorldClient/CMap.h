@@ -297,8 +297,8 @@ class CMap {
     static void LoadTex();
     static void LoadWdt();
     static HTEXTURE LoadTexture(const char* fileName);
-    static int32_t SafeOpen(const char* fileName, SFileImpl** file);
-    static int32_t SafeRead(const char* fileName, SFileImpl* file, void* buffer, uint32_t size);
+    static int32_t SafeOpen(const char* filename, SFileImpl** file);
+    static int32_t SafeRead(const char* filename, SFileImpl* file, void* buffer, uint32_t size);
     static CMapArea* AllocArea();
     static CMapArea* GetLoadedArea(int32_t areaX, int32_t areaY);
     // INLINED: area table lookups by area, chunk (16 per area) and cell (128 per area) coordinates.
@@ -325,7 +325,7 @@ class CMap {
     static void NewFootprint(int32_t textureId, const float* size, const C3Vector* position, float facing, int32_t left, int32_t terrainType, int32_t activePlayer);
     static void FreeAreaLow(CMapAreaLow* areaLow);
     static void RenderLowDetail(CMapAreaLow* area);
-    static void BuildLowDetailGridVertices(CMapAreaLow* area, CGxBuf* buf);
+    static void BuildLowDetailGridVertices(CMapAreaLow* areaLow, CGxBuf* buf);
     static void BuildLowDetailGridIndices(const uint16_t* holes, int32_t pass, CGxBuf* buf);
     static void FreeArea(CMapArea* area);
     static void FreeAreaMed(CMapAreaMed* areaMed);

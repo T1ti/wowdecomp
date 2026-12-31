@@ -534,4 +534,5 @@ bool CMapDoodadDef::QueryInteriorLighting(CMapObjDef* mapObjDef, int32_t groupNu
 // VERIFY: aa96dd41 manual
 // OFFSET: [0x007C2350, 0x007C2E40]
 CMapDoodadDef::~CMapDoodadDef() {
+    STORM_ASSERT(m_refCount == 0);
 }

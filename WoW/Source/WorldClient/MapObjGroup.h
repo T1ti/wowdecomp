@@ -170,14 +170,18 @@ class VBBList {
         /* 001C */ VBBList::Block** clientPtr;
 
         void Set(uint32_t itemSize, uint32_t itemCount, uint32_t offset);
+
+        uint32_t Base() const {
+            return this->offset;
+        }
     };
 
     /* 0000 */ int32_t singlePool;
     /* 0004 */ EGxPoolTarget target;
     /* 0008 */ EGxPoolUsage usage;
     /* 000C */ CGxPool* pool;
-    /* 0010 */ TSExplicitList<VBBList::Block, offsetof(VBBList::Block, link)> unk_0010;
-    /* 001C */ TSExplicitList<VBBList::Block, offsetof(VBBList::Block, link)> unk_001C;
+    /* 0010 */ TSExplicitList<VBBList::Block, offsetof(VBBList::Block, link)> freeBlocks; // recycled Block records (name inferred)
+    /* 001C */ TSExplicitList<VBBList::Block, offsetof(VBBList::Block, link)> blocks; // blocks in use, in buffer order (name inferred)
 
     void Destroy();
     VBBList::Block* AllocBlock();

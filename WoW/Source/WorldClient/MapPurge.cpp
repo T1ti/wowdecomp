@@ -55,6 +55,9 @@ void CMapDoodadDef::Purge(CMapDoodadDef* doodadDef) {
 // VERIFY: 04f6c26e manual
 // OFFSET: 0x007C3150
 void CMap::PurgeMapObjDefGroup(CMapObjDefGroup* mapObjDefGroup) {
+    STORM_ASSERT(mapObjDefGroup);
+    STORM_ASSERT(mapObjDefGroup->GetRefCount() == 0);
+
     for (CMapBaseObjLink* link = mapObjDefGroup->doodadDefLinkList.Head(); link;) {
         CMapBaseObjLink* next = mapObjDefGroup->doodadDefLinkList.Next(link);
         CMapDoodadDef* doodadDef = static_cast<CMapDoodadDef*>(link->owner);

@@ -53,43 +53,57 @@ void CMapObjGroup::FixColorVertexAlpha() {
     }
 }
 
+// INLINED (name inferred): the chunk at the cursor, which must carry the expected token; the cursor moves to its data.
+static SIffChunk* ReadIffChunk(uint8_t*& pData, uint32_t expectedToken) {
+    SIffChunk* pIffChunk = reinterpret_cast<SIffChunk*>(pData);
+    STORM_ASSERT_INT((pIffChunk->token==expectedToken), pIffChunk->token);
+    pData += offsetof(SIffChunk, data);
+    return pIffChunk;
+}
+
 // VERIFY: cd3ffadf manual
 // OFFSET: 0x007D7470
 void CMapObj::Load() {
-#if defined(WOWDECOMP_ASSERTIONS)
-    const auto* pIffChunk = static_cast<const SIffChunk*>(this->pWmoData);
+    uint8_t* pData = static_cast<uint8_t*>(this->pWmoData);
+    SIffChunk* pIffChunk = reinterpret_cast<SIffChunk*>(pData);
     STORM_ASSERT(pIffChunk->token == WMOTOKEN_MVER); // 12213: "pIffChunk->token == 'MVER'"
-    const auto* version = reinterpret_cast<const uint32_t*>(&pIffChunk->data);
+    pData += offsetof(SIffChunk, data);
+    const uint32_t* version = reinterpret_cast<const uint32_t*>(pData);
     STORM_ASSERT(*version == 0x0011);
-#endif
+    pData += sizeof(uint32_t);
 
-    SIffChunk* chunk = reinterpret_cast<SIffChunk*>(static_cast<uint8_t*>(this->pWmoData) + 12);
-    this->header = reinterpret_cast<SMOHeader*>(&chunk->data);
+    pIffChunk = ReadIffChunk(pData, WMOTOKEN_MOHD);
+    this->header = reinterpret_cast<SMOHeader*>(pData);
+    pData += pIffChunk->size;
 
-    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->data) + chunk->size);
-    this->textureNameList = reinterpret_cast<char*>(&chunk->data);
-    this->texturesSize = chunk->size;
+    pIffChunk = ReadIffChunk(pData, WMOTOKEN_MOTX);
+    this->textureNameList = reinterpret_cast<char*>(pData);
+    this->texturesSize = pIffChunk->size;
+    pData += pIffChunk->size;
 
-    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->data) + chunk->size);
-    this->materialList = reinterpret_cast<SMOMaterial*>(&chunk->data);
-    this->materialCount = chunk->size / sizeof(SMOMaterial);
+    pIffChunk = ReadIffChunk(pData, WMOTOKEN_MOMT);
+    this->materialList = reinterpret_cast<SMOMaterial*>(pData);
+    this->materialCount = pIffChunk->size / sizeof(SMOMaterial);
+    pData += pIffChunk->size;
 
-    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->data) + chunk->size);
-    this->groupNameList = reinterpret_cast<char*>(&chunk->data);
-    this->groupNameSize = chunk->size;
+    pIffChunk = ReadIffChunk(pData, WMOTOKEN_MOGN);
+    this->groupNameList = reinterpret_cast<char*>(pData);
+    this->groupNameSize = pIffChunk->size;
+    pData += pIffChunk->size;
 
-    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->data) + chunk->size);
-    this->groupInfo = reinterpret_cast<SMOGroupInfo*>(&chunk->data);
-    this->groupInfoCount = chunk->size / sizeof(SMOGroupInfo);
+    pIffChunk = ReadIffChunk(pData, WMOTOKEN_MOGI);
+    this->groupInfo = reinterpret_cast<SMOGroupInfo*>(pData);
+    this->groupInfoCount = pIffChunk->size / sizeof(SMOGroupInfo);
+    pData += pIffChunk->size;
 
-    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->data) + chunk->size);
-    this->skybox = reinterpret_cast<char*>(&chunk->data);
+    pIffChunk = ReadIffChunk(pData, WMOTOKEN_MOSB);
+    this->skybox = reinterpret_cast<char*>(pData);
 
     if (!this->skybox[0]) {
         this->skybox = nullptr;
     }
 
-    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->data) + chunk->size);
+    pData += pIffChunk->size;
 
     if (!this->skybox) {
         for (uint32_t i = 0; i < static_cast<uint32_t>(this->groupInfoCount); i++) {
@@ -97,14 +111,15 @@ void CMapObj::Load() {
         }
     }
 
-    this->portalVertexList = reinterpret_cast<C3Vector*>(&chunk->data);
-    this->planeVertCount = chunk->size / sizeof(C3Vector);
+    pIffChunk = ReadIffChunk(pData, WMOTOKEN_MOPV);
+    this->portalVertexList = reinterpret_cast<C3Vector*>(pData);
+    this->planeVertCount = pIffChunk->size / sizeof(C3Vector);
+    pData += pIffChunk->size;
 
-    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->data) + chunk->size);
-    this->portalList = reinterpret_cast<SMOPortal*>(&chunk->data);
-    this->portalsCount = chunk->size / sizeof(SMOPortal);
-
-    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->data) + chunk->size);
+    pIffChunk = ReadIffChunk(pData, WMOTOKEN_MOPT);
+    this->portalList = reinterpret_cast<SMOPortal*>(pData);
+    this->portalsCount = pIffChunk->size / sizeof(SMOPortal);
+    pData += pIffChunk->size;
 
     for (int32_t i = 0; i < this->portalsCount; i++) {
         if (std::isnan(static_cast<double>(this->portalList[i].plane.d))) {
@@ -115,43 +130,52 @@ void CMapObj::Load() {
         }
     }
 
-    this->portalRefList = reinterpret_cast<SMOPortalRef*>(&chunk->data);
-    this->portalRefCount = chunk->size / sizeof(SMOPortalRef);
+    pIffChunk = ReadIffChunk(pData, WMOTOKEN_MOPR);
+    this->portalRefList = reinterpret_cast<SMOPortalRef*>(pData);
+    this->portalRefCount = pIffChunk->size / sizeof(SMOPortalRef);
+    pData += pIffChunk->size;
 
-    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->data) + chunk->size);
-    this->visBlockVertList = reinterpret_cast<C3Vector*>(&chunk->data);
-    this->visBlockVertCount = chunk->size / sizeof(C3Vector);
+    pIffChunk = ReadIffChunk(pData, WMOTOKEN_MOVV);
+    this->visBlockVertList = reinterpret_cast<C3Vector*>(pData);
+    this->visBlockVertCount = pIffChunk->size / sizeof(C3Vector);
+    pData += pIffChunk->size;
 
-    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->data) + chunk->size);
-    this->visBlockList = reinterpret_cast<SMOVisibleBlock*>(&chunk->data);
-    this->visBlockCount = chunk->size / sizeof(SMOVisibleBlock);
+    pIffChunk = ReadIffChunk(pData, WMOTOKEN_MOVB);
+    this->visBlockList = reinterpret_cast<SMOVisibleBlock*>(pData);
+    this->visBlockCount = pIffChunk->size / sizeof(SMOVisibleBlock);
+    pData += pIffChunk->size;
 
-    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->data) + chunk->size);
-    this->lightList = reinterpret_cast<SMOLight*>(&chunk->data);
-    this->ligtsCount = chunk->size / sizeof(SMOLight);
+    pIffChunk = ReadIffChunk(pData, WMOTOKEN_MOLT);
+    this->lightList = reinterpret_cast<SMOLight*>(pData);
+    this->ligtsCount = pIffChunk->size / sizeof(SMOLight);
+    pData += pIffChunk->size;
 
-    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->data) + chunk->size);
-    this->doodadSetList = reinterpret_cast<SMODoodadSet*>(&chunk->data);
-    this->doodadSetCount = chunk->size / sizeof(SMODoodadSet);
+    pIffChunk = ReadIffChunk(pData, WMOTOKEN_MODS);
+    this->doodadSetList = reinterpret_cast<SMODoodadSet*>(pData);
+    this->doodadSetCount = pIffChunk->size / sizeof(SMODoodadSet);
+    pData += pIffChunk->size;
 
-    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->data) + chunk->size);
-    this->doodadNameList = reinterpret_cast<char*>(&chunk->data);
-    this->doodadNameSize = chunk->size;
+    pIffChunk = ReadIffChunk(pData, WMOTOKEN_MODN);
+    this->doodadNameList = reinterpret_cast<char*>(pData);
+    this->doodadNameSize = pIffChunk->size;
+    pData += pIffChunk->size;
 
-    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->data) + chunk->size);
-    this->doodadDefList = reinterpret_cast<SMODoodadDef*>(&chunk->data);
-    this->doodadDefCount = chunk->size / sizeof(SMODoodadDef);
+    pIffChunk = ReadIffChunk(pData, WMOTOKEN_MODD);
+    this->doodadDefList = reinterpret_cast<SMODoodadDef*>(pData);
+    this->doodadDefCount = pIffChunk->size / sizeof(SMODoodadDef);
+    pData += pIffChunk->size;
 
-    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->data) + chunk->size);
-    this->fogList = reinterpret_cast<SMOFog*>(&chunk->data);
-    this->fogCount = chunk->size / sizeof(SMOFog);
+    pIffChunk = ReadIffChunk(pData, WMOTOKEN_MFOG);
+    this->fogList = reinterpret_cast<SMOFog*>(pData);
+    this->fogCount = pIffChunk->size / sizeof(SMOFog);
+    pData += pIffChunk->size;
 
     uint8_t* end = static_cast<uint8_t*>(this->pWmoData) + this->wmoFileSize;
-    chunk = reinterpret_cast<SIffChunk*>(reinterpret_cast<uint8_t*>(&chunk->data) + chunk->size);
+    pIffChunk = reinterpret_cast<SIffChunk*>(pData);
 
-    if (reinterpret_cast<uint8_t*>(chunk) < end && chunk->token == SIffChunk::TOKEN_MCVP) {
-        this->convexVolumePlanes = reinterpret_cast<C4Plane*>(&chunk->data);
-        this->convexVolumePlaneCount = chunk->size / sizeof(C4Plane);
+    if (pData < end && pIffChunk->token == SIffChunk::TOKEN_MCVP) {
+        this->convexVolumePlanes = reinterpret_cast<C4Plane*>(&pIffChunk->data);
+        this->convexVolumePlaneCount = pIffChunk->size / sizeof(C4Plane);
     }
 }
 

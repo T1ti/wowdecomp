@@ -356,7 +356,7 @@ class CM2Model {
     BOOL HasEvent(uint32_t id);
     void LoadSequence(uint32_t id);
     void PickRandomSequenceVariation(uint32_t* variation, uint16_t* sequenceIndex);
-    M2SequenceFallback* SequenceFallbackById(M2SequenceFallback* result, uint32_t id);
+    M2SequenceFallback* SequenceFallbackById(M2SequenceFallback* result, uint32_t sequenceId);
     void SetBoneProceduralTransform(uint32_t boneId, const C44Matrix& matrix);
     void SetBoneSequenceSpeed(uint32_t boneId, float speed);
     void SetBoneSequenceTime(uint32_t boneId, uint32_t time);

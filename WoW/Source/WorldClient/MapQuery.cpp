@@ -24,18 +24,21 @@
 // VERIFY: 7a1bc3ec manual
 // OFFSET: 0x007A0490
 int32_t CMap::QueryAreaIdTerrain(const C3Vector* pos) {
-    float x = -(pos->x - HALF_WORLD_SIZE);
-    float y = -(pos->y - HALF_WORLD_SIZE) * OO_COORD_TO_CHUNK;
-    int32_t cellY = CMath::fint_(y - 0.5f);
-    x = x * OO_COORD_TO_CHUNK;
-    int32_t cellX = CMath::fint_(x - 0.5f);
-    CMapArea* area = CMap::GetAreaForChunk(cellY, cellX);
+    float mx = -(pos->y - HALF_WORLD_SIZE);
+    float my = -(pos->x - HALF_WORLD_SIZE);
+    STORM_ASSERT(mx >= 0.0f && my >= 0.0f);
+    // 12213: "mx < ((64*16)*((150.0f/36.0f)*8)) && my < ((64*16)*((150.0f/36.0f)*8))"
+    STORM_ASSERT(mx < 2.0f * HALF_WORLD_SIZE && my < 2.0f * HALF_WORLD_SIZE);
+
+    int32_t cellX = CMath::fint_(mx * OO_COORD_TO_CHUNK - 0.5f);
+    int32_t cellY = CMath::fint_(my * OO_COORD_TO_CHUNK - 0.5f);
+    CMapArea* area = CMap::GetAreaForChunk(cellX, cellY);
 
     if (!area || area->asyncObject) {
         return 0;
     }
 
-    CMapChunk* chunk = area->GetChunk(cellY, cellX);
+    CMapChunk* chunk = area->GetChunk(cellX, cellY);
 
     if (!chunk) {
         return 0;
@@ -124,8 +127,14 @@ bool CMap::QueryShadow(C3Vector* pos) {
 // VERIFY: cdb37c44 manual
 // OFFSET: 0x007A0820
 bool CMap::QueryLiquidTerrain(const C3Vector* pos, int32_t* liquidType, float* height, int32_t checkGround) {
-    float cellYf = -(pos->y - HALF_WORLD_SIZE) * OO_COORD_TO_SUBCHUNK;
-    float cellXf = OO_COORD_TO_SUBCHUNK * -(pos->x - HALF_WORLD_SIZE);
+    float mx = -(pos->y - HALF_WORLD_SIZE);
+    float my = -(pos->x - HALF_WORLD_SIZE);
+    STORM_ASSERT(mx >= 0.0f && my >= 0.0f);
+    // 12213: "mx < ((64*16)*((150.0f/36.0f)*8)) && my < ((64*16)*((150.0f/36.0f)*8))"
+    STORM_ASSERT(mx < 2.0f * HALF_WORLD_SIZE && my < 2.0f * HALF_WORLD_SIZE);
+
+    float cellYf = mx * OO_COORD_TO_SUBCHUNK;
+    float cellXf = OO_COORD_TO_SUBCHUNK * my;
     int32_t cellX = CMath::fint_(cellYf - 0.5f);
     int32_t cellY = CMath::fint_(cellXf - 0.5f);
 

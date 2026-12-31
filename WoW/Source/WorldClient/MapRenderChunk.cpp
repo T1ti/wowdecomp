@@ -573,7 +573,16 @@ void CMapRenderChunk::FreeBuf() {
 // VERIFY: c324fde5 manual
 // OFFSET: 0x007B9CB0
 CMapChunkBufBlock::~CMapChunkBufBlock() {
+    STORM_ASSERT(m_link.IsLinked() == 0);
 }
+
+#if defined(WOWDECOMP_ASSERTIONS)
+// INLINED
+CMapChunkBuf::~CMapChunkBuf() {
+    STORM_ASSERT(m_vertexBuf == NULL);
+    STORM_ASSERT(m_indexBuf == NULL);
+}
+#endif
 
 // VERIFY: a8d77235 manual
 // OFFSET: 0x007B9D60

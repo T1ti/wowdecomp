@@ -393,7 +393,8 @@ int32_t CShadowQuery::RenderCallback(CShadowCacheQueryData& data, int32_t band, 
     g_theGxDevicePtr->DeviceGetRenderTarget(GxBuffers_Color, oldTarget);
     GxRsSet(GxRs_Fog, 0);
 
-    CShaderEffect* effect = CShaderEffectManager::GetEffect("ShadowMapRenderSL");
+    CShaderEffect* pEffect = CShaderEffectManager::GetEffect("ShadowMapRenderSL");
+    STORM_ASSERT(pEffect);
 #ifdef WOWDECOMP_TOOL_FEATURES
     World::GetViewCameraPosition(&camera);
 #else
@@ -427,7 +428,7 @@ int32_t CShadowQuery::RenderCallback(CShadowCacheQueryData& data, int32_t band, 
     float determinant = copy.Determinant();
     inverseView = copy.Inverse(determinant);
 
-    effect->SetCurrent();
+    pEffect->SetCurrent();
     float constants[4] = { 0.0f, 0.0f, 0.0f, 0.00025f };
     CShadowCache::SetShadowScale(0.00025f);
     GxShaderConstantsSet(GxSh_Pixel, 0, constants, 1);

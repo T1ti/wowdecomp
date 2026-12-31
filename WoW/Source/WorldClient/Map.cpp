@@ -855,14 +855,16 @@ CGxShader* CMap::GetPixelShader(bool bigAlpha, bool baseLayer, bool envMap) {
 
 // VERIFY: 6cf7464a auto
 // OFFSET: 0x007BD480
-int32_t CMap::SafeOpen(const char* fileName, SFileImpl** file) {
+int32_t CMap::SafeOpen(const char* filename, SFileImpl** file) {
+    STORM_ASSERT(filename);
+
     int32_t tries = 10;
 
-    while (!SFileOpenFile(fileName, file)) {
-        DebugLog("CMap::SafeOpen() failed %s\n", fileName);
+    while (!SFileOpenFile(filename, file)) {
+        DebugLog("CMap::SafeOpen() failed %s\n", filename);
 
         if (!--tries) {
-            SErrDisplayAppFatal("CMap::SafeOpen() failed %s", fileName);
+            SErrDisplayAppFatal("CMap::SafeOpen() failed %s", filename);
             return 0;
         }
     }

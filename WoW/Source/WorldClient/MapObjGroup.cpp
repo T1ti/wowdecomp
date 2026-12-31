@@ -830,12 +830,12 @@ bool CMapObjGroup::GetTris(const C3Segment& seg, float* dist, uint32_t flags, ui
 // OFFSET: 0x007CB3B0
 VBBList::Block* VBBList::AllocBlock() {
     if (this->singlePool) {
-        VBBList::Block* block = this->unk_0010.Head();
+        VBBList::Block* block = this->freeBlocks.Head();
 
         if (!block) {
             void* mem = SMemAlloc(sizeof(VBBList::Block), __FILE__, __LINE__, SMEM_FLAG_ZEROMEMORY);
             block = mem ? new (mem) VBBList::Block : nullptr;
-            this->unk_0010.LinkToTail(block);
+            this->freeBlocks.LinkToTail(block);
             block->buf = GxBufCreate(this->pool, 0, 0, 0);
         }
 
@@ -848,7 +848,7 @@ VBBList::Block* VBBList::AllocBlock() {
 
     void* mem = SMemAlloc(sizeof(VBBList::Block), __FILE__, __LINE__, SMEM_FLAG_ZEROMEMORY);
     VBBList::Block* block = mem ? new (mem) VBBList::Block : nullptr;
-    this->unk_001C.LinkToTail(block);
+    this->blocks.LinkToTail(block);
     block->unused_0008 = 0.0f;
     block->offset = 0;
     block->capacity = 0;
@@ -910,11 +910,11 @@ void CMapObjGroup::Initialize() {
 // VERIFY: 6dcd01f3 manual
 // OFFSET: 0x007CB870
 void VBBList::Destroy() {
-    VBBList::Block* vbb = this->unk_001C.Head();
+    VBBList::Block* vbb = this->blocks.Head();
     uint32_t count = 0;
 
-    while (!this->unk_001C.IsEnd(vbb)) {
-        VBBList::Block* next = this->unk_001C.RawNext(vbb);
+    while (!this->blocks.IsEnd(vbb)) {
+        VBBList::Block* next = this->blocks.RawNext(vbb);
         CGxBuf* buffer = vbb->buf;
 
         GxBufDestroy(buffer);
@@ -931,7 +931,7 @@ void VBBList::Destroy() {
             vbb->bufPool = nullptr;
         }
 
-        this->unk_001C.DeleteNode(vbb);
+        this->blocks.DeleteNode(vbb);
         count++;
         vbb = next;
     }
@@ -939,16 +939,16 @@ void VBBList::Destroy() {
     if (this->singlePool) {
         STORM_ASSERT(count == 1);
 
-        vbb = this->unk_0010.Head();
+        vbb = this->freeBlocks.Head();
 
-        while (!this->unk_0010.IsEnd(vbb)) {
-            VBBList::Block* next = this->unk_0010.RawNext(vbb);
+        while (!this->freeBlocks.IsEnd(vbb)) {
+            VBBList::Block* next = this->freeBlocks.RawNext(vbb);
             CGxBuf* buffer = vbb->buf;
 
             GxBufDestroy(buffer);
 
             vbb->buf = nullptr;
-            this->unk_0010.DeleteNode(vbb);
+            this->freeBlocks.DeleteNode(vbb);
             vbb = next;
         }
 
@@ -1119,13 +1119,13 @@ void VBBList::FreeVBB(VBBList::Block* block) {
             offset = prev->offset;
             capacity += prev->capacity;
             prev->link.Unlink();
-            this->unk_0010.LinkToTail(prev);
+            this->freeBlocks.LinkToTail(prev);
         }
 
         if (next) {
             capacity += next->capacity;
             next->link.Unlink();
-            this->unk_0010.LinkToTail(next);
+            this->freeBlocks.LinkToTail(next);
         }
 
         block->Set(capacity, 1, offset);
@@ -1144,17 +1144,35 @@ void VBBList::FreeVBB(VBBList::Block* block) {
         }
 
         *block->clientPtr = nullptr;
-        this->unk_001C.DeleteNode(block);
+        this->blocks.DeleteNode(block);
     }
 
     if (this->singlePool) {
-        uint32_t used = 0;
+        uint32_t next = 0;
         uint32_t total = 0;
 
-        for (VBBList::Block* node = this->unk_001C.Head(); node; node = node->link.Next()) {
-            used += node->capacity;
-            total += node->capacity;
+        for (VBBList::Block* vbb = this->blocks.Head(); vbb; vbb = vbb->link.Next()) {
+            STORM_ASSERT(vbb->Base() == next);
+            total += vbb->capacity;
+            next += vbb->capacity;
+
+#if defined(WOWDECOMP_ASSERTIONS)
+            if (!vbb->clientPtr) {
+                VBBList::Block* next = vbb->link.Next();
+                VBBList::Block* prev = vbb->link.Prev();
+
+                if (next) {
+                    STORM_ASSERT(next->clientPtr);
+                }
+
+                if (prev) {
+                    STORM_ASSERT(prev->clientPtr);
+                }
+            }
+#endif
         }
+
+        STORM_ASSERT(total == GxPoolSize(this->pool));
     }
 }
 
@@ -1164,7 +1182,7 @@ void VBBList::AssignBlock(VBBList::Block* block, VBBList::Block** slot, uint32_t
     STORM_ASSERT(singlePool);
 
     VBBList::Block* rest = this->AllocBlock();
-    this->unk_001C.LinkNode(rest, TSLIST_LINK_AFTER, block);
+    this->blocks.LinkNode(rest, TSLIST_LINK_AFTER, block);
     rest->Set(1, block->capacity - itemSize * (itemCount + 1), itemSize * (itemCount + 1) + block->offset);
     block->Set(itemSize, itemCount + 1, block->offset);
     block->clientPtr = slot;
@@ -1182,7 +1200,7 @@ void VBBList::AllocVBB(VBBList::Block** slot, uint32_t itemSize, uint32_t itemCo
         while (true) {
             VBBList::Block* smallest = nullptr;
 
-            for (VBBList::Block* block = this->unk_001C.Head(); block; block = this->unk_001C.Next(block)) {
+            for (VBBList::Block* block = this->blocks.Head(); block; block = this->blocks.Next(block)) {
                 if (block->clientPtr) {
                     if (!smallest || block->capacity < smallest->capacity) {
                         smallest = block;

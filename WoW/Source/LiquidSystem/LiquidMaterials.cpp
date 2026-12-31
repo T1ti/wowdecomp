@@ -178,14 +178,14 @@ static constexpr uint32_t MAX_DIR_WAVES = 3;
 
 // c46 to c57 of vsLiquidProcWater (Engine/Shaders/Include/LiquidProcWaterVS.hlsli), whose use of them gives the names.
 struct VSWaveConstants {
-    /* 0000 */ float m_radialPhase[4];
-    /* 0010 */ float m_directionalPhase[4];
+    /* 0000 */ C4Vector m_radialPhase;
+    /* 0010 */ C4Vector m_directionalPhase;
     /* 0020 */ C4Vector m_radialWaves[MAX_RAD_WAVES];      // center, frequency, amplitude
-    /* 0050 */ float m_radialFalloff[4];                   // 1 / radius
-    /* 0060 */ float m_directionalFalloff[4];              // 1 / radius
+    /* 0050 */ C4Vector m_radialFalloff;                   // 1 / radius
+    /* 0060 */ C4Vector m_directionalFalloff;              // 1 / radius
     /* 0070 */ C4Vector m_directionalWaves[MAX_DIR_WAVES]; // center, direction
-    /* 00A0 */ float m_directionalFrequency[4];
-    /* 00B0 */ float m_directionalAmplitude[4];
+    /* 00A0 */ C4Vector m_directionalFrequency;
+    /* 00B0 */ C4Vector m_directionalAmplitude;
 };
 
 struct PSProcWaterConstants {

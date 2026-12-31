@@ -43,18 +43,20 @@
 
 // VERIFY: 894a0529 manual
 // OFFSET: 0x007D5150
-void CMap::BuildLowDetailGridVertices(CMapAreaLow* area, CGxBuf* buf) {
+void CMap::BuildLowDetailGridVertices(CMapAreaLow* areaLow, CGxBuf* buf) {
+    STORM_ASSERT(areaLow);
+
     CGxVertexPC* vertex = reinterpret_cast<CGxVertexPC*>(GxBufLock(buf));
     uint32_t index = 0;
-    float x = area->topLeft.x;
+    float x = areaLow->topLeft.x;
 
     for (int32_t row = 0; row < LOW_DETAIL_OUTER_VERTICES_PER_AXIS; row++) {
-        float y = area->topLeft.y;
+        float y = areaLow->topLeft.y;
 
         for (int32_t col = 0; col < LOW_DETAIL_OUTER_VERTICES_PER_AXIS; col++) {
             vertex->p.x = x;
             vertex->p.y = y;
-            vertex->p.z = area->heights[index++];
+            vertex->p.z = areaLow->heights[index++];
             vertex->c = CImVector(COLOR_WHITE_BGRA);
             vertex++;
             y -= MD_CHUNK_POLY_SIZE;
@@ -63,15 +65,15 @@ void CMap::BuildLowDetailGridVertices(CMapAreaLow* area, CGxBuf* buf) {
         x -= MD_CHUNK_POLY_SIZE;
     }
 
-    x = area->topLeft.x - HALF_CHUNK_POLY_SIZE;
+    x = areaLow->topLeft.x - HALF_CHUNK_POLY_SIZE;
 
     for (int32_t row = 0; row < LOW_DETAIL_CELLS_PER_AXIS; row++) {
-        float y = area->topLeft.y - HALF_CHUNK_POLY_SIZE;
+        float y = areaLow->topLeft.y - HALF_CHUNK_POLY_SIZE;
 
         for (int32_t col = 0; col < LOW_DETAIL_CELLS_PER_AXIS; col++) {
             vertex->p.x = x;
             vertex->p.y = y;
-            vertex->p.z = area->heights[index++];
+            vertex->p.z = areaLow->heights[index++];
             vertex->c = CImVector(COLOR_WHITE_BGRA);
             vertex++;
             y -= MD_CHUNK_POLY_SIZE;
@@ -127,7 +129,7 @@ void FVBBList::Release(Block* block) {
     *block->m_owner = nullptr;
     block->m_owner = nullptr;
     block->m_link.Unlink();
-    this->m_blocks.LinkToTail(block);
+    this->freeList.LinkToTail(block);
 }
 
 // VERIFY: 78b69e1a manual
@@ -174,7 +176,7 @@ void FVBBList::Initialize(EGxPoolTarget target, EGxPoolUsage usage, uint32_t ite
     this->m_pool = GxPoolCreate(target, usage, blockCount * this->m_blockSize, GxPoolHintBit_Unk2, target ? "FVBBList_idx" : "FVBBList_vtx");
 
     for (uint32_t i = 0; i < blockCount; i++) {
-        Block* block = this->m_blocks.NewNode(TSLIST_LINK_BEFORE, 0, 0);
+        Block* block = this->freeList.NewNode(TSLIST_LINK_BEFORE, 0, 0);
         block->m_buf = GxBufCreate(this->m_pool, itemSize, itemCount, i * this->m_blockSize);
     }
 }
@@ -288,15 +290,17 @@ bool CMap::LocateViewerMapObjs(C3Vector& start, C3Vector& end, float dist, CMapO
 // VERIFY: 7f2e6e9c manual
 // OFFSET: 0x007D5D50
 void FVBBList::Destroy() {
-    Block* block = this->m_blocks.Head();
+    STORM_ASSERT(list.IsEmpty());
 
-    while (!this->m_blocks.IsEnd(block)) {
-        Block* next = this->m_blocks.RawNext(block);
+    Block* block = this->freeList.Head();
+
+    while (!this->freeList.IsEnd(block)) {
+        Block* next = this->freeList.RawNext(block);
         CGxBuf* buf = block->m_buf;
 
         GxBufDestroy(buf);
 
-        this->m_blocks.DeleteNode(block);
+        this->freeList.DeleteNode(block);
         block = next;
     }
 
@@ -307,23 +311,26 @@ void FVBBList::Destroy() {
 
 // VERIFY: 8a1a34ab manual
 // OFFSET: 0x007D5540
-FVBBList::Block* FVBBList::AllocBlock(Block** owner) {
-    Block* block = this->m_blocks.Head();
+FVBBList::Block* FVBBList::AllocBlock(Block** client) {
+    STORM_ASSERT(client);
+    STORM_ASSERT(!freeList.IsEmpty());
+
+    Block* block = this->freeList.Head();
     block->m_link.Unlink();
-    this->m_usedBlocks.LinkToTail(block);
+    this->list.LinkToTail(block);
     block->m_buf->m_hasData = 0;
-    block->m_owner = owner;
+    block->m_owner = client;
     return block;
 }
 
 // VERIFY: c47a50ff manual
 // OFFSET: 0x007D5DE0
 void FVBBList::AcquireBlock(Block** owner) {
-    if (this->m_blocks.IsEmpty()) {
-        Block* oldest = this->m_usedBlocks.Head();
-        Block* newest = this->m_usedBlocks.Head();
+    if (this->freeList.IsEmpty()) {
+        Block* oldest = this->list.Head();
+        Block* newest = this->list.Head();
 
-        for (Block* block = this->m_usedBlocks.Head(); block; block = this->m_usedBlocks.Next(block)) {
+        for (Block* block = this->list.Head(); block; block = this->list.Next(block)) {
             if (block->m_lastUsedFrame < oldest->m_lastUsedFrame) {
                 oldest = block;
             }
