@@ -371,7 +371,7 @@ int32_t CGInputControl::CameraCanTurnPlayer() const {
 
     CGCamera* camera = CGWorldFrame::GetActiveCamera();
 
-    if (!(((mover->m_obj->m_type >> 4) & 1) && static_cast<CGPlayer_C*>(mover)->IsCommentatorUberOrInArena())) {
+    if (!(mover->IsA(TYPE_PLAYER) && static_cast<CGPlayer_C*>(mover)->IsCommentatorUberOrInArena())) {
         if (mover->m_unit->unitFieldHealth <= 0) {
             return 0;
         }
@@ -521,7 +521,7 @@ int32_t CGInputControl::CameraCanPitchPlayer() {
 
     CGCamera* camera = CGWorldFrame::GetActiveCamera();
 
-    if (((mover->m_obj->m_type >> 4) & 1) && static_cast<CGPlayer_C*>(mover)->IsCommentatorUberOrInArena()) {
+    if (mover->IsA(TYPE_PLAYER) && static_cast<CGPlayer_C*>(mover)->IsCommentatorUberOrInArena()) {
         return 1;
     }
 
@@ -671,7 +671,7 @@ void CGInputControl::OnMouseMoveRel(const CMouseEvent& evt) {
     float y = evt.y;
     CGUnit_C* mover = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGUnit_C::s_activeMover, TYPE_UNIT, __FILE__, __LINE__));
 
-    if (mover && (mover->m_obj->m_type & TYPE_PLAYER) && static_cast<CGPlayer_C*>(mover)->IsCommentatorUberOrInArena()) {
+    if (mover && mover->IsA(TYPE_PLAYER) && static_cast<CGPlayer_C*>(mover)->IsCommentatorUberOrInArena()) {
         ScaleMouseDeltaByFov(&x, &y);
     }
 
@@ -718,7 +718,7 @@ void CGInputControl::CameraTurnPlayer(uint32_t time, float facing) {
         return;
     }
 
-    if ((mover->m_obj->m_type & TYPE_PLAYER) && static_cast<CGPlayer_C*>(mover)->IsCommentatorUberOrInArena()) {
+    if (mover->IsA(TYPE_PLAYER) && static_cast<CGPlayer_C*>(mover)->IsCommentatorUberOrInArena()) {
         CGCommentator::s_Commentator.m_facing = facing;
         return;
     }
@@ -806,7 +806,7 @@ void CGInputControl::CameraPitchPlayer(uint32_t time, float pitch) {
         return;
     }
 
-    if ((mover->m_obj->m_type & TYPE_PLAYER) && static_cast<CGPlayer_C*>(mover)->IsCommentatorUberOrInArena()) {
+    if (mover->IsA(TYPE_PLAYER) && static_cast<CGPlayer_C*>(mover)->IsCommentatorUberOrInArena()) {
         CGCommentator::s_Commentator.m_pitch = pitch;
         return;
     }
@@ -1246,7 +1246,7 @@ void CGInputControl::UpdatePlayer(uint32_t time, BOOL canControl) {
         return;
     }
 
-    if ((mover->m_obj->m_type & TYPE_PLAYER) && static_cast<CGPlayer_C*>(mover)->IsCommentatorUberOrInArena()) {
+    if (mover->IsA(TYPE_PLAYER) && static_cast<CGPlayer_C*>(mover)->IsCommentatorUberOrInArena()) {
         CGCommentator::s_Commentator.UpdateCameraVelocity(this->m_flags, canControl);
         return;
     }

@@ -137,7 +137,7 @@ void CGGossipInfo::SetGossipText(int32_t textId) {
 
     int32_t female;
 
-    if (object->m_obj->m_type & TYPE_UNIT) {
+    if (object->IsA(TYPE_UNIT)) {
         female = static_cast<CGUnit_C*>(object)->m_unit->sex == UNITSEX_FEMALE;
     } else {
         female = text->m_text[0][0] == nullptr;

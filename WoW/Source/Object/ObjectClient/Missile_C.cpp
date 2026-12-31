@@ -605,7 +605,7 @@ void CMissile::UpdateImpactPos() {
         position = this->m_attachOffset;
         position.z = target->m_height * target->m_scale * 0.75f + position.z;
 
-        if ((target->m_obj->m_type & TYPE_UNIT) && static_cast<CGUnit_C*>(target)->m_vehiclePassenger && model && (model->m_runtimeFlags & M2_FLAGS::M2_WORLD_TRANSFORM_VALID)) {
+        if (target->IsA(TYPE_UNIT) && static_cast<CGUnit_C*>(target)->m_vehiclePassenger && model && (model->m_runtimeFlags & M2_FLAGS::M2_WORLD_TRANSFORM_VALID)) {
             position *= model->GetAnimatedWorldTransform();
         } else {
             position *= target->GetMatrix();
@@ -643,7 +643,7 @@ void CMissile::UpdateImpactPos() {
         return;
     }
 
-    if (target->m_obj->m_type & TYPE_UNIT) {
+    if (target->IsA(TYPE_UNIT)) {
         CMovement_C* movement = static_cast<CGUnit_C*>(target)->m_movement;
         C3Vector toTarget(position.x - this->m_position.x, position.y - this->m_position.y, position.z - this->m_position.z);
         float speed = movement->m_currentSpeed;
@@ -738,7 +738,7 @@ void CMissile::ApplyTargetTransportOffset(CGObject_C* target, C3Vector* position
         return;
     }
 
-    C3Vector transportPos = (object->m_obj->m_type & TYPE_UNIT) ? static_cast<CGUnit_C*>(object)->BuildSmoothPosition() : object->GetPosition();
+    C3Vector transportPos = object->IsA(TYPE_UNIT) ? static_cast<CGUnit_C*>(object)->BuildSmoothPosition() : object->GetPosition();
 
     if (this->m_flags & MISSILE_FLAGS::MISSILE_FLAG_TRANSPORT_OFFSET_INITIALIZED) {
         C3Vector delta(transportPos.x - this->m_lastTransportPos.x, transportPos.y - this->m_lastTransportPos.y, transportPos.z - this->m_lastTransportPos.z);
@@ -873,7 +873,7 @@ void CMissile::BeginWaitingForModelFX(int32_t disableEffects) {
 
     this->Link(&CMissile::s_missileDestroyList);
     CGObject_C* object = ClntObjMgrObjectPtr(this->m_targetGuid, TYPE_OBJECT, __FILE__, __LINE__);
-    CGUnit_C* target = object && (object->m_obj->m_type & TYPE_UNIT) ? static_cast<CGUnit_C*>(object) : nullptr;
+    CGUnit_C* target = object && object->IsA(TYPE_UNIT) ? static_cast<CGUnit_C*>(object) : nullptr;
 
     if (this->m_model && this->m_model->IsLoaded(0, 0) && (this->m_model->m_runtimeFlags & M2_FLAGS::M2_WORLD_TRANSFORM_VALID)) {
         if (!this->m_fizzleTime) {
@@ -1654,7 +1654,7 @@ void CMissile::CalcPosition(int32_t advance) {
     CGUnit_C* target = static_cast<CGUnit_C*>(object);
     int32_t targetIsUnit;
 
-    if (object && (object->m_obj->m_type & TYPE_UNIT)) {
+    if (object && object->IsA(TYPE_UNIT)) {
         targetIsUnit = 1;
 
         if (!(this->m_flags & MISSILE_FLAGS::MISSILE_FLAG_MISS_FLY_BY)) {

@@ -271,7 +271,7 @@ void PlayerNameDelete(PLAYERNAMEDESC* desc) {
 BOOL PLAYERNAMEDESC::ShouldRender(CGObject_C* object, uint32_t raidTarget) {
     int32_t show = 1;
 
-    if (object && (object->m_obj->m_type & TYPE_UNIT)) {
+    if (object && object->IsA(TYPE_UNIT)) {
         CGUnit_C* unit = static_cast<CGUnit_C*>(object);
         show = !unit->IsDeadOrGhost() && !unit->m_namePlateFrame;
     }
@@ -286,7 +286,7 @@ float PlayerNameComputeScale(CGObject_C* objPtr) {
 
     float height;
 
-    if (objPtr->m_obj->m_type & TYPE_UNIT) {
+    if (objPtr->IsA(TYPE_UNIT)) {
         height = static_cast<CGUnit_C*>(objPtr)->GetStandHeight();
     } else if (objPtr->m_worldModel && objPtr->m_worldModel->IsLoaded(0, 0) && objPtr->m_worldModel->HasAttachment(MODEL_ATTACHMENT_ID::ATTACH_PLAYERNAME)) {
         CM2Model* model = objPtr->m_worldModel;

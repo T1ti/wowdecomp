@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <windows.h>
+#include "Engine/Source/Storm/H/storm.h"
 #include "WoW/Source/Object/ObjectClient/Types.h"
 #include "WoW/Source/Object/Types.h"
 #include "WoW/Source/Object/WGUID.h"
@@ -29,6 +30,10 @@ class CGObject {
     /* 0014 */ OBJECT_TYPE_ID m_typeId;
 
     virtual ~CGObject();
+
+    OBJECT_TYPE_ID GetTypeID() const;
+    BOOL IsA(uint32_t type) const;
+    BOOL IsA(OBJECT_TYPE_ID identity) const;
 };
 
 class CGObjectData {
@@ -49,6 +54,22 @@ class CGObjectData {
 // INLINED
 inline uint32_t CGObject::GetDataSize() {
     return sizeof(CGObjectData);
+}
+
+// INLINED: 3.0.2's ObjectMgrClient.cpp prints "object->GetTypeID()" when "object->IsA(type)" fails.
+inline OBJECT_TYPE_ID CGObject::GetTypeID() const {
+    return this->m_typeId;
+}
+
+// INLINED: takes TYPE_* bits, "IsA(TYPE_PLAYER)" in 3.0.2's Unit_C.cpp.
+inline BOOL CGObject::IsA(uint32_t type) const {
+    return (this->m_obj->m_type & type) != 0;
+}
+
+// INLINED: 3.0.2 Object.h:292.
+inline BOOL CGObject::IsA(OBJECT_TYPE_ID identity) const {
+    STORM_ASSERT(identity < NUM_OBJECT_TYPES); // 3.0, 12213: "identity < NUM_OBJECT_TYPES"
+    return ((1 << identity) & this->m_obj->m_type) != 0;
 }
 
 #endif

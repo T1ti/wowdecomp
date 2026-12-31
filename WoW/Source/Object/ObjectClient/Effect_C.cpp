@@ -377,7 +377,7 @@ void CEffect::EffectEvent(CM2Model* model, uint32_t boneId, uint32_t eventId, ui
     }
 
     if (eventId == M2_EVENT_ID::PlaySoundKit_SND) {
-        if ((object->m_obj->m_type & TYPE_UNIT) && object->IsActiveMover()) {
+        if (object->IsA(TYPE_UNIT) && object->IsActiveMover()) {
             SE2SoundKitProperties properties;
             properties.ResetToDefaults();
 
@@ -398,7 +398,7 @@ void CEffect::EffectEvent(CM2Model* model, uint32_t boneId, uint32_t eventId, ui
         if (!(effect->m_flags & EFFECT_FLAGS::EFFECT_DETACHED_SOUND)) {
             SI2::AttachToObject(&effect->m_soundKitObject, object->m_obj->m_guid);
         }
-    } else if (eventId == M2_EVENT_ID::PlayWoundAnimKit_HIT && (object->m_obj->m_type & TYPE_UNIT)) {
+    } else if (eventId == M2_EVENT_ID::PlayWoundAnimKit_HIT && object->IsA(TYPE_UNIT)) {
         object->PlayWoundAnimKit(0);
     }
 }
@@ -928,7 +928,7 @@ float __stdcall CEffect::ComputeModelScaleFromTarget(CGObject_C* target) {
 
     float scale = 1.0f;
 
-    if (target->m_obj->m_type & TYPE_UNIT) {
+    if (target->IsA(TYPE_UNIT)) {
         CreatureModelDataRec* modelData = static_cast<CGUnit_C*>(target)->GetModelData();
 
         if (modelData) {
@@ -1018,7 +1018,7 @@ C44Matrix* CEffect::TransformPosition(C44Matrix* matrix, CGObject_C* object) {
     float facing = 0.0f;
 
     if (object) {
-        if (object->m_obj->m_type & TYPE_UNIT) {
+        if (object->IsA(TYPE_UNIT)) {
             facing = static_cast<CGUnit_C*>(object)->GetSmoothFacing();
         } else {
             facing = object->GetFacing();
@@ -1099,7 +1099,7 @@ int32_t CEffect::UpdateAttachment() {
         return 0;
     }
 
-    CreatureModelDataRec* modelData = (object->m_obj->m_type & TYPE_UNIT) ? static_cast<CGUnit_C*>(object)->GetModelData() : nullptr;
+    CreatureModelDataRec* modelData = object->IsA(TYPE_UNIT) ? static_cast<CGUnit_C*>(object)->GetModelData() : nullptr;
 
     if ((this->m_attachmentId == MODEL_ATTACHMENT_ID::ATTACH_HANDL || this->m_attachmentId == MODEL_ATTACHMENT_ID::ATTACH_HANDR) && modelData) {
         CreatureModelDataRec* data = static_cast<CGUnit_C*>(object)->GetModelData();
@@ -1550,7 +1550,7 @@ void CEffect::ApplyItemVisual() {
 
     ItemDisplayInfoRec rec;
     bool firstSlot = this->m_itemSlot == 0;
-    bool canEquip = unit->CanEquipItemsInThisForm() && (unit->m_obj->m_type & TYPE_PLAYER);
+    bool canEquip = unit->CanEquipItemsInThisForm() && unit->IsA(TYPE_PLAYER);
 
     if ((firstSlot || canEquip) && g_itemDisplayInfoDB.GetRecord(this->m_displayId, &rec)) {
         CCharacterComponent* component = unit->m_characterComponent;

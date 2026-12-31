@@ -618,6 +618,17 @@ class CGUnit_C : public CGObject_C, public CGUnit {
     uint32_t GetPortraitDisplayId();
     void SetAnimEventPosition(const C3Vector* position);
     void SetCastingSpell(uint8_t castCount, int32_t spellId);
+
+    // INLINED: 3.0.2's Spell_C.cpp asserts "cast->castID == unit->GetCastingCastID() && cast->spellID == unit->GetCastingSpell()".
+    uint8_t GetCastingCastID() const {
+        return this->m_castCount;
+    }
+
+    // INLINED
+    int32_t GetCastingSpell() const {
+        return this->m_castSpellId;
+    }
+
     void SetCastSchoolImmunities(int32_t immunities);
     void SetCastImmunities(int32_t immunities);
     void SetCastingAutoRepeat(bool enable);
@@ -857,7 +868,7 @@ class CGUnit_C : public CGObject_C, public CGUnit {
     bool IsCastNotInterruptible() const;
     bool CanAutoDismount() const;
     bool ProcessCastNotInterruptible(const SpellRec* spell);
-    bool IsNotHostileTo(const CGUnit_C* unit) const;
+    bool IsPeaceful(const CGUnit_C* unit) const;
     bool CanAssist(const CGUnit_C* unit, bool ignoreFlags) const;
     bool CanAttackNow(const CGUnit_C* unit) const;
     bool CanCooperate(const CGUnit_C* unit) const;
@@ -978,7 +989,7 @@ class CGUnit_C : public CGObject_C, public CGUnit {
     void PlayDeathAnimation(BOOL force);
     static UNIT_REACTION UnitReaction(int32_t factionTemplate, const CGUnit_C* unit);
     bool IsFriendly(const CGUnit_C* unit) const;
-    bool IsHatedTowards(const CGUnit_C* unit) const;
+    bool IsEnemy(const CGUnit_C* unit) const;
     uint64_t GetComboPointTarget() const;
     bool IsVehiclePassengerSeated() const;
     const VehicleSeatRec* GetPassengerSeatRec() const;

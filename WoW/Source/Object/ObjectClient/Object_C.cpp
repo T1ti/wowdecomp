@@ -198,15 +198,15 @@ void CGObject_C::AddWorldObject() {
 
     uint32_t flags = 0;
 
-    if (this->m_obj->m_type & TYPE_GAMEOBJECT) {
+    if (this->IsA(TYPE_GAMEOBJECT)) {
         flags = (MAP_OBJECT_CREATE_FLAG_COLLIDABLE | MAP_OBJECT_CREATE_FLAG_NO_BLOB_SHADOW | MAP_OBJECT_CREATE_FLAG_LINK_MULTIPLE_WMO_GROUPS);
-    } else if (this->m_obj->m_type & TYPE_DYNAMICOBJECT) {
+    } else if (this->IsA(TYPE_DYNAMICOBJECT)) {
         flags = (MAP_OBJECT_CREATE_FLAG_NO_BLOB_SHADOW | MAP_OBJECT_CREATE_FLAG_LINK_MULTIPLE_WMO_GROUPS);
-    } else if (this->m_obj->m_type & TYPE_CORPSE) {
+    } else if (this->IsA(TYPE_CORPSE)) {
         if (static_cast<CGCorpse_C*>(this)->m_corpse->m_corpseFieldFlags & CORPSE_FIELD_FLAGS::CORPSE_FIELD_FLAG_BONES) {
             flags = MAP_OBJECT_CREATE_FLAG_NO_BLOB_SHADOW;
         }
-    } else if (this->m_obj->m_type & TYPE_UNIT) {
+    } else if (this->IsA(TYPE_UNIT)) {
         CGUnit_C* unit = static_cast<CGUnit_C*>(this);
 
         if (unit->IsLinkAll()) {
@@ -219,7 +219,7 @@ void CGObject_C::AddWorldObject() {
 
         flags |= MAP_OBJECT_CREATE_FLAG_USE_CHARACTER_AMBIENT;
 
-        if (this->m_obj->m_type & TYPE_PLAYER) {
+        if (this->IsA(TYPE_PLAYER)) {
             flags |= MAP_OBJECT_CREATE_FLAG_UNKNOWN_5;
         }
     }
@@ -1481,7 +1481,7 @@ CGObject_C* CGObject_C::GetFocusObject() {
         }
     }
 
-    if (!(object->m_obj->m_type & TYPE_PLAYER) || !(static_cast<CGPlayer_C*>(object)->m_combatModeFlags & CGPlayer_C::COMBAT_MODE_FLAGS::COMBAT_MODE_FAR_SIGHT)) {
+    if (!object->IsA(TYPE_PLAYER) || !(static_cast<CGPlayer_C*>(object)->m_combatModeFlags & CGPlayer_C::COMBAT_MODE_FLAGS::COMBAT_MODE_FAR_SIGHT)) {
         return object;
     }
 
@@ -1752,7 +1752,7 @@ void CGObject_C::PlaySpellVisualKit(const PlaySpellVisuaKitData& data) {
             objectPosition = this->GetRawPosition();
             transport.m_guid = this->GetTransportGUID();
 
-            if ((this->m_obj->m_type & TYPE_UNIT) && (static_cast<CGUnit_C*>(this)->m_movement->m_flags & MOVEMENTFLAG_HOVER)) {
+            if (this->IsA(TYPE_UNIT) && (static_cast<CGUnit_C*>(this)->m_movement->m_flags & MOVEMENTFLAG_HOVER)) {
                 objectPosition.z -= static_cast<CGUnit_C*>(this)->m_unit->unitFieldHoverheight;
             }
         }
@@ -1885,7 +1885,7 @@ attachments:
                 objectPosition = this->GetRawPosition();
                 transport.m_guid = this->GetTransportGUID();
 
-                if ((this->m_obj->m_type & TYPE_UNIT) && (static_cast<CGUnit_C*>(this)->m_movement->m_flags & MOVEMENTFLAG_HOVER)) {
+                if (this->IsA(TYPE_UNIT) && (static_cast<CGUnit_C*>(this)->m_movement->m_flags & MOVEMENTFLAG_HOVER)) {
                     objectPosition.z -= static_cast<CGUnit_C*>(this)->m_unit->unitFieldHoverheight;
                 }
             }

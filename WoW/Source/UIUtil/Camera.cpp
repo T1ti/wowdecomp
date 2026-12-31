@@ -400,7 +400,7 @@ void CGCamera::CalcTerrainTilt(CGObject_C* target, uint32_t time) {
         return;
     }
 
-    if (!(target->m_obj->m_type & TYPE_UNIT) || !s_cvCameraTerrainTilt->m_intValue) {
+    if (!target->IsA(TYPE_UNIT) || !s_cvCameraTerrainTilt->m_intValue) {
         this->m_terrainTilt = 0.0f;
         return;
     }
@@ -514,7 +514,7 @@ void CGCamera::DecIgnoreFacing() {
     CGObject_C* target = ClntObjMgrObjectPtr(this->m_targetGUID, TYPE_OBJECT, __FILE__, __LINE__);
 
     if (target) {
-        if (target->m_obj->m_type & TYPE_UNIT) {
+        if (target->IsA(TYPE_UNIT)) {
             CGUnit_C* unit = static_cast<CGUnit_C*>(target);
 
             if (this->m_vehicleCamera && this->m_vehicleCamera->IsHierarchyChasingFacing()) {
@@ -551,7 +551,7 @@ int32_t CGCamera::FinishLoadingTarget(CGObject_C* target) {
     float scale = target->GetScale() * target->m_scaleModifier;
     float maxHeight;
 
-    if ((target->m_obj->m_type & TYPE_UNIT) && model) {
+    if (target->IsA(TYPE_UNIT) && model) {
         CGUnit_C* unit = static_cast<CGUnit_C*>(target);
 
         float mountScale = scale;
@@ -695,7 +695,7 @@ int32_t CGCamera::FinishLoadingTarget(CGObject_C* target) {
     } else {
         float height;
 
-        if ((target->m_obj->m_type & TYPE_DYNAMICOBJECT) && model) {
+        if (target->IsA(TYPE_DYNAMICOBJECT) && model) {
             CAaSphere sphere = model->GetBoundingSphere();
 
             if (sphere.r > 0.01f) {
@@ -760,7 +760,7 @@ void CGCamera::IncIgnoreFacing() {
     CGObject_C* target = ClntObjMgrObjectPtr(this->m_targetGUID, TYPE_OBJECT, __FILE__, __LINE__);
 
     if (target) {
-        if (target->m_obj->m_type & TYPE_UNIT) {
+        if (target->IsA(TYPE_UNIT)) {
             facing = this->GetChaseFacing(static_cast<CGUnit_C*>(target));
         } else {
             facing = target->GetFacing();
@@ -801,7 +801,7 @@ void CGCamera::MakeRelativeTo(WOWGUID guid) {
 
             float facing;
 
-            if (transport->m_obj->m_type & TYPE_UNIT) {
+            if (transport->IsA(TYPE_UNIT)) {
                 facing = static_cast<CGUnit_C*>(transport)->GetSmoothFacing();
             } else {
                 facing = transport->GetFacing();
@@ -819,7 +819,7 @@ void CGCamera::MakeRelativeTo(WOWGUID guid) {
         STORM_ASSERT(transport->IsTransport());
         float facing;
 
-        if (transport->m_obj->m_type & TYPE_UNIT) {
+        if (transport->IsA(TYPE_UNIT)) {
             facing = static_cast<CGUnit_C*>(transport)->GetSmoothFacing();
         } else {
             facing = transport->GetFacing();
@@ -859,7 +859,7 @@ C33Matrix CGCamera::ParentToWorld() const {
 
     float facing;
 
-    if (parent->m_obj->m_type & TYPE_UNIT) {
+    if (parent->IsA(TYPE_UNIT)) {
         CGObject_C* transport = ClntObjMgrObjectPtr(WOWGUID{ parent->GetTransportGUID() }, TYPE_OBJECT, __FILE__, __LINE__);
         facing = static_cast<CGUnit_C*>(parent)->m_smoothTarget.m_value;
         CVehicleCamera_C::ConvertSmoothFacingFromRawToWorld(facing, transport);
@@ -873,7 +873,7 @@ C33Matrix CGCamera::ParentToWorld() const {
 // VERIFY: fcfbed22 manual
 // OFFSET: 0x00601B70
 void CGCamera::PerformTerrainTilt(CGObject_C* target, uint32_t time, BOOL immediate) {
-    if (!target || !(target->m_obj->m_type & TYPE_UNIT)) {
+    if (!target || !target->IsA(TYPE_UNIT)) {
         return;
     }
 
@@ -894,7 +894,7 @@ void CGCamera::PerformTerrainTilt(CGObject_C* target, uint32_t time, BOOL immedi
             state = CAMERA_TERRAIN_TILT_STATE_JUMP;
         } else if (this->m_state & STATE_FLAGS::STATE_TRACKING) {
             state = CAMERA_TERRAIN_TILT_STATE_TRACK;
-        } else if (this->m_state & STATE_FLAGS::STATE_UNCONTROLLED) {
+        } else if (this->IsUncontrolled()) {
             state = CAMERA_TERRAIN_TILT_STATE_FEAR;
         } else if (moveFlags & MOVEMENTFLAG_MOVE_MASK) {
             state = CAMERA_TERRAIN_TILT_STATE_MOVE;
@@ -933,7 +933,7 @@ void CGCamera::PickVehicleCamera() {
     CGUnit_C* player = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
     CGObject_C* target;
 
-    if (!player || !(target = ClntObjMgrObjectPtr(this->m_targetGUID, TYPE_OBJECT, __FILE__, __LINE__)) || !(target->m_obj->m_type & TYPE_UNIT)) {
+    if (!player || !(target = ClntObjMgrObjectPtr(this->m_targetGUID, TYPE_OBJECT, __FILE__, __LINE__)) || !target->IsA(TYPE_UNIT)) {
         this->m_vehicleCamera = nullptr;
         return;
     }
@@ -1137,7 +1137,7 @@ void CGCamera::SetTarget(CGObject_C* target, int32_t freeLook) {
 
     float drunkness = 0.0f;
 
-    if (target && (target->m_obj->m_type & TYPE_PLAYER)) {
+    if (target && target->IsA(TYPE_PLAYER)) {
         drunkness = static_cast<CGPlayer_C*>(target)->GetDrunknessTurnValue();
     }
 
@@ -1147,7 +1147,7 @@ void CGCamera::SetTarget(CGObject_C* target, int32_t freeLook) {
     if (target) {
         this->m_targetGUID = target->m_obj->m_guid;
 
-        if (target->m_obj->m_type & TYPE_UNIT) {
+        if (target->IsA(TYPE_UNIT)) {
             this->m_targetFacing = target->GetRawFacing();
             WOWGUID relativeTo = WOWGUID{ static_cast<CGUnit_C*>(target)->GetCameraRelativeTo() };
 
@@ -1371,7 +1371,7 @@ float CGCamera::UpdateLiquidSurfaceStatus(CGObject_C* target) {
     float depth = height - this->GetSafeWorldPos(target).z;
     float targetHeight;
 
-    if (target->m_obj->m_type & TYPE_UNIT) {
+    if (target->IsA(TYPE_UNIT)) {
         targetHeight = static_cast<CGUnit_C*>(target)->m_movementData.m_collisionHeight;
     } else {
         targetHeight = target->m_height * target->m_scale;
@@ -1401,7 +1401,7 @@ void CGCamera::UpdateTargetFacing(CGObject_C* target, float& yaw, float& pitch, 
     bool moved = this->m_targetPosition.x != position.x || this->m_targetPosition.y != position.y || this->m_targetPosition.z != position.z;
     float facing;
 
-    if (target->m_obj->m_type & TYPE_UNIT) {
+    if (target->IsA(TYPE_UNIT)) {
         CGUnit_C* unit = static_cast<CGUnit_C*>(target);
         unit->UpdateSmoothFacing(nullptr);
         facing = this->GetChaseFacing(unit);
@@ -1443,12 +1443,12 @@ void CGCamera::UpdateTargetHeight(CGObject_C* target, uint32_t time) {
         }
     }
 
-    if (target && (target->m_obj->m_type & TYPE_UNIT) && (static_cast<CGUnit_C*>(target)->m_movement->m_flags & MOVEMENTFLAG_SWIMMING)) {
+    if (target && target->IsA(TYPE_UNIT) && (static_cast<CGUnit_C*>(target)->m_movement->m_flags & MOVEMENTFLAG_SWIMMING)) {
         this->SmoothSetHeight(this->m_targetHeightSwim + s_targetHeightOffset, 0.0f, scale, time);
     } else if (this->m_smoothDistance.m_target >= 1.8315002f || CGBarberShop::IsEnabled()) {
         this->SmoothSetHeight(this->m_targetHeightFar + s_targetHeightOffset, 0.0f, scale, time);
 
-        if (target && (target->m_obj->m_type & TYPE_UNIT) && static_cast<CGUnit_C*>(target)->GetCanFly()) {
+        if (target && target->IsA(TYPE_UNIT) && static_cast<CGUnit_C*>(target)->GetCanFly()) {
             this->SmoothSetFlyingMountHeight(this->m_mountHeight + s_targetHeightOffset, 0.0f, scale, time);
         } else {
             this->SmoothSetFlyingMountHeight(s_targetHeightOffset, 0.0f, scale, time);
@@ -1535,7 +1535,7 @@ void CGCamera::CameraTeleported(float facing) {
 // VERIFY: fd583d08 manual
 // OFFSET: 0x005FFDE0
 uint32_t CGCamera::CanSmoothTargetFacing(CGObject_C* target) {
-    if (!target || !(target->m_obj->m_type & TYPE_UNIT) || !s_cvCameraPivot->m_intValue) {
+    if (!target || !target->IsA(TYPE_UNIT) || !s_cvCameraPivot->m_intValue) {
         return 0;
     }
 
@@ -1659,7 +1659,7 @@ void CGCamera::DisableFreeLook(BOOL keepSmoothing) {
 void CGCamera::EnableFreeLook() {
     CGObject_C* target = ClntObjMgrObjectPtr(this->m_targetGUID, TYPE_OBJECT, __FILE__, __LINE__);
 
-    if (target && (target->m_obj->m_type & TYPE_PLAYER) && (static_cast<CGPlayer_C*>(target)->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) && (static_cast<CGPlayer_C*>(target)->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_TAXI_BENCHMARK)) {
+    if (target && target->IsA(TYPE_PLAYER) && (static_cast<CGPlayer_C*>(target)->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) && (static_cast<CGPlayer_C*>(target)->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_TAXI_BENCHMARK)) {
         return;
     }
 
@@ -1721,7 +1721,7 @@ uint32_t CGCamera::IsBobbingAllowed(CGObject_C* target) {
         return 0;
     }
 
-    if (!target || !(target->m_obj->m_type & TYPE_UNIT)) {
+    if (!target || !target->IsA(TYPE_UNIT)) {
         return 0;
     }
 
@@ -2365,7 +2365,7 @@ void CGCamera::CalcTargetCamera(CGObject_C* target, uint32_t time) {
     uint32_t swimming = 0;
     int32_t uncontrolled = 0;
 
-    if (target->m_obj->m_type & TYPE_UNIT) {
+    if (target->IsA(TYPE_UNIT)) {
         unit = static_cast<CGUnit_C*>(target);
         flying = (unit->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) != 0;
         autoTracking = unit->IsAutoTracking();
@@ -2408,7 +2408,7 @@ void CGCamera::CalcTargetCamera(CGObject_C* target, uint32_t time) {
     if (flying && !this->m_wasFlying) {
         this->SetDesiredYawAngle(0.0f, 0.0f, 1.0f, OsGetAsyncTimeMs());
 
-        if (unit && (unit->m_obj->m_type & TYPE_PLAYER) && (static_cast<CGPlayer_C*>(unit)->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_TAXI_BENCHMARK)) {
+        if (unit && unit->IsA(TYPE_PLAYER) && (static_cast<CGPlayer_C*>(unit)->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_TAXI_BENCHMARK)) {
             this->SetDesiredPitchAngle(0.0f, 0.0f, 1.0f, OsGetAsyncTimeMs());
         }
     }
@@ -2444,7 +2444,7 @@ void CGCamera::CalcTargetCamera(CGObject_C* target, uint32_t time) {
     CGInputControl* input = CGInputControl::GetActive();
     float cameraDist = facingDistance + this->m_targetOffset;
 
-    if (swimming && !(unit && (unit->m_obj->m_type & TYPE_PLAYER) && static_cast<CGPlayer_C*>(unit)->GetDrunknessTurnValue() != 0.0f)) {
+    if (swimming && !(unit && unit->IsA(TYPE_PLAYER) && static_cast<CGPlayer_C*>(unit)->GetDrunknessTurnValue() != 0.0f)) {
         uint32_t state = this->m_state;
         uint32_t surfacing = state & STATE_FLAGS::STATE_LIQUID_SURFACED;
 
@@ -2730,7 +2730,7 @@ void CGCamera::UpdateFreeLookFacing(float x, float y, float* pitchOut) {
 
     CGObject_C* target = ClntObjMgrObjectPtr(this->m_targetGUID, TYPE_OBJECT, __FILE__, __LINE__);
 
-    if (target && (target->m_obj->m_type & TYPE_PLAYER) && (static_cast<CGUnit_C*>(target)->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) && (static_cast<CGPlayer_C*>(target)->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_TAXI_BENCHMARK)) {
+    if (target && target->IsA(TYPE_PLAYER) && (static_cast<CGUnit_C*>(target)->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) && (static_cast<CGPlayer_C*>(target)->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_TAXI_BENCHMARK)) {
         return;
     }
 
@@ -3113,7 +3113,7 @@ void CGCamera::SetView(int32_t newView, int32_t blendStyle, int32_t transition) 
 
         if (!target) {
             facing = 0.0f;
-        } else if (target->m_obj->m_type & TYPE_UNIT) {
+        } else if (target->IsA(TYPE_UNIT)) {
             CGUnit_C* unit = static_cast<CGUnit_C*>(target);
             unit->UpdateSmoothFacing(nullptr);
             facing = this->m_vehicleCamera ? this->m_vehicleCamera->m_facing : unit->m_smoothTarget.m_value;
@@ -3302,7 +3302,7 @@ BOOL CGCamera::CanSmoothYaw(float yawMin, float yawMax) {
 
     float facing;
 
-    if (target->m_obj->m_type & TYPE_UNIT) {
+    if (target->IsA(TYPE_UNIT)) {
         CGUnit_C* unit = static_cast<CGUnit_C*>(target);
 
         if (this->m_state & STATE_FLAGS::STATE_TRACKING) {
@@ -3327,7 +3327,7 @@ void CGCamera::SmoothFreeLook(CGInputControl* input, int32_t idle) {
 
     uint32_t reasons = 0;
 
-    if (this->m_state & STATE_FLAGS::STATE_UNCONTROLLED) {
+    if (this->IsUncontrolled()) {
         reasons = CAMERA_SMOOTH_STATE_BIT(CAMERA_SMOOTH_STATE_FEAR);
     }
 
@@ -3508,7 +3508,7 @@ void CGCamera::SmoothFreeLook(CGInputControl* input, int32_t idle) {
             } else {
                 CGObject_C* target = ClntObjMgrObjectPtr(this->m_targetGUID, TYPE_OBJECT, __FILE__, __LINE__);
 
-                if (target && (target->m_obj->m_type & TYPE_UNIT)) {
+                if (target && target->IsA(TYPE_UNIT)) {
                     CGUnit_C* unit = static_cast<CGUnit_C*>(target);
 
                     if (this->m_state & STATE_FLAGS::STATE_TRACKING) {
@@ -3629,7 +3629,7 @@ void CGCamera::RunBobs(C3Vector& offset) {
 // OFFSET: 0x00602EB0
 void CGCamera::UpdateUncontrolledState(int32_t uncontrolled) {
     if (uncontrolled) {
-        if (!(this->m_state & STATE_FLAGS::STATE_UNCONTROLLED)) {
+        if (!this->IsUncontrolled()) {
             this->IncIgnoreFacing();
             this->m_state = (this->m_state & ~(STATE_FLAGS::STATE_UNCONTROLLED | STATE_FLAGS::STATE_FREE_LOOK_FACING)) | STATE_FLAGS::STATE_UNCONTROLLED;
         }
@@ -3637,7 +3637,7 @@ void CGCamera::UpdateUncontrolledState(int32_t uncontrolled) {
         this->SmoothFreeLook(CGInputControl::GetActive(), 0);
     }
 
-    if ((this->m_state & STATE_FLAGS::STATE_UNCONTROLLED) && !uncontrolled) {
+    if (this->IsUncontrolled() && !uncontrolled) {
         this->DecIgnoreFacing();
         this->m_state &= ~(STATE_FLAGS::STATE_UNCONTROLLED | STATE_FLAGS::STATE_FREE_LOOK_FACING);
         this->SmoothFreeLook(CGInputControl::GetActive(), 0);
@@ -3710,7 +3710,7 @@ uint32_t CGCamera::CollideCameraWithWorld(const C3Vector& target, float& distanc
         height = height - this->m_flyingMountHeight;
         CGObject_C* object = ClntObjMgrObjectPtr(this->m_targetGUID, TYPE_OBJECT, __FILE__, __LINE__);
 
-        if (object && (object->m_obj->m_type & TYPE_UNIT)) {
+        if (object && object->IsA(TYPE_UNIT)) {
             float collisionHeight = static_cast<CGUnit_C*>(object)->m_movementData.m_collisionHeight;
             float minimum = object->m_obj->m_guid == ClntObjMgrGetActivePlayer() && CGBarberShop::IsEnabled() ? collisionHeight : collisionHeight * 0.75f;
 

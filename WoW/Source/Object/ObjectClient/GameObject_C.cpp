@@ -4088,7 +4088,7 @@ void CGGameObject_C::RefreshInteractIcon() {
         return;
     }
 
-    if (this->ObjectReaction(player) >= UNIT_REACTION_NEUTRAL && this->IsQuestGiver()) {
+    if (this->IsPeaceful(player) && this->IsQuestGiver()) {
         player->UpdateQuestStatus(this);
     } else {
         this->m_questStatus = QUEST_GIVER_STATUS::QUEST_GIVER_NONE;

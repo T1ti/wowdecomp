@@ -1767,7 +1767,7 @@ bool QuestParserParseToken(char* buffer, uint32_t size, const NameCache* record,
                 return false;
             }
 
-            if (unit && !(unit->m_obj->m_type & TYPE_PLAYER)) {
+            if (unit && !unit->IsA(TYPE_PLAYER)) {
                 SStrPack(buffer, className, size);
                 break;
             }
@@ -1857,7 +1857,7 @@ bool QuestParserParseToken(char* buffer, uint32_t size, const NameCache* record,
                 return false;
             }
 
-            if (unit && !(unit->m_obj->m_type & TYPE_PLAYER)) {
+            if (unit && !unit->IsA(TYPE_PLAYER)) {
                 SStrPack(buffer, raceName, size);
                 break;
             }
@@ -1905,7 +1905,7 @@ bool QuestParserParseToken(char* buffer, uint32_t size, const NameCache* record,
             int32_t gender;
 
             if (unit) {
-                if (unit->m_obj->m_type & TYPE_PLAYER) {
+                if (unit->IsA(TYPE_PLAYER)) {
                     const CGPlayer_C* player = static_cast<const CGPlayer_C*>(unit);
                     uint8_t rank = player->m_player->m_maxPvpRank;
                     SStrPrintf(label, sizeof(label), "PVP_RANK_%d_%d", rank, player->GetPVPFactionIndex());

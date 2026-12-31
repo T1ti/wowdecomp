@@ -457,7 +457,7 @@ int32_t InvUpdateHandler(WOWGUID guid, uint32_t fieldOffset, uint32_t fieldSize,
     if (slot < static_cast<uint32_t>(player->m_bag.m_numSlots) && player->m_bag.m_slots[slot]) {
         CGItem_C* item = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(player->m_bag.m_slots[slot], TYPE_ITEM, __FILE__, __LINE__));
 
-        if (item && (item->m_obj->m_type & TYPE_CONTAINER)) {
+        if (item && item->IsA(TYPE_CONTAINER)) {
             CGBag_C* bag = item->GetBag();
 
             if (bag) {

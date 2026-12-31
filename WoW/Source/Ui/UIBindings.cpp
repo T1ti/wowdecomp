@@ -1193,7 +1193,7 @@ int32_t CGUIBindings::GetBindingIndex(KEYBINDING* binding, BINDING_MODE mode) {
 // VERIFY: c27df5c9 manual
 // OFFSET: 0x0055E700
 void CGUIBindings::GetCommand(int32_t index, const char** command) {
-    STORM_ASSERT(index >= 0 && index < this->m_numCommands);  // 12213: "index >= 0 && index < GetNumCommands()"
+    STORM_ASSERT(index >= 0 && index < this->GetNumCommands());  // 12213: "index >= 0 && index < GetNumCommands()"
 
     for (KEYCOMMAND* keyCommand = this->m_commands.m_fulllist.Head(); keyCommand; keyCommand = this->m_commands.m_fulllist.Next(keyCommand)) {
         if (keyCommand->index == index) {
@@ -2016,7 +2016,7 @@ static int32_t Script_GetNumBindings(lua_State* L) {
     CGUIBindings* bindings = CGUIBindings::s_bindings;
     STORM_ASSERT(bindings);
 
-    lua_pushnumber(L, bindings->m_numCommands);
+    lua_pushnumber(L, bindings->GetNumCommands());
     return 1;
 }
 

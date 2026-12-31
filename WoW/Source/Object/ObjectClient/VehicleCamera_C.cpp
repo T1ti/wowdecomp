@@ -117,7 +117,7 @@ int32_t CVehicleCamera_C::ConvertFromRawOrOffsetToWorld(C3Vector& position, CGOb
         return 0;
     }
 
-    if (relativeTo->m_obj->m_type & TYPE_UNIT) {
+    if (relativeTo->IsA(TYPE_UNIT)) {
         C3Vector origin = relativeTo->GetPosition();
         position.x = origin.x + position.x;
         position.y = origin.y + position.y;
@@ -136,7 +136,7 @@ int32_t CVehicleCamera_C::ConvertFromWorldToRawOrOffset(C3Vector& position, CGOb
         return 0;
     }
 
-    if (relativeTo->m_obj->m_type & TYPE_UNIT) {
+    if (relativeTo->IsA(TYPE_UNIT)) {
         C3Vector origin = relativeTo->GetPosition();
         position.x = position.x - origin.x;
         position.y = position.y - origin.y;
@@ -155,7 +155,7 @@ int32_t CVehicleCamera_C::ConvertSmoothFacingFromRawToWorld(float& facing, CGObj
         return 0;
     }
 
-    if (relativeTo->m_obj->m_type & TYPE_UNIT) {
+    if (relativeTo->IsA(TYPE_UNIT)) {
         CGObject_C* transport = ClntObjMgrObjectPtr(WOWGUID{ relativeTo->GetTransportGUID() }, TYPE_OBJECT, __FILE__, __LINE__);
         float smoothFacing = static_cast<CGUnit_C*>(relativeTo)->m_smoothTarget.m_value;
         ConvertSmoothFacingFromRawToWorld(smoothFacing, transport);
@@ -323,7 +323,7 @@ int32_t CVehicleCamera_C::ConvertSmoothFacingFromWorldToRaw(float& facing, CGObj
         return 0;
     }
 
-    if (relativeTo->m_obj->m_type & TYPE_UNIT) {
+    if (relativeTo->IsA(TYPE_UNIT)) {
         CGObject_C* transport = ClntObjMgrObjectPtr(WOWGUID{ relativeTo->GetTransportGUID() }, TYPE_OBJECT, __FILE__, __LINE__);
         float smoothFacing = static_cast<CGUnit_C*>(relativeTo)->m_smoothTarget.m_value;
         ConvertSmoothFacingFromRawToWorld(smoothFacing, transport);

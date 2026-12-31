@@ -189,6 +189,12 @@ class CGCamera : public CSimpleCamera {
     void RunBobs(C3Vector& offset);
     void UpdateTargetSmoothing(CGObject_C* target, uint32_t time);
     void UpdateUncontrolledState(int32_t uncontrolled);
+
+    // INLINED: 3.0.2 asserts "IsUncontrolled()" and "!IsUncontrolled()" in the two halves of UpdateUncontrolledState.
+    bool IsUncontrolled() const {
+        return (this->m_state & STATE_FLAGS::STATE_UNCONTROLLED) != 0;
+    }
+
     void UpdateVehiclePitchOffset(uint32_t time);
     void UpdateVehicleYawOffset(uint32_t time);
     void CalcTargetCamera(CGObject_C* target, uint32_t time);

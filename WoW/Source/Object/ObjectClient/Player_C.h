@@ -260,7 +260,7 @@ class CGPlayer_C : public CGUnit_C, public CGPlayer {
 
     static void __stdcall PushQuestToParty(int32_t questId);
     static void __stdcall QueryQuest(const WOWGUID& questGiver, int32_t questId);
-    static void __stdcall QueryQuestGiverStatus(const WOWGUID& questGiver);
+    void QueryQuestGiverStatus(const WOWGUID& questGiver);
     static void QueryQuestGiverStatusMultiple();
     static bool __stdcall IsRAFPlayer(WOWGUID guid);
     // Shared client/server result word; UI_* names describe display outcomes,

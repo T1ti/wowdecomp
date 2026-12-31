@@ -721,7 +721,7 @@ bool CGTradeInfo::AddPlayerItem(WOWGUID item, WOWGUID container, uint8_t slot) {
         }
     }
 
-    if (object->m_obj->m_type & TYPE_CONTAINER) {
+    if (object->IsA(TYPE_CONTAINER)) {
         const CGBag_C* bag = object->GetBag();
 
         if (bag) {
@@ -993,7 +993,7 @@ static int32_t Script_ClickTradeButton(lua_State* L) {
             return 0;
         }
 
-        if (item->m_obj->m_type & TYPE_CONTAINER) {
+        if (item->IsA(TYPE_CONTAINER)) {
             CGBag_C* bag = item->GetBag();
 
             if (bag) {

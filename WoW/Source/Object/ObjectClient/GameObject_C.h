@@ -431,6 +431,12 @@ class CGGameObject_C : public CGObject_C, public CGGameObject {
     void ResetDisplayState();
     void SetDisplayState(int32_t state);
     UNIT_REACTION ObjectReaction(const CGUnit_C* unit) const;
+
+    // INLINED: 3.0.2 asserts "gameObjPtr->IsPeaceful(this)" in Player_C.cpp.
+    bool IsPeaceful(const CGUnit_C* unit) const {
+        return this->ObjectReaction(unit) >= UNIT_REACTION_NEUTRAL;
+    }
+
     LockRec* GetLockRec() const;
     bool IsValidTargetForSpell(const WOWGUID& item, int32_t spellId) const;
     int32_t CanChangeCursor() const;

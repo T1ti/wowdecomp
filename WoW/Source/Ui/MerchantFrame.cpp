@@ -862,7 +862,7 @@ static int32_t Script_GetRepairAllCost(lua_State* L) {
     for (uint32_t i = EQUIPPED_FIRST; i <= EQUIPPED_LAST; i++) {
         CGItem_C* item = bag->GetItemPointer(i);
 
-        if (item && (item->m_obj->m_type & TYPE_ITEM) && !(item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED) && item->m_item->m_itemFieldMaxdurability) {
+        if (item && item->IsA(TYPE_ITEM) && !(item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED) && item->m_item->m_itemFieldMaxdurability) {
             cost += CGMerchantInfo::GetRepairCost(item);
             uint32_t durability = (item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED) ? 0 : item->m_item->m_itemFieldDurability;
 
@@ -875,7 +875,7 @@ static int32_t Script_GetRepairAllCost(lua_State* L) {
     for (uint32_t i = BACKPACK_FIRST; i <= BACKPACK_LAST; i++) {
         CGItem_C* item = bag->GetItemPointer(i);
 
-        if (item && (item->m_obj->m_type & TYPE_ITEM) && !(item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED) && item->m_item->m_itemFieldMaxdurability) {
+        if (item && item->IsA(TYPE_ITEM) && !(item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED) && item->m_item->m_itemFieldMaxdurability) {
             cost += CGMerchantInfo::GetRepairCost(item);
             uint32_t durability = (item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED) ? 0 : item->m_item->m_itemFieldDurability;
 
@@ -897,7 +897,7 @@ static int32_t Script_GetRepairAllCost(lua_State* L) {
         for (uint32_t j = 0; j < static_cast<uint32_t>(containerBag->m_numSlots); j++) {
             CGItem_C* item = containerBag->GetItemPointer(j);
 
-            if (item && (item->m_obj->m_type & TYPE_ITEM) && !(item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED) && item->m_item->m_itemFieldMaxdurability) {
+            if (item && item->IsA(TYPE_ITEM) && !(item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED) && item->m_item->m_itemFieldMaxdurability) {
                 cost += CGMerchantInfo::GetRepairCost(item);
                 uint32_t durability = (item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED) ? 0 : item->m_item->m_itemFieldDurability;
 
@@ -941,7 +941,7 @@ static int32_t Script_RepairAllItems(lua_State* L) {
     for (uint32_t i = EQUIPPED_FIRST; i <= EQUIPPED_LAST; i++) {
         CGItem_C* item = bag->GetItemPointer(i);
 
-        if (item && (item->m_obj->m_type & TYPE_ITEM) && !(item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED) && item->m_item->m_itemFieldMaxdurability) {
+        if (item && item->IsA(TYPE_ITEM) && !(item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED) && item->m_item->m_itemFieldMaxdurability) {
             cost += CGMerchantInfo::GetRepairCost(item);
         }
     }
@@ -949,7 +949,7 @@ static int32_t Script_RepairAllItems(lua_State* L) {
     for (uint32_t i = BACKPACK_FIRST; i <= BACKPACK_LAST; i++) {
         CGItem_C* item = bag->GetItemPointer(i);
 
-        if (item && (item->m_obj->m_type & TYPE_ITEM) && !(item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED) && item->m_item->m_itemFieldMaxdurability) {
+        if (item && item->IsA(TYPE_ITEM) && !(item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED) && item->m_item->m_itemFieldMaxdurability) {
             cost += CGMerchantInfo::GetRepairCost(item);
         }
     }
@@ -966,7 +966,7 @@ static int32_t Script_RepairAllItems(lua_State* L) {
         for (uint32_t j = 0; j < static_cast<uint32_t>(containerBag->m_numSlots); j++) {
             CGItem_C* item = containerBag->GetItemPointer(j);
 
-            if (item && (item->m_obj->m_type & TYPE_ITEM) && !(item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED) && item->m_item->m_itemFieldMaxdurability) {
+            if (item && item->IsA(TYPE_ITEM) && !(item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_WRAPPED) && item->m_item->m_itemFieldMaxdurability) {
                 cost += CGMerchantInfo::GetRepairCost(item);
             }
         }

@@ -1421,7 +1421,7 @@ int32_t CGMinimapFrame::ObjectEnumProc(WOWGUID guid, void* param) {
                         return 1;
                     }
 
-                    if (unit->m_obj->m_type & TYPE_PLAYER) {
+                    if (unit->IsA(TYPE_PLAYER)) {
                         if (player->CanAttack(unit)) {
                             type = MINIMAP_PLAYER_HOSTILE;
                         } else {

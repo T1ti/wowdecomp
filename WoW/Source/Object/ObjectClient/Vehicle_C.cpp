@@ -212,7 +212,7 @@ int32_t CVehicle_C::GetVirtualSeatCount() const {
         CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(*passenger->m_ownerGuid, TYPE_UNIT, __FILE__, __LINE__));
         CVehicle_C* vehicle = unit->m_vehicle;
 
-        if (vehicle && vehicle->m_vehicleRec && !(unit->m_obj->m_type & TYPE_PLAYER)) {
+        if (vehicle && vehicle->m_vehicleRec && !unit->IsA(TYPE_PLAYER)) {
             count += vehicle->GetVirtualSeatCount() - 1;
         }
     }
@@ -233,7 +233,7 @@ int32_t CVehicle_C::GetVehicleAndSeatFromVirtualSeatsRemaining(int32_t& remainin
         CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(*passenger->m_ownerGuid, TYPE_UNIT, __FILE__, __LINE__));
         CVehicle_C* unitVehicle = unit->m_vehicle;
 
-        if (unitVehicle && unitVehicle->m_vehicleRec && !(unit->m_obj->m_type & TYPE_PLAYER)) {
+        if (unitVehicle && unitVehicle->m_vehicleRec && !unit->IsA(TYPE_PLAYER)) {
             seatUnits[static_cast<uint8_t>(unit->m_movementData.m_transportSeat)] = unit;
         }
     }

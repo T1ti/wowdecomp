@@ -566,7 +566,7 @@ void RenderPortraitTexture(CSimpleTexture* texture, CGUnit_C* unit) {
         return;
     }
 
-    if (unit->m_obj->m_type & TYPE_PLAYER) {
+    if (unit->IsA(TYPE_PLAYER)) {
         WOWGUID guid = unit->m_obj->m_guid;
         PLAYERPORTRAIT* portrait = s_playerPortraits.Ptr(guid.GetLow(), CHashKeyGUID(guid.m_guid));
 
@@ -691,7 +691,7 @@ void RenderPortraitTexture(CSimpleTexture* texture, CGUnit_C* unit) {
 
     PORTRAITCACHE* cache;
 
-    if (unit->m_obj->m_type & TYPE_PLAYER) {
+    if (unit->IsA(TYPE_PLAYER)) {
         WOWGUID guid = unit->m_obj->m_guid;
         PLAYERPORTRAIT* portrait = s_playerPortraits.Ptr(guid.GetLow(), CHashKeyGUID(guid.m_guid));
 
@@ -860,7 +860,7 @@ void RenderPortraitTexture(CSimpleTexture* texture, CGUnit_C* unit) {
     model->Release();
     scene->Release();
 
-    if (unit->m_obj->m_type & TYPE_PLAYER) {
+    if (unit->IsA(TYPE_PLAYER)) {
         PortraitCachePurge(&s_playerPortraitCache, 40, 0);
     } else {
         PortraitCachePurge(&s_unitPortraitCache, 8, 0);

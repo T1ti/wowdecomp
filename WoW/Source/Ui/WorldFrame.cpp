@@ -449,7 +449,7 @@ void CGWorldFrame::SetCameraTarget(CGObject_C* target, int32_t freeLook) {
 
     this->m_camera->SetTarget(target, freeLook);
 
-    if (target && (target->m_obj->m_type & TYPE_UNIT)) {
+    if (target && target->IsA(TYPE_UNIT)) {
         static_cast<CGUnit_C*>(target)->OnVehicleCameraPossiblyNeeded();
     }
 }
@@ -741,12 +741,12 @@ void __stdcall CGWorldFrame::CursorTrackUnit(CGUnit_C* unit) {
         return;
     }
 
-    if ((unit->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_SKINNABLE) && CGSpellBook::GetSkinningSpell(unit) && !((unit->m_obj->m_type & TYPE_PLAYER) && player->CanAssist(unit, false))) {
+    if ((unit->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_SKINNABLE) && CGSpellBook::GetSkinningSpell(unit) && !(unit->IsA(TYPE_PLAYER) && player->CanAssist(unit, false))) {
         float minRange;
         float maxRange;
         Spell_C::GetSpellRange(player, CGSpellBook::GetSkinningSpell(unit), &minRange, &maxRange, unit);
 
-        if (unit->m_obj->m_type & TYPE_PLAYER) {
+        if (unit->IsA(TYPE_PLAYER)) {
             if (maxRange * maxRange < distance) {
                 CursorSetMode(s_skinCursorModesUnable[player->GetPVPFactionIndex()]);
             } else {
@@ -1027,7 +1027,7 @@ uint64_t CGWorldFrame::FindClosestModel(const C3Vector& start, const C3Vector& e
         if (object && this->IsLegalSelection(object, flags) && (object->CanHighlight() || allowsTerrain)) {
             record->object = object;
 
-            if ((object->m_obj->m_type & TYPE_UNIT) && static_cast<CGUnit_C*>(object)->IsLowPrioritySelection(time)) {
+            if (object->IsA(TYPE_UNIT) && static_cast<CGUnit_C*>(object)->IsLowPrioritySelection(time)) {
                 lowPriority.LinkToTail(record);
             } else {
                 this->AddObjectToHitTestList(record, flags);
@@ -1462,7 +1462,7 @@ static int32_t ObjectCollisionProc(WOWGUID* param64, uintptr_t param, World::Obj
     STORM_ASSERT(data);
     CGObject_C* object = ClntObjMgrObjectPtr(*param64, TYPE_OBJECT, __FILE__, __LINE__);
 
-    if (!object || !object->IsCollidable(flags) || !(object->m_obj->m_type & TYPE_GAMEOBJECT)) {
+    if (!object || !object->IsCollidable(flags) || !object->IsA(TYPE_GAMEOBJECT)) {
         return 0;
     }
 
@@ -1517,7 +1517,7 @@ static int32_t UnitPostAnimateProc(WOWGUID guid, void* param) {
     STORM_ASSERT(pWorldFrame);
     CGObject_C* object = ClntObjMgrObjectPtr(guid, TYPE_OBJECT, __FILE__, __LINE__);
 
-    if (object && (object->m_obj->m_type & TYPE_UNIT)) {
+    if (object && object->IsA(TYPE_UNIT)) {
         static_cast<CGUnit_C*>(object)->PostAnimate(pWorldFrame);
     }
 
@@ -1652,7 +1652,7 @@ void CGWorldFrame::UpdateObject(CGObject_C* object, uint32_t status) {
         return;
     }
 
-    if ((object->m_obj->m_type & (TYPE_UNIT | TYPE_GAMEOBJECT | TYPE_CORPSE)) && visible && !(object->m_modelFlags & OBJECT_MODEL_FLAGS::OBJECT_MODEL_FLAG_DISABLE_PENDING)) {
+    if (object->IsA(TYPE_UNIT | TYPE_GAMEOBJECT | TYPE_CORPSE) && visible && !(object->m_modelFlags & OBJECT_MODEL_FLAGS::OBJECT_MODEL_FLAG_DISABLE_PENDING)) {
         CModelRecord* record;
 
         if (this->m_freeModelList.IsEmpty()) {
@@ -2070,7 +2070,7 @@ void CGWorldFrame::OnWorldUpdate() {
             // STATIC: 0x00B743B8
             static C3Vector s_listenerUp = C3Vector(0.0f, 0.0f, 1.0f);
 
-            C3Vector facing = (focus->m_obj->m_type & TYPE_UNIT) ? GetFacingVector(focus) : this->m_camera->Forward();
+            C3Vector facing = focus->IsA(TYPE_UNIT) ? GetFacingVector(focus) : this->m_camera->Forward();
 
             // STATIC: 0x00B743B4
             static CVar* s_listenerBackDist = CVar::Lookup("Sound_ListenerBackDist");

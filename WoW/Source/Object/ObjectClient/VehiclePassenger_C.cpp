@@ -670,7 +670,7 @@ C3Vector CVehiclePassenger_C::ComputeStartWorldPosition(const C3Vector& offset, 
     CGObject_C* relative = ClntObjMgrObjectPtr(this->m_startRelativeGuid, TYPE_OBJECT, __FILE__, __LINE__);
 
     if (relative) {
-        if (relative->m_obj->m_type & TYPE_UNIT) {
+        if (relative->IsA(TYPE_UNIT)) {
             C3Vector position = static_cast<CGUnit_C*>(relative)->BuildSmoothPosition();
             return C3Vector(offset.x + position.x, position.y + offset.y, position.z + offset.z);
         }
@@ -893,7 +893,7 @@ void CVehiclePassenger_C::Init(CGUnit_C* unit) {
         return;
     }
 
-    if (!(unit->m_obj->m_type & TYPE_PLAYER)) {
+    if (!unit->IsA(TYPE_PLAYER)) {
         return;
     }
 
@@ -1659,7 +1659,7 @@ void CVehiclePassenger_C::ComputeEndValues(CGUnit_C* vehicle, VehicleSeatRec* se
     CGObject_C* relative = ClntObjMgrObjectPtr(this->m_startRelativeGuid, TYPE_OBJECT, __FILE__, __LINE__);
 
     if (relative) {
-        if (relative->m_obj->m_type & TYPE_UNIT) {
+        if (relative->IsA(TYPE_UNIT)) {
             C3Vector position = static_cast<CGUnit_C*>(relative)->BuildSmoothPosition();
             this->m_startModelOffset = C3Vector(this->m_startModelPosition.x - position.x, this->m_startModelPosition.y - position.y, this->m_startModelPosition.z - position.z);
             this->m_startOffset = C3Vector(this->m_startPosition.x - position.x, this->m_startPosition.y - position.y, this->m_startPosition.z - position.z);

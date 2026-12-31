@@ -1939,7 +1939,7 @@ int32_t CGTooltip::SetUnit(const WOWGUID& guid, BOOL showHealth, const WOWGUID& 
 
         this->AddLine(title, nullptr, titleColor, titleColor, 0);
 
-        if (unit->m_obj->m_type & TYPE_PLAYER) {
+        if (unit->IsA(TYPE_PLAYER)) {
             uint32_t guildId = static_cast<CGPlayer_C*>(unit)->m_player->playerGuildid;
 
             if (guildId) {
@@ -1978,7 +1978,7 @@ int32_t CGTooltip::SetUnit(const WOWGUID& guid, BOOL showHealth, const WOWGUID& 
     }
 
     if (!subName) {
-        if (unit && !(unit->m_obj->m_type & TYPE_PLAYER)) {
+        if (unit && !unit->IsA(TYPE_PLAYER)) {
             subName = unit->GetUnitTitle();
         } else if (creature) {
             subName = creature->m_subName;
@@ -2020,7 +2020,7 @@ int32_t CGTooltip::SetUnit(const WOWGUID& guid, BOOL showHealth, const WOWGUID& 
         }
 
         if (unit->GetCreatureType() == CREATURE_TYPE_NOT_SPECIFIED || activePlayer) {
-            if (activePlayer && unit->IsHatedTowards(activePlayer) && static_cast<int32_t>(activePlayer->m_unit->unitFieldLevel) <= unitLevel - 10) {
+            if (activePlayer && unit->IsEnemy(activePlayer) && static_cast<int32_t>(activePlayer->m_unit->unitFieldLevel) <= unitLevel - 10) {
                 showLevel = 0;
             }
         }
@@ -2063,7 +2063,7 @@ int32_t CGTooltip::SetUnit(const WOWGUID& guid, BOOL showHealth, const WOWGUID& 
 
     if (dead) {
         SStrCopy(className, FrameScript_GetText("CORPSE", -1, GENDER_NOT_APPLICABLE), sizeof(className));
-    } else if ((unit && (unit->m_obj->m_type & TYPE_PLAYER)) || name) {
+    } else if ((unit && unit->IsA(TYPE_PLAYER)) || name) {
         const char* raceName = CGUnit_C::GetDisplayRaceName(unit, name);
         const char* classNameText = CGUnit_C::GetDisplayClassName(unit, name);
 
@@ -2080,7 +2080,7 @@ int32_t CGTooltip::SetUnit(const WOWGUID& guid, BOOL showHealth, const WOWGUID& 
     if (unit) {
         classification = unit->IsBossMob() ? "BOSS" : s_classificationTokens[unit->GetCreatureClassification()];
 
-        if (unit->m_obj->m_type & TYPE_PLAYER) {
+        if (unit->IsA(TYPE_PLAYER)) {
             SStrCopy(type, FrameScript_GetText("PLAYER", -1, GENDER_NOT_APPLICABLE), sizeof(type));
         } else if (name) {
             SStrCopy(type, FrameScript_GetText("PLAYER", -1, GENDER_NOT_APPLICABLE), sizeof(type));
@@ -2151,11 +2151,11 @@ int32_t CGTooltip::SetUnit(const WOWGUID& guid, BOOL showHealth, const WOWGUID& 
     }
 
     if (unit) {
-        if (((unit->m_obj->m_type & TYPE_PLAYER) && (static_cast<CGPlayer_C*>(unit)->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_CONTESTED_PVP)) || (unit->m_unit->pvpFlags & UNIT_PVP_FLAG_PVP)) {
+        if ((unit->IsA(TYPE_PLAYER) && (static_cast<CGPlayer_C*>(unit)->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_CONTESTED_PVP)) || (unit->m_unit->pvpFlags & UNIT_PVP_FLAG_PVP)) {
             this->AddLine(FrameScript_GetText("PVP_ENABLED", -1, GENDER_NOT_APPLICABLE), nullptr, textColor, textColor, 0);
         }
 
-        if (unit->m_unit->unitFieldHealth <= 0 && (unit->m_obj->m_type & TYPE_PLAYER) && activePlayer && activePlayer->CanAssist(unit, false)) {
+        if (unit->m_unit->unitFieldHealth <= 0 && unit->IsA(TYPE_PLAYER) && activePlayer && activePlayer->CanAssist(unit, false)) {
             this->AddLine(FrameScript_GetText("RESURRECTABLE", -1, GENDER_NOT_APPLICABLE), nullptr, greenColor, greenColor, 0);
         }
 
@@ -2163,7 +2163,7 @@ int32_t CGTooltip::SetUnit(const WOWGUID& guid, BOOL showHealth, const WOWGUID& 
             this->AddEmpathyText(unit, line, sizeof(line));
         }
 
-        if ((unit->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_SKINNABLE) && !(unit->m_obj->m_type & TYPE_PLAYER)) {
+        if ((unit->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_SKINNABLE) && !unit->IsA(TYPE_PLAYER)) {
             this->AddSkinnableText(unit, line, sizeof(line));
         }
     }

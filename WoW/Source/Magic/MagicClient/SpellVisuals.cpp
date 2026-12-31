@@ -112,7 +112,7 @@ C3Vector LightningObject::GetImpactPosition(CGUnit_C* unit, uint32_t spellId) {
     }
 
     SpellVisualRec buffer;
-    const SpellVisualRec* visual = (unit->m_obj->m_type & TYPE_UNIT) ? unit->GetAppropriateSpellVisual(&spell, buffer, 0, 0) : GetSpellVisual(&spell);
+    const SpellVisualRec* visual = unit->IsA(TYPE_UNIT) ? unit->GetAppropriateSpellVisual(&spell, buffer, 0, 0) : GetSpellVisual(&spell);
     int32_t raw = visual->m_flags & SPELL_VISUAL_FLAG_RAW_ATTACHMENT_IDS;
 
     if (model->IsLoaded(0, 0) && (model->m_runtimeFlags & M2_FLAGS::M2_WORLD_TRANSFORM_VALID) && unit->HasAttachmentForEffect(visual->m_missileDestinationAttachment, raw)) {
@@ -152,8 +152,8 @@ bool LightningObject::Tick(uint32_t currentTime) {
 
         CGObject_C* source = static_cast<CGObject_C*>(ClntObjMgrObjectPtr(WOWGUID{ this->targets[bolt.source] }, TYPE_OBJECT, __FILE__, __LINE__));
         CGObject_C* target = static_cast<CGObject_C*>(ClntObjMgrObjectPtr(WOWGUID{ this->targets[bolt.target] }, TYPE_OBJECT, __FILE__, __LINE__));
-        CGUnit_C* sourceUnit = source && (source->m_obj->m_type & TYPE_UNIT) ? static_cast<CGUnit_C*>(source) : nullptr;
-        CGUnit_C* targetUnit = target && (target->m_obj->m_type & TYPE_UNIT) ? static_cast<CGUnit_C*>(target) : nullptr;
+        CGUnit_C* sourceUnit = source && source->IsA(TYPE_UNIT) ? static_cast<CGUnit_C*>(source) : nullptr;
+        CGUnit_C* targetUnit = target && target->IsA(TYPE_UNIT) ? static_cast<CGUnit_C*>(target) : nullptr;
 
         if ((this->flags & LightningObject::LIGHTNING_FLAGS::FLAG_PERSISTENT) || (currentTime >= bolt.startTime && currentTime < bolt.endTime)) {
             C3Vector sourcePos(0.0f, 0.0f, 0.0f);

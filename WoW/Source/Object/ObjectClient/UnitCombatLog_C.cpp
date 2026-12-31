@@ -692,13 +692,13 @@ uint32_t GetCombatLogFlags(const WOWGUID& guid) {
     CGUnit_C* unit = nullptr;
 
     if (object) {
-        if (object->m_obj->m_type & TYPE_UNIT) {
+        if (object->IsA(TYPE_UNIT)) {
             unit = static_cast<CGUnit_C*>(object);
 
             if (unit->GetOwnerGUID()->m_guid) {
                 owner = *unit->GetOwnerGUID();
             }
-        } else if (object->m_obj->m_type & TYPE_GAMEOBJECT) {
+        } else if (object->IsA(TYPE_GAMEOBJECT)) {
             owner = static_cast<CGGameObject_C*>(object)->m_gameObject->m_createdBy;
         }
 

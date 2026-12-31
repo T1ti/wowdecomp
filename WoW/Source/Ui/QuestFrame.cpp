@@ -253,7 +253,7 @@ void CGQuestInfo::SetState(WOWGUID npc, WOWGUID inform, QUEST_STATE state, const
 
     CGObject_C* object = ClntObjMgrObjectPtr(npc, TYPE_OBJECT, __FILE__, __LINE__);
 
-    if (!object || !(object->m_obj->m_type & (TYPE_ITEM | TYPE_UNIT | TYPE_GAMEOBJECT))) {
+    if (!object || !object->IsA(TYPE_ITEM | TYPE_UNIT | TYPE_GAMEOBJECT)) {
         return;
     }
 
@@ -294,7 +294,7 @@ void CGQuestInfo::SetState(WOWGUID npc, WOWGUID inform, QUEST_STATE state, const
     CGQuestInfo::m_currentQuest = questId;
     CGQuestInfo::m_startQuestCheat = startCheat;
 
-    if (!(object->m_obj->m_type & TYPE_GAMEOBJECT) || npc != CGGameUI::m_interactTarget) {
+    if (!object->IsA(TYPE_GAMEOBJECT) || npc != CGGameUI::m_interactTarget) {
         CGGameUI::SetInteractTarget(npc);
     }
 
@@ -791,7 +791,7 @@ void CGQuestInfo::DeclineQuest() {
         return;
     }
 
-    if ((object->m_obj->m_type & TYPE_UNIT) && (static_cast<CGUnit_C*>(object)->m_unit->unitNpcFlags & UNIT_NPC_FLAGS::UNIT_NPC_FLAG_GOSSIP) && ClntObjMgrGetActivePlayerObj()) {
+    if (object->IsA(TYPE_UNIT) && (static_cast<CGUnit_C*>(object)->m_unit->unitNpcFlags & UNIT_NPC_FLAGS::UNIT_NPC_FLAG_GOSSIP) && ClntObjMgrGetActivePlayerObj()) {
         CGPlayer_C::TalkToGossip(CGQuestInfo::m_npc);
         CGQuestInfo::m_responseSent = 1;
         return;
@@ -1300,7 +1300,7 @@ static int32_t Script_GetQuestBackgroundMaterial(lua_State* L) {
         int32_t material = 0;
         bool found = false;
 
-        if (object->m_obj->m_type & TYPE_ITEM) {
+        if (object->IsA(TYPE_ITEM)) {
             WOWGUID none = { 0 };
             ItemStats_C* stats = g_itemDBCache.GetRecord(object->m_obj->m_entryID, none, nullptr, nullptr, false);
 
@@ -1308,7 +1308,7 @@ static int32_t Script_GetQuestBackgroundMaterial(lua_State* L) {
                 material = stats->m_pageMaterial;
                 found = true;
             }
-        } else if (object->m_obj->m_type & TYPE_GAMEOBJECT) {
+        } else if (object->IsA(TYPE_GAMEOBJECT)) {
             material = static_cast<CGGameObject_C*>(object)->GetPageTextMaterial();
             found = true;
         }

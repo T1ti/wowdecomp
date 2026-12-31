@@ -351,7 +351,7 @@ void CGCommentator::OnUpdate(float elapsed) {
 
         C3Vector target = follow->GetPosition();
 
-        if (follow->m_obj->m_type & TYPE_PLAYER) {
+        if (follow->IsA(TYPE_PLAYER)) {
             target.z = static_cast<CGUnit_C*>(follow)->m_movementData.m_collisionHeight * 0.75f + this->m_targetHeightOffset + target.z;
         } else {
             target.z = this->m_targetHeightOffset + target.z + 1.5f;
@@ -400,7 +400,7 @@ void CGCommentator::OnUpdate(float elapsed) {
             C3Vector target = lookAt->GetPosition();
             float z;
 
-            if (lookAt->m_obj->m_type & TYPE_PLAYER) {
+            if (lookAt->IsA(TYPE_PLAYER)) {
                 z = static_cast<CGUnit_C*>(lookAt)->m_movementData.m_collisionHeight * 0.75f + this->m_targetHeightOffset + target.z;
             } else {
                 z = this->m_targetHeightOffset + target.z + 1.5f;
@@ -937,7 +937,7 @@ static int32_t Script_CommentatorSetBattlemaster(lua_State* L) {
 
     CGObject_C* object = ClntObjMgrObjectPtr(target, TYPE_OBJECT, __FILE__, __LINE__);
 
-    if (!object || !(object->m_obj->m_type & TYPE_UNIT)) {
+    if (!object || !object->IsA(TYPE_UNIT)) {
         luaL_error(L, "Targeted unit is not a Battlemaster.");
         return 0;
     }
@@ -1498,7 +1498,7 @@ static int32_t Script_CommentatorAddPlayer(lua_State* L) {
 
     CGObject_C* target = ClntObjMgrObjectPtr(player->m_unit->unitFieldTarget, TYPE_OBJECT, __FILE__, __LINE__);
 
-    if (!target || !(target->m_obj->m_type & TYPE_PLAYER)) {
+    if (!target || !target->IsA(TYPE_PLAYER)) {
         luaL_error(L, "Must target a player.");
         return 0;
     }

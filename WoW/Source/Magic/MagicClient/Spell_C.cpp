@@ -433,7 +433,7 @@ int32_t Spell_C_GetPowerCost(const SpellRec* srec, const CGUnit_C* unit) {
         cost = (flat + base) * pct / SPELL_PERCENT_BASE;
     }
 
-    if (!(unit->m_obj->m_type & TYPE_PLAYER) && (srec->m_attributes & SPELL_ATTR0::SPELL_ATTR0_SCALES_WITH_CREATURE_LEVEL) && srec->m_spellLevel) {
+    if (!unit->IsA(TYPE_PLAYER) && (srec->m_attributes & SPELL_ATTR0::SPELL_ATTR0_SCALES_WITH_CREATURE_LEVEL) && srec->m_spellLevel) {
         float spellLevelValue = GetGameTableValue(GAME_TABLE_NPC_MANA_COST_SCALER, srec->m_spellLevel - 1, 0);
         float unitLevelValue = GetGameTableValue(GAME_TABLE_NPC_MANA_COST_SCALER, unit->m_unit->unitFieldLevel - 1, 0);
 
@@ -442,7 +442,7 @@ int32_t Spell_C_GetPowerCost(const SpellRec* srec, const CGUnit_C* unit) {
         }
     }
 
-    if ((unit->m_obj->m_type & TYPE_PLAYER) && Spell_C_HasEffect(srec, SPELL_EFFECT_CAST_BUTTON)) {
+    if (unit->IsA(TYPE_PLAYER) && Spell_C_HasEffect(srec, SPELL_EFFECT_CAST_BUTTON)) {
         for (uint32_t i = 0; i < sizeof(srec->m_effect) / sizeof(srec->m_effect[0]); i++) {
             if (srec->m_effect[i] != SPELL_EFFECT_CAST_BUTTON) {
                 continue;
@@ -906,7 +906,7 @@ bool PendingSpellCast::IsCharmedUnitCast() const {
 // VERIFY: 03fbbea4 auto
 // OFFSET: 0x007FEC00
 void ClearSpellCastState(CGUnit_C* unit, PendingSpellCast* cast, const SpellRec* spell) {
-    unit->ClearCastingSpell(unit->m_castSpellId, unit->m_unit->unitChannelSpell == 0, true);
+    unit->ClearCastingSpell(unit->GetCastingSpell(), unit->m_unit->unitChannelSpell == 0, true);
     unit->ClearEffectKit(cast->m_data.m_spellId, SPELL_VISUAL_KIT_PRECAST, 0, 0, 0);
     const SpellVisualRec* visual = GetSpellVisual(spell);
 
@@ -988,7 +988,7 @@ void StartSpellCastVisuals(CGUnit_C* unit, PendingSpellCast* cast, const SpellRe
     }
 
     cast->m_hidden = hidden;
-    PendingSpellCast* current = GetPendingSpellCast(unit->m_castCount, unit->m_castSpellId, unit->m_obj->m_guid);
+    PendingSpellCast* current = GetPendingSpellCast(unit->GetCastingCastID(), unit->GetCastingSpell(), unit->m_obj->m_guid);
 
     if (current && current->m_hidden) {
         if (!hidden) {
@@ -1002,7 +1002,7 @@ void StartSpellCastVisuals(CGUnit_C* unit, PendingSpellCast* cast, const SpellRe
         CGTradeSkillInfo::CommitPendingRecast(cast->m_data.m_spellId);
     }
 
-    if (!unit->m_castSpellId && !cast->m_isTrajectoryCast) {
+    if (!unit->GetCastingSpell() && !cast->m_isTrajectoryCast) {
         unit->SetCastingSpell(cast->m_data.m_castCount, cast->m_data.m_spellId);
         SpellVisualsHandleCastStart(unit, &cast->m_data, spell);
     }
@@ -1021,7 +1021,7 @@ void StartSpellCastVisuals(CGUnit_C* unit, PendingSpellCast* cast, const SpellRe
         }
 
         if (showCastBar) {
-            if (cast->m_data.m_spellId != unit->m_castSpellId) {
+            if (cast->m_data.m_spellId != unit->GetCastingSpell()) {
                 ClearSpellCastState(unit, cast, spell);
                 unit->SetCastingSpell(cast->m_data.m_castCount, cast->m_data.m_spellId);
                 SpellVisualsHandleCastStart(unit, &cast->m_data, spell);
@@ -1327,9 +1327,9 @@ void HandleSpellFailedOrGo(CGUnit_C* unit, PendingSpellCast* cast, const SpellRe
         }
     }
 
-    uint8_t castCount = unit->m_castCount;
+    uint8_t castCount = unit->GetCastingCastID();
 
-    if (cast->m_data.m_castCount == castCount && cast->m_data.m_spellId == unit->m_castSpellId) {
+    if (cast->m_data.m_castCount == castCount && cast->m_data.m_spellId == unit->GetCastingSpell()) {
         ClearSpellCastState(unit, cast, spell);
     }
 
@@ -1412,7 +1412,7 @@ void FinishPendingSpellCast(PendingSpellCast* cast, const SpellRec* spell, CGUni
 bool Spell_C_HasCooldownOnEvent(const SpellRec* spell, WOWGUID guid) {
     CGItem_C* item = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(guid, TYPE_OBJECT, __FILE__, __LINE__));
 
-    if (item && (item->m_obj->m_type & TYPE_ITEM)) {
+    if (item && item->IsA(TYPE_ITEM)) {
         CGUnit_C* owner = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(item->m_item->m_itemFieldOwner, TYPE_UNIT, __FILE__, __LINE__));
         ItemStats_C* stats = g_itemDBCache.GetRecord(item->m_obj->m_entryID, WOWGUID{ 0 }, nullptr, nullptr, false);
         int32_t slot = item->GetOnUseSlot();
@@ -2027,7 +2027,7 @@ void PendingSpellCast::OnSpellGo(CDataStore* msg) {
     }
 
     CGObject_C* castObject = ClntObjMgrObjectPtr(castItem, TYPE_OBJECT, __FILE__, __LINE__);
-    WOWGUID source = castObject && (castObject->m_obj->m_type & (TYPE_UNIT | TYPE_GAMEOBJECT)) ? castItem : caster;
+    WOWGUID source = castObject && castObject->IsA(TYPE_UNIT | TYPE_GAMEOBJECT) ? castItem : caster;
 
     if (!hidden || (spell.m_attributesExG & SPELL_ATTR7::SPELL_ATTR7_ALWAYS_CAST_LOG)) {
         UnitCombatLogCastGo(caster, this->m_data.m_objectTarget, spellId);
@@ -2291,7 +2291,7 @@ void PendingSpellCast::OnSpellGo(CDataStore* msg) {
                 for (uint32_t j = 0; j < NUM_LOCK_KEYS && action < 0; j++) {
                     switch (lock->m_type[j]) {
                         case LOCK_KEY_ITEM:
-                            if ((castObject->m_obj->m_type & TYPE_ITEM) && castObject->m_obj->m_entryID == lock->m_Index[j]) {
+                            if (castObject->IsA(TYPE_ITEM) && castObject->m_obj->m_entryID == lock->m_Index[j]) {
                                 action = lock->m_Action[j];
                             }
 
@@ -2612,7 +2612,7 @@ bool Spell_C_CanTargetCorpse(const CGCorpse_C* corpse) {
 // VERIFY: f486f02f manual
 // OFFSET: 0x007FFF20
 bool Spell_C_CanTargetObject(const CGGameObject_C* object) {
-    return (s_needTargets & SPELL_TARGET_TYPE::TARGET_FLAG_GAMEOBJECT_MASK) && (object->m_obj->m_type & TYPE_GAMEOBJECT) && object->IsValidTargetForSpell(s_targetingSpell->m_data.m_castItem, s_targetingSpell->m_data.m_spellId);
+    return (s_needTargets & SPELL_TARGET_TYPE::TARGET_FLAG_GAMEOBJECT_MASK) && object->IsA(TYPE_GAMEOBJECT) && object->IsValidTargetForSpell(s_targetingSpell->m_data.m_castItem, s_targetingSpell->m_data.m_spellId);
 }
 
 // VERIFY: 6491424d auto
@@ -2730,7 +2730,7 @@ void Spell_C_GetMinMaxRange(CGUnit_C* caster, const SpellRec* spell, float* minR
 
     int32_t friendly;
 
-    if (target && (target->m_obj->m_type & TYPE_UNIT)) {
+    if (target && target->IsA(TYPE_UNIT)) {
         friendly = caster->CanAssist(static_cast<CGUnit_C*>(target), false);
     } else {
         friendly = SpellRec::IsHelpfulOrHarmful(spell) == SPELL_DISPOSITION_HELPFUL;
@@ -2837,13 +2837,13 @@ bool Spell_C::HandleSpriteRay(const WOWGUID& guid, bool checkRange) {
 
             if ((needTargets & SPELL_TARGET_TYPE::TARGET_FLAG_UNIT) && (!(unit->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_IMMUNE_TO_PC) || (spell.m_attributesExC & SPELL_ATTR3::SPELL_ATTR3_IGNORE_CASTER_AND_TARGET_RESTRICTIONS) || (spell.m_attributesExE & SPELL_ATTR5::SPELL_ATTR5_IGNORE_TARGET_REQUIREMENTS))) {
                 valid = true;
-            } else if ((needTargets & SPELL_TARGET_TYPE::TARGET_FLAG_CORPSE_ALLY) && data->unitFieldHealth <= 0 && ((unit->m_obj->m_type & TYPE_PLAYER) || data->unitFieldPetnumber)) {
+            } else if ((needTargets & SPELL_TARGET_TYPE::TARGET_FLAG_CORPSE_ALLY) && data->unitFieldHealth <= 0 && (unit->IsA(TYPE_PLAYER) || data->unitFieldPetnumber)) {
                 if (!caster->CanAssist(unit, false)) {
                     return false;
                 }
 
                 valid = true;
-            } else if ((needTargets & SPELL_TARGET_TYPE::TARGET_FLAG_CORPSE_ENEMY) && data->unitFieldHealth <= 0 && (unit->m_obj->m_type & TYPE_PLAYER)) {
+            } else if ((needTargets & SPELL_TARGET_TYPE::TARGET_FLAG_CORPSE_ENEMY) && data->unitFieldHealth <= 0 && unit->IsA(TYPE_PLAYER)) {
                 if (caster->CanAssist(unit, false)) {
                     return false;
                 }
@@ -3641,7 +3641,7 @@ void SpellRec::GetMinRange(const SpellRec* spell, float* range) {
 // VERIFY: 823383e2 manual
 // OFFSET: 0x007FF480
 void Spell_C_GetMinMaxRange(CGUnit_C* caster, const SpellRec* spell, float* minRange, float* maxRange, int32_t friendly, CGObject_C* target) {
-    CGUnit_C* targetUnit = target && (target->m_obj->m_type & TYPE_UNIT) ? static_cast<CGUnit_C*>(target) : nullptr;
+    CGUnit_C* targetUnit = target && target->IsA(TYPE_UNIT) ? static_cast<CGUnit_C*>(target) : nullptr;
 
     if (spell->m_attributes & (SPELL_ATTR0::SPELL_ATTR0_ON_NEXT_SWING_NO_DAMAGE | SPELL_ATTR0::SPELL_ATTR0_ON_NEXT_SWING)) {
         *maxRange = SPELL_NEXT_SWING_MAX_RANGE;
@@ -3681,7 +3681,7 @@ void Spell_C_GetMinMaxRange(CGUnit_C* caster, const SpellRec* spell, float* minR
 
             *maxRange = rec->m_rangeMax[friendly];
 
-            if (target && (target->m_obj->m_type & (TYPE_UNIT | TYPE_CORPSE))) {
+            if (target && target->IsA(TYPE_UNIT | TYPE_CORPSE)) {
                 bonus = caster->m_unit->unitFieldCombatreach + (targetUnit ? targetUnit : caster)->m_unit->unitFieldCombatreach;
 
                 if (*minRange != 0.0f && !(rec->m_flags & SPELL_RANGE_FLAG_RANGED)) {
@@ -3690,12 +3690,12 @@ void Spell_C_GetMinMaxRange(CGUnit_C* caster, const SpellRec* spell, float* minR
             }
         }
 
-        if (targetUnit && (caster->m_movement->m_flags & (MOVEMENTFLAG_STRAFE_MASK | MOVEMENTFLAG_FORWARD | MOVEMENTFLAG_FALLING)) && (targetUnit->m_movement->m_flags & (MOVEMENTFLAG_STRAFE_MASK | MOVEMENTFLAG_FORWARD | MOVEMENTFLAG_FALLING)) && !caster->IsRunning() && !targetUnit->IsRunning() && ((rec->m_flags & SPELL_RANGE_FLAG_MELEE) || (targetUnit->m_obj->m_type & TYPE_PLAYER))) {
+        if (targetUnit && (caster->m_movement->m_flags & (MOVEMENTFLAG_STRAFE_MASK | MOVEMENTFLAG_FORWARD | MOVEMENTFLAG_FALLING)) && (targetUnit->m_movement->m_flags & (MOVEMENTFLAG_STRAFE_MASK | MOVEMENTFLAG_FORWARD | MOVEMENTFLAG_FALLING)) && !caster->IsRunning() && !targetUnit->IsRunning() && ((rec->m_flags & SPELL_RANGE_FLAG_MELEE) || targetUnit->IsA(TYPE_PLAYER))) {
             bonus += MELEE_MOVING_TARGET_BONUS;
         }
     }
 
-    if ((spell->m_attributes & SPELL_ATTR0::SPELL_ATTR0_USES_RANGED_SLOT) && (caster->m_obj->m_type & TYPE_PLAYER)) {
+    if ((spell->m_attributes & SPELL_ATTR0::SPELL_ATTR0_USES_RANGED_SLOT) && caster->IsA(TYPE_PLAYER)) {
         CGPlayer_C* player = static_cast<CGPlayer_C*>(caster);
         CGItem_C* item = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(WOWGUID{ player->m_bag.GetItemGuid(INVSLOT_RANGED) }, TYPE_ITEM, __FILE__, __LINE__));
 
@@ -4886,7 +4886,7 @@ int32_t Packet_SMSG_SPELL_UPDATE_CHAIN_TARGETS(void* param, NETMESSAGE msgId, ui
 static int32_t UnitOnRemoteMissileTrajectoryCollision(WOWGUID guid, void* param) {
     CGObject_C* object = ClntObjMgrObjectPtr(guid, TYPE_OBJECT, __FILE__, __LINE__);
 
-    if (object && (object->m_obj->m_type & TYPE_UNIT)) {
+    if (object && object->IsA(TYPE_UNIT)) {
         static_cast<CGUnit_C*>(object)->OnRemoteMissileTrajectoryCollision(static_cast<MissileCollisionData*>(param));
     }
 
@@ -5097,7 +5097,7 @@ int32_t Packet_SMSG_SPELL_DELAYED(void* param, NETMESSAGE msgId, uint32_t time, 
         if (g_spellDB.GetRecord(unit->m_castingSpellId, &spell)) {
             if ((spell.m_attributesExD & SPELL_ATTR4::SPELL_ATTR4_FORCE_DISPLAY_CASTBAR) || (!(spell.m_attributes & SPELL_ATTR0::SPELL_ATTR0_USES_RANGED_SLOT) && (unit->IsActivePlayer() || (!(spell.m_attributes & (SPELL_ATTR0::SPELL_ATTR0_DO_NOT_DISPLAY_SPELLBOOK_AURA_ICON_COMBAT_LOG | SPELL_ATTR0::SPELL_ATTR0_DO_NOT_LOG)) && !(spell.m_attributesExD & SPELL_ATTR4::SPELL_ATTR4_NO_CAST_LOG))))) {
                 unit->DelayCast(delay);
-                Script_SendUnitSpellSignal(guid, unit->m_castCount, &spell, SCRIPT_EVENT_UNIT_SPELLCAST_DELAYED);
+                Script_SendUnitSpellSignal(guid, unit->GetCastingCastID(), &spell, SCRIPT_EVENT_UNIT_SPELLCAST_DELAYED);
             }
         }
     }
@@ -5349,7 +5349,7 @@ void Spell_C_CancelAura(const SpellRec* spell, CGUnit_C* unit, int32_t auraIndex
         }
     }
 
-    if ((spell->m_attributesEx & SPELL_ATTR1::SPELL_ATTR1_TOGGLE_FAR_SIGHT) && !(spell->m_attributesEx & SPELL_ATTR1::SPELL_ATTR1_IS_CHANNELLED) && (unit->m_obj->m_type & TYPE_PLAYER) && static_cast<CGPlayer_C*>(unit)->ToggleFarSight(nullptr)) {
+    if ((spell->m_attributesEx & SPELL_ATTR1::SPELL_ATTR1_TOGGLE_FAR_SIGHT) && !(spell->m_attributesEx & SPELL_ATTR1::SPELL_ATTR1_IS_CHANNELLED) && unit->IsA(TYPE_PLAYER) && static_cast<CGPlayer_C*>(unit)->ToggleFarSight(nullptr)) {
         return;
     }
 
@@ -5567,7 +5567,7 @@ PendingSpellCast* Spell_C_GetActivePlayerPendingCast() {
         return nullptr;
     }
 
-    return GetPendingSpellCast(player->m_castCount, player->m_castSpellId, player->m_obj->m_guid);
+    return GetPendingSpellCast(player->GetCastingCastID(), player->GetCastingSpell(), player->m_obj->m_guid);
 }
 
 // VERIFY: fd2d4d6a manual
@@ -6765,7 +6765,7 @@ void Spell_C_SpellFailed(PendingSpellCast* cast, const SpellRec* spell, int32_t 
             CGObject_C* object = ClntObjMgrObjectPtr(cast->m_data.m_castItem, TYPE_OBJECT, __FILE__, __LINE__);
             const char* name = spell->m_name_lang;
 
-            if (object && (object->m_obj->m_type & TYPE_ITEM)) {
+            if (object && object->IsA(TYPE_ITEM)) {
                 WOWGUID none = { 0 };
                 ItemStats_C* stats = g_itemDBCache.GetRecord(object->m_obj->m_entryID, none, nullptr, nullptr, false);
 
@@ -6926,7 +6926,7 @@ static int32_t FindAmmoByType(const CGItem_C* item, void* param) {
 // OFFSET: 0x007FFDE0
 bool Spell_C_IsActivePlayerCasting() {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
-    return player && player->m_castSpellId;
+    return player && player->GetCastingSpell();
 }
 
 // VERIFY: 613e3fb2 manual
@@ -6934,7 +6934,7 @@ bool Spell_C_IsActivePlayerCasting() {
 bool OnCancelCombat() {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if (!player || !(player->m_obj->m_type & TYPE_PLAYER) || !(player->m_combatModeFlags & CGPlayer_C::COMBAT_MODE_FLAGS::COMBAT_MODE_AUTO_RANGED)) {
+    if (!player || !player->IsA(TYPE_PLAYER) || !(player->m_combatModeFlags & CGPlayer_C::COMBAT_MODE_FLAGS::COMBAT_MODE_AUTO_RANGED)) {
         return false;
     }
 
@@ -7278,13 +7278,13 @@ bool Spell_C_RangeCheckSelected(CGUnit_C* caster, const SpellRec* spell, WOWGUID
             check = true;
         } else if ((needTargets & SPELL_TARGET_TYPE::TARGET_FLAG_UNIT) && !(unit->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_IMMUNE_TO_PC)) {
             check = true;
-        } else if ((needTargets & SPELL_TARGET_TYPE::TARGET_FLAG_CORPSE_ALLY) && unit->m_unit->unitFieldHealth <= 0 && ((unit->m_obj->m_type & TYPE_PLAYER) || unit->m_unit->unitFieldPetnumber)) {
+        } else if ((needTargets & SPELL_TARGET_TYPE::TARGET_FLAG_CORPSE_ALLY) && unit->m_unit->unitFieldHealth <= 0 && (unit->IsA(TYPE_PLAYER) || unit->m_unit->unitFieldPetnumber)) {
             if (!caster->CanAssist(unit, false)) {
                 return false;
             }
 
             check = true;
-        } else if ((needTargets & SPELL_TARGET_TYPE::TARGET_FLAG_CORPSE_ENEMY) && unit->m_unit->unitFieldHealth <= 0 && (unit->m_obj->m_type & TYPE_PLAYER) && !caster->CanAssist(unit, false)) {
+        } else if ((needTargets & SPELL_TARGET_TYPE::TARGET_FLAG_CORPSE_ENEMY) && unit->m_unit->unitFieldHealth <= 0 && unit->IsA(TYPE_PLAYER) && !caster->CanAssist(unit, false)) {
             check = true;
         } else {
             return false;
@@ -7340,7 +7340,7 @@ void Spell_C_StopTargeting() {
 void Spell_C_StopCasting() {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if (player && player->m_castSpellId) {
+    if (player && player->GetCastingSpell()) {
         Spell_C_CancelSpell(Spell_C_GetActivePlayerPendingCast(), true, true, SpellCastResult::SPELL_FAILED_DONT_REPORT);
     }
 }
@@ -7461,7 +7461,7 @@ static bool CheckEnchantItemLevel(const PendingSpellCast* cast, const SpellRec* 
 
     int32_t maxLevel = 0;
 
-    if (cast->m_data.m_castItem != caster->m_obj->m_guid && item && (item->m_obj->m_type & TYPE_ITEM)) {
+    if (cast->m_data.m_castItem != caster->m_obj->m_guid && item && item->IsA(TYPE_ITEM)) {
         maxLevel = spell->m_maxLevel;
     }
 
@@ -7530,7 +7530,7 @@ static bool ValidateSpellTarget(CGUnit_C* caster, const SpellRec* spell, uint32_
             CGUnit_C* target = targets[i - 1];
             i--;
 
-            if (!target || !(target->m_obj->m_type & TYPE_UNIT)) {
+            if (!target || !target->IsA(TYPE_UNIT)) {
                 continue;
             }
 
@@ -7571,7 +7571,7 @@ static bool ValidateSpellTarget(CGUnit_C* caster, const SpellRec* spell, uint32_
             CGUnit_C* target = targets[i - 1];
             i--;
 
-            if (target && (target->m_obj->m_type & TYPE_UNIT) && !(target->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_IN_COMBAT)) {
+            if (target && target->IsA(TYPE_UNIT) && !(target->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_IN_COMBAT)) {
                 valid++;
             }
         } while (i);
@@ -7607,7 +7607,7 @@ static bool ValidateSpellTarget(CGUnit_C* caster, const SpellRec* spell, uint32_
         CGUnit_C* target = targets[i - 1];
         i--;
 
-        if (!target || !(target->m_obj->m_type & TYPE_UNIT)) {
+        if (!target || !target->IsA(TYPE_UNIT)) {
             continue;
         }
 
@@ -7673,7 +7673,7 @@ int32_t Spell_C_PrepareMissileTrajectoryCast(CGUnit_C* caster, PendingSpellCast*
     SpellVisualKitRec* kit = g_spellVisualKitDB.GetRecord(visual ? visual->m_castKit : 0);
     int32_t playNow = 0;
 
-    if (caster->m_castSpellId || cast->m_isTrajectoryCast || !instant || !visual || !visual->m_hasMissile) {
+    if (caster->GetCastingSpell() || cast->m_isTrajectoryCast || !instant || !visual || !visual->m_hasMissile) {
         instant = 0;
     } else {
         instant = 1;
@@ -8167,7 +8167,7 @@ static bool Spell_C_BeginCast(CGUnit_C* caster, const SpellRec* spell, WOWGUID t
         return false;
     }
 
-    if ((caster->m_obj->m_type & TYPE_PLAYER) && (spell->m_attributes & SPELL_ATTR0::SPELL_ATTR0_HELD_ITEM_ONLY)) {
+    if (caster->IsA(TYPE_PLAYER) && (spell->m_attributes & SPELL_ATTR0::SPELL_ATTR0_HELD_ITEM_ONLY)) {
         CGPlayer_C* player = static_cast<CGPlayer_C*>(caster);
         bool found = false;
 
@@ -8271,7 +8271,7 @@ static bool Spell_C_BeginCast(CGUnit_C* caster, const SpellRec* spell, WOWGUID t
         return false;
     }
 
-    if (target && (!object || !(object->m_obj->m_type & TYPE_UNIT) || caster->CanAssist(static_cast<CGUnit_C*>(object), false))) {
+    if (target && (!object || !object->IsA(TYPE_UNIT) || caster->CanAssist(static_cast<CGUnit_C*>(object), false))) {
         return false;
     }
 
@@ -8327,7 +8327,7 @@ bool Spell_C_CastSpell(CGUnit_C* caster, int32_t spellId, const CGItem_C* item, 
     } else {
         melee = false;
 
-        if (!item && (unit->m_obj->m_type & TYPE_PLAYER)) {
+        if (!item && unit->IsA(TYPE_PLAYER)) {
             int16_t overrideId = static_cast<int16_t>(static_cast<CGPlayer_C*>(unit)->m_player->m_overrideSpellsID);
 
             if (overrideId) {
@@ -8346,7 +8346,7 @@ bool Spell_C_CastSpell(CGUnit_C* caster, int32_t spellId, const CGItem_C* item, 
         s_meleeTutorialCount = 0;
     }
 
-    if ((unit->m_obj->m_type & TYPE_PLAYER) && s_meleeTutorialActive && IsTutorialFlagged(TUTORIAL::TUTORIAL_SPELLS_AND_ABILITIES)) {
+    if (unit->IsA(TYPE_PLAYER) && s_meleeTutorialActive && IsTutorialFlagged(TUTORIAL::TUTORIAL_SPELLS_AND_ABILITIES)) {
         if (melee) {
             s_meleeTutorialCount++;
         } else {
@@ -8385,7 +8385,7 @@ bool Spell_C_CastSpell(CGUnit_C* caster, int32_t spellId, const CGItem_C* item, 
                     return false;
                 }
 
-                if ((unit->m_obj->m_type & TYPE_PLAYER) && (seat->m_flags & VEHICLE_SEAT_FLAGS::VEHICLE_SEAT_FLAG_CONTROLLED_SUMMON_RESTRICTION_MASK)) {
+                if (unit->IsA(TYPE_PLAYER) && (seat->m_flags & VEHICLE_SEAT_FLAGS::VEHICLE_SEAT_FLAG_CONTROLLED_SUMMON_RESTRICTION_MASK)) {
                     for (uint32_t i = 0; i < sizeof(spell.m_effect) / sizeof(spell.m_effect[0]); i++) {
                         for (int32_t j = 0; j < 4; j++) {
                             if (spell.m_effect[i] != j) {
@@ -8429,7 +8429,7 @@ bool Spell_C_CastSpell(CGUnit_C* caster, int32_t spellId, const CGItem_C* item, 
         return false;
     }
 
-    if (unit->m_obj->m_type & TYPE_PLAYER) {
+    if (unit->IsA(TYPE_PLAYER)) {
         uint32_t flags = static_cast<CGPlayer_C*>(unit)->m_player->playerFlags;
 
         if (flags & PLAYER_FLAGS::PLAYER_FLAG_DISABLE_ATTACKS) {
@@ -8581,7 +8581,7 @@ bool Spell_C_CastSpell(CGUnit_C* caster, int32_t spellId, const CGItem_C* item, 
             return false;
         }
 
-        if ((spell.m_attributes & SPELL_ATTR0::SPELL_ATTR0_HELD_ITEM_ONLY) && (!(unit->m_obj->m_type & TYPE_PLAYER) || !static_cast<CGPlayer_C*>(unit)->m_bag.GetItemGuid(INVSLOT_MAINHAND))) {
+        if ((spell.m_attributes & SPELL_ATTR0::SPELL_ATTR0_HELD_ITEM_ONLY) && (!unit->IsA(TYPE_PLAYER) || !static_cast<CGPlayer_C*>(unit)->m_bag.GetItemGuid(INVSLOT_MAINHAND))) {
             Spell_C_SpellFailed(cast, &spell, SPELL_FAILED_MAINHAND_EMPTY, -1, -1, false);
             return false;
         }
@@ -8795,7 +8795,7 @@ bool Spell_C_HandleSpriteClick(CGObject_C* object, PendingSpellCast* cast) {
             }
 
             result = true;
-        } else if (Spell_C_CanTargetFriendCorpses() && unit->m_unit->unitFieldHealth <= 0 && ((unit->m_obj->m_type & TYPE_PLAYER) || unit->m_unit->unitFieldPetnumber)) {
+        } else if (Spell_C_CanTargetFriendCorpses() && unit->m_unit->unitFieldHealth <= 0 && (unit->IsA(TYPE_PLAYER) || unit->m_unit->unitFieldPetnumber)) {
             if (!caster->CanAssist(unit, false)) {
                 return result;
             }
@@ -8804,7 +8804,7 @@ bool Spell_C_HandleSpriteClick(CGObject_C* object, PendingSpellCast* cast) {
             cast->m_data.m_targetFlags |= SPELL_TARGET_TYPE::TARGET_FLAG_UNIT;
             s_needTargets &= ~SPELL_TARGET_TYPE::TARGET_FLAG_CORPSE_ALLY;
             result = true;
-        } else if (Spell_C_CanTargetEnemyCorpses() && unit->m_unit->unitFieldHealth <= 0 && (unit->m_obj->m_type & TYPE_PLAYER)) {
+        } else if (Spell_C_CanTargetEnemyCorpses() && unit->m_unit->unitFieldHealth <= 0 && unit->IsA(TYPE_PLAYER)) {
             if (caster->CanAssist(unit, false)) {
                 return result;
             }
@@ -9502,7 +9502,7 @@ int32_t Spell_C_SendDelayedMissileTrajectoryCast(CGUnit_C* unit) {
     if (cast->m_data.m_castItem) {
         CGObject_C* object = ClntObjMgrObjectPtr(cast->m_data.m_castItem, TYPE_OBJECT, __FILE__, __LINE__);
 
-        if (object && !(object->m_obj->m_type & TYPE_ITEM)) {
+        if (object && !object->IsA(TYPE_ITEM)) {
             object = nullptr;
         }
 
@@ -9611,7 +9611,7 @@ static int32_t Script_SpellTargetUnit(lua_State* L) {
 
     CGUnit_C* unit = GetUnitFromName(lua_tolstring(L, 1, nullptr));
 
-    if (unit && (unit->m_obj->m_type & TYPE_UNIT)) {
+    if (unit && unit->IsA(TYPE_UNIT)) {
         WOWGUID guid = unit->m_obj->m_guid;
         Spell_C_TargetUnitByGuid(guid);
         return 0;

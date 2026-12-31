@@ -354,11 +354,11 @@ void CGNamePlateFrame::OnLayerUpdate(float elapsedSec) {
 void CGNamePlateFrame::UpdateColorDisplay(CGUnit_C* unit) {
     CGUnit_C* player = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-    if (g_ShowClassColorInNameplateCVar->m_intValue && (unit->m_obj->m_type & TYPE_PLAYER) && unit->IsHatedTowards(player)) {
+    if (g_ShowClassColorInNameplateCVar->m_intValue && unit->IsA(TYPE_PLAYER) && unit->IsEnemy(player)) {
         this->m_healthBarColor = s_classColors[unit->m_unit->classId];
-    } else if (unit->IsHatedTowards(player)) {
+    } else if (unit->IsEnemy(player)) {
         this->m_healthBarColor = s_hostileColor;
-    } else if (unit->m_obj->m_type & TYPE_PLAYER) {
+    } else if (unit->IsA(TYPE_PLAYER)) {
         this->m_healthBarColor = s_friendlyPlayerColor;
     } else if (player && unit->IsFriendly(player)) {
         this->m_healthBarColor = s_friendlyColor;
@@ -380,7 +380,7 @@ void CGNamePlateFrame::UpdateLevelDisplay(CGUnit_C* unit) {
 
     int32_t level = GetAdjustedLevel(player, unit);
 
-    if (unit->IsBossMob() || ((unit->UnitReaction(player) > UNIT_REACTION_HOSTILE || !CGPlayer_C::UnitIsTrivial(unit)) && unit->IsHatedTowards(player) && static_cast<int32_t>(player->m_unit->unitFieldLevel) <= level - 10)) {
+    if (unit->IsBossMob() || ((unit->UnitReaction(player) > UNIT_REACTION_HOSTILE || !CGPlayer_C::UnitIsTrivial(unit)) && unit->IsEnemy(player) && static_cast<int32_t>(player->m_unit->unitFieldLevel) <= level - 10)) {
         this->m_levelText->Hide();
         this->m_targetingFrameSkull->m_shown = 1;
         this->m_targetingFrameSkull->ShowThis();

@@ -3023,7 +3023,7 @@ static void UnitCombatLogShowXPGained(CGUnit_C* unit, int32_t amount, float grou
     char text[3000];
     int32_t base = static_cast<int32_t>(amount / groupMult);
 
-    if (unit && (unit->m_obj->m_type & TYPE_UNIT)) {
+    if (unit && unit->IsA(TYPE_UNIT)) {
         if (base == amount) {
             SStrPrintf(text, sizeof(text), FrameScript_GetText("COMBATLOG_XPGAIN_FIRSTPERSON", -1, GENDER_NOT_APPLICABLE), unit->GetUnitName(nullptr, 1), amount);
         } else {
@@ -6342,10 +6342,10 @@ void CombatLog::GetSpellLogLinkInfo(const WOWGUID& source, const WOWGUID& dest, 
         return;
     }
 
-    if (object->m_obj->m_type & TYPE_ITEM) {
+    if (object->IsA(TYPE_ITEM)) {
         ItemStats_C* stats = g_itemDBCache.GetRecord(object->m_obj->m_entryID, WOWGUID(), nullptr, nullptr, false);
         CGChat::LogOpenLock(source, &spell, stats);
-    } else if (object->m_obj->m_type & TYPE_GAMEOBJECT) {
+    } else if (object->IsA(TYPE_GAMEOBJECT)) {
         GameObjectStats_C* stats = g_gameObjectDBCache.GetRecord(object->m_obj->m_entryID, WOWGUID(), nullptr, nullptr, false);
         CGChat::LogOpenLock(source, &spell, stats);
     }

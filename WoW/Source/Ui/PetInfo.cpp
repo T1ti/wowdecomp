@@ -1477,7 +1477,7 @@ static int32_t Script_GetPetIcon(lua_State* L) {
 static int32_t Script_HasPetUI(lua_State* L) {
     CGUnit_C* pet = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGPetInfo::GetPet(0), TYPE_UNIT, __FILE__, __LINE__));
 
-    if (pet && !(pet->m_obj->m_type & TYPE_PLAYER) && pet->m_unit->unitFieldPetnumber) {
+    if (pet && !pet->IsA(TYPE_PLAYER) && pet->m_unit->unitFieldPetnumber) {
         lua_pushnumber(L, 1.0);
 
         if (pet->CanGainXP()) {

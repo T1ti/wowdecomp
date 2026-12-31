@@ -785,7 +785,7 @@ int32_t CGCharacterInfo::PutItemInBag(uint32_t slot) {
     if (slot != 0xFF) {
         CGItem_C* cursorObject;
 
-        if ((cursorContainer == player->m_obj->m_guid && (cursorSlot >= INVSLOT_BAG0 && cursorSlot <= INVSLOT_BAG3)) || ((cursorObject = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(cursorItem, TYPE_ITEM, __FILE__, __LINE__))) && (cursorObject->m_obj->m_type & TYPE_CONTAINER))) {
+        if ((cursorContainer == player->m_obj->m_guid && (cursorSlot >= INVSLOT_BAG0 && cursorSlot <= INVSLOT_BAG3)) || ((cursorObject = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(cursorItem, TYPE_ITEM, __FILE__, __LINE__))) && cursorObject->IsA(TYPE_CONTAINER))) {
             CGGameUI::LockItem(bag);
             player->SwapItems(cursorItem, cursorContainer, cursorSlot, player->m_obj->m_guid, slot, 0);
             return 1;
@@ -1172,7 +1172,7 @@ static int32_t Script_GetInventoryItemCount(lua_State* L) {
         return 1;
     }
 
-    if (!(item->m_obj->m_type & TYPE_CONTAINER)) {
+    if (!item->IsA(TYPE_CONTAINER)) {
         lua_pushnumber(L, item->m_item->m_itemFieldStackCount);
         return 1;
     }
@@ -1298,7 +1298,7 @@ static int32_t Script_GetGuildInfo(lua_State* L) {
 
     CGUnit_C* unit = GetUnitFromName(lua_tolstring(L, 1, nullptr));
 
-    if (unit && (unit->m_obj->m_type & TYPE_PLAYER)) {
+    if (unit && unit->IsA(TYPE_PLAYER)) {
         CGPlayer_C* player = static_cast<CGPlayer_C*>(unit);
         int32_t guildId = player->m_player->playerGuildid;
 
@@ -1893,7 +1893,7 @@ static int32_t Script_SetInventoryPortraitTexture(lua_State* L) {
 
     CGUnit_C* unit = GetUnitFromName(lua_tolstring(L, 2, nullptr));
 
-    if (!unit || !(unit->m_obj->m_type & TYPE_PLAYER)) {
+    if (!unit || !unit->IsA(TYPE_PLAYER)) {
         return 0;
     }
 

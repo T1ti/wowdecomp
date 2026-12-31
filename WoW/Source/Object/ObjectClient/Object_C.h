@@ -155,11 +155,6 @@ class CGObject_C : public CGObject, public TSHashObject<CGObject_C, CHashKeyGUID
     }
 
     // INLINED
-    BOOL IsA(uint32_t type) const {
-        return (this->m_obj->m_type & type) != 0;
-    }
-
-    // INLINED
     BOOL IsDisabled() const {
         return (this->m_modelFlags & OBJECT_MODEL_FLAG_DISABLED) != 0;
     }

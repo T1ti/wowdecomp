@@ -98,7 +98,7 @@ void CGItemText::DisplayText(const WOWGUID& guid, int32_t translate) {
     WOWGUID player = ClntObjMgrGetActivePlayer();
     QuestParserParseText(page->m_text, buffer, sizeof(buffer), player, nullptr, 0);
 
-    if (object->m_obj->m_type & TYPE_ITEM) {
+    if (object->IsA(TYPE_ITEM)) {
         if (static_cast<CGItem_C*>(object)->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_TRANSLATED) {
             SStrCopy(CGItemText::m_text, buffer, sizeof(CGItemText::m_text));
         } else {
@@ -116,7 +116,7 @@ void CGItemText::DisplayText(const WOWGUID& guid, int32_t translate) {
 
             CGChat::TranslateMessage(stats->m_languageId, skill, buffer, CGItemText::m_text, sizeof(CGItemText::m_text), 1, 1);
         }
-    } else if (object->m_obj->m_type & TYPE_GAMEOBJECT) {
+    } else if (object->IsA(TYPE_GAMEOBJECT)) {
         int32_t language = static_cast<CGGameObject_C*>(object)->GetPageTextLanguage();
         uint32_t skill = 0;
 
@@ -164,7 +164,7 @@ void CGItemText::SetItem(const WOWGUID& guid, BOOL refresh) {
     }
 
     int32_t page = object->GetPageTextID(CGItemText::ItemTextCallback);
-    bool hasText = (object->m_obj->m_type & TYPE_ITEM) && (static_cast<CGItem_C*>(object)->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_HAS_ITEM_TEXT);
+    bool hasText = object->IsA(TYPE_ITEM) && (static_cast<CGItem_C*>(object)->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_HAS_ITEM_TEXT);
     CGItemText::m_hasItemText = hasText;
 
     if (!page && !hasText) {
@@ -188,7 +188,7 @@ void CGItemText::SetItem(const WOWGUID& guid, BOOL refresh) {
     CGGameUI::SetInteractTarget(guid);
     FrameScript_SignalEvent(SCRIPT_EVENT_ITEM_TEXT_BEGIN, nullptr);
 
-    if (!(object->m_obj->m_type & TYPE_ITEM) || CGItemText::m_hasItemText || (static_cast<CGItem_C*>(object)->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_TRANSLATED)) {
+    if (!object->IsA(TYPE_ITEM) || CGItemText::m_hasItemText || (static_cast<CGItem_C*>(object)->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_TRANSLATED)) {
         CGItemText::DisplayText(guid, 1);
         return;
     }
@@ -289,7 +289,7 @@ static int32_t Script_ItemTextGetMaterial(lua_State* L) {
     if (object) {
         int32_t material;
 
-        if (object->m_obj->m_type & TYPE_ITEM) {
+        if (object->IsA(TYPE_ITEM)) {
             WOWGUID none = WOWGUID();
             ItemStats_C* stats = g_itemDBCache.GetRecord(object->m_obj->m_entryID, none, nullptr, nullptr, false);
 
@@ -299,7 +299,7 @@ static int32_t Script_ItemTextGetMaterial(lua_State* L) {
             }
 
             material = stats->m_pageMaterial;
-        } else if (object->m_obj->m_type & TYPE_GAMEOBJECT) {
+        } else if (object->IsA(TYPE_GAMEOBJECT)) {
             material = static_cast<CGGameObject_C*>(object)->GetPageTextMaterial();
         } else {
             lua_pushnil(L);

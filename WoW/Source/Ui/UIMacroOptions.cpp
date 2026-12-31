@@ -408,7 +408,7 @@ int32_t EvaluateDead(const WOWGUID* unit, const TSGrowableArray<MacroSubstring>*
             dead = 1;
         } else if ((object->m_unit->unitDynamicFlags & UNIT_DYNAMIC_FLAGS::UNIT_DYNFLAG_DEAD) && !CGGameUI::IsRaidMemberOrPet(object->m_obj->m_guid)) {
             dead = 1;
-        } else if ((object->m_obj->m_type & TYPE_PLAYER) && (static_cast<CGPlayer_C*>(object)->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_GHOST)) {
+        } else if (object->IsA(TYPE_PLAYER) && (static_cast<CGPlayer_C*>(object)->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_GHOST)) {
             dead = 1;
         } else {
             dead = 0;

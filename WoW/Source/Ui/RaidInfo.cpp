@@ -1848,7 +1848,7 @@ static int32_t Script_SetRaidTarget(lua_State* L) {
 
             CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-            if (player && unit != player && (unit->m_obj->m_type & TYPE_PLAYER) && !player->CanCooperate(unit)) {
+            if (player && unit != player && unit->IsA(TYPE_PLAYER) && !player->CanCooperate(unit)) {
                 CGGameUI::DisplayError(ERR_INVALID_RAID_TARGET);
                 return 0;
             }

@@ -307,7 +307,7 @@ void CGUnit_C::UpdateMissileTrajectory() {
     const SpellVisualRec* visual = this->GetAppropriateSpellVisual(&spell, visualRec, 0, 0);
     SpellVisualKitRec* kit = g_spellVisualKitDB.GetRecord(visual ? visual->m_castKit : 0);
     WOWGUID guid = this->m_obj->m_guid;
-    PendingSpellCast* cast = GetPendingSpellCast(this->m_castCount, this->m_castSpellId, guid);
+    PendingSpellCast* cast = GetPendingSpellCast(this->GetCastingCastID(), this->GetCastingSpell(), guid);
 
     if (cast && !cast->m_isTrajectoryCast && visual && visual->m_hasMissile && kit && kit->m_animID > 0 && !(visual->m_flags & SPELL_VISUAL_FLAG_FIRE_ALL_MISSILES_INSTANTLY)) {
         cast->m_data.m_targetFlags |= SPELL_TARGET_TYPE::TARGET_FLAG_DEST_LOCATION;
@@ -352,8 +352,8 @@ void CGUnit_C::UpdateMissileTrajectoryTargeting() {
     SpellRec spell;
     int32_t castSpell;
 
-    if (unit->m_castSpellId) {
-        castSpell = unit->m_castSpellId;
+    if (unit->GetCastingSpell()) {
+        castSpell = unit->GetCastingSpell();
     } else if (Spell_C_GetDelayedTrajectoryCast()) {
         castSpell = Spell_C_GetDelayedTrajectoryCast()->m_data.m_spellId;
     } else {
@@ -801,7 +801,7 @@ static float ComputeTrajectoryImpact(const C3Vector* start, const C3Vector* delt
 // VERIFY: 6f3c88ff manual
 // OFFSET: 0x006FC4A0
 float CMissileCollision::ComputeUnitRank(CGUnit_C* unit) {
-    if (unit->m_obj->m_type & TYPE_PLAYER) {
+    if (unit->IsA(TYPE_PLAYER)) {
         int32_t mode = this->m_missile->m_flags & SPELL_MISSILE_FLAG_PLAYER_COLLISION_MASK;
 
         if (!mode) {
@@ -956,7 +956,7 @@ float CMissileCollision::ComputeSegmentImpactTime(const C3Vector* start, const C
 int32_t CMissileCollision::MaybeAddUnitToWorkingList(WOWGUID guid, void* param) {
     CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(guid, TYPE_OBJECT, __FILE__, __LINE__));
 
-    if (!unit || !(unit->m_obj->m_type & TYPE_UNIT) || unit == s_unitRankExclude) {
+    if (!unit || !unit->IsA(TYPE_UNIT) || unit == s_unitRankExclude) {
         return 1;
     }
 
@@ -1325,7 +1325,7 @@ void CGUnit_C::SendFinalMissileTrajectoryUpdate() {
     }
 
     WOWGUID guid = this->m_obj->m_guid;
-    PendingSpellCast* cast = GetPendingSpellCast(this->m_castCount, this->m_castSpellId, guid);
+    PendingSpellCast* cast = GetPendingSpellCast(this->GetCastingCastID(), this->GetCastingSpell(), guid);
 
     if (cast) {
         cast->m_data.m_targetFlags |= SPELL_TARGET_TYPE::TARGET_FLAG_DEST_LOCATION;

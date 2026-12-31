@@ -680,7 +680,7 @@ static void InitWeaponSkills() {
 static int32_t GuildUpdateHandler(WOWGUID guid, void* param) {
     CGObject_C* object = ClntObjMgrObjectPtr(guid, TYPE_OBJECT, __FILE__, __LINE__);
 
-    if (object && (object->m_obj->m_type & TYPE_PLAYER) && static_cast<CGPlayer_C*>(object)->m_player->playerGuildid == reinterpret_cast<uint32_t>(param)) {
+    if (object && object->IsA(TYPE_PLAYER) && static_cast<CGPlayer_C*>(object)->m_player->playerGuildid == reinterpret_cast<uint32_t>(param)) {
         static_cast<CGPlayer_C*>(object)->OnGuildChanged(0);
     }
 
@@ -880,13 +880,13 @@ void CGPlayer_C::UpdateQuestStatus(CGObject_C* object) {
     STORM_ASSERT_FATAL(object); // 3.0: "object"
 
     WOWGUID guid = object->m_obj->m_guid;
-    CGPlayer_C::QueryQuestGiverStatus(guid);
+    this->QueryQuestGiverStatus(guid);
 }
 
 // VERIFY: c64646b5 manual
 // OFFSET: 0x006D5130
 void CGPlayer_C::UpdateTaxiStatus(CGUnit_C* unit) {
-    STORM_ASSERT_FATAL(!unit->IsHatedTowards(this) && (unit->m_unit->unitNpcFlags & UNIT_NPC_FLAGS::UNIT_NPC_FLAG_FLIGHT_MASTER)); // 3.0: "!unit->IsEnemy(this) && unit->IsTaxiNode()"
+    STORM_ASSERT_FATAL(!unit->IsEnemy(this) && unit->IsTaxiNode()); // 3.0: "!unit->IsEnemy(this) && unit->IsTaxiNode()"
 
     CDataStore msg;
     msg.Put(static_cast<uint32_t>(CMSG_TAXI_NODE_STATUS_QUERY));
@@ -936,7 +936,7 @@ void CGPlayer_C::ChangeStandState(UNITSTANDSTATE standState) {
 
     CGUnitData* unit = this->m_unit;
 
-    if ((this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) || unit->unitFieldHealth <= 0 || (unit->unitFieldFlags2 & UNIT_FLAGS2::UNIT_FLAG2_FEIGN_DEATH) || this->IsInVehicle() || (this->m_animFlags & UNIT_ANIM_FLAGS::UNIT_ANIM_FLAG_CASTING) || this->m_castSpellId || !this->IsLocalClientControlled()) {
+    if ((this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) || unit->unitFieldHealth <= 0 || (unit->unitFieldFlags2 & UNIT_FLAGS2::UNIT_FLAG2_FEIGN_DEATH) || this->IsInVehicle() || (this->m_animFlags & UNIT_ANIM_FLAGS::UNIT_ANIM_FLAG_CASTING) || this->GetCastingSpell() || !this->IsLocalClientControlled()) {
         return;
     }
 
@@ -1117,7 +1117,7 @@ void CGPlayer_C::SetAutoLoot(int32_t autoLoot) {
 // VERIFY: 21ce503c manual
 // OFFSET: 0x00729530
 bool CGPlayer_C::CanInteract(const CGUnit_C* unit) const {
-    bool isPlayer = (this->m_obj->m_type & TYPE_PLAYER) != 0;
+    bool isPlayer = this->IsA(TYPE_PLAYER);
 
     if (isPlayer && (this->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_GHOST) && (!unit->m_stats || !(unit->m_stats->m_typeFlags & CREATURE_TYPE_FLAGS::CREATURE_TYPE_FLAG_VISIBLE_TO_GHOSTS))) {
         return false;
@@ -1126,11 +1126,11 @@ bool CGPlayer_C::CanInteract(const CGUnit_C* unit) const {
     CGUnitData* data = unit->m_unit;
     uint32_t npcFlags = data->unitNpcFlags;
 
-    if ((npcFlags & UNIT_NPC_FLAGS::UNIT_NPC_FLAG_GOSSIP) && isPlayer && !(unit->m_obj->m_type & TYPE_PLAYER) && unit->m_stats && (unit->m_stats->m_typeFlags & CREATURE_TYPE_FLAGS::CREATURE_TYPE_FLAG_GOSSIP_ONLY_WITH_CREATOR) && unit->GetCreatedBy() != this->m_obj->m_guid) {
+    if ((npcFlags & UNIT_NPC_FLAGS::UNIT_NPC_FLAG_GOSSIP) && isPlayer && !unit->IsA(TYPE_PLAYER) && unit->m_stats && (unit->m_stats->m_typeFlags & CREATURE_TYPE_FLAGS::CREATURE_TYPE_FLAG_GOSSIP_ONLY_WITH_CREATOR) && unit->GetCreatedBy() != this->m_obj->m_guid) {
         return false;
     }
 
-    return !(unit->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_UNINTERACTIBLE) && npcFlags && ((unit->UnitReaction(this) >= UNIT_REACTION_NEUTRAL && this->UnitReaction(unit) >= UNIT_REACTION_NEUTRAL) || (unit->m_unit->unitFieldFlags2 & UNIT_FLAGS2::UNIT_FLAG2_ALLOW_ENEMY_INTERACTION));
+    return !(unit->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_UNINTERACTIBLE) && npcFlags && ((unit->IsPeaceful(this) && this->IsPeaceful(unit)) || (unit->m_unit->unitFieldFlags2 & UNIT_FLAGS2::UNIT_FLAG2_ALLOW_ENEMY_INTERACTION));
 }
 
 // VERIFY: c3ce918a manual
@@ -1290,7 +1290,7 @@ BOOL CGPlayer_C::CanLoot(const CGObject_C* object) {
     if (checkRange) {
         float range;
 
-        if (object->m_obj->m_type & TYPE_UNIT) {
+        if (object->IsA(TYPE_UNIT)) {
             range = this->GetMeleeRange(static_cast<const CGUnit_C*>(object));
         } else {
             range = 5.0f;
@@ -1861,7 +1861,15 @@ void __stdcall CGPlayer_C::QuestLogRemoveQuest(uint8_t slot) {
 
 // VERIFY: 513fa025 manual
 // OFFSET: 0x006D5000
-void __stdcall CGPlayer_C::QueryQuestGiverStatus(const WOWGUID& questGiver) {
+void CGPlayer_C::QueryQuestGiverStatus(const WOWGUID& questGiver) {
+#if defined(WOWDECOMP_ASSERTIONS)
+    CGUnit_C* unitPtr = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(questGiver, TYPE_UNIT, __FILE__, __LINE__));
+    STORM_ASSERT(!unitPtr || (unitPtr->IsPeaceful(this) && unitPtr->IsQuestGiver())); // 3.0: "unitPtr->IsPeaceful(this) && unitPtr->IsQuestGiver()"
+
+    CGGameObject_C* gameObjPtr = static_cast<CGGameObject_C*>(ClntObjMgrObjectPtr(questGiver, TYPE_GAMEOBJECT, __FILE__, __LINE__));
+    STORM_ASSERT(!gameObjPtr || gameObjPtr->IsPeaceful(this)); // 3.0: "gameObjPtr->IsPeaceful(this)"
+#endif
+
     CDataStore msg;
     msg.Put(static_cast<uint32_t>(CMSG_QUEST_GIVER_STATUS_QUERY));
     msg.Put(questGiver.m_guid);
@@ -2155,7 +2163,7 @@ void CGPlayer_C::GetDevText(char* buffer, uint32_t size) const {
 bool CGPlayer_C::UnitIsTrivial(const CGUnit_C* unit) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-    if (!player || !unit || ((unit->m_obj->m_type >> 4) & 1)) {
+    if (!player || !unit || unit->IsA(TYPE_PLAYER)) {
         return false;
     }
 
@@ -2282,7 +2290,7 @@ void __stdcall CGPlayer_C::OnTaxiNodeStatus(CDataStore* msg) {
 
     CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(guid, TYPE_UNIT, __FILE__, __LINE__));
 
-    if (unit && (unit->m_unit->unitNpcFlags & UNIT_NPC_FLAGS::UNIT_NPC_FLAG_FLIGHT_MASTER)) {
+    if (unit && unit->IsTaxiNode()) {
         unit->m_interactIconType = status ? CGObject_C::INTERACT_ICON_NONE : CGObject_C::INTERACT_ICON_GREEN;
         unit->UpdateInteractIcon();
     }
@@ -3018,7 +3026,7 @@ void CGPlayer_C::UpdateActiveMoverDisplay(uint32_t time) {
 static int32_t TrackingMaskUpdateProc(WOWGUID guid, void* param) {
     CGObject_C* object = ClntObjMgrObjectPtr(guid, TYPE_OBJECT, __FILE__, __LINE__);
 
-    if (object && (object->m_obj->m_type & TYPE_GAMEOBJECT)) {
+    if (object && object->IsA(TYPE_GAMEOBJECT)) {
         static_cast<CGGameObject_C*>(object)->CheckForPassiveHighlight();
     }
 
@@ -6815,11 +6823,11 @@ int32_t __stdcall CGPlayer_C::OnQuestGiverQuestDetails(CDataStore* msg) {
     CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(npc, TYPE_UNIT, __FILE__, __LINE__));
 
     if (unit) {
-        if (!(unit->m_obj->m_type & TYPE_PLAYER)) {
+        if (!unit->IsA(TYPE_PLAYER)) {
             unit->PlayEmotes(emotes);
         }
 
-        if ((unit->m_obj->m_type & TYPE_PLAYER) && CGQuestInfo::m_npc) {
+        if (unit->IsA(TYPE_PLAYER) && CGQuestInfo::m_npc) {
             CDataStore response;
             response.Put(static_cast<uint32_t>(MSG_QUEST_PUSH_RESULT));
             response.Put(inform ? inform.m_guid : npc.m_guid);
@@ -8166,7 +8174,7 @@ void CGPlayer_C::ToggleSheathe() {
         return;
     }
 
-    if (this->m_combat.m_attacking || casting || this->m_castSpellId) {
+    if (this->m_combat.m_attacking || casting || this->GetCastingSpell()) {
         return;
     }
 
@@ -8302,7 +8310,7 @@ void CGPlayer_C::MeleeModeEnter(const WOWGUID& target) {
 
     this->SetSheatheState(WEAPONMODE_NORMALMODE, TRUE, FALSE);
     Spell_C_SetAutoRangedCombatSpell(0);
-    this->SpellInterrupted(this->m_castCount, this->m_castSpellId);
+    this->SpellInterrupted(this->GetCastingCastID(), this->GetCastingSpell());
     Spell_C_CancelAutoRepeat(true);
     Spell_C_ClearLastAutoRangedCombatError();
     // WoWFix335 melee-swing-right-click: original ends with UpdateBaseAnimation(0x40, -1)
@@ -8540,7 +8548,7 @@ int32_t CGPlayer_C::OnLootResponse(uint32_t eventTime, CDataStore* msg) {
             return 1;
         }
 
-        if (lootobject->m_obj->m_type & TYPE_ITEM) {
+        if (lootobject->IsA(TYPE_ITEM)) {
             CGGameUI::LockItem(guid);
         }
 
@@ -8777,7 +8785,7 @@ static int32_t InteractUpdateProc(WOWGUID guid, void* param) {
         }
     } else {
         if (player->CanInteract(static_cast<CGUnit_C*>(object))) {
-            if (static_cast<CGUnit_C*>(object)->m_unit->unitNpcFlags & UNIT_NPC_FLAGS::UNIT_NPC_FLAG_FLIGHT_MASTER) {
+            if (static_cast<CGUnit_C*>(object)->IsTaxiNode()) {
                 player->UpdateTaxiStatus(static_cast<CGUnit_C*>(object));
             }
 
@@ -10047,7 +10055,7 @@ int32_t CGPlayer_C::ValidateSlot(uint32_t slot, WOWGUID item) {
         return 0;
     }
 
-    if ((itemObject->m_obj->m_type & TYPE_CONTAINER) && (slot < INVSLOT_BAG0 || slot > INVSLOT_BAG3) && (slot < BANKBAG_FIRST || slot > BANKBAG_LAST) && itemObject->GetBag()->GetNumItems()) {
+    if (itemObject->IsA(TYPE_CONTAINER) && (slot < INVSLOT_BAG0 || slot > INVSLOT_BAG3) && (slot < BANKBAG_FIRST || slot > BANKBAG_LAST) && itemObject->GetBag()->GetNumItems()) {
         return 0;
     }
 
@@ -11994,7 +12002,7 @@ int32_t Packet_SMSG_GUILD_EVENT(void* param, NETMESSAGE msgId, uint32_t time, CD
 // VERIFY: 4f7b81f9 manual
 // OFFSET: 0x007261B0
 bool CGPlayer_C::IsInFlyableZone(int32_t checkContinent) {
-    return IsInFlyableArea() && (!(this->m_obj->m_type & TYPE_PLAYER) || !checkContinent || CGGameUI::m_iCurrentMapID != MAP_NORTHREND || HasSpell(SPELL_ID_COLD_WEATHER_FLYING));
+    return IsInFlyableArea() && (!this->IsA(TYPE_PLAYER) || !checkContinent || CGGameUI::m_iCurrentMapID != MAP_NORTHREND || HasSpell(SPELL_ID_COLD_WEATHER_FLYING));
 }
 
 // VERIFY: 0c1f1342 manual
@@ -14395,7 +14403,7 @@ bool CGPlayer_C::ToggleFarSight(CGObject_C* object) {
 
         this->SetCombatMode();
 
-        if ((target->m_obj->m_type & TYPE_UNIT) && static_cast<CGUnit_C*>(target)->IsLocalClientControlled()) {
+        if (target->IsA(TYPE_UNIT) && static_cast<CGUnit_C*>(target)->IsLocalClientControlled()) {
             CGUnit_C::SetActiveMover(target->m_obj->m_guid.m_guid);
             CGWorldFrame::GetActive()->SetCameraTarget(target, 0);
         } else {
@@ -14477,7 +14485,7 @@ int32_t FarsightChangeHandler(WOWGUID guid, uint32_t offset, uint32_t count, con
 // VERIFY: d6443501 manual
 // OFFSET: 0x007554F0
 float CGPlayer_C::CalcRewardHonor(float honor) {
-    if (!(this->m_obj->m_type & TYPE_PLAYER)) {
+    if (!this->IsA(TYPE_PLAYER)) {
         return 0.0f;
     }
 

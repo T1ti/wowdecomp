@@ -541,13 +541,13 @@ void CGLootInfo::SetObject(CGObject_C* object, int32_t coins, LOOT_ACQUIRE lootA
         CGObject_C* current = ClntObjMgrObjectPtr(CGLootInfo::m_lootObj, TYPE_OBJECT, __FILE__, __LINE__);
 
         if (current) {
-            if (current->m_obj->m_type & TYPE_UNIT) {
+            if (current->IsA(TYPE_UNIT)) {
                 if (!CGLootInfo::HasLoot()) {
                     static_cast<CGUnit_C*>(current)->RemoveLootEffect();
                 }
-            } else if (current->m_obj->m_type & TYPE_GAMEOBJECT) {
+            } else if (current->IsA(TYPE_GAMEOBJECT)) {
                 static_cast<CGGameObject_C*>(current)->SetDisplayState(GAMEOBJECT_DISPLAY_STATE_CLOSED);
-            } else if (current->m_obj->m_type & TYPE_ITEM) {
+            } else if (current->IsA(TYPE_ITEM)) {
                 CGGameUI::UnlockItem(CGLootInfo::m_lootObj);
             }
         }

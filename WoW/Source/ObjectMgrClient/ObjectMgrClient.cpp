@@ -584,7 +584,7 @@ static int32_t SkipPartialObjectUpdate(CDataStore* msg) {
 // VERIFY: 3b1806d2 auto
 // OFFSET: 0x004D3FF0
 static void InitObject(CGObject_C* object, const CClientObjCreate& create, uint32_t time) {
-    switch (object->m_typeId) {
+    switch (object->GetTypeID()) {
         case ID_ITEM: {
             new (object) CGItem_C(time, create);
             break;
@@ -649,7 +649,7 @@ static void DestroyRemovedObject(CGObject_C* object) {
     if (activePlayer) {
         SMemFree(object, __FILE__, __LINE__, 0);
     } else {
-        ObjectFree(s_objHeapIds[object->m_typeId], object->m_heapIndex);
+        ObjectFree(s_objHeapIds[object->GetTypeID()], object->m_heapIndex);
     }
 }
 
@@ -934,7 +934,7 @@ static void CopyMirrorFields(TSList<CMirrorHandler, TSGetLink<CMirrorHandler> >*
     int32_t local = obj->m_obj->m_guid == ClntObjMgrGetActivePlayer();
 
     for (CMirrorHandler* handler = list->Head(); handler; handler = handler->m_link.Next()) {
-        uint32_t mirrorOffset = ObjDescriptorToMirrorOffset(obj->m_typeId, local, handler->fieldByteOffset, handler->fieldByteSize);
+        uint32_t mirrorOffset = ObjDescriptorToMirrorOffset(obj->GetTypeID(), local, handler->fieldByteOffset, handler->fieldByteSize);
         memcpy(static_cast<uint8_t*>(obj->m_objMirror) + mirrorOffset, reinterpret_cast<uint8_t*>(obj->m_obj) + handler->fieldByteOffset, handler->fieldByteSize);
     }
 }
@@ -1078,7 +1078,7 @@ static void FreeMirrorHandlers(TSList<void>* lists, uint32_t count) {
 // VERIFY: 249bc521 manual
 // OFFSET: 0x004D5770
 static void ClearMirrorLists(CGObject_C* object) {
-    switch (object->m_typeId) {
+    switch (object->GetTypeID()) {
         case ID_CONTAINER: {
             FreeMirrorHandlers(static_cast<CGContainer_C*>(object)->m_containerMirrorLists, 74);
         }
@@ -1160,8 +1160,10 @@ void ClntObjMgrSetObjMirrorHandler(WOWGUID guid, OBJECT_TYPE_ID typeId, uint32_t
         return;
     }
 
+    STORM_ASSERT_INT(object->IsA(typeId), object->GetTypeID()); // 3.0: "object->IsA(type)", "object->GetTypeID()"
+
     uint32_t fieldByteOffset = fieldOffset + GetObjectTypeFieldByteOffset(typeId);
-    uint32_t mirrorByteOffset = ObjDescriptorToMirrorOffset(object->m_typeId, guid == ClntObjMgrGetActivePlayer(), fieldByteOffset, fieldSize);
+    uint32_t mirrorByteOffset = ObjDescriptorToMirrorOffset(object->GetTypeID(), guid == ClntObjMgrGetActivePlayer(), fieldByteOffset, fieldSize);
     AssignMirrorHandler(GetObjectMirrorList(typeId, object, fieldOffset >> 2), fieldByteOffset, mirrorByteOffset, fieldSize, function, param, priority, alwaysFire);
 }
 
@@ -1171,8 +1173,7 @@ void ClntObjMgrUnsetObjMirrorHandler(WOWGUID guid, OBJECT_TYPE_ID typeId, uint32
     CGObject_C* object = s_curMgr->m_objects.Ptr(guid.GetLow(), CHashKeyGUID(guid.m_guid));
 
     if (object) {
-        // 12213 checks object->IsA(typeId) here through the Object.h type-id IsA.
-        STORM_ASSERT(typeId < NUM_OBJECT_TYPES); // 12213: "identity < NUM_OBJECT_TYPES"
+        STORM_ASSERT_INT(object->IsA(typeId), object->GetTypeID()); // 3.0: "object->IsA(type)", "object->GetTypeID()"
         UnassignMirrorHandler(GetObjectMirrorList(typeId, object, fieldOffset >> 2), function, param);
     }
 }
@@ -1240,7 +1241,7 @@ static int32_t PostInitObject(uint32_t time, CDataStore* msg, bool reenable) {
         return 0;
     }
 
-    if ((object->m_modelFlags & OBJECT_MODEL_FLAGS::OBJECT_MODEL_FLAG_POST_REENABLE_PENDING) && (object->m_obj->m_type & TYPE_UNIT)) {
+    if ((object->m_modelFlags & OBJECT_MODEL_FLAGS::OBJECT_MODEL_FLAG_POST_REENABLE_PENDING) && object->IsA(TYPE_UNIT)) {
       static_cast<CGUnit_C*>(object)->SetClientInitData(create, object->m_obj->m_guid == ClntObjMgrGetActivePlayer());
     }
 
@@ -1510,7 +1511,7 @@ static void ObjDelete(CGObject_C* object) {
     }
 
     mgr->m_lazyCleanupObjects.Insert(object, hashval, key);
-    s_curMgr->m_lazyCleanupFifo[object->m_typeId - 1].LinkToTail(object);
+    s_curMgr->m_lazyCleanupFifo[object->GetTypeID() - 1].LinkToTail(object);
 }
 
 // SMSG_UPDATE_OBJECT block type. Names follow the 0.5.3 symbols; 3.3.5 adds
@@ -1774,7 +1775,7 @@ static int32_t Packet_SMSG_DESTROY_OBJECT(void* param, NETMESSAGE msgId, uint32_
         return 1;
     }
 
-    if (death && (object->m_obj->m_type & TYPE_UNIT) && static_cast<CGUnit_C*>(object)->m_unit->unitFieldHealth > 0) {
+    if (death && object->IsA(TYPE_UNIT) && static_cast<CGUnit_C*>(object)->m_unit->unitFieldHealth > 0) {
         static_cast<CGUnit_C*>(object)->OnDeath();
     }
 

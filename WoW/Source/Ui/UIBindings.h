@@ -113,6 +113,11 @@ class CGUIBindings {
     const char* GetCommandKey(BINDING_MODE mode, const char* command, int32_t index);
     KEYBINDING* GetKeyBinding(BINDING_MODE mode, const char* key);
     const char* GetModifiedClick(int32_t index);
+    // INLINED: 12213 asserts "index >= 0 && index < GetNumCommands()".
+    int32_t GetNumCommands() const {
+        return this->m_numCommands;
+    }
+
     int32_t GetNumCommandKeys(BINDING_SET set, BINDING_MODE mode, const char* command);
     KEYBINDING* GetReducedKeyBinding(BINDING_MODE mode, const char* key, char* reducedKey, uint32_t maxLength);
     BOOL IsModifiedClick(const char* action);

@@ -52,6 +52,7 @@ class CGUnit {
     bool IsClientLocked() const;
     bool IsDisconnected() const;
     bool IsSpawning() const;
+    bool IsTaxiNode() const;
     bool IsCharmed() const;
     bool IsSitting() const;
     bool IsGuildMaster() const;
@@ -318,6 +319,11 @@ inline bool CGUnit::IsPossessed() const {
 // INLINED
 inline bool CGUnit::IsSpawning() const {
     return (this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_SPAWNING) != 0;
+}
+
+// INLINED: 3.0.2 asserts "!unit->IsEnemy(this) && unit->IsTaxiNode()" in Player_C.cpp.
+inline bool CGUnit::IsTaxiNode() const {
+    return (this->m_unit->unitNpcFlags & UNIT_NPC_FLAGS::UNIT_NPC_FLAG_FLIGHT_MASTER) != 0;
 }
 
 // UNIT_FLAG_SERVER_CONTROLLED is the same bit as in 0.9.1.

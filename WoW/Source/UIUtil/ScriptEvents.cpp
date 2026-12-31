@@ -436,7 +436,7 @@ void ScriptEventsRegisterUnit(CGUnit_C* unit) {
         ClntObjMgrSetObjMirrorHandler(unit->m_obj->m_guid, ID_UNIT, i * sizeof(uint32_t), size, UnitFieldChangedHandler, nullptr, HANDLER_PRIORITY_NORMAL, 0);
     }
 
-    if (unit->m_obj->m_type & TYPE_PLAYER) {
+    if (unit->IsA(TYPE_PLAYER)) {
         ClntObjMgrSetObjMirrorHandler(unit->m_obj->m_guid, ID_PLAYER, 0x21C, 0x98, PlayerInventoryChangedHandler, nullptr, HANDLER_PRIORITY_NORMAL, 0);
         ClntObjMgrSetObjMirrorHandler(unit->m_obj->m_guid, ID_PLAYER, 0x28, 0x1F4, PlayerQuestLogChangedHandler, nullptr, HANDLER_PRIORITY_NORMAL, 0);
     }
@@ -451,7 +451,7 @@ void ScriptEventsUnregisterUnit(CGUnit_C* unit) {
         }
     }
 
-    if (unit->m_obj->m_type & TYPE_PLAYER) {
+    if (unit->IsA(TYPE_PLAYER)) {
         ClntObjMgrUnsetObjMirrorHandler(unit->m_obj->m_guid, ID_PLAYER, 0x21C, PlayerInventoryChangedHandler, nullptr);
         ClntObjMgrUnsetObjMirrorHandler(unit->m_obj->m_guid, ID_PLAYER, 0x28, PlayerQuestLogChangedHandler, nullptr);
     }
@@ -1655,7 +1655,7 @@ static int32_t Script_UnitIsGhost(lua_State* L) {
     CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(guid, TYPE_UNIT, __FILE__, __LINE__));
 
     if (unit) {
-        if ((unit->m_obj->m_type & TYPE_PLAYER) && (static_cast<CGPlayer_C*>(unit)->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_GHOST)) {
+        if (unit->IsA(TYPE_PLAYER) && (static_cast<CGPlayer_C*>(unit)->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_GHOST)) {
             lua_pushnumber(L, 1.0);
             return 1;
         }
@@ -1882,7 +1882,7 @@ static int32_t Script_UnitXP(lua_State* L) {
 
     CGUnit_C* unit = GetUnitFromName(lua_tolstring(L, 1, nullptr));
 
-    if (unit && (unit->m_obj->m_type & TYPE_PLAYER)) {
+    if (unit && unit->IsA(TYPE_PLAYER)) {
         lua_pushnumber(L, static_cast<CGPlayer_C*>(unit)->GetCurrentXP());
     } else {
         lua_pushnumber(L, 0.0);
@@ -1901,7 +1901,7 @@ static int32_t Script_UnitXPMax(lua_State* L) {
 
     CGUnit_C* unit = GetUnitFromName(lua_tolstring(L, 1, nullptr));
 
-    if (unit && (unit->m_obj->m_type & TYPE_PLAYER)) {
+    if (unit && unit->IsA(TYPE_PLAYER)) {
         lua_pushnumber(L, static_cast<CGPlayer_C*>(unit)->GetNextLevelXP());
     } else {
         lua_pushnumber(L, 0.0);
@@ -2248,9 +2248,9 @@ static int32_t Script_UnitFactionGroup(lua_State* L) {
         Script_GetGUIDFromToken(token, guid, false);
         CGObject_C* object = ClntObjMgrObjectPtr(guid, TYPE_OBJECT, __FILE__, __LINE__);
 
-        if (object && (object->m_obj->m_type & TYPE_UNIT)) {
+        if (object && object->IsA(TYPE_UNIT)) {
             factionTemplate = static_cast<CGUnit_C*>(object)->m_unit->unitFieldFactiontemplate;
-        } else if (object && (object->m_obj->m_type & TYPE_CORPSE)) {
+        } else if (object && object->IsA(TYPE_CORPSE)) {
             factionTemplate = static_cast<CGCorpse_C*>(object)->GetFactionTemplate();
         } else {
             if (!guid) {
@@ -2813,7 +2813,7 @@ static int32_t Script_UnitIsEnemy(lua_State* L) {
     CGUnit_C* unit = GetUnitFromName(lua_tolstring(L, 1, nullptr));
     CGUnit_C* other = GetUnitFromName(lua_tolstring(L, 2, nullptr));
 
-    if (unit && other && unit->IsHatedTowards(other)) {
+    if (unit && other && unit->IsEnemy(other)) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
@@ -3342,7 +3342,7 @@ static int32_t Script_UnitHasRelicSlot(lua_State* L) {
     CGUnit_C* unit = GetUnitFromName(lua_tolstring(L, 1, nullptr));
     ChrClassesRec* rec;
 
-    if (unit && (unit->m_obj->m_type & TYPE_PLAYER) && (rec = g_chrClassesDB.GetRecord(unit->m_unit->classId)) && (rec->m_flags & ChrClassesRec::CLASS_FLAGS::HAS_RELIC_SLOT)) {
+    if (unit && unit->IsA(TYPE_PLAYER) && (rec = g_chrClassesDB.GetRecord(unit->m_unit->classId)) && (rec->m_flags & ChrClassesRec::CLASS_FLAGS::HAS_RELIC_SLOT)) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
@@ -3390,7 +3390,7 @@ static int32_t Script_UnitIsPVPFreeForAll(lua_State* L) {
     CGObject_C* object = ClntObjMgrObjectPtr(guid, TYPE_OBJECT, __FILE__, __LINE__);
     uint32_t ffa;
 
-    if (object && (object->m_obj->m_type & TYPE_UNIT)) {
+    if (object && object->IsA(TYPE_UNIT)) {
         ffa = (static_cast<CGUnit_C*>(object)->m_unit->pvpFlags & UNIT_PVP_FLAGS::UNIT_PVP_FLAG_FFA) != 0;
     } else {
         CGPartyMemberState* state = CGPartyMemberStateRepository::GetState(stateGuid);
@@ -3427,7 +3427,7 @@ static int32_t Script_UnitArmor(lua_State* L) {
     int32_t negative = 0;
     int32_t base = 0;
 
-    if (unit && (unit->m_obj->m_type & TYPE_UNIT)) {
+    if (unit && unit->IsA(TYPE_UNIT)) {
         unit->GetResistanceAndBuffs(GetPhysicalDamageClassID(), &base, &total, &effective, &positive, &negative);
     }
 
@@ -3489,7 +3489,7 @@ static int32_t Script_UnitStat(lua_State* L) {
         return 0;
     }
 
-    if (unit && (unit->m_obj->m_type & TYPE_UNIT)) {
+    if (unit && unit->IsA(TYPE_UNIT)) {
         lua_pushnumber(L, unit->m_unit->unitFieldStat[stat]);
         lua_pushnumber(L, unit->GetEffectiveStat(stat));
         lua_pushnumber(L, unit->m_unit->unitFieldPosstat[stat]);
@@ -3526,7 +3526,7 @@ static int32_t Script_UnitResistance(lua_State* L) {
     int32_t base = 0;
     int32_t effective;
 
-    if (unit && (unit->m_obj->m_type & TYPE_UNIT)) {
+    if (unit && unit->IsA(TYPE_UNIT)) {
         if (unit->IsActivePlayer()) {
             unit->GetResistanceAndBuffs(school, &base, &total, &effective, &positive, &negative);
         } else {
@@ -3630,7 +3630,7 @@ static int32_t Script_UnitCastingInfo(lua_State* L) {
     const char* displayName = spell.m_attributesExC & SPELL_ATTR3::SPELL_ATTR3_NO_CASTING_BAR_TEXT ? "" : spell.m_name_lang;
     CGGameObject_C* gameObject = static_cast<CGGameObject_C*>(ClntObjMgrObjectPtr(unit->m_castingObject, TYPE_OBJECT, __FILE__, __LINE__));
 
-    if (gameObject && (gameObject->m_obj->m_type & TYPE_GAMEOBJECT)) {
+    if (gameObject && gameObject->IsA(TYPE_GAMEOBJECT)) {
         const char* text = "";
         LockRec* lock = gameObject->GetLockRec();
 
@@ -3679,7 +3679,7 @@ static int32_t Script_UnitCastingInfo(lua_State* L) {
     lua_pushnumber(L, unit->m_castStartTime);
     lua_pushnumber(L, unit->m_castEndTime);
     lua_pushboolean(L, isTradeSkill);
-    lua_pushnumber(L, unit->m_castCount);
+    lua_pushnumber(L, unit->GetCastingCastID());
     lua_pushboolean(L, notInterruptible);
     return 9;
 }
@@ -3769,7 +3769,7 @@ static int32_t Script_UnitLevel(lua_State* L) {
         CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
         level = unit->m_unit->unitFieldLevel;
 
-        if ((player && unit->IsHatedTowards(player) && static_cast<int32_t>(player->m_unit->unitFieldLevel) <= static_cast<int32_t>(unit->m_unit->unitFieldLevel) - 10) || unit->IsBossMob()) {
+        if ((player && unit->IsEnemy(player) && static_cast<int32_t>(player->m_unit->unitFieldLevel) <= static_cast<int32_t>(unit->m_unit->unitFieldLevel) - 10) || unit->IsBossMob()) {
             level = -1;
         } else if (level > 0 && player && player->IsDrunk() && player->CanAttack(unit)) {
             level -= CMath::fuint_n(player->GetDrunknessTurnValue() * 5.0f);
@@ -4004,7 +4004,7 @@ static int32_t Script_UnitCharacterPoints(lua_State* L) {
 
     CGUnit_C* unit = GetUnitFromName(lua_tolstring(L, 1, nullptr));
 
-    if (!unit || !(unit->m_obj->m_type & TYPE_PLAYER)) {
+    if (!unit || !unit->IsA(TYPE_PLAYER)) {
         for (int32_t i = 2; i; i--) {
             lua_pushnumber(L, 0.0);
         }
@@ -4119,7 +4119,7 @@ static int32_t Script_GetPVPRankInfo(lua_State* L) {
 
         if (lua_isstring(L, 2)) {
             player = static_cast<CGPlayer_C*>(GetUnitFromName(lua_tolstring(L, 2, nullptr)));
-            valid = player && (player->m_obj->m_type & TYPE_PLAYER);
+            valid = player && player->IsA(TYPE_PLAYER);
         } else {
             player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
         }
@@ -4270,9 +4270,9 @@ static int32_t Script_UnitIsPVP(lua_State* L) {
     CGObject_C* object = ClntObjMgrObjectPtr(guid, TYPE_OBJECT, __FILE__, __LINE__);
     bool pvp;
 
-    if (object && (object->m_obj->m_type & TYPE_UNIT)) {
+    if (object && object->IsA(TYPE_UNIT)) {
         pvp = static_cast<CGUnit_C*>(object)->m_unit->pvpFlags & UNIT_PVP_FLAG_PVP;
-    } else if (object && (object->m_obj->m_type & TYPE_CORPSE)) {
+    } else if (object && object->IsA(TYPE_CORPSE)) {
         pvp = static_cast<CGCorpse_C*>(object)->m_corpse->m_corpseFieldFlags & CORPSE_FIELD_FLAGS::CORPSE_FIELD_FLAG_PVP;
     } else {
         CGPartyMemberState* state = CGPartyMemberStateRepository::GetState(stateGuid);
@@ -4339,13 +4339,13 @@ static int32_t Script_SetPortraitTexture(lua_State* L) {
     CGObject_C* object = ClntObjMgrObjectPtr(guid, TYPE_OBJECT, __FILE__, __LINE__);
 
     if (object) {
-        if (object->m_obj->m_type & TYPE_UNIT) {
+        if (object->IsA(TYPE_UNIT)) {
             RenderPortraitTexture(texture, static_cast<CGUnit_C*>(object));
             lua_pushboolean(L, 1);
             return 1;
         }
 
-        if (object->m_obj->m_type & TYPE_CORPSE) {
+        if (object->IsA(TYPE_CORPSE)) {
             CGCorpse_C* corpse = static_cast<CGCorpse_C*>(object);
             const char* portrait = corpse->GetPortraitTexture();
 
@@ -4456,7 +4456,7 @@ static int32_t Script_UnitDamage(lua_State* L) {
     lua_pushnumber(L, unit->m_unit->unitFieldMinoffhanddamage);
     lua_pushnumber(L, unit->m_unit->unitFieldMaxoffhanddamage);
 
-    if (unit->m_obj->m_type & TYPE_PLAYER) {
+    if (unit->IsA(TYPE_PLAYER)) {
         CGPlayer_C* player = static_cast<CGPlayer_C*>(unit);
         lua_pushnumber(L, player->GetModDamageDonePos(SPELL_SCHOOL::SPELL_SCHOOL_PHYSICAL));
         lua_pushnumber(L, player->GetModDamageDoneNeg(SPELL_SCHOOL::SPELL_SCHOOL_PHYSICAL));
@@ -4488,7 +4488,7 @@ static int32_t Script_UnitAttackSpeed(lua_State* L) {
 
     lua_pushnumber(L, unit->m_unit->unitFieldBaseattacktime[0] * 0.001);
 
-    if (unit->m_obj->m_type & TYPE_PLAYER) {
+    if (unit->IsA(TYPE_PLAYER)) {
         WOWGUID offHand;
         offHand.m_guid = static_cast<CGPlayer_C*>(unit)->m_bag.GetItemGuid(INVSLOT_OFFHAND);
         CGItem_C* item = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(offHand, TYPE_ITEM, __FILE__, __LINE__));
@@ -4552,7 +4552,7 @@ static int32_t Script_UnitAttackPower(lua_State* L) {
 
     CGUnit_C* unit = GetUnitFromName(lua_tolstring(L, 1, nullptr));
 
-    if (!unit || !(unit->m_obj->m_type & TYPE_UNIT)) {
+    if (!unit || !unit->IsA(TYPE_UNIT)) {
         lua_pushnumber(L, 0.0);
         lua_pushnumber(L, 0.0);
         lua_pushnumber(L, 0.0);
@@ -4576,7 +4576,7 @@ static int32_t Script_UnitRangedAttackPower(lua_State* L) {
 
     CGUnit_C* unit = GetUnitFromName(lua_tolstring(L, 1, nullptr));
 
-    if (!unit || !(unit->m_obj->m_type & TYPE_UNIT)) {
+    if (!unit || !unit->IsA(TYPE_UNIT)) {
         lua_pushnumber(L, 0.0);
         lua_pushnumber(L, 0.0);
         lua_pushnumber(L, 0.0);
@@ -4952,7 +4952,7 @@ static int32_t Script_UnitRangedDamage(lua_State* L) {
     lua_pushnumber(L, unit->m_unit->unitFieldMinrangeddamage);
     lua_pushnumber(L, unit->m_unit->unitFieldMaxrangeddamage);
 
-    if (!(unit->m_obj->m_type & TYPE_PLAYER)) {
+    if (!unit->IsA(TYPE_PLAYER)) {
         lua_pushnumber(L, 0.0);
         lua_pushnumber(L, 0.0);
         lua_pushnumber(L, 1.0);

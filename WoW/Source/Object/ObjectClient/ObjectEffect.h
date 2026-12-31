@@ -66,6 +66,12 @@ class CObjectEffectManager {
 
     CObjectEffectManager();
     ~CObjectEffectManager();
+
+    // INLINED: 12213 asserts "pManager->GetOwningObject()".
+    CGObject_C* GetOwningObject() const {
+        return this->m_pOwningObject;
+    }
+
     void EnterState(OBJECT_EFFECT_STATE state, int32_t playEnterEffects, int32_t refresh);
     void ExitState(OBJECT_EFFECT_STATE state, int32_t playExitEffects);
     int32_t Init(int32_t packageId, CGObject_C* owner);

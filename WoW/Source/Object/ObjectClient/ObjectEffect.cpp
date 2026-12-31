@@ -432,7 +432,7 @@ void ObjectEffectSystem_Initialize() {
 // OFFSET: 0x006F1D70
 C3Vector CObjectEffect::GetWorldPosition() {
     STORM_ASSERT(m_pManager);
-    CGObject_C* object = this->m_pManager->m_pOwningObject;
+    CGObject_C* object = this->m_pManager->GetOwningObject();
     CM2Model* model = object->GetObjectModel();
     C44Matrix transform;
 
@@ -473,8 +473,8 @@ float CObjectEffectModifier::InputNone(CObjectEffectManager* manager) {
 // OFFSET: 0x006F1D50
 float CObjectEffectModifier::InputSpeed(CObjectEffectManager* pManager) {
     STORM_ASSERT(pManager);
-    STORM_ASSERT(pManager->m_pOwningObject);  // 12213: "pManager->GetOwningObject()"
-    return pManager->m_pOwningObject->GetSpeed();
+    STORM_ASSERT(pManager->GetOwningObject());  // 12213: "pManager->GetOwningObject()"
+    return pManager->GetOwningObject()->GetSpeed();
 }
 
 // VERIFY: 924d173e auto

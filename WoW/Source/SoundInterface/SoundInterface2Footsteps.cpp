@@ -73,14 +73,14 @@ void SI2::PlayFootstepSound(int32_t footstepId, const C3Vector* position, int32_
 
     SE2SoundKitProperties properties;
 
-    if ((unit->m_obj->m_type & TYPE_PLAYER) && unit->IsActivePlayer() && s_listenerAtCharacter->m_intValue) {
+    if (unit->IsA(TYPE_PLAYER) && unit->IsActivePlayer() && s_listenerAtCharacter->m_intValue) {
         properties.ResetToDefaults();
         properties.m_maxDistance = loud ? 50.0f : MaximumFoostepDistance;
         properties.m_volumeScale = 0.65f;
         properties.m_group = SI2_SOUND_GROUP_PLAYER_FOOTSTEP;
         properties.m_priority = SI2_PRIORITY_FOOTSTEP;
         SI2::PlaySoundKit(soundKitId, nullptr, nullptr, &properties, 0, nullptr, 1, 0);
-    } else if ((unit->m_obj->m_type & TYPE_PLAYER) && unit->IsActivePlayer()) {
+    } else if (unit->IsA(TYPE_PLAYER) && unit->IsActivePlayer()) {
         properties.ResetToDefaults();
         properties.m_group = SI2_SOUND_GROUP_PLAYER_FOOTSTEP;
         properties.m_priority = SI2_PRIORITY_FOOTSTEP;

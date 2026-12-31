@@ -1132,7 +1132,7 @@ bool CGMailInfo::AddItemToOutgoingMail(uint32_t index, WOWGUID item, WOWGUID con
         return false;
     }
 
-    if (object->m_obj->m_type & TYPE_CONTAINER) {
+    if (object->IsA(TYPE_CONTAINER)) {
         CGBag_C* bag = object->GetBag();
 
         if (bag && bag->GetNumItems()) {

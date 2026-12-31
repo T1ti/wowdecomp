@@ -386,7 +386,7 @@ static int32_t Script_OfferPetition(lua_State* L) {
         return 0;
     }
 
-    if (!(target->m_obj->m_type & TYPE_PLAYER)) {
+    if (!target->IsA(TYPE_PLAYER)) {
         return 0;
     }
 
