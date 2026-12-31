@@ -244,8 +244,8 @@ static int32_t Script_GetCursorPosition(lua_State* L) {
     float y = 0.0f;
     NDCToDDC(CSimpleTop::s_instance->m_mousePosition.x, CSimpleTop::s_instance->m_mousePosition.y, &x, &y);
 
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * x));
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * y));
+    lua_pushnumber(L, DDCToUIWidth(x));
+    lua_pushnumber(L, DDCToUIWidth(y));
     return 2;
 }
 
@@ -260,7 +260,7 @@ static int32_t Script_GetClientExpansionLevel(lua_State* L) {
 // OFFSET: 0x004DCC20
 static int32_t Script_GetScreenWidth(lua_State* L) {
     float width = NDCToDDCWidth(1.0f);
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * width));
+    lua_pushnumber(L, DDCToUIWidth(width));
     return 1;
 }
 
@@ -268,7 +268,7 @@ static int32_t Script_GetScreenWidth(lua_State* L) {
 // OFFSET: 0x004DCC70
 static int32_t Script_GetScreenHeight(lua_State* L) {
     float height = NDCToDDCHeight(1.0f);
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * height));
+    lua_pushnumber(L, DDCToUIWidth(height));
     return 1;
 }
 

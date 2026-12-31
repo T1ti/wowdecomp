@@ -112,39 +112,39 @@ void ConsoleGxOverride(const char* list) {
                 case CONSOLE_PIXEL_SHADER_PROFILE::CONSOLE_PROFILE_PS_1_1:
                 case CONSOLE_PIXEL_SHADER_PROFILE::CONSOLE_PROFILE_PS_1_2:
                 case CONSOLE_PIXEL_SHADER_PROFILE::CONSOLE_PROFILE_PS_1_3:
-                    overrideValue = 1;
+                    overrideValue = GxShPS_ps_1_1;
                     break;
 
                 case CONSOLE_PIXEL_SHADER_PROFILE::CONSOLE_PROFILE_PS_1_4:
-                    overrideValue = 2;
+                    overrideValue = GxShPS_ps_1_4;
                     break;
 
                 case CONSOLE_PIXEL_SHADER_PROFILE::CONSOLE_PROFILE_PS_2_0:
-                    overrideValue = 3;
+                    overrideValue = GxShPS_ps_2_0;
                     break;
 
                 case CONSOLE_PIXEL_SHADER_PROFILE::CONSOLE_PROFILE_NVRC:
-                    overrideValue = 7;
+                    overrideValue = GxShPS_nvrc;
                     break;
 
                 case CONSOLE_PIXEL_SHADER_PROFILE::CONSOLE_PROFILE_NVTS:
-                    overrideValue = 8;
+                    overrideValue = GxShPS_nvts;
                     break;
 
                 case CONSOLE_PIXEL_SHADER_PROFILE::CONSOLE_PROFILE_NVTS2:
-                    overrideValue = 9;
+                    overrideValue = GxShPS_nvts2;
                     break;
 
                 case CONSOLE_PIXEL_SHADER_PROFILE::CONSOLE_PROFILE_NVTS3:
-                    overrideValue = 10;
+                    overrideValue = GxShPS_nvts3;
                     break;
 
                 case CONSOLE_PIXEL_SHADER_PROFILE::CONSOLE_PROFILE_ARBFP1:
-                    overrideValue = 12;
+                    overrideValue = GxShPS_arbfp1;
                     break;
 
                 case CONSOLE_PIXEL_SHADER_PROFILE::CONSOLE_PROFILE_GLSL:
-                    overrideValue = 13;
+                    overrideValue = GxShPS_glsl;
                     break;
 
                 default:

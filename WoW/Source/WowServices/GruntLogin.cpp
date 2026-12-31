@@ -496,16 +496,7 @@ void GruntLogin::SetMatrixInfo(bool enabled, uint8_t width, uint8_t height, uint
     MD5Final(this->m_matrixKey, &md5);
 
     GruntLogin::MATRIXINPUT* input = this->m_matrixCommitted;
-    memset(input->m_hmac.m_innerPad, 0x36, sizeof(input->m_hmac.m_innerPad));
-    memset(input->m_hmac.m_outerPad, 0x5C, sizeof(input->m_hmac.m_outerPad));
-
-    for (uint32_t i = 0; i < sizeof(this->m_matrixKey); i++) {
-        input->m_hmac.m_innerPad[i] ^= this->m_matrixKey[i];
-        input->m_hmac.m_outerPad[i] ^= this->m_matrixKey[i];
-    }
-
-    input->m_hmac.m_hash.Prepare();
-    input->m_hmac.m_hash.Process(input->m_hmac.m_innerPad, sizeof(input->m_hmac.m_innerPad));
+    input->m_hmac.Init(this->m_matrixKey, sizeof(this->m_matrixKey));
     ARC4PrepareKey(this->m_matrixKey, sizeof(this->m_matrixKey), &input->m_key);
     input->m_prepared = true;
 

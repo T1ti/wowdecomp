@@ -1038,7 +1038,7 @@ void CGTooltip::ClearTooltip() {
     for (uint32_t i = 0; i < this->m_numTextures; i++) {
         uint32_t line = this->m_textureLines[i];
         CSimpleFontString** left = &this->m_leftStrings.m_data[line];
-        this->m_leftStrings.m_data[line]->SetPoint(FRAMEPOINT_TOPLEFT, left[-1], FRAMEPOINT_BOTTOMLEFT, 0.0f, NDCToDDCWidth(-2.0f / (CoordinateGetAspectCompensation() * 1024.0f)), 1);
+        this->m_leftStrings.m_data[line]->SetPoint(FRAMEPOINT_TOPLEFT, left[-1], FRAMEPOINT_BOTTOMLEFT, 0.0f, UIToDDCWidth(-2.0f), 1);
 
         if (line < this->m_maxLines - 1 && this->m_leftStrings.m_data[line + 1]) {
             CSimpleFontString** strings = &this->m_leftStrings.m_data[line];
@@ -1080,7 +1080,7 @@ void CGTooltip::CalculateSize() {
         return;
     }
 
-    float width = NDCToDDCWidth(this->m_minimumWidth / (CoordinateGetAspectCompensation() * 1024.0f));
+    float width = UIToDDCWidth(this->m_minimumWidth);
 
     if (!this->m_minimumWidthForce) {
         for (uint32_t i = 0; i < this->m_numLines; i++) {
@@ -1091,7 +1091,7 @@ void CGTooltip::CalculateSize() {
             float lineWidth = 0.0f;
 
             if (this->m_leftStrings.m_data[i]->m_shown && this->m_rightStrings.m_data[i]->m_shown) {
-                lineWidth = NDCToDDCWidth(COLUMN_SPACING / (CoordinateGetAspectCompensation() * 1024.0f));
+                lineWidth = UIToDDCWidth(COLUMN_SPACING);
             }
 
             if (this->m_leftStrings.m_data[i]->m_shown) {
@@ -1122,8 +1122,8 @@ void CGTooltip::CalculateSize() {
 
         float stringWidth = this->m_leftStrings.m_data[i]->GetStringWidth();
 
-        if (stringWidth >= NDCToDDCWidth(WORDWRAP_MIN_WIDTH / (CoordinateGetAspectCompensation() * 1024.0f))) {
-            stringWidth = NDCToDDCWidth(WORDWRAP_MIN_WIDTH / (CoordinateGetAspectCompensation() * 1024.0f));
+        if (stringWidth >= UIToDDCWidth(WORDWRAP_MIN_WIDTH)) {
+            stringWidth = UIToDDCWidth(WORDWRAP_MIN_WIDTH);
         }
 
         float lineWidth = stringWidth;
@@ -1184,15 +1184,15 @@ void CGTooltip::CalculateSize() {
         }
 
         if (height != 0.0f) {
-            height = NDCToDDCWidth(LINE_SPACING / (CoordinateGetAspectCompensation() * 1024.0f)) + height;
+            height = UIToDDCWidth(LINE_SPACING) + height;
         }
 
         height = this->m_leftStrings.m_data[i]->GetHeight() + height;
     }
 
-    float borderX = NDCToDDCWidth(XOFFSET / (CoordinateGetAspectCompensation() * 1024.0f));
+    float borderX = UIToDDCWidth(XOFFSET);
     float totalWidth = borderX + borderX + this->m_padding + width;
-    float borderY = NDCToDDCWidth(YOFFSET / (CoordinateGetAspectCompensation() * 1024.0f));
+    float borderY = UIToDDCWidth(YOFFSET);
     float totalHeight = borderY + borderY + height;
     this->SetWidth(totalWidth);
     this->SetHeight(totalHeight);
@@ -1568,13 +1568,11 @@ void CGTooltip::PostLoadXML(XMLNode* node, CStatus* status) {
     char buffer[256];
 
     for (uint32_t i = 0; i < sizeof(this->m_textures) / sizeof(this->m_textures[0]); i++) {
-        const char* name = this->GetName();
-        SStrPrintf(buffer, sizeof(buffer), "%sTexture%d", name ? name : "<unnamed>", i + 1);
+        SStrPrintf(buffer, sizeof(buffer), "%sTexture%d", this->GetDisplayName(), i + 1);
         this->m_textures[i] = static_cast<CSimpleTexture*>(CScriptObject::GetScriptObjectByName(buffer, CSimpleTexture::GetObjectType()));
     }
 
-    const char* name = this->GetName();
-    SStrPrintf(buffer, sizeof(buffer), "%sStatusBar", name ? name : "<unnamed>");
+    SStrPrintf(buffer, sizeof(buffer), "%sStatusBar", this->GetDisplayName());
     this->m_statusBar = static_cast<CSimpleStatusBar*>(CScriptObject::GetScriptObjectByName(buffer, CSimpleStatusBar::GetObjectType()));
 }
 
@@ -1658,23 +1656,21 @@ void CGTooltip::AddLine(const char* leftText, const char* rightText, const CImVe
     if (this->m_numLines == this->m_maxLines - 1) {
         char name[256];
 
-        const char* tooltipName = this->GetName();
-        SStrPrintf(name, sizeof(name), "%sTextLeft%d", tooltipName ? tooltipName : "<unnamed>", this->m_maxLines + 1);
+        SStrPrintf(name, sizeof(name), "%sTextLeft%d", this->GetDisplayName(), this->m_maxLines + 1);
         void* data = CSimpleFontString::Allocate(sizeof(CSimpleFontString));
         CSimpleFontString* leftString = data ? new (data) CSimpleFontString(this, 2, true) : nullptr;
         leftString->SetName(name);
         leftString->SetFontObject(this->m_leftStrings.m_data[this->m_maxLines - 1]->m_fontObject);
         CSimpleFontString* previous = this->m_leftStrings.m_data[this->m_maxLines - 1];
-        leftString->SetPoint(FRAMEPOINT_TOPLEFT, previous, FRAMEPOINT_BOTTOMLEFT, 0.0f, NDCToDDCWidth(-2.0f / (CoordinateGetAspectCompensation() * 1024.0f)), 0);
+        leftString->SetPoint(FRAMEPOINT_TOPLEFT, previous, FRAMEPOINT_BOTTOMLEFT, 0.0f, UIToDDCWidth(-2.0f), 0);
         leftString->Hide();
 
-        tooltipName = this->GetName();
-        SStrPrintf(name, sizeof(name), "%sTextRight%d", tooltipName ? tooltipName : "<unnamed>", this->m_maxLines + 1);
+        SStrPrintf(name, sizeof(name), "%sTextRight%d", this->GetDisplayName(), this->m_maxLines + 1);
         data = CSimpleFontString::Allocate(sizeof(CSimpleFontString));
         CSimpleFontString* rightString = data ? new (data) CSimpleFontString(this, 2, true) : nullptr;
         rightString->SetName(name);
         rightString->SetFontObject(this->m_rightStrings.m_data[this->m_maxLines - 1]->m_fontObject);
-        rightString->SetPoint(FRAMEPOINT_RIGHT, leftString, FRAMEPOINT_LEFT, NDCToDDCWidth(40.0f / (CoordinateGetAspectCompensation() * 1024.0f)), 0.0f, 0);
+        rightString->SetPoint(FRAMEPOINT_RIGHT, leftString, FRAMEPOINT_LEFT, UIToDDCWidth(40.0f), 0.0f, 0);
         rightString->Hide();
 
         this->AddFontStrings(leftString, rightString);
@@ -3918,7 +3914,7 @@ void CGTooltip::AddTexture(const char* texture, const CAaRect& coords, const CIm
     }
 
     CSimpleFontString** strings = &this->m_leftStrings.m_data[line];
-    strings[0]->SetPoint(FRAMEPOINT_TOPLEFT, strings[-1], FRAMEPOINT_BOTTOMLEFT, offset, NDCToDDCWidth(-2.0f / (CoordinateGetAspectCompensation() * 1024.0f)), 1);
+    strings[0]->SetPoint(FRAMEPOINT_TOPLEFT, strings[-1], FRAMEPOINT_BOTTOMLEFT, offset, UIToDDCWidth(-2.0f), 1);
     this->m_textures[this->m_numTextures]->MarkFramePointsUnused();
     this->m_textures[this->m_numTextures]->SetPoint(FRAMEPOINT_TOPRIGHT, this->m_leftStrings.m_data[line], FRAMEPOINT_TOPLEFT, -0.005f, 0.0f, 1);
 
@@ -3927,7 +3923,7 @@ void CGTooltip::AddTexture(const char* texture, const CAaRect& coords, const CIm
 
         if (next[1]) {
             CSimpleTexture* current = this->m_textures[this->m_numTextures];
-            float y = NDCToDDCWidth(-2.0f / (CoordinateGetAspectCompensation() * 1024.0f));
+            float y = UIToDDCWidth(-2.0f);
             next[1]->SetPoint(FRAMEPOINT_TOPLEFT, next[0], FRAMEPOINT_BOTTOMLEFT, -(current->GetWidth() + 0.005f), y, 1);
         }
     }
@@ -7863,7 +7859,7 @@ void CGTooltip::SetFrameStack(bool showHidden) {
 
     qsort(s_frameStack.m_data, s_frameStack.m_count, sizeof(FrameStackInfo), QSortFrameStack);
 
-    SStrPrintf(text, sizeof(text), "(%.2f, %.2f)", DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * x), DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * y));
+    SStrPrintf(text, sizeof(text), "(%.2f, %.2f)", DDCToUIWidth(x), DDCToUIWidth(y));
     this->AddLine(FrameScript_GetText("DEBUG_FRAMESTACK", -1, GENDER_NOT_APPLICABLE), text, textColor, titleColor, 0);
 
     int32_t toggle = 1;
@@ -8274,8 +8270,7 @@ static int32_t Script_SetMinimumWidth(lua_State* L) {
     CGTooltip* tooltip = static_cast<CGTooltip*>(FrameScript_GetObjectThis(L, CGTooltip::GetObjectType()));
 
     if (!lua_isnumber(L, 2)) {
-        const char* name = tooltip->GetName();
-        luaL_error(L, "Usage: %s:SetMinimumWidth(width [,force])", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetMinimumWidth(width [,force])", tooltip->GetDisplayName());
         return 0;
     }
 
@@ -8305,7 +8300,7 @@ static int32_t Script_GetMinimumWidth(lua_State* L) {
 static int32_t Script_SetPadding(lua_State* L) {
     CGTooltip* tooltip = static_cast<CGTooltip*>(FrameScript_GetObjectThis(L, CGTooltip::GetObjectType()));
     float padding = lua_tonumber(L, 2);
-    tooltip->m_padding = NDCToDDCWidth(padding / (CoordinateGetAspectCompensation() * 1024.0f));
+    tooltip->m_padding = UIToDDCWidth(padding);
     return 0;
 }
 
@@ -8323,8 +8318,7 @@ static int32_t Script_IsOwned(lua_State* L) {
     CGTooltip* tooltip = static_cast<CGTooltip*>(FrameScript_GetObjectThis(L, CGTooltip::GetObjectType()));
 
     if (lua_type(L, 2) != LUA_TTABLE) {
-        const char* name = tooltip->GetName();
-        luaL_error(L, "Usage: %s:IsOwned(frame)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:IsOwned(frame)", tooltip->GetDisplayName());
         return 0;
     }
 
@@ -8333,14 +8327,12 @@ static int32_t Script_IsOwned(lua_State* L) {
     lua_settop(L, -2);
 
     if (!frame) {
-        const char* name = tooltip->GetName();
-        luaL_error(L, "%s:IsOwned(): Couldn't find 'this' in frame object", name ? name : "<unnamed>");
+        luaL_error(L, "%s:IsOwned(): Couldn't find 'this' in frame object", tooltip->GetDisplayName());
         return 0;
     }
 
     if (!frame->IsA(CSimpleFrame::GetObjectType())) {
-        const char* name = tooltip->GetName();
-        luaL_error(L, "%s:IsOwned(): Wrong object type, expected frame", name ? name : "<unnamed>");
+        luaL_error(L, "%s:IsOwned(): Wrong object type, expected frame", tooltip->GetDisplayName());
         return 0;
     }
 
@@ -8428,8 +8420,7 @@ static int32_t Script_SetOwner(lua_State* L) {
     tooltip->Hide();
 
     if (lua_type(L, 2) != LUA_TTABLE) {
-        const char* name = tooltip->GetName();
-        luaL_error(L, "Usage: %s:SetOwner(frame)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetOwner(frame)", tooltip->GetDisplayName());
         return 0;
     }
 
@@ -8438,20 +8429,17 @@ static int32_t Script_SetOwner(lua_State* L) {
     lua_settop(L, -2);
 
     if (!owner) {
-        const char* name = tooltip->GetName();
-        luaL_error(L, "%s:SetOwner(): Couldn't find 'this' in frame object", name ? name : "<unnamed>");
+        luaL_error(L, "%s:SetOwner(): Couldn't find 'this' in frame object", tooltip->GetDisplayName());
         return 0;
     }
 
     if (!owner->IsA(CSimpleFrame::GetObjectType())) {
-        const char* name = tooltip->GetName();
-        luaL_error(L, "%s:SetOwner(): Wrong object type, expected frame", name ? name : "<unnamed>");
+        luaL_error(L, "%s:SetOwner(): Wrong object type, expected frame", tooltip->GetDisplayName());
         return 0;
     }
 
     if (owner == tooltip) {
-        const char* name = tooltip->GetName();
-        luaL_error(L, "%s:SetOwner(): Can't set owner to self", name ? name : "<unnamed>");
+        luaL_error(L, "%s:SetOwner(): Can't set owner to self", tooltip->GetDisplayName());
         return 0;
     }
 
@@ -8491,14 +8479,14 @@ static int32_t Script_SetOwner(lua_State* L) {
 
     if (lua_isnumber(L, 4)) {
         float x = lua_tonumber(L, 4);
-        offsetX = NDCToDDCWidth(x / (CoordinateGetAspectCompensation() * 1024.0f));
+        offsetX = UIToDDCWidth(x);
     }
 
     float offsetY = 0.0f;
 
     if (lua_isnumber(L, 5)) {
         float y = lua_tonumber(L, 5);
-        offsetY = NDCToDDCWidth(y / (CoordinateGetAspectCompensation() * 1024.0f));
+        offsetY = UIToDDCWidth(y);
     }
 
     tooltip->SetOwner(owner, anchor, offsetX, offsetY);
@@ -8531,8 +8519,7 @@ static int32_t Script_SetText(lua_State* L) {
     CGTooltip* tooltip = static_cast<CGTooltip*>(FrameScript_GetObjectThis(L, CGTooltip::GetObjectType()));
 
     if (!lua_isstring(L, 2)) {
-        const char* name = tooltip->GetName();
-        luaL_error(L, "Usage: %s:SetText(\"text\" [, color])", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetText(\"text\" [, color])", tooltip->GetDisplayName());
         return 0;
     }
 
@@ -8586,8 +8573,7 @@ static int32_t Script_AppendText(lua_State* L) {
     CGTooltip* tooltip = static_cast<CGTooltip*>(FrameScript_GetObjectThis(L, CGTooltip::GetObjectType()));
 
     if (!lua_isstring(L, 2)) {
-        const char* name = tooltip->GetName();
-        luaL_error(L, "Usage: %s:AppendText(\"text\")", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:AppendText(\"text\")", tooltip->GetDisplayName());
         return 0;
     }
 
@@ -8602,8 +8588,7 @@ static int32_t Script_SetSpell(lua_State* L) {
     uint32_t slot;
 
     if (!lua_isnumber(L, 2) || !lua_isstring(L, 3) || (slot = static_cast<uint32_t>(lua_tonumber(L, 2) - 1.0), slot > 1023)) {
-        const char* name = tooltip->GetName();
-        luaL_error(L, "Invalid spell slot in %s:SetSpell", name ? name : "<unnamed>");
+        luaL_error(L, "Invalid spell slot in %s:SetSpell", tooltip->GetDisplayName());
     }
 
     int32_t petSpell = 0;
@@ -8637,8 +8622,7 @@ static int32_t Script_SetShapeshift(lua_State* L) {
     CGTooltip* tooltip = static_cast<CGTooltip*>(FrameScript_GetObjectThis(L, CGTooltip::GetObjectType()));
 
     if (!lua_isnumber(L, 2)) {
-        const char* name = tooltip->GetName();
-        luaL_error(L, "Usage: %s:SetShapeshift(slot)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetShapeshift(slot)", tooltip->GetDisplayName());
     }
 
     uint32_t slot = static_cast<uint32_t>(lua_tonumber(L, 2));
@@ -8681,8 +8665,7 @@ static int32_t Script_SetSpellByID(lua_State* L) {
     int32_t spellId;
 
     if (!lua_isnumber(L, 2) || (spellId = lua_tointeger(L, 2), spellId < 0)) {
-        const char* name = tooltip->GetName();
-        luaL_error(L, "Invalid spell ID in %s:SetSpellByID", name ? name : "<unnamed>");
+        luaL_error(L, "Invalid spell ID in %s:SetSpellByID", tooltip->GetDisplayName());
     }
 
     int32_t petSpell = StringToBOOL(L, 3, 0);
@@ -8711,8 +8694,7 @@ static int32_t Script_SetHyperlink(lua_State* L) {
     CGTooltip* tooltip = static_cast<CGTooltip*>(FrameScript_GetObjectThis(L, CGTooltip::GetObjectType()));
 
     if (!lua_isstring(L, 2)) {
-        const char* name = tooltip->GetName();
-        luaL_error(L, "Usage: %s:SetHyperlink(link)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetHyperlink(link)", tooltip->GetDisplayName());
         return 0;
     }
 
@@ -8904,8 +8886,7 @@ static int32_t Script_SetInventoryItem(lua_State* L) {
     CGTooltip* tooltip = static_cast<CGTooltip*>(FrameScript_GetObjectThis(L, CGTooltip::GetObjectType()));
 
     if (!lua_isstring(L, 2)) {
-        const char* name = tooltip->GetName();
-        luaL_error(L, "Usage: %s:SetInventoryItem(unit, slot [, nameOnly])", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetInventoryItem(unit, slot [, nameOnly])", tooltip->GetDisplayName());
         return 0;
     }
 
@@ -9110,8 +9091,7 @@ static int32_t Script_SetGlyph(lua_State* L) {
     CGTooltip* tooltip = static_cast<CGTooltip*>(FrameScript_GetObjectThis(L, CGTooltip::GetObjectType()));
 
     if (!lua_isnumber(L, 2)) {
-        const char* name = tooltip->GetName();
-        luaL_error(L, "Usage: %s:SetGlyph(glyphSlot[, groupIndex])", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetGlyph(glyphSlot[, groupIndex])", tooltip->GetDisplayName());
     }
 
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
@@ -9131,8 +9111,7 @@ static int32_t Script_SetTalent(lua_State* L) {
     CGTooltip* tooltip = static_cast<CGTooltip*>(FrameScript_GetObjectThis(L, CGTooltip::GetObjectType()));
 
     if (!lua_isnumber(L, 2) || !lua_isnumber(L, 3)) {
-        const char* name = tooltip->GetName();
-        luaL_error(L, "Usage: %s:SetTalent(tabIndex, talentIndex[, isInspect[, isPet[, groupIndex[, isPreview]]]])", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetTalent(tabIndex, talentIndex[, isInspect[, isPet[, groupIndex[, isPreview]]]])", tooltip->GetDisplayName());
     }
 
     if (!ClntObjMgrGetActivePlayerObj()) {
@@ -9160,8 +9139,7 @@ static int32_t Script_SetAction(lua_State* L) {
     CGTooltip* tooltip = static_cast<CGTooltip*>(FrameScript_GetObjectThis(L, CGTooltip::GetObjectType()));
 
     if (!lua_isnumber(L, 2)) {
-        const char* name = tooltip->GetName();
-        luaL_error(L, "Usage: %s:SetAction(slot)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetAction(slot)", tooltip->GetDisplayName());
     }
 
     uint32_t slot = static_cast<uint32_t>(lua_tonumber(L, 2) - 1.0);
@@ -9357,8 +9335,7 @@ static int32_t Script_SetHyperlinkCompareItem(lua_State* L) {
     CGTooltip* tooltip = static_cast<CGTooltip*>(FrameScript_GetObjectThis(L, CGTooltip::GetObjectType()));
 
     if (!lua_isstring(L, 2)) {
-        const char* name = tooltip->GetName();
-        luaL_error(L, "Usage: %s:SetHyperlinkCompareItem(\"hyperlink\" [, offset, shiftButton])", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetHyperlinkCompareItem(\"hyperlink\" [, offset, shiftButton])", tooltip->GetDisplayName());
         return 0;
     }
 
@@ -9438,8 +9415,7 @@ static int32_t Script_SetLootRollItem(lua_State* L) {
     CGTooltip* tooltip = static_cast<CGTooltip*>(FrameScript_GetObjectThis(L, CGTooltip::GetObjectType()));
 
     if (!lua_isnumber(L, 2)) {
-        const char* name = tooltip->GetName();
-        luaL_error(L, "Usage: %s:SetLootRollItem(id)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetLootRollItem(id)", tooltip->GetDisplayName());
     }
 
     PendingLootRoll* roll = FindRoll(static_cast<int32_t>(lua_tonumber(L, 2)));
@@ -9464,8 +9440,7 @@ static int32_t Script_IsUnit(lua_State* L) {
     CGTooltip* tooltip = static_cast<CGTooltip*>(FrameScript_GetObjectThis(L, CGTooltip::GetObjectType()));
 
     if (!lua_isstring(L, 2)) {
-        const char* name = tooltip->GetName();
-        luaL_error(L, "Usage: %s:IsUnit(\"unit\")", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:IsUnit(\"unit\")", tooltip->GetDisplayName());
     }
 
     WOWGUID guid = GetGuidByKeyword(lua_tolstring(L, 2, nullptr));
@@ -9536,8 +9511,7 @@ static int32_t Script_AddTexture(lua_State* L) {
 
     if (lua_isnumber(L, 3)) {
         if (!lua_isnumber(L, 4) || !lua_isnumber(L, 5) || !lua_isnumber(L, 6)) {
-            const char* name = tooltip->GetName();
-            luaL_error(L, "Usage: %s:AddTexture(\"filename\" [, minx, maxx, miny, maxy])", name ? name : "<unnamed>");
+            luaL_error(L, "Usage: %s:AddTexture(\"filename\" [, minx, maxx, miny, maxy])", tooltip->GetDisplayName());
         }
 
         CAaRect coords;
@@ -9646,8 +9620,7 @@ static int32_t Script_SetAnchorType(lua_State* L) {
     CGTooltip* tooltip = static_cast<CGTooltip*>(FrameScript_GetObjectThis(L, CGTooltip::GetObjectType()));
 
     if (!lua_isstring(L, 2)) {
-        const char* name = tooltip->GetName();
-        luaL_error(L, "Usage: %s:SetAnchorType( anchorType [,Xoffset] [,Yoffset] )", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetAnchorType( anchorType [,Xoffset] [,Yoffset] )", tooltip->GetDisplayName());
     }
 
     TOOLTIP_ANCHORPOINT anchorType = ANCHOR_LEFT;
@@ -9686,14 +9659,14 @@ static int32_t Script_SetAnchorType(lua_State* L) {
 
     if (lua_isnumber(L, 3)) {
         float value = static_cast<float>(lua_tonumber(L, 3));
-        offsetX = NDCToDDCWidth(value / (CoordinateGetAspectCompensation() * 1024.0f));
+        offsetX = UIToDDCWidth(value);
     }
 
     float offsetY;
 
     if (lua_isnumber(L, 4)) {
         float value = static_cast<float>(lua_tonumber(L, 4));
-        offsetY = NDCToDDCWidth(value / (CoordinateGetAspectCompensation() * 1024.0f));
+        offsetY = UIToDDCWidth(value);
     } else {
         offsetY = 0.0f;
     }
@@ -9766,8 +9739,7 @@ static int32_t Script_AddFontStrings(lua_State* L) {
 
     for (int32_t i = 2; i - 2 < 2; i++) {
         if (lua_type(L, i) != LUA_TTABLE) {
-            const char* name = tooltip->GetName();
-            luaL_error(L, "Usage: %s:AddFontStrings(leftstring, rightstring)", name ? name : "<unnamed>");
+            luaL_error(L, "Usage: %s:AddFontStrings(leftstring, rightstring)", tooltip->GetDisplayName());
         }
 
         lua_rawgeti(L, i, 0);
@@ -9775,13 +9747,11 @@ static int32_t Script_AddFontStrings(lua_State* L) {
         lua_settop(L, -2);
 
         if (!string) {
-            const char* name = tooltip->GetName();
-            luaL_error(L, "%s:AddFontStrings(): Couldn't find 'this' in fontstring", name ? name : "<unnamed>");
+            luaL_error(L, "%s:AddFontStrings(): Couldn't find 'this' in fontstring", tooltip->GetDisplayName());
         }
 
         if (!string->IsA(CSimpleFontString::GetObjectType())) {
-            const char* name = tooltip->GetName();
-            luaL_error(L, "%s:AddFontStrings(): Wrong object type, expected fontstring", name ? name : "<unnamed>");
+            luaL_error(L, "%s:AddFontStrings(): Wrong object type, expected fontstring", tooltip->GetDisplayName());
         }
 
         strings[i - 2] = string;
@@ -9797,8 +9767,7 @@ static int32_t Script_SetTotem(lua_State* L) {
     CGTooltip* tooltip = static_cast<CGTooltip*>(FrameScript_GetObjectThis(L, CGTooltip::GetObjectType()));
 
     if (!lua_isnumber(L, 2)) {
-        const char* name = tooltip->GetName();
-        luaL_error(L, "Usage: %s:SetTotem(slot)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetTotem(slot)", tooltip->GetDisplayName());
     }
 
     uint32_t slot = static_cast<uint32_t>(lua_tonumber(L, 2));
@@ -9823,8 +9792,7 @@ static int32_t Script_SetPetAction(lua_State* L) {
     CGTooltip* tooltip = static_cast<CGTooltip*>(FrameScript_GetObjectThis(L, CGTooltip::GetObjectType()));
 
     if (!lua_isnumber(L, 2)) {
-        const char* name = tooltip->GetName();
-        luaL_error(L, "Usage: %s:SetPetAction(slot)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetPetAction(slot)", tooltip->GetDisplayName());
     }
 
     uint32_t slot = static_cast<uint32_t>(lua_tonumber(L, 2)) - 1;
@@ -9863,8 +9831,7 @@ static int32_t Script_SetPossession(lua_State* L) {
     CGTooltip* tooltip = static_cast<CGTooltip*>(FrameScript_GetObjectThis(L, CGTooltip::GetObjectType()));
 
     if (!lua_isnumber(L, 2)) {
-        const char* name = tooltip->GetName();
-        luaL_error(L, "Usage: %s:SetPossession(slot)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetPossession(slot)", tooltip->GetDisplayName());
     }
 
     if (static_cast<int64_t>(lua_tonumber(L, 2)) == 1) {
@@ -9904,8 +9871,7 @@ static int32_t Script_SetUnit(lua_State* L) {
     CGTooltip* tooltip = static_cast<CGTooltip*>(FrameScript_GetObjectThis(L, CGTooltip::GetObjectType()));
 
     if (!lua_isstring(L, 2)) {
-        const char* name = tooltip->GetName();
-        luaL_error(L, "Usage: %s:SetUnit(\"unit\"[, hideStatus])", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetUnit(\"unit\"[, hideStatus])", tooltip->GetDisplayName());
     }
 
     WOWGUID guid = GetGuidByKeyword(lua_tolstring(L, 2, nullptr));
@@ -10346,8 +10312,7 @@ static int32_t Script_SetInboxItem(lua_State* L) {
     CGTooltip* tooltip = static_cast<CGTooltip*>(FrameScript_GetObjectThis(L, CGTooltip::GetObjectType()));
 
     if (!lua_isnumber(L, 2)) {
-        const char* name = tooltip->GetName();
-        luaL_error(L, "Usage: %s:SetInboxItem(messageIndex, attachmentIndex)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetInboxItem(messageIndex, attachmentIndex)", tooltip->GetDisplayName());
     }
 
     int32_t messageIndex = static_cast<int32_t>(lua_tonumber(L, 2));
@@ -10434,8 +10399,7 @@ static int32_t Script_SetAuctionItem(lua_State* L) {
     CGTooltip* tooltip = static_cast<CGTooltip*>(FrameScript_GetObjectThis(L, CGTooltip::GetObjectType()));
 
     if (!lua_isstring(L, 2) || !lua_isnumber(L, 3)) {
-        const char* name = tooltip->GetName();
-        luaL_error(L, "Usage: %s:SetAuctionItem(\"type\", index)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetAuctionItem(\"type\", index)", tooltip->GetDisplayName());
     }
 
     const char* type = lua_tolstring(L, 2, nullptr);
@@ -10520,8 +10484,7 @@ static int32_t Script_SetSocketGem(lua_State* L) {
     CGTooltip* tooltip = static_cast<CGTooltip*>(FrameScript_GetObjectThis(L, CGTooltip::GetObjectType()));
 
     if (!lua_isnumber(L, 2)) {
-        const char* name = tooltip->GetName();
-        luaL_error(L, "Usage: %s:SetSocketGem(index)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetSocketGem(index)", tooltip->GetDisplayName());
     }
 
     uint32_t index = static_cast<int32_t>(lua_tonumber(L, 2)) - 1;
@@ -10543,8 +10506,7 @@ static int32_t Script_SetExistingSocketGem(lua_State* L) {
     CGTooltip* tooltip = static_cast<CGTooltip*>(FrameScript_GetObjectThis(L, CGTooltip::GetObjectType()));
 
     if (!lua_isnumber(L, 2)) {
-        const char* name = tooltip->GetName();
-        luaL_error(L, "Usage: %s:SetSocketGem(index, [toDestroy])", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetSocketGem(index, [toDestroy])", tooltip->GetDisplayName());
     }
 
     uint32_t index = static_cast<int32_t>(lua_tonumber(L, 2)) - 1;
@@ -10609,8 +10571,7 @@ static int32_t Script_SetBackpackToken(lua_State* L) {
     CGTooltip* tooltip = static_cast<CGTooltip*>(FrameScript_GetObjectThis(L, CGTooltip::GetObjectType()));
 
     if (!lua_isnumber(L, 2)) {
-        const char* name = tooltip->GetName();
-        luaL_error(L, "Usage: %s:SetBackpackToken(index)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetBackpackToken(index)", tooltip->GetDisplayName());
     }
 
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
@@ -10644,8 +10605,7 @@ static int32_t Script_SetQuestLogSpecialItem(lua_State* L) {
     CGTooltip* tooltip = static_cast<CGTooltip*>(FrameScript_GetObjectThis(L, CGTooltip::GetObjectType()));
 
     if (!lua_isnumber(L, 2)) {
-        const char* name = tooltip->GetName();
-        luaL_error(L, "Usage: %s:SetQuestLogSpecialItem(index)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetQuestLogSpecialItem(index)", tooltip->GetDisplayName());
     }
 
     CGItem_C* item = CGQuestLog::GetQuestSpecialItem(static_cast<int32_t>(lua_tonumber(L, 2)) - 1);
@@ -10665,8 +10625,7 @@ static int32_t Script_SetEquipmentSet(lua_State* L) {
     CGTooltip* tooltip = static_cast<CGTooltip*>(FrameScript_GetObjectThis(L, CGTooltip::GetObjectType()));
 
     if (!lua_isstring(L, 2)) {
-        const char* name = tooltip->GetName();
-        luaL_error(L, "Usage: %s:SetEquipmentSet(\"setName\")", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetEquipmentSet(\"setName\")", tooltip->GetDisplayName());
         return 0;
     }
 
@@ -10699,8 +10658,7 @@ static int32_t Script_SetBuybackItem(lua_State* L) {
     CGTooltip* tooltip = static_cast<CGTooltip*>(FrameScript_GetObjectThis(L, CGTooltip::GetObjectType()));
 
     if (!lua_isnumber(L, 2)) {
-        const char* name = tooltip->GetName();
-        luaL_error(L, "Usage: %s:SetBuybackItem(slot)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetBuybackItem(slot)", tooltip->GetDisplayName());
         return 0;
     }
 
@@ -10735,8 +10693,7 @@ static int32_t Script_SetCurrencyToken(lua_State* L) {
     CGTooltip* tooltip = static_cast<CGTooltip*>(FrameScript_GetObjectThis(L, CGTooltip::GetObjectType()));
 
     if (!lua_isnumber(L, 2)) {
-        const char* name = tooltip->GetName();
-        luaL_error(L, "Usage: %s:SetCurrencyToken(index)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetCurrencyToken(index)", tooltip->GetDisplayName());
         return 0;
     }
 

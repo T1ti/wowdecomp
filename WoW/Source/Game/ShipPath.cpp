@@ -562,7 +562,7 @@ void ShipPath::ComputeRollAndPitch(float speed, float facing, float distance, ui
             }
 
             pathLeg->m_spline.Vel(u, vel, C3Spline::EVAL_ARCLENGTH);
-            float lengthSq = vel.z * vel.z + vel.y * vel.y + vel.x * vel.x;
+            float lengthSq = C3Vector::Dot(vel, vel);
 
             if (lengthSq > FEQUAL_EPSILON) {
                 float inv = CMath::sqrtinv_(lengthSq);

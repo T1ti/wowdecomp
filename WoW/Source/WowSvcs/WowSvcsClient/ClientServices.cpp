@@ -712,7 +712,7 @@ int32_t SendBugOpcode(uint32_t suggestion, const char* text) {
     SStrPack(info, "\n", sizeof(info));
     SStrPrintf(line, sizeof(line), "Version:\t%s\n", "WoW [Release] Build " GAME_BUILD_STRING " (" GAME_BUILD_DATE " " GAME_BUILD_TIME ")");
     SStrPack(info, line, sizeof(info));
-    const char* account = ClientServices::s_accountName[0] ? ClientServices::s_accountName : nullptr;
+    const char* account = ClientServices::GetAccountName();
 
     if (account) {
         SStrPrintf(line, sizeof(line), "Realm:\t%s\n", ClientServices::GetSelectedRealmName());
@@ -876,8 +876,8 @@ static char s_clientStamp[88];
 // VERIFY: 7f19facb manual
 // OFFSET: 0x006B1C70
 char* ClientServices::GetClientStamp() {
-    const char* account = ClientServices::s_accountName[0] ? ClientServices::s_accountName : nullptr;
-    REALM_INFO* realm = ClientServices::m_selectRealmInfoValid ? &ClientServices::m_selectRealmInfo : nullptr;
+    const char* account = ClientServices::GetAccountName();
+    REALM_INFO* realm = ClientServices::GetSelectedRealm();
     uint32_t time;
     WowTime::WowEncodeTime(time, &g_clientGameTime);
     memset(s_clientStamp, 0, sizeof(s_clientStamp));

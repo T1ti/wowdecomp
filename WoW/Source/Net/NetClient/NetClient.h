@@ -148,6 +148,7 @@ class NetClient : public WowConnectionResponse {
 
     NetClient();
     int32_t ConnectInternal(const char* host, uint16_t port);
+    void CloseNewConnection();
     void EnableEncryption(WowConnection* connection, const uint8_t* seed, uint8_t seedLength);
     void GetNetStats(float& bandwidthIn, float& bandwidthOut, uint32_t& latency);
     uint8_t* GetSessionKey();

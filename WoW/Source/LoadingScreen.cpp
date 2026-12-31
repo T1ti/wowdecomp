@@ -490,7 +490,7 @@ static bool LoadSimpleBackgroundTexture() {
                 if (SFile::FileExistsInArchives(path)) {
                     if (!SFile::IsTrial() || SFile::FileIsLocal(path, 6) == SFILE_LOCAL_YES) {
                         CGxTexFlags flags;
-                        s_simpleBackgroundTexture = TextureCreate(path, flags, &status, 1);
+                        s_simpleBackgroundTexture = TextureCreate(path, flags, &status, TEXTURE_CREATE_KEEP_FILTER);
 
                         if (s_simpleBackgroundTexture) {
                             s_usingWideScreen = true;
@@ -504,7 +504,7 @@ static bool LoadSimpleBackgroundTexture() {
             if (!s_simpleBackgroundTexture && SFile::FileExistsInArchives(screenRec->m_fileName)) {
                 if (!SFile::IsTrial() || SFile::FileIsLocal(screenRec->m_fileName, 6) == SFILE_LOCAL_YES) {
                     CGxTexFlags flags;
-                    s_simpleBackgroundTexture = TextureCreate(screenRec->m_fileName, flags, &status, 1);
+                    s_simpleBackgroundTexture = TextureCreate(screenRec->m_fileName, flags, &status, TEXTURE_CREATE_KEEP_FILTER);
                 } else {
                     SFile::MakeFileLocal(screenRec->m_fileName, 6, false);
                 }
@@ -514,7 +514,7 @@ static bool LoadSimpleBackgroundTexture() {
 
     if (!s_simpleBackgroundTexture) {
         CGxTexFlags flags;
-        s_simpleBackgroundTexture = TextureCreate("Interface\\Glues\\loading", flags, &status, 1);
+        s_simpleBackgroundTexture = TextureCreate("Interface\\Glues\\loading", flags, &status, TEXTURE_CREATE_KEEP_FILTER);
     }
 
     return s_simpleBackgroundTexture != nullptr;
@@ -706,7 +706,7 @@ void LoadingScreenEnable(int32_t mapID, bool loadingWorld) {
         s_textFont = TextBlockGenerateFont(s_fontNames[s_locale], 1, NDCToDDCHeight(0.018f));
         CGxFont* font = TextBlockGetFontPtr(s_textFont);
 
-        float width = DDCToNDCWidth(NDCToDDCWidth(515.0f / (CoordinateGetAspectCompensation() * 1024.0f)));
+        float width = DDCToNDCWidth(UIToDDCWidth(515.0f));
         float compensation = CoordinateGetAspectCompensation();
         float offset = compensation >= 1.0f ? 0.0f : (1.0f - compensation) * 0.5f;
 
@@ -916,7 +916,7 @@ bool LoadDynamicBackground() {
 
     if (!s_dynamicElementsTexture) {
         CGxTexFlags flags;
-        s_dynamicElementsTexture = TextureCreate("Interface\\Glues\\LoadingScreens\\DynamicElements", flags, &status, 1);
+        s_dynamicElementsTexture = TextureCreate("Interface\\Glues\\LoadingScreens\\DynamicElements", flags, &status, TEXTURE_CREATE_KEEP_FILTER);
 
         if (!s_dynamicElementsTexture) {
             return false;
@@ -928,7 +928,7 @@ bool LoadDynamicBackground() {
         SStrPrintf(fileName, sizeof(fileName), "Interface\\WorldMap\\World\\World%d", i + 1);
 
         CGxTexFlags flags;
-        s_dynamicBackgroundTextures[i] = TextureCreate(fileName, flags, &status, 1);
+        s_dynamicBackgroundTextures[i] = TextureCreate(fileName, flags, &status, TEXTURE_CREATE_KEEP_FILTER);
 
         if (!s_dynamicBackgroundTextures[i]) {
             return false;

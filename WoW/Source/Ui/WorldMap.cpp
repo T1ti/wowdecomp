@@ -1512,9 +1512,9 @@ static int32_t Script_PositionWorldMapArrowFrame(lua_State* L) {
 
         if (lua_isnumber(L, 4) && lua_isnumber(L, 5)) {
             float value = lua_tonumber(L, 4);
-            offsetX = NDCToDDCWidth(value / (CoordinateGetAspectCompensation() * 1024.0f));
+            offsetX = UIToDDCWidth(value);
             value = lua_tonumber(L, 5);
-            offsetY = NDCToDDCWidth(value / (CoordinateGetAspectCompensation() * 1024.0f));
+            offsetY = UIToDDCWidth(value);
         }
     }
 
@@ -1572,9 +1572,9 @@ static int32_t Script_PositionMiniWorldMapArrowFrame(lua_State* L) {
 
         if (lua_isnumber(L, 4) && lua_isnumber(L, 5)) {
             float value = lua_tonumber(L, 4);
-            offsetX = NDCToDDCWidth(value / (CoordinateGetAspectCompensation() * 1024.0f));
+            offsetX = UIToDDCWidth(value);
             value = lua_tonumber(L, 5);
-            offsetY = NDCToDDCWidth(value / (CoordinateGetAspectCompensation() * 1024.0f));
+            offsetY = UIToDDCWidth(value);
         }
     }
 

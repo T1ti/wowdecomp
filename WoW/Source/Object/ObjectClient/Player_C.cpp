@@ -8364,7 +8364,7 @@ int32_t CGPlayer_C::AutoCombatModeEventHandler(const void* data, void* param) {
     float minRange;
     float maxRange;
     Spell_C::GetSpellRange(player, CGSpellBook::m_autoRangedSpell, &minRange, &maxRange, target);
-    float distanceSq = toTarget.y * toTarget.y + toTarget.z * toTarget.z + toTarget.x * toTarget.x;
+    float distanceSq = C3Vector::Dot(toTarget, toTarget);
 
     if (minRange * minRange < distanceSq || !player->CGUnit_C::IsInMelee()) {
         if (player->CGUnit_C::IsInMelee()) {

@@ -20,7 +20,7 @@ BspQuery_SegmentLink::BspQuery_SegmentLink(SMOPoly* faces, C3Vector* vertexList,
     this->m_ray.dir = C3Vector(seg.end.x - seg.start.x, seg.end.y - seg.start.y, seg.end.z - seg.start.z);
     this->m_seg = seg;
 
-    float length = CMath::sqrt_(this->m_ray.dir.z * this->m_ray.dir.z + this->m_ray.dir.y * this->m_ray.dir.y + this->m_ray.dir.x * this->m_ray.dir.x);
+    float length = CMath::sqrt_(C3Vector::Dot(this->m_ray.dir, this->m_ray.dir));
     this->m_oosegMag = 1.0f / length;
     this->m_ray.dir.x = 1.0f / length * this->m_ray.dir.x;
     this->m_ray.dir.y = this->m_ray.dir.y * (1.0f / length);

@@ -1853,7 +1853,7 @@ static void TranslateMessageCase(const char* word, char* dest, uint32_t size, co
             int32_t chars;
             uint32_t c = sgetu8(reinterpret_cast<const uint8_t*>(source), &chars);
 
-            if (c == 0xFFFFFFFF) {
+            if (c == SUNI_END_OF_STRING) {
                 break;
             }
 
@@ -2050,13 +2050,13 @@ void CGChat::TranslateMessage(uint32_t language, uint32_t skill, const char* tex
     while (true) {
         bool spaced = false;
 
-        for (uint32_t c = sgetu8(reinterpret_cast<const uint8_t*>(current), &chars); c != 0xFFFFFFFF; c = sgetu8(reinterpret_cast<const uint8_t*>(current), &chars)) {
+        for (uint32_t c = sgetu8(reinterpret_cast<const uint8_t*>(current), &chars); c != SUNI_END_OF_STRING; c = sgetu8(reinterpret_cast<const uint8_t*>(current), &chars)) {
             if (IsAlphaLatin1(static_cast<uint16_t>(c)) || IsNumeric(static_cast<uint16_t>(c)) || c == '\'' || c > 0xFF) {
                 break;
             }
 
             if (c == '<' && keepTags) {
-                for (uint32_t t = sgetu8(reinterpret_cast<const uint8_t*>(current), &chars); t != 0xFFFFFFFF; t = sgetu8(reinterpret_cast<const uint8_t*>(current), &chars)) {
+                for (uint32_t t = sgetu8(reinterpret_cast<const uint8_t*>(current), &chars); t != SUNI_END_OF_STRING; t = sgetu8(reinterpret_cast<const uint8_t*>(current), &chars)) {
                     int32_t i;
 
                     for (i = 0; i < chars; i++) {
@@ -2091,7 +2091,7 @@ void CGChat::TranslateMessage(uint32_t language, uint32_t skill, const char* tex
             }
         }
 
-        if (sgetu8(reinterpret_cast<const uint8_t*>(current), &chars) == 0xFFFFFFFF) {
+        if (sgetu8(reinterpret_cast<const uint8_t*>(current), &chars) == SUNI_END_OF_STRING) {
             return;
         }
 
@@ -2099,7 +2099,7 @@ void CGChat::TranslateMessage(uint32_t language, uint32_t skill, const char* tex
         const char* next = current;
         int32_t count = 0;
 
-        for (uint32_t c = sgetu8(reinterpret_cast<const uint8_t*>(end), &chars); c != 0xFFFFFFFF; c = sgetu8(reinterpret_cast<const uint8_t*>(end), &chars)) {
+        for (uint32_t c = sgetu8(reinterpret_cast<const uint8_t*>(end), &chars); c != SUNI_END_OF_STRING; c = sgetu8(reinterpret_cast<const uint8_t*>(end), &chars)) {
             if (!IsAlphaLatin1(static_cast<uint16_t>(c)) && !IsNumeric(static_cast<uint16_t>(c)) && c != '\'' && c <= 0xFF) {
                 break;
             }

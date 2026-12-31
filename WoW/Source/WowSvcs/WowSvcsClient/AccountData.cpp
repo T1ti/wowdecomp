@@ -608,26 +608,26 @@ void AccountDataInitialize(bool global) {
 
     if (global) {
         if (s_clearGlobalConfig) {
-            HOSFILE file = OpenAccountFile(s_accountData[0].accountWide, s_accountData[0].cacheFile, true);
+            HOSFILE file = OpenAccountFile(s_accountData[ACCOUNT_DATA_GLOBAL_CONFIG].accountWide, s_accountData[ACCOUNT_DATA_GLOBAL_CONFIG].cacheFile, true);
 
             if (file != HOSFILE_INVALID) {
                 OsWriteFile(file, "", 0, &bytesWritten);
                 OsCloseFile(file);
             }
 
-            s_accountData[0].changed = true;
-            s_accountData[0].downloading = false;
+            s_accountData[ACCOUNT_DATA_GLOBAL_CONFIG].changed = true;
+            s_accountData[ACCOUNT_DATA_GLOBAL_CONFIG].downloading = false;
         }
     } else if (s_clearCharacterConfig) {
-        HOSFILE file = OpenAccountFile(s_accountData[1].accountWide, s_accountData[1].cacheFile, true);
+        HOSFILE file = OpenAccountFile(s_accountData[ACCOUNT_DATA_CHARACTER_CONFIG].accountWide, s_accountData[ACCOUNT_DATA_CHARACTER_CONFIG].cacheFile, true);
 
         if (file != HOSFILE_INVALID) {
             OsWriteFile(file, "", 0, &bytesWritten);
             OsCloseFile(file);
         }
 
-        s_accountData[1].downloading = false;
-        s_accountData[1].changed = true;
+        s_accountData[ACCOUNT_DATA_CHARACTER_CONFIG].downloading = false;
+        s_accountData[ACCOUNT_DATA_CHARACTER_CONFIG].changed = true;
     }
 }
 

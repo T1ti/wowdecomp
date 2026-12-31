@@ -1185,7 +1185,7 @@ void Rain::InitDrop(RainDropParticle* drop, float time) {
                 hit = farPoint;
             }
 
-            float invSpeed = 1.0f / CMath::sqrt_(drop->m_velocity.z * drop->m_velocity.z + drop->m_velocity.y * drop->m_velocity.y + drop->m_velocity.x * drop->m_velocity.x);
+            float invSpeed = 1.0f / CMath::sqrt_(C3Vector::Dot(drop->m_velocity, drop->m_velocity));
             float dx = drop->m_position.x - hit.x;
             float dy = drop->m_position.y - hit.y;
             float dz = drop->m_position.z - hit.z;
@@ -1517,17 +1517,17 @@ void Rain::RenderDropPacketsSW() {
             C3Vector head = offset + particle.m_velocity * headTime;
             C3Vector tail = offset + particle.m_velocity * trailTime;
             C3Vector toCamera(-head.x, -head.y, -head.z);
-            float scale = 1.0f / CMath::sqrt_(toCamera.z * toCamera.z + toCamera.y * toCamera.y + toCamera.x * toCamera.x);
+            float scale = 1.0f / CMath::sqrt_(C3Vector::Dot(toCamera, toCamera));
             toCamera.x *= scale;
             toCamera.y *= scale;
             toCamera.z *= scale;
             C3Vector direction(-particle.m_velocity.x, -particle.m_velocity.y, -particle.m_velocity.z);
-            scale = 1.0f / CMath::sqrt_(direction.z * direction.z + direction.y * direction.y + direction.x * direction.x);
+            scale = 1.0f / CMath::sqrt_(C3Vector::Dot(direction, direction));
             direction.x *= scale;
             direction.y *= scale;
             direction.z *= scale;
             C3Vector side(direction.z * toCamera.y - direction.y * toCamera.z, toCamera.z * direction.x - direction.z * toCamera.x, toCamera.x * direction.y - toCamera.y * direction.x);
-            scale = 1.0f / CMath::sqrt_(side.z * side.z + side.y * side.y + side.x * side.x);
+            scale = 1.0f / CMath::sqrt_(C3Vector::Dot(side, side));
             side.x *= scale;
             side.y *= scale;
             side.z *= scale;
@@ -1781,9 +1781,9 @@ Rain::Rain(float width, float height) : m_bbox(C3Vector(0.0f, 0.0f, 0.0f), C3Vec
     this->m_bbox.t.z = halfHeight;
     GxShaderCreate(&this->m_shaderRain, GxSh_Vertex, "Shaders\\Vertex", "rain", 1);
     CStatus status;
-    this->m_rainDropTex = TextureCreate(World::s_weather->m_precipTexture, CGxTexFlags(GxTex_LinearMipLinear, 0, 0, 0, 0, 0, 1, 0, 0, 0), &status, 1);
+    this->m_rainDropTex = TextureCreate(World::s_weather->m_precipTexture, CGxTexFlags(GxTex_LinearMipLinear, 0, 0, 0, 0, 0, 1, 0, 0, 0), &status, TEXTURE_CREATE_KEEP_FILTER);
     GxShaderCreate(&this->m_shaderPatter, GxSh_Vertex, "Shaders\\Vertex", "patter", 1);
-    this->m_rainDropSplashTex = TextureCreate("textures\\Weather\\RainDropSplash01.blp", CGxTexFlags(GxTex_LinearMipLinear, 0, 0, 0, 0, 0, 1, 0, 0, 0), &status, 1);
+    this->m_rainDropSplashTex = TextureCreate("textures\\Weather\\RainDropSplash01.blp", CGxTexFlags(GxTex_LinearMipLinear, 0, 0, 0, 0, 0, 1, 0, 0, 0), &status, TEXTURE_CREATE_KEEP_FILTER);
 
     if (!this->m_shaderRain || !this->m_shaderRain->Valid() || !this->m_shaderPatter || !this->m_shaderPatter->Valid()) {
         this->m_useWeatherShaders = 0;
@@ -1888,7 +1888,7 @@ void Snow::InitFlake(SnowFlakeParticle* flake, float time, const C3Vector* origi
                 hit = farPoint;
             }
 
-            float invSpeed = 1.0f / CMath::sqrt_(flake->m_velocity.z * flake->m_velocity.z + flake->m_velocity.y * flake->m_velocity.y + flake->m_velocity.x * flake->m_velocity.x);
+            float invSpeed = 1.0f / CMath::sqrt_(C3Vector::Dot(flake->m_velocity, flake->m_velocity));
             float dx = flake->m_position.x - hit.x;
             float dy = flake->m_position.y - hit.y;
             float dz = flake->m_position.z - hit.z;
@@ -2047,7 +2047,7 @@ void Snow::UpdatePackets() {
                         } else {
                             C3Vector position;
                             C3Vector delta = CWorldScene::s_activeWorldView - *weather->GetPosition(&position);
-                            lead = CMath::sqrt_(delta.z * delta.z + delta.y * delta.y + delta.x * delta.x) / speed;
+                            lead = CMath::sqrt_(C3Vector::Dot(delta, delta)) / speed;
                         }
 
                         C3Vector velocity(0.0f, 0.0f, 0.0f);
@@ -2330,7 +2330,7 @@ Snow::Snow(float width, float height) : m_bbox(C3Vector(0.0f, 0.0f, 0.0f), C3Vec
     this->m_bbox.t.z = halfHeight;
     GxShaderCreate(&this->m_shaderPtr, GxSh_Vertex, "Shaders\\Vertex", "snowpoint", 1);
     CStatus status;
-    this->m_snowFlakeTex = TextureCreate(World::s_weather->m_precipTexture, CGxTexFlags(GxTex_LinearMipLinear, 0, 0, 0, 0, 0, 1, 0, 0, 0), &status, 1);
+    this->m_snowFlakeTex = TextureCreate(World::s_weather->m_precipTexture, CGxTexFlags(GxTex_LinearMipLinear, 0, 0, 0, 0, 0, 1, 0, 0, 0), &status, TEXTURE_CREATE_KEEP_FILTER);
 
     if (!this->m_shaderPtr || !this->m_shaderPtr->Valid() || !GxCaps().m_pointSprite) {
         this->m_useWeatherShaders = 0;
@@ -2428,7 +2428,7 @@ void Sand::InitGrain(SandGrainParticle* grain, float time) {
     float dz = grain->m_position.z - hit.z;
     float dy = grain->m_position.y - hit.y;
     float dx = grain->m_position.x - hit.x;
-    grain->m_endTime = time + CMath::sqrt_(dx * dx + dy * dy + dz * dz) / CMath::sqrt_(grain->m_velocity.z * grain->m_velocity.z + grain->m_velocity.y * grain->m_velocity.y + grain->m_velocity.x * grain->m_velocity.x);
+    grain->m_endTime = time + CMath::sqrt_(dx * dx + dy * dy + dz * dz) / CMath::sqrt_(C3Vector::Dot(grain->m_velocity, grain->m_velocity));
 }
 
 // VERIFY: 2f65fdf5 manual
@@ -2974,7 +2974,7 @@ void Mists::Render() {
 
         for (uint32_t j = 0; j < 4; j++) {
             C3Vector position(corners[j].x + mist->m_position.x - CWorldScene::s_activeWorldView.x, corners[j].y + mist->m_position.y - CWorldScene::s_activeWorldView.y, mist->m_position.z + corners[j].z - CWorldScene::s_activeWorldView.z);
-            float proximity = 1.5f - CMath::sqrt_(position.y * position.y + position.z * position.z + position.x * position.x) * 0.083333336f;
+            float proximity = 1.5f - CMath::sqrt_(C3Vector::Dot(position, position)) * 0.083333336f;
 
             if (proximity < 0.0f) {
                 proximity = 0.0f;
@@ -3057,7 +3057,7 @@ Mists::Mists(float size, const C3Vector& extents, const char* textureName, float
     this->m_fadeTime = 0.4f;
     this->m_mists.SetCount(count);
     CStatus status;
-    this->m_texture = TextureCreate(textureName, CGxTexFlags(GxTex_LinearMipLinear, 0, 0, 0, 0, 0, 1, 0, 0, 0), &status, 1);
+    this->m_texture = TextureCreate(textureName, CGxTexFlags(GxTex_LinearMipLinear, 0, 0, 0, 0, 0, 1, 0, 0, 0), &status, TEXTURE_CREATE_KEEP_FILTER);
 }
 
 // INLINED

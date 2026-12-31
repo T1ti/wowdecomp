@@ -1510,7 +1510,7 @@ static int32_t TargetDirectionProc(WOWGUID guid, void* param) {
     C3Vector unitPosition = data->m_unit->GetPosition();
     C3Vector delta = unit->GetPosition() - unitPosition;
 
-    if (delta.y * delta.y + delta.z * delta.z + delta.x * delta.x > 1681.0f) {
+    if (C3Vector::Dot(delta, delta) > 1681.0f) {
         return 1;
     }
 
@@ -1557,7 +1557,7 @@ static int32_t TargetDirectionProc(WOWGUID guid, void* param) {
     }
 
     C3Vector screenDelta = screen - data->m_originScreen;
-    float distance = screenDelta.z * screenDelta.z + screenDelta.y * screenDelta.y + screenDelta.x * screenDelta.x;
+    float distance = C3Vector::Dot(screenDelta, screenDelta);
 
     if (!inCone) {
         distance = distance * ((1.0f - dot) * (1.0f - dot));
@@ -6090,13 +6090,13 @@ static void PlaceFrame(CSimpleFrame* frame, int32_t level, FRAMEPOINT point, int
 
     if (frame->m_frameFlags & CSimpleFrame::FrameFlags::FRAME_MOVABLE) {
         frame->MarkFramePointsUnused();
-        frame->SetPoint(point, frame->m_simpleTop, point, NDCToDDCWidth(x / (CoordinateGetAspectCompensation() * 1024.0f)), NDCToDDCWidth(y / (CoordinateGetAspectCompensation() * 1024.0f)), 1);
+        frame->SetPoint(point, frame->m_simpleTop, point, UIToDDCWidth(x), UIToDDCWidth(y), 1);
         frame->SetFrameFlag(CSimpleFrame::FrameFlags::FRAME_USER_PLACED, 1);
     }
 
     if (frame->m_frameFlags & CSimpleFrame::FrameFlags::FRAME_RESIZABLE) {
-        frame->SetWidth(NDCToDDCWidth(width / (CoordinateGetAspectCompensation() * 1024.0f)));
-        frame->SetHeight(NDCToDDCWidth(height / (CoordinateGetAspectCompensation() * 1024.0f)));
+        frame->SetWidth(UIToDDCWidth(width));
+        frame->SetHeight(UIToDDCWidth(height));
         frame->SetFrameFlag(CSimpleFrame::FrameFlags::FRAME_USER_PLACED, 1);
     }
 
@@ -9730,8 +9730,8 @@ static int32_t Script_GetCursorPosition(lua_State* L) {
     }
 
     NDCToDDC(CSimpleTop::s_instance->m_mousePosition.x, CSimpleTop::s_instance->m_mousePosition.y, &x, &y);
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * x));
-    lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * y));
+    lua_pushnumber(L, DDCToUIWidth(x));
+    lua_pushnumber(L, DDCToUIWidth(y));
     return 2;
 }
 
@@ -13557,7 +13557,7 @@ static int32_t Script_CanInspect(lua_State* L) {
                 C3Vector unitPosition = unit->GetPosition();
                 C3Vector delta = player->GetPosition() - unitPosition;
 
-                if (delta.y * delta.y + delta.z * delta.z + delta.x * delta.x > s_inspectDistSq) {
+                if (C3Vector::Dot(delta, delta) > s_inspectDistSq) {
                     CGGameUI::DisplayError(ERR_OUT_OF_RANGE);
                 }
             } else {

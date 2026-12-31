@@ -806,7 +806,7 @@ static void SetupQuad(MINIMAPTILE* tiles, const MINIMAPQUADINFO* quad, int32_t c
 
     if (path[0]) {
         CStatus status;
-        HTEXTURE texture = TextureCreate(path, CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, 1);
+        HTEXTURE texture = TextureCreate(path, CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, TEXTURE_CREATE_KEEP_FILTER);
         tiles->m_flags |= MINIMAPTILE::FLAGS::TEXTURE_PENDING;
         tiles->m_texture = texture;
     } else {
@@ -903,7 +903,7 @@ static void SetupTextureHandles(const int32_t* tile, int32_t reset, MINIMAPTILE*
             }
 
             CStatus status;
-            HTEXTURE texture = TextureCreate(path, CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, 1);
+            HTEXTURE texture = TextureCreate(path, CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, TEXTURE_CREATE_KEEP_FILTER);
             tiles[i].m_flags |= MINIMAPTILE::FLAGS::IN_USE;
             tiles[i].m_texture = texture;
             tiles[i].m_tileCoords.x = source[0];

@@ -948,7 +948,7 @@ C3Vector CMovement_C::PushOffObstacleEdge(const C3Vector& point, const C3Vector&
     const CFacet& data = s_moveFacets.facets.m_data[facet];
 
     C3Vector edge = data.vertices[1] - data.vertices[0];
-    float lengthSq = edge.y * edge.y + edge.z * edge.z + edge.x * edge.x;
+    float lengthSq = C3Vector::Dot(edge, edge);
 
     if (lengthSq > FEQUAL_EPSILON) {
         float scale = CMath::sqrtinv_(lengthSq);
@@ -964,7 +964,7 @@ C3Vector CMovement_C::PushOffObstacleEdge(const C3Vector& point, const C3Vector&
     float best = dx * dx + dy * dy + dz * dz;
 
     C3Vector edge1 = data.vertices[2] - data.vertices[1];
-    lengthSq = edge1.z * edge1.z + edge1.y * edge1.y + edge1.x * edge1.x;
+    lengthSq = C3Vector::Dot(edge1, edge1);
 
     if (lengthSq > FEQUAL_EPSILON) {
         float scale = CMath::sqrtinv_(lengthSq);
@@ -985,7 +985,7 @@ C3Vector CMovement_C::PushOffObstacleEdge(const C3Vector& point, const C3Vector&
     }
 
     C3Vector edge2 = data.vertices[0] - data.vertices[2];
-    lengthSq = edge2.y * edge2.y + edge2.z * edge2.z + edge2.x * edge2.x;
+    lengthSq = C3Vector::Dot(edge2, edge2);
 
     if (lengthSq > FEQUAL_EPSILON) {
         float scale = CMath::sqrtinv_(lengthSq);
@@ -1107,7 +1107,7 @@ int32_t CMovement_C::CheckFallImpactThreshold(float timeFallen, float elapsed, c
 // VERIFY: db4836af manual
 // OFFSET: 0x0075E0C0
 C3Vector CMovement_C::CalcRunWalkWalkableObstaclePush(const C3Vector& move, float* scale, C3Vector normal, BOOL useAltNormal, const C3Vector& altNormal) const {
-    if (useAltNormal && normal.z <= 0.64278764f && !(fabs(altNormal.z * altNormal.z + altNormal.y * altNormal.y + altNormal.x * altNormal.x) < FEQUAL_EPSILON)) {
+    if (useAltNormal && normal.z <= 0.64278764f && !(fabs(C3Vector::Dot(altNormal, altNormal)) < FEQUAL_EPSILON)) {
         normal.x = -altNormal.x;
         normal.y = -altNormal.y;
         normal.z = -altNormal.z;
@@ -1273,7 +1273,7 @@ C3Vector CMovement_C::GetSteepSurfacePushNormal(uint32_t facet, const C4Plane* p
             C3Vector edge;
             ComputeSteepSurfacePushNormalHelper(facet, direction, edge, point);
             C3Vector normal = C3Vector::Cross(direction, edge);
-            float length = CMath::sqrt_(normal.y * normal.y + normal.z * normal.z + normal.x * normal.x);
+            float length = CMath::sqrt_(C3Vector::Dot(normal, normal));
 
             if (fequal(length, 0.0f)) {
                 return -planes[0].n;
@@ -2283,7 +2283,7 @@ uint32_t CMovement_C::Fall(uint32_t time, uint32_t timeIncrement, float distance
     float fallen = this->RelDistanceFallen(timeIncrement + this->m_fallTimeMs);
     C3Vector move(direction.x * distance, distance * direction.y, -fallen);
 
-    if (fabs(CMath::sqrt_(move.y * move.y + move.z * move.z + move.x * move.x)) < FEQUAL_EPSILON) {
+    if (fabs(CMath::sqrt_(C3Vector::Dot(move, move))) < FEQUAL_EPSILON) {
         this->m_fallTimeMs += timeIncrement;
         return timeIncrement;
     }
@@ -2633,7 +2633,7 @@ uint32_t CMovement_C::TraceSurface(uint32_t time, uint32_t elapsed, float distan
 
             C3Vector next(moveDir.x * remaining + push.x, moveDir.y * remaining + push.y, remaining * moveDir.z + push.z);
             moveDir = next;
-            remaining = CMath::sqrt_(next.y * next.y + next.z * next.z + next.x * next.x);
+            remaining = CMath::sqrt_(C3Vector::Dot(next, next));
 
             if (remaining < 0.001f) {
                 moved = 1;

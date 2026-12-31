@@ -289,8 +289,7 @@ void FriendList::ReadPacket(CDataStore* msg) {
     }
 
     if ((flags & CONTACT_LIST_FRIEND) && !this->m_pendingFriendNames) {
-        qsort(this->m_friends, FriendList::MAX_FRIENDS, sizeof(FriendInfo), QSortFriends);
-        FrameScript_SignalEvent(SCRIPT_EVENT_FRIENDLIST_UPDATE, nullptr);
+        this->SortFriendList();
     }
 
     if ((flags & CONTACT_LIST_IGNORE) && !this->m_pendingIgnoreNames) {
@@ -335,13 +334,13 @@ uint32_t FriendList::GetNumIgnores() {
 void FriendList::AddComplained(WOWGUID guid) {
     uint32_t index;
 
-    for (index = 0; index < 32; index++) {
+    for (index = 0; index < FriendList::MAX_COMPLAINED; index++) {
         if (this->m_complained[index] == guid.m_guid) {
             break;
         }
     }
 
-    uint32_t count = index >= 31 ? 31 : index;
+    uint32_t count = index >= FriendList::MAX_COMPLAINED - 1 ? FriendList::MAX_COMPLAINED - 1 : index;
     memmove(&this->m_complained[1], &this->m_complained[0], count * sizeof(uint64_t));
     this->m_complained[0] = guid.m_guid;
 }
@@ -439,7 +438,7 @@ bool FriendList::IsComplained(WOWGUID guid) {
         return false;
     }
 
-    for (uint32_t i = 0; i < 32; i++) {
+    for (uint32_t i = 0; i < FriendList::MAX_COMPLAINED; i++) {
         if (this->m_complained[i] == guid.m_guid) {
             return true;
         }
@@ -618,7 +617,7 @@ void FriendList::SendWho(const char* filter) {
     BOOL inQuote = 0;
     uint32_t c = sgetu8(reinterpret_cast<const uint8_t*>(cursor), &chars);
 
-    while (c != 0xFFFFFFFF) {
+    while (c != SUNI_END_OF_STRING) {
         char* word = words[wordCount];
 
         if (c == '"') {
@@ -1092,6 +1091,12 @@ void FriendList::SetFriendDeleted(WOWGUID guid, uint8_t deleted) {
     }
 }
 
+// INLINED (name inferred from SortIgnoreList and SortMuteList)
+void FriendList::SortFriendList() {
+    qsort(this->m_friends, FriendList::MAX_FRIENDS, sizeof(FriendInfo), QSortFriends);
+    FrameScript_SignalEvent(SCRIPT_EVENT_FRIENDLIST_UPDATE, nullptr);
+}
+
 // VERIFY: 736677c9 auto
 // OFFSET: 0x006B3A30
 void FriendList::SortIgnoreList() {
@@ -1192,8 +1197,7 @@ void FriendList::DecrementPendingFriendName() {
         this->m_pendingFriendNames = pending - 1;
 
         if (pending == 1) {
-            qsort(this->m_friends, FriendList::MAX_FRIENDS, sizeof(FriendInfo), QSortFriends);
-            FrameScript_SignalEvent(SCRIPT_EVENT_FRIENDLIST_UPDATE, nullptr);
+            this->SortFriendList();
         }
     }
 }
@@ -1341,20 +1345,8 @@ void FriendList::MuteRemoved(WOWGUID guid) {
         }
     }
 
-    if (guid) {
-        for (uint32_t i = 0; i < FriendList::MAX_IGNORES; i++) {
-            if (this->m_ignores[i].m_guid == guid) {
-                return;
-            }
-        }
-
-        if (CGChat::m_complaintsSystemStatus == 2) {
-            for (uint32_t i = 0; i < 32; i++) {
-                if (this->m_complained[i] == guid.m_guid) {
-                    return;
-                }
-            }
-        }
+    if (this->IsIgnored(guid, true)) {
+        return;
     }
 
     VoiceSessionSetTalkerMuted(guid, 1);
@@ -1865,8 +1857,7 @@ resolved:
     }
 
     if (friendChange) {
-        qsort(this->m_friends, FriendList::MAX_FRIENDS, sizeof(FriendInfo), QSortFriends);
-        FrameScript_SignalEvent(SCRIPT_EVENT_FRIENDLIST_UPDATE, nullptr);
+        this->SortFriendList();
     } else if (ignoreChange) {
         this->SortIgnoreList();
     } else if (muteChange) {
@@ -2101,11 +2092,7 @@ void FriendList::AddOrDelIgnore(const char* name) {
         record->FullName(fullName, sizeof(fullName));
 
         if (!SStrCmpUTF8I(fullName, name, STORM_MAX_STR)) {
-            CDataStore msg;
-            msg.Put(static_cast<uint32_t>(CMSG_DEL_IGNORE));
-            msg.Put(this->m_ignores[i].m_guid.m_guid);
-            msg.Finalize();
-            ClientServices::Send2(&msg);
+            FriendList::DelIgnore(this->m_ignores[i].m_guid);
             return;
         }
     }
@@ -2171,11 +2158,7 @@ void FriendList::AddOrDelVoiceIgnore(const char* name) {
         record->FullName(fullName, sizeof(fullName));
 
         if (!SStrCmpUTF8I(fullName, name, STORM_MAX_STR)) {
-            CDataStore msg;
-            msg.Put(static_cast<uint32_t>(CMSG_VOICE_DEL_IGNORE));
-            msg.Put(this->m_mutes[i].m_guid.m_guid);
-            msg.Finalize();
-            ClientServices::Send2(&msg);
+            FriendList::DelVoiceIgnore(this->m_mutes[i].m_guid);
             return;
         }
     }

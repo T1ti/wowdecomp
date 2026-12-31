@@ -613,8 +613,8 @@ bool ValidateStringIsUTF8(const char* string) {
     int32_t chars;
     uint32_t c = sgetu8(reinterpret_cast<const uint8_t*>(string), &chars);
 
-    while (c != 0xFFFFFFFF) {
-        if (c == 0x80000000) {
+    while (c != SUNI_END_OF_STRING) {
+        if (c == SUNI_MALFORMED) {
             return false;
         }
 

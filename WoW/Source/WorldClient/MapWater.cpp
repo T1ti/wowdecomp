@@ -526,7 +526,7 @@ void LiquidSoundQuery::VisitSpan(int32_t x0, int32_t x1, int32_t y) {
         float dz = vert->m_waterVert.height - this->m_position.z;
 
         if (result) {
-            if (dz * dz + this->m_radiusSq >= result->m_offset.z * result->m_offset.z + result->m_offset.y * result->m_offset.y + result->m_offset.x * result->m_offset.x) {
+            if (dz * dz + this->m_radiusSq >= C3Vector::Dot(result->m_offset, result->m_offset)) {
                 continue;
             }
         } else {
@@ -1215,7 +1215,7 @@ void WaterRipple::Initialize() {
     CStatus status;
 
     for (uint32_t i = 0; i < sizeof(s_rippleTextures) / sizeof(s_rippleTextures[0]); i++) {
-        s_rippleTextures[i] = TextureCreate(s_rippleTextureNames[i], flags, &status, 1);
+        s_rippleTextures[i] = TextureCreate(s_rippleTextureNames[i], flags, &status, TEXTURE_CREATE_KEEP_FILTER);
     }
 
     s_ripplePool.SetCount(NUM_RIPPLES);

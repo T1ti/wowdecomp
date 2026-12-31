@@ -147,7 +147,7 @@ T* PacketList<T>::Alloc() {
     T* packet = this->m_freePackets.Head();
 
     if (!packet) {
-        void* mem = SMemAlloc(sizeof(T), decltype(packet->m_particlesBuffer)::s_packetName, SLOG_OBJECT, 8);
+        void* mem = SMemAlloc(sizeof(T), decltype(packet->m_particlesBuffer)::s_packetName, SLOG_OBJECT, SMEM_FLAG_ZEROMEMORY);
         packet = mem ? new (mem) T() : nullptr;
         this->m_freePackets.LinkToTail(packet);
         this->m_freePacketsCount++;

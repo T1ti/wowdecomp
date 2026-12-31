@@ -618,7 +618,7 @@ void CMissile::UpdateImpactPos() {
 
     if (this->m_flags & MISSILE_FLAGS::MISSILE_FLAG_MISS_FLY_BY) {
         C3Vector delta(position.x - this->m_position.x, position.y - this->m_position.y, position.z - this->m_position.z);
-        float length = CMath::sqrt_(delta.z * delta.z + delta.y * delta.y + delta.x * delta.x);
+        float length = CMath::sqrt_(C3Vector::Dot(delta, delta));
 
         if (fabs(length) < FEQUAL_EPSILON) {
             return;
@@ -650,7 +650,7 @@ void CMissile::UpdateImpactPos() {
         C3Vector velocity(movement->m_moveDir.x * speed, movement->m_moveDir.y * speed, speed * movement->m_moveDir.z);
         float speedSq = this->m_speed * this->m_speed;
 
-        if (velocity.z * velocity.z + velocity.y * velocity.y + velocity.x * velocity.x > speedSq) {
+        if (C3Vector::Dot(velocity, velocity) > speedSq) {
             velocity.NormalizeSafe();
             velocity.x = velocity.x * this->m_speed;
             velocity.y = velocity.y * this->m_speed;
@@ -658,10 +658,10 @@ void CMissile::UpdateImpactPos() {
         }
 
         C3Vector half(velocity.x * 0.5f, velocity.y * 0.5f, velocity.z * 0.5f);
-        float a = half.z * half.z + half.y * half.y + half.x * half.x - speedSq;
+        float a = C3Vector::Dot(half, half) - speedSq;
         float dot = C3Vector::Dot(half, toTarget);
         float b = dot + dot;
-        float c = (toTarget.y * toTarget.y + toTarget.z * toTarget.z + toTarget.x * toTarget.x) * a;
+        float c = C3Vector::Dot(toTarget, toTarget) * a;
         float discriminant = b * b - c * 4.0f;
 
         if (discriminant >= 0.0f && a * a >= 0.0000099999997f) {
@@ -1273,7 +1273,7 @@ void CMissile::InitializeTrajectory() {
             this->m_timeScale = 2.0f;
         }
     } else {
-        float newSpeed = CMath::sqrt_(delta.z * delta.z + delta.y * delta.y + delta.x * delta.x) / remaining;
+        float newSpeed = CMath::sqrt_(C3Vector::Dot(delta, delta)) / remaining;
         this->m_speed = newSpeed;
         this->m_baseSpeed = newSpeed;
     }
@@ -1418,7 +1418,7 @@ void CMissile::ComputeModelMatrix(C44Matrix* matrix, const C3Vector* position, c
 
         if (this->m_model && (this->m_flags & MISSILE_FLAGS::MISSILE_FLAG_ORIENT_TO_MOVEMENT)) {
             C3Vector delta(matrix->d0 - this->m_lastModelPos.x, matrix->d1 - this->m_lastModelPos.y, matrix->d2 - this->m_lastModelPos.z);
-            float length = CMath::sqrt_(delta.y * delta.y + delta.z * delta.z + delta.x * delta.x);
+            float length = CMath::sqrt_(C3Vector::Dot(delta, delta));
 
             if (length > FEQUAL_EPSILON) {
                 if (length < 0.01f && (this->m_flags & MISSILE_FLAGS::MISSILE_FLAG_HAS_SMOOTH_DIRECTION)) {
@@ -1430,7 +1430,7 @@ void CMissile::ComputeModelMatrix(C44Matrix* matrix, const C3Vector* position, c
 
                     delta *= weight;
                     delta += this->m_smoothDirection * (1.0f - weight);
-                    length = CMath::sqrt_(delta.y * delta.y + delta.z * delta.z + delta.x * delta.x);
+                    length = CMath::sqrt_(C3Vector::Dot(delta, delta));
                 }
 
                 this->m_smoothDirection = delta;
@@ -1578,7 +1578,7 @@ void CMissile::ReachedTarget(CGUnit_C* target, const C3Vector* direction) {
     this->m_horizontalProgress = 1.0f;
     this->m_position = this->TransformPositionByTransport();
     C3Vector dir = *direction;
-    float length = CMath::sqrt_(dir.z * dir.z + dir.y * dir.y + dir.x * dir.x);
+    float length = CMath::sqrt_(C3Vector::Dot(dir, dir));
 
     if (fabs(length) < FEQUAL_EPSILON) {
         dir = C3Vector(0.0f, 0.0f, 1.0f);
@@ -2050,14 +2050,14 @@ void CMissile::FireMissiles(const C3Vector* position) {
             if (visual && (visual->m_flags & SPELL_VISUAL_FLAG_USE_CLIENT_ANIMATED_TIME_FOR_MISSILE)) {
                 if (caster) {
                     C3Vector offset = this->TransformPositionByTransport() - this->m_launchPos;
-                    distance = CMath::sqrt_(offset.z * offset.z + offset.y * offset.y + offset.x * offset.x);
+                    distance = CMath::sqrt_(C3Vector::Dot(offset, offset));
                 } else {
                     distance = this->m_initialDistance;
                 }
             } else if (caster) {
                 C3Vector casterPos = caster->GetPosition();
                 C3Vector offset = this->TransformPositionByTransport() - casterPos;
-                distance = CMath::sqrt_(offset.z * offset.z + offset.y * offset.y + offset.x * offset.x);
+                distance = CMath::sqrt_(C3Vector::Dot(offset, offset));
             } else {
                 distance = this->m_initialDistance;
             }

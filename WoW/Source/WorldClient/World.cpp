@@ -2249,7 +2249,7 @@ uint32_t World::TriDataToFacetData(void* unused, FacetData* facets, WOWGUID guid
             facet->vertices[0] = a * m;
             facet->vertices[1] = b1 * m;
             facet->vertices[2] = c * m;
-            float lengthSq = facet->plane.n.z * facet->plane.n.z + facet->plane.n.y * facet->plane.n.y + facet->plane.n.x * facet->plane.n.x;
+            float lengthSq = C3Vector::Dot(facet->plane.n, facet->plane.n);
 
             if (lengthSq == 0.0f) {
                 SysMsgPrintf(SYSMSG_ERROR, SYSMSG_FILTER_WORLD, "Found degenerate triangle -- data needs to be fixed\n");

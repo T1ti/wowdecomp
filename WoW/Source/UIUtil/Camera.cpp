@@ -3975,11 +3975,11 @@ int32_t CGCamera::GetCameraDistance(float& distance, const C3Vector& position, c
         return 0;
     }
 
-    float inv = 1.0f / CMath::sqrt_(dir.z * dir.z + dir.y * dir.y + dir.x * dir.x);
+    float inv = 1.0f / CMath::sqrt_(C3Vector::Dot(dir, dir));
     C3Vector forward(dir.x * inv, dir.y * inv, dir.z * inv);
     C3Vector up(forward.y * 0.0f - forward.z * 0.0f, forward.z - forward.x * 0.0f, forward.x * 0.0f - forward.y);
 
-    if (up.y * up.y + up.z * up.z + up.x * up.x < 0.001f) {
+    if (C3Vector::Dot(up, up) < 0.001f) {
         up = C3Vector(forward.y * 0.0f - forward.z, forward.z * 0.0f - forward.x * 0.0f, forward.x - forward.y * 0.0f);
     }
 
@@ -4177,7 +4177,7 @@ void CGCamera::SetTelescope(int32_t telescope) {
 // OFFSET: 0x005FF440
 void CGCamera::SetPositionAndTargetWithRoll(const C3Vector& position, const C3Vector& target, float roll) {
     C3Vector forward(target.x - position.x, target.y - position.y, target.z - position.z);
-    float lengthSqr = forward.z * forward.z + forward.y * forward.y + forward.x * forward.x;
+    float lengthSqr = C3Vector::Dot(forward, forward);
 
     if (lengthSqr > FEQUAL_EPSILON) {
         float inv = 1.0f / CMath::sqrt_(lengthSqr);

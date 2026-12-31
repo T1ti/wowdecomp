@@ -681,7 +681,7 @@ int32_t CGUIMacros::SetMacroBody(MACRONODE* macro, const char* body) {
     char* cursor = macro->body;
     int32_t chars;
 
-    for (uint32_t i = 0; sgetu8(reinterpret_cast<const uint8_t*>(cursor), &chars) != 0xFFFFFFFF && i < 256; i++) {
+    for (uint32_t i = 0; sgetu8(reinterpret_cast<const uint8_t*>(cursor), &chars) != SUNI_END_OF_STRING && i < 256; i++) {
         cursor += chars;
     }
 

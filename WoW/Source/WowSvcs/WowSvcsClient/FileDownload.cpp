@@ -264,7 +264,7 @@ bool GruntFileDownload::Initialize(const char* fileName, const uint8_t* md5, uin
     SStrPrintf(path, sizeof(path), "%s.partial", fileName);
 
     if (OsFileExists(path)) {
-        Storm::IOFileParam param = { path, 0xC0000000, 0, 3, 0 };
+        Storm::IOFileParam param = { path, OS_GENERIC_READ | OS_GENERIC_WRITE, 0, OS_OPEN_EXISTING, 0 };
         this->m_unit = Storm::IOFileUnit::Create(param, nullptr);
 
         if (this->m_unit) {
@@ -289,7 +289,7 @@ bool GruntFileDownload::Initialize(const char* fileName, const uint8_t* md5, uin
 
     if (OsFileExists(this->m_fileName)) {
         bool done = false;
-        Storm::IOFileParam param = { this->m_fileName, 0xC0000000, 0, 3, 0 };
+        Storm::IOFileParam param = { this->m_fileName, OS_GENERIC_READ | OS_GENERIC_WRITE, 0, OS_OPEN_EXISTING, 0 };
         this->m_unit = Storm::IOFileUnit::Create(param, nullptr);
 
         if (this->m_unit) {
@@ -309,7 +309,7 @@ bool GruntFileDownload::Initialize(const char* fileName, const uint8_t* md5, uin
         }
     }
 
-    Storm::IOFileParam param = { path, 0xC0000000, 0, 2, 0 };
+    Storm::IOFileParam param = { path, OS_GENERIC_READ | OS_GENERIC_WRITE, 0, OS_CREATE_ALWAYS, 0 };
     this->m_unit = Storm::IOFileUnit::Create(param, nullptr);
     this->m_partial = true;
 
@@ -437,7 +437,7 @@ void BattlenetFileDownload::CompleteDownload() {
         SStrPack(path, "/", sizeof(path));
         SStrPack(path, name, sizeof(path));
 
-        Storm::IOFileParam param = { path, 0xC0000000, 0, 2, 0 };
+        Storm::IOFileParam param = { path, OS_GENERIC_READ | OS_GENERIC_WRITE, 0, OS_CREATE_ALWAYS, 0 };
         Storm::IOUnit* unit = Storm::IOFileUnit::Create(param, nullptr);
 
         if (!unit) {

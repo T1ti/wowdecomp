@@ -1732,7 +1732,7 @@ void CVehiclePassenger_C::ComputeEndValues(CGUnit_C* vehicle, VehicleSeatRec* se
     if (state == TRANSITION_STATE::STATE_ENTERING && vehicle) {
         C3Vector velocity = vehicle->GetVelocity();
         C3Vector direction = endPosition - this->m_startModelPosition;
-        float distance = CMath::sqrt_(direction.y * direction.y + direction.z * direction.z + direction.x * direction.x);
+        float distance = CMath::sqrt_(C3Vector::Dot(direction, direction));
 
         if (distance <= 0.0001f) {
             duration = 0.0f;

@@ -1838,7 +1838,7 @@ void CWorldScene::Update(C3Vector* camPos, C3Vector* camTarget) {
     CWorldScene::camTarget = *camTarget;
 
     C3Vector dir(camTarget->x - camPos->x, camTarget->y - camPos->y, camTarget->z - camPos->z);
-    float invLen = 1.0f / CMath::sqrt_(dir.y * dir.y + dir.z * dir.z + dir.x * dir.x);
+    float invLen = 1.0f / CMath::sqrt_(C3Vector::Dot(dir, dir));
     CWorldScene::camVec.x = dir.x * invLen;
     CWorldScene::camVec.y = dir.y * invLen;
     CWorldScene::camVec.z = invLen * dir.z;
@@ -2676,7 +2676,7 @@ CWFrustum* CWorldScene::AllocFrustum() {
     CWFrustum* frustum = CWorldScene::frustumFreeList.Head();
 
     if (!frustum) {
-        void* mem = SMemAlloc(sizeof(CWFrustum), __FILE__, __LINE__, 0x8);
+        void* mem = SMemAlloc(sizeof(CWFrustum), __FILE__, __LINE__, SMEM_FLAG_ZEROMEMORY);
         frustum = mem ? new (mem) CWFrustum : nullptr;
         CWorldScene::frustumFreeList.LinkToTail(frustum);
         STORM_ASSERT(frustum);

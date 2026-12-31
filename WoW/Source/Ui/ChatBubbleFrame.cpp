@@ -23,6 +23,7 @@
 #include "WoW/Source/UIUtil/Camera.h"
 #include "WoW/Source/Ui/GameUI.h"
 #include "WoW/Source/Ui/WorldFrame.h"
+#include "Engine/Source/Frame/Types.h"
 
 // STATIC: 0x00ACE5EC
 static TSList<CGChatBubbleFrame> s_freeChatBubbles;
@@ -116,7 +117,7 @@ void CGChatBubbleFrame::Render(CGWorldFrame* worldFrame) {
     }
 
     C3Vector screen(0.0f, 0.0f, 0.0f);
-    float threshold = NDCToDDCWidth(1.0f / (CoordinateGetAspectCompensation() * 1024.0f));
+    float threshold = UIToDDCWidth(1.0f);
     uint32_t onScreen;
     worldFrame->GetScreenCoordinates(this->m_worldPosition, &screen, &onScreen);
 
@@ -251,7 +252,7 @@ void CGChatBubbleFrame::Initialize(const WOWGUID& unit, const char* text, const 
         this->m_fontString->SetJustifyH(1);
     }
 
-    float minWidth = NDCToDDCWidth(16.0f / (CoordinateGetAspectCompensation() * 1024.0f));
+    float minWidth = UIToDDCWidth(16.0f);
     minWidth += minWidth;
     float width = this->m_fontString->GetWidth();
 
@@ -304,24 +305,24 @@ CGChatBubbleFrame::CGChatBubbleFrame(CSimpleFrame* parent) : CSimpleFrame(parent
     backdrop->m_tileBackground = 1;
     backdrop->m_border.Copy("Interface\\Tooltips\\ChatBubble-Backdrop");
     backdrop->m_alphaMode = GxBlend_Alpha;
-    float inset = NDCToDDCWidth(16.0f / (CoordinateGetAspectCompensation() * 1024.0f));
+    float inset = UIToDDCWidth(16.0f);
     backdrop->m_leftInset = inset;
     backdrop->m_rightInset = inset;
     backdrop->m_topInset = inset;
     backdrop->m_bottomInset = inset;
-    backdrop->m_cornerSize = NDCToDDCWidth(16.0f / (CoordinateGetAspectCompensation() * 1024.0f));
-    backdrop->m_backgroundSize = NDCToDDCWidth(16.0f / (CoordinateGetAspectCompensation() * 1024.0f));
+    backdrop->m_cornerSize = UIToDDCWidth(16.0f);
+    backdrop->m_backgroundSize = UIToDDCWidth(16.0f);
     this->SetBackdrop(backdrop);
 
     void* textureData = CSimpleTexture::Allocate(sizeof(CSimpleTexture));
-    CSimpleTexture* tail = textureData ? new (textureData) CSimpleTexture(this, 2, 1) : nullptr;
+    CSimpleTexture* tail = textureData ? new (textureData) CSimpleTexture(this, DRAWLAYER_ARTWORK, 1) : nullptr;
     tail->SetTexture("Interface\\Tooltips\\ChatBubble-Tail", 0, 0, CSimpleTexture::s_textureFilterMode, ImageMode_Normal);
-    tail->SetWidth(NDCToDDCWidth(16.0f / (CoordinateGetAspectCompensation() * 1024.0f)));
-    tail->SetHeight(NDCToDDCWidth(16.0f / (CoordinateGetAspectCompensation() * 1024.0f)));
-    tail->SetPoint(FRAMEPOINT_TOPRIGHT, this, FRAMEPOINT_BOTTOM, 0.0f, NDCToDDCWidth(4.0f / (CoordinateGetAspectCompensation() * 1024.0f)), 1);
+    tail->SetWidth(UIToDDCWidth(16.0f));
+    tail->SetHeight(UIToDDCWidth(16.0f));
+    tail->SetPoint(FRAMEPOINT_TOPRIGHT, this, FRAMEPOINT_BOTTOM, 0.0f, UIToDDCWidth(4.0f), 1);
 
     void* stringData = CSimpleFontString::Allocate(sizeof(CSimpleFontString));
-    this->m_fontString = stringData ? new (stringData) CSimpleFontString(this, 2, 1) : nullptr;
+    this->m_fontString = stringData ? new (stringData) CSimpleFontString(this, DRAWLAYER_ARTWORK, 1) : nullptr;
     this->m_fontString->SetFont(FrameScript_GetText("NAMEPLATE_FONT", -1, GENDER_NOT_APPLICABLE), 0.01f, 0, false);
     this->m_fontString->SetNonSpaceWrap(1);
     this->SetPoint(FRAMEPOINT_TOPLEFT, this->m_fontString, FRAMEPOINT_TOPLEFT, -0.01f, 0.01f, 1);

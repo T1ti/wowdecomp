@@ -685,12 +685,12 @@ void CGCooldown::SetCooldown(uint32_t start, uint32_t duration) {
 
     if (!this->m_starTexture) {
         CStatus status;
-        this->m_starTexture = TextureCreate(CGCooldown::s_starTextureName, CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, 3);
+        this->m_starTexture = TextureCreate(CGCooldown::s_starTextureName, CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, TEXTURE_CREATE_KEEP_FILTER | TEXTURE_CREATE_DIRECT_ACCESS);
     }
 
     if (!this->m_edgeTexture) {
         CStatus status;
-        this->m_edgeTexture = TextureCreate(CGCooldown::s_edgeTextureName, CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, 3);
+        this->m_edgeTexture = TextureCreate(CGCooldown::s_edgeTextureName, CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, TEXTURE_CREATE_KEEP_FILTER | TEXTURE_CREATE_DIRECT_ACCESS);
     }
 
     this->UpdateColors();
@@ -736,8 +736,7 @@ static int32_t Script_SetCooldown(lua_State* L) {
     CGCooldown* cooldown = static_cast<CGCooldown*>(FrameScript_GetObjectThis(L, CGCooldown::GetObjectType()));
 
     if (!lua_isnumber(L, 2) || !lua_isnumber(L, 3)) {
-        const char* name = cooldown->GetName();
-        luaL_error(L, "Usage: %s:SetCooldown(start, duration)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetCooldown(start, duration)", cooldown->GetDisplayName());
         return 0;
     }
 

@@ -514,7 +514,7 @@ void DayNight::DNClouds::Render() {
 // OFFSET: 0x009AD000
 void DayNight::DNGlare::Initialize(const char* fileName) {
     CStatus status;
-    this->m_texture = TextureCreate(fileName, CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, 1);
+    this->m_texture = TextureCreate(fileName, CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, TEXTURE_CREATE_KEEP_FILTER);
     SysMsgAdd(&status);
 
     if (GxCaps().m_occlusionQuery) {

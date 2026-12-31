@@ -227,6 +227,14 @@ int32_t NetClient::Initialize() {
     return 1;
 }
 
+// INLINED (name inferred): drops the connection that was to replace the server's.
+inline void NetClient::CloseNewConnection() {
+    this->m_newConnection->SetResponse(nullptr, false);
+    this->m_newConnection->Disconnect();
+    this->m_newConnection->Release();
+    this->m_newConnection = nullptr;
+}
+
 // VERIFY: 22bd59ed auto
 // OFFSET: 0x00631E10
 int32_t NetClient::ConnectInternal(const char* host, uint16_t port) {
@@ -238,10 +246,7 @@ int32_t NetClient::ConnectInternal(const char* host, uint16_t port) {
     this->m_serverConnection->Connect(host, port, -1);
 
     if (this->m_newConnection) {
-        this->m_newConnection->SetResponse(nullptr, false);
-        this->m_newConnection->Disconnect();
-        this->m_newConnection->Release();
-        this->m_newConnection = nullptr;
+        this->CloseNewConnection();
     }
 
     return 1;
@@ -549,9 +554,7 @@ void NetClient::HandleAuthChallenge(WowConnection* connection, CDataStore* msg) 
         this->m_newConnection->SendPacket(&reply, 0);
 
         WowConnection* redirect = this->m_newConnection;
-        redirect->SetEncryptionKey(this->m_loginData.m_sessionKey, sizeof(this->m_loginData.m_sessionKey), 1, reinterpret_cast<const uint8_t*>(seeds), sizeof(seeds));
-        redirect->SetEncryptedOpcodeSizes(4, 2);
-        redirect->SetEncryption(true);
+        this->EnableEncryption(redirect, reinterpret_cast<const uint8_t*>(seeds), sizeof(seeds));
     } else {
         connection->Disconnect();
     }
@@ -676,10 +679,7 @@ void NetClient::HandleIdle() {
 // OFFSET: 0x00631EA0
 void NetClient::Disconnect() {
     if (this->m_newConnection) {
-        this->m_newConnection->SetResponse(nullptr, false);
-        this->m_newConnection->Disconnect();
-        this->m_newConnection->Release();
-        this->m_newConnection = nullptr;
+        this->CloseNewConnection();
     }
 
     if (this->m_netState == NS_CONNECTED) {
@@ -810,10 +810,7 @@ void NetClient::HandleResumeComms(WowConnection* connection, CDataStore* msg) {
         old->Disconnect();
         old->Release();
     } else {
-        this->m_newConnection->SetResponse(nullptr, false);
-        this->m_newConnection->Disconnect();
-        this->m_newConnection->Release();
-        this->m_newConnection = nullptr;
+        this->CloseNewConnection();
     }
 
     this->m_suspended = 0;

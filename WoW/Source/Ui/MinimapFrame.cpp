@@ -74,6 +74,7 @@
 #include "WoW/Source/Magic/MagicClient/Spell_C.h"
 #include "WoW/Source/WowSvcs/WowSvcsClient/ClientServices.h"
 #include "Engine/Source/Base/Handle.h"
+#include "Engine/Source/Frame/Types.h"
 
 static const float ICON_SIZE = 0.0125f;
 
@@ -462,7 +463,7 @@ CGMinimapFrame::CGMinimapFrame(CSimpleFrame* parent) : CSimpleFrame(parent) {
     this->m_blipFrameLevel = this->m_level + 3;
 
     void* data = CSimpleTexture::Allocate(sizeof(CSimpleTexture));
-    CSimpleTexture* texture = data ? new (data) CSimpleTexture(this, 2, 1) : nullptr;
+    CSimpleTexture* texture = data ? new (data) CSimpleTexture(this, DRAWLAYER_ARTWORK, 1) : nullptr;
     this->m_playerTexture = texture;
     texture->SetPoint(FRAMEPOINT_CENTER, this, FRAMEPOINT_CENTER, 0.001f, 0.001f, 1);
     this->m_compassTexture = nullptr;
@@ -522,21 +523,21 @@ void CGMinimapFrame::EnterWorld() {
 void CGMinimapFrame::InitializeGame() {
     CStatus status;
 
-    s_minimapMaskTexture = TextureCreate("Textures\\MinimapMask", CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, 1);
+    s_minimapMaskTexture = TextureCreate("Textures\\MinimapMask", CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, TEXTURE_CREATE_KEEP_FILTER);
     STORM_ASSERT(s_minimapMaskTexture);
-    s_iconTexture = TextureCreate("Interface\\Minimap\\POIIcons", CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, 1);
+    s_iconTexture = TextureCreate("Interface\\Minimap\\POIIcons", CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, TEXTURE_CREATE_KEEP_FILTER);
     STORM_ASSERT(s_iconTexture);
-    s_objectBlipTexture = TextureCreate("Interface\\Minimap\\ObjectIcons", CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, 1);
+    s_objectBlipTexture = TextureCreate("Interface\\Minimap\\ObjectIcons", CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, TEXTURE_CREATE_KEEP_FILTER);
     STORM_ASSERT(s_objectBlipTexture);
-    s_classBlipTexture = TextureCreate("Interface\\Minimap\\PartyRaidBlips", CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, 1);
+    s_classBlipTexture = TextureCreate("Interface\\Minimap\\PartyRaidBlips", CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, TEXTURE_CREATE_KEEP_FILTER);
     STORM_ASSERT(s_classBlipTexture);
-    s_vehicleBlipTextures[0] = TextureCreate("Interface\\Minimap\\Vehicle-Ground-Unoccupied", CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, 1);
-    s_vehicleBlipTextures[1] = TextureCreate("Interface\\Minimap\\Vehicle-Ground-Occupied", CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, 1);
-    s_vehicleBlipTextures[2] = TextureCreate("Interface\\Minimap\\Vehicle-Air-Unoccupied", CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, 1);
-    s_vehicleBlipTextures[3] = TextureCreate("Interface\\Minimap\\Vehicle-Air-Occupied", CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, 1);
-    s_vehicleBlipTextures[4] = TextureCreate("Interface\\Minimap\\Vehicle-Ground-Unoccupied", CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, 1);
-    s_vehicleBlipTextures[5] = TextureCreate("Interface\\Minimap\\Vehicle-Air-Horde", CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, 1);
-    s_vehicleBlipTextures[6] = TextureCreate("Interface\\Minimap\\Vehicle-Air-Alliance", CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, 1);
+    s_vehicleBlipTextures[0] = TextureCreate("Interface\\Minimap\\Vehicle-Ground-Unoccupied", CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, TEXTURE_CREATE_KEEP_FILTER);
+    s_vehicleBlipTextures[1] = TextureCreate("Interface\\Minimap\\Vehicle-Ground-Occupied", CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, TEXTURE_CREATE_KEEP_FILTER);
+    s_vehicleBlipTextures[2] = TextureCreate("Interface\\Minimap\\Vehicle-Air-Unoccupied", CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, TEXTURE_CREATE_KEEP_FILTER);
+    s_vehicleBlipTextures[3] = TextureCreate("Interface\\Minimap\\Vehicle-Air-Occupied", CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, TEXTURE_CREATE_KEEP_FILTER);
+    s_vehicleBlipTextures[4] = TextureCreate("Interface\\Minimap\\Vehicle-Ground-Unoccupied", CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, TEXTURE_CREATE_KEEP_FILTER);
+    s_vehicleBlipTextures[5] = TextureCreate("Interface\\Minimap\\Vehicle-Air-Horde", CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, TEXTURE_CREATE_KEEP_FILTER);
+    s_vehicleBlipTextures[6] = TextureCreate("Interface\\Minimap\\Vehicle-Air-Alliance", CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, TEXTURE_CREATE_KEEP_FILTER);
 
 #if defined(WOWDECOMP_ASSERTIONS)
     for (uint32_t i = 0; i < ARRSIZE(s_vehicleBlipTextures); i++) {
@@ -544,13 +545,13 @@ void CGMinimapFrame::InitializeGame() {
     }
 #endif
 
-    s_arrowStaticTexture = TextureCreate("Interface\\Minimap\\Rotating-MinimapArrow", CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, 1);
+    s_arrowStaticTexture = TextureCreate("Interface\\Minimap\\Rotating-MinimapArrow", CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, TEXTURE_CREATE_KEEP_FILTER);
     STORM_ASSERT(s_arrowStaticTexture);
-    s_arrowPOITexture = TextureCreate("Interface\\Minimap\\Rotating-MinimapGuideArrow", CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, 1);
+    s_arrowPOITexture = TextureCreate("Interface\\Minimap\\Rotating-MinimapGuideArrow", CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, TEXTURE_CREATE_KEEP_FILTER);
     STORM_ASSERT(s_arrowPOITexture);
-    s_arrowCorpseTexture = TextureCreate("Interface\\Minimap\\Rotating-MinimapCorpseArrow", CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, 1);
+    s_arrowCorpseTexture = TextureCreate("Interface\\Minimap\\Rotating-MinimapCorpseArrow", CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, TEXTURE_CREATE_KEEP_FILTER);
     STORM_ASSERT(s_arrowCorpseTexture);
-    s_arrowPartyTexture = TextureCreate("Interface\\Minimap\\Rotating-MinimapGroupArrow", CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, 1);
+    s_arrowPartyTexture = TextureCreate("Interface\\Minimap\\Rotating-MinimapGroupArrow", CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, TEXTURE_CREATE_KEEP_FILTER);
     STORM_ASSERT(s_arrowPartyTexture);
 
     uint32_t width = 256;
@@ -2577,13 +2578,12 @@ static int32_t Script_SetPlayerTextureHeight(lua_State* L) {
     CGMinimapFrame* minimap = static_cast<CGMinimapFrame*>(FrameScript_GetObjectThis(L, CGMinimapFrame::GetObjectType()));
 
     if (!lua_isnumber(L, 2)) {
-        const char* name = minimap->GetName();
-        luaL_error(L, "Usage: %s:SetPlayerTextureHeight(height)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetPlayerTextureHeight(height)", minimap->GetDisplayName());
         return 0;
     }
 
     float height = lua_tonumber(L, 2);
-    height = NDCToDDCWidth(height / (CoordinateGetAspectCompensation() * 1024.0f));
+    height = UIToDDCWidth(height);
 
     if (minimap->m_playerTexture) {
         minimap->m_playerTexture->SetHeight(height);
@@ -2598,13 +2598,12 @@ static int32_t Script_SetPlayerTextureWidth(lua_State* L) {
     CGMinimapFrame* minimap = static_cast<CGMinimapFrame*>(FrameScript_GetObjectThis(L, CGMinimapFrame::GetObjectType()));
 
     if (!lua_isnumber(L, 2)) {
-        const char* name = minimap->GetName();
-        luaL_error(L, "Usage: %s:SetPlayerTextureWidth(Width)", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetPlayerTextureWidth(Width)", minimap->GetDisplayName());
         return 0;
     }
 
     float width = lua_tonumber(L, 2);
-    width = NDCToDDCWidth(width / (CoordinateGetAspectCompensation() * 1024.0f));
+    width = UIToDDCWidth(width);
 
     if (minimap->m_playerTexture) {
         minimap->m_playerTexture->SetWidth(width);
@@ -2699,13 +2698,11 @@ static int32_t Script_SetPlayerTexture(lua_State* L) {
     CGMinimapFrame* minimap = static_cast<CGMinimapFrame*>(FrameScript_GetObjectThis(L, CGMinimapFrame::GetObjectType()));
 
     if (!lua_isstring(L, 2)) {
-        const char* name = minimap->GetName();
-        luaL_error(L, "Usage: %s:SetPlayerTexture(\"file\")", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetPlayerTexture(\"file\")", minimap->GetDisplayName());
     }
 
     if (!minimap->m_playerTexture->SetTexture(lua_tolstring(L, 2, nullptr), 0, 0, CSimpleTexture::s_textureFilterMode, ImageMode_Normal)) {
-        const char* name = minimap->GetName();
-        luaL_error(L, "%s:SetPlayerTexture(): Couldn't load the file %s", name ? name : "<unnamed>", lua_tolstring(L, 2, nullptr));
+        luaL_error(L, "%s:SetPlayerTexture(): Couldn't load the file %s", minimap->GetDisplayName(), lua_tolstring(L, 2, nullptr));
     }
 
     return 0;
@@ -2728,9 +2725,9 @@ static int32_t Script_PingLocation(lua_State* L) {
     if (lua_isnumber(L, 2) && lua_isnumber(L, 3)) {
         CGMinimapFrame* minimap = static_cast<CGMinimapFrame*>(FrameScript_GetObjectThis(L, CGMinimapFrame::GetObjectType()));
         y = lua_tonumber(L, 2);
-        y = -NDCToDDCWidth(y / (CoordinateGetAspectCompensation() * 1024.0f));
+        y = -UIToDDCWidth(y);
         x = lua_tonumber(L, 3);
-        x = NDCToDDCWidth(x / (CoordinateGetAspectCompensation() * 1024.0f));
+        x = UIToDDCWidth(x);
         x = x / minimap->GetWidth() * diameter;
         y = y / minimap->GetHeight() * diameter;
 
@@ -2849,8 +2846,7 @@ static int32_t Script_SetMaskTexture(lua_State* L) {
     CGMinimapFrame* minimap = static_cast<CGMinimapFrame*>(FrameScript_GetObjectThis(L, CGMinimapFrame::GetObjectType()));
 
     if (!lua_isstring(L, 2)) {
-        const char* name = minimap->GetName();
-        luaL_error(L, "Usage: %s:SetMaskTexture(\"file\")", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetMaskTexture(\"file\")", minimap->GetDisplayName());
     }
 
     CStatus status;
@@ -2859,11 +2855,10 @@ static int32_t Script_SetMaskTexture(lua_State* L) {
         HandleClose(reinterpret_cast<HOBJECT>(s_minimapMaskTexture));
     }
 
-    s_minimapMaskTexture = TextureCreate(lua_tolstring(L, 2, nullptr), CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, 3);
+    s_minimapMaskTexture = TextureCreate(lua_tolstring(L, 2, nullptr), CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, TEXTURE_CREATE_KEEP_FILTER | TEXTURE_CREATE_DIRECT_ACCESS);
 
     if (status.GetHighestSeverity() >= STATUS_ERROR) {
-        const char* name = minimap->GetName();
-        luaL_error(L, "%s:SetMaskTexture(): Couldn't load the file %s", name ? name : "<unnamed>", lua_tolstring(L, 2, nullptr));
+        luaL_error(L, "%s:SetMaskTexture(): Couldn't load the file %s", minimap->GetDisplayName(), lua_tolstring(L, 2, nullptr));
     }
 
     return 0;
@@ -2875,8 +2870,7 @@ static int32_t Script_SetPOIArrowTexture(lua_State* L) {
     CGMinimapFrame* minimap = static_cast<CGMinimapFrame*>(FrameScript_GetObjectThis(L, CGMinimapFrame::GetObjectType()));
 
     if (!lua_isstring(L, 2)) {
-        const char* name = minimap->GetName();
-        luaL_error(L, "Usage: %s:SetPOITexture(\"file\")", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetPOITexture(\"file\")", minimap->GetDisplayName());
     }
 
     CStatus status;
@@ -2885,11 +2879,10 @@ static int32_t Script_SetPOIArrowTexture(lua_State* L) {
         HandleClose(reinterpret_cast<HOBJECT>(s_arrowPOITexture));
     }
 
-    s_arrowPOITexture = TextureCreate(lua_tolstring(L, 2, nullptr), CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, 3);
+    s_arrowPOITexture = TextureCreate(lua_tolstring(L, 2, nullptr), CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, TEXTURE_CREATE_KEEP_FILTER | TEXTURE_CREATE_DIRECT_ACCESS);
 
     if (status.GetHighestSeverity() >= STATUS_ERROR) {
-        const char* name = minimap->GetName();
-        luaL_error(L, "%s:SetPOITexture(): Couldn't load the file %s", name ? name : "<unnamed>", lua_tolstring(L, 2, nullptr));
+        luaL_error(L, "%s:SetPOITexture(): Couldn't load the file %s", minimap->GetDisplayName(), lua_tolstring(L, 2, nullptr));
     }
 
     return 0;
@@ -2901,8 +2894,7 @@ static int32_t Script_SetStaticPOIArrowTexture(lua_State* L) {
     CGMinimapFrame* minimap = static_cast<CGMinimapFrame*>(FrameScript_GetObjectThis(L, CGMinimapFrame::GetObjectType()));
 
     if (!lua_isstring(L, 2)) {
-        const char* name = minimap->GetName();
-        luaL_error(L, "Usage: %s:SetStaticPOITexture(\"file\")", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetStaticPOITexture(\"file\")", minimap->GetDisplayName());
     }
 
     CStatus status;
@@ -2911,11 +2903,10 @@ static int32_t Script_SetStaticPOIArrowTexture(lua_State* L) {
         HandleClose(reinterpret_cast<HOBJECT>(s_arrowStaticTexture));
     }
 
-    s_arrowStaticTexture = TextureCreate(lua_tolstring(L, 2, nullptr), CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, 3);
+    s_arrowStaticTexture = TextureCreate(lua_tolstring(L, 2, nullptr), CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, TEXTURE_CREATE_KEEP_FILTER | TEXTURE_CREATE_DIRECT_ACCESS);
 
     if (status.GetHighestSeverity() >= STATUS_ERROR) {
-        const char* name = minimap->GetName();
-        luaL_error(L, "%s:SetStaticPOITexture(): Couldn't load the file %s", name ? name : "<unnamed>", lua_tolstring(L, 2, nullptr));
+        luaL_error(L, "%s:SetStaticPOITexture(): Couldn't load the file %s", minimap->GetDisplayName(), lua_tolstring(L, 2, nullptr));
     }
 
     return 0;
@@ -2927,8 +2918,7 @@ static int32_t Script_SetCorpsePOIArrowTexture(lua_State* L) {
     CGMinimapFrame* minimap = static_cast<CGMinimapFrame*>(FrameScript_GetObjectThis(L, CGMinimapFrame::GetObjectType()));
 
     if (!lua_isstring(L, 2)) {
-        const char* name = minimap->GetName();
-        luaL_error(L, "Usage: %s:SetCorpsePOITexture(\"file\")", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetCorpsePOITexture(\"file\")", minimap->GetDisplayName());
     }
 
     CStatus status;
@@ -2937,11 +2927,10 @@ static int32_t Script_SetCorpsePOIArrowTexture(lua_State* L) {
         HandleClose(reinterpret_cast<HOBJECT>(s_arrowCorpseTexture));
     }
 
-    s_arrowCorpseTexture = TextureCreate(lua_tolstring(L, 2, nullptr), CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, 3);
+    s_arrowCorpseTexture = TextureCreate(lua_tolstring(L, 2, nullptr), CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, TEXTURE_CREATE_KEEP_FILTER | TEXTURE_CREATE_DIRECT_ACCESS);
 
     if (status.GetHighestSeverity() >= STATUS_ERROR) {
-        const char* name = minimap->GetName();
-        luaL_error(L, "%s:SetCorspePOITexture(): Couldn't load the file %s", name ? name : "<unnamed>", lua_tolstring(L, 2, nullptr));
+        luaL_error(L, "%s:SetCorspePOITexture(): Couldn't load the file %s", minimap->GetDisplayName(), lua_tolstring(L, 2, nullptr));
     }
 
     return 0;
@@ -2953,8 +2942,7 @@ static int32_t Script_SetIconTexture(lua_State* L) {
     CGMinimapFrame* minimap = static_cast<CGMinimapFrame*>(FrameScript_GetObjectThis(L, CGMinimapFrame::GetObjectType()));
 
     if (!lua_isstring(L, 2)) {
-        const char* name = minimap->GetName();
-        luaL_error(L, "Usage: %s:SetIconTexture(\"file\")", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetIconTexture(\"file\")", minimap->GetDisplayName());
     }
 
     CStatus status;
@@ -2963,11 +2951,10 @@ static int32_t Script_SetIconTexture(lua_State* L) {
         HandleClose(reinterpret_cast<HOBJECT>(s_iconTexture));
     }
 
-    s_iconTexture = TextureCreate(lua_tolstring(L, 2, nullptr), CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, 3);
+    s_iconTexture = TextureCreate(lua_tolstring(L, 2, nullptr), CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, TEXTURE_CREATE_KEEP_FILTER | TEXTURE_CREATE_DIRECT_ACCESS);
 
     if (status.GetHighestSeverity() >= STATUS_ERROR) {
-        const char* name = minimap->GetName();
-        luaL_error(L, "%s:SetIconTexture(): Couldn't load the file %s", name ? name : "<unnamed>", lua_tolstring(L, 2, nullptr));
+        luaL_error(L, "%s:SetIconTexture(): Couldn't load the file %s", minimap->GetDisplayName(), lua_tolstring(L, 2, nullptr));
     }
 
     return 0;
@@ -2979,15 +2966,13 @@ static int32_t Script_SetBlipTexture(lua_State* L) {
     CGMinimapFrame* minimap = static_cast<CGMinimapFrame*>(FrameScript_GetObjectThis(L, CGMinimapFrame::GetObjectType()));
 
     if (!lua_isstring(L, 2)) {
-        const char* name = minimap->GetName();
-        luaL_error(L, "Usage: %s:SetBlipTexture(\"file\")", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetBlipTexture(\"file\")", minimap->GetDisplayName());
     }
 
     const char* fileName = lua_tolstring(L, 2, nullptr);
 
     if (!fileName || !*fileName) {
-        const char* name = minimap->GetName();
-        luaL_error(L, "Usage: %s:SetBlipTexture(\"file\")", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetBlipTexture(\"file\")", minimap->GetDisplayName());
     }
 
     CStatus status;
@@ -2996,11 +2981,10 @@ static int32_t Script_SetBlipTexture(lua_State* L) {
         HandleClose(reinterpret_cast<HOBJECT>(s_objectBlipTexture));
     }
 
-    s_objectBlipTexture = TextureCreate(fileName, CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, 3);
+    s_objectBlipTexture = TextureCreate(fileName, CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, TEXTURE_CREATE_KEEP_FILTER | TEXTURE_CREATE_DIRECT_ACCESS);
 
     if (status.GetHighestSeverity() >= STATUS_ERROR) {
-        const char* name = minimap->GetName();
-        luaL_error(L, "%s:SetBlipTexture(): Couldn't load the file %s", name ? name : "<unnamed>", fileName);
+        luaL_error(L, "%s:SetBlipTexture(): Couldn't load the file %s", minimap->GetDisplayName(), fileName);
     }
 
     return 0;
@@ -3012,8 +2996,7 @@ static int32_t Script_SetClassBlipTexture(lua_State* L) {
     CGMinimapFrame* minimap = static_cast<CGMinimapFrame*>(FrameScript_GetObjectThis(L, CGMinimapFrame::GetObjectType()));
 
     if (!lua_isstring(L, 2)) {
-        const char* name = minimap->GetName();
-        luaL_error(L, "Usage: %s:SetClassBlipTexture(\"file\")", name ? name : "<unnamed>");
+        luaL_error(L, "Usage: %s:SetClassBlipTexture(\"file\")", minimap->GetDisplayName());
     }
 
     CStatus status;
@@ -3022,11 +3005,10 @@ static int32_t Script_SetClassBlipTexture(lua_State* L) {
         HandleClose(reinterpret_cast<HOBJECT>(s_classBlipTexture));
     }
 
-    s_classBlipTexture = TextureCreate(lua_tolstring(L, 2, nullptr), CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, 3);
+    s_classBlipTexture = TextureCreate(lua_tolstring(L, 2, nullptr), CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1), &status, TEXTURE_CREATE_KEEP_FILTER | TEXTURE_CREATE_DIRECT_ACCESS);
 
     if (status.GetHighestSeverity() >= STATUS_ERROR) {
-        const char* name = minimap->GetName();
-        luaL_error(L, "%s:SetClassBlipTexture(): Couldn't load the file %s", name ? name : "<unnamed>", lua_tolstring(L, 2, nullptr));
+        luaL_error(L, "%s:SetClassBlipTexture(): Couldn't load the file %s", minimap->GetDisplayName(), lua_tolstring(L, 2, nullptr));
     }
 
     return 0;

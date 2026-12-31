@@ -32,6 +32,31 @@ enum GRUNT_COMMAND : uint8_t {
     CMD_XFER_CANCEL = 0x34, // Also sent by FileComplete.
 };
 
+// Server link command byte, named after the s_serverCmds handler strings (ServerLink::CMD_GRUNT_*);
+// AUTH_PROOF and FEATURES are inferred from their senders.
+enum GRUNT_SERVER_COMMAND : uint8_t {
+    CMD_GRUNT_AUTH_CHALLENGE = 0x00,
+    CMD_GRUNT_AUTH_PROOF = 0x01,
+    CMD_GRUNT_AUTH_VERIFY = 0x02,
+    CMD_GRUNT_CONN_PING = 0x10,
+    CMD_GRUNT_CONN_PONG = 0x11,
+    CMD_GRUNT_HELLO = 0x20,
+    CMD_GRUNT_PROVESESSION = 0x21,
+    CMD_GRUNT_KICK = 0x24,
+    CMD_GRUNT_PCWARNING = 0x29,
+    CMD_GRUNT_STRINGS = 0x41,
+    CMD_GRUNT_SUNKENUPDATE = 0x44,
+    CMD_GRUNT_FEATURES = 0x45,
+    CMD_GRUNT_SUNKEN_ONLINE = 0x46,
+};
+
+// What a command handler makes of the bytes received so far (inferred names).
+enum CMD_RESULT : int32_t {
+    CMD_INCOMPLETE = 0, // The rest of the command has not arrived.
+    CMD_CORRUPT = 1,
+    CMD_SUCCESS = 2,
+};
+
 // Grunt logon challenge security flags, named after the ClientResponse setter each one enables.
 enum GRUNT_SECURITY_FLAGS : uint8_t {
     GRUNT_SECURITY_PIN = 0x1,
@@ -378,16 +403,16 @@ bool Grunt::Command<T>::Process(CDataStore& msg, Grunt::Command<T>* commands, ui
         } else {
             int32_t result = (object.*commands[i].m_handler)(msg);
 
-            if (result == 0) {
+            if (result == CMD_INCOMPLETE) {
                 return true;
             }
 
-            if (result == 2) {
+            if (result == CMD_SUCCESS) {
                 pos = msg.m_read;
                 continue;
             }
 
-            if (result != 1) {
+            if (result != CMD_CORRUPT) {
                 continue;
             }
 

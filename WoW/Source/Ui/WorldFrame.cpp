@@ -1266,7 +1266,7 @@ CGWorldFrame::CGWorldFrame(CSimpleFrame* parent) : CSimpleFrame(parent) {
 
     for (uint32_t i = 0; i < sizeof(s_spellShadowTexture) / sizeof(s_spellShadowTexture[0]); i++) {
         STORM_ASSERT(s_spellShadowTexture[i] == 0);
-        s_spellShadowTexture[i] = TextureCreate(s_spellShadowTextureNames[i], CGxTexFlags(GxTex_Linear), &status, 1);
+        s_spellShadowTexture[i] = TextureCreate(s_spellShadowTextureNames[i], CGxTexFlags(GxTex_Linear), &status, TEXTURE_CREATE_KEEP_FILTER);
         SysMsgAdd(&status);
     }
 
@@ -2551,7 +2551,7 @@ int32_t CGWorldFrame::SpellEffectEnumProc(void* param, uint32_t flags, uint64_t 
 // VERIFY: 57ad68af manual
 // OFFSET: [0x004FA390, 0x004FAF60]
 CGWorldFrame::~CGWorldFrame() {
-    EventUnregisterEx(EVENT_ID_IDLE, CGWorldFrame::Update, this, 0xFFFFFFFF);
+    EventUnregisterEx(EVENT_ID_IDLE, CGWorldFrame::Update, this, EVENT_UNREGISTER_MATCH_ALL);
     EventSetMouseMode(MOUSE_MODE_NORMAL, 0);
     CGWorldFrame::s_currentWorldFrame = nullptr;
 

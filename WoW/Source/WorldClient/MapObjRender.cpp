@@ -157,7 +157,7 @@ void CMapObj::SetupMapObjDefCull(C44Matrix& mat, C44Matrix& invMat, C3Vector& wo
     dir.x = s_camTargetLocal.x - s_camPosLocal.x;
     dir.y = s_camTargetLocal.y - s_camPosLocal.y;
     dir.z = s_camTargetLocal.z - s_camPosLocal.z;
-    float lengthSq = dir.z * dir.z + dir.y * dir.y + dir.x * dir.x;
+    float lengthSq = C3Vector::Dot(dir, dir);
 
     if (lengthSq > 0.0001f) {
         float scale = 1.0f / CMath::sqrt_(lengthSq);

@@ -108,6 +108,7 @@ class FriendList {
     public:
     static const int32_t MAX_FRIENDS = 100;
     static const int32_t MAX_IGNORES = 50;
+    static const int32_t MAX_COMPLAINED = 32; // Inferred name.
     static const int32_t MAX_MUTES = 50;
     static const int32_t MAX_WHO_RESULTS = 50;
 
@@ -131,7 +132,7 @@ class FriendList {
     /* DAE0 */ uint32_t m_pendingMuteNames;
     /* DAE4 */ uint32_t unused_DAE4;
     /* DAE8 */ WOWGUID m_selectedMute;
-    /* DAF0 */ uint64_t m_complained[32];
+    /* DAF0 */ uint64_t m_complained[MAX_COMPLAINED];
     /* DBF0 */ int32_t m_whoMinLevel;
     /* DBF4 */ int32_t m_whoMaxLevel;
     /* DBF8 */ char m_whoName[48];
@@ -171,6 +172,7 @@ class FriendList {
     static void __stdcall DelVoiceIgnore(WOWGUID guid);
     bool GetFriendDeleted(WOWGUID guid);
     void SetFriendDeleted(WOWGUID guid, uint8_t deleted);
+    void SortFriendList();
     void SortIgnoreList();
     void SortMuteList();
     void FriendRemoved(WOWGUID guid);

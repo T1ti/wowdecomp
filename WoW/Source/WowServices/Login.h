@@ -10,8 +10,8 @@ class CDataStore;
 struct LoginData;
 class LoginResponse;
 
-extern const char* g_LoginStateStringNames[18];
-extern const char* g_LoginResultStringNames[41];
+extern const char* g_LoginStateStringNames[LOGIN_STATE_MAX];
+extern const char* g_LoginResultStringNames[LOGIN_RESULT_MAX];
 
 class Login : public Grunt::ClientResponse {
     public:

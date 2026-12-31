@@ -131,7 +131,7 @@ static void ComputeXZAxesFromYAxis(C3Vector& axisX, const C3Vector& axisY, C3Vec
         axisX.y = -1.0f;
     }
 
-    float scale = 1.0f / (CMath::sqrt_(axisY.z * axisY.z + axisY.y * axisY.y + axisY.x * axisY.x) + 0.0000000099999999f);
+    float scale = 1.0f / (CMath::sqrt_(C3Vector::Dot(axisY, axisY)) + 0.0000000099999999f);
     axisZ.x = (axisX.y * axisY.z - axisX.z * axisY.y) * scale;
     axisZ.y = (axisY.x * axisX.z - axisX.x * axisY.z) * scale;
     axisZ.z = (axisX.x * axisY.y - axisX.y * axisY.x) * scale;
@@ -737,7 +737,7 @@ void CLightning::Render(uint32_t boltId, const C3Vector& cameraPos) {
         normal.y = beam.z * view.x - view.z * beam.x;
         normal.z = beam.x * view.y - view.x * beam.y;
 
-        float normalLength = CMath::sqrt_(normal.z * normal.z + normal.y * normal.y + normal.x * normal.x);
+        float normalLength = CMath::sqrt_(C3Vector::Dot(normal, normal));
 
         if (normalLength > 0.001f) {
             float scale = 1.0f / normalLength;

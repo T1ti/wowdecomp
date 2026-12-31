@@ -5,7 +5,7 @@
 #include "WoW/Source/WowServices/LoginResponse.h"
 
 // STATIC: 0x00AB9548
-const char* g_LoginResultStringNames[41] = {
+const char* g_LoginResultStringNames[LOGIN_RESULT_MAX] = {
     "LOGIN_OK",
     "LOGIN_INVALID_CHALLENGE_MESSAGE",
     "LOGIN_SRP_ERROR",
@@ -50,7 +50,7 @@ const char* g_LoginResultStringNames[41] = {
 };
 
 // STATIC: 0x00AB95F0
-const char* g_LoginStateStringNames[18] = {
+const char* g_LoginStateStringNames[LOGIN_STATE_MAX] = {
     "LOGIN_STATE_INITIALIZED",
     "LOGIN_STATE_CONNECTING",
     "LOGIN_STATE_HANDSHAKING",

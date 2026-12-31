@@ -335,7 +335,7 @@ BspQuery_Segment::BspQuery_Segment(SMOPoly* faces, C3Vector* vertexList, uint16_
     this->ray.origin = seg.start;
     this->ray.dir = C3Vector(seg.end.x - seg.start.x, seg.end.y - seg.start.y, seg.end.z - seg.start.z);
 
-    float length = CMath::sqrt_(this->ray.dir.z * this->ray.dir.z + this->ray.dir.y * this->ray.dir.y + this->ray.dir.x * this->ray.dir.x);
+    float length = CMath::sqrt_(C3Vector::Dot(this->ray.dir, this->ray.dir));
     this->maxT = *hitT * length;
     this->seg = seg;
     this->origHitT = *hitT;
@@ -833,7 +833,7 @@ VBBList::Block* VBBList::AllocBlock() {
         VBBList::Block* block = this->unk_0010.Head();
 
         if (!block) {
-            void* mem = SMemAlloc(sizeof(VBBList::Block), __FILE__, __LINE__, 0x8);
+            void* mem = SMemAlloc(sizeof(VBBList::Block), __FILE__, __LINE__, SMEM_FLAG_ZEROMEMORY);
             block = mem ? new (mem) VBBList::Block : nullptr;
             this->unk_0010.LinkToTail(block);
             block->buf = GxBufCreate(this->pool, 0, 0, 0);
@@ -846,7 +846,7 @@ VBBList::Block* VBBList::AllocBlock() {
         return block;
     }
 
-    void* mem = SMemAlloc(sizeof(VBBList::Block), __FILE__, __LINE__, 0x8);
+    void* mem = SMemAlloc(sizeof(VBBList::Block), __FILE__, __LINE__, SMEM_FLAG_ZEROMEMORY);
     VBBList::Block* block = mem ? new (mem) VBBList::Block : nullptr;
     this->unk_001C.LinkToTail(block);
     block->unused_0008 = 0.0f;
@@ -864,7 +864,7 @@ void CMapObjGroup::AllocVertArray(CMapObjGroup::VertArray** vertArray, uint32_t 
     *vertArray = CMapObjGroup::s_freeVertArrays.Head();
 
     if (!*vertArray) {
-        void* mem = SMemAlloc(sizeof(CMapObjGroup::VertArray), __FILE__, __LINE__, 0x8);
+        void* mem = SMemAlloc(sizeof(CMapObjGroup::VertArray), __FILE__, __LINE__, SMEM_FLAG_ZEROMEMORY);
         CMapObjGroup::VertArray* created = mem ? new (mem) CMapObjGroup::VertArray() : nullptr;
         CMapObjGroup::s_freeVertArrays.LinkToTail(created);
         *vertArray = created;
@@ -1650,7 +1650,7 @@ bool CMapObjGroup::VectorIntersectLiquid(const C3Segment& seg, float* t, uint32_
     dir.y = endPoint.y - startPoint.y;
     dir.z = endPoint.z - startPoint.z;
 
-    float lengthSq = dir.z * dir.z + dir.y * dir.y + dir.x * dir.x;
+    float lengthSq = C3Vector::Dot(dir, dir);
 
     if (lengthSq > FEQUAL_EPSILON) {
         float invLength = 1.0f / CMath::sqrt_(lengthSq);

@@ -830,7 +830,7 @@ void CMap::FootprintInitialize() {
         CMapFootprintTexture* footprint = &s_footprintTextures[record->m_ID];
 
         if (!footprint->m_texture) {
-            footprint->m_texture = TextureCreate(record->m_FootstepFilename, CGxTexFlags(), &status, 1);
+            footprint->m_texture = TextureCreate(record->m_FootstepFilename, CGxTexFlags(), &status, TEXTURE_CREATE_KEEP_FILTER);
         }
     }
 }
