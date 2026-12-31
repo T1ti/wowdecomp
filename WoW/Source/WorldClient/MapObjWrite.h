@@ -19,26 +19,13 @@
 #include <cstdint>
 #include "MapObjRead.h"
 #include "Engine/Source/Storm/H/stpl.h"
+#include "WoW/Common/IffFile.h"
 
 class C3Vector;
 class CAaBsp;
 class CMapObj;
 class CMapObjGroup;
 class CStatus;
-
-// Appends IFF chunks (token, size, data) to a buffer. Chunks may nest (MOGP wraps the whole group body): BeginChunk
-// returns the chunk's offset and EndChunk patches its size.
-class CIffWriter {
-    public:
-    TSGrowableArray<uint8_t>& m_out;
-
-    explicit CIffWriter(TSGrowableArray<uint8_t>& out);
-
-    uint32_t BeginChunk(uint32_t token);
-    void EndChunk(uint32_t chunkOffset);
-    void Write(const void* data, uint32_t size);
-    void WriteChunk(uint32_t token, const void* data, uint32_t size);
-};
 
 // Public entry points. Return nonzero on success; failures are added to status.
 int32_t MapObjWriteRoot(const char* filename, const CMapObj& mapObj, CStatus* status);

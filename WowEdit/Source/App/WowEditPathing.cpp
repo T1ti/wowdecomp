@@ -17,6 +17,7 @@
 #include "Engine/Source/Storm/H/stpl.h"
 #include "Engine/Source/Tempest/C44Matrix.h"
 #include "Engine/Source/Tempest/CImVector.h"
+#include "WoW/Common/IffFile.h"
 #include "WoW/Common/MapDefs.h"
 #include "WoW/Common/PathingDefs.h"
 #include "WoW/Source/WorldClient/CMap.h"
@@ -82,7 +83,6 @@ static bool s_cull = true;
 // ---- Tiles
 
 static const float TILE_SIZE = MD_AREA_POLY_SIZE;
-static const float GRID_CELL_SIZE = TILE_SIZE / PATHCELLS_PER_AREA_AXIS;
 // The vertices a part's 16-bit indices reach.
 static const uint32_t PART_VERTICES = 0xFFFF;
 // Files read per frame, and tiles' terrain layers built, against the hitch of many tiles coming into view at once.
@@ -232,10 +232,10 @@ struct Pm4Chunk {
     const T* entries = nullptr;
     uint32_t count = 0;
 
-    void Set(const uint8_t* data, uint32_t size) {
+    void Set(const IFFCHUNK& chunk) {
         if (!this->entries) {
-            this->entries = reinterpret_cast<const T*>(data);
-            this->count = size / sizeof(T);
+            this->entries = reinterpret_cast<const T*>(chunk.data);
+            this->count = chunk.size / sizeof(T);
         }
     }
 
@@ -261,95 +261,73 @@ struct Pm4File {
 };
 
 static bool ParsePm4(const uint8_t* data, uint32_t size, Pm4File& file) {
-    uint32_t offset = 0;
+    CIffReader reader(data, size);
+    IFFCHUNK chunk;
     bool version = false;
 
-    while (offset + 8 <= size) {
-        uint32_t header[2];
-        memcpy(header, data + offset, sizeof(header));
-        offset += 8;
-
-        if (header[1] > size - offset) {
-            return false;
-        }
-
-        const uint8_t* chunk = data + offset;
-
-        switch (header[0]) {
+    while (reader.Next(chunk)) {
+        switch (chunk.token) {
             case PATHINGTOKEN_MVER:
                 version = true;
                 break;
 
             case PATHINGTOKEN_MSVT:
-                file.msvt.Set(chunk, header[1]);
+                file.msvt.Set(chunk);
                 break;
 
             case PATHINGTOKEN_MSVI:
-                file.msvi.Set(chunk, header[1]);
+                file.msvi.Set(chunk);
                 break;
 
             case PATHINGTOKEN_MSUR:
-                file.msur.Set(chunk, header[1]);
+                file.msur.Set(chunk);
                 break;
 
             case PATHINGTOKEN_MSPV:
-                file.mspv.Set(chunk, header[1]);
+                file.mspv.Set(chunk);
                 break;
 
             case PATHINGTOKEN_MSPI:
-                file.mspi.Set(chunk, header[1]);
+                file.mspi.Set(chunk);
                 break;
 
             case PATHINGTOKEN_MSLK:
-                file.mslk.Set(chunk, header[1]);
+                file.mslk.Set(chunk);
                 break;
 
             case PATHINGTOKEN_MSCN:
-                file.mscn.Set(chunk, header[1]);
+                file.mscn.Set(chunk);
                 break;
 
             case PATHINGTOKEN_MPRL:
-                file.mprl.Set(chunk, header[1]);
+                file.mprl.Set(chunk);
                 break;
 
             case PATHINGTOKEN_MPRR:
-                file.mprr.Set(chunk, header[1]);
+                file.mprr.Set(chunk);
                 break;
 
             case PATHINGTOKEN_MDOS:
-                file.mdos.Set(chunk, header[1]);
+                file.mdos.Set(chunk);
                 break;
 
             case PATHINGTOKEN_MDSF:
-                file.mdsf.Set(chunk, header[1]);
+                file.mdsf.Set(chunk);
                 break;
 
             case PATHINGTOKEN_MSHD:
-                file.mshd.Set(chunk, header[1]);
+                file.mshd.Set(chunk);
                 break;
         }
-
-        offset += header[1];
     }
 
-    return version;
+    return version && reader.IsWhole();
 }
 
 // A stored vertex (MSVT, MSPV, MSCN: 17066.67 - world x, 17066.67 - world y, z) relative to the tile's origin.
 static C3Vector ReadVertex(const Pm4Chunk<C3Vector>& chunk, uint32_t index, const C3Vector& origin) {
     const C3Vector& v = chunk[index];
     return C3Vector(HALF_WORLD_SIZE - v.x - origin.x, HALF_WORLD_SIZE - v.y - origin.y, v.z);
-}
-
-// A new element at the array's end. TSGrowableArray::New grows by a fixed chunk (256 bytes' worth), which makes filling a
-// part of tens of thousands of vertices quadratic (a tile took tens of milliseconds to build): this doubles instead.
-template <class T>
-static T* Grow(TSGrowableArray<T>& array) {
-    if (array.m_count == array.m_alloc) {
-        array.Reserve(array.m_alloc > 64 ? array.m_alloc : 64, 0);
-    }
-
-    return array.New();
 }
 
 // A part of the layer being built (s_buildLayer) with room for count more vertices.
@@ -420,7 +398,7 @@ static void FinishParts(PathingTile& tile) {
 
 static uint16_t AddVertex(PathingPart& part, const C3Vector& position, CImVector color) {
     GxFormatColor(color);
-    CGxVertexPC* vertex = Grow(part.vertices);
+    CGxVertexPC* vertex = TSNewElement(part.vertices);
     vertex->p = position;
     vertex->c = color;
     return static_cast<uint16_t>(part.vertices.m_count - 1);
@@ -437,24 +415,24 @@ static void AddPolygon(PathingTile& tile, const C3Vector* points, uint32_t count
         first = i ? first : index;
 
         if (i >= 2) {
-            *Grow(part->indices) = first;
-            *Grow(part->indices) = static_cast<uint16_t>(index - 1);
-            *Grow(part->indices) = index;
+            *TSNewElement(part->indices) = first;
+            *TSNewElement(part->indices) = static_cast<uint16_t>(index - 1);
+            *TSNewElement(part->indices) = index;
         }
     }
 
     for (uint32_t i = 0; i < count; i++) {
         const uint16_t index = AddVertex(*part, points[i], outline);
         edgeFirst = i ? edgeFirst : index;
-        *Grow(part->lines) = index;
-        *Grow(part->lines) = i + 1 < count ? static_cast<uint16_t>(index + 1) : edgeFirst;
+        *TSNewElement(part->lines) = index;
+        *TSNewElement(part->lines) = i + 1 < count ? static_cast<uint16_t>(index + 1) : edgeFirst;
     }
 }
 
 static void AddLine(PathingTile& tile, const C3Vector& a, const C3Vector& b, CImVector color) {
     PathingPart* part = PartFor(tile, 2);
-    *Grow(part->lines) = AddVertex(*part, a, color);
-    *Grow(part->lines) = AddVertex(*part, b, color);
+    *TSNewElement(part->lines) = AddVertex(*part, a, color);
+    *TSNewElement(part->lines) = AddVertex(*part, b, color);
 }
 
 static const uint32_t MAX_POLYGON = 64;
@@ -510,7 +488,7 @@ static void ReadTerrain(PathingTile& tile, const Pm4File& file) {
         }
 
         tile.layerCounts[TerrainLayer(type)]++;
-        TerrainLeaf* leaf = Grow(leaves);
+        TerrainLeaf* leaf = TSNewElement(leaves);
         leaf->x = x0;
         leaf->y = y0;
         leaf->size = static_cast<uint16_t>(size);
@@ -780,7 +758,7 @@ static void AddLeaf(PathingTile& tile, const CMapChunk* chunk, const TerrainLeaf
             const int32_t cellX = leaf.x + i * step;
             const int32_t cellY = leaf.y + j * step;
             const float z = liquid ? leaf.liquid / 4.0f : GroundHeight(chunk, cellX - chunkX, cellY - chunkY);
-            AddVertex(*part, C3Vector(-cellY * GRID_CELL_SIZE, -cellX * GRID_CELL_SIZE, z + TERRAIN_LIFT), fill);
+            AddVertex(*part, C3Vector(-cellY * PATHCELL_SIZE, -cellX * PATHCELL_SIZE, z + TERRAIN_LIFT), fill);
         }
     }
 
@@ -800,7 +778,7 @@ static void AddLeaf(PathingTile& tile, const CMapChunk* chunk, const TerrainLeaf
             const uint16_t* triangles = lowX == lowY ? mainDiagonal : otherDiagonal;
 
             for (int32_t k = 0; k < 6; k++) {
-                *Grow(part->indices) = triangles[k];
+                *TSNewElement(part->indices) = triangles[k];
             }
         }
     }
@@ -816,8 +794,8 @@ static void AddLeaf(PathingTile& tile, const CMapChunk* chunk, const TerrainLeaf
         const int32_t j = edge == 0 ? 0 : edge == 1 ? along : edge == 2 ? squares : squares - along;
         CGxVertexPC vertex = part->vertices.m_data[first + j * side + i];
         AddVertex(*part, vertex.p, outline);
-        *Grow(part->lines) = static_cast<uint16_t>(ring + k);
-        *Grow(part->lines) = static_cast<uint16_t>(ring + (k + 1) % perimeter);
+        *TSNewElement(part->lines) = static_cast<uint16_t>(ring + k);
+        *TSNewElement(part->lines) = static_cast<uint16_t>(ring + (k + 1) % perimeter);
     }
 }
 

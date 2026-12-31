@@ -52,6 +52,9 @@ static const int TERRAIN_RENDER_BATCH_VERTEX_COUNT = TERRAIN_CHUNK_VERTEX_COUNT 
 static const int TERRAIN_TILE_COUNT_PER_CHUNK = TERRAIN_TILES_PER_CHUNK_AXIS * TERRAIN_TILES_PER_CHUNK_AXIS;
 // 3.3.5 CMapChunk::CreateIndices emits twelve indices for each non-hole tile.
 static const int TERRAIN_INDICES_PER_TILE = 12;
+// SMChunk::holes has a bit for each 2 x 2 terrain tiles, 4 x 4 of them per chunk (CMap::s_holeMask).
+static const int TERRAIN_TILES_PER_HOLE_AXIS = 2;
+static const int TERRAIN_HOLES_PER_CHUNK_AXIS = TERRAIN_TILES_PER_CHUNK_AXIS / TERRAIN_TILES_PER_HOLE_AXIS;
 // Maximum per chunk: 8 x 8 tiles x 12 indices = 768 (the render buffer capacity).
 static const int TERRAIN_INDEX_COUNT_PER_CHUNK = TERRAIN_TILE_COUNT_PER_CHUNK * TERRAIN_INDICES_PER_TILE;
 // 3.3.5 render buffer capacity for two chunks: 2 x 768 = 1536 indices.

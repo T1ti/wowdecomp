@@ -38,41 +38,6 @@ static int32_t WriteBufferToFile(const char* filename, const TSGrowableArray<uin
     return result;
 }
 
-CIffWriter::CIffWriter(TSGrowableArray<uint8_t>& out)
-    : m_out(out) {
-}
-
-void CIffWriter::Write(const void* data, uint32_t size) {
-    uint32_t offset = this->m_out.m_count;
-    this->m_out.SetCount(offset + size);
-
-    if (size) {
-        if (data) {
-            memcpy(&this->m_out.m_data[offset], data, size);
-        } else {
-            memset(&this->m_out.m_data[offset], 0, size);
-        }
-    }
-}
-
-uint32_t CIffWriter::BeginChunk(uint32_t token) {
-    uint32_t offset = this->m_out.m_count;
-    uint32_t header[2] = { token, 0 };
-    this->Write(header, sizeof(header));
-    return offset;
-}
-
-void CIffWriter::EndChunk(uint32_t chunkOffset) {
-    uint32_t size = this->m_out.m_count - chunkOffset - 8;
-    memcpy(&this->m_out.m_data[chunkOffset + 4], &size, sizeof(size));
-}
-
-void CIffWriter::WriteChunk(uint32_t token, const void* data, uint32_t size) {
-    uint32_t chunk = this->BeginChunk(token);
-    this->Write(data, size);
-    this->EndChunk(chunk);
-}
-
 // Root file. Chunk order and element sizes are CMapObj::Load's; every chunk is written even when empty, because the
 // reader walks them by position, not by tag (only the trailing MCVP is optional and checked by tag).
 int32_t MapObjRootToBin(const CMapObj& mapObj, TSGrowableArray<uint8_t>& out, CStatus* status) {

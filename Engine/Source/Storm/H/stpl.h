@@ -160,6 +160,17 @@ class TSGrowableArray : public TSFixedArray<T> {
 };
 
 #if defined(WOWDECOMP_TOOL_FEATURES)
+// Not Storm's: TSGrowableArray::New for an array that can get long. New grows by a fixed step (CalcChunkSize), so that
+// filling tens of thousands of elements copies them over and over; this doubles instead.
+template <class T>
+inline T* TSNewElement(TSGrowableArray<T>& array) {
+    if (array.m_count == array.m_alloc) {
+        array.Reserve(array.m_alloc > 4 ? array.m_alloc : 4, 0);
+    }
+
+    return array.New();
+}
+
 // 0.5.3's array of a fixed size that checks its index (CGeoset, TaxiNode, ...); it starts full. The report of a bad
 // index carries the type's name.
 template <class T, uint32_t N>

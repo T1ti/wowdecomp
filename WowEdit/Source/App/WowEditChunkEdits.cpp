@@ -21,9 +21,8 @@
 
 // A hole is 2 x 2 terrain cells: 4 x 4 of them to a chunk, 4096 across the map. x counts along world -y (the ADT
 // files' X, CMapChunk::cOffset.x), y along world -x.
-static const int32_t HOLES_PER_CHUNK_AXIS = 4;
-static const int32_t HOLES_PER_MAP_AXIS = MAP_CHUNKS_PER_MAP_AXIS * HOLES_PER_CHUNK_AXIS;
-static const float HOLE_SIZE = 2.0f * SMOLTILE_SIZE;
+static const int32_t HOLES_PER_MAP_AXIS = MAP_CHUNKS_PER_MAP_AXIS * TERRAIN_HOLES_PER_CHUNK_AXIS;
+static const float HOLE_SIZE = TERRAIN_TILES_PER_HOLE_AXIS * SMOLTILE_SIZE;
 static const float CHUNK_SIZE = TERRAIN_TILES_PER_CHUNK_AXIS * SMOLTILE_SIZE;
 
 // ---- Chunks
@@ -422,12 +421,12 @@ void CWowEditChunkEdits::ApplyBrush(const C3Vector& point) {
 
     if (this->m_strokeTool == WOWEDITCHUNKTOOL_HOLES) {
         ForEachUnderBrush(point, radius, HOLE_SIZE, HOLES_PER_MAP_AXIS, [this, set, toggle](int32_t x, int32_t y) {
-            CMapChunk* chunk = LoadedChunk(x / HOLES_PER_CHUNK_AXIS, y / HOLES_PER_CHUNK_AXIS);
+            CMapChunk* chunk = LoadedChunk(x / TERRAIN_HOLES_PER_CHUNK_AXIS, y / TERRAIN_HOLES_PER_CHUNK_AXIS);
             if (!chunk) {
                 return;
             }
 
-            const uint16_t bit = static_cast<uint16_t>(CMap::s_holeMask[HOLES_PER_CHUNK_AXIS * (y % HOLES_PER_CHUNK_AXIS) + x % HOLES_PER_CHUNK_AXIS]);
+            const uint16_t bit = static_cast<uint16_t>(CMap::s_holeMask[TERRAIN_HOLES_PER_CHUNK_AXIS * (y % TERRAIN_HOLES_PER_CHUNK_AXIS) + x % TERRAIN_HOLES_PER_CHUNK_AXIS]);
             WowEditChunkFlags flags = HeaderFlags(chunk->header);
             flags.holes = static_cast<uint16_t>(toggle ? flags.holes ^ bit : set ? flags.holes | bit : flags.holes & ~bit);
             this->ChangeChunk(chunk, flags);

@@ -76,6 +76,8 @@ enum PATHLINK_FLAGS : uint8_t {
 static const int PATHCELLS_PER_ADT_CELL = 4;
 static const int PATHCELLS_PER_CHUNK_AXIS = PATHCELLS_PER_ADT_CELL * TERRAIN_TILES_PER_CHUNK_AXIS;
 static const int PATHCELLS_PER_AREA_AXIS = PATHCELLS_PER_CHUNK_AXIS * MAP_CHUNKS_PER_AREA_AXIS;
+static const float PATHCELL_SIZE = MD_AREA_POLY_SIZE / PATHCELLS_PER_AREA_AXIS; // yards
+static const float OO_COORD_TO_PATHCELL = 0.96f; // of the map's, as OO_COORD_TO_SUBCHUNK
 
 // SMPathSurface::vertexCount and linkCount are a byte.
 static const uint32_t PATHSURFACE_MAX_VERTICES = 0xFF;

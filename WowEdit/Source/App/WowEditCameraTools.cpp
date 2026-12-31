@@ -13,6 +13,7 @@
 #include "Engine/Source/Tempest/C3Vector.h"
 #include "Engine/Source/Tempest/CImVector.h"
 #include "WoW/Common/MapDefs.h"
+#include "WoW/Common/PathingDefs.h"
 #include "WoW/Source/UIUtil/CSimpleCamera.h"
 #include "WowEdit/Source/App/WowEditBakedNpcs.h"
 #include "WowEdit/Source/App/WowEditLowDetail.h"
@@ -37,8 +38,6 @@ static const float DEGREES = 57.29578f;
 static const float TILE_SIZE = MD_AREA_POLY_SIZE;
 static const float MAP_HALF = TILE_SIZE * (MAP_AREAS_PER_AXIS / 2);
 static const float CHUNK_SIZE = TILE_SIZE / MAP_CHUNKS_PER_AREA_AXIS;
-// The PM4 terrain grid (WowEditPathing.h): 512 cells a tile side.
-static const float PM4_CELL_SIZE = TILE_SIZE / 512.0f;
 
 static const float DEFAULT_TILE_ABOVE = 150.0f;
 static const float DEFAULT_TILE_PITCH = -60.0f;
@@ -59,8 +58,8 @@ static void Describe(char* text, size_t size) {
     const int32_t tileY = static_cast<int32_t>(floorf(fromCornerY / TILE_SIZE));
     const int32_t chunkX = static_cast<int32_t>(floorf((fromCornerX - tileX * TILE_SIZE) / CHUNK_SIZE));
     const int32_t chunkY = static_cast<int32_t>(floorf((fromCornerY - tileY * TILE_SIZE) / CHUNK_SIZE));
-    const int32_t cellX = static_cast<int32_t>(floorf((fromCornerX - tileX * TILE_SIZE) / PM4_CELL_SIZE));
-    const int32_t cellY = static_cast<int32_t>(floorf((fromCornerY - tileY * TILE_SIZE) / PM4_CELL_SIZE));
+    const int32_t cellX = static_cast<int32_t>(floorf((fromCornerX - tileX * TILE_SIZE) / PATHCELL_SIZE));
+    const int32_t cellY = static_cast<int32_t>(floorf((fromCornerY - tileY * TILE_SIZE) / PATHCELL_SIZE));
 
     snprintf(text, size,
         "map %d\n"
