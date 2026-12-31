@@ -232,8 +232,10 @@ PM4 of another map than `development` is known. For these the files decide nothi
 - **Floors under a WMO's liquid** are kept to a normal z of 0.25. The files have one of 0.2995 and lack one of 0.1447.
 - **Impassable chunks** are covered; one development tile shows it. Under deep liquid their type is a guess.
 - **Slime** is treated as lava is. Lava has no rule of its own: in the files deep lava is the same kind of cell as deep
-  water (5239 of 5254 cells on 2_1).
-- **MCLQ liquid** is read as the client reads it. No development tile has any.
+  water. No liquid has: ocean, river and the fatigue zone are alike, too.
+- **Unreachable groups** of a WMO (MOGP flag 0x80, 17 groups in the game) are no floors and block nothing, as the
+  client's movement goes through them. No file tells.
+- **MCLQ liquid** is read as the client reads it, and goes on as an MH2O layer. No development tile has any.
 
 ## Comparing with Blizzard's files
 

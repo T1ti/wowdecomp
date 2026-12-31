@@ -288,8 +288,9 @@ def adt_normal_z(H, inner, x, y, gx, gy):
 
 
 def adt_liquid(x, y):
-    """MH2O per ADT cell (128x128): mask, liquid type, height, MH2O 'deep' bit. The height is the mean of the cell's vertices, without those whose
-    own cell (the one they are the first vertex of) is dry; a vertex on the chunk's far sides always counts (docs/PM4.md, "liquid-height")."""
+    """MH2O per ADT cell (128x128): mask, liquid type, height, MH2O 'deep' bit. A vertex has liquid when its
+    own cell of the layer has (the one it is the first vertex of; in the last row and column the last cell). A cell is wet when a vertex of it
+    is, and its height is the mean of those that are (docs/PM4.md, "liquid-height"). typ and deep are of the cells that MH2O itself has."""
     path = adt_path(x, y)
     R = dict(mask=np.zeros((128, 128), bool), typ=np.zeros((128, 128), np.int32),
              height=np.full((128, 128), np.nan), deep=np.zeros((128, 128), np.int8))
@@ -302,25 +303,30 @@ def adt_liquid(x, y):
                 continue
             cx, cy = ci % 16, ci // 16
             deep = struct.unpack_from('<Q', d, attr + 8)[0] if attr else 0
-            V = np.zeros((9, 9))          # the chunk's vertices; of several layers the last one's
+            V = np.zeros((9, 9))          # the chunk's vertices; of several layers the last one's that has heights
+            wet = np.zeros((9, 9))
             for layer in range(layers):
                 lt, lvf, mn, mx, xo, yo, w, h, ofsb, ofsv = struct.unpack_from('<2H2f4B2I', d, ofs + layer * 24)
                 bits = int.from_bytes(d[ofsb:ofsb + (w * h + 7) // 8], 'little') if ofsb else None
                 hts = None
                 if ofsv and lvf in (0, 1, 3):
                     hts = np.frombuffer(d[ofsv:ofsv + (w + 1) * (h + 1) * 4], '<f4').reshape(h + 1, w + 1)
+                has = lambda j, i: bits is None or bits >> (j * w + i) & 1
+                for j in range(h + 1 if w and h else 0):
+                    for i in range(w + 1):
+                        if has(min(j, h - 1), min(i, w - 1)):
+                            wet[yo + j, xo + i] = 1
+                            if hts is not None:
+                                V[yo + j, xo + i] = hts[j, i]
                 for j in range(h):
                     for i in range(w):
-                        if bits is None or bits >> (j * w + i) & 1:
+                        if has(j, i):
                             Y, X = cy * 8 + yo + j, cx * 8 + xo + i
-                            R['mask'][Y, X] = True
                             R['typ'][Y, X] = lt
-                            V[yo + j:yo + j + 2, xo + i:xo + i + 2] = hts[j:j + 2, i:i + 2] if hts is not None else mx
                             R['deep'][Y, X] = deep >> ((yo + j) * 8 + xo + i) & 1
             at = np.s_[cy * 8:cy * 8 + 8, cx * 8:cx * 8 + 8]
-            wet = np.ones((9, 9))
-            wet[:8, :8] = R['mask'][at]
             four = lambda A: A[:-1, :-1] + A[:-1, 1:] + A[1:, :-1] + A[1:, 1:]
+            R['mask'][at] = four(wet) > 0
             R['height'][at] = np.where(R['mask'][at], four(V * wet) / np.maximum(four(wet), 1), np.nan)
     return R
 

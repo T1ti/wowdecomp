@@ -1,5 +1,6 @@
 #include "PathArea.h"
 #include <cstddef>
+#include "Engine/Source/Tempest/cmath.h"
 #include "WoW/Source/LiquidSystem/Types.h"
 #include "WoW/Source/WorldClient/CMapChunk.h"
 #include "WoW/Source/WorldClient/MapRenderChunk.h"
@@ -64,24 +65,33 @@ template class CPathDefs<SMDoodadDef>;
 
 // ---- Liquids
 
-// A chunk's liquids, all in one grid: of several, the last one's heights stay.
+// A chunk's liquids, all in one grid of vertices: of several, the last one's heights stay.
 struct PATHCHUNKLIQUIDS {
     float heights[LIQUID_VERTICES_PER_CHUNK_AXIS][LIQUID_VERTICES_PER_CHUNK_AXIS] = {};
-    bool wet[LIQUID_TILES_PER_CHUNK_AXIS][LIQUID_TILES_PER_CHUNK_AXIS] = {};
+    bool wet[LIQUID_VERTICES_PER_CHUNK_AXIS][LIQUID_VERTICES_PER_CHUNK_AXIS] = {};
 
-    // tileHeights: the tile's first vertex, in rows of stride
-    void AddTile(int32_t row, int32_t column, const float* tileHeights, int32_t stride);
+    // A layer: the rectangle of tiles it lies in, which of them are there, in rows, and the heights of its vertices. Null
+    // for one without: such an ocean leaves the heights that are there, 0 without another liquid.
+    void AddLayer(int32_t firstRow, int32_t firstColumn, int32_t rows, int32_t columns, const bool* tiles, const float* vertexHeights);
     bool ReadLegacy(const IFFCHUNK& mcnk, const SMChunk& header);
     bool Read(const IFFCHUNK& mh2o, int32_t chunkX, int32_t chunkY);
     void SetTerrain(int32_t chunkX, int32_t chunkY, PATHTERRAIN& terrain) const;
 };
 
-void PATHCHUNKLIQUIDS::AddTile(int32_t row, int32_t column, const float* tileHeights, int32_t stride) {
-    this->wet[row][column] = true;
+// A vertex belongs to the tile it is the first corner of, one of the last row or column to the last tile there, and has
+// liquid with it.
+void PATHCHUNKLIQUIDS::AddLayer(int32_t firstRow, int32_t firstColumn, int32_t rows, int32_t columns, const bool* tiles, const float* vertexHeights) {
+    for (int32_t row = 0; row <= rows; row++) {
+        for (int32_t column = 0; column <= columns; column++) {
+            if (!tiles[Clamp(row, 0, rows - 1) * columns + Clamp(column, 0, columns - 1)]) {
+                continue;
+            }
 
-    for (int32_t i = 0; i < 2; i++) {
-        for (int32_t j = 0; j < 2; j++) {
-            this->heights[row + i][column + j] = tileHeights[i * stride + j];
+            this->wet[firstRow + row][firstColumn + column] = true;
+
+            if (vertexHeights) {
+                this->heights[firstRow + row][firstColumn + column] = vertexHeights[row * (columns + 1) + column];
+            }
         }
     }
 }
@@ -108,6 +118,7 @@ bool PATHCHUNKLIQUIDS::ReadLegacy(const IFFCHUNK& mcnk, const SMChunk& header) {
             return false;
         }
 
+        bool tiles[LIQUID_TILES_PER_CHUNK_AXIS * LIQUID_TILES_PER_CHUNK_AXIS];
         float vertexHeights[LIQUID_VERTEX_COUNT_PER_CHUNK];
         offset += sizeof(SMLiquidChunk);
 
@@ -115,16 +126,13 @@ bool PATHCHUNKLIQUIDS::ReadLegacy(const IFFCHUNK& mcnk, const SMChunk& header) {
             vertexHeights[i] = liquid->m_verts[i].m_waterVert.height;
         }
 
-        for (int32_t row = 0; row < LIQUID_TILES_PER_CHUNK_AXIS; row++) {
-            for (int32_t column = 0; column < LIQUID_TILES_PER_CHUNK_AXIS; column++) {
-                // CChunkLiquid::GetTileInfo
-                uint32_t tileType = liquid->m_tiles.m_tiles[row][column] & 0xF;
-
-                if (tileType != 0xF && !((tileType ^ type) & 3)) {
-                    this->AddTile(row, column, &vertexHeights[row * LIQUID_VERTICES_PER_CHUNK_AXIS + column], LIQUID_VERTICES_PER_CHUNK_AXIS);
-                }
-            }
+        for (uint32_t i = 0; i < ARRSIZE(tiles); i++) {
+            // CChunkLiquid::GetTileInfo
+            uint32_t tileType = liquid->m_tiles.m_tiles[i / LIQUID_TILES_PER_CHUNK_AXIS][i % LIQUID_TILES_PER_CHUNK_AXIS] & 0xF;
+            tiles[i] = tileType != 0xF && !((tileType ^ type) & 3);
         }
+
+        this->AddLayer(0, 0, LIQUID_TILES_PER_CHUNK_AXIS, LIQUID_TILES_PER_CHUNK_AXIS, tiles, vertexHeights);
     }
 
     return true;
@@ -149,9 +157,8 @@ bool PATHCHUNKLIQUIDS::Read(const IFFCHUNK& mh2o, int32_t chunkX, int32_t chunkY
 
     for (uint32_t layer = 0; layer < desc->m_layerCount; layer++) {
         const SMLiquidInstance& instance = instances[layer];
-        uint32_t vertexColumns = instance.width + 1;
         uint32_t tileCount = instance.width * instance.height;
-        uint32_t vertexCount = vertexColumns * (instance.height + 1);
+        uint32_t vertexCount = (instance.width + 1) * (instance.height + 1);
 
         if (instance.xOffset + instance.width > LIQUID_TILES_PER_CHUNK_AXIS || instance.yOffset + instance.height > LIQUID_TILES_PER_CHUNK_AXIS) {
             return false;
@@ -164,13 +171,8 @@ bool PATHCHUNKLIQUIDS::Read(const IFFCHUNK& mh2o, int32_t chunkX, int32_t chunkY
             return false;
         }
 
-        // A layer without heights lies flat at the top of its range. Later clients have a format 3, with heights too.
-        float flat[LIQUID_VERTEX_COUNT_PER_CHUNK];
-        const float* vertexHeights = flat;
-
-        for (uint32_t i = 0; i < ARRSIZE(flat); i++) {
-            flat[i] = instance.heightRange.h;
-        }
+        // An ocean lies flat at 0, in all maps. Later clients have a format 3, with heights too.
+        const float* vertexHeights = nullptr;
 
         if (instance.vtxOffset && instance.vertexFormat != LIQUID_VERTEX_DEPTH_ONLY) {
             vertexHeights = mh2o.Get<float>(instance.vtxOffset, vertexCount);
@@ -180,42 +182,42 @@ bool PATHCHUNKLIQUIDS::Read(const IFFCHUNK& mh2o, int32_t chunkX, int32_t chunkY
             }
         }
 
-        for (uint32_t i = 0; i < tileCount; i++) {
-            if (!exists || (exists[i / 8] >> (i % 8) & 1)) {
-                uint32_t row = i / instance.width;
-                uint32_t column = i % instance.width;
-                this->AddTile(instance.yOffset + row, instance.xOffset + column, &vertexHeights[row * vertexColumns + column], vertexColumns);
-            }
+        if (!tileCount) {
+            continue;
         }
+
+        bool tiles[LIQUID_TILES_PER_CHUNK_AXIS * LIQUID_TILES_PER_CHUNK_AXIS];
+
+        for (uint32_t i = 0; i < tileCount; i++) {
+            tiles[i] = !exists || (exists[i / 8] >> (i % 8) & 1);
+        }
+
+        this->AddLayer(instance.yOffset, instance.xOffset, instance.height, instance.width, tiles, vertexHeights);
     }
 
     return true;
 }
 
+// A tile has liquid when one of its corners has, as high as these are in the mean.
 void PATHCHUNKLIQUIDS::SetTerrain(int32_t chunkX, int32_t chunkY, PATHTERRAIN& terrain) const {
     const int32_t axis = LIQUID_TILES_PER_CHUNK_AXIS;
 
     for (int32_t row = 0; row < axis; row++) {
         for (int32_t column = 0; column < axis; column++) {
-            if (!this->wet[row][column]) {
-                continue;
-            }
-
             float sum = 0.0f;
             int32_t count = 0;
 
             for (int32_t i = 0; i < 4; i++) {
-                int32_t vertexRow = row + i / 2;
-                int32_t vertexColumn = column + i % 2;
-
-                if (vertexRow == axis || vertexColumn == axis || this->wet[vertexRow][vertexColumn]) {
-                    sum += this->heights[vertexRow][vertexColumn];
+                if (this->wet[row + i / 2][column + i % 2]) {
+                    sum += this->heights[row + i / 2][column + i % 2];
                     count++;
                 }
             }
 
-            terrain.wet[chunkY * axis + row][chunkX * axis + column] = true;
-            terrain.liquidHeight[chunkY * axis + row][chunkX * axis + column] = sum / count;
+            if (count) {
+                terrain.wet[chunkY * axis + row][chunkX * axis + column] = true;
+                terrain.liquidHeight[chunkY * axis + row][chunkX * axis + column] = sum / count;
+            }
         }
     }
 }

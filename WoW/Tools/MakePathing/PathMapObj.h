@@ -22,7 +22,7 @@
 #include "WoW/Source/WorldClient/Types.h"
 
 // Counts up with every change of what the tool makes: files of another one are made anew.
-static const uint32_t PATH_GENERATOR_VERSION = 3;
+static const uint32_t PATH_GENERATOR_VERSION = 4;
 
 // The versions of the tool, by the client they were for. They differ in the slope limit of a WMO's faces, and in the
 // rounding of its cut, which is that of 3.3.5 here (docs/PM4.md, "tool-versions", "three-arithmetics").
@@ -57,8 +57,14 @@ class CPathMapObjGroup {
         return this->m_vertices.m_data[this->m_indices.m_data[face * 3 + corner]];
     }
 
-    // The client's rule: collision faces, and drawn ones that are no detail (invisible faces too)
+    // The client's rule: collision faces, and drawn ones that are no detail (invisible faces too), and none of a group that
+    // is flagged unreachable, scenery one falls through (CMapObj::GetTris). Of these no recorded file has one that would be
+    // a floor, so that the tool did the same is inferred.
     bool IsCollidable(uint32_t face) const {
+        if (this->m_flags & CMapObjGroup::F_UNREACHABLE) {
+            return false;
+        }
+
         uint8_t flags = this->m_polys.m_data[face].flags;
         return (flags & SMOPoly::F_COLLISION) || (flags & (SMOPoly::F_RENDER | SMOPoly::F_DETAIL)) == SMOPoly::F_RENDER;
     }
