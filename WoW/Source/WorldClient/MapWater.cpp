@@ -22,7 +22,7 @@
 #include "WaterRipple.h"
 #include "Engine/Source/Tempest/CAaBox.h"
 #include "Engine/Source/Gx/Types.h"
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
+#include "WoW/Source/Console/ConsoleVar.h"
 #include "WoW/Source/Game/GameClient/ProjectTex.h"
 #include "WoW/Source/WorldClient/WorldParam.h"
 #include "WoW/Source/WorldClient/CMap.h"

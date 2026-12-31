@@ -3,7 +3,7 @@
 #include <cmath>
 #include <cstdlib>
 #include "Engine/Source/BlizzardCore/SFile2-Core.h"
-#include "Engine/Source/ConsoleBase/IConsole.h"
+#include "WoW/Source/Console/IConsole.h"
 #include "Engine/Source/FrameScript/FrameScript.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Tempest/C2Vector.h"

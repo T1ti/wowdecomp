@@ -4,7 +4,7 @@
 
 #include <cstring>
 #include <windows.h>
-#include "Engine/Source/ConsoleBase/IConsole.h"
+#include "WoW/Source/Console/IConsole.h"
 #include "Engine/Source/Os/OsFile.h"
 #include "Engine/Source/Services/Camera.h"
 #include "Engine/Source/Storm/H/storm.h"

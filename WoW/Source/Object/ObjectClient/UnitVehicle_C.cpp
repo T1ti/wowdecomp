@@ -29,7 +29,7 @@
 #include <new>
 #include <typeinfo>
 #include <cstring>
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
+#include "WoW/Source/Console/ConsoleVar.h"
 #include "Engine/Source/Model2/M2Model.h"
 #include "Engine/Source/Model2/M2Scene.h"
 #include "Engine/Source/Model2/M2Shared.h"

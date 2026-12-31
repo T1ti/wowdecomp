@@ -15,7 +15,7 @@
 #include "WoW/Source/Object/ObjectClient/Unit_C.h"
 #include "WoW/Source/DB/Rec/SpellVisualEffectNameRec.h"
 #include "WoW/Source/ObjectMgrClient/ObjectMgrClient.h"
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
+#include "WoW/Source/Console/ConsoleVar.h"
 #include "WoW/Source/DB/Rec/SpellVisualKitRec.h"
 #include "WoW/Source/Magic/MagicClient/SpellEnums.h"
 #include "WoW/Source/Magic/MagicClient/SpellVisuals.h"

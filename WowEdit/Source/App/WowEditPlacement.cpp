@@ -2,7 +2,7 @@
 
 #ifdef WOWDECOMP_TOOL_FEATURES
 
-#include "Engine/Source/ConsoleBase/IConsole.h"
+#include "WoW/Source/Console/IConsole.h"
 #include "Engine/Source/Model2/M2Model.h"
 #include "Engine/Source/Model2/M2Shared.h"
 #include "Engine/Source/Storm/H/storm.h"

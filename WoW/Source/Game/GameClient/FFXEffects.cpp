@@ -1,6 +1,6 @@
 #include "FFXEffects.h"
 #include "Engine/Source/Tempest/Color.h"
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
+#include "WoW/Source/Console/ConsoleVar.h"
 #include "Engine/Source/FFX/PassBox4.h"
 #include "Engine/Source/FFX/PassGauss4.h"
 #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"

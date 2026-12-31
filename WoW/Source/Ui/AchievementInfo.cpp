@@ -7,7 +7,7 @@
 #include "Engine/Source/FrameScript/FrameScript.h"
 #include "WoW/Source/DB/Rec/Achievement_CategoryRec.h"
 #include "WoW/Source/Ui/Types.h"
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
+#include "WoW/Source/Console/ConsoleVar.h"
 #include "WoW/Source/Object/ObjectClient/Effect_C.h"
 #include "WoW/Source/Object/ObjectClient/Object_C.h"
 #include "WoW/Source/ObjectMgrClient/ObjectMgrClient.h"

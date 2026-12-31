@@ -20,9 +20,9 @@
 #include <cstdlib>
 #include <cstring>
 #include "Engine/Source/Base/CDataAllocator.h"
-#include "Engine/Source/ConsoleBase/ConsoleCommand.h"
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
-#include "Engine/Source/ConsoleBase/IConsole.h"
+#include "WoW/Source/Console/ConsoleCommand.h"
+#include "WoW/Source/Console/ConsoleVar.h"
+#include "WoW/Source/Console/IConsole.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Tempest/CRect.h"
 #include "Engine/Source/Tempest/NTempest.h"

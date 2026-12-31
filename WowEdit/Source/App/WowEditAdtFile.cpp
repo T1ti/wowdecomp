@@ -5,7 +5,7 @@
 #include <cstddef>
 #include <cstdio>
 #include <cstring>
-#include "Engine/Source/ConsoleBase/IConsole.h"
+#include "WoW/Source/Console/IConsole.h"
 #include "Engine/Source/Services/AsyncFile.h"
 #include "WoW/Source/WorldClient/CMap.h"
 #include "WoW/Source/WorldClient/CMapArea.h"

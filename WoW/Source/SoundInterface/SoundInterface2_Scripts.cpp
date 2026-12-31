@@ -1,7 +1,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
+#include "WoW/Source/Console/ConsoleVar.h"
 #include "Engine/Source/FrameScript/FrameScript.h"
 #include "Engine/Source/FrameScript/FrameScript_Object.h"
 #include "Engine/Source/Os/TimeManager.h"

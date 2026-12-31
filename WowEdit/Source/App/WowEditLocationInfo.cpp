@@ -3,7 +3,7 @@
 #ifdef WOWDECOMP_TOOL_FEATURES
 
 #include <cstdarg>
-#include "Engine/Source/ConsoleBase/IConsole.h"
+#include "WoW/Source/Console/IConsole.h"
 #include "Engine/Source/Gxu/GxuDebugDraw.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Tempest/CImVector.h"

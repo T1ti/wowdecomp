@@ -1,8 +1,8 @@
 #include "WoW/Source/DebugFeatures.h"
 #include "WoW/Source/WorldClient/World.h"
 #include <cstdio>
-#include "Engine/Source/ConsoleBase/ConsoleCommand.h"
-#include "Engine/Source/ConsoleBase/IConsole.h"
+#include "WoW/Source/Console/ConsoleCommand.h"
+#include "WoW/Source/Console/IConsole.h"
 #include "Engine/Source/Gx/Gx.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "WoW/Source/DB/DBClient/DBClient.h"

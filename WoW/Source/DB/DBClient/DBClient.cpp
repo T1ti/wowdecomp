@@ -1,6 +1,6 @@
 #include "WoW/Source/DB/DBClient/DBClient.h"
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
-#include "Engine/Source/ConsoleBase/IConsole.h"
+#include "WoW/Source/Console/ConsoleVar.h"
+#include "WoW/Source/Console/IConsole.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Storm/H/stpl.h"
 #include "WoW/Source/DB/Rec/MapDifficultyRec.h"

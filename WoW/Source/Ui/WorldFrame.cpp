@@ -6,7 +6,7 @@
 #include <typeinfo>
 #include "Engine/Source/Base/Coordinate.h"
 #include "Engine/Source/Base/Status.h"
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
+#include "WoW/Source/Console/ConsoleVar.h"
 #include "Engine/Source/Event/CKeyEvent.h"
 #include "Engine/Source/Event/CMouseEvent.h"
 #include "Engine/Source/Event/Event.h"

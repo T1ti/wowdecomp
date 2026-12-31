@@ -1,6 +1,6 @@
 #include "ViolenceLevels.h"
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
-#include "Engine/Source/ConsoleBase/Types.h"
+#include "WoW/Source/Console/ConsoleVar.h"
+#include "WoW/Source/Console/Types.h"
 #include "Engine/Source/Services/Texture.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "WoW/Source/Client.h"

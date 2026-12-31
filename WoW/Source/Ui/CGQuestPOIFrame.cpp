@@ -14,7 +14,7 @@
 #include "Engine/Source/lua-5.1/src/lua.h"
 #include <cfloat>
 #include <cmath>
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
+#include "WoW/Source/Console/ConsoleVar.h"
 #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
 #include "Engine/Source/Gx/Gx.h"
 #include "Engine/Source/Tempest/C3Spline_CatmullRom.h"

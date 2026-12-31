@@ -7,7 +7,7 @@
 #include "WoW/Source/Client.h"
 #include "WoW/Source/SoundInterface/SoundInterface2VoiceChat.h"
 #include "Engine/Source/Base/CmdLine.h"
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
+#include "WoW/Source/Console/ConsoleVar.h"
 #include "Engine/Source/Event/Event.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "WoW/Source/SoundInterface/SoundInterface2.h"

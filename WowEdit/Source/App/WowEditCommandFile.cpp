@@ -6,8 +6,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include "Engine/Source/ConsoleBase/ConsoleCommand.h"
-#include "Engine/Source/ConsoleBase/IConsole.h"
+#include "WoW/Source/Console/ConsoleCommand.h"
+#include "WoW/Source/Console/IConsole.h"
 #include "Engine/Source/Os/Time.h"
 #include "Engine/Source/Services/AsyncFile.h"
 #include "Engine/Source/Storm/H/stpl.h"

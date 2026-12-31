@@ -1,8 +1,8 @@
 #include "ShadowQuery.h"
 #include "Engine/Source/Tempest/Color.h"
 #include "WoW/Common/MapDefs.h"
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
-#include "Engine/Source/ConsoleBase/Types.h"
+#include "WoW/Source/Console/ConsoleVar.h"
+#include "WoW/Source/Console/Types.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include <cmath>
 #include "Engine/Source/Model2/M2Light.h"

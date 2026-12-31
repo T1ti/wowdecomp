@@ -62,7 +62,7 @@
 #include "WoW/Source/Ui/MinimapFrame.h"
 #include "WoW/Source/Ui/GameUI.h"
 #include <new>
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
+#include "WoW/Source/Console/ConsoleVar.h"
 #include "Engine/Source/Gx/CGxMatrixStack.h"
 
 // Name inferred: indices streamed per batch by the RenderGroup*Faces debug renderers.

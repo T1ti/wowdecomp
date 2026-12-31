@@ -1,6 +1,6 @@
 #include <cstdint>
 #include "Engine/Source/Base/CDataStore.h"
-#include "Engine/Source/ConsoleBase/IConsole.h"
+#include "WoW/Source/Console/IConsole.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "WoW/Source/Game/GameTime.h"
 #include "WoW/Source/Net/Types.h"

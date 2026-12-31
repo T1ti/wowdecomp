@@ -5,7 +5,7 @@
 #include <windows.h>
 #include <cstring>
 #include "Engine/Source/BlizzardCore/SFile2-Core.h"
-#include "Engine/Source/ConsoleBase/IConsole.h"
+#include "WoW/Source/Console/IConsole.h"
 #include "Engine/Source/Os/OsFile.h"
 #include "Engine/Source/Os/Path.h"
 #include "Engine/Source/Services/AsyncFile.h"

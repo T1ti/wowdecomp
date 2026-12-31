@@ -3,7 +3,7 @@
 #include <new>
 #include "WoW/Source/SoundInterface/SoundInterface2ZoneSounds.h"
 #include "Engine/Source/BlizzardCore/SFile2-Core.h"
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
+#include "WoW/Source/Console/ConsoleVar.h"
 #include "Engine/Source/Event/Event.h"
 #include "Engine/Source/Os/TimeManager.h"
 #include "Engine/Source/Storm/H/storm.h"

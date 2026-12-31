@@ -6,8 +6,8 @@
 #include <cstdio>
 #include <cstring>
 #include "Engine/Source/BLPFile/blp.h"
-#include "Engine/Source/ConsoleBase/ConsoleCommand.h"
-#include "Engine/Source/ConsoleBase/IConsole.h"
+#include "WoW/Source/Console/ConsoleCommand.h"
+#include "WoW/Source/Console/IConsole.h"
 #include "Engine/Source/Gx/Gx.h"
 #include "Engine/Source/Gxu/GxuDebugDraw.h"
 #include "Engine/Source/Model2/M2Model.h"

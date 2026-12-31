@@ -1,6 +1,6 @@
 #include "WoW/Source/DebugFeatures.h"
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
-#include "Engine/Source/ConsoleBase/Types.h"
+#include "WoW/Source/Console/ConsoleVar.h"
+#include "WoW/Source/Console/Types.h"
 
 #ifdef WOWDECOMP_DEBUG_FEATURES
 

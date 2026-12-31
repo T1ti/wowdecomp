@@ -2,8 +2,8 @@
 #include "WoW/Common/MapDefs.h"
 #include <cfloat>
 #include <new>
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
-#include "Engine/Source/ConsoleBase/Types.h"
+#include "WoW/Source/Console/ConsoleVar.h"
+#include "WoW/Source/Console/Types.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Tempest/cmath.h"
 #include "WoW/Source/WorldClient/Sand.h"
@@ -18,7 +18,7 @@
 #include "WoW/Source/WorldClient/DayNight.h"
 #include "WoW/Source/WorldClient/DayNight__DNInfo.h"
 #include "Engine/Source/Os/Time.h"
-#include "Engine/Source/ConsoleBase/IConsole.h"
+#include "WoW/Source/Console/IConsole.h"
 #include "Rain.h"
 #include <cstdint>
 #include "Engine/Source/Base/Handle.h"

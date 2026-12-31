@@ -21,7 +21,7 @@ add_library(WowClientShared OBJECT ${SHARED_SOURCES})
 target_link_libraries(WowClientShared
     PUBLIC
         Base
-        ConsoleBase
+        ConsoleClient
         DB
         Gxu
         Os
@@ -66,7 +66,6 @@ target_link_libraries(WowClientMain
         Base
         BlizzardCore
         ComSat
-        ConsoleBase
         Event
         FFX
         Frame
@@ -87,8 +86,7 @@ target_link_libraries(WowClientMain
         Storm
         Battlenet
         Component
-        Console
-        ConsoleDevice
+        ConsoleClient
         DB
         DBClient
         Game

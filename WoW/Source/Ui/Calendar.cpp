@@ -19,7 +19,7 @@
 #include "WoW/Source/WowSvcs/WowSvcsClient/FriendList.h"
 #include "WoW/Source/Ui/CalendarEvent.h"
 #include "WoW/Common/WowTime.h"
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
+#include "WoW/Source/Console/ConsoleVar.h"
 #include "WoW/Source/Game/GameTime.h"
 #include "WoW/Source/DB/Rec/MapRec.h"
 #include "WoW/Source/Client.h"

@@ -1,8 +1,8 @@
 #include "FriendList.h"
-#include "Engine/Source/ConsoleBase/IConsole.h"
+#include "WoW/Source/Console/IConsole.h"
 #include "WoW/Source/WowServices/WDataStore.h"
 #include <cstring>
-#include "Engine/Source/ConsoleBase/ConsoleCommand.h"
+#include "WoW/Source/Console/ConsoleCommand.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "WoW/Source/WowSvcs/WowSvcsClient/ClientServices.h"
 #include <new>
@@ -17,7 +17,7 @@
 #include "WoW/Source/Ui/Types.h"
 #include "WoW/Source/Ui/ChatFrame.h"
 #include "Engine/Source/Base/ConvertUTF.h"
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
+#include "WoW/Source/Console/ConsoleVar.h"
 #include "WoW/Source/DB/DBClient/DBClient.h"
 #include "WoW/Source/DB/Rec/AreaTableRec.h"
 #include "WoW/Source/DB/Rec/ChrClassesRec.h"

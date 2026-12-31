@@ -1,6 +1,6 @@
 #include <cstdint>
 #include "Engine/Source/Base/Handle.h"
-#include "Engine/Source/ConsoleBase/IConsole.h"
+#include "WoW/Source/Console/IConsole.h"
 #include "Engine/Source/Gxu/GxuFont.h"
 #include "Engine/Source/Os/TimeManager.h"
 #include "Engine/Source/Scrn/Scrn.h"

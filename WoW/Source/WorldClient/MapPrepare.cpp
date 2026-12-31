@@ -24,7 +24,7 @@
 #include "WoW/Source/WorldClient/WorldEditHooks.h"
 #include "WoW/Source/DB/Rec/GroundEffectTextureRec.h"
 #include "Engine/Source/Gx/Gx.h"
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
+#include "WoW/Source/Console/ConsoleVar.h"
 #include "Engine/Source/Gx/CGxDevice/CGxShader.h"
 
 // VERIFY: fedf0bee auto

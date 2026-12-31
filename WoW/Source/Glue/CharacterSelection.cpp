@@ -2,7 +2,7 @@
 #include "WoW/Source/Glue/Types.h"
 #include "WoW/Common/Types.h"
 #include <cstring>
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
+#include "WoW/Source/Console/ConsoleVar.h"
 #include "Engine/Source/Event/Event.h"
 #include "Engine/Source/FFX/FFX.h"
 #include "Engine/Source/FrameScript/FrameScript.h"

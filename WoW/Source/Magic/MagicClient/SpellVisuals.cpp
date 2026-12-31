@@ -2,7 +2,7 @@
 #include <new>
 #include <typeinfo>
 #include "Engine/Source/Base/CDataAllocator.h"
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
+#include "WoW/Source/Console/ConsoleVar.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Storm/H/stpl.h"
 #include "WoW/Common/Lightning.h"

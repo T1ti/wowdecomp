@@ -6,8 +6,8 @@
 #include <cstring>
 #include <windows.h>
 #include "Engine/Source/BlizzardCore/SFile2-Core.h"
-#include "Engine/Source/ConsoleBase/ConsoleCommand.h"
-#include "Engine/Source/ConsoleBase/IConsole.h"
+#include "WoW/Source/Console/ConsoleCommand.h"
+#include "WoW/Source/Console/IConsole.h"
 #include "Engine/Source/Storm/H/stpl.h"
 #include "WoW/Common/MapDefs.h"
 #include "WoW/Source/DB/DBClient/DBClient.h"

@@ -7,9 +7,9 @@
 #include <cfloat>
 #include <cstring>
 #include "Engine/Source/Gx/CGxTexFlags.h"
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
-#include "Engine/Source/ConsoleBase/ConsoleCommand.h"
-#include "Engine/Source/ConsoleBase/IConsole.h"
+#include "WoW/Source/Console/ConsoleVar.h"
+#include "WoW/Source/Console/ConsoleCommand.h"
+#include "WoW/Source/Console/IConsole.h"
 #include "WoW/Source/DB/DBClient/DBCacheInstances.h"
 #include "WoW/Source/Game/GameClient/QuestCache.h"
 #include "WoW/Source/Ui/GameUI.h"

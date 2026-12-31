@@ -4,8 +4,8 @@
 
 #include <cstdio>
 #include <windows.h>
-#include "Engine/Source/ConsoleBase/ConsoleCommand.h"
-#include "Engine/Source/ConsoleBase/IConsole.h"
+#include "WoW/Source/Console/ConsoleCommand.h"
+#include "WoW/Source/Console/IConsole.h"
 #include "WoW/Source/WorldClient/CMap.h"
 #include "WowEdit/Source/App/WowEditAdtFile.h"
 #include "WowEdit/Source/App/WowEditAssets.h"

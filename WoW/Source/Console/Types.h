@@ -1,5 +1,5 @@
-#ifndef ENGINE_SOURCE_CONSOLEBASE_TYPES_H
-#define ENGINE_SOURCE_CONSOLEBASE_TYPES_H
+#ifndef WOW_SOURCE_CONSOLE_TYPES_H
+#define WOW_SOURCE_CONSOLE_TYPES_H
 
 #include <cstddef>
 #include <cstdint>

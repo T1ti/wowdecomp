@@ -9,7 +9,7 @@
 #include "Engine/Source/FrameScript/FrameScript.h"
 #include "WoW/Source/Object/ObjectClient/Player_C.h"
 #include "WoW/Source/WowSvcs/WowSvcsClient/ClientServices.h"
-#include "Engine/Source/ConsoleBase/ConsoleCommand.h"
+#include "WoW/Source/Console/ConsoleCommand.h"
 #include "WoW/Source/Object/Unit.h"
 #include "Engine/Source/Base/CDataStore.h"
 #include "WoW/Source/Net/Types.h"
@@ -31,7 +31,7 @@
 #include "WoW/Source/LoadingScreen.h"
 #include "WoW/Source/Ui/ChatFrame.h"
 #include "WoW/Source/DB/Rec/MapDifficultyRec.h"
-#include "Engine/Source/ConsoleBase/IConsole.h"
+#include "WoW/Source/Console/IConsole.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include <cstdint>
 #include "Engine/Source/FrameScript/FrameScript_Object.h"

@@ -15,8 +15,8 @@
 #include "Engine/Source/Base/Coordinate.h"
 #include "Engine/Source/BlizzardCore/SFile2-Core.h"
 #include "Engine/Source/BlizzardCore/Source/Packages/Streaming/Streaming.h"
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
-#include "Engine/Source/ConsoleBase/IConsole.h"
+#include "WoW/Source/Console/ConsoleVar.h"
+#include "WoW/Source/Console/IConsole.h"
 #include "Engine/Source/Event/CMouseEvent.h"
 #include "Engine/Source/Event/CSizeEvent.h"
 #include "Engine/Source/Event/Event.h"
@@ -183,7 +183,7 @@
 #include "Engine/Source/Frame/CSimpleButton.h"
 #include "Engine/Source/Frame/CSimpleTexture.h"
 #include "WoW/Source/Console/ConsoleClient.h"
-#include "WoW/Source/ConsoleDevice/ConsoleDevice.h"
+#include "WoW/Source/Console/ConsoleDevice.h"
 #include "WoW/Source/DB/Rec/CharTitlesRec.h"
 #include "WoW/Source/DB/Rec/ChrClassesRec.h"
 #include "WoW/Source/DB/Rec/ExhaustionRec.h"
@@ -205,7 +205,7 @@
 #include "WoW/Source/Object/WGUID.h"
 #include "GameVersion.h"
 #include "WoW/Source/DebugFeatures.h"
-#include "Engine/Source/ConsoleBase/Types.h"
+#include "WoW/Source/Console/Types.h"
 #include "WoW/Source/Game/GameClient/ViolenceLevels.h"
 
 namespace {

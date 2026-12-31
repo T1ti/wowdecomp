@@ -3,7 +3,7 @@
 #ifdef WOWDECOMP_TOOL_FEATURES
 
 #include <cmath>
-#include "Engine/Source/ConsoleBase/IConsole.h"
+#include "WoW/Source/Console/IConsole.h"
 #include "Engine/Source/Tempest/C3Vector.h"
 #include "WoW/Source/UIUtil/CSimpleCamera.h"
 

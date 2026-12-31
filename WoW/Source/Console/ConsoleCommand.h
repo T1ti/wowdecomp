@@ -1,9 +1,9 @@
-#ifndef ENGINE_SOURCE_CONSOLEBASE_CONSOLECOMMAND_H
-#define ENGINE_SOURCE_CONSOLEBASE_CONSOLECOMMAND_H
+#ifndef WOW_SOURCE_CONSOLE_CONSOLECOMMAND_H
+#define WOW_SOURCE_CONSOLE_CONSOLECOMMAND_H
 
 #include <cstddef>
 #include <cstdint>
-#include "Engine/Source/ConsoleBase/Types.h"
+#include "WoW/Source/Console/Types.h"
 #include "Engine/Source/Storm/H/stpl.h"
 
 struct CONSOLECOMMAND;

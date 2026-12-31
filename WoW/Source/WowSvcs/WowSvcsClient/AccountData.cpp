@@ -2,8 +2,8 @@
 #include <cstring>
 #include <malloc.h>
 #include "Engine/Source/Base/CDataStore.h"
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
-#include "Engine/Source/ConsoleBase/Types.h"
+#include "WoW/Source/Console/ConsoleVar.h"
+#include "WoW/Source/Console/Types.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Storm/Source/MD5.h"
 #include "WoW/Source/Glue/CGlueMgr.h"

@@ -1,7 +1,7 @@
 #include "Screen.h"
 #include <cstdint>
 #include <cstdio>
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
+#include "WoW/Source/Console/ConsoleVar.h"
 
 // VERIFY: a937de73 auto
 // OFFSET: 0x0050F7C0

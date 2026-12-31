@@ -4,7 +4,7 @@
 #include <new>
 #include "Engine/Source/Base/Prop.h"
 #include "Engine/Source/BlizzardCore/Source/Packages/Util/SHA1.h"
-#include "Engine/Source/ConsoleBase/IConsole.h"
+#include "WoW/Source/Console/IConsole.h"
 #include "Engine/Source/Event/Types.h"
 #include "Engine/Source/Os/TimeManager.h"
 #include "Engine/Source/Storm/H/SInterlocked.h"

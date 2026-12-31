@@ -22,7 +22,7 @@
 #include "WoW/Source/Ui/GameUI.h"
 #include "WoW/Source/Ui/HealthBar.h"
 #include "WoW/Source/Ui/RaidInfo.h"
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
+#include "WoW/Source/Console/ConsoleVar.h"
 #include "Engine/Source/Frame/Types.h"
 
 // STATIC: 0x00AA34B8

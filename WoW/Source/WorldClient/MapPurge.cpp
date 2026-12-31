@@ -28,7 +28,7 @@
 #include "WoW/Source/WorldClient/MapLowDetail.h"
 #include "WoW/Source/WorldClient/MapRenderChunk.h"
 #include "WoW/Source/WorldClient/WorldEditHooks.h"
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
+#include "WoW/Source/Console/ConsoleVar.h"
 #include "Engine/Source/Base/CDataAllocator.h"
 #include "WoW/Source/SoundInterface/SoundInterface2.h"
 

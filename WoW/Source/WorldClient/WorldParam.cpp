@@ -1,5 +1,5 @@
 #include "WorldParam.h"
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
+#include "WoW/Source/Console/ConsoleVar.h"
 #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
 #include "Engine/Source/Gx/Gx.h"
 #include "Engine/Source/Storm/H/storm.h"
@@ -15,8 +15,8 @@
 #include "WoW/Source/WorldClient/CMap.h"
 #include "WoW/Source/WorldClient/Types.h"
 #include "WoW/Source/WorldClient/World.h"
-#include "Engine/Source/ConsoleBase/IConsole.h"
-#include "WoW/Source/ConsoleDevice/ConsoleDevice.h"
+#include "WoW/Source/Console/IConsole.h"
+#include "WoW/Source/Console/ConsoleDevice.h"
 
 // VERIFY: ee297f04 auto
 // OFFSET: 0x0078DD40

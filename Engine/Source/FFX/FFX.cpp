@@ -3,8 +3,8 @@
 #include <cstring>
 #include "Engine/Source/FFX/FFX.h"
 #include "Engine/Source/Base/Handle.h"
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
-#include "Engine/Source/ConsoleBase/IConsole.h"
+#include "WoW/Source/Console/ConsoleVar.h"
+#include "WoW/Source/Console/IConsole.h"
 #include "Engine/Source/Gx/CGxBuf.h"
 #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
 #include "Engine/Source/Gx/CGxVertexPCT.h"

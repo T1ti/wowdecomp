@@ -11,7 +11,7 @@
 #include "WoW/Source/Ui/ChatFrame.h"
 #include <new>
 #include "Engine/Source/Storm/H/stpl.h"
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
+#include "WoW/Source/Console/ConsoleVar.h"
 #include "Engine/Source/Event/Event.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Storm/Source/SLock.h"

@@ -1,6 +1,6 @@
 #include "WoW/Source/DebugFeatures.h"
 #include "WoW/Source/Ui/WorldFrame.h"
-#include "Engine/Source/ConsoleBase/ConsoleCommand.h"
+#include "WoW/Source/Console/ConsoleCommand.h"
 
 #ifdef WOWDECOMP_DEBUG_FEATURES
 

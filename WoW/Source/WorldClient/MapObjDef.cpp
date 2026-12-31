@@ -37,8 +37,8 @@
 #include <cmath>
 #include "Engine/Source/BlizzardCore/Source/Packages/Streaming/Streaming.h"
 #include "Engine/Source/Base/RCString.h"
-#include "Engine/Source/ConsoleBase/ConsoleCommand.h"
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
+#include "WoW/Source/Console/ConsoleCommand.h"
+#include "WoW/Source/Console/ConsoleVar.h"
 #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
 #include "Engine/Source/Gx/CGxMatrixStack.h"
 #include "Engine/Source/Gx/CGxVertexPC.h"
@@ -105,7 +105,7 @@
 #include "WoW/Source/Ui/MinimapFrame.h"
 #include <malloc.h>
 #include <cstdio>
-#include "Engine/Source/ConsoleBase/IConsole.h"
+#include "WoW/Source/Console/IConsole.h"
 #ifdef WOWDECOMP_DEBUG_FEATURES
 #include "WoW/Source/DebugFeatures.h"
 #endif

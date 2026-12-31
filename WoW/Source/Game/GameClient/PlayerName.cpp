@@ -3,7 +3,7 @@
 #include "Engine/Source/Base/CDataAllocator.h"
 #include "Engine/Source/Base/Handle.h"
 #include "Engine/Source/Base/Status.h"
-#include "Engine/Source/ConsoleBase/ConsoleCommand.h"
+#include "WoW/Source/Console/ConsoleCommand.h"
 #include "Engine/Source/FrameScript/FrameScript.h"
 #include "Engine/Source/Gx/CGxTexFlags.h"
 #include "Engine/Source/Gxu/GxuFont.h"
@@ -32,8 +32,8 @@
 #include "Engine/Source/Tempest/CWFrustum.h"
 #include "WoW/Source/WorldClient/World.h"
 #include "Engine/Source/Os/TimeManager.h"
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
-#include "Engine/Source/ConsoleBase/Types.h"
+#include "WoW/Source/Console/ConsoleVar.h"
+#include "WoW/Source/Console/Types.h"
 #include "Engine/Source/Tempest/cmath.h"
 // STATIC: 0x00D380A0
 uint32_t s_nameMask;

@@ -8,8 +8,8 @@
 #include "ConsoleClient.h"
 #include "Engine/Source/Base/Coordinate.h"
 #include "Engine/Source/Base/Handle.h"
-#include "Engine/Source/ConsoleBase/ConsoleCommand.h"
-#include "Engine/Source/ConsoleBase/IConsole.h"
+#include "WoW/Source/Console/ConsoleCommand.h"
+#include "WoW/Source/Console/IConsole.h"
 #include "Engine/Source/Event/Event.h"
 #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
 #include "Engine/Source/Gx/Gx.h"
@@ -23,7 +23,7 @@
 #include "Engine/Source/Tempest/C3Vector.h"
 #include "Engine/Source/Tempest/CImVector.h"
 #include "Engine/Source/Tempest/CRect.h"
-#include "WoW/Source/ConsoleDevice/ConsoleDevice.h"
+#include "WoW/Source/Console/ConsoleDevice.h"
 #include "WoW/Source/Console/ConsoleClient.h"
 
 // STATIC: 0x00ADBAB4

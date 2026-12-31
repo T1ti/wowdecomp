@@ -65,7 +65,7 @@
 #include "WoW/Source/Ui/MinimapFrame.h"
 #include "WoW/Source/Ui/GameUI.h"
 #include <new>
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
+#include "WoW/Source/Console/ConsoleVar.h"
 #include "Engine/Source/Gx/CGxMatrixStack.h"
 
 #if defined(_MSC_VER)
@@ -152,7 +152,7 @@
 #include "WoW/Source/DB/Rec/GroundEffectTextureRec.h"
 #include "WoW/Source/WorldClient/WorldParam.h"
 #include "Engine/Source/Gx/Gx.h"
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
+#include "WoW/Source/Console/ConsoleVar.h"
 #include "WoW/Source/Game/GameClient/ProjectTex.h"
 #include "WoW/Source/DB/Rec/TerrainTypeRec.h"
 

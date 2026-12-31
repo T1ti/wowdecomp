@@ -1,8 +1,8 @@
 #include <cstdint>
 #include <cstring>
-#include "Engine/Source/ConsoleBase/ConsoleCommand.h"
+#include "WoW/Source/Console/ConsoleCommand.h"
 #include "Engine/Source/Base/ConvertUTF.h"
-#include "Engine/Source/ConsoleBase/IConsole.h"
+#include "WoW/Source/Console/IConsole.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "GameVersion.h"
 

@@ -9,7 +9,7 @@
 #include <typeinfo>
 #include <cstring>
 #include "Engine/Source/Base/CDataStore.h"
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
+#include "WoW/Source/Console/ConsoleVar.h"
 #include "Engine/Source/FrameScript/FrameScript.h"
 #include "Engine/Source/Gx/Gx.h"
 #include "Engine/Source/Model2/M2Model.h"
@@ -89,7 +89,7 @@
 #else
 #include <alloca.h>
 #endif
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
+#include "WoW/Source/Console/ConsoleVar.h"
 #include "Engine/Source/Frame/CLayoutFrame.h"
 #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
 #include "Engine/Source/Tempest/CAaSphere.h"
@@ -187,7 +187,7 @@
 #include "WoW/Source/Ui/TalentInfo.h"
 #include "WoW/Source/Ui/UIMacros.h"
 #include "Engine/Source/Event/Event.h"
-#include "Engine/Source/ConsoleBase/IConsole.h"
+#include "WoW/Source/Console/IConsole.h"
 #include "WoW/Source/DB/Rec/GameObjectDisplayInfoRec.h"
 #include "WoW/Source/Object/GameObjectStats.h"
 #include "Engine/Source/Frame/CSimpleTop.h"

@@ -1,9 +1,9 @@
-#ifndef ENGINE_SOURCE_CONSOLEBASE_ICONSOLE_H
-#define ENGINE_SOURCE_CONSOLEBASE_ICONSOLE_H
+#ifndef WOW_SOURCE_CONSOLE_ICONSOLE_H
+#define WOW_SOURCE_CONSOLE_ICONSOLE_H
 
 #include <cstddef>
 #include <cstdint>
-#include "Engine/Source/ConsoleBase/Types.h"
+#include "WoW/Source/Console/Types.h"
 
 void ConsoleCommandExecute(const char* commandLine, int32_t addToHistory);
 void ConsolePostClose();

@@ -62,7 +62,6 @@ target_link_libraries(WowEditApp
         BLPFile
         Base
         BlizzardCore
-        ConsoleBase
         Event
         FrameScript
         lua
@@ -84,8 +83,7 @@ target_link_libraries(WowEditApp
         SteelseriesMouse
         Battlenet
         Component
-        Console
-        ConsoleDevice
+        ConsoleClient
         DB
         DBClient
         Game

@@ -1,6 +1,6 @@
 #include "EquipmentManager.h"
 #include "Engine/Source/Base/CDataStore.h"
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
+#include "WoW/Source/Console/ConsoleVar.h"
 #include "WoW/Source/Ui/ActionBarFrame.h"
 #include <new>
 #include "Engine/Source/Base/ObjectAlloc.h"

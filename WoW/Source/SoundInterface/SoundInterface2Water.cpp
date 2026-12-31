@@ -1,7 +1,7 @@
 #include <cstddef>
 #include <cstdint>
 #include "WoW/Source/SoundInterface/SoundInterface2Water.h"
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
+#include "WoW/Source/Console/ConsoleVar.h"
 #include "Engine/Source/Event/Event.h"
 #include "Engine/Source/Os/TimeManager.h"
 #include "Engine/Source/Storm/H/stpl.h"

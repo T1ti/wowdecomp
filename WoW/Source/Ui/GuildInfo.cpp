@@ -22,7 +22,7 @@
 #include "WoW/Source/Game/GameClient/NameCache.h"
 #include "Engine/Source/Os/OsFile.h"
 #include <cstdint>
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
+#include "WoW/Source/Console/ConsoleVar.h"
 #include "Engine/Source/FrameScript/FrameScript_Object.h"
 #include "Engine/Source/FrameXML/LoadXML.h"
 #include "WoW/Source/Ui/GameUI.h"

@@ -6,7 +6,7 @@
 #include "WoW/Source/Ui/Types.h"
 #include <malloc.h>
 #include "Engine/Source/Base/CDataStore.h"
-#include "Engine/Source/ConsoleBase/IConsole.h"
+#include "WoW/Source/Console/IConsole.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Tempest/crandom.h"
 #include "WoW/Source/DB/DBClient/DBCacheInstances.h"

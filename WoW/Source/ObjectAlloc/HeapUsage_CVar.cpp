@@ -1,7 +1,7 @@
 #include <cstdint>
 #include "WoW/Source/ObjectAlloc/HeapUsage.h"
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
-#include "Engine/Source/ConsoleBase/IConsole.h"
+#include "WoW/Source/Console/ConsoleVar.h"
+#include "WoW/Source/Console/IConsole.h"
 #include "Engine/Source/Storm/H/storm.h"
 
 // STATIC: 0x00B4AFBC

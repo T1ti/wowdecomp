@@ -4,7 +4,7 @@
 #include <cstdint>
 #include <new>
 #include "Engine/Source/BlizzardCore/SFile2-Core.h"
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
+#include "WoW/Source/Console/ConsoleVar.h"
 #include "Engine/Source/Event/CFocusEvent.h"
 #include "Engine/Source/Event/CMouseEvent.h"
 #include "Engine/Source/Frame/CSimpleTop.h"
@@ -43,7 +43,7 @@
 #include "Engine/Source/lua-5.1/src/lua.h"
 #include "WoW/Source/Ui/Types.h"
 #include "WoW/Source/UIUtil/Types.h"
-#include "Engine/Source/ConsoleBase/IConsole.h"
+#include "WoW/Source/Console/IConsole.h"
 
 static const float MOUSE_DRAG_THRESHOLD = 8.0f;
 

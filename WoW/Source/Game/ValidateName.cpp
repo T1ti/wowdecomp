@@ -1,7 +1,7 @@
 #include "ValidateName.h"
 #include <cstring>
 #include "Engine/Source/Base/ConvertUTF.h"
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
+#include "WoW/Source/Console/ConsoleVar.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "WoW/Source/Client.h"
 #include "WoW/Source/DB/DBClient/DBClient.h"

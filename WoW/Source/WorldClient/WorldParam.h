@@ -2,7 +2,7 @@
 #define WOW_SOURCE_WORLDCLIENT_WORLDPARAM_H
 
 #include <cstdint>
-#include "WoW/Source/ConsoleDevice/ConsoleDevice.h"
+#include "WoW/Source/Console/ConsoleDevice.h"
 
 struct CVar;
 

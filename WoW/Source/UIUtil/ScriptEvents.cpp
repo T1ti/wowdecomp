@@ -25,7 +25,7 @@
 #include "WoW/Source/DB/DBClient/DBClient.h"
 #include "WoW/Common/ComponentCore/Types.h"
 #include "WoW/Common/Types.h"
-#include "Engine/Source/ConsoleBase/IConsole.h"
+#include "WoW/Source/Console/IConsole.h"
 #include "Engine/Source/FrameScript/FrameScript_Object.h"
 #include "Engine/Source/Os/TimeManager.h"
 #include "Engine/Source/lua-5.1/src/lauxlib.h"

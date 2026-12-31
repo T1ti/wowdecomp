@@ -27,7 +27,7 @@
 #include "WoW/Source/Object/Types.h"
 #include <cstdint>
 #include "Engine/Source/FrameScript/FrameScript_Object.h"
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
+#include "WoW/Source/Console/ConsoleVar.h"
 #include "WoW/Source/Object/ObjectClient/Player_C.h"
 #include "WoW/Source/Object/ObjectClient/AuraData.h"
 #include "WoW/Source/DB/Rec/ChrClassesRec.h"

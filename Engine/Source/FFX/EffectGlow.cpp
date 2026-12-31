@@ -1,5 +1,5 @@
 #include "Engine/Source/FFX/EffectGlow.h"
-#include "Engine/Source/ConsoleBase/ConsoleVar.h"
+#include "WoW/Source/Console/ConsoleVar.h"
 #include "Engine/Source/FFX/PassBox4.h"
 #include "Engine/Source/FFX/PassGauss4.h"
 #include "Engine/Source/FFX/PassGlow.h"
