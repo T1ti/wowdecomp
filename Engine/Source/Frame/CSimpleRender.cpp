@@ -1117,6 +1117,7 @@ void CSimpleFontString::SetTextLength(uint32_t size) {
     }
 
     if (size) {
+        STORM_ASSERT(size > 0);
         char* text = static_cast<char*>(SMemAlloc(size + 1, __FILE__, __LINE__, 0));
         *text = 0;
 

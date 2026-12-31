@@ -1517,6 +1517,8 @@ void vFrameScript_SignalEvent(uint32_t index, const char* format, va_list args) 
         return;
     }
 
+    STORM_ASSERT_INT(index < s_scriptEvents.Count(), index);
+
     FrameScript_EventObject* event = s_scriptEvents[index];
 
     if (!event || !event->m_listeners.Head()) {

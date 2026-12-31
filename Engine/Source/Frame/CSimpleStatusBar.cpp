@@ -214,8 +214,8 @@ float CSimpleStatusBar::GetAnimValue() const {
     float range = this->m_maxValue - this->m_minValue;
 
     if (range > 0.0f) {
-        STORM_ASSERT(m_minValue <= m_value);
-        STORM_ASSERT(m_value <= m_maxValue);
+        STORM_ASSERT_FLOAT(m_minValue <= m_value, m_minValue);
+        STORM_ASSERT_FLOAT(m_value <= m_maxValue, m_value);
         STORM_ASSERT((m_value - m_minValue) <= range);
         return (this->m_value - this->m_minValue) / range;
     }

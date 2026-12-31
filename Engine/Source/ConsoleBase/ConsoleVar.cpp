@@ -863,8 +863,10 @@ CVar* CVar::Register(const char* name, const char* help, uint32_t flags, const c
 
 // VERIFY: ff762198 auto
 // OFFSET: 0x00768340
-void CVar::Initialize(const char* fileName) {
-    CVar::s_configFile = fileName;
+void CVar::Initialize(const char* filename) {
+    STORM_ASSERT(filename);
+
+    CVar::s_configFile = filename;
     CVar::m_initialized = true;
 
     char path[260];

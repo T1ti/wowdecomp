@@ -249,6 +249,8 @@ void CSimpleRegion::OnColorChanged(bool changed) {
 // VERIFY: b519be3d manual
 // OFFSET: 0x00487ED0
 void CSimpleRegion::SetFrame(CSimpleFrame* frame, uint32_t drawlayer, BOOL show) {
+    STORM_ASSERT(drawlayer < NUM_SIMPLEFRAME_DRAWLAYERS);
+
     if (this->m_parent == frame) {
         if (this->m_drawLayer == drawlayer) {
             if (show == this->m_shown) {

@@ -305,9 +305,8 @@ int32_t CDataStore::FetchRead(uint32_t pos, uint32_t bytes) {
 // VERIFY: 05c2b42b manual
 // OFFSET: 0x0047B300
 CDataStore& CDataStore::PutString(const char* pval) {
-    STORM_ASSERT(!IsFinal());
-
     STORM_ASSERT(!this->IsFinal());
+    STORM_ASSERT(pval);
 
     if (pval) {
         this->PutArray(reinterpret_cast<const uint8_t*>(pval), static_cast<uint32_t>(SStrLen(pval)) + 1);
@@ -387,6 +386,7 @@ CDataStore& CDataStore::Get(float& val) {
 // OFFSET: 0x0047B480
 CDataStore& CDataStore::GetString(char* pval, uint32_t maxChars) {
     STORM_ASSERT(this->IsFinal());
+    STORM_ASSERT(pval || !maxChars);
 
     if (!pval) {
         if (maxChars) {
@@ -445,6 +445,7 @@ CDataStore& CDataStore::GetString(char* pval, uint32_t maxChars) {
 // OFFSET: 0x0047B560
 CDataStore& CDataStore::GetArray(uint8_t* pval, uint32_t count) {
     STORM_ASSERT(this->IsFinal());
+    STORM_ASSERT(pval || !count);
 
     if (!pval && count) {
         SErrSetLastError(STORM_ERROR_INVALID_PARAMETER);

@@ -104,9 +104,9 @@ class CSimpleMovieFrame : public CSimpleFrame {
     /* 042C */ uint8_t* m_frameBuffer;
     /* 0430 */ uint8_t* m_videoData;
     /* 0434 */ uint8_t* m_videoPos;
-    /* 0438 */ uint32_t m_videoDataSize;
+    /* 0438 */ uint32_t m_videoBytes;
     /* 043C */ uint8_t* m_audioData;
-    /* 0440 */ uint32_t m_audioDataSize;
+    /* 0440 */ uint32_t m_audioBytes;
     /* 0444 */ uint32_t m_startTime;
     /* 0448 */ int32_t m_currentFrame;
     /* 044C */ int32_t m_targetFrame;

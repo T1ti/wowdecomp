@@ -390,21 +390,28 @@ int32_t CSimpleMovieFrame::ParseAVIFile(const char* fileName) {
                 offset += chunkSize;
             }
 
-            this->m_videoDataSize = 0;
-            this->m_audioDataSize = 0;
+            this->m_videoBytes = 0;
+            this->m_audioBytes = 0;
+            uint32_t video_chunks = 0;
+            uint32_t audio_chunks = 0;
 
             for (uint32_t i = 0; i < idx1_size; i += 16) {
                 if (idx1_data[i + 2] == 'd') {
-                    this->m_videoDataSize += *reinterpret_cast<uint32_t*>(&idx1_data[i + 12]) + 4;
+                    video_chunks++;
+                    this->m_videoBytes += *reinterpret_cast<uint32_t*>(&idx1_data[i + 12]) + 4;
                 }
 
                 if (idx1_data[i + 2] == 'w') {
-                    this->m_audioDataSize += *reinterpret_cast<uint32_t*>(&idx1_data[i + 12]);
+                    audio_chunks++;
+                    this->m_audioBytes += *reinterpret_cast<uint32_t*>(&idx1_data[i + 12]);
                 }
             }
 
-            this->m_videoData = static_cast<uint8_t*>(SMemAlloc(this->m_videoDataSize, __FILE__, __LINE__, 0));
-            this->m_audioData = static_cast<uint8_t*>(SMemAlloc(this->m_audioDataSize, __FILE__, __LINE__, 0));
+            STORM_ASSERT(video_chunks && this->m_videoBytes);
+            STORM_ASSERT(audio_chunks && this->m_audioBytes);
+
+            this->m_videoData = static_cast<uint8_t*>(SMemAlloc(this->m_videoBytes, __FILE__, __LINE__, 0));
+            this->m_audioData = static_cast<uint8_t*>(SMemAlloc(this->m_audioBytes, __FILE__, __LINE__, 0));
 
             uint8_t* video = this->m_videoData;
             uint8_t* audio = this->m_audioData;
@@ -590,7 +597,7 @@ int32_t CSimpleMovieFrame::OpenVideo(const char* fileName) {
 int32_t CSimpleMovieFrame::OpenAudio(const char* fileName, int32_t volume, uint32_t position) {
     CSimpleMovieFrame::s_currentMovieFrame = this;
 
-    this->m_sound.PlaySoundFromMemory(reinterpret_cast<const char*>(this->m_audioData), this->m_audioDataSize, 0);
+    this->m_sound.PlaySoundFromMemory(reinterpret_cast<const char*>(this->m_audioData), this->m_audioBytes, 0);
     this->m_sound.SetChannelGroup("MOVIE", false);
     this->m_sound.SetFinishedCallback2(MovieSoundFinished, this);
 
