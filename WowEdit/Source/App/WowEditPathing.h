@@ -106,7 +106,7 @@ bool WowEditGetPathingThrough();
 // The view frustum test (on by default; off draws every part within the far clip, to compare)
 void WowEditSetPathingCull(bool on);
 bool WowEditGetPathingCull();
-// The destructible building state drawn (00_00): 0 intact, 1..3 the MDBH alternatives, -1 all. Rebuilds the tiles.
+// The destructible building state drawn: a DESTRUCTIBLE_STATE, -1 all. Rebuilds the tiles.
 void WowEditSetPathingBuildingState(int32_t state);
 int32_t WowEditGetPathingBuildingState();
 

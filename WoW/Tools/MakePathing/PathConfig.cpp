@@ -114,7 +114,7 @@ void PathConfigPrint(uint32_t threads) {
     PRINT(PATHSURFACE_MAX_SURFACES, "", "Floors of a tile (a word)");
     PRINT(PATHCELL_MAX_CONTACTS, "", "Contacts of a tile (a word)");
     PRINT(PATHCELL_MAX_LEAF_CONTACTS, "", "Contacts of a leaf (a byte)");
-    PRINT(PATHBUILDING_STATES, "", "States of a destructible building");
+    PRINT(NUM_DESTRUCTIBLE_STATES, "", "States of a destructible building");
     printf("\tPATHINGVERSION_3_3_5\t0x%X\tVersion of the PM4 files\n", PATHINGVERSION_3_3_5);
     printf("\tPATHINGVERSION_6_0\t0x%X\tVersion of the PD4 files\n", PATHINGVERSION_6_0);
 

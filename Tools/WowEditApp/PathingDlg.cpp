@@ -6,6 +6,7 @@
 #include "WowEditDoc.h"
 #include "WowEditView.h"
 #include "WoW/Common/MapDefs.h"
+#include "WoW/Source/Object/GameObject.h"
 #include "WowEdit/Source/App/WowEditMapSession.h"
 #include "WowEdit/Source/App/WowEditPathing.h"
 #include "WowEdit/Source/App/WowEditWorldView.h"
@@ -21,15 +22,15 @@ static_assert(IDC_PATHING_ALL_CONTACTS - IDC_PATHING_ALL_M2 == NUM_WOWEDITPATHIN
 static_assert(IDC_PATHING_FILL_TERRAIN - IDC_PATHING_FILL_M2 == WOWEDITPATHINGGROUP_TERRAIN, "Fill checkboxes out of order");
 static_assert(IDC_PATHING_OUTLINES_TERRAIN - IDC_PATHING_OUTLINES_M2 == WOWEDITPATHINGGROUP_TERRAIN, "Outlines checkboxes out of order");
 
-// The building states offered: -1 all, 0 intact, 1..3 the MDBH alternatives.
+// The building states offered; -1 all
 static const struct {
     int32_t state;
     const TCHAR* name;
 } s_states[] = {
-    { 0, _T("0: intact") },
-    { 1, _T("1: alternative 1") },
-    { 2, _T("2: alternative 2") },
-    { 3, _T("3: alternative 3") },
+    { DESTRUCTIBLE_STATE_INTACT, _T("Intact") },
+    { DESTRUCTIBLE_STATE_DAMAGED, _T("Damaged") },
+    { DESTRUCTIBLE_STATE_DESTROYED, _T("Destroyed") },
+    { DESTRUCTIBLE_STATE_REBUILDING, _T("Rebuilding") },
     { -1, _T("All states, overlapping") },
 };
 

@@ -19,7 +19,7 @@ class CPathObjectDef {
     CPathModel* m_model = nullptr;
     uint32_t m_uniqueId = 0;
     bool m_isBuilding = false; // a destructible building in one of its states, each an object of its own
-    uint32_t m_state = 0; // SMPathBuildingState::state
+    uint32_t m_state = DESTRUCTIBLE_STATE_INTACT;
     C3Vector m_position;
     C44Matrix m_mat;
     C44Matrix m_invMat;

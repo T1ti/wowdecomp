@@ -11,7 +11,7 @@
 
 struct PATHBUILDING {
     uint32_t uniqueId;
-    char states[PATHBUILDING_STATES - 1][PATHDATA_MAX_NAME]; // MDBF: empty for a state without a model
+    char states[NUM_DESTRUCTIBLE_STATES - 1][PATHDATA_MAX_NAME]; // MDBF, from DESTRUCTIBLE_STATE_DAMAGED on: empty for none
 };
 
 class CPathFile {

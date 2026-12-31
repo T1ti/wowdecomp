@@ -306,7 +306,7 @@ CPathCover::CPathCover(int32_t x, int32_t y, const PATHGROUND& ground, const TSG
         C3Vector vertices[3];
 
         // The ground under a destructible building is that of the intact one.
-        if (objectDef->m_state) {
+        if (objectDef->m_state != DESTRUCTIBLE_STATE_INTACT) {
             continue;
         }
 

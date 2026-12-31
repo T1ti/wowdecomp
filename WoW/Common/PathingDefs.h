@@ -12,6 +12,7 @@
 #include <cstdint>
 #include "Engine/Source/Tempest/C3Vector.h"
 #include "WoW/Common/MapDefs.h"
+#include "WoW/Source/Object/GameObject.h"
 
 // Stored byte-reversed, like every IFF tag (SIffChunk).
 enum PATHINGTOKEN : uint32_t {
@@ -92,9 +93,6 @@ static const uint32_t PATHCELL_MAX_LEAF_CONTACTS = 0xFF;
 static const uint32_t PATHLINK_NO_TILE = 0xFFFFFFFF;
 static const uint32_t PATHLINK_NO_PORTAL = 0xFFFFFF;
 
-// SMPathBuildingState::state: a destructible building has its MODF's model and three more (MDBF).
-static const uint32_t PATHBUILDING_STATES = 4;
-
 // Tile ids (MSLK, MPRL), as the file's name has its x and y
 inline uint16_t PathTileId(int32_t x, int32_t y) {
     return static_cast<uint16_t>(y << 8 | x);
@@ -167,10 +165,11 @@ struct SMPathCell {
     }
 };
 
-// MDOS: a state of a destructible building. Entry 0 is (0, 0).
+// MDOS: a state of a destructible building, whose intact model is the MODF's and whose others are its three MDBF. Entry 0
+// is (0, 0).
 struct SMPathBuildingState {
     /* 0000 */ uint32_t uniqueId; // MODF
-    /* 0004 */ uint32_t state; // 0 intact, 1 to 3 the building's MDBF
+    /* 0004 */ uint32_t state; // DESTRUCTIBLE_STATE
 };
 
 // MDSF: a surface of such a state, in the order of the surfaces

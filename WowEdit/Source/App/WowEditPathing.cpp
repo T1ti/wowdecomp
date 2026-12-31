@@ -28,8 +28,8 @@
 // See WowEditPathing.h.
 
 static bool s_pathing;
-// Destructible buildings (MDOS/MDSF): the state whose surfaces are drawn, -1 for all (the states overlap in space).
-static int32_t s_buildingState;
+// Destructible buildings (MDOS/MDSF): the DESTRUCTIBLE_STATE whose surfaces are drawn, -1 for all (the states overlap in space).
+static int32_t s_buildingState = DESTRUCTIBLE_STATE_INTACT;
 // The layers (WOWEDITPATHINGLAYER). All are built, so switching one needs no reload.
 static struct {
     WOWEDITPATHINGGROUP group;
@@ -1129,13 +1129,13 @@ const WowEditPathingInfo& WowEditGetPathingInfo() {
     return s_info;
 }
 
-// pathingState [n]: the destructible building state drawn (0 intact, 1..3 the MDBH alternatives, -1 all).
+// pathingState [n]: the destructible building state drawn (DESTRUCTIBLE_STATE, -1 all).
 static int32_t CommandPathingState(const char* command, const char* arguments) {
     if (arguments && *arguments) {
         WowEditSetPathingBuildingState(atoi(arguments));
     }
 
-    ConsolePrintf("pathingState %d (0 intact, 1-3 the alternative models, -1 all states)", s_buildingState);
+    ConsolePrintf("pathingState %d (0 intact, 1 damaged, 2 destroyed, 3 rebuilding, -1 all states)", s_buildingState);
     return 1;
 }
 

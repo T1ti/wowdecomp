@@ -39,7 +39,7 @@ void CPathTile::AddMapObj(CPathResources& resources, const char* name, const SMM
 
 void CPathTile::AddMapObjDef(CPathResources& resources, const char* name, const SMMapObjDef& def) {
     if (!(def.flags & SMMapObjDef::F_DESTROYABLE)) {
-        this->AddMapObj(resources, name, def, false, 0);
+        this->AddMapObj(resources, name, def, false, DESTRUCTIBLE_STATE_INTACT);
         return;
     }
 
@@ -47,11 +47,11 @@ void CPathTile::AddMapObjDef(CPathResources& resources, const char* name, const 
     PATHBUILDING* building = this->m_buildings.New();
     building->uniqueId = def.uniqueId;
     PathGetBuildingStates(name, def, *building);
-    this->AddMapObj(resources, name, def, true, 0);
+    this->AddMapObj(resources, name, def, true, DESTRUCTIBLE_STATE_INTACT);
 
     for (uint32_t i = 0; i < ARRSIZE(building->states); i++) {
         if (building->states[i][0]) {
-            this->AddMapObj(resources, building->states[i], def, true, i + 1);
+            this->AddMapObj(resources, building->states[i], def, true, DESTRUCTIBLE_STATE_DAMAGED + i);
         }
     }
 }

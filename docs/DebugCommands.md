@@ -133,7 +133,7 @@ The tool build makes `WowEdit64.exe`, an MFC application (`Tools/WowEditApp`, MF
   | `camTile x y [above [pitch]]` | Moves over the middle of ADT tile x_y, drops onto the ground once it loads, lifted by `above` yards (default 150), facing north at `pitch` (default -60). |
   | `camGround [above]` | Drops the camera onto the ground below (default 2 yards above). |
   | `camSpeed yards` | Sets the movement speed. |
-  | `pathingState [n]` | The destructible building state the Pathing view draws: 0 intact (default), 1–3 the alternative models, -1 all. |
+  | `pathingState [n]` | The destructible building state the Pathing view draws: 0 intact (default), 1 damaged, 2 destroyed, 3 rebuilding, -1 all. |
   | `pathingGraph [0\|1]` | The Pathing view's MSCN path graph on or off. |
   | `pathingCull [0\|1]` | The Pathing view's frustum test (on by default); off draws every part within the far clip, to compare. |
   | `viewToggle <label> [0\|1]` | Sets a View > Display toggle by its label, e.g. `viewToggle Pathing 1`; no value flips it, no label lists them. |
