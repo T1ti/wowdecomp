@@ -727,7 +727,7 @@ void Battlenet::S2Map::InfoBase::SetDefault_label(BSN::Optional<BSN::FourCC>& va
 // OFFSET: 0x008BE360
 void Battlenet::S2Map::InfoBase::SetDefault_authorToonName(Battlenet::Toon::FullName& value) {
     Battlenet::Toon::FullName::SetDefault_region(value.m_region);
-    Battlenet::Toon::FullName::SetDefault_programId(value.m_program);
+    Battlenet::Toon::FullName::SetDefault_programId(value.m_programId);
     Battlenet::Toon::FullName::SetDefault_realm(value.m_realm);
     Battlenet::Toon::FullName::SetDefault_name(value.m_name);
 }
@@ -788,7 +788,7 @@ void Battlenet::Toon::UnlockDefinitionFile::SetDefault_unlockDefinitionFileCache
 // OFFSET: 0x008BE360
 void Battlenet::Event::OfflineDataStore::StoredData::SetDefault_toon(Battlenet::Toon::FullName& value) {
     Battlenet::Toon::FullName::SetDefault_region(value.m_region);
-    Battlenet::Toon::FullName::SetDefault_programId(value.m_program);
+    Battlenet::Toon::FullName::SetDefault_programId(value.m_programId);
     Battlenet::Toon::FullName::SetDefault_realm(value.m_realm);
     Battlenet::Toon::FullName::SetDefault_name(value.m_name);
 }

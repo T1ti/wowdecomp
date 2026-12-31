@@ -389,6 +389,8 @@ WowConnection::WowConnection(WowConnectionResponse* response, void (*threadInit)
 WowConnection::~WowConnection() {
     InterlockedExchangeAdd(&s_numConnections, -1);
 
+    STORM_ASSERT(this->m_refCount.m_value == 0);
+
     if (WowConnection::s_network) {
         WowConnection::s_network->Remove(this);
         WowConnection::s_network->PlatformDestruct(this);

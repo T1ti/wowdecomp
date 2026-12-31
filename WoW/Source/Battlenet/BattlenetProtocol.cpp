@@ -65,9 +65,9 @@ Battlenet::Presence::FieldVal::FieldVal() {
 // OFFSET: 0x005327B0
 Battlenet::Friends::FriendInvite& Battlenet::Friends::FriendInvite::operator=(const FriendInvite& other) {
     this->m_presenceId = other.m_presenceId;
-    this->m_message = other.m_message;
-    this->unk_0210 = other.unk_0210;
-    this->m_time = other.m_time;
+    this->m_msg = other.m_msg;
+    this->m_popupToast = other.m_popupToast;
+    this->m_createdTime = other.m_createdTime;
     return *this;
 }
 
@@ -150,13 +150,13 @@ Battlenet::Authentication::Settings::Settings() {
     this->m_seedLength = 0;
     this->m_program.m_value = 0;
     this->m_platform.m_value = 0;
-    this->m_locale.m_value = 0;
-    this->m_systemLocale.m_value = 0;
-    this->m_components.m_count = 0;
+    this->m_productLocale.m_value = 0;
+    this->m_textLocale.m_value = 0;
+    this->m_versions.m_count = 0;
 
     for (int32_t i = 0; i < 63; i++) {
-        this->m_components.m_data[i].m_program.m_value = 0;
-        this->m_components.m_data[i].m_platform.m_value = 0;
+        this->m_versions.m_data[i].m_programId.m_value = 0;
+        this->m_versions.m_data[i].m_component.m_value = 0;
     }
 }
 
@@ -258,13 +258,13 @@ int32_t ProtocolHard::TypeInfoOf<Battlenet::Client::DNSInfo>::Encode(const Battl
 // VERIFY: 2482ba92 manual
 // OFFSET: 0x009C5320
 int32_t ProtocolHard::TypeInfoOf<Battlenet::Authentication::Component>::Encode(const Battlenet::Authentication::Component& value, BSN::Hard::Encoder& encoder) {
-    int32_t result = encoder.PutUInt32(value.m_program.m_value);
+    int32_t result = encoder.PutUInt32(value.m_programId.m_value);
 
     if (result) {
         return result;
     }
 
-    result = encoder.PutUInt32(value.m_platform.m_value);
+    result = encoder.PutUInt32(value.m_component.m_value);
 
     if (result) {
         return result;
@@ -306,19 +306,19 @@ int32_t ProtocolHard::TypeInfoOf<Battlenet::Authentication::Settings>::Encode(co
         return result;
     }
 
-    result = encoder.PutUInt32(value.m_locale.m_value);
+    result = encoder.PutUInt32(value.m_productLocale.m_value);
 
     if (result) {
         return result;
     }
 
-    result = encoder.PutUInt32(value.m_systemLocale.m_value);
+    result = encoder.PutUInt32(value.m_textLocale.m_value);
 
     if (result) {
         return result;
     }
 
-    uint32_t componentCount = value.m_components.m_count;
+    uint32_t componentCount = value.m_versions.m_count;
 
     if (componentCount > 0x3F) {
         return BSN::CODEC_INVALID;
@@ -331,7 +331,7 @@ int32_t ProtocolHard::TypeInfoOf<Battlenet::Authentication::Settings>::Encode(co
     }
 
     for (uint32_t i = 0; i < componentCount; i++) {
-        result = ProtocolHard::TypeInfoOf<Battlenet::Authentication::Component>::Encode(value.m_components.m_data[i], encoder);
+        result = ProtocolHard::TypeInfoOf<Battlenet::Authentication::Component>::Encode(value.m_versions.m_data[i], encoder);
 
         if (result) {
             return result;
@@ -353,7 +353,7 @@ int32_t ProtocolHard::TypeInfoOf<Battlenet::Authentication::Settings>::Encode(co
     encoder.m_size += 10;
     encoder.m_size = ((encoder.m_size + 7) & ~7u) + 8 * seedLength + 128;
 
-    uint32_t componentCount = value.m_components.m_count;
+    uint32_t componentCount = value.m_versions.m_count;
 
     if (componentCount > 0x3F) {
         return BSN::CODEC_INVALID;

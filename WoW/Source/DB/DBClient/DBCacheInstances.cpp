@@ -579,6 +579,8 @@ void DBCache<NameCache, uint64_t, CHashKeyGUID>::ItemAdded(NameCache* item) {
 // OFFSET: 0x0067A430
 template <>
 void DBCache<NameCache, uint64_t, CHashKeyGUID>::Invalidate(uint64_t key) {
+    STORM_ASSERT(this->m_created);
+
     DBCACHEHASH* hash = this->m_entries.Ptr(DBCacheHashKey(key), key);
 
     if (!hash) {
@@ -599,6 +601,8 @@ void DBCache<NameCache, uint64_t, CHashKeyGUID>::Invalidate(uint64_t key) {
 // OFFSET: 0x00680C60
 template <>
 void DBCache<NameCache, uint64_t, CHashKeyGUID>::AddItem(NameCache* item, uint64_t key) {
+    STORM_ASSERT(this->m_created);
+
     DBCACHEHASH* hash = this->m_entries.Ptr(DBCacheHashKey(key), key);
 
     if (!hash) {

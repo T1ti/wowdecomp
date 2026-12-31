@@ -322,6 +322,8 @@ bool BSN::BSNPrimitiveEncoder::GetElementContext(const EncodeContext* context, u
 // VERIFY: 2ff35390 auto
 // OFFSET: 0x008899A0
 bool BSN::BSNPrimitiveEncoder::GetChoiceName(const EncodeContext* context, char* buffer, uint32_t size) const {
+    STORM_ASSERT(size > 0);
+
     if (context->m_header == BSN::META_CHOICE) {
         BSN::Protocol::Meta::Choice meta(context->m_protocol, context->m_typeId);
         int32_t tag = reinterpret_cast<AdapterGetTag>(meta.m_codeInfo[1])(context->m_data);

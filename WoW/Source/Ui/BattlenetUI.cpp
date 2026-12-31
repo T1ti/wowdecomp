@@ -235,8 +235,8 @@ static int32_t CountFormatStrings(const char* format) {
 // VERIFY: 3d11db98 auto
 // OFFSET: 0x00530E90
 int32_t BattlenetUI::QSortFriendInviteListByTimeCB(const void* a, const void* b) {
-    int32_t time1 = static_cast<const Battlenet::Friends::FriendInvite*>(a)->m_time;
-    int32_t time2 = static_cast<const Battlenet::Friends::FriendInvite*>(b)->m_time;
+    int32_t time1 = static_cast<const Battlenet::Friends::FriendInvite*>(a)->m_createdTime;
+    int32_t time2 = static_cast<const Battlenet::Friends::FriendInvite*>(b)->m_createdTime;
 
     if (time1 > time2) {
         return -1;
@@ -308,7 +308,7 @@ void BattlenetUI::SortFriendInviteList() {
         SErrDisplayAppFatalMessage("", "", 0);
     }
 
-    BSN::Array<Battlenet::Friends::FriendInvite, 100>& invites = BattlenetUI::m_friendInvites->m_data.m_invites;
+    BSN::Array<Battlenet::Friends::FriendInvite, 100>& invites = BattlenetUI::m_friendInvites->m_data.m_list;
 
     if (invites.m_count > 1) {
         qsort(invites.m_data, invites.m_count, sizeof(Battlenet::Friends::FriendInvite), BattlenetUI::QSortFriendInviteListByTimeCB);
@@ -357,7 +357,7 @@ bool BattlenetUI::AddToFriendList(uint32_t presenceId) {
 
     Battlenet::Presence::FieldVal accountName = BattlenetAPI::GetPresenceValue(presenceId, BattlenetUI::s_presenceCallbacks[BN_PRESENCE_ACCOUNT_NAME].m_field);
 
-    if (accountName.tag == Battlenet::Presence::FIELDVAL_ACCOUNT_NAME) {
+    if (accountName.tag == Battlenet::Presence::FIELDVAL_ACCOUNT_NAMEVAL) {
         SStrPrintf(entry->m_name.m_data, sizeof(entry->m_name.m_data), FrameScript_GetText("BATTLENET_NAME_FORMAT", -1, GENDER_NOT_APPLICABLE), entry->m_givenName.m_data, entry->m_surname.m_data);
         entry->m_givenName = accountName.m_accountName.m_givenName.m_data;
         entry->m_surname = accountName.m_accountName.m_surname.m_data;
@@ -370,7 +370,7 @@ bool BattlenetUI::AddToFriendList(uint32_t presenceId) {
     }
 
     Battlenet::Presence::FieldVal program = BattlenetAPI::GetPresenceValue(entry->m_presenceID, BattlenetUI::s_presenceCallbacks[BN_PRESENCE_PROGRAM].m_field);
-    entry->m_program = program.tag != Battlenet::Presence::FIELDVAL_FOURCC ? 0 : program.m_fourCC.m_value;
+    entry->m_program = program.tag != Battlenet::Presence::FIELDVAL_U32VAL ? 0 : program.m_fourCC.m_value;
 
     return true;
 }
@@ -408,7 +408,7 @@ uint32_t BattlenetUI::GetSelfRealmID() {
     if (!BattlenetUI::s_selfRealm) {
         Battlenet::Presence::FieldVal toon = BattlenetAPI::GetPresenceValue(BattlenetAPI::GetPresenceIDForCurrentToon(), BattlenetUI::s_presenceCallbacks[BN_PRESENCE_TOON_NAME].m_field);
 
-        if (toon.tag == Battlenet::Presence::FIELDVAL_TOON_NAME) {
+        if (toon.tag == Battlenet::Presence::FIELDVAL_TOON_FULL_NAMEVAL) {
             BattlenetUI::s_selfRealm = toon.m_toonName.m_realm;
             return BattlenetUI::s_selfRealm;
         }
@@ -429,11 +429,11 @@ int32_t BattlenetUI::QSortFriendListCB(const void* a, const void* b) {
     bool isOnline1 = false;
     bool isOnline2 = false;
 
-    if (online1.tag == Battlenet::Presence::FIELDVAL_UNKNOWN_1) {
+    if (online1.tag == Battlenet::Presence::FIELDVAL_U8VAL) {
         isOnline1 = online1.m_bool != 0;
     }
 
-    if (online2.tag == Battlenet::Presence::FIELDVAL_UNKNOWN_1) {
+    if (online2.tag == Battlenet::Presence::FIELDVAL_U8VAL) {
         isOnline2 = online2.m_bool != 0;
     }
 
@@ -521,7 +521,7 @@ void BattlenetUI::Uninit() {
     }
 
     if (BattlenetUI::m_friendInvites) {
-        BattlenetUI::m_friendInvites->m_data.m_invites.m_count = 0;
+        BattlenetUI::m_friendInvites->m_data.m_list.m_count = 0;
         delete BattlenetUI::m_friendInvites;
         BattlenetUI::m_friendInvites = nullptr;
     }
@@ -554,18 +554,18 @@ int32_t BattlenetUI::BNGetFriendInfoHelper(lua_State* L, uint32_t index) {
     lua_pushstring(L, BattlenetUI::m_friends[index].m_givenName.m_data);
     lua_pushstring(L, BattlenetUI::m_friends[index].m_surname.m_data);
 
-    if (toon.tag == Battlenet::Presence::FIELDVAL_TOON_NAME) {
+    if (toon.tag == Battlenet::Presence::FIELDVAL_TOON_FULL_NAMEVAL) {
         uint32_t toonId = BattlenetAPI::GetPresenceIDForToon(&toon.m_toonName);
         const char* toonName = BattlenetAPI::GetToonNameForPresenceId(presenceId, false);
 
         if (!toonName) {
-            toonName = toon.Get<Battlenet::Presence::FIELDVAL_TOON_NAME, Battlenet::Toon::FullName>().m_name.m_data;
+            toonName = toon.Get<Battlenet::Presence::FIELDVAL_TOON_FULL_NAMEVAL, Battlenet::Toon::FullName>().m_name.m_data;
         }
 
         lua_pushstring(L, toonName);
         lua_pushnumber(L, toonId);
 
-        BSN::FourCC program = toon.Get<Battlenet::Presence::FIELDVAL_TOON_NAME, Battlenet::Toon::FullName>().m_program;
+        BSN::FourCC program = toon.Get<Battlenet::Presence::FIELDVAL_TOON_FULL_NAMEVAL, Battlenet::Toon::FullName>().m_programId;
         program.ToString(BattlenetUI::s_programString, sizeof(BattlenetUI::s_programString));
         lua_pushstring(L, BattlenetUI::s_programString);
     } else {
@@ -576,7 +576,7 @@ int32_t BattlenetUI::BNGetFriendInfoHelper(lua_State* L, uint32_t index) {
 
     bool isOnline = false;
 
-    if (online.tag == Battlenet::Presence::FIELDVAL_UNKNOWN_1) {
+    if (online.tag == Battlenet::Presence::FIELDVAL_U8VAL) {
         isOnline = online.m_bool != 0;
     }
 
@@ -584,7 +584,7 @@ int32_t BattlenetUI::BNGetFriendInfoHelper(lua_State* L, uint32_t index) {
 
     uint32_t lastOnlineTime = 0;
 
-    if (lastOnline.tag == Battlenet::Presence::FIELDVAL_INT) {
+    if (lastOnline.tag == Battlenet::Presence::FIELDVAL_S32VAL) {
         lastOnlineTime = lastOnline.m_int;
     }
 
@@ -592,7 +592,7 @@ int32_t BattlenetUI::BNGetFriendInfoHelper(lua_State* L, uint32_t index) {
 
     uint8_t isAFK = 0;
 
-    if (afk.tag == Battlenet::Presence::FIELDVAL_BOOL) {
+    if (afk.tag == Battlenet::Presence::FIELDVAL_BOOLVAL) {
         isAFK = afk.m_bool;
     }
 
@@ -600,19 +600,19 @@ int32_t BattlenetUI::BNGetFriendInfoHelper(lua_State* L, uint32_t index) {
 
     uint8_t isDND = 0;
 
-    if (dnd.tag == Battlenet::Presence::FIELDVAL_BOOL) {
+    if (dnd.tag == Battlenet::Presence::FIELDVAL_BOOLVAL) {
         isDND = dnd.m_bool;
     }
 
     lua_pushboolean(L, isDND);
 
-    if (broadcast.tag == Battlenet::Presence::FIELDVAL_STRING) {
+    if (broadcast.tag == Battlenet::Presence::FIELDVAL_STRINGVAL) {
         lua_pushstring(L, broadcast.m_string.m_data);
     } else {
         lua_pushnil(L);
     }
 
-    if (note.tag == Battlenet::Presence::FIELDVAL_STRING) {
+    if (note.tag == Battlenet::Presence::FIELDVAL_STRINGVAL) {
         lua_pushstring(L, note.m_string.m_data);
     } else {
         lua_pushnil(L);
@@ -621,7 +621,7 @@ int32_t BattlenetUI::BNGetFriendInfoHelper(lua_State* L, uint32_t index) {
     lua_pushboolean(L, BattlenetAPI::IsRIDFriend(presenceId));
 
     afk = BattlenetAPI::GetPresenceValue(presenceId, BattlenetUI::s_presenceCallbacks[BN_PRESENCE_BROADCAST_TIME].m_field);
-    lua_pushnumber(L, afk.tag == Battlenet::Presence::FIELDVAL_INT ? afk.m_int : 0.0);
+    lua_pushnumber(L, afk.tag == Battlenet::Presence::FIELDVAL_S32VAL ? afk.m_int : 0.0);
 
     return 14;
 }
@@ -633,16 +633,16 @@ int32_t BattlenetUI::BNGetToonInfoHelper(lua_State* L, uint32_t presenceId) {
 
     Battlenet::Presence::FieldVal toon = BattlenetAPI::GetPresenceValue(presenceId, BattlenetUI::s_presenceCallbacks[BN_PRESENCE_TOON_NAME].m_field);
 
-    if (toon.tag == Battlenet::Presence::FIELDVAL_TOON_NAME) {
+    if (toon.tag == Battlenet::Presence::FIELDVAL_TOON_FULL_NAMEVAL) {
         const char* toonName = BattlenetAPI::GetToonNameForPresenceId(presenceId, false);
 
         if (!toonName) {
-            toonName = toon.Get<Battlenet::Presence::FIELDVAL_TOON_NAME, Battlenet::Toon::FullName>().m_name.m_data;
+            toonName = toon.Get<Battlenet::Presence::FIELDVAL_TOON_FULL_NAMEVAL, Battlenet::Toon::FullName>().m_name.m_data;
         }
 
         lua_pushstring(L, toonName);
 
-        BSN::FourCC program = toon.Get<Battlenet::Presence::FIELDVAL_TOON_NAME, Battlenet::Toon::FullName>().m_program;
+        BSN::FourCC program = toon.Get<Battlenet::Presence::FIELDVAL_TOON_FULL_NAMEVAL, Battlenet::Toon::FullName>().m_programId;
         program.ToString(BattlenetUI::s_programString, sizeof(BattlenetUI::s_programString));
         lua_pushstring(L, BattlenetUI::s_programString);
     } else {
@@ -651,26 +651,26 @@ int32_t BattlenetUI::BNGetToonInfoHelper(lua_State* L, uint32_t presenceId) {
     }
 
     Battlenet::Presence::FieldVal realm = BattlenetAPI::GetPresenceValue(presenceId, BattlenetUI::s_presenceCallbacks[BN_PRESENCE_REALM_NAME].m_field);
-    lua_pushstring(L, realm.tag == Battlenet::Presence::FIELDVAL_STRING ? realm.m_string.m_data : "");
+    lua_pushstring(L, realm.tag == Battlenet::Presence::FIELDVAL_STRINGVAL ? realm.m_string.m_data : "");
 
     Battlenet::Presence::FieldVal value = BattlenetAPI::GetPresenceValue(presenceId, BattlenetUI::s_presenceCallbacks[BN_PRESENCE_FACTION].m_field);
-    lua_pushnumber(L, value.tag == Battlenet::Presence::FIELDVAL_UNKNOWN_1 ? value.m_bool : -1.0);
+    lua_pushnumber(L, value.tag == Battlenet::Presence::FIELDVAL_U8VAL ? value.m_bool : -1.0);
 
     Battlenet::Presence::FieldVal race = BattlenetAPI::GetPresenceValue(presenceId, BattlenetUI::s_presenceCallbacks[BN_PRESENCE_RACE].m_field);
-    lua_pushstring(L, race.tag == Battlenet::Presence::FIELDVAL_STRING ? race.m_string.m_data : "");
+    lua_pushstring(L, race.tag == Battlenet::Presence::FIELDVAL_STRINGVAL ? race.m_string.m_data : "");
 
     Battlenet::Presence::FieldVal classValue = BattlenetAPI::GetPresenceValue(presenceId, BattlenetUI::s_presenceCallbacks[BN_PRESENCE_CLASS].m_field);
-    lua_pushstring(L, classValue.tag == Battlenet::Presence::FIELDVAL_STRING ? classValue.m_string.m_data : "");
+    lua_pushstring(L, classValue.tag == Battlenet::Presence::FIELDVAL_STRINGVAL ? classValue.m_string.m_data : "");
 
     Battlenet::Presence::FieldVal guild = BattlenetAPI::GetPresenceValue(presenceId, BattlenetUI::s_presenceCallbacks[BN_PRESENCE_GUILD].m_field);
-    lua_pushstring(L, guild.tag == Battlenet::Presence::FIELDVAL_STRING ? guild.m_string.m_data : "");
+    lua_pushstring(L, guild.tag == Battlenet::Presence::FIELDVAL_STRINGVAL ? guild.m_string.m_data : "");
 
     Battlenet::Presence::FieldVal area = BattlenetAPI::GetPresenceValue(presenceId, BattlenetUI::s_presenceCallbacks[BN_PRESENCE_AREA].m_field);
-    lua_pushstring(L, area.tag == Battlenet::Presence::FIELDVAL_STRING ? area.m_string.m_data : "");
+    lua_pushstring(L, area.tag == Battlenet::Presence::FIELDVAL_STRINGVAL ? area.m_string.m_data : "");
 
     value = BattlenetAPI::GetPresenceValue(presenceId, BattlenetUI::s_presenceCallbacks[BN_PRESENCE_LEVEL].m_field);
 
-    if (value.tag == Battlenet::Presence::FIELDVAL_UNKNOWN_1) {
+    if (value.tag == Battlenet::Presence::FIELDVAL_U8VAL) {
         char level[8];
         SStrPrintf(level, sizeof(level), "%u", value.m_bool);
         lua_pushstring(L, level);
@@ -679,19 +679,19 @@ int32_t BattlenetUI::BNGetToonInfoHelper(lua_State* L, uint32_t presenceId) {
     }
 
     Battlenet::Presence::FieldVal gameText = BattlenetAPI::GetPresenceValue(presenceId, BattlenetUI::s_presenceCallbacks[BN_PRESENCE_GAME_TEXT].m_field);
-    lua_pushstring(L, gameText.tag == Battlenet::Presence::FIELDVAL_STRING ? gameText.m_string.m_data : "");
+    lua_pushstring(L, gameText.tag == Battlenet::Presence::FIELDVAL_STRINGVAL ? gameText.m_string.m_data : "");
 
     Battlenet::Presence::FieldVal broadcast = BattlenetAPI::GetPresenceValue(presenceId, BattlenetUI::s_presenceCallbacks[BN_PRESENCE_BROADCAST].m_field);
-    lua_pushstring(L, broadcast.tag == Battlenet::Presence::FIELDVAL_STRING ? broadcast.m_string.m_data : "");
+    lua_pushstring(L, broadcast.tag == Battlenet::Presence::FIELDVAL_STRINGVAL ? broadcast.m_string.m_data : "");
 
     value = BattlenetAPI::GetPresenceValue(presenceId, BattlenetUI::s_presenceCallbacks[BN_PRESENCE_BROADCAST_TIME].m_field);
-    lua_pushnumber(L, value.tag == Battlenet::Presence::FIELDVAL_INT ? value.m_int : 0.0);
+    lua_pushnumber(L, value.tag == Battlenet::Presence::FIELDVAL_S32VAL ? value.m_int : 0.0);
 
     value = BattlenetAPI::GetPresenceValue(presenceId, BattlenetUI::s_presenceCallbacks[BN_PRESENCE_ONLINE].m_field);
 
     bool isOnline = false;
 
-    if (value.tag == Battlenet::Presence::FIELDVAL_UNKNOWN_1) {
+    if (value.tag == Battlenet::Presence::FIELDVAL_U8VAL) {
         isOnline = value.m_bool != 0;
     }
 
@@ -754,7 +754,7 @@ const char* BattlenetUI::GetNameForPresenceIdHelper(uint32_t presenceId) {
 
     Battlenet::Presence::FieldVal toon = BattlenetAPI::GetPresenceValue(presenceId, BattlenetUI::s_presenceCallbacks[BN_PRESENCE_TOON_NAME].m_field);
 
-    if (toon.tag != Battlenet::Presence::FIELDVAL_TOON_NAME || (realm == toon.m_toonName.m_realm && toon.m_toonName.m_program.m_value == Battlenet::Program::WOW.m_value)) {
+    if (toon.tag != Battlenet::Presence::FIELDVAL_TOON_FULL_NAMEVAL || (realm == toon.m_toonName.m_realm && toon.m_toonName.m_programId.m_value == Battlenet::Program::WOW.m_value)) {
         return BattlenetAPI::GetNameForPresenceId(presenceId, false);
     }
 
@@ -806,10 +806,10 @@ void BattlenetUI::FriendInviteListInitializedCB(void* param, int32_t argc, const
         SErrDisplayAppFatalMessage("", "", 0);
     }
 
-    BattlenetUI::m_friendInvites->m_data.m_invites.m_count = 0;
+    BattlenetUI::m_friendInvites->m_data.m_list.m_count = 0;
     BattlenetUI::m_friendInvites->WalkAndGet(args[0].ToObject());
     BattlenetUI::SortFriendInviteList();
-    BattlenetUI::SendScriptEvent(SCRIPT_EVENT_BN_FRIEND_INVITE_LIST_INITIALIZED, "%d", BattlenetUI::m_friendInvites->m_data.m_invites.m_count);
+    BattlenetUI::SendScriptEvent(SCRIPT_EVENT_BN_FRIEND_INVITE_LIST_INITIALIZED, "%d", BattlenetUI::m_friendInvites->m_data.m_list.m_count);
 
     if (s_cvShowToastFriendRequest && s_cvShowToastFriendRequest->m_intValue) {
         CGChat::AddChatMessage("FRIEND_PENDING", CHAT_MSG_BN_INLINE_TOAST_ALERT, nullptr, 0, nullptr, nullptr, nullptr, WOWGUID(), 0, WOWGUID(), 0, false, nullptr);
@@ -841,12 +841,12 @@ void BattlenetUI::FriendInviteAddedCB(void* param, int32_t argc, const GeneralFu
         SErrDisplayAppFatalMessage("", "", 0);
     }
 
-    *BattlenetUI::m_friendInvites->m_data.m_invites.New() = invite;
+    *BattlenetUI::m_friendInvites->m_data.m_list.New() = invite;
     BattlenetUI::SortFriendInviteList();
 
     Battlenet::Presence::FieldVal onlineTime = BattlenetAPI::GetPresenceValue(BattlenetAPI::GetPresenceIDForCurrentToon(), BattlenetUI::s_presenceCallbacks[BN_PRESENCE_ONLINE_TIME].m_field);
 
-    if (onlineTime.tag != Battlenet::Presence::FIELDVAL_INT || invite.m_time < onlineTime.Get<Battlenet::Presence::FIELDVAL_INT, int32_t>()) {
+    if (onlineTime.tag != Battlenet::Presence::FIELDVAL_S32VAL || invite.m_createdTime < onlineTime.Get<Battlenet::Presence::FIELDVAL_S32VAL, int32_t>()) {
         return;
     }
 
@@ -872,7 +872,7 @@ void BattlenetUI::FriendInviteRemovedCB(void* param, int32_t argc, const General
         SErrDisplayAppFatalMessage("", "", 0);
     }
 
-    BSN::Array<Battlenet::Friends::FriendInvite, 100>& invites = BattlenetUI::m_friendInvites->m_data.m_invites;
+    BSN::Array<Battlenet::Friends::FriendInvite, 100>& invites = BattlenetUI::m_friendInvites->m_data.m_list;
     int32_t index = 0;
 
     for (; static_cast<uint32_t>(index) < invites.m_count; index++) {
@@ -901,17 +901,17 @@ void BattlenetUI::FriendInfoChangedCB(void* param, int32_t argc, const GeneralFu
     }
 
     BSN::BSNEncodedObject<Battlenet::Presence::FieldUpdate, Protocol> update(args[0].ToObject());
-    const char* name = BattlenetUI::GetNameForPresenceIdHelper(update.m_data.m_presenceId);
+    const char* name = BattlenetUI::GetNameForPresenceIdHelper(update.m_data.m_id);
 
-    if (update.m_data.m_field == BattlenetUI::s_presenceCallbacks[BN_PRESENCE_ACCOUNT_NAME].m_field) {
-        if (!BattlenetAPI::HasRIDFriendship(update.m_data.m_presenceId) || BattlenetAPI::IsRIDFriend(update.m_data.m_presenceId)) {
-            CGAutoCompleteName::SetName(update.m_data.m_presenceId, name, true);
+    if (update.m_data.m_handle == BattlenetUI::s_presenceCallbacks[BN_PRESENCE_ACCOUNT_NAME].m_field) {
+        if (!BattlenetAPI::HasRIDFriendship(update.m_data.m_id) || BattlenetAPI::IsRIDFriend(update.m_data.m_id)) {
+            CGAutoCompleteName::SetName(update.m_data.m_id, name, true);
         } else {
-            CGAutoCompleteName::RemoveFlags(update.m_data.m_presenceId, 0x7FFFFFFF);
+            CGAutoCompleteName::RemoveFlags(update.m_data.m_id, 0x7FFFFFFF);
         }
     }
 
-    int32_t index = BattlenetUI::FindFriendIndex(update.m_data.m_presenceId);
+    int32_t index = BattlenetUI::FindFriendIndex(update.m_data.m_id);
 
     if (index >= 0) {
         BattlenetUI::SendScriptEvent(SCRIPT_EVENT_BN_FRIEND_INFO_CHANGED, "%d", index + 1);
@@ -927,8 +927,8 @@ void BattlenetUI::FactionUpdateCB(void* param, int32_t argc, const GeneralFuncti
 
     BSN::BSNEncodedObject<Battlenet::Presence::FieldUpdate, Protocol> update(args[0].ToObject());
 
-    if (!BattlenetAPI::IsSelf(update.m_data.m_presenceId)) {
-        BattlenetUI::UpdateAutoComplete(update.m_data.m_presenceId, AUTOCOMPLETE_FLAG_ONLINE, 0, nullptr);
+    if (!BattlenetAPI::IsSelf(update.m_data.m_id)) {
+        BattlenetUI::UpdateAutoComplete(update.m_data.m_id, AUTOCOMPLETE_FLAG_ONLINE, 0, nullptr);
     }
 }
 
@@ -952,7 +952,7 @@ void BattlenetUI::NewPresenceCB(void* param, int32_t argc, const GeneralFunction
 
     Battlenet::Presence::FieldVal toon = BattlenetAPI::GetPresenceValue(presenceId, BattlenetUI::s_presenceCallbacks[BN_PRESENCE_TOON_NAME].m_field);
 
-    if (toon.tag == Battlenet::Presence::FIELDVAL_TOON_NAME) {
+    if (toon.tag == Battlenet::Presence::FIELDVAL_TOON_FULL_NAMEVAL) {
         if (BattlenetAPI::HasRIDFriendship(presenceId)) {
             BattlenetUI::SendScriptEvent(SCRIPT_EVENT_BN_FRIEND_TOON_ONLINE, "%u", presenceId);
             DebugLog("BNUI: >> TOON %s is now ONLINE. ID %u (new presence)", BattlenetUI::GetNameForPresenceIdHelper(presenceId), presenceId);
@@ -979,15 +979,15 @@ void BattlenetUI::ToonNameUpdateCB(void* param, int32_t argc, const GeneralFunct
     }
 
     BSN::BSNEncodedObject<Battlenet::Presence::FieldUpdate, Protocol> update(args[0].ToObject());
-    bool friendship = BattlenetAPI::HasRIDFriendship(update.m_data.m_presenceId);
+    bool friendship = BattlenetAPI::HasRIDFriendship(update.m_data.m_id);
 
-    if (update.m_data.m_value.tag == Battlenet::Presence::FIELDVAL_TOON_NAME) {
-        BattlenetUI::SendScriptEvent(SCRIPT_EVENT_BN_TOON_NAME_UPDATED, "%u%s%b", update.m_data.m_presenceId, update.m_data.m_value.m_toonName.m_name.m_data, friendship);
-        DebugLog("BNUI: Toon Name Updated, %s friend. ID %u, name %s", friendship ? "" : "non", update.m_data.m_presenceId, update.m_data.m_value.m_toonName.m_name.m_data);
+    if (update.m_data.m_value.tag == Battlenet::Presence::FIELDVAL_TOON_FULL_NAMEVAL) {
+        BattlenetUI::SendScriptEvent(SCRIPT_EVENT_BN_TOON_NAME_UPDATED, "%u%s%b", update.m_data.m_id, update.m_data.m_value.m_toonName.m_name.m_data, friendship);
+        DebugLog("BNUI: Toon Name Updated, %s friend. ID %u, name %s", friendship ? "" : "non", update.m_data.m_id, update.m_data.m_value.m_toonName.m_name.m_data);
     }
 
-    if (!BattlenetAPI::IsSelf(update.m_data.m_presenceId)) {
-        BattlenetUI::UpdateAutoComplete(update.m_data.m_presenceId, AUTOCOMPLETE_FLAG_ONLINE, 0, nullptr);
+    if (!BattlenetAPI::IsSelf(update.m_data.m_id)) {
+        BattlenetUI::UpdateAutoComplete(update.m_data.m_id, AUTOCOMPLETE_FLAG_ONLINE, 0, nullptr);
     }
 }
 
@@ -1004,13 +1004,13 @@ void BattlenetUI::OnlineTimeChangedCB(void* param, int32_t argc, const GeneralFu
 
     BSN::BSNEncodedObject<Battlenet::Presence::FieldUpdate, Protocol> update(args[0].ToObject());
 
-    if (BattlenetAPI::IsSelf(update.m_data.m_presenceId) || update.m_data.m_value.tag != Battlenet::Presence::FIELDVAL_INT) {
+    if (BattlenetAPI::IsSelf(update.m_data.m_id) || update.m_data.m_value.tag != Battlenet::Presence::FIELDVAL_S32VAL) {
         return;
     }
 
     int32_t onlineTime = update.m_data.m_value.m_int;
-    bool ridFriend = BattlenetAPI::IsRIDFriend(update.m_data.m_presenceId);
-    bool cidFriend = BattlenetAPI::IsCIDFriend(update.m_data.m_presenceId);
+    bool ridFriend = BattlenetAPI::IsRIDFriend(update.m_data.m_id);
+    bool cidFriend = BattlenetAPI::IsCIDFriend(update.m_data.m_id);
 
     if (!ridFriend && !cidFriend) {
         return;
@@ -1018,27 +1018,27 @@ void BattlenetUI::OnlineTimeChangedCB(void* param, int32_t argc, const GeneralFu
 
     Battlenet::Presence::FieldVal selfTime = BattlenetAPI::GetPresenceValue(BattlenetAPI::GetPresenceIDForCurrentToon(), BattlenetUI::s_presenceCallbacks[BN_PRESENCE_ONLINE_TIME].m_field);
 
-    if (selfTime.tag != Battlenet::Presence::FIELDVAL_INT) {
+    if (selfTime.tag != Battlenet::Presence::FIELDVAL_S32VAL) {
         return;
     }
 
-    int32_t selfOnlineTime = selfTime.Get<Battlenet::Presence::FIELDVAL_INT, int32_t>();
+    int32_t selfOnlineTime = selfTime.Get<Battlenet::Presence::FIELDVAL_S32VAL, int32_t>();
 
     if (selfOnlineTime && onlineTime && onlineTime > selfOnlineTime) {
         if (ridFriend) {
-            BattlenetUI::SendScriptEvent(SCRIPT_EVENT_BN_FRIEND_ACCOUNT_ONLINE, "%u", update.m_data.m_presenceId);
+            BattlenetUI::SendScriptEvent(SCRIPT_EVENT_BN_FRIEND_ACCOUNT_ONLINE, "%u", update.m_data.m_id);
 
             if (s_cvShowToastOnline && s_cvShowToastOnline->m_intValue) {
                 ChatConversation conversation;
-                conversation.m_presenceID = update.m_data.m_presenceId;
+                conversation.m_presenceID = update.m_data.m_id;
                 conversation.m_inactive = 1;
-                CGChat::AddChatMessage("FRIEND_ONLINE", CHAT_MSG_BN_INLINE_TOAST_ALERT, BattlenetUI::GetNameForPresenceIdHelper(update.m_data.m_presenceId), 0, nullptr, nullptr, nullptr, WOWGUID(), 0, WOWGUID(), 0, false, &conversation);
+                CGChat::AddChatMessage("FRIEND_ONLINE", CHAT_MSG_BN_INLINE_TOAST_ALERT, BattlenetUI::GetNameForPresenceIdHelper(update.m_data.m_id), 0, nullptr, nullptr, nullptr, WOWGUID(), 0, WOWGUID(), 0, false, &conversation);
             }
 
-            DebugLog("BNUI: >> ACCOUNT %s Online Time changed. ID %u", BattlenetUI::GetNameForPresenceIdHelper(update.m_data.m_presenceId), update.m_data.m_presenceId);
+            DebugLog("BNUI: >> ACCOUNT %s Online Time changed. ID %u", BattlenetUI::GetNameForPresenceIdHelper(update.m_data.m_id), update.m_data.m_id);
         } else if (cidFriend) {
-            BattlenetUI::SendScriptEvent(SCRIPT_EVENT_BN_FRIEND_TOON_ONLINE, "%u", update.m_data.m_presenceId);
-            DebugLog("BNUI: >> TOON %s is now ONLINE. ID %u", BattlenetUI::GetNameForPresenceIdHelper(update.m_data.m_presenceId), update.m_data.m_presenceId);
+            BattlenetUI::SendScriptEvent(SCRIPT_EVENT_BN_FRIEND_TOON_ONLINE, "%u", update.m_data.m_id);
+            DebugLog("BNUI: >> TOON %s is now ONLINE. ID %u", BattlenetUI::GetNameForPresenceIdHelper(update.m_data.m_id), update.m_data.m_id);
         }
     }
 
@@ -1058,10 +1058,10 @@ void BattlenetUI::LastOnlineChangedCB(void* param, int32_t argc, const GeneralFu
 
     BSN::BSNEncodedObject<Battlenet::Presence::FieldUpdate, Protocol> update(args[0].ToObject());
 
-    if (update.m_data.m_value.tag == Battlenet::Presence::FIELDVAL_INT) {
-        DebugLog("BNUI: Last Online for ID %u is now %d", update.m_data.m_presenceId, update.m_data.m_value.m_int);
+    if (update.m_data.m_value.tag == Battlenet::Presence::FIELDVAL_S32VAL) {
+        DebugLog("BNUI: Last Online for ID %u is now %d", update.m_data.m_id, update.m_data.m_value.m_int);
     } else {
-        DebugLog("BNUI: Last Online for ID %u changed", update.m_data.m_presenceId);
+        DebugLog("BNUI: Last Online for ID %u changed", update.m_data.m_id);
     }
 }
 
@@ -1082,42 +1082,42 @@ void BattlenetUI::CustomMessageChangedCB(void* param, int32_t argc, const Genera
     Battlenet::Presence::FieldVal value = BattlenetAPI::GetPresenceValue(toonId, BattlenetUI::s_presenceCallbacks[BN_PRESENCE_ONLINE_TIME].m_field);
     int32_t onlineTime = 0;
 
-    if (value.tag == Battlenet::Presence::FIELDVAL_INT) {
+    if (value.tag == Battlenet::Presence::FIELDVAL_S32VAL) {
         onlineTime = value.m_int;
     }
 
-    const char* message = update.m_data.m_value.tag == Battlenet::Presence::FIELDVAL_STRING ? update.m_data.m_value.m_string.m_data : "";
+    const char* message = update.m_data.m_value.tag == Battlenet::Presence::FIELDVAL_STRINGVAL ? update.m_data.m_value.m_string.m_data : "";
     int32_t broadcastTime = 0;
 
-    value = BattlenetAPI::GetPresenceValue(update.m_data.m_presenceId, BattlenetUI::s_presenceCallbacks[BN_PRESENCE_BROADCAST_TIME].m_field);
+    value = BattlenetAPI::GetPresenceValue(update.m_data.m_id, BattlenetUI::s_presenceCallbacks[BN_PRESENCE_BROADCAST_TIME].m_field);
 
-    if (value.tag == Battlenet::Presence::FIELDVAL_INT) {
+    if (value.tag == Battlenet::Presence::FIELDVAL_S32VAL) {
         broadcastTime = value.m_int;
     }
 
     char text[512];
 
-    if (toonId != update.m_data.m_presenceId) {
-        if (BattlenetAPI::IsRIDFriend(update.m_data.m_presenceId)) {
+    if (toonId != update.m_data.m_id) {
+        if (BattlenetAPI::IsRIDFriend(update.m_data.m_id)) {
             if (!onlineTime || broadcastTime < onlineTime) {
                 return;
             }
 
-            Battlenet::Presence::FieldVal friendTime = BattlenetAPI::GetPresenceValue(update.m_data.m_presenceId, BattlenetUI::s_presenceCallbacks[BN_PRESENCE_ONLINE_TIME].m_field);
+            Battlenet::Presence::FieldVal friendTime = BattlenetAPI::GetPresenceValue(update.m_data.m_id, BattlenetUI::s_presenceCallbacks[BN_PRESENCE_ONLINE_TIME].m_field);
 
-            if (friendTime.tag == Battlenet::Presence::FIELDVAL_INT && broadcastTime < friendTime.Get<Battlenet::Presence::FIELDVAL_INT, int32_t>()) {
+            if (friendTime.tag == Battlenet::Presence::FIELDVAL_S32VAL && broadcastTime < friendTime.Get<Battlenet::Presence::FIELDVAL_S32VAL, int32_t>()) {
                 return;
             }
 
-            BattlenetUI::SendScriptEvent(SCRIPT_EVENT_BN_CUSTOM_MESSAGE_CHANGED, "%u", update.m_data.m_presenceId);
+            BattlenetUI::SendScriptEvent(SCRIPT_EVENT_BN_CUSTOM_MESSAGE_CHANGED, "%u", update.m_data.m_id);
 
             if (s_cvShowToastBroadcast && s_cvShowToastBroadcast->m_intValue) {
                 FilterChatLinks(message, text, 509);
 
                 ChatConversation conversation;
-                conversation.m_presenceID = update.m_data.m_presenceId;
+                conversation.m_presenceID = update.m_data.m_id;
                 conversation.m_inactive = 1;
-                CGChat::AddChatMessage(text, CHAT_MSG_BN_INLINE_TOAST_BROADCAST, BattlenetUI::GetNameForPresenceIdHelper(update.m_data.m_presenceId), 0, nullptr, nullptr, nullptr, WOWGUID(), 0, WOWGUID(), 0, false, &conversation);
+                CGChat::AddChatMessage(text, CHAT_MSG_BN_INLINE_TOAST_BROADCAST, BattlenetUI::GetNameForPresenceIdHelper(update.m_data.m_id), 0, nullptr, nullptr, nullptr, WOWGUID(), 0, WOWGUID(), 0, false, &conversation);
             }
         }
 
@@ -1155,9 +1155,9 @@ void BattlenetUI::ChatWhisperSentCB(void* param, int32_t argc, const GeneralFunc
     Battlenet::Presence::FieldVal afk = BattlenetAPI::GetPresenceValue(presenceId, BattlenetUI::s_presenceCallbacks[BN_PRESENCE_AFK].m_field);
     Battlenet::Presence::FieldVal dnd = BattlenetAPI::GetPresenceValue(presenceId, BattlenetUI::s_presenceCallbacks[BN_PRESENCE_DND].m_field);
 
-    if (afk.tag == Battlenet::Presence::FIELDVAL_BOOL && afk.m_bool) {
+    if (afk.tag == Battlenet::Presence::FIELDVAL_BOOLVAL && afk.m_bool) {
         flags = "AFK";
-    } else if (dnd.tag == Battlenet::Presence::FIELDVAL_BOOL && dnd.m_bool) {
+    } else if (dnd.tag == Battlenet::Presence::FIELDVAL_BOOLVAL && dnd.m_bool) {
         flags = "DND";
     }
 
@@ -1169,7 +1169,7 @@ void BattlenetUI::ChatWhisperSentCB(void* param, int32_t argc, const GeneralFunc
     conversation.m_inactive = 1;
     CGChat::AddChatMessage(text, CHAT_MSG_BN_WHISPER_INFORM, BattlenetUI::GetNameForPresenceIdHelper(presenceId), 0, nullptr, nullptr, flags, WOWGUID(), 0, WOWGUID(), 0, false, &conversation);
 
-    DebugLog("BNUI: Whisper Sent to %s, ID %u. %s", toon.tag == Battlenet::Presence::FIELDVAL_TOON_NAME ? toon.m_toonName.m_name.m_data : "unknown", presenceId, message);
+    DebugLog("BNUI: Whisper Sent to %s, ID %u. %s", toon.tag == Battlenet::Presence::FIELDVAL_TOON_FULL_NAMEVAL ? toon.m_toonName.m_name.m_data : "unknown", presenceId, message);
 }
 
 // VERIFY: 869184a5 manual
@@ -1193,9 +1193,9 @@ void BattlenetUI::ChatWhisperReceivedCB(void* param, int32_t argc, const General
     Battlenet::Presence::FieldVal afk = BattlenetAPI::GetPresenceValue(presenceId, BattlenetUI::s_presenceCallbacks[BN_PRESENCE_AFK].m_field);
     Battlenet::Presence::FieldVal dnd = BattlenetAPI::GetPresenceValue(presenceId, BattlenetUI::s_presenceCallbacks[BN_PRESENCE_DND].m_field);
 
-    if (afk.tag == Battlenet::Presence::FIELDVAL_BOOL && afk.m_bool) {
+    if (afk.tag == Battlenet::Presence::FIELDVAL_BOOLVAL && afk.m_bool) {
         flags = "AFK";
-    } else if (dnd.tag == Battlenet::Presence::FIELDVAL_BOOL && dnd.m_bool) {
+    } else if (dnd.tag == Battlenet::Presence::FIELDVAL_BOOLVAL && dnd.m_bool) {
         flags = "DND";
     }
 
@@ -1207,7 +1207,7 @@ void BattlenetUI::ChatWhisperReceivedCB(void* param, int32_t argc, const General
     conversation.m_inactive = 1;
     CGChat::AddChatMessage(text, CHAT_MSG_BN_WHISPER, BattlenetUI::GetNameForPresenceIdHelper(presenceId), 0, nullptr, nullptr, flags, WOWGUID(), 0, WOWGUID(), 0, false, &conversation);
 
-    DebugLog("BNUI: Whisper Received From %s, ID %u. %s", toon.tag == Battlenet::Presence::FIELDVAL_TOON_NAME ? toon.m_toonName.m_name.m_data : "unknown", presenceId, message);
+    DebugLog("BNUI: Whisper Received From %s, ID %u. %s", toon.tag == Battlenet::Presence::FIELDVAL_TOON_FULL_NAMEVAL ? toon.m_toonName.m_name.m_data : "unknown", presenceId, message);
 }
 
 // VERIFY: 3c7d99a1 manual
@@ -1225,10 +1225,10 @@ void BattlenetUI::ChatChannelJoinedCB(void* param, int32_t argc, const GeneralFu
     }
 
     Battlenet::Chat::MemberList members = BattlenetAPI::GetChatMemberList(channel);
-    uint32_t count = members.m_members.m_count;
+    uint32_t count = members.m_list.m_count;
 
     for (uint32_t i = 0; i < count; i++) {
-        uint32_t presenceId = members.m_members.m_data[i];
+        uint32_t presenceId = members.m_list.m_data[i];
         BattlenetUI::UpdateAutoComplete(presenceId, AUTOCOMPLETE_FLAG_INTERACTED_WITH | AUTOCOMPLETE_FLAG_ONLINE, 1, BattlenetUI::GetNameForPresenceIdHelper(presenceId));
     }
 
@@ -1248,7 +1248,7 @@ void BattlenetUI::ChatChannelJoinedCB(void* param, int32_t argc, const GeneralFu
             bool first = true;
 
             for (uint32_t i = 0; i < count; i++) {
-                uint32_t presenceId = members.m_members.m_data[i];
+                uint32_t presenceId = members.m_list.m_data[i];
 
                 if (presenceId != accountId && presenceId != toonId) {
                     if (first) {
@@ -1484,7 +1484,7 @@ void BattlenetUI::FriendsOfFriendCB(void* param, int32_t argc, const GeneralFunc
     } else {
         BattlenetUI::s_friendsOfFriend->WalkAndGet(args[1].ToObject());
         BattlenetUI::SendScriptEvent(SCRIPT_EVENT_BN_REQUEST_FOF_SUCCEEDED, nullptr);
-        DebugLog("BNUI: Received FOF info for ID %u. %d friends in list", BattlenetUI::s_friendsOfFriend->m_data.m_presenceId, BattlenetUI::s_friendsOfFriend->m_data.m_friends.m_count);
+        DebugLog("BNUI: Received FOF info for ID %u. %d friends in list", BattlenetUI::s_friendsOfFriend->m_data.m_friendId, BattlenetUI::s_friendsOfFriend->m_data.m_friends.m_count);
     }
 }
 
@@ -1581,7 +1581,7 @@ void BattlenetUI::PopulateAutoComplete() {
         bool online = false;
         Battlenet::Presence::FieldVal value = BattlenetAPI::GetPresenceValue(presenceId, BattlenetUI::s_presenceCallbacks[BN_PRESENCE_ONLINE].m_field);
 
-        if (value.tag == Battlenet::Presence::FIELDVAL_UNKNOWN_1) {
+        if (value.tag == Battlenet::Presence::FIELDVAL_U8VAL) {
             online = value.m_bool != 0;
         }
 
@@ -1590,10 +1590,10 @@ void BattlenetUI::PopulateAutoComplete() {
 
     for (uint8_t channel = 0; channel < BattlenetUI::MAX_CHAT_CHANNELS; channel++) {
         Battlenet::Chat::MemberList members = BattlenetAPI::GetChatMemberList(channel);
-        uint32_t memberCount = members.m_members.m_count;
+        uint32_t memberCount = members.m_list.m_count;
 
         for (uint32_t i = 0; i < memberCount; i++) {
-            uint32_t presenceId = members.m_members.m_data[i];
+            uint32_t presenceId = members.m_list.m_data[i];
             BattlenetUI::UpdateAutoComplete(presenceId, AUTOCOMPLETE_FLAG_INTERACTED_WITH | AUTOCOMPLETE_FLAG_ONLINE, 1, BattlenetUI::GetNameForPresenceIdHelper(presenceId));
         }
     }
@@ -1611,8 +1611,8 @@ void BattlenetUI::FriendListInitializedCB(void* param, int32_t argc, const Gener
 
     BattlenetUI::m_friends.m_count = 0;
 
-    for (uint32_t i = 0; i < friendList.m_data.m_friends.m_count; i++) {
-        BattlenetUI::AddToFriendList(friendList.m_data.m_friends.m_data[i]);
+    for (uint32_t i = 0; i < friendList.m_data.m_ridFriends.m_count; i++) {
+        BattlenetUI::AddToFriendList(friendList.m_data.m_ridFriends.m_data[i]);
     }
 
     BattlenetUI::DisambiguateFriendList();
@@ -1720,12 +1720,12 @@ void BattlenetUI::OnlinePresenceChangedCB(void* param, int32_t argc, const Gener
     BSN::BSNEncodedObject<Battlenet::Presence::FieldUpdate, Protocol> update(args[0].ToObject());
     bool online = false;
 
-    if (update.m_data.m_value.tag == Battlenet::Presence::FIELDVAL_UNKNOWN_1) {
+    if (update.m_data.m_value.tag == Battlenet::Presence::FIELDVAL_U8VAL) {
         online = update.m_data.m_value.m_bool != 0;
     }
 
-    bool ridFriend = BattlenetAPI::IsRIDFriend(update.m_data.m_presenceId);
-    bool cidFriend = BattlenetAPI::IsCIDFriend(update.m_data.m_presenceId);
+    bool ridFriend = BattlenetAPI::IsRIDFriend(update.m_data.m_id);
+    bool cidFriend = BattlenetAPI::IsCIDFriend(update.m_data.m_id);
 
     BattlenetUI::DisambiguateFriendList();
 
@@ -1734,27 +1734,27 @@ void BattlenetUI::OnlinePresenceChangedCB(void* param, int32_t argc, const Gener
     }
 
     if (online) {
-        BattlenetUI::UpdateAutoComplete(update.m_data.m_presenceId, AUTOCOMPLETE_FLAG_ONLINE, 0, nullptr);
+        BattlenetUI::UpdateAutoComplete(update.m_data.m_id, AUTOCOMPLETE_FLAG_ONLINE, 0, nullptr);
         BattlenetUI::SendScriptEvent(SCRIPT_EVENT_BN_FRIEND_INFO_CHANGED, nullptr);
         return;
     }
 
-    CGAutoCompleteName::RemoveFlags(update.m_data.m_presenceId, AUTOCOMPLETE_FLAG_ONLINE);
+    CGAutoCompleteName::RemoveFlags(update.m_data.m_id, AUTOCOMPLETE_FLAG_ONLINE);
 
     if (ridFriend) {
-        BattlenetUI::SendScriptEvent(SCRIPT_EVENT_BN_FRIEND_ACCOUNT_OFFLINE, "%u", update.m_data.m_presenceId);
+        BattlenetUI::SendScriptEvent(SCRIPT_EVENT_BN_FRIEND_ACCOUNT_OFFLINE, "%u", update.m_data.m_id);
 
         if (s_cvShowToastOffline && s_cvShowToastOffline->m_intValue) {
             ChatConversation conversation;
-            conversation.m_presenceID = update.m_data.m_presenceId;
+            conversation.m_presenceID = update.m_data.m_id;
             conversation.m_inactive = 1;
-            CGChat::AddChatMessage("FRIEND_OFFLINE", CHAT_MSG_BN_INLINE_TOAST_ALERT, BattlenetUI::GetNameForPresenceIdHelper(update.m_data.m_presenceId), 0, nullptr, nullptr, nullptr, WOWGUID(), 0, WOWGUID(), 0, false, &conversation);
+            CGChat::AddChatMessage("FRIEND_OFFLINE", CHAT_MSG_BN_INLINE_TOAST_ALERT, BattlenetUI::GetNameForPresenceIdHelper(update.m_data.m_id), 0, nullptr, nullptr, nullptr, WOWGUID(), 0, WOWGUID(), 0, false, &conversation);
         }
 
-        DebugLog("BNUI: >> ACCOUNT %s is now OFFLINE. ID %u", BattlenetUI::GetNameForPresenceIdHelper(update.m_data.m_presenceId), update.m_data.m_presenceId);
+        DebugLog("BNUI: >> ACCOUNT %s is now OFFLINE. ID %u", BattlenetUI::GetNameForPresenceIdHelper(update.m_data.m_id), update.m_data.m_id);
     } else if (cidFriend) {
-        BattlenetUI::SendScriptEvent(SCRIPT_EVENT_BN_FRIEND_TOON_OFFLINE, "%u", update.m_data.m_presenceId);
-        DebugLog("BNUI: >> TOON %s is now OFFLINE. ID %u", BattlenetUI::GetNameForPresenceIdHelper(update.m_data.m_presenceId), update.m_data.m_presenceId);
+        BattlenetUI::SendScriptEvent(SCRIPT_EVENT_BN_FRIEND_TOON_OFFLINE, "%u", update.m_data.m_id);
+        DebugLog("BNUI: >> TOON %s is now OFFLINE. ID %u", BattlenetUI::GetNameForPresenceIdHelper(update.m_data.m_id), update.m_data.m_id);
     }
 
     BattlenetUI::SendScriptEvent(SCRIPT_EVENT_BN_FRIEND_INFO_CHANGED, nullptr);
@@ -1950,7 +1950,7 @@ static int32_t Script_BNGetInfo(lua_State* L) {
 
     Battlenet::Presence::FieldVal broadcast = BattlenetAPI::GetPresenceValue(toonId, BattlenetUI::s_presenceCallbacks[BN_PRESENCE_BROADCAST].m_field);
 
-    if (broadcast.tag == Battlenet::Presence::FIELDVAL_STRING) {
+    if (broadcast.tag == Battlenet::Presence::FIELDVAL_STRINGVAL) {
         lua_pushstring(L, broadcast.m_string.m_data);
         DebugLog("BNUI: GetInfo custom message is %s", broadcast.m_string.m_data);
     } else {
@@ -1959,12 +1959,12 @@ static int32_t Script_BNGetInfo(lua_State* L) {
     }
 
     Battlenet::Presence::FieldVal value = BattlenetAPI::GetPresenceValue(toonId, BattlenetUI::s_presenceCallbacks[BN_PRESENCE_AFK].m_field);
-    uint8_t isAFK = value.tag == Battlenet::Presence::FIELDVAL_BOOL ? value.m_bool : 0;
+    uint8_t isAFK = value.tag == Battlenet::Presence::FIELDVAL_BOOLVAL ? value.m_bool : 0;
     lua_pushboolean(L, isAFK);
     DebugLog("BNUI: GetInfo AFK is %d", isAFK);
 
     value = BattlenetAPI::GetPresenceValue(toonId, BattlenetUI::s_presenceCallbacks[BN_PRESENCE_DND].m_field);
-    uint8_t isDND = value.tag == Battlenet::Presence::FIELDVAL_BOOL ? value.m_bool : 0;
+    uint8_t isDND = value.tag == Battlenet::Presence::FIELDVAL_BOOLVAL ? value.m_bool : 0;
     lua_pushboolean(L, isDND);
     DebugLog("BNUI: GetInfo DND is %d", isDND);
 
@@ -1993,7 +1993,7 @@ static int32_t Script_BNGetNumFriends(lua_State* L) {
     for (uint32_t i = 0; i < BattlenetUI::m_friends.m_count; i++) {
         Battlenet::Presence::FieldVal value = BattlenetAPI::GetPresenceValue(BattlenetUI::m_friends.m_data[i].m_presenceID, BattlenetUI::s_presenceCallbacks[BN_PRESENCE_ONLINE].m_field);
 
-        if (value.tag == Battlenet::Presence::FIELDVAL_UNKNOWN_1 && value.m_bool) {
+        if (value.tag == Battlenet::Presence::FIELDVAL_U8VAL && value.m_bool) {
             online++;
         }
     }
@@ -2028,7 +2028,7 @@ static int32_t Script_BNGetNumFriendToons(lua_State* L) {
     for (uint32_t i = 0; i < numToons; i++) {
         Battlenet::Presence::FieldVal value = BattlenetAPI::GetPresenceValue(BattlenetAPI::GetToon(presenceId, i), BattlenetUI::s_presenceCallbacks[BN_PRESENCE_ONLINE].m_field);
 
-        if (value.tag == Battlenet::Presence::FIELDVAL_UNKNOWN_1 && value.m_bool) {
+        if (value.tag == Battlenet::Presence::FIELDVAL_U8VAL && value.m_bool) {
             online++;
         }
     }
@@ -2094,7 +2094,7 @@ static int32_t Script_BNGetNumFriendInvites(lua_State* L) {
     }
 
     if (BattlenetUI_IsAvailable()) {
-        uint32_t count = BattlenetUI::m_friendInvites->m_data.m_invites.m_count;
+        uint32_t count = BattlenetUI::m_friendInvites->m_data.m_list.m_count;
         lua_pushnumber(L, count);
         DebugLog("BNUI: Num friend invites: %d", count);
     } else {
@@ -2118,7 +2118,7 @@ static int32_t Script_BNGetFriendInviteInfo(lua_State* L) {
 
     double number = lua_tonumber(L, 1);
     uint32_t index = static_cast<uint32_t>(number - 1);
-    BSN::Array<Battlenet::Friends::FriendInvite, 100>& invites = BattlenetUI::m_friendInvites->m_data.m_invites;
+    BSN::Array<Battlenet::Friends::FriendInvite, 100>& invites = BattlenetUI::m_friendInvites->m_data.m_list;
 
     if (index >= invites.m_count) {
         return 0;
@@ -2134,9 +2134,9 @@ static int32_t Script_BNGetFriendInviteInfo(lua_State* L) {
     lua_pushnumber(L, presenceId);
     DebugLog("BNUI: Invite Info ID: %u", presenceId);
 
-    if (name.tag == Battlenet::Presence::FIELDVAL_ACCOUNT_NAME) {
-        const char* givenName = name.Get<Battlenet::Presence::FIELDVAL_ACCOUNT_NAME, Battlenet::Presence::AccountName>().m_givenName.m_data;
-        const char* surname = name.Get<Battlenet::Presence::FIELDVAL_ACCOUNT_NAME, Battlenet::Presence::AccountName>().m_surname.m_data;
+    if (name.tag == Battlenet::Presence::FIELDVAL_ACCOUNT_NAMEVAL) {
+        const char* givenName = name.Get<Battlenet::Presence::FIELDVAL_ACCOUNT_NAMEVAL, Battlenet::Presence::AccountName>().m_givenName.m_data;
+        const char* surname = name.Get<Battlenet::Presence::FIELDVAL_ACCOUNT_NAMEVAL, Battlenet::Presence::AccountName>().m_surname.m_data;
         lua_pushstring(L, givenName);
         lua_pushstring(L, surname);
         DebugLog("BNUI: Invite Info Account name: %s %s", givenName, surname);
@@ -2145,15 +2145,15 @@ static int32_t Script_BNGetFriendInviteInfo(lua_State* L) {
         lua_pushnil(L);
     }
 
-    if (invites[index].m_message.exists) {
-        const char* message = invites[index].m_message.Get().m_data;
+    if (invites[index].m_msg.exists) {
+        const char* message = invites[index].m_msg.Get().m_data;
         lua_pushstring(L, message);
         DebugLog("BNUI: Invite Info message: %s", message);
     } else {
         lua_pushnil(L);
     }
 
-    int32_t time = invites[index].m_time;
+    int32_t time = invites[index].m_createdTime;
     lua_pushnumber(L, time);
     DebugLog("BNUI: Invite Info time: %d", time);
 
@@ -2352,7 +2352,7 @@ static int32_t Script_BNSetCustomMessage(lua_State* L) {
         FilterChatLinks(text, message, 509);
 
         Battlenet::Presence::FieldVal value;
-        *value.Set<Battlenet::Presence::FIELDVAL_STRING, BSN::String<127>>() = message;
+        *value.Set<Battlenet::Presence::FIELDVAL_STRINGVAL, BSN::String<127>>() = message;
         BattlenetAPI::SetPresenceValue(BattlenetUI::s_presenceCallbacks[BN_PRESENCE_BROADCAST].m_field, &value);
     }
 
@@ -2387,12 +2387,12 @@ static int32_t Script_BNGetCustomMessageTable(lua_State* L) {
         Battlenet::Presence::FieldVal broadcast = BattlenetAPI::GetPresenceValue(BattlenetUI::m_friends.m_data[i].m_presenceID, BattlenetUI::s_presenceCallbacks[BN_PRESENCE_BROADCAST].m_field);
         uint8_t hasMessage = 0;
 
-        if (broadcast.tag == Battlenet::Presence::FIELDVAL_STRING && SStrLenUTF8(broadcast.m_string.m_data)) {
+        if (broadcast.tag == Battlenet::Presence::FIELDVAL_STRINGVAL && SStrLenUTF8(broadcast.m_string.m_data)) {
             hasMessage = 1;
 
             Battlenet::Presence::FieldVal value = BattlenetAPI::GetPresenceValue(BattlenetUI::m_friends[i].m_presenceID, BattlenetUI::s_presenceCallbacks[BN_PRESENCE_ONLINE].m_field);
 
-            if (value.tag == Battlenet::Presence::FIELDVAL_UNKNOWN_1 && value.m_bool) {
+            if (value.tag == Battlenet::Presence::FIELDVAL_U8VAL && value.m_bool) {
                 online++;
             } else {
                 offline++;
@@ -2444,7 +2444,7 @@ static int32_t Script_BNCreateConversation(lua_State* L) {
 
     Battlenet::Presence::FieldVal toon = BattlenetAPI::GetPresenceValue(static_cast<uint32_t>(lua_tonumber(L, 1)), BattlenetUI::s_presenceCallbacks[BN_PRESENCE_TOON_NAME].m_field);
 
-    if (toon.tag != Battlenet::Presence::FIELDVAL_TOON_NAME) {
+    if (toon.tag != Battlenet::Presence::FIELDVAL_TOON_FULL_NAMEVAL) {
         return 0;
     }
 
@@ -2456,11 +2456,11 @@ static int32_t Script_BNCreateConversation(lua_State* L) {
 
     toon = BattlenetAPI::GetPresenceValue(static_cast<uint32_t>(lua_tonumber(L, 2)), BattlenetUI::s_presenceCallbacks[BN_PRESENCE_TOON_NAME].m_field);
 
-    if (toon.tag != Battlenet::Presence::FIELDVAL_TOON_NAME) {
+    if (toon.tag != Battlenet::Presence::FIELDVAL_TOON_FULL_NAMEVAL) {
         return 0;
     }
 
-    second = toon.Get<Battlenet::Presence::FIELDVAL_TOON_NAME, Battlenet::Toon::FullName>();
+    second = toon.Get<Battlenet::Presence::FIELDVAL_TOON_FULL_NAMEVAL, Battlenet::Toon::FullName>();
     BattlenetAPI::CreateChatConversation(&first, &second, BattlenetUI::s_createConversationCB);
 
     lua_pushboolean(L, 1);
@@ -2496,11 +2496,11 @@ static int32_t Script_BNInviteToConversation(lua_State* L) {
 
     Battlenet::Presence::FieldVal value = BattlenetAPI::GetPresenceValue(static_cast<uint32_t>(lua_tonumber(L, 2)), BattlenetUI::s_presenceCallbacks[BN_PRESENCE_TOON_NAME].m_field);
 
-    if (value.tag != Battlenet::Presence::FIELDVAL_TOON_NAME) {
+    if (value.tag != Battlenet::Presence::FIELDVAL_TOON_FULL_NAMEVAL) {
         return 0;
     }
 
-    toon = value.Get<Battlenet::Presence::FIELDVAL_TOON_NAME, Battlenet::Toon::FullName>();
+    toon = value.Get<Battlenet::Presence::FIELDVAL_TOON_FULL_NAMEVAL, Battlenet::Toon::FullName>();
     BattlenetAPI::SendChatConversationInvite(channel, &toon, BattlenetUI::s_inviteToConversationCB);
 
     return 0;
@@ -2626,8 +2626,8 @@ static int32_t Script_BNGetNumBlocked(lua_State* L) {
     }
 
     Battlenet::Presence::BlockList blockList = BattlenetAPI::GetBlockList();
-    lua_pushnumber(L, blockList.m_accounts.m_count);
-    DebugLog("BNUI: Num Blocked is %d", blockList.m_accounts.m_count);
+    lua_pushnumber(L, blockList.m_ridBlocks.m_count);
+    DebugLog("BNUI: Num Blocked is %d", blockList.m_ridBlocks.m_count);
     return 1;
 }
 
@@ -2689,11 +2689,11 @@ static int32_t Script_BNSetSelectedBlock(lua_State* L) {
     uint32_t index = static_cast<uint32_t>(lua_tonumber(L, 1)) - 1;
     Battlenet::Presence::BlockList blockList = BattlenetAPI::GetBlockList();
 
-    if (index >= blockList.m_accounts.m_count) {
-        luaL_error(L, "Block index %d too large, only %d blocked.", index + 1, blockList.m_accounts.m_count);
+    if (index >= blockList.m_ridBlocks.m_count) {
+        luaL_error(L, "Block index %d too large, only %d blocked.", index + 1, blockList.m_ridBlocks.m_count);
     }
 
-    uint32_t presenceId = blockList.m_accounts.m_data[index];
+    uint32_t presenceId = blockList.m_ridBlocks.m_data[index];
 
     if (!presenceId) {
         SErrDisplayAppFatalMessage("", "", 0);
@@ -2714,8 +2714,8 @@ static int32_t Script_BNGetSelectedBlock(lua_State* L) {
     if (BattlenetUI::s_selectedBlock) {
         Battlenet::Presence::BlockList blockList = BattlenetAPI::GetBlockList();
 
-        for (uint32_t i = 0; i < blockList.m_accounts.m_count; i++) {
-            if (blockList.m_accounts.m_data[i] == BattlenetUI::s_selectedBlock) {
+        for (uint32_t i = 0; i < blockList.m_ridBlocks.m_count; i++) {
+            if (blockList.m_ridBlocks.m_data[i] == BattlenetUI::s_selectedBlock) {
                 lua_pushnumber(L, i + 1);
                 return 1;
             }
@@ -2741,8 +2741,8 @@ static int32_t Script_BNGetNumBlockedToons(lua_State* L) {
     }
 
     Battlenet::Presence::BlockList blockList = BattlenetAPI::GetBlockList();
-    lua_pushnumber(L, blockList.m_toons.m_count);
-    DebugLog("BNUI: Num Blocked toons is %d", blockList.m_toons.m_count);
+    lua_pushnumber(L, blockList.m_cidBlocks.m_count);
+    DebugLog("BNUI: Num Blocked toons is %d", blockList.m_cidBlocks.m_count);
     return 1;
 }
 
@@ -2760,11 +2760,11 @@ static int32_t Script_BNGetBlockedToonInfo(lua_State* L) {
     Battlenet::Presence::BlockList blockList = BattlenetAPI::GetBlockList();
     uint32_t index = static_cast<uint32_t>(lua_tonumber(L, 1) - 1.0);
 
-    if (index >= blockList.m_toons.m_count) {
+    if (index >= blockList.m_cidBlocks.m_count) {
         luaL_error(L, "Invalid Index");
     }
 
-    uint32_t presenceId = blockList.m_toons.m_data[index];
+    uint32_t presenceId = blockList.m_cidBlocks.m_data[index];
     lua_pushnumber(L, presenceId);
 
     const char* name = BattlenetAPI::GetExactNameForPresenceId(presenceId, false);
@@ -2832,11 +2832,11 @@ static int32_t Script_BNSetSelectedToonBlock(lua_State* L) {
     uint32_t index = static_cast<uint32_t>(lua_tonumber(L, 1)) - 1;
     Battlenet::Presence::BlockList blockList = BattlenetAPI::GetBlockList();
 
-    if (index >= blockList.m_toons.m_count) {
-        luaL_error(L, "Toon Block index %d too large, only %d blocked.", index + 1, blockList.m_toons.m_count);
+    if (index >= blockList.m_cidBlocks.m_count) {
+        luaL_error(L, "Toon Block index %d too large, only %d blocked.", index + 1, blockList.m_cidBlocks.m_count);
     }
 
-    uint32_t presenceId = blockList.m_toons.m_data[index];
+    uint32_t presenceId = blockList.m_cidBlocks.m_data[index];
 
     if (!presenceId) {
         SErrDisplayAppFatalMessage("", "", 0);
@@ -2857,8 +2857,8 @@ static int32_t Script_BNGetSelectedToonBlock(lua_State* L) {
     if (BattlenetUI::s_selectedToonBlock) {
         Battlenet::Presence::BlockList blockList = BattlenetAPI::GetBlockList();
 
-        for (uint32_t i = 0; i < blockList.m_toons.m_count; i++) {
-            if (blockList.m_toons.m_data[i] == BattlenetUI::s_selectedToonBlock) {
+        for (uint32_t i = 0; i < blockList.m_cidBlocks.m_count; i++) {
+            if (blockList.m_cidBlocks.m_data[i] == BattlenetUI::s_selectedToonBlock) {
                 lua_pushnumber(L, i + 1);
                 return 1;
             }
@@ -2943,8 +2943,8 @@ static int32_t Script_BNGetNumFOF(lua_State* L) {
     double presenceId = lua_tonumber(L, 1);
     Battlenet::Friends::FriendsOfFriendList& list = BattlenetUI::s_friendsOfFriend->m_data;
 
-    if (presenceId != list.m_presenceId) {
-        DebugLog("BNUI: BNGetNumFOF requested for ID %u. Current FOF ID is %u. Num FOF is %d", presenceId, list.m_presenceId, list.m_friends.m_count);
+    if (presenceId != list.m_friendId) {
+        DebugLog("BNUI: BNGetNumFOF requested for ID %u. Current FOF ID is %u. Num FOF is %d", presenceId, list.m_friendId, list.m_friends.m_count);
         luaL_error(L, "Incorrect ID");
     }
 
@@ -2982,7 +2982,7 @@ static int32_t Script_BNGetFOFInfo(lua_State* L) {
     uint32_t presenceId = static_cast<uint32_t>(lua_tonumber(L, 1));
     Battlenet::Friends::FriendsOfFriendList& list = BattlenetUI::s_friendsOfFriend->m_data;
 
-    if (presenceId != list.m_presenceId) {
+    if (presenceId != list.m_friendId) {
         luaL_error(L, "Incorrect ID");
     }
 
@@ -3032,7 +3032,7 @@ static int32_t Script_BNGetFOFInfo(lua_State* L) {
     const char* surname = "none";
     Battlenet::Presence::FieldVal name = BattlenetAPI::GetPresenceValue(friendId, BattlenetUI::s_presenceCallbacks[BN_PRESENCE_ACCOUNT_NAME].m_field);
 
-    if (name.tag == Battlenet::Presence::FIELDVAL_ACCOUNT_NAME) {
+    if (name.tag == Battlenet::Presence::FIELDVAL_ACCOUNT_NAMEVAL) {
         givenName = name.m_accountName.m_givenName.m_data;
         surname = name.m_accountName.m_surname.m_data;
         lua_pushstring(L, givenName);
@@ -3264,7 +3264,7 @@ static int32_t Script_BNGetFriendToonInfo(lua_State* L) {
     for (i = 0; i < numToons; i++) {
         Battlenet::Presence::FieldVal value = BattlenetAPI::GetPresenceValue(BattlenetAPI::GetToon(presenceId, i), BattlenetUI::s_presenceCallbacks[BN_PRESENCE_ONLINE].m_field);
 
-        if (value.tag == Battlenet::Presence::FIELDVAL_UNKNOWN_1 && value.Get<Battlenet::Presence::FIELDVAL_UNKNOWN_1, bool>()) {
+        if (value.tag == Battlenet::Presence::FIELDVAL_U8VAL && value.Get<Battlenet::Presence::FIELDVAL_U8VAL, bool>()) {
             if (online == toonIndex) {
                 break;
             }
@@ -3318,7 +3318,7 @@ static int32_t Script_BNSendWhisper(lua_State* L) {
 
             Battlenet::Presence::FieldVal toon = BattlenetAPI::GetPresenceValue(static_cast<uint32_t>(presenceId), BattlenetUI::s_presenceCallbacks[BN_PRESENCE_TOON_NAME].m_field);
 
-            if (toon.tag == Battlenet::Presence::FIELDVAL_TOON_NAME) {
+            if (toon.tag == Battlenet::Presence::FIELDVAL_TOON_FULL_NAMEVAL) {
                 BattlenetAPI::SendChatWhisper(static_cast<uint32_t>(presenceId), message);
                 return 0;
             }
@@ -3355,14 +3355,14 @@ static int32_t Script_BNGetConversationMemberInfo(lua_State* L) {
 
     Battlenet::Chat::MemberList members = BattlenetAPI::GetChatMemberList(channel);
 
-    if (index >= members.m_members.m_count) {
+    if (index >= members.m_list.m_count) {
         luaL_error(L, "Invalid Index");
     }
 
-    lua_pushnumber(L, BattlenetAPI::GetAccountPresenceId(members.m_members[static_cast<uint32_t>(indexNumber - 1)]));
-    lua_pushnumber(L, members.m_members[index]);
+    lua_pushnumber(L, BattlenetAPI::GetAccountPresenceId(members.m_list[static_cast<uint32_t>(indexNumber - 1)]));
+    lua_pushnumber(L, members.m_list[index]);
 
-    const char* name = BattlenetUI::GetNameForPresenceIdHelper(members.m_members[index]);
+    const char* name = BattlenetUI::GetNameForPresenceIdHelper(members.m_list[index]);
     lua_pushstring(L, name);
     DebugLog("BNUI: ConversationMemberInfo name: %s", name);
 
@@ -3395,9 +3395,9 @@ static int32_t Script_BNListConversation(lua_State* L) {
             char text[256];
             bool started = false;
 
-            for (uint32_t i = 0; i < members.m_members.m_count; i++) {
+            for (uint32_t i = 0; i < members.m_list.m_count; i++) {
                 if (started) {
-                    const char* name = BattlenetUI::GetNameForPresenceIdHelper(members.m_members.m_data[i]);
+                    const char* name = BattlenetUI::GetNameForPresenceIdHelper(members.m_list.m_data[i]);
 
                     if (SStrLen(name) + delimiterLength + SStrLen(text) < 256) {
                         SStrPrintf(text, sizeof(text), "%s%s%s", text, delimiter, name);
@@ -3407,7 +3407,7 @@ static int32_t Script_BNListConversation(lua_State* L) {
                         SStrCopyUTF8(text, name, sizeof(text), sizeof(text));
                     }
                 } else {
-                    SStrCopyUTF8(text, BattlenetUI::GetNameForPresenceIdHelper(members.m_members.m_data[i]), sizeof(text), sizeof(text));
+                    SStrCopyUTF8(text, BattlenetUI::GetNameForPresenceIdHelper(members.m_list.m_data[i]), sizeof(text), sizeof(text));
                     started = true;
                 }
             }
@@ -3435,11 +3435,11 @@ static int32_t Script_BNGetBlockedInfo(lua_State* L) {
     Battlenet::Presence::BlockList blockList = BattlenetAPI::GetBlockList();
     uint32_t index = static_cast<uint32_t>(lua_tonumber(L, 1) - 1.0);
 
-    if (index >= blockList.m_accounts.m_count) {
+    if (index >= blockList.m_ridBlocks.m_count) {
         luaL_error(L, "Invalid Index");
     }
 
-    uint32_t presenceId = blockList.m_accounts.m_data[index];
+    uint32_t presenceId = blockList.m_ridBlocks.m_data[index];
     lua_pushnumber(L, presenceId);
 
     const char* name = BattlenetUI::GetNameForPresenceIdHelper(presenceId);

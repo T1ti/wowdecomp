@@ -574,15 +574,15 @@ void BattlenetLogin::HandleUpdateInvoke(const Battlenet::Event::Update::Invoke* 
     this->m_patchInstructionLock.Enter();
 
     PatchInstruction* instruction = this->m_patchInstructions.New();
-    SStrCopy(instruction->m_patch, invoke->m_patch.m_data, sizeof(instruction->m_patch));
+    SStrCopy(instruction->m_patch, invoke->m_patch.m_instructions.m_data, sizeof(instruction->m_patch));
 
-    invoke->m_program.ToString(program, sizeof(program));
-    invoke->m_component.ToString(component, sizeof(component));
+    invoke->m_patch.m_programId.ToString(program, sizeof(program));
+    invoke->m_patch.m_component.ToString(component, sizeof(component));
     BattlenetLogin::LogConnectionStatus("program=%s component=%s patch=%s", program, component, instruction->m_patch);
 
     this->m_patchInstructionLock.Leave();
 
-    if (!invoke->unk_010C) {
+    if (!invoke->m_more) {
         SStrCopy(this->m_fileName, "Patch", sizeof(this->m_fileName));
         this->m_fileSize = 0;
         this->m_loginResponse->UpdateLoginStatus(LOGIN_STATE_DOWNLOADFILE, LOGIN_OK, nullptr, 0);
@@ -648,8 +648,8 @@ void BattlenetLogin::JoinRealm(uint32_t region, uint32_t battlegroup, uint32_t i
     if (region || battlegroup || id) {
         join->exists = true;
         join->m_value.m_region = region;
-        join->m_value.m_battlegroup = battlegroup;
-        join->m_value.m_id = id;
+        join->m_value.m_site = battlegroup;
+        join->m_value.m_realm = id;
     } else {
         join->exists = false;
     }
@@ -667,10 +667,10 @@ void BattlenetLogin::GetLogonMethod() {
     Battlenet::Event::Creep::Invoke invoke;
     Battlenet::Authentication::Request* authentication = invoke.Set<0, Battlenet::Authentication::Request>();
     Battlenet::Authentication::ModuleMessage* message = authentication->Set<2, Battlenet::Authentication::ModuleMessage>();
-    message->m_moduleId = this->m_moduleId;
-    message->m_name = Battlenet::Event::AuthModule::RequestPassword;
+    message->m_token = this->m_moduleId;
+    message->m_function = Battlenet::Event::AuthModule::RequestPassword;
 
-    Battlenet::Authentication::ModuleParam* param = message->m_params.New();
+    Battlenet::Authentication::ModuleParam* param = message->m_parameters.New();
     *param->Set<0, BSN::String<256>>() = this->m_password;
 
     memset(this->m_password, 0, SStrLen(this->m_password));
@@ -715,8 +715,8 @@ Battlenet::TumorManager* BattlenetLogin::CreateTumorManager() {
 
     settings.m_program = BSN::FourCC("WoW");
     settings.m_platform = BSN::FourCC("Win");
-    settings.m_locale.m_value = SFile::s_locale;
-    settings.m_systemLocale.m_value = SFile::s_locale;
+    settings.m_productLocale.m_value = SFile::s_locale;
+    settings.m_textLocale.m_value = SFile::s_locale;
 
     BattlenetLogin::LogConnectionStatus("Login program=%s platform=%s locale=%s", "WoW", "Win", s_localeCode);
 
@@ -725,47 +725,47 @@ Battlenet::TumorManager* BattlenetLogin::CreateTumorManager() {
         SStrCopy(BattlenetLogin::s_monolithicPlatform, "Win", sizeof(BattlenetLogin::s_monolithicPlatform));
         SStrCopy(&BattlenetLogin::s_monolithicPlatform[1], &s_localeCode[1], 4);
 
-        Battlenet::Authentication::Component* component = settings.m_components.New();
-        component->m_program = BSN::FourCC(program);
-        component->m_platform = BSN::FourCC(BattlenetLogin::s_monolithicPlatform);
+        Battlenet::Authentication::Component* component = settings.m_versions.New();
+        component->m_programId = BSN::FourCC(program);
+        component->m_component = BSN::FourCC(BattlenetLogin::s_monolithicPlatform);
         component->m_version = GAME_BUILD;
     } else {
-        Battlenet::Authentication::Component* component = settings.m_components.New();
-        component->m_program = BSN::FourCC(program);
-        component->m_platform = BSN::FourCC("Win");
+        Battlenet::Authentication::Component* component = settings.m_versions.New();
+        component->m_programId = BSN::FourCC(program);
+        component->m_component = BSN::FourCC("Win");
         component->m_version = GAME_BUILD;
 
-        component = settings.m_components.New();
-        component->m_program = BSN::FourCC("WoW");
-        component->m_platform = BSN::FourCC("base");
+        component = settings.m_versions.New();
+        component->m_programId = BSN::FourCC("WoW");
+        component->m_component = BSN::FourCC("base");
         component->m_version = GetWowDataVersion();
 
         uint32_t localeCount = 0;
 
         for (int32_t i = 0; i < NUM_DB_LOCALES; i++) {
             if (g_hasIsoLocale[i]) {
-                component = settings.m_components.New();
-                component->m_program = BSN::FourCC("WoW");
+                component = settings.m_versions.New();
+                component->m_programId = BSN::FourCC("WoW");
 
                 const char* locale = g_localeNames[i];
-                component->m_platform = BSN::FourCC(locale);
+                component->m_component = BSN::FourCC(locale);
                 localeCount++;
                 component->m_version = GetWowLangVersion(locale);
             }
         }
 
         if (!localeCount) {
-            component = settings.m_components.New();
-            component->m_program = BSN::FourCC("WoW");
+            component = settings.m_versions.New();
+            component->m_programId = BSN::FourCC("WoW");
 
             const char* locale = s_iniLocaleNames[s_locale];
-            component->m_platform = BSN::FourCC(locale);
+            component->m_component = BSN::FourCC(locale);
             component->m_version = GetWowLangVersion(locale);
         }
 
-        component = settings.m_components.New();
-        component->m_program = BSN::FourCC("Tool");
-        component->m_platform = BSN::FourCC("Win");
+        component = settings.m_versions.New();
+        component->m_programId = BSN::FourCC("Tool");
+        component->m_component = BSN::FourCC("Win");
 
         uint32_t launcherVersion = 0;
         Blizzard::Version::FileVersion version;
@@ -781,13 +781,13 @@ Battlenet::TumorManager* BattlenetLogin::CreateTumorManager() {
     this->m_patchInstructions.Clear();
     this->m_patchInstructionLock.Leave();
 
-    for (uint32_t i = 0; i < settings.m_components.m_count; i++) {
+    for (uint32_t i = 0; i < settings.m_versions.m_count; i++) {
         char componentProgram[5];
         char componentPlatform[5];
 
-        Battlenet::Authentication::Component& component = settings.m_components[i];
-        component.m_program.ToString(componentProgram, sizeof(componentProgram));
-        component.m_platform.ToString(componentPlatform, sizeof(componentPlatform));
+        Battlenet::Authentication::Component& component = settings.m_versions[i];
+        component.m_programId.ToString(componentProgram, sizeof(componentProgram));
+        component.m_component.ToString(componentPlatform, sizeof(componentPlatform));
         BattlenetLogin::LogConnectionStatus("Component %s.%s.%d", componentProgram, componentPlatform, component.m_version);
     }
 
@@ -816,10 +816,10 @@ void BattlenetLogin::EnterPIN(int32_t count, uint8_t* digits) {
     Battlenet::Event::Creep::Invoke invoke;
     Battlenet::Authentication::Request* authentication = invoke.Set<0, Battlenet::Authentication::Request>();
     Battlenet::Authentication::ModuleMessage* message = authentication->Set<2, Battlenet::Authentication::ModuleMessage>();
-    message->m_moduleId = this->m_moduleId;
-    message->m_name = Battlenet::Event::AuthModule::RequestVirtualKeypadPIN;
+    message->m_token = this->m_moduleId;
+    message->m_function = Battlenet::Event::AuthModule::RequestVirtualKeypadPIN;
 
-    Battlenet::Authentication::ModuleParam* param = message->m_params.New();
+    Battlenet::Authentication::ModuleParam* param = message->m_parameters.New();
     *param->Set<0, BSN::String<256>>() = pin;
 
     SendCreepEvent(invoke);
@@ -833,10 +833,10 @@ void BattlenetLogin::EnterMatrix(uint8_t value) {
     Battlenet::Event::Creep::Invoke invoke;
     Battlenet::Authentication::Request* authentication = invoke.Set<0, Battlenet::Authentication::Request>();
     Battlenet::Authentication::ModuleMessage* message = authentication->Set<2, Battlenet::Authentication::ModuleMessage>();
-    message->m_moduleId = this->m_moduleId;
-    message->m_name = Battlenet::Event::AuthModule::EnterMatrixCard;
+    message->m_token = this->m_moduleId;
+    message->m_function = Battlenet::Event::AuthModule::EnterMatrixCard;
 
-    Battlenet::Authentication::ModuleParam* param = message->m_params.New();
+    Battlenet::Authentication::ModuleParam* param = message->m_parameters.New();
     *param->Set<1, uint32_t>() = value;
 
     SendCreepEvent(invoke);
@@ -850,8 +850,8 @@ void BattlenetLogin::RevertMatrix() {
     Battlenet::Event::Creep::Invoke invoke;
     Battlenet::Authentication::Request* authentication = invoke.Set<0, Battlenet::Authentication::Request>();
     Battlenet::Authentication::ModuleMessage* message = authentication->Set<2, Battlenet::Authentication::ModuleMessage>();
-    message->m_moduleId = this->m_moduleId;
-    message->m_name = Battlenet::Event::AuthModule::RevertMatrixCard;
+    message->m_token = this->m_moduleId;
+    message->m_function = Battlenet::Event::AuthModule::RevertMatrixCard;
 
     SendCreepEvent(invoke);
 }
@@ -864,8 +864,8 @@ void BattlenetLogin::CommitMatrix() {
     Battlenet::Event::Creep::Invoke invoke;
     Battlenet::Authentication::Request* authentication = invoke.Set<0, Battlenet::Authentication::Request>();
     Battlenet::Authentication::ModuleMessage* message = authentication->Set<2, Battlenet::Authentication::ModuleMessage>();
-    message->m_moduleId = this->m_moduleId;
-    message->m_name = Battlenet::Event::AuthModule::CommitMatrixCard;
+    message->m_token = this->m_moduleId;
+    message->m_function = Battlenet::Event::AuthModule::CommitMatrixCard;
 
     SendCreepEvent(invoke);
 }
@@ -880,8 +880,8 @@ void BattlenetLogin::FinalizeMatrix() {
     Battlenet::Event::Creep::Invoke invoke;
     Battlenet::Authentication::Request* authentication = invoke.Set<0, Battlenet::Authentication::Request>();
     Battlenet::Authentication::ModuleMessage* message = authentication->Set<2, Battlenet::Authentication::ModuleMessage>();
-    message->m_moduleId = this->m_moduleId;
-    message->m_name = Battlenet::Event::AuthModule::FinalizeMatrixCard;
+    message->m_token = this->m_moduleId;
+    message->m_function = Battlenet::Event::AuthModule::FinalizeMatrixCard;
 
     SendCreepEvent(invoke);
 }
@@ -896,10 +896,10 @@ void BattlenetLogin::EnterToken(const char* token) {
     Battlenet::Event::Creep::Invoke invoke;
     Battlenet::Authentication::Request* authentication = invoke.Set<0, Battlenet::Authentication::Request>();
     Battlenet::Authentication::ModuleMessage* message = authentication->Set<2, Battlenet::Authentication::ModuleMessage>();
-    message->m_moduleId = this->m_moduleId;
-    message->m_name = Battlenet::Event::AuthModule::RequestToken;
+    message->m_token = this->m_moduleId;
+    message->m_function = Battlenet::Event::AuthModule::RequestToken;
 
-    Battlenet::Authentication::ModuleParam* param = message->m_params.New();
+    Battlenet::Authentication::ModuleParam* param = message->m_parameters.New();
     *param->Set<0, BSN::String<256>>() = token;
 
     SendCreepEvent(invoke);
@@ -911,7 +911,7 @@ void BattlenetLogin::SendSurveyInfoToModule() {
     Battlenet::Event::Creep::Invoke invoke;
     Battlenet::Authentication::Request* authentication = invoke.Set<0, Battlenet::Authentication::Request>();
     Battlenet::Authentication::ModuleMessage* message = authentication->Set<2, Battlenet::Authentication::ModuleMessage>();
-    message->m_moduleId = this->m_moduleId;
+    message->m_token = this->m_moduleId;
 
     SErrDisplayAppFatalMessage("", "", 0);
 }
@@ -926,15 +926,15 @@ bool BattlenetLogin::SetGameAccount(uint32_t index) {
     Battlenet::Event::Creep::Invoke invoke;
     Battlenet::Authentication::Request* authentication = invoke.Set<0, Battlenet::Authentication::Request>();
     Battlenet::Authentication::ModuleMessage* message = authentication->Set<2, Battlenet::Authentication::ModuleMessage>();
-    message->m_moduleId = this->m_moduleId;
-    message->m_name = Battlenet::Event::AuthModule::RequestGameAccount;
+    message->m_token = this->m_moduleId;
+    message->m_function = Battlenet::Event::AuthModule::RequestGameAccount;
 
     GameAccount& account = this->m_gameAccounts.m_data[index];
 
-    Battlenet::Authentication::ModuleParam* param = message->m_params.New();
+    Battlenet::Authentication::ModuleParam* param = message->m_parameters.New();
     *param->Set<1, uint32_t>() = account.m_region;
 
-    param = message->m_params.New();
+    param = message->m_parameters.New();
     *param->Set<0, BSN::String<256>>() = account.m_name;
 
     SendCreepEvent(invoke);
@@ -1079,7 +1079,7 @@ void BattlenetLogin::UpdateRealmListData(uint32_t region, uint32_t battlegroup, 
     }
 
     realm->type = info->m_type;
-    realm->otherFlags = info->m_otherFlags;
+    realm->otherFlags = info->m_stateFlags;
     realm->flags = flags;
     SStrCopy(realm->realmName, info->m_name.m_data, sizeof(realm->realmName));
     SStrCopy(realm->realmAddress, "0.0.0.0", sizeof(realm->realmAddress));
@@ -1090,7 +1090,7 @@ void BattlenetLogin::UpdateRealmListData(uint32_t region, uint32_t battlegroup, 
     realm->battlegroupId = battlegroup;
     realm->realmId = id;
 
-    if (!info->m_build.exists) {
+    if (!info->m_privilegedData.exists) {
         realm->build = 0;
         realm->versionMajor = 0;
         realm->versionMinor = 0;
@@ -1100,10 +1100,10 @@ void BattlenetLogin::UpdateRealmListData(uint32_t region, uint32_t battlegroup, 
         return;
     }
 
-    realm->build = info->m_build.Get().m_build;
-    realm->versionMajor = SStrToInt(info->m_build.Get().m_version.m_data);
+    realm->build = info->m_privilegedData.Get().m_configId;
+    realm->versionMajor = SStrToInt(info->m_privilegedData.Get().m_version.m_data);
 
-    const char* cursor = SStrChr(info->m_build.Get().m_version.m_data, '.');
+    const char* cursor = SStrChr(info->m_privilegedData.Get().m_version.m_data, '.');
 
     if (cursor) {
         cursor++;
@@ -1122,7 +1122,7 @@ void BattlenetLogin::UpdateRealmListData(uint32_t region, uint32_t battlegroup, 
         }
     }
 
-    const Battlenet::IP4::AddressPort& address = info->m_build.Get().m_address;
+    const Battlenet::IP4::AddressPort& address = info->m_privilegedData.Get().m_address;
     SStrPrintf(realm->realmAddress, sizeof(realm->realmAddress), "%u.%u.%u.%u:%u", address.m_address[0], address.m_address[1], address.m_address[2], address.m_address[3], address.m_port[1] + (address.m_port[0] << 8));
 
     this->m_realmLock.Leave();
@@ -1139,7 +1139,7 @@ void BattlenetLogin::GetRealmList() {
         Battlenet::Event::Creep::Invoke invoke;
         Battlenet::Realm::Request* request = invoke.Set<6, Battlenet::Realm::Request>();
         Battlenet::Realm::ListRequest* list = request->Set<0, Battlenet::Realm::ListRequest>();
-        list->m_subscribe = true;
+        list->m_on = true;
         list->unk_0004 = 0;
         list->unk_0008 = 0;
 
@@ -1339,42 +1339,42 @@ void BattlenetLogin::HandleInvoke(const Battlenet::Event::Larva::Invoke* invoke)
         if (invoke->m_authentication.tag == 0) {
             const Battlenet::Authentication::ModuleRequest& request = invoke->Get<0, Battlenet::Authentication::Response>().Get<0, Battlenet::Authentication::ModuleRequest>();
 
-            if (!SStrCmpI(request.m_name.m_data, Battlenet::Event::AuthModule::RequestPassword.m_data, STORM_MAX_STR)) {
-                this->m_moduleId = request.m_moduleId;
+            if (!SStrCmpI(request.m_function.m_data, Battlenet::Event::AuthModule::RequestPassword.m_data, STORM_MAX_STR)) {
+                this->m_moduleId = request.m_token;
                 this->GetLogonMethod();
-            } else if (!SStrCmpI(request.m_name.m_data, Battlenet::Event::AuthModule::RequestToken.m_data, STORM_MAX_STR)) {
-                this->m_moduleId = request.m_moduleId;
-                this->SetTokenInfo(true, request.m_params[0].Get<1, uint32_t>());
-            } else if (!SStrCmpI(request.m_name.m_data, Battlenet::Event::AuthModule::RequestMatrixCard.m_data, STORM_MAX_STR)) {
-                this->m_moduleId = request.m_moduleId;
-                const char* challenges = request.m_params[1].Get<0, BSN::String<256>>().m_data;
-                const char* info = request.m_params[0].Get<0, BSN::String<256>>().m_data;
+            } else if (!SStrCmpI(request.m_function.m_data, Battlenet::Event::AuthModule::RequestToken.m_data, STORM_MAX_STR)) {
+                this->m_moduleId = request.m_token;
+                this->SetTokenInfo(true, request.m_parameters[0].Get<1, uint32_t>());
+            } else if (!SStrCmpI(request.m_function.m_data, Battlenet::Event::AuthModule::RequestMatrixCard.m_data, STORM_MAX_STR)) {
+                this->m_moduleId = request.m_token;
+                const char* challenges = request.m_parameters[1].Get<0, BSN::String<256>>().m_data;
+                const char* info = request.m_parameters[0].Get<0, BSN::String<256>>().m_data;
                 this->SetAuthModuleMatrixInfo(info, challenges);
-            } else if (!SStrCmpI(request.m_name.m_data, Battlenet::Event::AuthModule::RequestVirtualKeypadPIN.m_data, STORM_MAX_STR)) {
-                this->m_moduleId = request.m_moduleId;
-                this->SetAuthModulePinInfo(request.m_params[0].Get<0, BSN::String<256>>().m_data);
-            } else if (!SStrCmpI(request.m_name.m_data, Battlenet::Event::AuthModule::ClearGameAccounts.m_data, STORM_MAX_STR)) {
-                this->m_moduleId = request.m_moduleId;
+            } else if (!SStrCmpI(request.m_function.m_data, Battlenet::Event::AuthModule::RequestVirtualKeypadPIN.m_data, STORM_MAX_STR)) {
+                this->m_moduleId = request.m_token;
+                this->SetAuthModulePinInfo(request.m_parameters[0].Get<0, BSN::String<256>>().m_data);
+            } else if (!SStrCmpI(request.m_function.m_data, Battlenet::Event::AuthModule::ClearGameAccounts.m_data, STORM_MAX_STR)) {
+                this->m_moduleId = request.m_token;
                 this->m_gameAccountLock.Enter();
                 this->m_gameAccounts.Clear();
                 this->m_gameAccountLock.Leave();
-            } else if (!SStrCmpI(request.m_name.m_data, Battlenet::Event::AuthModule::AddGameAccount.m_data, STORM_MAX_STR)) {
-                this->m_moduleId = request.m_moduleId;
+            } else if (!SStrCmpI(request.m_function.m_data, Battlenet::Event::AuthModule::AddGameAccount.m_data, STORM_MAX_STR)) {
+                this->m_moduleId = request.m_token;
                 this->m_gameAccountLock.Enter();
 
                 GameAccount* account = this->m_gameAccounts.New();
-                account->m_region = request.m_params[0].Get<1, uint32_t>();
-                SStrCopy(account->m_name, request.m_params[1].Get<0, BSN::String<256>>().m_data, sizeof(account->m_name));
+                account->m_region = request.m_parameters[0].Get<1, uint32_t>();
+                SStrCopy(account->m_name, request.m_parameters[1].Get<0, BSN::String<256>>().m_data, sizeof(account->m_name));
 
                 this->m_gameAccountLock.Leave();
-            } else if (!SStrCmpI(request.m_name.m_data, Battlenet::Event::AuthModule::RequestGameAccount.m_data, STORM_MAX_STR)) {
-                this->m_moduleId = request.m_moduleId;
+            } else if (!SStrCmpI(request.m_function.m_data, Battlenet::Event::AuthModule::RequestGameAccount.m_data, STORM_MAX_STR)) {
+                this->m_moduleId = request.m_token;
                 this->QueueEvent(BN_EVENT_GAME_ACCOUNTS_UPDATED, nullptr, 0);
-            } else if (!SStrCmpI(request.m_name.m_data, Battlenet::Event::AuthModule::RequestSurveyInfo.m_data, STORM_MAX_STR)) {
-                this->m_moduleId = request.m_moduleId;
+            } else if (!SStrCmpI(request.m_function.m_data, Battlenet::Event::AuthModule::RequestSurveyInfo.m_data, STORM_MAX_STR)) {
+                this->m_moduleId = request.m_token;
                 this->QueueEvent(BN_EVENT_SEND_SURVEY_INFO, nullptr, 0);
-            } else if (!SStrCmpI(request.m_name.m_data, Battlenet::Event::AuthModule::ShowSurveyDialog.m_data, STORM_MAX_STR)) {
-                this->m_moduleId = request.m_moduleId;
+            } else if (!SStrCmpI(request.m_function.m_data, Battlenet::Event::AuthModule::ShowSurveyDialog.m_data, STORM_MAX_STR)) {
+                this->m_moduleId = request.m_token;
                 this->QueueEvent(BN_EVENT_SHOW_SURVEY, nullptr, 0);
             }
         } else if (invoke->m_authentication.tag == 1) {
@@ -1382,9 +1382,9 @@ void BattlenetLogin::HandleInvoke(const Battlenet::Event::Larva::Invoke* invoke)
                 this->m_application->LogLevel("Ignoring Authentication Success invoke while in Service::RECOVERED state.", 4);
             } else {
                 const Battlenet::Authentication::Complete& complete = invoke->Get<0, Battlenet::Authentication::Response>().Get<1, Battlenet::Authentication::Complete>();
-                SStrCopy(this->m_username, complete.m_accountName.m_data, STORM_MAX_STR);
-                this->m_accountFlags = complete.m_accountFlags;
-                this->m_accountFlags2 = complete.m_accountFlags2;
+                SStrCopy(this->m_username, complete.m_gameAccountName.m_data, STORM_MAX_STR);
+                this->m_accountFlags = complete.m_gameAccountFlags;
+                this->m_accountFlags2 = complete.m_gameAccountFlagsHigh;
                 this->LogonResultBN(BattlenetLogin::LOGON_RESULT::LOGON_RESULT_SUCCESS);
             }
         } else if (invoke->m_authentication.tag == 2 && this->m_serviceState != SERVICE_STATE::SERVICE_STATE_INTERRUPTED) {
@@ -1435,14 +1435,14 @@ void BattlenetLogin::HandleInvoke(const Battlenet::Event::Larva::Invoke* invoke)
         }
     } else if (invoke->tag == 9) {
         if (invoke->m_realm.tag == 0) {
-            int32_t tag = invoke->Get<9, Battlenet::Realm::Response>().Get<0, Battlenet::Realm::Update>().m_info.tag;
+            int32_t tag = invoke->Get<9, Battlenet::Realm::Response>().Get<0, Battlenet::Realm::Update>().m_result.tag;
 
             if (tag == 0) {
                 const Battlenet::Realm::Update& update = invoke->Get<9, Battlenet::Realm::Response>().Get<0, Battlenet::Realm::Update>();
-                this->UpdateRealmListData(update.m_region, update.m_battlegroup, update.m_id, &update.m_info.Get<0, Battlenet::Realm::Info>(), update.m_info.Get<0, Battlenet::Realm::Info>().m_flags, false);
+                this->UpdateRealmListData(update.m_id.m_region, update.m_id.m_site, update.m_id.m_realm, &update.m_result.Get<0, Battlenet::Realm::Info>(), update.m_result.Get<0, Battlenet::Realm::Info>().m_infoFlags, false);
             } else if (tag == 1) {
                 const Battlenet::Realm::Update& update = invoke->Get<9, Battlenet::Realm::Response>().Get<0, Battlenet::Realm::Update>();
-                this->UpdateRealmListData(update.m_region, update.m_battlegroup, update.m_id, nullptr, 0, true);
+                this->UpdateRealmListData(update.m_id.m_region, update.m_id.m_site, update.m_id.m_realm, nullptr, 0, true);
             }
         } else if (invoke->m_realm.tag == 1) {
             int32_t tag = invoke->Get<9, Battlenet::Realm::Response>().Get<1, Battlenet::Realm::List>().tag;
@@ -1464,9 +1464,9 @@ void BattlenetLogin::HandleInvoke(const Battlenet::Event::Larva::Invoke* invoke)
                 if (this->m_realmCharacterCounts) {
                     for (uint32_t i = 0; i < this->m_realmCharacterCountCount; i++) {
                         const Battlenet::Realm::CharacterCount& characterCount = invoke->Get<9, Battlenet::Realm::Response>().Get<1, Battlenet::Realm::List>().Get<0, BSN::Array<Battlenet::Realm::CharacterCount, 64>>()[i];
-                        this->m_realmCharacterCounts[i].m_region = characterCount.m_region;
-                        this->m_realmCharacterCounts[i].m_battlegroup = characterCount.m_battlegroup;
-                        this->m_realmCharacterCounts[i].m_id = characterCount.m_id;
+                        this->m_realmCharacterCounts[i].m_region = characterCount.m_id.m_region;
+                        this->m_realmCharacterCounts[i].m_battlegroup = characterCount.m_id.m_site;
+                        this->m_realmCharacterCounts[i].m_id = characterCount.m_id.m_realm;
                         this->m_realmCharacterCounts[i].m_count = characterCount.m_count;
                     }
                 }
@@ -1646,8 +1646,8 @@ void BattlenetLogin::Update() {
             Battlenet::Event::Creep::Invoke invoke;
             Battlenet::Authentication::Request* authentication = invoke.Set<0, Battlenet::Authentication::Request>();
             Battlenet::Authentication::ModuleMessage* message = authentication->Set<2, Battlenet::Authentication::ModuleMessage>();
-            message->m_moduleId = this->m_moduleId;
-            message->m_name = Battlenet::Event::AuthModule::SurveyDialogComplete;
+            message->m_token = this->m_moduleId;
+            message->m_function = Battlenet::Event::AuthModule::SurveyDialogComplete;
             g_tumorManager->SendEvent<Battlenet::Event::Creep::Invoke, Protocol>(Battlenet::Event::CREEP, invoke);
         }
     }

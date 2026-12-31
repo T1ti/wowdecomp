@@ -10,8 +10,8 @@
 namespace Battlenet {
 namespace Authentication {
 struct Component {
-    /* 0000 */ BSN::FourCC m_program;
-    /* 0004 */ BSN::FourCC m_platform;
+    /* 0000 */ BSN::FourCC m_programId;
+    /* 0004 */ BSN::FourCC m_component;
     /* 0008 */ uint32_t m_version;
 };
 
@@ -20,9 +20,9 @@ struct Settings {
     /* 0004 */ uint8_t m_seed[1024];
     /* 0404 */ BSN::FourCC m_program;
     /* 0408 */ BSN::FourCC m_platform;
-    /* 040C */ BSN::FourCC m_locale;
-    /* 0410 */ BSN::FourCC m_systemLocale;
-    /* 0414 */ BSN::Array<Component, 63> m_components;
+    /* 040C */ BSN::FourCC m_productLocale;
+    /* 0410 */ BSN::FourCC m_textLocale;
+    /* 0414 */ BSN::Array<Component, 63> m_versions;
 
     Settings();
 };
@@ -38,22 +38,22 @@ struct ModuleParam : public BSN::Choice {
 };
 
 struct ModuleMessage {
-    /* 0000 */ uint32_t m_moduleId;
-    /* 0004 */ BSN::AsciiString<63> m_name;
-    /* 0048 */ BSN::Array<ModuleParam, 4> m_params;
+    /* 0000 */ uint32_t m_token;
+    /* 0004 */ BSN::AsciiString<63> m_function;
+    /* 0048 */ BSN::Array<ModuleParam, 4> m_parameters;
 };
 
 struct ModuleRequest {
-    /* 0000 */ BSN::AsciiString<63> m_name;
-    /* 0044 */ uint32_t m_moduleId;
-    /* 0048 */ BSN::Array<ModuleParam, 4> m_params;
+    /* 0000 */ BSN::AsciiString<63> m_function;
+    /* 0044 */ uint32_t m_token;
+    /* 0048 */ BSN::Array<ModuleParam, 4> m_parameters;
 };
 
 struct Complete {
     /* 0000 */ uint8_t unused_0000[284];
-    /* 011C */ BSN::AsciiString<39> m_accountName;
-    /* 0148 */ uint32_t m_accountFlags;
-    /* 014C */ uint32_t m_accountFlags2;
+    /* 011C */ BSN::AsciiString<39> m_gameAccountName;
+    /* 0148 */ uint32_t m_gameAccountFlags;     // low and high words of the protocol's u64
+    /* 014C */ uint32_t m_gameAccountFlagsHigh; // (name inferred)
 };
 
 struct Failure {
@@ -96,31 +96,29 @@ struct State : public BSN::Choice {
 namespace Realm {
 struct Address {
     /* 0000 */ uint8_t m_region;
-    /* 0001 */ uint8_t m_battlegroup;
-    /* 0004 */ uint32_t m_id;
+    /* 0001 */ uint8_t m_site;
+    /* 0004 */ uint32_t m_realm;
 };
 
 struct CharacterCount {
-    /* 0000 */ uint8_t m_region;
-    /* 0001 */ uint8_t m_battlegroup;
-    /* 0004 */ uint32_t m_id;
+    /* 0000 */ Address m_id;
     /* 0008 */ uint16_t m_count;
 };
 
 struct Build {
     /* 0000 */ BSN::AsciiString<23> m_version;
-    /* 001C */ uint32_t m_build;
+    /* 001C */ uint32_t m_configId;
     /* 0020 */ IP4::AddressPort m_address;
 };
 
 struct Info {
-    /* 0000 */ uint8_t m_flags;
+    /* 0000 */ uint8_t m_infoFlags;
     /* 0004 */ BSN::String<255> m_name;
     /* 040C */ uint32_t m_type;
     /* 0410 */ uint32_t m_category;
-    /* 0414 */ uint32_t m_otherFlags;
+    /* 0414 */ uint32_t m_stateFlags;
     /* 0418 */ float m_population;
-    /* 041C */ BSN::Optional<Build> m_build;
+    /* 041C */ BSN::Optional<Build> m_privilegedData;
 };
 
 struct InfoUpdate : public BSN::Choice {
@@ -133,14 +131,12 @@ struct InfoUpdate : public BSN::Choice {
 };
 
 struct Update {
-    /* 0000 */ uint8_t m_region;
-    /* 0001 */ uint8_t m_battlegroup;
-    /* 0004 */ uint32_t m_id;
-    /* 0008 */ InfoUpdate m_info;
+    /* 0000 */ Address m_id;
+    /* 0008 */ InfoUpdate m_result;
 };
 
 struct ListRequest {
-    /* 0000 */ bool m_subscribe;
+    /* 0000 */ bool m_on;
     /* 0004 */ uint32_t unk_0004;
     /* 0008 */ uint32_t unk_0008;
 };
@@ -172,7 +168,7 @@ struct JoinInfo {
 struct JoinResponse : public BSN::Choice {
     union {
         /* 0004 */ JoinInfo m_info;
-        /* 0004 */ uint32_t m_error;
+        /* 0004 */ uint32_t m_reasonCode;
         /* 0004 */ uint8_t m_value[0x30];
     };
 
@@ -206,7 +202,7 @@ struct FullName {
     static void SetDefault_name(BSN::String<25>& value);
 
     /* 0000 */ uint8_t m_region;
-    /* 0004 */ BSN::FourCC m_program;
+    /* 0004 */ BSN::FourCC m_programId;
     /* 0008 */ uint32_t m_realm;
     /* 000C */ BSN::String<25> m_name;
 };
@@ -218,17 +214,16 @@ struct AccountName {
     /* 008C */ BSN::String<32> m_surname;
 };
 
-// FieldVal choice tags, named after the union member each one selects
-// (inferred names).
+// FieldVal choice tags, after the protocol's choice field names.
 enum FIELDVAL_TAG : int32_t {
     FIELDVAL_NONE         = -1,
-    FIELDVAL_UNKNOWN_1    = 1, // byte read through m_bool: online state, faction, level
-    FIELDVAL_FOURCC       = 5,
-    FIELDVAL_INT          = 6,
-    FIELDVAL_BOOL         = 11,
-    FIELDVAL_STRING       = 13,
-    FIELDVAL_TOON_NAME    = 17,
-    FIELDVAL_ACCOUNT_NAME = 18,
+    FIELDVAL_U8VAL        = 1, // byte read through m_bool: online state, faction, level
+    FIELDVAL_U32VAL       = 5,
+    FIELDVAL_S32VAL       = 6,
+    FIELDVAL_BOOLVAL      = 11,
+    FIELDVAL_STRINGVAL    = 13,
+    FIELDVAL_TOON_FULL_NAMEVAL = 17,
+    FIELDVAL_ACCOUNT_NAMEVAL   = 18,
 };
 
 struct FieldVal : public BSN::Choice {
@@ -246,45 +241,45 @@ struct FieldVal : public BSN::Choice {
 };
 
 struct FieldUpdate {
-    /* 0000 */ uint32_t m_presenceId;
-    /* 0004 */ uint32_t m_field;
+    /* 0000 */ uint32_t m_id;
+    /* 0004 */ uint32_t m_handle;
     /* 0008 */ FieldVal m_value;
 };
 
 struct BlockList {
-    /* 0000 */ BSN::Array<uint32_t, 100> m_accounts;
-    /* 0194 */ BSN::Array<uint32_t, 100> m_toons;
+    /* 0000 */ BSN::Array<uint32_t, 100> m_ridBlocks;
+    /* 0194 */ BSN::Array<uint32_t, 100> m_cidBlocks;
 };
 }
 
 namespace Chat {
 struct MemberList {
-    /* 0000 */ BSN::Array<uint32_t, 12> m_members;
+    /* 0000 */ BSN::Array<uint32_t, 12> m_list;
 };
 }
 
 namespace Friends {
 struct FriendInvite {
     /* 0000 */ uint32_t m_presenceId;
-    /* 0004 */ BSN::Optional<BSN::String<127>> m_message;
-    /* 0210 */ uint8_t unk_0210;
-    /* 0214 */ int32_t m_time;
+    /* 0004 */ BSN::Optional<BSN::String<127>> m_msg;
+    /* 0210 */ uint8_t m_popupToast;
+    /* 0214 */ int32_t m_createdTime;
 
     FriendInvite& operator=(const FriendInvite& other);
 };
 
 struct FriendInviteContainer {
-    /* 0000 */ BSN::Array<FriendInvite, 100> m_invites;
+    /* 0000 */ BSN::Array<FriendInvite, 100> m_list;
 };
 
 class FriendList {
     public:
-    /* 0000 */ BSN::Array<uint32_t, 100> m_friends;
-    /* 0194 */ BSN::Array<uint32_t, 100> unused_0194;
+    /* 0000 */ BSN::Array<uint32_t, 100> m_ridFriends;
+    /* 0194 */ BSN::Array<uint32_t, 100> m_cidFriends;
 };
 
 struct FriendsOfFriendList {
-    /* 0000 */ uint32_t m_presenceId;
+    /* 0000 */ uint32_t m_friendId;
     /* 0004 */ BSN::Array<uint32_t, 100> m_friends;
 };
 }
@@ -331,11 +326,15 @@ struct Invoke : public BSN::Choice {
 }
 
 namespace Update {
-struct Invoke {
-    /* 0000 */ BSN::FourCC m_program;
+struct Patch {
+    /* 0000 */ BSN::FourCC m_programId;
     /* 0004 */ BSN::FourCC m_component;
-    /* 0008 */ BSN::AsciiString<255> m_patch;
-    /* 010C */ uint32_t unk_010C;
+    /* 0008 */ BSN::AsciiString<255> m_instructions;
+};
+
+struct Invoke {
+    /* 0000 */ Patch m_patch;
+    /* 010C */ bool m_more;
 };
 }
 
