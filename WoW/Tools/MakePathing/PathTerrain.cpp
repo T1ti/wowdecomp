@@ -101,6 +101,28 @@ float GetTileBorder(int32_t tile, bool isHigh) {
     return isHigh ? low + MD_AREA_POLY_SIZE : low;
 }
 
+static int32_t LimitTile(int32_t tile) {
+    return tile < 0 ? 0 : tile < MAP_AREAS_PER_AXIS ? tile : MAP_AREAS_PER_AXIS - 1;
+}
+
+bool GetTileRange(const CAaBox& box, float reach, PATHTILERANGE& range) {
+    // The frame's x runs over the rows of tiles, its y over the columns.
+    range.firstX = static_cast<int32_t>(floorf((box.b.y - reach) / MD_AREA_POLY_SIZE));
+    range.firstY = static_cast<int32_t>(floorf((box.b.x - reach) / MD_AREA_POLY_SIZE));
+    range.lastX = static_cast<int32_t>(floorf((box.t.y + reach) / MD_AREA_POLY_SIZE));
+    range.lastY = static_cast<int32_t>(floorf((box.t.x + reach) / MD_AREA_POLY_SIZE));
+
+    if (range.lastX < 0 || range.lastY < 0 || range.firstX >= MAP_AREAS_PER_AXIS || range.firstY >= MAP_AREAS_PER_AXIS) {
+        return false;
+    }
+
+    range.firstX = LimitTile(range.firstX);
+    range.firstY = LimitTile(range.firstY);
+    range.lastX = LimitTile(range.lastX);
+    range.lastY = LimitTile(range.lastY);
+    return true;
+}
+
 void GetCellRange(int32_t tile, int32_t first, int32_t size, float& low, float& high) {
     static const float s_chunkSize = static_cast<float>(PATH_AREA_SIZE / MAP_CHUNKS_PER_AREA_AXIS);
     int32_t chunk = first / CHUNK_CELLS;

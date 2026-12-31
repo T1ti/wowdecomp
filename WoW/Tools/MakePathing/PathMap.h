@@ -8,21 +8,19 @@
 #include "Engine/Source/Storm/H/stpl.h"
 #include "Engine/Source/Storm/Source/SLock.h"
 #include "PathArea.h"
+#include "PathInputs.h"
 #include "PathResources.h"
+#include "PathTerrain.h"
 #include "PathTile.h"
 #include "WoW/Common/MapDefs.h"
-
-struct PATHTILERANGE {
-    int32_t firstX;
-    int32_t firstY;
-    int32_t lastX;
-    int32_t lastY;
-};
 
 struct PATHMAPOPTIONS {
     char map[PATHDATA_MAX_NAME] = {}; // "Azeroth"
     char project[PATHDATA_MAX_NAME] = {}; // the files go to World\Maps\<map> in it
     TSGrowableArray<PATHTILERANGE> tiles; // none: the whole map
+    // With the tiles that objects of these reach, and of the tiles round them those that a change of these has put out of
+    // date
+    bool isWithReached = false;
     uint32_t threads = 1;
     bool isForced = false; // makes also the tiles that have not changed
 };
@@ -35,6 +33,11 @@ class CPathLog {
     static const uint32_t NO_FILE = 0;
 
     void Load(const char* project, const char* map);
+    // It was made, or found to have no floors.
+    bool IsKnown(int32_t x, int32_t y) const {
+        return this->m_entries[y][x].isKnown;
+    }
+
     bool IsCurrent(int32_t x, int32_t y, uint32_t inputs) const;
     // The file is as the tool wrote it.
     bool HasOwnFile(int32_t x, int32_t y) const;
@@ -66,19 +69,24 @@ class CPathMap {
     bool MakeTiles();
 
     private:
+    enum SELECTION : uint8_t {
+        SELECTION_NONE,
+        SELECTION_CHANGED, // round a tile that was asked for: only when it is out of date
+        SELECTION_ASKED, // asked for, or reached by an object of such a tile
+    };
+
     // A tile to be written, or a neighbor of one
     struct JOB {
-        int32_t x;
-        int32_t y;
-        bool isSelected; // asked for
-        bool isMissing; // in the WDT only
-        bool isWritten; // it is to be
-        uint32_t inputs; // of the tile alone: its ADT and its models
-        uint32_t allInputs; // with its neighbors'
-        JOB* neighbors[3][3]; // [row + 1][column + 1], itself in the middle
-        CPathTile* tile; // with its floors; null before, when it is broken, and when nobody needs it any more
-        uint32_t waiting; // of the tiles round it, those whose floors are not made yet
-        uint32_t users; // tiles round it that are still to be written
+        int32_t x = 0;
+        int32_t y = 0;
+        bool isMissing = false; // in the WDT only
+        bool isWritten = false; // it is to be
+        CPathInputs inputs;
+        uint32_t allInputs = 0; // the CRC of its own, and of what it needs of its neighbors'
+        JOB* neighbors[3][3] = {}; // [row + 1][column + 1], itself in the middle
+        CPathTile* tile = nullptr; // with its floors; null before, when it is broken, and when nobody needs it any more
+        uint32_t waiting = 0; // of the tiles round it, those whose floors are not made yet
+        uint32_t users = 0; // tiles round it that are still to be written
     };
 
     typedef void (CPathMap::*THREADPROC)();
@@ -87,6 +95,7 @@ class CPathMap {
     CPathResources& m_resources;
     CPathMapHeader m_header;
     CPathLog m_log;
+    SELECTION m_selection[MAP_AREAS_PER_AXIS][MAP_AREAS_PER_AXIS] = {}; // [y][x]
     JOB* m_places[MAP_AREAS_PER_AXIS][MAP_AREAS_PER_AXIS] = {}; // [y][x]
     TSGrowableArray<JOB*> m_jobs; // row by row
     THREADPROC m_threadProc = nullptr;
@@ -107,6 +116,9 @@ class CPathMap {
     void RunThreads(THREADPROC proc);
     bool FindTiles();
     bool FindMapObjTiles();
+    // Jobs for the selected tiles and those round them, with their inputs
+    void AddJobs();
+    void SelectReachedTiles();
     void ReadInputs();
     void PlanWork();
     void Work();

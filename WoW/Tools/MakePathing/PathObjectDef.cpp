@@ -31,15 +31,21 @@ static C44Matrix GetRotation(float angle, int32_t axis) {
 
 // The client's order (CMap::CreateMapObjDef, CMap::CreateDoodadDef), without its half turn: the PM4 frame's axes point
 // the other way.
+static C44Matrix GetPlacement(const C3Vector& pos, const C3Vector& rot, float scale) {
+    C44Matrix mat;
+    mat.d0 = pos.z;
+    mat.d1 = pos.x;
+    mat.d2 = pos.y;
+    mat = GetRotation(rot.y * DEG_TO_RAD, 2) * mat;
+    mat = GetRotation(rot.x * DEG_TO_RAD, 1) * mat;
+    mat = GetRotation(rot.z * DEG_TO_RAD, 0) * mat;
+    mat.Scale(scale);
+    return mat;
+}
+
 void CPathObjectDef::SetMatrix(const C3Vector& pos, const C3Vector& rot, float scale) {
     this->m_position = C3Vector(pos.z, pos.x, pos.y);
-    this->m_mat.d0 = this->m_position.x;
-    this->m_mat.d1 = this->m_position.y;
-    this->m_mat.d2 = this->m_position.z;
-    this->m_mat = GetRotation(rot.y * DEG_TO_RAD, 2) * this->m_mat;
-    this->m_mat = GetRotation(rot.x * DEG_TO_RAD, 1) * this->m_mat;
-    this->m_mat = GetRotation(rot.z * DEG_TO_RAD, 0) * this->m_mat;
-    this->m_mat.Scale(scale);
+    this->m_mat = GetPlacement(pos, rot, scale);
     this->m_invMat = this->m_mat.AffineInverse(scale);
 
     // Not AffineInverse's sums: two more places of the original that put a point into a model.
@@ -117,15 +123,37 @@ C3Vector CPathObjectDef::PlaceModelVertex(const C3Vector& vertex, bool isLateHei
         (isLateHeight ? y + z + x : x + y + z) + mat.d2);
 }
 
+static C3Vector GetCorner(const CAaBox& box, int32_t corner) {
+    return C3Vector(corner & 4 ? box.t.x : box.b.x, corner & 2 ? box.t.y : box.b.y, corner & 1 ? box.t.z : box.b.z);
+}
+
 // Round the eight corners of a box of the model, as they stand on the tile
 CAaBox CPathObjectDef::PlaceModelBox(const CAaBox& box) const {
     CAaBox placed = MakeEmptyBox();
 
     for (int32_t i = 0; i < 8; i++) {
-        AddPoint(placed, this->PlaceModelVertex(C3Vector(i & 4 ? box.t.x : box.b.x, i & 2 ? box.t.y : box.b.y, i & 1 ? box.t.z : box.b.z), false));
+        AddPoint(placed, this->PlaceModelVertex(GetCorner(box, i), false));
     }
 
     return placed;
+}
+
+static CAaBox PlaceCorners(const CAaBox& box, const C44Matrix& mat) {
+    CAaBox placed = MakeEmptyBox();
+
+    for (int32_t i = 0; i < 8; i++) {
+        AddPoint(placed, GetCorner(box, i) * mat);
+    }
+
+    return placed;
+}
+
+CAaBox CPathObjectDef::PlaceBox(const CAaBox& box, const SMMapObjDef& def) {
+    return PlaceCorners(box, GetPlacement(def.pos, def.rot, 1.0f));
+}
+
+CAaBox CPathObjectDef::PlaceBox(const CAaBox& box, const SMDoodadDef& def) {
+    return PlaceCorners(box, GetPlacement(def.pos, def.rot, GetScale(def.scale)));
 }
 
 C3Vector CPathObjectDef::ToModel(const C3Vector& point) const {

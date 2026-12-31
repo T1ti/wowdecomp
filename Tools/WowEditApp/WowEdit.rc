@@ -497,7 +497,7 @@ FONT 8, "MS Shell Dlg", 0, 0, 0x1
 BEGIN
     LTEXT           "Folder:", IDC_STATIC, 8, 8, 30, 8
     LTEXT           "", IDC_GENERATE_FOLDER, 42, 8, 390, 8, SS_PATHELLIPSIS | SS_NOPREFIX
-    AUTORADIOBUTTON "The &tile under the camera and those around it", IDC_GENERATE_TILE, 8, 22, 424, 10, WS_GROUP | WS_TABSTOP
+    AUTORADIOBUTTON "The &tile under the camera and those that its objects reach", IDC_GENERATE_TILE, 8, 22, 424, 10, WS_GROUP | WS_TABSTOP
     AUTORADIOBUTTON "The whole &map", IDC_GENERATE_MAP, 8, 35, 424, 10
     AUTOCHECKBOX    "&Also the tiles whose files are up to date", IDC_GENERATE_ALL, 8, 49, 424, 10, WS_GROUP | WS_TABSTOP
     LTEXT           "&Version:", IDC_STATIC, 8, 65, 30, 8

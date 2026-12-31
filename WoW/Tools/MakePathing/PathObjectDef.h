@@ -35,6 +35,10 @@ class CPathObjectDef {
     CPathObjectDef(const CPathObjectDef&) = delete;
     CPathObjectDef& operator=(const CPathObjectDef&) = delete;
 
+    // Round a box of a model as an ADT's row places it; without the model
+    static CAaBox PlaceBox(const CAaBox& box, const SMMapObjDef& def);
+    static CAaBox PlaceBox(const CAaBox& box, const SMDoodadDef& def);
+
     // The same object, on another tile
     bool IsSame(const CPathObjectDef& other) const;
 

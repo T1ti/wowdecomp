@@ -21,6 +21,7 @@ MakePathing -c [-v <version>]                          lists the settings and co
 | `-o <project>` | The project's directory. Its files come before the game's, and the new ones go into it |
 | `-d <directory>` | More files over the game's, laid out as in its archives. Several can be given, the first one counts most |
 | `-t <x_y>`, `-t <x_y-x_y>` | Only this tile, or those from corner to corner. Several can be given |
+| `-n` | With `-t`: also the tiles that objects of these reach, and of the tiles round them those that a change of these has put out of date |
 | `-j <threads>` | Default: all of the processor's but two |
 | `-f` | Makes also the tiles whose files are up to date |
 | `-l <locale>` | The game's language. Default: the first one that `Data` has |
@@ -28,8 +29,8 @@ MakePathing -c [-v <version>]                          lists the settings and co
 
 Exit code: 0 on success, 1 when a tile failed, 2 on bad usage. What goes wrong is reported on stderr.
 
-In WowEdit: **World > Pathing Tool > Generate PM4** runs it for the tiles round the camera or the whole map, and the
-Pathing view shows the new files at once. Its list has the tool's settings and constants: tree depths, leaf sizes,
+In WowEdit: **World > Pathing Tool > Generate PM4** runs it for the tile under the camera (`-n -t`) or the whole map, and
+the Pathing view shows the new files at once. Its list has the tool's settings and constants: tree depths, leaf sizes,
 angles, distances and limits, as `-c` prints them. They are the numbers in `PathingRules.h` and in the files that need
 them; changing one means building the tool anew.
 
@@ -47,9 +48,27 @@ and the ground contacts. Each of these groups has one for all of it.
 
 Nothing is ever written to the game's directory. `MakePatch` and Export Patch leave all three out of a patch.
 
-A tile is made again when something that went into it changed: its ADT, a neighbor's, a model on one of them, a
-building's states, or the tool (`PATH_GENERATOR_VERSION`, which has to count up with every change of the output). It is
+A tile is made again when something that went into it changed: its ADT, a model on it, a building's states, what it needs
+of its neighbors, or the tool (`PATH_GENERATOR_VERSION`, which has to count up with every change of the output). It is
 also made again when its file is not the one the tool wrote. A run that was stopped goes on where it was.
+
+### Which tiles a change touches
+
+`PathInputs` knows this before any floors are made. Two things of a tile go into its neighbors' files:
+
+- The links to its floors at their border. A link names a floor by its number, and every object with floors counts in
+  these numbers. So a neighbor needs either all of the tile's objects, when one with floors comes within reach of it, or
+  none.
+- The height of its ground along the border.
+
+An object's place is the box round the collision of its M2, or of each group of its WMO, as the ADT's row turns it. One
+box for a whole city would reach tiles that it does not stand on. On Azeroth 2.3 neighbors of a tile need its objects on
+average.
+
+With `-n` the tiles that such boxes reach are made too, also those further away than a neighbor. An object that was moved
+away is in no ADT any more, but the tiles that were made with it are out of date in the `.pathlog`: of the tiles round
+those asked for, `-n` makes these. An object that spans more tiles is in the ADT of each, so ask for all the ADTs that
+were saved: `-t` can be given several times.
 
 ### Time and memory
 
@@ -76,6 +95,7 @@ All 106 maps of the client together take under three minutes. One WMO needs more
 | File | Part |
 | --- | --- |
 | `PathMap` | The tiles of a map, the threads, the log |
+| `PathInputs` | What a tile is made from, and what its neighbors need of it |
 | `PathTile` | One tile |
 | `PathMapObj`, `PathModel`, `PathResource(s)` | WMOs and M2s, each in memory once for all threads |
 | `PathArea`, `PathData`, `PathBuildings` | ADT, WDT, archives, the tables of destructible buildings |

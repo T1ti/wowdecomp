@@ -24,7 +24,7 @@ static bool SetArray(TSFixedArray<T>& array, const CPathData& file, const M2Arra
 bool CPathModel::Load() {
     CPathData file;
     CPathCrc crc;
-    this->m_crc = 0;
+    this->m_info = PATHRESOURCEINFO();
 
     if (!file.Load(this->m_name)) {
         PathReport("%s: no such file", this->m_name);
@@ -53,8 +53,17 @@ bool CPathModel::Load() {
         return false;
     }
 
+    if (this->m_indices.Count()) {
+        CAaBox& box = *this->m_info.boxes.New();
+
+        for (uint32_t i = 0; i < this->m_indices.Count(); i++) {
+            PATHRESOURCEINFO::AddVertex(box, this->m_vertices[this->m_indices[i]], !i);
+        }
+    }
+
     crc.Add(file.m_data, file.m_size);
-    this->m_crc = crc.Get();
+    this->m_info.crc = crc.Get();
+    this->m_info.hasFloors = this->m_info.boxes.Count() && !this->IsNarrow();
     this->m_memory = sizeof(CPathModel) + this->m_vertices.Count() * sizeof(C3Vector) + this->m_indices.Count() * sizeof(uint16_t);
     return true;
 }

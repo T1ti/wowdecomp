@@ -81,29 +81,32 @@ void CPathResources::Release(CPathResource* resource) {
 }
 
 template <class T>
-uint32_t CPathResources::GetCrc(TSHashTable<T, HASHKEY_STRI>& table, const char* name) {
+const PATHRESOURCEINFO& CPathResources::GetInfo(TSHashTable<T, HASHKEY_STRI>& table, const char* name) {
     this->m_lock.Enter();
-    T* resource = table.Ptr(name);
-    bool isKnown = resource && static_cast<CPathResource*>(resource)->m_state != CPathResource::STATE_NEW;
-    uint32_t crc = isKnown ? resource->GetCrc() : 0;
+    CPathResource* resource = table.Ptr(name);
+    bool isKnown = resource && resource->m_state != CPathResource::STATE_NEW;
     this->m_lock.Leave();
 
     if (!isKnown) {
-        resource = this->Get(table, name);
+        T* loaded = this->Get(table, name);
 
-        if (resource) {
-            crc = resource->GetCrc();
-            this->Release(resource);
+        if (loaded) {
+            this->Release(loaded);
         }
+
+        // A missing one has its entry too.
+        this->m_lock.Enter();
+        resource = table.Ptr(name);
+        this->m_lock.Leave();
     }
 
-    return crc;
+    return resource->GetInfo();
 }
 
-uint32_t CPathResources::GetMapObjCrc(const char* name) {
-    return this->GetCrc(this->m_mapObjs, name);
+const PATHRESOURCEINFO& CPathResources::GetMapObjInfo(const char* name) {
+    return this->GetInfo(this->m_mapObjs, name);
 }
 
-uint32_t CPathResources::GetModelCrc(const char* name) {
-    return this->GetCrc(this->m_models, name);
+const PATHRESOURCEINFO& CPathResources::GetModelInfo(const char* name) {
+    return this->GetInfo(this->m_models, name);
 }

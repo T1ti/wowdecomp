@@ -9,13 +9,16 @@
 //   options:
 //     -d <directory>   more files over the game's, laid out as in its archives; several can be given, first one first
 //     -t <x_y>         only this tile, or -t <x_y-x_y> those from corner to corner; several can be given
+//     -n               with -t: also the tiles that objects of these reach, and of the tiles round them those that a
+//                      change of these has put out of date
 //     -j <threads>     default: all of the processor's but two
 //     -f               makes also the tiles whose files are up to date
 //     -l <locale>      the game's language (default: the first one that Data has)
 //     -v <version>     3.3.5 (default), or 1.0: a WMO's floors are up to 50 degrees steep, not 53
 //
-// A tile is made again when its ADT, a neighbor's, a model on them or the tool has changed: <map>.pathlog beside the
-// tiles remembers what they were made from. A run that was stopped goes on where it was.
+// A tile is made again when its ADT, a model on it, the tool, or what it needs of its neighbors has changed: their ground
+// along the border, and their objects when one of them reaches it. <map>.pathlog beside the tiles remembers what they
+// were made from. A run that was stopped goes on where it was.
 //
 // The rules are those of the tool that made the pathing files of the development map around 3.3.5, found out from these
 // files (docs/PM4.md); docs/MakePathing.md has the design, and what is not known. The names of the tool and of nearly
@@ -53,6 +56,7 @@ static int32_t Usage() {
            "  -o <project>     the project's directory: read before the game's files, and where the new ones go\n"
            "  -d <directory>   more files over the game's; several can be given\n"
            "  -t <x_y>         only this tile, or <x_y-x_y> those from corner to corner; several can be given\n"
+           "  -n               with -t: also the tiles that objects of these reach or have left\n"
            "  -j <threads>     default: all of the processor's but two\n"
            "  -f               makes also the tiles whose files are up to date\n"
            "  -l <locale>      the game's language (default: the first one that Data has)\n"
@@ -60,7 +64,7 @@ static int32_t Usage() {
     return 2;
 }
 
-static bool GetTileRange(const char* text, PATHTILERANGE& range) {
+static bool ParseTileRange(const char* text, PATHTILERANGE& range) {
     int32_t length = 0;
     int32_t count = sscanf_s(text, "%d_%d%n-%d_%d%n", &range.firstX, &range.firstY, &length, &range.lastX, &range.lastY, &length);
 
@@ -105,6 +109,11 @@ static bool ParseOptions(int32_t argc, char** argv, OPTIONS& options) {
 
         if (option[1] == 'f') {
             options.map.isForced = true;
+            continue;
+        }
+
+        if (option[1] == 'n') {
+            options.map.isWithReached = true;
             continue;
         }
 
@@ -155,7 +164,7 @@ static bool ParseOptions(int32_t argc, char** argv, OPTIONS& options) {
                 break;
 
             case 't':
-                if (!GetTileRange(value, *options.map.tiles.New())) {
+                if (!ParseTileRange(value, *options.map.tiles.New())) {
                     return false;
                 }
 

@@ -21,8 +21,8 @@ class CPathResources {
     void Release(CPathResource* resource);
 
     // Without keeping it: known for good after the first time
-    uint32_t GetMapObjCrc(const char* name);
-    uint32_t GetModelCrc(const char* name);
+    const PATHRESOURCEINFO& GetMapObjInfo(const char* name);
+    const PATHRESOURCEINFO& GetModelInfo(const char* name);
 
     uint32_t GetMissing() const {
         return this->m_missing;
@@ -42,7 +42,7 @@ class CPathResources {
     // False when it is missing
     bool Load(CPathResource* resource);
     template <class T>
-    uint32_t GetCrc(TSHashTable<T, HASHKEY_STRI>& table, const char* name);
+    const PATHRESOURCEINFO& GetInfo(TSHashTable<T, HASHKEY_STRI>& table, const char* name);
 };
 
 #endif

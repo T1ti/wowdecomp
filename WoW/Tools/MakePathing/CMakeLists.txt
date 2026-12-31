@@ -12,6 +12,7 @@ add_executable(MakePathing
     PathFloorLinks.cpp
     PathFloorList.cpp
     PathFloorTree.cpp
+    PathInputs.cpp
     PathMap.cpp
     PathMapObj.cpp
     PathModel.cpp

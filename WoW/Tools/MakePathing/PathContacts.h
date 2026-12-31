@@ -3,6 +3,7 @@
 
 // Where the ground's leaves meet the floors (MPRL).
 
+#include "PathData.h"
 #include "PathFloorList.h"
 #include "PathSight.h"
 #include "PathTerrain.h"
@@ -13,6 +14,8 @@ struct PATHGROUNDEDGES {
     float columns[2][PATHCELLS_PER_AREA_AXIS];
 
     void Set(const PATHGROUND& ground);
+    // Those that the tile lying row and column (-1 to 1) from this one has beyond its border
+    void AddTo(CPathCrc& crc, int32_t row, int32_t column) const;
 };
 
 // The ground of the cells beyond a tile's borders, one cell wide: a contact on an edge can lie a little outside.

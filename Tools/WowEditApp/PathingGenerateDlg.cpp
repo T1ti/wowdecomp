@@ -1,7 +1,6 @@
 #include "StdAfx.h"
 #include "PathingGenerateDlg.h"
 #include "resource.h"
-#include "WoW/Common/MapDefs.h"
 #include "WowEdit/Source/App/WowEditSettings.h"
 
 // See PathingGenerateDlg.h.
@@ -36,7 +35,7 @@ BOOL CPathingGenerateDlg::OnInitDialog() {
     folder = CString(project) + _T("World\\Maps\\") + this->m_map;
     this->SetDlgItemText(IDC_GENERATE_FOLDER, folder);
     CString text;
-    text.Format(_T("The &tile under the camera (%d, %d) and those around it"), this->m_tileX, this->m_tileY);
+    text.Format(_T("The &tile under the camera (%d, %d) and those that its objects reach"), this->m_tileX, this->m_tileY);
     this->SetDlgItemText(IDC_GENERATE_TILE, text);
     this->CheckRadioButton(IDC_GENERATE_TILE, IDC_GENERATE_MAP, IDC_GENERATE_TILE);
     CComboBox* versions = static_cast<CComboBox*>(this->GetDlgItem(IDC_GENERATE_VERSION));
@@ -128,10 +127,9 @@ void CPathingGenerateDlg::OnOK() {
     arguments += this->GetVersionArgument();
 
     if (this->IsDlgButtonChecked(IDC_GENERATE_TILE)) {
-        const auto limit = [](int32_t tile) { return tile < 0 ? 0 : tile < MAP_AREAS_PER_AXIS ? tile : MAP_AREAS_PER_AXIS - 1; };
-        CString tiles;
-        tiles.Format(_T(" -t %d_%d-%d_%d"), limit(this->m_tileX - 1), limit(this->m_tileY - 1), limit(this->m_tileX + 1), limit(this->m_tileY + 1));
-        arguments += tiles;
+        CString tile;
+        tile.Format(_T(" -n -t %d_%d"), this->m_tileX, this->m_tileY);
+        arguments += tile;
     }
 
     if (this->IsDlgButtonChecked(IDC_GENERATE_ALL)) {

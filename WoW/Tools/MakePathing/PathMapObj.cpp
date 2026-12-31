@@ -327,7 +327,7 @@ CPathMapObj::~CPathMapObj() {
 bool CPathMapObj::Load() {
     CPathData file;
     CPathCrc crc;
-    this->m_crc = 0;
+    this->m_info = PATHRESOURCEINFO();
 
     if (!file.Load(this->m_name)) {
         PathReport("%s: no such file", this->m_name);
@@ -399,7 +399,25 @@ bool CPathMapObj::Load() {
         crc.Add(&s_walkableZ, sizeof(s_walkableZ));
     }
 
-    this->m_crc = crc.Get();
+    for (uint32_t i = 0; i < this->m_groups.Count(); i++) {
+        const CPathMapObjGroup& group = this->m_groups[i];
+        CAaBox box;
+        bool isSolid = false;
+
+        for (uint32_t face = 0; face < group.m_polys.Count(); face++) {
+            for (uint32_t corner = 0; corner < 3 && group.IsCollidable(face); corner++) {
+                PATHRESOURCEINFO::AddVertex(box, group.GetVertex(face, corner), !isSolid);
+                isSolid = true;
+            }
+        }
+
+        if (isSolid) {
+            *this->m_info.boxes.New() = box;
+        }
+    }
+
+    this->m_info.crc = crc.Get();
+    this->m_info.hasFloors = this->m_info.boxes.Count() != 0;
     return true;
 }
 
@@ -556,7 +574,7 @@ const CPathFile* CPathMapObj::GetFloors() {
 
     CPathCrc crc;
     crc.Add(PATH_GENERATOR_VERSION);
-    crc.Add(this->m_crc);
+    crc.Add(this->m_info.crc);
     uint32_t stamp = crc.Get();
     char name[PATHDATA_MAX_NAME];
     SStrPrintf(name, sizeof(name), "%.*s.pd4", static_cast<int>(SStrChrR(this->m_name, '.') - this->m_name), this->m_name);

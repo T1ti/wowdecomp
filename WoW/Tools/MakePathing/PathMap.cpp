@@ -4,7 +4,7 @@
 #include <cstdio>
 #include "Engine/Source/BlizzardCore/Source/System/Thread/Thread.h"
 #include "Engine/Source/Os/TimeManager.h"
-#include "PathBuildings.h"
+#include "Engine/Source/Storm/H/SInterlocked.h"
 #include "PathMapObj.h"
 
 // ---- The log
@@ -156,7 +156,7 @@ bool CPathMap::FindTiles() {
         return false;
     }
 
-    bool isSelected[MAP_AREAS_PER_AXIS][MAP_AREAS_PER_AXIS] = {};
+    uint32_t selected = 0;
 
     for (int32_t i = 0; i < MAP_AREA_COUNT; i++) {
         int32_t x = i % MAP_AREAS_PER_AXIS;
@@ -164,12 +164,26 @@ bool CPathMap::FindTiles() {
         bool isInRange = !this->m_options.tiles.m_count;
 
         for (uint32_t j = 0; j < this->m_options.tiles.m_count; j++) {
-            const PATHTILERANGE& range = this->m_options.tiles.m_data[j];
-            isInRange |= x >= range.firstX && x <= range.lastX && y >= range.firstY && y <= range.lastY;
+            isInRange |= this->m_options.tiles.m_data[j].IsInside(x, y);
         }
 
-        isSelected[y][x] = isInRange && this->m_header.m_tiles[y][x];
+        if (isInRange && this->m_header.m_tiles[y][x]) {
+            this->m_selection[y][x] = SELECTION_ASKED;
+            selected++;
+        }
     }
+
+    // A few maps have none at all.
+    if (!selected && this->m_options.tiles.m_count) {
+        PathReport("%s has none of these tiles", this->m_options.map);
+        return false;
+    }
+
+    return true;
+}
+
+void CPathMap::AddJobs() {
+    uint32_t known = this->m_jobs.Count();
 
     for (int32_t i = 0; i < MAP_AREA_COUNT; i++) {
         int32_t x = i % MAP_AREAS_PER_AXIS;
@@ -179,77 +193,84 @@ bool CPathMap::FindTiles() {
         for (int32_t j = 0; j < 9; j++) {
             int32_t row = y + j / 3 - 1;
             int32_t column = x + j % 3 - 1;
-            isNeeded |= row >= 0 && column >= 0 && row < MAP_AREAS_PER_AXIS && column < MAP_AREAS_PER_AXIS && isSelected[row][column];
+            isNeeded |= row >= 0 && column >= 0 && row < MAP_AREAS_PER_AXIS && column < MAP_AREAS_PER_AXIS && this->m_selection[row][column] != SELECTION_NONE;
         }
 
-        if (isNeeded && this->m_header.m_tiles[y][x]) {
+        if (isNeeded && this->m_header.m_tiles[y][x] && !this->m_places[y][x]) {
             JOB* job = new JOB;
-            memset(job, 0, sizeof(*job));
             job->x = x;
             job->y = y;
-            job->isSelected = isSelected[y][x];
             this->m_places[y][x] = job;
             *this->m_jobs.New() = job;
         }
     }
 
-    // A few maps have none at all.
-    if (!this->m_jobs.Count() && this->m_options.tiles.m_count) {
-        PathReport("%s has none of these tiles", this->m_options.map);
-        return false;
-    }
+    this->m_nextInput = static_cast<long>(known);
+    this->RunThreads(&CPathMap::ReadInputs);
+    this->m_jobs.SetCount(0);
 
-    return true;
+    // Row by row again
+    for (int32_t i = 0; i < MAP_AREA_COUNT; i++) {
+        JOB* job = this->m_places[i / MAP_AREAS_PER_AXIS][i % MAP_AREAS_PER_AXIS];
+
+        if (job) {
+            *this->m_jobs.New() = job;
+        }
+    }
 }
 
 void CPathMap::ReadInputs() {
-    for (uint32_t i; (i = InterlockedIncrement(&this->m_nextInput) - 1) < this->m_jobs.Count();) {
+    for (uint32_t i; (i = SInterlockedIncrement(&this->m_nextInput) - 1) < this->m_jobs.Count();) {
         JOB* job = this->m_jobs[i];
-        CPathCrc crc;
-        crc.Add(PATH_GENERATOR_VERSION);
 
         if (this->m_header.m_hasMapObj) {
-            crc.Add(&this->m_header.m_mapObjDef, sizeof(this->m_header.m_mapObjDef));
-            crc.Add(this->m_resources.GetMapObjCrc(this->m_header.m_mapObjName));
-            job->inputs = crc.Get();
-            continue;
+            job->inputs.SetMapObj(this->m_resources, this->m_header);
+        } else {
+            // The development map's WDT lists tiles that have no files. One that is broken fails when its floors are made.
+            job->isMissing = job->inputs.Load(this->m_resources, this->m_options.map, job->x, job->y) == PATHAREA_MISSING;
         }
+    }
+}
 
-        CPathArea area;
-        char name[PATHDATA_MAX_NAME];
-        PATHAREA_RESULT result = area.Load(this->m_options.map, job->x, job->y);
+// An object that has left a tile is not in its ADT any more. But that tile was made with it, so the log knows that its
+// file is out of date.
+void CPathMap::SelectReachedTiles() {
+    uint32_t count = this->m_jobs.Count();
+    uint32_t reached = 0;
+    TSGrowableArray<const JOB*> asked;
 
-        // The development map's WDT lists tiles that have no files.
-        job->isMissing = result == PATHAREA_MISSING;
-
-        // One that is broken fails when its floors are made.
-        if (result != PATHAREA_OK) {
-            continue;
+    for (uint32_t i = 0; i < count; i++) {
+        if (this->m_selection[this->m_jobs[i]->y][this->m_jobs[i]->x] == SELECTION_ASKED) {
+            *asked.New() = this->m_jobs[i];
         }
+    }
 
-        crc.Add(area.m_crc);
+    for (uint32_t i = 0; i < asked.Count(); i++) {
+        const JOB* job = asked[i];
 
-        for (uint32_t row = 0; row < area.m_doodadDefs.Count(); row++) {
-            crc.Add(area.m_doodadDefs.GetName(row, name) ? this->m_resources.GetModelCrc(name) : 0);
-        }
+        for (int32_t j = 0; j < MAP_AREA_COUNT; j++) {
+            int32_t x = j % MAP_AREAS_PER_AXIS;
+            int32_t y = j / MAP_AREAS_PER_AXIS;
+            SELECTION& selection = this->m_selection[y][x];
 
-        for (uint32_t row = 0; row < area.m_mapObjDefs.Count(); row++) {
-            bool hasName = area.m_mapObjDefs.GetName(row, name);
-            crc.Add(hasName ? this->m_resources.GetMapObjCrc(name) : 0);
+            if (selection == SELECTION_ASKED || !this->m_header.m_tiles[y][x]) {
+                continue;
+            }
 
-            if (hasName && (area.m_mapObjDefs.Get(row).flags & SMMapObjDef::F_DESTROYABLE)) {
-                PATHBUILDING building;
-                PathGetBuildingStates(name, building);
-
-                for (uint32_t state = 0; state < ARRSIZE(building.states); state++) {
-                    crc.Add(building.states[state], sizeof(building.states[state]));
-                    crc.Add(building.states[state][0] ? this->m_resources.GetMapObjCrc(building.states[state]) : 0);
+            for (uint32_t k = 0; k < job->inputs.m_reaches.m_count && selection != SELECTION_ASKED; k++) {
+                if (job->inputs.m_reaches.m_data[k].IsInside(x, y)) {
+                    selection = SELECTION_ASKED;
+                    reached++;
                 }
             }
-        }
 
-        job->inputs = crc.Get();
+            if (selection == SELECTION_NONE && abs(x - job->x) <= 1 && abs(y - job->y) <= 1 && this->m_log.IsKnown(x, y)) {
+                selection = SELECTION_CHANGED;
+            }
+        }
     }
+
+    printf("%s: %u more tiles are reached by objects of the %u asked for\n", this->m_options.map, reached, asked.Count());
 }
 
 // Which tiles have changed, and what has to be made for them
@@ -263,11 +284,19 @@ void CPathMap::PlanWork() {
             int32_t column = job->x + j % 3 - 1;
             JOB* neighbor = row >= 0 && column >= 0 && row < MAP_AREAS_PER_AXIS && column < MAP_AREAS_PER_AXIS ? this->m_places[row][column] : nullptr;
             job->neighbors[j / 3][j % 3] = neighbor && !neighbor->isMissing ? neighbor : nullptr;
-            crc.Add(job->neighbors[j / 3][j % 3] ? neighbor->inputs : 0);
+
+            if (neighbor == job) {
+                crc.Add(job->inputs.m_crc);
+            } else {
+                // What it has for the tile on the other side
+                crc.Add(job->neighbors[j / 3][j % 3] ? neighbor->inputs.GetBorderCrc(1 - j / 3, 1 - j % 3) : 0);
+            }
         }
 
         job->allInputs = crc.Get();
-        job->isWritten = job->isSelected && !job->isMissing && (this->m_options.isForced || !this->m_log.IsCurrent(job->x, job->y, job->allInputs));
+        SELECTION selection = this->m_selection[job->y][job->x];
+        job->isWritten = selection != SELECTION_NONE && !job->isMissing
+            && ((this->m_options.isForced && selection == SELECTION_ASKED) || !this->m_log.IsCurrent(job->x, job->y, job->allInputs));
         this->m_left += job->isWritten;
     }
 
@@ -441,14 +470,21 @@ bool CPathMap::MakeTiles() {
 
     const char* map = this->m_options.map;
     this->m_log.Load(this->m_options.project, map);
-    this->RunThreads(&CPathMap::ReadInputs);
+    this->AddJobs();
+
+    if (this->m_options.isWithReached) {
+        this->SelectReachedTiles();
+        this->AddJobs();
+    }
+
     this->PlanWork();
     uint32_t selected = 0;
     uint32_t missing = 0;
 
     for (uint32_t i = 0; i < this->m_jobs.Count(); i++) {
-        selected += this->m_jobs[i]->isSelected;
-        missing += this->m_jobs[i]->isSelected && this->m_jobs[i]->isMissing;
+        bool isSelected = this->m_selection[this->m_jobs[i]->y][this->m_jobs[i]->x] != SELECTION_NONE;
+        selected += isSelected;
+        missing += isSelected && this->m_jobs[i]->isMissing;
     }
 
     printf("%s: %u tiles, %u to make\n", map, selected - missing, this->m_count);

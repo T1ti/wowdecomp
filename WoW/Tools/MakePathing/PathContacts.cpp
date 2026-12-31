@@ -20,6 +20,17 @@ void PATHGROUNDEDGES::Set(const PATHGROUND& ground) {
     }
 }
 
+void PATHGROUNDEDGES::AddTo(CPathCrc& crc, int32_t row, int32_t column) const {
+    if (row && column) {
+        const float corner = this->rows[row > 0][column > 0 ? CELLS - 1 : 0];
+        crc.Add(&corner, sizeof(corner));
+    } else if (row) {
+        crc.Add(this->rows[row > 0], sizeof(this->rows[0]));
+    } else if (column) {
+        crc.Add(this->columns[column > 0], sizeof(this->columns[0]));
+    }
+}
+
 static int32_t Limit(int32_t value, int32_t low, int32_t high) {
     return value < low ? low : value > high ? high : value;
 }
