@@ -22,8 +22,6 @@ static const uint32_t MAOF_SIZE = MAP_AREA_COUNT * sizeof(uint32_t);
 static const uint16_t ALL_HOLES = 0xFFFF;
 
 // MCVT: rows of 9 outer and 8 inner heights in turn.
-static const int32_t CHUNK_ROW = 17;
-static const int32_t CHUNK_CELLS = 8;
 
 CWowEditLowDetail::CWowEditLowDetail() {
     this->m_areas.SetCount(MAP_AREA_COUNT);
@@ -189,26 +187,26 @@ bool CWowEditLowDetail::SetTile(uint32_t tile, const CWowEditAdtView& adt) {
             corner[0] = LowHeight(chunk.height[0] + base);
 
             if (lastX) {
-                corner[1] = LowHeight(chunk.height[CHUNK_CELLS] + base);
+                corner[1] = LowHeight(chunk.height[TERRAIN_TILES_PER_CHUNK_AXIS] + base);
             }
 
             if (lastY) {
-                corner[LOW_DETAIL_OUTER_VERTICES_PER_AXIS] = LowHeight(chunk.height[CHUNK_CELLS * CHUNK_ROW] + base);
+                corner[LOW_DETAIL_OUTER_VERTICES_PER_AXIS] = LowHeight(chunk.height[TERRAIN_TILES_PER_CHUNK_AXIS * TERRAIN_CHUNK_VERTEX_ROW_STRIDE] + base);
             }
 
             if (lastX && lastY) {
-                corner[LOW_DETAIL_OUTER_VERTICES_PER_AXIS + 1] = LowHeight(chunk.height[CHUNK_CELLS * CHUNK_ROW + CHUNK_CELLS] + base);
+                corner[LOW_DETAIL_OUTER_VERTICES_PER_AXIS + 1] = LowHeight(chunk.height[TERRAIN_TILES_PER_CHUNK_AXIS * TERRAIN_CHUNK_VERTEX_ROW_STRIDE + TERRAIN_TILES_PER_CHUNK_AXIS] + base);
             }
 
             float sum = 0.0f;
 
-            for (int32_t row = 0; row < CHUNK_CELLS; row++) {
-                for (int32_t column = 0; column < CHUNK_CELLS; column++) {
-                    sum += chunk.height[row * CHUNK_ROW + column] + base;
+            for (int32_t row = 0; row < TERRAIN_TILES_PER_CHUNK_AXIS; row++) {
+                for (int32_t column = 0; column < TERRAIN_TILES_PER_CHUNK_AXIS; column++) {
+                    sum += chunk.height[row * TERRAIN_CHUNK_VERTEX_ROW_STRIDE + column] + base;
                 }
             }
 
-            area.heights[LOW_DETAIL_OUTER_VERTEX_COUNT + y * LOW_DETAIL_CELLS_PER_AXIS + x] = LowHeight(sum / static_cast<float>(CHUNK_CELLS * CHUNK_CELLS));
+            area.heights[LOW_DETAIL_OUTER_VERTEX_COUNT + y * LOW_DETAIL_CELLS_PER_AXIS + x] = LowHeight(sum / static_cast<float>(TERRAIN_TILES_PER_CHUNK_AXIS * TERRAIN_TILES_PER_CHUNK_AXIS));
 
             if (chunk.header->holes == ALL_HOLES) {
                 area.holes[y] |= static_cast<uint16_t>(1 << x);

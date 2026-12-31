@@ -1,4 +1,5 @@
 #include "WowEdit/Source/App/WowEditCameraTools.h"
+#include "Engine/Source/Tempest/cmath.h"
 
 #ifdef WOWDECOMP_TOOL_FEATURES
 
@@ -34,10 +35,8 @@ static bool s_showInfo;
 
 static const char* const STATE_FILE = "WowEditCamera.txt";
 
-static const float DEGREES = 57.29578f;
 static const float TILE_SIZE = MD_AREA_POLY_SIZE;
 static const float MAP_HALF = TILE_SIZE * (MAP_AREAS_PER_AXIS / 2);
-static const float CHUNK_SIZE = TILE_SIZE / MAP_CHUNKS_PER_AREA_AXIS;
 
 static const float DEFAULT_TILE_ABOVE = 150.0f;
 static const float DEFAULT_TILE_PITCH = -60.0f;
@@ -56,8 +55,8 @@ static void Describe(char* text, size_t size) {
     const float fromCornerY = MAP_HALF - p.x;
     const int32_t tileX = static_cast<int32_t>(floorf(fromCornerX / TILE_SIZE));
     const int32_t tileY = static_cast<int32_t>(floorf(fromCornerY / TILE_SIZE));
-    const int32_t chunkX = static_cast<int32_t>(floorf((fromCornerX - tileX * TILE_SIZE) / CHUNK_SIZE));
-    const int32_t chunkY = static_cast<int32_t>(floorf((fromCornerY - tileY * TILE_SIZE) / CHUNK_SIZE));
+    const int32_t chunkX = static_cast<int32_t>(floorf((fromCornerX - tileX * TILE_SIZE) / MD_CHUNK_POLY_SIZE));
+    const int32_t chunkY = static_cast<int32_t>(floorf((fromCornerY - tileY * TILE_SIZE) / MD_CHUNK_POLY_SIZE));
     const int32_t cellX = static_cast<int32_t>(floorf((fromCornerX - tileX * TILE_SIZE) / PATHCELL_SIZE));
     const int32_t cellY = static_cast<int32_t>(floorf((fromCornerY - tileY * TILE_SIZE) / PATHCELL_SIZE));
 
@@ -66,7 +65,7 @@ static void Describe(char* text, size_t size) {
         "position %.2f %.2f %.2f\n"
         "yaw %.1f pitch %.1f\n"
         "tile %d_%d chunk %d %d pm4cell %d %d\n",
-        WowEditWorldGetMapId(), p.x, p.y, p.z, WowEditCameraYaw() * DEGREES, WowEditCameraPitch() * DEGREES, tileX, tileY, chunkX, chunkY, cellX, cellY);
+        WowEditWorldGetMapId(), p.x, p.y, p.z, WowEditCameraYaw() * RAD_TO_DEG, WowEditCameraPitch() * RAD_TO_DEG, tileX, tileY, chunkX, chunkY, cellX, cellY);
 }
 
 static void ExePath(const char* name, char* path, size_t size) {
@@ -131,7 +130,7 @@ static int32_t CommandCamGoto(const char* command, const char* arguments) {
     WowEditWorldGoTo(C3Vector(v[0], v[1], v[2]), -1.0f);
 
     if (count >= 4) {
-        WowEditCameraSetFacing(v[3] / DEGREES, count >= 5 ? v[4] / DEGREES : WowEditCameraPitch());
+        WowEditCameraSetFacing(v[3] / RAD_TO_DEG, count >= 5 ? v[4] / RAD_TO_DEG : WowEditCameraPitch());
     }
 
     return CommandCamPos(command, "");
@@ -145,7 +144,7 @@ static int32_t CommandCamFace(const char* command, const char* arguments) {
         return 1;
     }
 
-    WowEditCameraSetFacing(v[0] / DEGREES, v[1] / DEGREES);
+    WowEditCameraSetFacing(v[0] / RAD_TO_DEG, v[1] / RAD_TO_DEG);
     return CommandCamPos(command, "");
 }
 
@@ -163,9 +162,9 @@ static int32_t CommandCamTile(const char* command, const char* arguments) {
     // The middle of the tile; looking north and down, the camera is pulled back south so the middle is in view.
     const float x = MAP_HALF - (v[1] + 0.5f) * TILE_SIZE;
     const float y = MAP_HALF - (v[0] + 0.5f) * TILE_SIZE;
-    const float back = pitch < -1.0f ? above / tanf(-pitch / DEGREES) : 0.0f;
+    const float back = pitch < -1.0f ? above / tanf(-pitch / RAD_TO_DEG) : 0.0f;
     WowEditWorldGoTo(C3Vector(x - back, y, above + 500.0f), above);
-    WowEditCameraSetFacing(0.0f, pitch / DEGREES);
+    WowEditCameraSetFacing(0.0f, pitch / RAD_TO_DEG);
     return CommandCamPos(command, "");
 }
 

@@ -23,7 +23,6 @@
 // files' X, CMapChunk::cOffset.x), y along world -x.
 static const int32_t HOLES_PER_MAP_AXIS = MAP_CHUNKS_PER_MAP_AXIS * TERRAIN_HOLES_PER_CHUNK_AXIS;
 static const float HOLE_SIZE = TERRAIN_TILES_PER_HOLE_AXIS * SMOLTILE_SIZE;
-static const float CHUNK_SIZE = TERRAIN_TILES_PER_CHUNK_AXIS * SMOLTILE_SIZE;
 
 // ---- Chunks
 
@@ -432,7 +431,7 @@ void CWowEditChunkEdits::ApplyBrush(const C3Vector& point) {
             this->ChangeChunk(chunk, flags);
         });
     } else {
-        ForEachUnderBrush(point, radius, CHUNK_SIZE, MAP_CHUNKS_PER_MAP_AXIS, [this, set, toggle](int32_t x, int32_t y) {
+        ForEachUnderBrush(point, radius, MD_CHUNK_POLY_SIZE, MAP_CHUNKS_PER_MAP_AXIS, [this, set, toggle](int32_t x, int32_t y) {
             CMapChunk* chunk = LoadedChunk(x, y);
             if (!chunk) {
                 return;
