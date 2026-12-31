@@ -181,22 +181,55 @@
 #define IDC_CHUNK_HOLE_LINES            1524
 // The Pathing Tool window (PathingDlg.h).
 #define IDD_PATHING_TOOL                145
-#define IDC_PATHING_FLOORS_M2           1530
-#define IDC_PATHING_FLOORS_WMO          1531
-#define IDC_PATHING_FLOORS_UNDER_LIQUID     1532
-#define IDC_PATHING_PORTALS             1533
-#define IDC_PATHING_GRAPH               1534
-#define IDC_PATHING_CONTACTS            1535
-#define IDC_PATHING_TERRAIN_WALKABLE    1536
-#define IDC_PATHING_TERRAIN_STEEP       1537
-#define IDC_PATHING_TERRAIN_LIQUID      1538
-#define IDC_PATHING_TERRAIN_OBJECT      1539
-#define IDC_PATHING_FILL                1540
-#define IDC_PATHING_OUTLINES            1541
-#define IDC_PATHING_PORTAL_STYLE        1542
 #define IDC_PATHING_STATE               1543
 #define IDC_PATHING_INFO                1544
 #define IDC_PATHING_GENERATE            1545
+// The Pathing Tool: a checkbox for each WOWEDITPATHINGLAYER, then three for each WOWEDITPATHINGGROUP, in their order.
+#define IDC_PATHING_M2                          1600
+#define IDC_PATHING_M2_BORDER                   1601
+#define IDC_PATHING_WMO                         1602
+#define IDC_PATHING_WMO_0x01                    1603
+#define IDC_PATHING_WMO_EXTERIOR                1604
+#define IDC_PATHING_WMO_EXTERIOR_0x01           1605
+#define IDC_PATHING_WMO_LIQUID                  1606
+#define IDC_PATHING_WMO_LIQUID_0x01             1607
+#define IDC_PATHING_WMO_LIQUID_EXTERIOR         1608
+#define IDC_PATHING_WMO_LIQUID_EXTERIOR_0x01    1609
+#define IDC_PATHING_WMO_BORDER                  1610
+#define IDC_PATHING_LINK_SHARED_EDGE            1611
+#define IDC_PATHING_LINK_COLLINEAR              1612
+#define IDC_PATHING_LINK_GAP                    1613
+#define IDC_PATHING_LINK_STEP                   1614
+#define IDC_PATHING_LINK_GAP_STEP               1615
+#define IDC_PATHING_LINK_BUILDING               1616
+#define IDC_PATHING_GRAPH_FLOORS                1617
+#define IDC_PATHING_GRAPH_CONNECTIONS           1618
+#define IDC_PATHING_GRAPH_LINES                 1619
+#define IDC_PATHING_TERRAIN_WALKABLE            1620
+#define IDC_PATHING_TERRAIN_STEEP               1621
+#define IDC_PATHING_TERRAIN_LIQUID              1622
+#define IDC_PATHING_TERRAIN_LIQUID_M2           1623
+#define IDC_PATHING_TERRAIN_LIQUID_WMO          1624
+#define IDC_PATHING_TERRAIN_COVERED             1625
+#define IDC_PATHING_CONTACT_EDGE                1626
+#define IDC_PATHING_CONTACT_INSIDE              1627
+#define IDC_PATHING_CONTACT_LINES               1628
+#define IDC_PATHING_ALL_M2                      1640
+#define IDC_PATHING_ALL_WMO                     1641
+#define IDC_PATHING_ALL_LINKS                   1642
+#define IDC_PATHING_ALL_GRAPH                   1643
+#define IDC_PATHING_ALL_TERRAIN                 1644
+#define IDC_PATHING_ALL_CONTACTS                1645
+#define IDC_PATHING_FILL_M2                     1650
+#define IDC_PATHING_FILL_WMO                    1651
+#define IDC_PATHING_FILL_LINKS                  1652
+#define IDC_PATHING_FILL_TERRAIN                1654
+#define IDC_PATHING_OUTLINES_M2                 1660
+#define IDC_PATHING_OUTLINES_WMO                1661
+#define IDC_PATHING_OUTLINES_LINKS              1662
+#define IDC_PATHING_OUTLINES_TERRAIN            1664
+#define IDC_PATHING_THROUGH                     1670
+#define IDC_PATHING_CULL                        1671
 // The Pathing Tool's Generate PM4 (PathingGenerateDlg.h)
 #define IDD_PATHING_GENERATE            148
 #define IDC_GENERATE_FOLDER             1570
@@ -205,6 +238,7 @@
 #define IDC_GENERATE_ALL                1573
 #define IDC_GENERATE_LOG                1574
 #define IDC_GENERATE_VERSION            1575
+#define IDC_GENERATE_SETTINGS           1576
 // The Doodads tool window (DoodadsDlg.h).
 // Export Patch (PatchDlg.h)
 #define IDD_PATCH                       147

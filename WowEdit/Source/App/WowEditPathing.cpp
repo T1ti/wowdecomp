@@ -29,11 +29,50 @@
 static bool s_pathing;
 // Destructible buildings (MDOS/MDSF): the state whose surfaces are drawn, -1 for all (the states overlap in space).
 static int32_t s_buildingState;
-// The layers drawn (WOWEDITPATHINGLAYER); all are built, so switching one needs no reload. The path graph starts off.
-static bool s_layers[NUM_WOWEDITPATHINGLAYERS] = { true, true, true, true, false, true, true, true, true, true };
-static bool s_fill = true; // floors' and terrain cells' fills
-static bool s_outlines = true; // floors' and terrain cells' outlines
-static bool s_portalPlanes = false; // portals as translucent planes, besides their rectangle outlines
+// The layers (WOWEDITPATHINGLAYER). All are built, so switching one needs no reload.
+static struct {
+    WOWEDITPATHINGGROUP group;
+    uint8_t r, g, b;
+    bool on;
+} s_layers[] = {
+    { WOWEDITPATHINGGROUP_M2, 0x3C, 0xC8, 0xFF, true },
+    { WOWEDITPATHINGGROUP_M2, 0xFF, 0xFF, 0xFF, true },
+    { WOWEDITPATHINGGROUP_WMO, 0xFF, 0xDC, 0x3C, true },
+    { WOWEDITPATHINGGROUP_WMO, 0xFF, 0x8C, 0x28, true },
+    { WOWEDITPATHINGGROUP_WMO, 0x50, 0xFF, 0x50, true },
+    { WOWEDITPATHINGGROUP_WMO, 0xFF, 0x3C, 0xC8, true },
+    { WOWEDITPATHINGGROUP_WMO, 0xA4, 0x5C, 0xFF, true }, // violets: unlike the other floors and the terrain cells
+    { WOWEDITPATHINGGROUP_WMO, 0xC8, 0x64, 0xFF, true },
+    { WOWEDITPATHINGGROUP_WMO, 0x90, 0x80, 0xFF, true },
+    { WOWEDITPATHINGGROUP_WMO, 0xDC, 0xA0, 0xFF, true },
+    { WOWEDITPATHINGGROUP_WMO, 0xFF, 0xFF, 0xFF, true },
+    { WOWEDITPATHINGGROUP_LINKS, 0xC8, 0xFF, 0x00, false },
+    { WOWEDITPATHINGGROUP_LINKS, 0xFF, 0x28, 0x28, true },
+    { WOWEDITPATHINGGROUP_LINKS, 0xA0, 0xFF, 0xFF, true },
+    { WOWEDITPATHINGGROUP_LINKS, 0x60, 0x78, 0xFF, true },
+    { WOWEDITPATHINGGROUP_LINKS, 0x78, 0xB0, 0xFF, true },
+    { WOWEDITPATHINGGROUP_LINKS, 0xFF, 0x90, 0xB0, true },
+    { WOWEDITPATHINGGROUP_GRAPH, 0xFF, 0xC0, 0xFF, false },
+    { WOWEDITPATHINGGROUP_GRAPH, 0xC0, 0xFF, 0xE0, false },
+    { WOWEDITPATHINGGROUP_GRAPH, 0xE0, 0xE0, 0xFF, false },
+    { WOWEDITPATHINGGROUP_TERRAIN, 0xB4, 0xFF, 0xB4, true },
+    { WOWEDITPATHINGGROUP_TERRAIN, 0xFF, 0x30, 0x30, true },
+    { WOWEDITPATHINGGROUP_TERRAIN, 0x40, 0x98, 0xFF, true },
+    { WOWEDITPATHINGGROUP_TERRAIN, 0x70, 0x70, 0xFF, true },
+    { WOWEDITPATHINGGROUP_TERRAIN, 0x20, 0xE0, 0xE0, true },
+    { WOWEDITPATHINGGROUP_TERRAIN, 0xFF, 0xB4, 0x20, true },
+    { WOWEDITPATHINGGROUP_CONTACTS, 0xFF, 0xFF, 0x40, true },
+    { WOWEDITPATHINGGROUP_CONTACTS, 0xFF, 0x90, 0x20, true },
+    { WOWEDITPATHINGGROUP_CONTACTS, 0xE0, 0xD0, 0x80, true },
+};
+static_assert(sizeof(s_layers) / sizeof(s_layers[0]) == NUM_WOWEDITPATHINGLAYERS, "a layer without its color");
+
+static struct {
+    bool fill;
+    bool outlines;
+} s_groups[NUM_WOWEDITPATHINGGROUPS] = { { true, true }, { true, true }, { false, true }, { false, true }, { true, true }, { false, true } };
+
+static bool s_through; // no depth test
 // The layer the parts being built belong to.
 static int32_t s_buildLayer;
 static WowEditPathingInfo s_info;
@@ -58,92 +97,62 @@ static const float TERRAIN_LIFT = 0.08f;
 // The tick standing on a terrain contact point.
 static const float CONTACT_TICK = 0.6f;
 
-// Colors (CImVector is b, g, r, a).
-static CImVector Rgba(uint8_t r, uint8_t g, uint8_t b, uint8_t a) {
-    return CImVector(b, g, r, a);
-}
-
-static CImVector WithAlpha(CImVector color, uint8_t a) {
-    color.a = a;
-    return color;
-}
-
 static const uint8_t FILL_ALPHA = 0x48;
 static const uint8_t OUTLINE_ALPHA = 0xC0;
 static const uint8_t TERRAIN_FILL_ALPHA = 0x30;
 static const uint8_t TERRAIN_OUTLINE_ALPHA = 0x70;
+static const uint8_t PORTAL_FILL_ALPHA = 0x50;
+static const uint8_t LINE_ALPHA = 0xE0;
+static const uint8_t GRAPH_ALPHA = 0xA0;
+// From a point of the path graph to the ends of the cross on it
+static const float GRAPH_CROSS = 0.15f;
 
-// A floor polygon's color, by its class (SMPathSurface::flags).
-static CImVector FloorColor(uint8_t surfaceClass, uint8_t alpha) {
-    switch (surfaceClass) {
-        case PATHSURFACE_M2:
-            return Rgba(0x3C, 0xC8, 0xFF, alpha);
-        case PATHSURFACE_WMO: // indoor group
-            return Rgba(0xFF, 0xDC, 0x3C, alpha);
-        case PATHSURFACE_WMO | PATHSURFACE_0x01:
-            return Rgba(0xFF, 0x8C, 0x28, alpha);
-        case PATHSURFACE_WMO | PATHSURFACE_EXTERIOR:
-            return Rgba(0x50, 0xFF, 0x50, alpha);
-        case PATHSURFACE_WMO | PATHSURFACE_EXTERIOR | PATHSURFACE_0x01:
-            return Rgba(0xFF, 0x3C, 0xC8, alpha);
-        case PATHSURFACE_WMO | PATHSURFACE_UNDER_LIQUID: // where agents swim; docs/PM4.md
-        case PATHSURFACE_WMO | PATHSURFACE_UNDER_LIQUID | PATHSURFACE_0x01:
-            return Rgba(0x9A, 0x40, 0xFF, alpha); // violet: unlike the other floors and the terrain cells
-        default:
-            return Rgba(0xC0, 0xC0, 0xC0, alpha);
-    }
+static CImVector LayerColor(int32_t layer, uint8_t alpha) {
+    return CImVector(s_layers[layer].b, s_layers[layer].g, s_layers[layer].r, alpha);
 }
 
-// A terrain cell's color, by its type (PATHCELL_TYPE).
-static CImVector TerrainColor(uint8_t type) {
-    switch (type) {
-        case PATHCELL_WALKABLE:
-            return Rgba(0xB4, 0xFF, 0xB4, 0xFF);
-        case PATHCELL_STEEP: // ground too steep to walk (a triangle of its 2-cell square steeper than 53 degrees)
-            return Rgba(0xFF, 0x30, 0x30, 0xFF);
-        case PATHCELL_LIQUID:
-            return Rgba(0x30, 0x88, 0xFF, 0xFF);
-        case PATHCELL_LIQUID_M2: // liquid with an M2 in it
-            return Rgba(0x40, 0x40, 0xFF, 0xFF);
-        case PATHCELL_COVERED: // under an object
-            return Rgba(0xFF, 0xB4, 0x20, 0xFF);
-        case PATHCELL_LIQUID_WMO: // liquid, the ground under it covered by a WMO
-            return Rgba(0x20, 0xE0, 0xE0, 0xFF);
-        default:
-            return Rgba(0xFF, 0xFF, 0xFF, 0xFF);
+static int32_t FloorLayer(uint8_t flags) {
+    if (!(flags & PATHSURFACE_WMO)) {
+        return WOWEDITPATHINGLAYER_M2;
     }
+
+    return WOWEDITPATHINGLAYER_WMO + (flags & (PATHSURFACE_0x01 | PATHSURFACE_EXTERIOR | PATHSURFACE_UNDER_LIQUID));
 }
 
-// A portal's outline, by its link's flags (PATHLINK_FLAGS): not collision but the crossing between two floor polygons, a
-// 2-yard frame on the part of the edge they share (the 1.9.0 WoWEdit screenshot draws such frames as red outlines).
-static CImVector PortalColor(uint8_t flags) {
-    if (flags & PATHLINK_STEP) { // a step up onto the target (about 1 yard higher; the way back down is without)
-        return Rgba(0x40, 0x60, 0xFF, 0xF0);
+static_assert(WOWEDITPATHINGLAYER_WMO + (PATHSURFACE_0x01 | PATHSURFACE_EXTERIOR | PATHSURFACE_UNDER_LIQUID) == WOWEDITPATHINGLAYER_WMO_LIQUID_EXTERIOR_0x01,
+    "FloorLayer: the WMO layers are in the order of the flags");
+
+static int32_t LinkLayer(uint8_t flags) {
+    if (flags & PATHLINK_BUILDING) {
+        return WOWEDITPATHINGLAYER_LINK_BUILDING;
     }
 
-    if (flags & PATHLINK_GAP) { // the target's edge is not collinear with this one
-        return Rgba(0xA0, 0xFF, 0xFF, 0xE0);
+    if (flags & PATHLINK_SHARED_EDGE) {
+        return WOWEDITPATHINGLAYER_LINK_SHARED_EDGE;
     }
 
-    return Rgba(0xFF, 0x28, 0x28, 0xE0); // PATHLINK_COLLINEAR: the edge is partly shared
+    if (flags & PATHLINK_GAP) {
+        return flags & PATHLINK_STEP ? WOWEDITPATHINGLAYER_LINK_GAP_STEP : WOWEDITPATHINGLAYER_LINK_GAP;
+    }
+
+    return flags & PATHLINK_STEP ? WOWEDITPATHINGLAYER_LINK_STEP : WOWEDITPATHINGLAYER_LINK_COLLINEAR;
 }
-static const CImVector LINK_OUTLINE = Rgba(0xFF, 0xFF, 0xFF, 0xF0);
-static const CImVector CONTACT_EDGE = Rgba(0xFF, 0xFF, 0x40, 0xE0);
-static const CImVector CONTACT_INSIDE = Rgba(0xFF, 0x90, 0x20, 0xE0);
-static const CImVector GRAPH_LINE = Rgba(0xE0, 0xE0, 0xFF, 0xA0);
-static const uint8_t PORTAL_PLANE_ALPHA = 0x50;
 
-// The layer a terrain cell type is drawn in.
 static int32_t TerrainLayer(uint8_t type) {
-    if (type & PATHCELL_FLAG_LIQUID) {
-        return WOWEDITPATHINGLAYER_TERRAIN_LIQUID;
+    switch (type) {
+        case PATHCELL_STEEP:
+            return WOWEDITPATHINGLAYER_TERRAIN_STEEP;
+        case PATHCELL_LIQUID:
+            return WOWEDITPATHINGLAYER_TERRAIN_LIQUID;
+        case PATHCELL_LIQUID_M2:
+            return WOWEDITPATHINGLAYER_TERRAIN_LIQUID_M2;
+        case PATHCELL_LIQUID_WMO:
+            return WOWEDITPATHINGLAYER_TERRAIN_LIQUID_WMO;
+        case PATHCELL_COVERED:
+            return WOWEDITPATHINGLAYER_TERRAIN_COVERED;
+        default:
+            return WOWEDITPATHINGLAYER_TERRAIN_WALKABLE;
     }
-
-    if (type & PATHCELL_FLAG_COVERED) {
-        return WOWEDITPATHINGLAYER_TERRAIN_OBJECT;
-    }
-
-    return type == PATHCELL_STEEP ? WOWEDITPATHINGLAYER_TERRAIN_STEEP : WOWEDITPATHINGLAYER_TERRAIN_WALKABLE;
 }
 
 // Up to PART_VERTICES vertices and their triangles, then lines, in static buffers (rebuilt from the copies kept here
@@ -183,12 +192,11 @@ struct PathingTile {
     uint8_t chunkBuilt[MAP_CHUNKS_PER_AREA] = {};
     uint32_t chunksPending = 0;
     uint32_t floors = 0;
-    uint32_t underLiquidFloors = 0; // floors under a WMO's liquid (MSUR bit 0x04)
     uint32_t portals = 0;
     uint32_t links = 0; // floor polygons linked to a neighboring tile
     uint32_t terrainLeaves = 0;
     uint32_t contacts = 0; // MPRL points
-    uint32_t typeLeaves[4] = {}; // terrain leaves by layer: walkable, steep, liquid, under an object
+    uint32_t layerCounts[NUM_WOWEDITPATHINGLAYERS] = {};
     bool hasBounds = false; // the finished parts' box
     C3Vector boundsMin;
     C3Vector boundsMax;
@@ -451,6 +459,31 @@ static void AddLine(PathingTile& tile, const C3Vector& a, const C3Vector& b, CIm
 
 static const uint32_t MAX_POLYGON = 64;
 
+// A polygon by its indices (MSVI into MSVT, MSPI into MSPV). False when it is none
+static bool ReadPolygon(const Pm4Chunk<C3Vector>& vertices, const Pm4Chunk<uint32_t>& indices, uint32_t first, uint32_t count, const C3Vector& origin, C3Vector (&points)[MAX_POLYGON]) {
+    if (count < 3 || count > MAX_POLYGON || first > indices.count || count > indices.count - first) {
+        return false;
+    }
+
+    for (uint32_t i = 0; i < count; i++) {
+        const uint32_t index = indices[first + i];
+
+        if (index >= vertices.count) {
+            return false;
+        }
+
+        points[i] = ReadVertex(vertices, index, origin);
+    }
+
+    return true;
+}
+
+static void AddCross(PathingTile& tile, const C3Vector& p, CImVector color) {
+    AddLine(tile, C3Vector(p.x - GRAPH_CROSS, p.y, p.z), C3Vector(p.x + GRAPH_CROSS, p.y, p.z), color);
+    AddLine(tile, C3Vector(p.x, p.y - GRAPH_CROSS, p.z), C3Vector(p.x, p.y + GRAPH_CROSS, p.z), color);
+    AddLine(tile, C3Vector(p.x, p.y, p.z - GRAPH_CROSS), C3Vector(p.x, p.y, p.z + GRAPH_CROSS), color);
+}
+
 // The terrain quadtree (SMPathCell): the first 256 nodes are the tile's ADT chunks (row by row), the others are reached
 // from them.
 // The tree is minimal by type: a leaf is the largest aligned square of one type (docs/PM4.md, "Terrain: MPRR").
@@ -476,7 +509,7 @@ static void ReadTerrain(PathingTile& tile, const Pm4File& file) {
             continue;
         }
 
-        tile.typeLeaves[TerrainLayer(type) - WOWEDITPATHINGLAYER_TERRAIN_WALKABLE]++;
+        tile.layerCounts[TerrainLayer(type)]++;
         TerrainLeaf* leaf = Grow(leaves);
         leaf->x = x0;
         leaf->y = y0;
@@ -510,18 +543,24 @@ static void ReadTerrain(PathingTile& tile, const Pm4File& file) {
 
 // The terrain contacts (SMPathContact): points on the ground where it meets a floor polygon.
 // Drawn as a tick on the point and a line to the polygon's center (its MSCN point).
-static void AddContacts(PathingTile& tile, const Pm4File& file) {
-    s_buildLayer = WOWEDITPATHINGLAYER_CONTACTS;
-
+static void AddContacts(PathingTile& tile, const Pm4File& file, const TSGrowableArray<uint8_t>& hidden) {
     for (uint32_t i = 0; i < file.mprl.count; i++) {
         const SMPathContact& contact = file.mprl[i];
+
+        if (contact.surface < hidden.m_count && hidden.m_data[contact.surface]) {
+            continue;
+        }
+
         const C3Vector& p = contact.position;
         const C3Vector point(HALF_WORLD_SIZE - p.z - tile.origin.x, HALF_WORLD_SIZE - p.x - tile.origin.y, p.y);
-        const CImVector color = contact.edge < 0 ? CONTACT_INSIDE : CONTACT_EDGE;
-        AddLine(tile, point, C3Vector(point.x, point.y, point.z + CONTACT_TICK), color);
+        s_buildLayer = contact.edge < 0 ? WOWEDITPATHINGLAYER_CONTACT_INSIDE : WOWEDITPATHINGLAYER_CONTACT_EDGE;
+        AddLine(tile, point, C3Vector(point.x, point.y, point.z + CONTACT_TICK), LayerColor(s_buildLayer, LINE_ALPHA));
+        tile.layerCounts[s_buildLayer]++;
 
         if (contact.surface < file.msur.count && contact.surface < file.mscn.count) {
-            AddLine(tile, point, ReadVertex(file.mscn, contact.surface, tile.origin), color);
+            s_buildLayer = WOWEDITPATHINGLAYER_CONTACT_LINES;
+            AddLine(tile, point, ReadVertex(file.mscn, contact.surface, tile.origin), LayerColor(s_buildLayer, LINE_ALPHA));
+            tile.layerCounts[s_buildLayer]++;
         }
 
         tile.contacts++;
@@ -529,28 +568,8 @@ static void AddContacts(PathingTile& tile, const Pm4File& file) {
 }
 
 static void BuildTile(PathingTile& tile, const Pm4File& file, uint32_t tileX, uint32_t tileY) {
-    const uint32_t floorVertices = file.msvt.count;
-    const uint32_t floorIndices = file.msvi.count;
     const uint32_t surfaces = file.msur.count;
-    const uint32_t wallVertices = file.mspv.count;
-    const uint32_t wallIndices = file.mspi.count;
     const uint32_t links = file.mslk.count;
-
-    // The floor polygons whose links lead to another tile.
-    TSGrowableArray<uint8_t> linked;
-    linked.SetCount(surfaces);
-
-    if (surfaces) {
-        memset(linked.m_data, 0, surfaces);
-    }
-
-    for (uint32_t i = 0; i < links; i++) {
-        const SMPathLink& link = file.mslk[i];
-
-        if ((link.tile & 0xFFFF) != PathTileId(tileX, tileY) && link.surface < surfaces) {
-            linked.m_data[link.surface] = 1;
-        }
-    }
 
     // Destructible buildings (00_00): MDSF lists their surfaces, MDOS the building state each belongs to. The states
     // overlap: only s_buildingState's are drawn (all with -1).
@@ -585,90 +604,115 @@ static void BuildTile(PathingTile& tile, const Pm4File& file, uint32_t tileX, ui
         }
     }
 
+    // The surfaces with a link to another tile
+    TSGrowableArray<uint8_t> linked;
+    linked.SetCount(surfaces);
+
+    if (surfaces) {
+        memset(linked.m_data, 0, surfaces);
+    }
+
+    for (uint32_t i = 0; i < links; i++) {
+        if ((file.mslk[i].tile & 0xFFFF) != PathTileId(tileX, tileY) && owner.m_data[i] < surfaces) {
+            linked.m_data[owner.m_data[i]] = 1;
+        }
+    }
+
     C3Vector points[MAX_POLYGON];
 
     for (uint32_t i = 0; i < surfaces; i++) {
         const SMPathSurface& surface = file.msur[i];
-        const uint32_t count = surface.vertexCount;
-        const uint32_t first = surface.firstIndex;
 
-        if (hidden.m_data[i] || count < 3 || count > MAX_POLYGON || first > floorIndices || count > floorIndices - first) {
+        if (hidden.m_data[i] || !ReadPolygon(file.msvt, file.msvi, surface.firstIndex, surface.vertexCount, tile.origin, points)) {
             continue;
         }
 
-        bool valid = true;
-
-        for (uint32_t v = 0; v < count && valid; v++) {
-            const uint32_t index = file.msvi[first + v];
-            valid = index < floorVertices;
-            points[v] = valid ? ReadVertex(file.msvt, index, tile.origin) : C3Vector();
-        }
-
-        if (!valid) {
-            continue;
-        }
-
-        s_buildLayer = !(surface.flags & PATHSURFACE_WMO) ? WOWEDITPATHINGLAYER_FLOORS_M2
-                     : (surface.flags & PATHSURFACE_UNDER_LIQUID) ? WOWEDITPATHINGLAYER_FLOORS_UNDER_LIQUID : WOWEDITPATHINGLAYER_FLOORS_WMO;
-        AddPolygon(tile, points, count, FloorColor(surface.flags, FILL_ALPHA), linked.m_data[i] ? LINK_OUTLINE : FloorColor(surface.flags, OUTLINE_ALPHA));
+        s_buildLayer = FloorLayer(surface.flags);
+        AddPolygon(tile, points, surface.vertexCount, LayerColor(s_buildLayer, FILL_ALPHA), LayerColor(s_buildLayer, OUTLINE_ALPHA));
+        tile.layerCounts[s_buildLayer]++;
         tile.floors++;
-        tile.underLiquidFloors += s_buildLayer == WOWEDITPATHINGLAYER_FLOORS_UNDER_LIQUID;
-        tile.links += linked.m_data[i];
     }
 
-    // The portals: the links' MSPI windows, a rectangle outline and a translucent plane (drawn with s_portalPlanes).
-    // Both directions of a step have a portal at the same place, the step up (PATHLINK_STEP) and the step down: the steps
-    // up are drawn last, over the others.
-    s_buildLayer = WOWEDITPATHINGLAYER_PORTALS;
+    // The outlines of those linked to another tile, over their own
+    for (uint32_t i = 0; i < surfaces; i++) {
+        const SMPathSurface& surface = file.msur[i];
 
-    for (uint32_t pass = 0; pass < 2; pass++)
-    for (uint32_t i = 0; i < links; i++) {
-        const SMPathLink& link = file.mslk[i];
-
-        if (((link.flags & PATHLINK_STEP) != 0) != (pass == 1)) {
+        if (!linked.m_data[i] || hidden.m_data[i] || !ReadPolygon(file.msvt, file.msvi, surface.firstIndex, surface.vertexCount, tile.origin, points)) {
             continue;
         }
 
-        const uint32_t first = link.firstPortalIndex;
-        const uint32_t count = link.portalVertexCount;
-        const bool ownerHidden = owner.m_data[i] < surfaces && hidden.m_data[owner.m_data[i]];
+        s_buildLayer = surface.flags & PATHSURFACE_WMO ? WOWEDITPATHINGLAYER_WMO_BORDER : WOWEDITPATHINGLAYER_M2_BORDER;
 
-        if (ownerHidden || first == PATHLINK_NO_PORTAL || count < 3 || count > MAX_POLYGON || first > wallIndices || count > wallIndices - first) {
-            continue;
+        for (uint32_t v = 0; v < surface.vertexCount; v++) {
+            AddLine(tile, points[v], points[(v + 1) % surface.vertexCount], LayerColor(s_buildLayer, LINE_ALPHA));
         }
 
-        bool valid = true;
-
-        for (uint32_t v = 0; v < count && valid; v++) {
-            const uint32_t index = file.mspi[first + v];
-            valid = index < wallVertices;
-            points[v] = valid ? ReadVertex(file.mspv, index, tile.origin) : C3Vector();
-        }
-
-        if (!valid) {
-            continue;
-        }
-
-        const CImVector color = PortalColor(link.flags);
-        AddPolygon(tile, points, count, WithAlpha(color, PORTAL_PLANE_ALPHA), color);
-        tile.portals++;
+        tile.layerCounts[s_buildLayer]++;
+        tile.links++;
     }
 
-    // The path graph: MSCN holds each polygon's point (its area centroid, mostly), then each connection's portal point
-    // (MSCN[surfaces + connection]).
+    // The links: a portal (the MSPI window) as its outline and a plane, or the edge that is shared whole. Both directions
+    // of a step have a portal at the same place, the step up (PATHLINK_STEP) and the step down: the steps up are drawn
+    // last, over the others.
+    for (uint32_t pass = 0; pass < 2; pass++) {
+        for (uint32_t i = 0; i < links; i++) {
+            const SMPathLink& link = file.mslk[i];
+            const uint32_t from = owner.m_data[i];
+
+            if (((link.flags & PATHLINK_STEP) != 0) != (pass == 1) || from >= surfaces || hidden.m_data[from]) {
+                continue;
+            }
+
+            s_buildLayer = LinkLayer(link.flags);
+
+            if (link.firstPortalIndex != PATHLINK_NO_PORTAL) {
+                if (!ReadPolygon(file.mspv, file.mspi, link.firstPortalIndex, link.portalVertexCount, tile.origin, points)) {
+                    continue;
+                }
+
+                AddPolygon(tile, points, link.portalVertexCount, LayerColor(s_buildLayer, PORTAL_FILL_ALPHA), LayerColor(s_buildLayer, LINE_ALPHA));
+                tile.portals++;
+            } else {
+                const SMPathSurface& surface = file.msur[from];
+
+                if (link.edge >= surface.vertexCount || !ReadPolygon(file.msvt, file.msvi, surface.firstIndex, surface.vertexCount, tile.origin, points)) {
+                    continue;
+                }
+
+                AddLine(tile, points[link.edge], points[(link.edge + 1) % surface.vertexCount], LayerColor(s_buildLayer, LINE_ALPHA));
+            }
+
+            tile.layerCounts[s_buildLayer]++;
+        }
+    }
+
+    // The path graph: MSCN holds each polygon's point (its area centroid, mostly), then each connection's, on its portal
+    // or shared edge (MSCN[surfaces + connection]).
     const uint32_t graphPoints = file.mscn.count;
-    s_buildLayer = WOWEDITPATHINGLAYER_GRAPH;
+
+    for (uint32_t i = 0; i < graphPoints; i++) {
+        if (i < surfaces && hidden.m_data[i]) {
+            continue;
+        }
+
+        s_buildLayer = i < surfaces ? WOWEDITPATHINGLAYER_GRAPH_FLOORS : WOWEDITPATHINGLAYER_GRAPH_CONNECTIONS;
+        AddCross(tile, ReadVertex(file.mscn, i, tile.origin), LayerColor(s_buildLayer, LINE_ALPHA));
+        tile.layerCounts[s_buildLayer]++;
+    }
+
+    s_buildLayer = WOWEDITPATHINGLAYER_GRAPH_LINES;
 
     for (uint32_t i = 0; i < links; i++) {
         const uint32_t from = owner.m_data[i];
         const uint32_t connection = surfaces + file.mslk[i].connection;
 
         if (from < surfaces && from < graphPoints && connection < graphPoints && !hidden.m_data[from]) {
-            AddLine(tile, ReadVertex(file.mscn, from, tile.origin), ReadVertex(file.mscn, connection, tile.origin), GRAPH_LINE);
+            AddLine(tile, ReadVertex(file.mscn, from, tile.origin), ReadVertex(file.mscn, connection, tile.origin), LayerColor(s_buildLayer, GRAPH_ALPHA));
+            tile.layerCounts[s_buildLayer]++;
         }
     }
 
-    AddContacts(tile, file);
+    AddContacts(tile, file, hidden);
     FinishParts(tile);
 
     for (uint32_t i = 0; i < 3 && file.mshd.count; i++) {
@@ -725,11 +769,9 @@ static void AddLeaf(PathingTile& tile, const CMapChunk* chunk, const TerrainLeaf
     const int32_t squares = leaf.size / step;
     const int32_t side = squares + 1;
     const bool liquid = (leaf.type & PATHCELL_FLAG_LIQUID) != 0;
-    const CImVector color = TerrainColor(leaf.type);
-    const CImVector fill = WithAlpha(color, TERRAIN_FILL_ALPHA);
-    const CImVector outline = WithAlpha(color, TERRAIN_OUTLINE_ALPHA);
-
     s_buildLayer = TerrainLayer(leaf.type);
+    const CImVector fill = LayerColor(s_buildLayer, TERRAIN_FILL_ALPHA);
+    const CImVector outline = LayerColor(s_buildLayer, TERRAIN_OUTLINE_ALPHA);
     PathingPart* part = PartFor(tile, static_cast<uint32_t>(side * side + 4 * squares));
     const uint16_t first = static_cast<uint16_t>(part->vertices.m_count);
 
@@ -965,7 +1007,7 @@ static uint32_t s_trianglesDrawn;
 static uint32_t s_linesDrawn;
 
 static void DrawPart(PathingPart& part, const C3Vector& offset) {
-    if (!part.finished || !part.vertices.m_count || !part.indices.m_count || !s_layers[part.layer]) {
+    if (!part.finished || !part.vertices.m_count || !part.indices.m_count || !s_layers[part.layer].on) {
         return;
     }
 
@@ -975,10 +1017,10 @@ static void DrawPart(PathingPart& part, const C3Vector& offset) {
         return;
     }
 
-    // Portals: always their rectangles, their planes on request; the other layers' fills and outlines on their switches.
-    const bool portals = part.layer == WOWEDITPATHINGLAYER_PORTALS;
-    const bool triangles = portals ? s_portalPlanes : s_fill;
-    const bool lines = portals || s_outlines;
+    // What has only lines is shown with its layer.
+    const auto& group = s_groups[s_layers[part.layer].group];
+    const bool triangles = part.triangleIndices && group.fill;
+    const bool lines = !part.triangleIndices || group.outlines;
 
     if (!triangles && !lines) {
         return;
@@ -1000,7 +1042,7 @@ static void DrawPart(PathingPart& part, const C3Vector& offset) {
     batch.m_minIndex = 0;
     batch.m_maxIndex = part.vertices.m_count - 1;
 
-    if (triangles && part.triangleIndices) {
+    if (triangles) {
         batch.m_primType = GxPrim_Triangles;
         batch.m_start = 0;
         batch.m_count = part.triangleIndices;
@@ -1040,36 +1082,60 @@ bool WowEditGetPathing() {
 
 void WowEditSetPathingLayer(int32_t layer, bool on) {
     if (layer >= 0 && layer < NUM_WOWEDITPATHINGLAYERS) {
-        s_layers[layer] = on;
+        s_layers[layer].on = on;
     }
 }
 
 bool WowEditGetPathingLayer(int32_t layer) {
-    return layer >= 0 && layer < NUM_WOWEDITPATHINGLAYERS && s_layers[layer];
+    return layer >= 0 && layer < NUM_WOWEDITPATHINGLAYERS && s_layers[layer].on;
 }
 
-void WowEditSetPathingFill(bool on) {
-    s_fill = on;
+WOWEDITPATHINGGROUP WowEditGetPathingLayerGroup(int32_t layer) {
+    return s_layers[layer].group;
 }
 
-bool WowEditGetPathingFill() {
-    return s_fill;
+CImVector WowEditGetPathingLayerColor(int32_t layer) {
+    return LayerColor(layer, 0xFF);
 }
 
-void WowEditSetPathingOutlines(bool on) {
-    s_outlines = on;
+void WowEditSetPathingGroup(WOWEDITPATHINGGROUP group, bool on) {
+    for (auto& layer : s_layers) {
+        if (layer.group == group) {
+            layer.on = on;
+        }
+    }
 }
 
-bool WowEditGetPathingOutlines() {
-    return s_outlines;
+void WowEditSetPathingFill(WOWEDITPATHINGGROUP group, bool on) {
+    s_groups[group].fill = on;
 }
 
-void WowEditSetPathingPortalPlanes(bool on) {
-    s_portalPlanes = on;
+bool WowEditGetPathingFill(WOWEDITPATHINGGROUP group) {
+    return s_groups[group].fill;
 }
 
-bool WowEditGetPathingPortalPlanes() {
-    return s_portalPlanes;
+void WowEditSetPathingOutlines(WOWEDITPATHINGGROUP group, bool on) {
+    s_groups[group].outlines = on;
+}
+
+bool WowEditGetPathingOutlines(WOWEDITPATHINGGROUP group) {
+    return s_groups[group].outlines;
+}
+
+void WowEditSetPathingThrough(bool on) {
+    s_through = on;
+}
+
+bool WowEditGetPathingThrough() {
+    return s_through;
+}
+
+void WowEditSetPathingCull(bool on) {
+    s_cull = on;
+}
+
+bool WowEditGetPathingCull() {
+    return s_cull;
 }
 
 void WowEditSetPathingBuildingState(int32_t state) {
@@ -1099,8 +1165,8 @@ static int32_t CommandPathingState(const char* command, const char* arguments) {
 
 // pathingGraph [0|1]: the MSCN path graph on or off; without a value it flips.
 static int32_t CommandPathingGraph(const char* command, const char* arguments) {
-    bool& graph = s_layers[WOWEDITPATHINGLAYER_GRAPH];
-    graph = arguments && *arguments ? atoi(arguments) != 0 : !graph;
+    const bool graph = arguments && *arguments ? atoi(arguments) != 0 : !s_layers[WOWEDITPATHINGLAYER_GRAPH_LINES].on;
+    WowEditSetPathingGroup(WOWEDITPATHINGGROUP_GRAPH, graph);
     ConsolePrintf("pathingGraph %d", graph ? 1 : 0);
     return 1;
 }
@@ -1155,7 +1221,7 @@ void WowEditDrawPathing(const C3Vector& camera, const C3Vector& viewOrigin) {
 
     CGxDevice* device = g_theGxDevicePtr;
     device->RsPush();
-    device->RsSet(GxRs_DepthTest, 1);
+    device->RsSet(GxRs_DepthTest, s_through ? 0 : 1);
     device->RsSet(GxRs_DepthFunc, static_cast<int32_t>(GxCmp_LEqual));
     device->RsSet(GxRs_DepthWrite, 0);
     device->RsSet(GxRs_PolygonOffset, PATHING_DEPTH_BIAS);
@@ -1267,13 +1333,11 @@ void WowEditDrawPathing(const C3Vector& camera, const C3Vector& viewOrigin) {
 
         if (here && here->found) {
             info.floors = here->floors;
-            info.underLiquidFloors = here->underLiquidFloors;
-            info.neighborLinks = here->links;
             info.portals = here->portals;
             info.terrainCells = here->terrainLeaves;
             info.chunksWaiting = here->chunksPending;
             info.contacts = here->contacts;
-            memcpy(info.terrainCellsByKind, here->typeLeaves, sizeof(info.terrainCellsByKind));
+            memcpy(info.layerCounts, here->layerCounts, sizeof(info.layerCounts));
             memcpy(info.header, here->header, sizeof(info.header));
         }
 

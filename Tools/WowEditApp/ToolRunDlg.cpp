@@ -47,31 +47,60 @@ BOOL CToolRunDlg::OnInitDialog() {
     return TRUE;
 }
 
-void CToolRunDlg::Run(const CString& arguments, const CString& title) {
+bool CToolRunDlg::Start(const CString& arguments, HANDLE& process, HANDLE& output) const {
     CString command = _T("\"") + GetToolPath(this->m_tool) + _T("\" ") + arguments;
-    CString error = CString(_T("Could not start ")) + this->m_tool + _T(".\r\n");
     SECURITY_ATTRIBUTES inherited = { sizeof(inherited), nullptr, TRUE };
     HANDLE write = nullptr;
 
-    if (!CreatePipe(&this->m_output, &write, &inherited, 0)) {
-        this->AppendLog(error);
-        return;
+    if (!CreatePipe(&output, &write, &inherited, 0)) {
+        output = nullptr;
+        return false;
     }
 
-    SetHandleInformation(this->m_output, HANDLE_FLAG_INHERIT, 0);
+    SetHandleInformation(output, HANDLE_FLAG_INHERIT, 0);
     STARTUPINFO startup = {};
     startup.cb = sizeof(startup);
     startup.dwFlags = STARTF_USESTDHANDLES;
     startup.hStdOutput = write;
     startup.hStdError = write;
-    PROCESS_INFORMATION process = {};
-    const BOOL started = CreateProcess(nullptr, command.GetBuffer(), nullptr, nullptr, TRUE, CREATE_NO_WINDOW, nullptr, nullptr, &startup, &process);
+    PROCESS_INFORMATION information = {};
+    const BOOL started = CreateProcess(nullptr, command.GetBuffer(), nullptr, nullptr, TRUE, CREATE_NO_WINDOW, nullptr, nullptr, &startup, &information);
     command.ReleaseBuffer();
     CloseHandle(write);
 
-    if (started) {
-        CloseHandle(process.hThread);
-        this->m_process = process.hProcess;
+    if (!started) {
+        CloseHandle(output);
+        output = nullptr;
+        return false;
+    }
+
+    CloseHandle(information.hThread);
+    process = information.hProcess;
+    return true;
+}
+
+CString CToolRunDlg::GetToolOutput(const CString& arguments) const {
+    HANDLE process = nullptr;
+    HANDLE output = nullptr;
+    std::string text;
+
+    if (this->Start(arguments, process, output)) {
+        char buffer[512];
+        DWORD size;
+
+        while (ReadFile(output, buffer, sizeof(buffer), &size, nullptr) && size) {
+            text.append(buffer, size);
+        }
+
+        CloseHandle(output);
+        CloseHandle(process);
+    }
+
+    return Utf8ToCString(text);
+}
+
+void CToolRunDlg::Run(const CString& arguments, const CString& title) {
+    if (this->Start(arguments, this->m_process, this->m_output)) {
         this->m_cancelled = false;
         this->m_thread = CreateThread(nullptr, 0, Work, this, 0, nullptr);
     }
@@ -82,7 +111,7 @@ void CToolRunDlg::Run(const CString& arguments, const CString& title) {
         }
 
         this->CloseHandles();
-        this->AppendLog(error);
+        this->AppendLog(CString(_T("Could not start ")) + this->m_tool + _T(".\r\n"));
         return;
     }
 

@@ -5,7 +5,8 @@
 //
 // Makes the pathing files of the open map in the project's folder, from the project's files as they are saved and the
 // game's: MakePathing.exe (WoW/Tools/MakePathing), next to WowEdit64.exe, does the work (ToolRunDlg.h). Of the whole
-// map only the tiles that have changed are made. docs/MakePathing.md.
+// map only the tiles that have changed are made. The list shows the tool's settings and constants, which it prints itself
+// (MakePathing -c), in the version chosen. docs/MakePathing.md.
 
 #include "StdAfx.h"
 #include <cstdint>
@@ -28,7 +29,15 @@ class CPathingGenerateDlg : public CToolRunDlg {
     void OnRunning(bool running) override;
     void OnDone(bool cancelled, DWORD exitCode) override;
 
+    afx_msg void OnVersionChanged();
+    DECLARE_MESSAGE_MAP()
+
     private:
+    // MakePathing's -v and what is chosen
+    CString GetVersionArgument();
+    void FillSettings();
+
+    CListCtrl m_settings;
     CString m_map;
     int32_t m_tileX;
     int32_t m_tileY;

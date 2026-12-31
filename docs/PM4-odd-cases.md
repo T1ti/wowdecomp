@@ -112,7 +112,7 @@ Sloped liquid (waterfalls): a pathing leaf holds one flat height; MH2O slopes.
 
 ## MSUR bit 0x04: floors under WMO liquid
 
-Violet floors on the Pathing Tool's Under WMO liquid layer: the bottom of a WMO's water or slime. 0x1C on them is the liquid's surface height (MODF height + MLIQ height). Look for WMO liquid with no violet floor under it, or violet with no liquid above.
+Violet floors, the Pathing Tool's four under liquid (0x14 to 0x17): the bottom of a WMO's water or slime. 0x1C on them is the liquid's surface height (MODF height + MLIQ height). Look for WMO liquid with no violet floor under it, or violet with no liquid above.
 
 - tile 14_37: class 21, 0x1C = 94.321, 39 surfaces, 18 x 20 yd, z 91.8 to 93.8, centre -2889.1 9105.2; `camGoto -2929.1 9105.2 123.8 0 -35`
 - tile 15_36: class 21, 0x1C = 95.474, 9 surfaces, 67 x 79 yd, z 85.9 to 85.9, centre -2633.0 8683.8; `camGoto -2673.0 8683.8 115.9 0 -35`

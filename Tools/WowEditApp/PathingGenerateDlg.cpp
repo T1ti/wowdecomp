@@ -16,6 +16,10 @@ static const struct {
     { _T("1.0"), _T("1.0: WMO floors up to 50 degrees") },
 };
 
+BEGIN_MESSAGE_MAP(CPathingGenerateDlg, CToolRunDlg)
+    ON_CBN_SELCHANGE(IDC_GENERATE_VERSION, &CPathingGenerateDlg::OnVersionChanged)
+END_MESSAGE_MAP()
+
 CPathingGenerateDlg::CPathingGenerateDlg(const CString& map, int32_t tileX, int32_t tileY, CWnd* parent)
     : CToolRunDlg(IDD_PATHING_GENERATE, s_tool, IDC_GENERATE_LOG, parent), m_map(map), m_tileX(tileX), m_tileY(tileY) {
 }
@@ -42,7 +46,68 @@ BOOL CPathingGenerateDlg::OnInitDialog() {
     }
 
     versions->SetCurSel(0);
+    this->m_settings.SubclassDlgItem(IDC_GENERATE_SETTINGS, this);
+    this->m_settings.SetExtendedStyle(LVS_EX_FULLROWSELECT | LVS_EX_DOUBLEBUFFER | LVS_EX_INFOTIP | LVS_EX_LABELTIP);
+    this->m_settings.EnableGroupView(TRUE);
+    CRect list;
+    this->m_settings.GetClientRect(&list);
+    const int width = list.Width() - GetSystemMetrics(SM_CXVSCROLL);
+    this->m_settings.InsertColumn(0, _T("Setting"), LVCFMT_LEFT, width * 28 / 100);
+    this->m_settings.InsertColumn(1, _T("Value"), LVCFMT_LEFT, width * 23 / 100);
+    this->m_settings.InsertColumn(2, _T("What it is"), LVCFMT_LEFT, width * 49 / 100);
+    this->FillSettings();
     return TRUE;
+}
+
+CString CPathingGenerateDlg::GetVersionArgument() {
+    return CString(_T(" -v ")) + s_versions[static_cast<CComboBox*>(this->GetDlgItem(IDC_GENERATE_VERSION))->GetCurSel()].name;
+}
+
+// A line with a section's name, then its entries: a tab, the name, a tab, the value, a tab, what it is (PathConfig.h).
+void CPathingGenerateDlg::FillSettings() {
+    const CString text = this->GetToolOutput(_T("-c") + this->GetVersionArgument());
+    this->m_settings.SetRedraw(FALSE);
+    this->m_settings.DeleteAllItems();
+    this->m_settings.RemoveAllGroups();
+    int group = -1;
+    int start = 0;
+
+    for (CString line = text.Tokenize(_T("\r\n"), start); start != -1; line = text.Tokenize(_T("\r\n"), start)) {
+        if (line[0] != _T('\t')) {
+            CStringW header(line);
+            LVGROUP entry = { sizeof(entry) };
+            entry.mask = LVGF_HEADER | LVGF_GROUPID;
+            entry.pszHeader = header.GetBuffer();
+            entry.iGroupId = ++group;
+            this->m_settings.InsertGroup(group, &entry);
+            continue;
+        }
+
+        int item = -1;
+
+        for (int column = 0; column < 3; column++) {
+            CString field;
+            AfxExtractSubString(field, line, column + 1, _T('\t'));
+
+            if (column) {
+                this->m_settings.SetItemText(item, column, field);
+            } else {
+                LVITEM entry = {};
+                entry.mask = LVIF_TEXT | LVIF_GROUPID;
+                entry.iItem = this->m_settings.GetItemCount();
+                entry.pszText = field.GetBuffer();
+                entry.iGroupId = group;
+                item = this->m_settings.InsertItem(&entry);
+                field.ReleaseBuffer();
+            }
+        }
+    }
+
+    this->m_settings.SetRedraw(TRUE);
+}
+
+void CPathingGenerateDlg::OnVersionChanged() {
+    this->FillSettings();
 }
 
 // Generate
@@ -60,7 +125,7 @@ void CPathingGenerateDlg::OnOK() {
     game = game.Left(game.ReverseFind(_T('\\')));
     CString arguments = _T("\"") + this->m_map + _T("\" -g ") + FolderArgument(game) + _T(" -o ") + FolderArgument(CString(project));
 
-    arguments += CString(_T(" -v ")) + s_versions[static_cast<CComboBox*>(this->GetDlgItem(IDC_GENERATE_VERSION))->GetCurSel()].name;
+    arguments += this->GetVersionArgument();
 
     if (this->IsDlgButtonChecked(IDC_GENERATE_TILE)) {
         const auto limit = [](int32_t tile) { return tile < 0 ? 0 : tile < MAP_AREAS_PER_AXIS ? tile : MAP_AREAS_PER_AXIS - 1; };

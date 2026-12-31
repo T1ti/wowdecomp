@@ -2,7 +2,7 @@
 #define TOOLS_WOWEDITAPP_TOOLRUNDLG_H
 
 // WowEdit application: a dialog that runs one of the project's command-line tools (port addition; PatchDlg.h,
-// GeneratePathingDlg.h). The tool lies next to WowEdit64.exe and runs in a process of its own; what it prints goes to
+// PathingGenerateDlg.h). The tool lies next to WowEdit64.exe and runs in a process of its own; what it prints goes to
 // the dialog's log. Its button Close is Cancel while the tool runs.
 
 #include "StdAfx.h"
@@ -20,6 +20,8 @@ class CToolRunDlg : public CDialog {
     // A folder as an argument
     static CString FolderArgument(CString folder);
 
+    // What the tool prints, waited for: for a call that is done at once. Empty when it cannot be started.
+    CString GetToolOutput(const CString& arguments) const;
     // Reports to the log when the tool cannot be started.
     void Run(const CString& arguments, const CString& title);
     bool IsRunning() const {
@@ -41,6 +43,8 @@ class CToolRunDlg : public CDialog {
 
     private:
     static CString GetToolPath(const TCHAR* tool);
+    // The process, and the read end of its output
+    bool Start(const CString& arguments, HANDLE& process, HANDLE& output) const;
     static DWORD WINAPI Work(void* param);
     void Read();
     void SetRunning(bool running);

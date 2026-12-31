@@ -14,10 +14,12 @@
 
 static const ULONGLONG INFO_INTERVAL = 500; // ms between two refreshes of the information box
 
-// The layer checkboxes, in WOWEDITPATHINGLAYER order (resource.h keeps them consecutive), then Fills and Outlines.
-static_assert(IDC_PATHING_TERRAIN_OBJECT - IDC_PATHING_FLOORS_M2 == NUM_WOWEDITPATHINGLAYERS - 1, "layer checkboxes out of order");
-static_assert(IDC_PATHING_FILL == IDC_PATHING_FLOORS_M2 + NUM_WOWEDITPATHINGLAYERS, "Fills after the layers");
-static_assert(IDC_PATHING_OUTLINES == IDC_PATHING_FILL + 1, "Outlines after Fills");
+// resource.h has a checkbox for each layer (WOWEDITPATHINGLAYER) and three for each group (WOWEDITPATHINGGROUP; the last
+// two only where there are polygons), consecutive and in their order.
+static_assert(IDC_PATHING_CONTACT_LINES - IDC_PATHING_M2 == NUM_WOWEDITPATHINGLAYERS - 1, "layer checkboxes out of order");
+static_assert(IDC_PATHING_ALL_CONTACTS - IDC_PATHING_ALL_M2 == NUM_WOWEDITPATHINGGROUPS - 1, "group checkboxes out of order");
+static_assert(IDC_PATHING_FILL_TERRAIN - IDC_PATHING_FILL_M2 == WOWEDITPATHINGGROUP_TERRAIN, "Fill checkboxes out of order");
+static_assert(IDC_PATHING_OUTLINES_TERRAIN - IDC_PATHING_OUTLINES_M2 == WOWEDITPATHINGGROUP_TERRAIN, "Outlines checkboxes out of order");
 
 // The building states offered: -1 all, 0 intact, 1..3 the MDBH alternatives.
 static const struct {
@@ -36,17 +38,33 @@ static bool HasSession() {
     return document && document->GetSession();
 }
 
-static void SetCheck(CWnd* dialog, int id, bool on) {
+static void SetCheck(CWnd* dialog, int id, int state) {
     CButton* check = static_cast<CButton*>(dialog->GetDlgItem(id));
 
-    if ((check->GetCheck() == BST_CHECKED) != on) {
-        check->SetCheck(on ? BST_CHECKED : BST_UNCHECKED);
+    if (check && check->GetCheck() != state) {
+        check->SetCheck(state);
     }
 }
 
+// Of a group's layers: all, none or some
+static int GetGroupCheck(WOWEDITPATHINGGROUP group) {
+    bool isAny = false;
+    bool isAll = true;
+
+    for (int32_t layer = 0; layer < NUM_WOWEDITPATHINGLAYERS; layer++) {
+        if (WowEditGetPathingLayerGroup(layer) == group) {
+            const bool on = WowEditGetPathingLayer(layer);
+            isAny |= on;
+            isAll &= on;
+        }
+    }
+
+    return isAll ? BST_CHECKED : isAny ? BST_INDETERMINATE : BST_UNCHECKED;
+}
+
 BEGIN_MESSAGE_MAP(CPathingDlg, CDialog)
-    ON_CONTROL_RANGE(BN_CLICKED, IDC_PATHING_FLOORS_M2, IDC_PATHING_OUTLINES, &CPathingDlg::OnLayerClicked)
-    ON_CBN_SELCHANGE(IDC_PATHING_PORTAL_STYLE, &CPathingDlg::OnPortalStyleChanged)
+    ON_WM_CTLCOLOR()
+    ON_CONTROL_RANGE(BN_CLICKED, IDC_PATHING_M2, IDC_PATHING_CULL, &CPathingDlg::OnCheckClicked)
     ON_CBN_SELCHANGE(IDC_PATHING_STATE, &CPathingDlg::OnStateChanged)
     ON_BN_CLICKED(IDC_PATHING_GENERATE, &CPathingDlg::OnGenerate)
 END_MESSAGE_MAP()
@@ -63,9 +81,10 @@ bool CPathingDlg::Create(CWnd* owner) {
 BOOL CPathingDlg::OnInitDialog() {
     CDialog::OnInitDialog();
 
-    CComboBox* style = static_cast<CComboBox*>(this->GetDlgItem(IDC_PATHING_PORTAL_STYLE));
-    style->AddString(_T("Rectangles"));
-    style->AddString(_T("Rectangles and planes"));
+    for (int32_t layer = 0; layer < NUM_WOWEDITPATHINGLAYERS; layer++) {
+        const CImVector color = WowEditGetPathingLayerColor(layer);
+        this->m_brushes[layer].CreateSolidBrush(RGB(color.r, color.g, color.b));
+    }
 
     CComboBox* states = static_cast<CComboBox*>(this->GetDlgItem(IDC_PATHING_STATE));
 
@@ -113,20 +132,18 @@ void CPathingDlg::Refresh() {
 // The checkboxes and lists from the view's settings.
 void CPathingDlg::UpdateControls() {
     for (int32_t layer = 0; layer < NUM_WOWEDITPATHINGLAYERS; layer++) {
-        SetCheck(this, IDC_PATHING_FLOORS_M2 + layer, WowEditGetPathingLayer(layer));
+        SetCheck(this, IDC_PATHING_M2 + layer, WowEditGetPathingLayer(layer) ? BST_CHECKED : BST_UNCHECKED);
     }
 
-    SetCheck(this, IDC_PATHING_FILL, WowEditGetPathingFill());
-    SetCheck(this, IDC_PATHING_OUTLINES, WowEditGetPathingOutlines());
-
-    CComboBox* style = static_cast<CComboBox*>(this->GetDlgItem(IDC_PATHING_PORTAL_STYLE));
-    const int styleItem = WowEditGetPathingPortalPlanes() ? 1 : 0;
-
-    if (style->GetCurSel() != styleItem && !style->GetDroppedState()) {
-        style->SetCurSel(styleItem);
+    for (int32_t i = 0; i < NUM_WOWEDITPATHINGGROUPS; i++) {
+        const WOWEDITPATHINGGROUP group = static_cast<WOWEDITPATHINGGROUP>(i);
+        SetCheck(this, IDC_PATHING_ALL_M2 + i, GetGroupCheck(group));
+        SetCheck(this, IDC_PATHING_FILL_M2 + i, WowEditGetPathingFill(group) ? BST_CHECKED : BST_UNCHECKED);
+        SetCheck(this, IDC_PATHING_OUTLINES_M2 + i, WowEditGetPathingOutlines(group) ? BST_CHECKED : BST_UNCHECKED);
     }
 
-    style->EnableWindow(WowEditGetPathingLayer(WOWEDITPATHINGLAYER_PORTALS) ? TRUE : FALSE);
+    SetCheck(this, IDC_PATHING_THROUGH, WowEditGetPathingThrough() ? BST_CHECKED : BST_UNCHECKED);
+    SetCheck(this, IDC_PATHING_CULL, WowEditGetPathingCull() ? BST_CHECKED : BST_UNCHECKED);
 
     CComboBox* states = static_cast<CComboBox*>(this->GetDlgItem(IDC_PATHING_STATE));
 
@@ -147,28 +164,41 @@ void CPathingDlg::UpdateControls() {
     }
 }
 
-void CPathingDlg::OnLayerClicked(UINT id) {
+// A layer's checkbox has the layer's color behind it.
+HBRUSH CPathingDlg::OnCtlColor(CDC* dc, CWnd* control, UINT type) {
+    const int32_t layer = control->GetDlgCtrlID() - IDC_PATHING_M2;
+
+    if (type == CTLCOLOR_STATIC && layer >= 0 && layer < NUM_WOWEDITPATHINGLAYERS) {
+        const CImVector color = WowEditGetPathingLayerColor(layer);
+        dc->SetBkColor(RGB(color.r, color.g, color.b));
+        return this->m_brushes[layer];
+    }
+
+    return CDialog::OnCtlColor(dc, control, type);
+}
+
+void CPathingDlg::OnCheckClicked(UINT id) {
     if (HasSession()) {
         const bool on = static_cast<CButton*>(this->GetDlgItem(id))->GetCheck() == BST_CHECKED;
 
-        if (id == IDC_PATHING_FILL) {
-            WowEditSetPathingFill(on);
-        } else if (id == IDC_PATHING_OUTLINES) {
-            WowEditSetPathingOutlines(on);
+        if (id == IDC_PATHING_THROUGH) {
+            WowEditSetPathingThrough(on);
+        } else if (id == IDC_PATHING_CULL) {
+            WowEditSetPathingCull(on);
+        } else if (id >= IDC_PATHING_OUTLINES_M2) {
+            WowEditSetPathingOutlines(static_cast<WOWEDITPATHINGGROUP>(id - IDC_PATHING_OUTLINES_M2), on);
+        } else if (id >= IDC_PATHING_FILL_M2) {
+            WowEditSetPathingFill(static_cast<WOWEDITPATHINGGROUP>(id - IDC_PATHING_FILL_M2), on);
+        } else if (id >= IDC_PATHING_ALL_M2) {
+            // Not switched by the click itself: all on, and off when they are
+            const WOWEDITPATHINGGROUP group = static_cast<WOWEDITPATHINGGROUP>(id - IDC_PATHING_ALL_M2);
+            WowEditSetPathingGroup(group, GetGroupCheck(group) != BST_CHECKED);
         } else {
-            WowEditSetPathingLayer(static_cast<int32_t>(id - IDC_PATHING_FLOORS_M2), on);
+            WowEditSetPathingLayer(static_cast<int32_t>(id - IDC_PATHING_M2), on);
         }
     }
 
     this->UpdateControls();
-    this->ReturnFocusToView();
-}
-
-void CPathingDlg::OnPortalStyleChanged() {
-    if (HasSession()) {
-        WowEditSetPathingPortalPlanes(static_cast<CComboBox*>(this->GetDlgItem(IDC_PATHING_PORTAL_STYLE))->GetCurSel() == 1);
-    }
-
     this->ReturnFocusToView();
 }
 
@@ -212,7 +242,7 @@ void CPathingDlg::OnGenerate() {
     this->ReturnFocusToView();
 }
 
-// What the tile under the camera holds, the tiles in view, and the colors' legend.
+// What the tile under the camera holds, and the tiles in view.
 void CPathingDlg::UpdateInfo() {
     const WowEditPathingInfo& info = WowEditGetPathingInfo();
     CString text;
@@ -231,13 +261,8 @@ void CPathingDlg::UpdateInfo() {
         } else if (!info.found) {
             text += _T("No PM4 file for this tile.\r\n");
         } else {
-            line.Format(_T("Floors: %u (%u linked to a neighboring tile, %u under WMO liquid)\r\n"), info.floors, info.neighborLinks,
-                        info.underLiquidFloors);
-            text += line;
-            line.Format(_T("Portals: %u\r\n"), info.portals);
-            text += line;
-            line.Format(_T("Terrain cells: %u (walkable %u, steep %u, liquid %u, under objects %u)\r\n"), info.terrainCells,
-                info.terrainCellsByKind[0], info.terrainCellsByKind[1], info.terrainCellsByKind[2], info.terrainCellsByKind[3]);
+            line.Format(_T("Floors: %u, portals: %u, ground contacts: %u, terrain cells: %u\r\n"), info.floors, info.portals, info.contacts,
+                info.terrainCells);
             text += line;
 
             if (info.chunksWaiting) {
@@ -245,8 +270,6 @@ void CPathingDlg::UpdateInfo() {
                 text += line;
             }
 
-            line.Format(_T("Ground contacts (MPRL): %u\r\n"), info.contacts);
-            text += line;
             line.Format(_T("Size: %u by %u yards, %u high (MSHD)\r\n"), info.header[2], info.header[0], info.header[1]);
             text += line;
         }
@@ -257,25 +280,25 @@ void CPathingDlg::UpdateInfo() {
         line.Format(_T("Drawn: %u of %u parts (the others out of view), %u draw calls, %u triangles, %u lines\r\n\r\n"), info.partsDrawn,
             info.partsInView, info.drawCalls, info.trianglesDrawn, info.linesDrawn);
         text += line;
-    }
 
-    text += _T("Floors (MSUR class):\r\n")
-            _T("  blue: M2 doodads (3)\r\n")
-            _T("  yellow / orange: WMO indoor groups (0x10 / 0x11)\r\n")
-            _T("  green / magenta: WMO outdoor groups (0x12 / 0x13)\r\n")
-            _T("  violet: under WMO liquid (0x14 / 0x15)\r\n")
-            _T("  white outline: linked to a neighboring tile\r\n")
-            _T("Portals (MSLK flags):\r\n")
-            _T("  red: edge partly shared, or a step down (0x02)\r\n")
-            _T("  blue: a step up (0x08)\r\n")
-            _T("  pale cyan: target edge not collinear (0x04)\r\n")
-            _T("Terrain cells (MPRR):\r\n")
-            _T("  pale green: walkable; red: too steep (53 degrees, per 2-cell square)\r\n")
-            _T("  blue: liquid; dark blue: liquid with an object in it\r\n")
-            _T("  amber: under an object; cyan: liquid under an object\r\n")
-            _T("Ground contacts (MPRL):\r\n")
-            _T("  yellow tick, line to its floor (orange: inside the floor)\r\n")
-            _T("Path graph (MSCN): pale lines, floor point to portal points\r\n");
+        if (info.found) {
+            text += _T("On this tile, by layer:\r\n");
+
+            for (int32_t layer = 0; layer < NUM_WOWEDITPATHINGLAYERS; layer++) {
+                CString name;
+                CString group;
+                this->GetDlgItemText(IDC_PATHING_M2 + layer, name);
+                this->GetDlgItemText(IDC_PATHING_ALL_M2 + WowEditGetPathingLayerGroup(layer), group);
+
+                if (!layer || WowEditGetPathingLayerGroup(layer) != WowEditGetPathingLayerGroup(layer - 1)) {
+                    text += group + _T("\r\n");
+                }
+
+                line.Format(_T("  %s: %u\r\n"), name.GetString(), info.layerCounts[layer]);
+                text += line;
+            }
+        }
+    }
 
     CString current;
     this->GetDlgItemText(IDC_PATHING_INFO, current);
