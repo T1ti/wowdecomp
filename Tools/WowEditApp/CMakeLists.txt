@@ -77,32 +77,36 @@ target_link_libraries(WowEditApp
         Tempest
         SoundEngine
         Storm
-        WoWCommon
-        Console
-        ConsoleDevice
-        DB
-        Game
-        ObjectAlloc
-        UIUtil
-        WorldClient
-        WorldCommon
-        LiquidSystem
         ComSat
         FFX
         Frame
         FrameXML
         SteelseriesMouse
         Battlenet
+        Component
+        Console
+        ConsoleDevice
+        DB
+        DBClient
+        Game
+        GameClient
         Glue
+        LiquidSystem
         Magic
+        MagicClient
         Minigame
-        Net
+        NetClient
         Object
+        ObjectAlloc
+        ObjectClient
         ObjectMgrClient
         SoundInterface
+        UIUtil
         Ui
+        WorldClient
+        WorldCommon
         WowServices
-        WowSvcs
+        WowSvcsClient
         dbghelp
         ${WOWEDITAPP_CRT_LIBRARY}
 )

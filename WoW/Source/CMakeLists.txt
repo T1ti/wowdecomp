@@ -52,6 +52,14 @@ endforeach ()
 target_link_options(Wow PRIVATE "/INCREMENTAL:NO" "/ENTRY:start" "/MAP")
 
 # The engine and client libraries the client objects use; Wow and WowClient get them through WowClientMain.
+#
+# WoW's libraries are Blizzard's, from 0.5.3's PDB (each function's object and library) and 3.3.5's link order: 3.3.5 links
+# the objects of each library in one range, and the ranges in the order of 0.5.3's libraries. Parts of the game are pairs of
+# a shared library and the client's: Object / ObjectClient, Game / GameClient, Magic / MagicClient, WorldCommon /
+# WorldClient. That the server and the tools linked the shared ones is inferred. A shared library reaches the program
+# through free functions the program's own library defines: 0.5.3's Object.lib calls MovementGetGlobals, OnCollideFalling
+# and UnitNotifyStopped, which ObjectClient.lib has. WoW/Common is not a library: each library that needs one of its
+# sources compiles it.
 target_link_libraries(WowClientMain
     PUBLIC
         BLPFile
@@ -77,19 +85,23 @@ target_link_libraries(WowClientMain
         SoundEngine
         SteelseriesMouse
         Storm
-        WoWCommon
         Battlenet
+        Component
         Console
         ConsoleDevice
         DB
+        DBClient
         Game
+        GameClient
         Glue
         LiquidSystem
         Magic
+        MagicClient
         Minigame
-        Net
+        NetClient
         Object
         ObjectAlloc
+        ObjectClient
         ObjectMgrClient
         SoundInterface
         UIUtil
@@ -97,7 +109,7 @@ target_link_libraries(WowClientMain
         WorldClient
         WorldCommon
         WowServices
-        WowSvcs
+        WowSvcsClient
 )
 
 target_link_libraries(Wow

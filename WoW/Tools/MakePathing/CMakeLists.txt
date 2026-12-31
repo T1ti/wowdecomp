@@ -34,7 +34,7 @@ target_include_directories(MakePathing
 # The files' last bits are part of the result: every operation rounded as it is written, in SSE (PathPolygon.h)
 target_compile_options(MakePathing PRIVATE /fp:precise)
 
-target_link_libraries(MakePathing PRIVATE GameArchives WorldClient WorldCommon WoWCommon DB Tempest Os Base BlizzardCore Storm)
+target_link_libraries(MakePathing PRIVATE GameArchives WorldClient WorldCommon DB Tempest Os Base BlizzardCore Storm)
 
 set_target_properties(MakePathing PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/bin/Win

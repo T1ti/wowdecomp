@@ -1,18 +1,12 @@
 file(GLOB_RECURSE PRIVATE_SOURCES CONFIGURE_DEPENDS "*.cpp")
 
-add_library(Net STATIC
+add_library(NetClient STATIC
     ${PRIVATE_SOURCES}
 )
 
-target_include_directories(Net
+target_include_directories(NetClient
     PUBLIC
         ${CMAKE_SOURCE_DIR}
-)
-
-target_link_libraries(Net
-    PUBLIC
-        ws2_32
-        wsock32
 )
 
 wowdecomp_ide_layout()
