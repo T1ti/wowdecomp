@@ -66,9 +66,9 @@ static int32_t Script_GetDrawLayer(lua_State* L) {
 // OFFSET: 0x0048CE70
 static int32_t Script_SetDrawLayer(lua_State* L) {
     CSimpleFontString* string = static_cast<CSimpleFontString*>(FrameScript_GetObjectThis(L, CSimpleFontString::GetObjectType()));
-    uint32_t layer;
+    uint32_t layer = string->m_drawLayer;
 
-    if (!lua_isstring(L, 2) || (layer = string->m_drawLayer, !StringToDrawLayer(lua_tolstring(L, 2, nullptr), layer))) {
+    if (!lua_isstring(L, 2) || !StringToDrawLayer(lua_tolstring(L, 2, nullptr), layer)) {
         luaL_error(L, "Usage: %s:SetDrawLayer(\"layer\")", string->GetDisplayName());
         return 0;
     }

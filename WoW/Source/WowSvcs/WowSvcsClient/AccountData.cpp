@@ -479,7 +479,7 @@ static int32_t Packet_SMSG_UPDATE_ACCOUNT_DATA(void* param, NETMESSAGE msgId, ui
     AccountDataInfo& info = s_accountData[type];
 
     if ((guid != CGlueMgr::GetActive() && !info.accountWide) || !info.downloading) {
-        msg->m_pos = msg->m_size;
+        msg->Seek(msg->m_size);
         return 1;
     }
 
@@ -526,7 +526,7 @@ static int32_t Packet_SMSG_UPDATE_ACCOUNT_DATA(void* param, NETMESSAGE msgId, ui
             UpdateCachedChecksum(type, serverTime);
         }
     } else {
-        msg->m_pos = msg->m_size;
+        msg->Seek(msg->m_size);
     }
 
     info.downloading = false;
@@ -544,6 +544,23 @@ static bool IsAccountWideData(ACCOUNT_DATA_TYPE type) {
     return type == ACCOUNT_DATA_GLOBAL_CONFIG || type == ACCOUNT_DATA_GLOBAL_BINDINGS || type == ACCOUNT_DATA_GLOBAL_MACROS;
 }
 #endif
+
+// INLINED: asserted at AccountData.cpp:605 in 12213 (name inferred). Empties the type's cache file and marks
+// it changed.
+static void ClearAccountData(int32_t type) {
+    STORM_ASSERT(s_accountData[type].initialized);
+    AccountDataInfo& info = s_accountData[type];
+    HOSFILE file = OpenAccountFile(info.accountWide, info.cacheFile, true);
+
+    if (file != HOSFILE_INVALID) {
+        uint32_t bytesWritten;
+        OsWriteFile(file, "", 0, &bytesWritten);
+        OsCloseFile(file);
+    }
+
+    info.downloading = false;
+    info.changed = true;
+}
 
 // VERIFY: d11d72c6 auto
 // OFFSET: 0x006B9900
@@ -607,30 +624,12 @@ void AccountDataInitialize(bool global) {
         }
     }
 
-    uint32_t bytesWritten;
-
     if (global) {
         if (s_clearGlobalConfig) {
-            HOSFILE file = OpenAccountFile(s_accountData[ACCOUNT_DATA_GLOBAL_CONFIG].accountWide, s_accountData[ACCOUNT_DATA_GLOBAL_CONFIG].cacheFile, true);
-
-            if (file != HOSFILE_INVALID) {
-                OsWriteFile(file, "", 0, &bytesWritten);
-                OsCloseFile(file);
-            }
-
-            s_accountData[ACCOUNT_DATA_GLOBAL_CONFIG].changed = true;
-            s_accountData[ACCOUNT_DATA_GLOBAL_CONFIG].downloading = false;
+            ClearAccountData(ACCOUNT_DATA_GLOBAL_CONFIG);
         }
     } else if (s_clearCharacterConfig) {
-        HOSFILE file = OpenAccountFile(s_accountData[ACCOUNT_DATA_CHARACTER_CONFIG].accountWide, s_accountData[ACCOUNT_DATA_CHARACTER_CONFIG].cacheFile, true);
-
-        if (file != HOSFILE_INVALID) {
-            OsWriteFile(file, "", 0, &bytesWritten);
-            OsCloseFile(file);
-        }
-
-        s_accountData[ACCOUNT_DATA_CHARACTER_CONFIG].downloading = false;
-        s_accountData[ACCOUNT_DATA_CHARACTER_CONFIG].changed = true;
+        ClearAccountData(ACCOUNT_DATA_CHARACTER_CONFIG);
     }
 }
 

@@ -1793,7 +1793,7 @@ void SEFileSound::CompleteNonBlockingLoad() {
         }
     }
 
-    if (static_cast<uint32_t>(this->m_priority) != SE2_PRIORITY_DEFAULT && static_cast<uint32_t>(this->m_priority) <= SE2_PRIORITY_MAX && this->m_pFMODChannel) {
+    if (this->m_priority != SE2_PRIORITY_DEFAULT && this->m_priority >= 0 && this->m_priority <= SE2_PRIORITY_MAX && this->m_pFMODChannel) {
         result = this->m_pFMODChannel->setPriority(this->m_priority);
 
         if (result != FMOD_OK) {
@@ -2328,10 +2328,7 @@ int32_t SE2::GetChannelInfo(bool fadingOnly, SEChannelInfo* info, int32_t maxCou
                 result = sound->m_pFMODChannel->get3DAttributes(reinterpret_cast<FMOD_VECTOR*>(&info->m_position), nullptr);
                 SE_ERRCHECK(result);
 
-                float dz = listener.z - info->m_position.z;
-                float dy = listener.y - info->m_position.y;
-                float dx = listener.x - info->m_position.x;
-                info->m_distanceSquared = dx * dx + dy * dy + dz * dz;
+                info->m_distanceSquared = (listener - info->m_position).SquaredMag();
 
                 result = sound->m_pFMODChannel->get3DMinMaxDistance(&info->m_distanceRange.l, &info->m_distanceRange.h);
                 SE_ERRCHECK(result);

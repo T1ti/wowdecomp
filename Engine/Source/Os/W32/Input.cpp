@@ -1318,7 +1318,7 @@ void OsInputSetMouseMode(OS_MOUSE_MODE mode) {
 // VERIFY: c38ece61 auto
 // OFFSET: 0x0086A070
 void OsInputSetMouseSpeed(float speed) {
-    float clamped = speed < 0.1f ? 0.1f : (speed >= 2.0f ? 2.0f : speed);
+    float clamped = fclamp(speed, 0.1f, 2.0f);
     s_mouseSpeed = static_cast<int32_t>(clamped * 10.0f);
 
     if (s_appActive) {

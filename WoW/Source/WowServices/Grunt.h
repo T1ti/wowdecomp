@@ -408,7 +408,7 @@ bool Grunt::Command<T>::Process(CDataStore& msg, Grunt::Command<T>* commands, ui
             }
 
             if (result == CMD_SUCCESS) {
-                pos = msg.m_pos;
+                pos = msg.Tell();
                 continue;
             }
 

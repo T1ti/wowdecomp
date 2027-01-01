@@ -83,13 +83,13 @@ void LoginResponse::UpdateLoginStatus(LOGIN_STATE state, LOGIN_RESULT result, co
     this->m_loginState = state;
     this->m_loginResult = result;
 
-    if (static_cast<uint32_t>(state) > LOGIN_STATE_SURVEY) {
+    if (state < 0 || state > LOGIN_STATE_SURVEY) {
         SStrPrintf(stateString, sizeof(stateString), "LOGIN_STATE_UNKNOWN_%d", state);
     } else {
         SStrCopy(stateString, g_LoginStateStringNames[state], sizeof(stateString));
     }
 
-    if (static_cast<uint32_t>(result) > LOGIN_ACCOUNT_LOCKED) {
+    if (result < 0 || result > LOGIN_ACCOUNT_LOCKED) {
         SStrPrintf(resultString, sizeof(resultString), "LOGIN_UNKNOWN_%d", result);
     } else {
         SStrCopy(resultString, g_LoginResultStringNames[result], sizeof(resultString));

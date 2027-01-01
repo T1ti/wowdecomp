@@ -783,7 +783,7 @@ void BattlenetLogin::EnterPIN(int32_t count, uint8_t* digits) {
 
     this->m_pinKeyMap[0] = 0;
 
-    STORM_ASSERT_FATAL(static_cast<uint32_t>(count) <= 10); // 3.0: "(count >= 0) && (count < static_cast<int>((sizeof(string) / sizeof(string[0]))))"
+    STORM_ASSERT_FATAL(count >= 0 && count <= 10); // 3.0: "(count >= 0) && (count < static_cast<int>((sizeof(string) / sizeof(string[0]))))"
 
     char pin[12];
 
@@ -941,7 +941,9 @@ void BattlenetLogin::Logon(const char* loginServer, const char* portal) {
         BattlenetUI::Init();
     }
 
-    if (!SStrChr(this->m_username, '@') || static_cast<uint32_t>(SStrLen(this->m_username) - 3) > 317) {
+    size_t usernameLength;
+
+    if (!SStrChr(this->m_username, '@') || (usernameLength = SStrLen(this->m_username)) < 3 || usernameLength > 320) {
         FrameScript_SignalEvent(GLUE_EVENT_OPEN_STATUS_DIALOG, "%s%s", "OKAY_HTML", FrameScript_GetText("LOGIN_UNKNOWN_ACCOUNT", -1, GENDER_NOT_APPLICABLE));
         return;
     }

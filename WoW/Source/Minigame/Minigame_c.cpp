@@ -101,5 +101,5 @@ void CMinigame_C::MakeMove(uint8_t moveType, int32_t param) {
 // VERIFY: b53c7de0 auto
 // OFFSET: 0x00847E70
 bool CMinigameTicTacToe::ValidateMove(MiniGameData* data, uint8_t moveType, int32_t param) {
-    return static_cast<uint32_t>(param) <= TICTACTOE_NUM_SQUARES && data->m_board[param] == TICTACTOE_SQUARE_EMPTY;
+    return param >= 0 && param <= static_cast<int32_t>(TICTACTOE_NUM_SQUARES) && data->m_board[param] == TICTACTOE_SQUARE_EMPTY;
 }

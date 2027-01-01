@@ -107,15 +107,18 @@ static int32_t Script_GetMinMaxValues(lua_State* L) {
 // OFFSET: 0x00971DF0
 static int32_t Script_SetMinMaxValues(lua_State* L) {
     CSimpleSlider* slider = static_cast<CSimpleSlider*>(FrameScript_GetObjectThis(L, CSimpleSlider::GetObjectType()));
-    float minValue;
-    double maxValue;
 
-    if (!lua_isnumber(L, 2) || !lua_isnumber(L, 3) || (minValue = static_cast<float>(lua_tonumber(L, 2)), maxValue = lua_tonumber(L, 3), minValue > maxValue)) {
-        luaL_error(L, "Usage: %s:SetMinMaxValues(min, max)", slider->GetDisplayName());
-        return 0;
+    if (lua_isnumber(L, 2) && lua_isnumber(L, 3)) {
+        float minValue = static_cast<float>(lua_tonumber(L, 2));
+        double maxValue = lua_tonumber(L, 3);
+
+        if (minValue <= maxValue) {
+            slider->SetMinMaxValues(minValue, static_cast<float>(maxValue));
+            return 0;
+        }
     }
 
-    slider->SetMinMaxValues(minValue, static_cast<float>(maxValue));
+    luaL_error(L, "Usage: %s:SetMinMaxValues(min, max)", slider->GetDisplayName());
     return 0;
 }
 

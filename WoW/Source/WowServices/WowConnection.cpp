@@ -595,7 +595,7 @@ int32_t WowConnection::InitOsNet(bool (*netAddrFilter)(const NETADDR* addr), voi
         WowConnection::s_verifyAddr = netAddrFilter;
         s_destroyed = 0;
 
-        if (static_cast<uint32_t>(numThreads) > 32) {
+        if (numThreads < 0 || numThreads > 32) {
             numThreads = 32;
         }
 

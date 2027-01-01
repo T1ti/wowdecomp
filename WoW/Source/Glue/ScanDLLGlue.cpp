@@ -156,14 +156,14 @@ static bool VersionDownloadCallback(void* userData, const char* data, uint32_t s
 
             while (true) {
                 if (ch == '\n' || ch == '\r') {
-                    uint32_t pos = msg->m_pos;
+                    uint32_t pos = msg->Tell();
 
                     if (pos - lineStart == 5) {
                         char tag[5];
-                        msg->m_pos = lineStart;
+                        msg->Seek(lineStart);
                         msg->GetArray(reinterpret_cast<uint8_t*>(tag), 4);
                         bool valid = msg->IsValid();
-                        msg->m_pos = pos;
+                        msg->Seek(pos);
                         tag[4] = '\0';
 
                         if (valid && !SStrCmp(tag, "Scan", STORM_MAX_STR)) {
@@ -183,9 +183,9 @@ static bool VersionDownloadCallback(void* userData, const char* data, uint32_t s
             }
 
             if (found) {
-                uint32_t versionStart = msg->m_pos;
+                uint32_t versionStart = msg->Tell();
                 bool crlf = ch == '\r';
-                uint32_t versionEnd = msg->m_pos;
+                uint32_t versionEnd = msg->Tell();
                 bool first = true;
                 msg->Get(ch);
 
@@ -196,17 +196,17 @@ static bool VersionDownloadCallback(void* userData, const char* data, uint32_t s
                         break;
                     }
 
-                    versionEnd = msg->m_pos;
+                    versionEnd = msg->Tell();
                     first = false;
                     msg->Get(ch);
                 }
 
                 uint32_t length = versionEnd - versionStart;
-                msg->m_pos = versionEnd;
+                msg->Seek(versionEnd);
 
                 if (length < 24) {
                     char version[24];
-                    msg->m_pos = versionStart;
+                    msg->Seek(versionStart);
                     msg->GetArray(reinterpret_cast<uint8_t*>(version), length);
 
                     if (msg->IsValid()) {

@@ -478,12 +478,12 @@ int32_t Grunt::ClientLink::CmdRealmList(CDataStore& msg) {
         return CMD_INCOMPLETE;
     }
 
-    uint32_t start = msg.m_pos;
+    uint32_t start = msg.Tell();
 
     uint32_t unknown;
     msg.Get(unknown);
 
-    uint32_t realmStart = msg.m_pos;
+    uint32_t realmStart = msg.Tell();
 
     uint16_t count;
     msg.Get(count);
@@ -529,15 +529,15 @@ int32_t Grunt::ClientLink::CmdRealmList(CDataStore& msg) {
     uint16_t trailer;
     msg.Get(trailer);
 
-    uint32_t end = msg.m_pos;
+    uint32_t end = msg.Tell();
 
     if (end > msg.m_size || end - start != size) {
         return CMD_CORRUPT;
     }
 
-    msg.m_pos = realmStart;
+    msg.Seek(realmStart);
     this->m_clientResponse->RealmListResult(&msg);
-    msg.m_pos = end;
+    msg.Seek(end);
 
     return CMD_SUCCESS;
 }
@@ -772,7 +772,7 @@ void Grunt::ClientLink::WCDataReady(WowConnection* connection, uint32_t timeStam
 
     if (Grunt::Command<Grunt::ClientLink>::Process(this->m_datastore, s_authCmds, sizeof(s_authCmds) / sizeof(s_authCmds[0]), *this, pos)) {
         uint32_t remaining = this->m_datastore.m_size - pos;
-        this->m_datastore.m_pos = pos;
+        this->m_datastore.Seek(pos);
 
         void* rest;
         this->m_datastore.GetDataInSitu(rest, remaining);

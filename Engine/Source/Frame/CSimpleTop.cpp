@@ -1082,7 +1082,7 @@ void CSimpleTop::UnregisterForEvent(CSimpleFrame* frame, CSimpleEventType event,
     CSimpleSortedArray<FRAMEPRIORITY*>& queue = this->m_eventqueue[event][frame->m_strata];
 
     for (uint32_t i = 0; i < queue.m_count; i++) {
-        FRAMEPRIORITY* framePriority = queue.m_array[i];
+        FRAMEPRIORITY* framePriority = queue[i];
 
         if (framePriority->frame != frame) {
             continue;

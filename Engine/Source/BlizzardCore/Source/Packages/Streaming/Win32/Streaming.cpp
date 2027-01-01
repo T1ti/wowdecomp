@@ -299,7 +299,18 @@ int32_t Blizzard::Streaming::GetNextCommand(FILE_THREAD_CMD** command, int32_t t
     FILE_THREAD_CMD* next = new FILE_THREAD_CMD();
     int32_t queue = 7;
 
-    if (SelectQueue(next, 0, &queue) || (queue = 3, PopCommand(next, 3)) || SelectQueue(next, 1, &queue)) {
+    bool found = SelectQueue(next, 0, &queue);
+
+    if (!found) {
+        queue = 3;
+        found = PopCommand(next, 3);
+    }
+
+    if (!found) {
+        found = SelectQueue(next, 1, &queue);
+    }
+
+    if (found) {
         s_currentCommands[thread] = next;
         *command = next;
         return queue;
@@ -583,7 +594,7 @@ bool Blizzard::Streaming::MakeLocalAsync(Blizzard::File::StreamRecord* file, int
     bool queued = false;
 
     for (int32_t i = 0; i < count; i++) {
-        if (static_cast<uint32_t>(ranges[i].m_state - 2) <= 2) {
+        if (ranges[i].m_state >= 2 && ranges[i].m_state <= 4) {
             QueueLoad(file, priority, &ranges[i], nullptr);
             queued = true;
         }
@@ -753,7 +764,7 @@ bool Blizzard::Streaming::MakeLocalBlocking(Blizzard::File::StreamRecord* file, 
     for (int32_t i = 0; i < count; i++) {
         LoadRange& range = ranges[i];
 
-        if (static_cast<uint32_t>(range.m_state - 2) > 2) {
+        if (range.m_state < 2 || range.m_state > 4) {
             continue;
         }
 

@@ -55,6 +55,7 @@ class CSimpleSortedArray {
     CSimpleSortedArray();
     uint32_t Insert(T element);
     void Remove(uint32_t index);
+    T& operator[](uint32_t index);
 };
 
 class CSimpleTop : public CLayoutFrame {
@@ -187,6 +188,13 @@ uint32_t CSimpleSortedArray<T>::Insert(T element) {
     this->m_count++;
 
     return index;
+}
+
+// INLINED: asserted at CSimpleTop.h:128 in 12213 (name inferred).
+template <class T>
+T& CSimpleSortedArray<T>::operator[](uint32_t index) {
+    STORM_ASSERT(index < m_count);
+    return this->m_array[index];
 }
 
 // VERIFY: d5e547e6 manual

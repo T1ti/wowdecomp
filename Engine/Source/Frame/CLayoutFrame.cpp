@@ -561,7 +561,11 @@ void CLayoutFrame::ResizePending() {
             int32_t resized = frame->OnFrameResize();
             CLayoutFrame* next = s_resizePendingList.Next(frame);
 
-            if (resized || (--reinterpret_cast<uint8_t&>(frame->m_layoutFlags), !static_cast<uint8_t>(frame->m_layoutFlags))) {
+            if (!resized) {
+                --reinterpret_cast<uint8_t&>(frame->m_layoutFlags);
+            }
+
+            if (resized || !static_cast<uint8_t>(frame->m_layoutFlags)) {
                 frame->m_layoutFlags &= ~LayoutFlags::LAYOUT_RESIZE_PENDING;
                 s_resizePendingList.UnlinkNode(frame);
             }

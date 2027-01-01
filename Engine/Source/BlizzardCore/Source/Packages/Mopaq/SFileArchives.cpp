@@ -199,7 +199,7 @@ uint64_t System_SFile::HashEntryTable::CalculateHash(const char* name) {
                 break;
             }
 
-            if (static_cast<uint8_t>(c - 'A') > 25) {
+            if (c < 'A' || c > 'Z') {
                 if (c == '/') {
                     c = '\\';
                 }

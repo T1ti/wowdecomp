@@ -17,6 +17,7 @@
 #include "Engine/Source/Os/System.h"
 #include "Engine/Source/Services/Texture.h"
 #include "Engine/Source/Storm/H/storm.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "WoW/Source/Client.h"
 #include "WoW/Source/DB/Rec/VideoHardwareRec.h"
 #include "WoW/Source/Ui/GameUI.h"
@@ -772,11 +773,7 @@ static bool CVGxMultisampleCallback(CVar* var, const char* oldValue, const char*
 static bool CVGxMultisampleQualityCallback(CVar* var, const char* oldValue, const char* value, void* arg) {
     float quality = SStrToFloat(value);
 
-    if (quality < 0.0f) {
-        quality = 0.0f;
-    } else if (quality >= 1.0f) {
-        quality = 1.0f;
-    }
+    ClampInPlace(quality, 0.0f, 1.0f);
 
     s_requestedFormat.multisampleQuality = quality;
     ConsoleWrite("set pending gxRestart", DEFAULT_COLOR);

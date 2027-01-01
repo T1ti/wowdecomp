@@ -69,7 +69,7 @@ SOUNDKITDEF::SOUNDKITDEF() {
 // VERIFY: 229de6de manual
 // OFFSET: 0x004CBAC0
 const char* SOUNDKITDEF::SelectFile(SE2_FILE_SELECT_MODE mode, int32_t* index, int32_t fileIndex, int32_t priority) {
-    if (static_cast<uint32_t>(mode) > SE2_FILE_SELECT_WEIGHTED_CYCLE) {
+    if (mode < 0 || mode > SE2_FILE_SELECT_WEIGHTED_CYCLE) {
         STORM_ASSERT(0);
         return nullptr;
     }

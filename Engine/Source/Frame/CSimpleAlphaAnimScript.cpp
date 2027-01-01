@@ -3,6 +3,7 @@
 #include "Engine/Source/Frame/CSimpleAlphaAnim.h"
 #include "Engine/Source/FrameScript/FrameScript.h"
 #include "Engine/Source/FrameScript/FrameScript_Object.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "Engine/Source/lua-5.1/src/lauxlib.h"
 #include "Engine/Source/lua-5.1/src/lua.h"
 
@@ -24,7 +25,7 @@ static int32_t Script_SetChange(lua_State* L) {
 // OFFSET: 0x004A6E20
 static int32_t Script_GetChange(lua_State* L) {
     CSimpleAlphaAnim* anim = static_cast<CSimpleAlphaAnim*>(FrameScript_GetObjectThis(L, CSimpleAlphaAnim::GetObjectType()));
-    lua_pushnumber(L, anim->m_change * (1.0f / 255.0f));
+    lua_pushnumber(L, anim->m_change * ONE_OVER_255);
     return 1;
 }
 

@@ -583,7 +583,15 @@ bool System_File::GetPos(Blizzard::File::Filesystem* fs, System_File::Stacked::F
     LONG high;
     DWORD low;
 
-    if (stream->m_fileHandle == INVALID_HANDLE_VALUE || (high = 0, low = SetFilePointer(stream->m_fileHandle, 0, &high, FILE_CURRENT), low == INVALID_SET_FILE_POINTER && GetLastError())) {
+    if (stream->m_fileHandle == INVALID_HANDLE_VALUE) {
+        Blizzard::File::SetLastError(8);
+        return false;
+    }
+
+    high = 0;
+    low = SetFilePointer(stream->m_fileHandle, 0, &high, FILE_CURRENT);
+
+    if (low == INVALID_SET_FILE_POINTER && GetLastError()) {
         Blizzard::File::SetLastError(8);
         return false;
     }

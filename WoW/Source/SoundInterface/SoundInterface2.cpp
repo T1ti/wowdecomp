@@ -428,7 +428,12 @@ void SI2::ValidateVoiceChatOutputDriver() {
 
     static CVar* s_outputDriverIndex = CVar::Lookup("Sound_VoiceChatOutputDriverIndex");
 
-    if (missing || (!s_outputDriverIndex->m_intValue && (SE2::GetOutputDriverName_Cached(1, name, sizeof(name), 1), strcmp(SE2::GetCurrentChatOutputDeviceName(), name)))) {
+    if (!missing && !s_outputDriverIndex->m_intValue) {
+        SE2::GetOutputDriverName_Cached(1, name, sizeof(name), 1);
+        missing = strcmp(SE2::GetCurrentChatOutputDeviceName(), name) != 0;
+    }
+
+    if (missing) {
         s_outputDriverIndex->Set("0", true, false, false, true);
         ComSatClient_SetOutputDevice(0);
     }
@@ -454,7 +459,12 @@ void SI2::ValidateVoiceChatInputDriver() {
 
     static CVar* s_inputDriverIndex = CVar::Lookup("Sound_VoiceChatInputDriverIndex");
 
-    if (missing || (!s_inputDriverIndex->m_intValue && (SE2::GetInputDriverName_Cached(1, name, sizeof(name), 1), strcmp(SE2::GetCurrentChatInputDeviceName(), name)))) {
+    if (!missing && !s_inputDriverIndex->m_intValue) {
+        SE2::GetInputDriverName_Cached(1, name, sizeof(name), 1);
+        missing = strcmp(SE2::GetCurrentChatInputDeviceName(), name) != 0;
+    }
+
+    if (missing) {
         s_inputDriverIndex->Set("0", true, false, false, true);
         ComSatClient_SetCaptureDevice(0);
     }
@@ -648,7 +658,12 @@ void SI2::ValidateOutputDriver() {
 
     static CVar* s_outputDriverIndex = CVar::Lookup("Sound_OutputDriverIndex");
 
-    if (missing || (!s_outputDriverIndex->m_intValue && (SE2::GetOutputDriverName_Cached(1, name, sizeof(name), 0), strcmp(SE2::GetCurrentGameOutputDeviceName(), name)))) {
+    if (!missing && !s_outputDriverIndex->m_intValue) {
+        SE2::GetOutputDriverName_Cached(1, name, sizeof(name), 0);
+        missing = strcmp(SE2::GetCurrentGameOutputDeviceName(), name) != 0;
+    }
+
+    if (missing) {
         s_outputDriverIndex->Set("0", true, false, false, true);
         int32_t restart = count != 0;
         SI2::ShutDown(restart);

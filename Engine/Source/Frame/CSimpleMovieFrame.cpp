@@ -23,6 +23,7 @@
 #include "Engine/Source/Tempest/C3Vector.h"
 #include "Engine/Source/Tempest/C44Matrix.h"
 #include "Engine/Source/Tempest/CImVector.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "Engine/Source/lua-5.1/src/lauxlib.h"
 #include "Engine/Source/lua-5.1/src/lua.h"
 #include "ThirdParty/DivxDecoder/DivxDecoder.h"
@@ -603,11 +604,7 @@ int32_t CSimpleMovieFrame::OpenAudio(const char* fileName, int32_t volume, uint3
 
     float soundVolume = volume * 0.003921569f;
 
-    if (soundVolume < 0.0f) {
-        soundVolume = 0.0f;
-    } else if (soundVolume >= 1.0f) {
-        soundVolume = 1.0f;
-    }
+    ClampInPlace(soundVolume, 0.0f, 1.0f);
 
     this->m_sound.SetVolume(soundVolume);
 

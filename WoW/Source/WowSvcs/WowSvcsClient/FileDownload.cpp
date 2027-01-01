@@ -367,7 +367,7 @@ void GruntFileDownload::StopDownload() {
 // VERIFY: a4caa0f9 manual
 // OFFSET: 0x006BAA50
 FILE_DOWNLOAD_STATUS BattlenetFileDownload::GetStatus() {
-    if (static_cast<uint32_t>(this->m_status) <= FILE_DOWNLOAD_STATUS_UNKNOWN_1) {
+    if (this->m_status == FILE_DOWNLOAD_STATUS_IN_PROGRESS || this->m_status == FILE_DOWNLOAD_STATUS_UNKNOWN_1) {
         bool complete = true;
         bool done = true;
 

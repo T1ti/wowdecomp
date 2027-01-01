@@ -245,7 +245,7 @@ static bool LanguageRule2IsVowel(uint16_t ch) {
             return true;
 
         default:
-            return (ch >= 0xC0 && ch <= 0xC6) || (ch >= 0xC8 && ch <= 0xCF) || (ch >= 0xD2 && ch <= 0xD6) || (ch >= 0xD8 && ch <= 0xDC) || (ch >= 0xE0 && ch <= 0xE6) || (ch >= 0xE8 && ch <= 0xEF) || (ch >= 0xF2 && ch <= 0xF6) || static_cast<uint16_t>(ch - 0xF8) <= 4;
+            return (ch >= 0xC0 && ch <= 0xC6) || (ch >= 0xC8 && ch <= 0xCF) || (ch >= 0xD2 && ch <= 0xD6) || (ch >= 0xD8 && ch <= 0xDC) || (ch >= 0xE0 && ch <= 0xE6) || (ch >= 0xE8 && ch <= 0xEF) || (ch >= 0xF2 && ch <= 0xF6) || (ch >= 0xF8 && ch <= 0xFC);
     }
 }
 
@@ -1998,11 +1998,7 @@ void CSimpleFontString::LoadXML(XMLNode* node, CStatus* status) {
     if (alphaAttr && *alphaAttr) {
         float alpha = SStrToFloat(alphaAttr);
 
-        if (alpha < 0.0f) {
-            alpha = 0.0f;
-        } else if (alpha >= 1.0f) {
-            alpha = 1.0f;
-        }
+        ClampInPlace(alpha, 0.0f, 1.0f);
 
         this->SetVertexAlpha(static_cast<uint8_t>(alpha * 255.0f));
     }
@@ -2812,7 +2808,7 @@ void CSimpleTexture::LoadXML(XMLNode* node, CStatus* status) {
 
     if (alpha && *alpha) {
         float value = SStrToFloat(alpha);
-        value = value < 0.0f ? 0.0f : (value >= 1.0f ? 1.0f : value);
+        ClampInPlace(value, 0.0f, 1.0f);
 
         CImVector vertexColor;
         this->GetVertexColor(vertexColor);

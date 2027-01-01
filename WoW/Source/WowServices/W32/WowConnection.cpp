@@ -371,7 +371,7 @@ void WowConnection::DoMessageReads() {
             this->m_readBuffer = static_cast<uint8_t*>(SMemReAlloc(this->m_readBuffer, 2 * this->m_readBufferSize, __FILE__, __LINE__, 0));
             this->m_readBufferSize *= 2;
 
-            if (static_cast<uint32_t>(this->m_readBufferSize) > 32000000) {
+            if (this->m_readBufferSize < 0 || this->m_readBufferSize > 32000000) {
                 this->Disconnect();
                 return;
             }

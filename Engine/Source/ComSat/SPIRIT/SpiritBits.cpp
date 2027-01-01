@@ -201,7 +201,11 @@ int16_t SPIRIT_IP_MR_V3_NAME_67(const SPIRIT_IPMR_FRAME* frame, int16_t* sizes, 
         return 0;
     }
 
-    if (frame->m_frameType == 0 || (header = 1, frame->m_frameType == 1)) {
+    if (frame->m_frameType != 0) {
+        header = 1;
+    }
+
+    if (frame->m_frameType == 0 || frame->m_frameType == 1) {
         header += 8;
     }
 

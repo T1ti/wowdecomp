@@ -325,11 +325,7 @@ float CSimpleAnim::UpdateProgress(float elapsedSec) {
                 float delay = this->m_loopState == ANIM_LOOPSTATE_REVERSE ? this->m_endDelay : this->m_startDelay;
                 this->m_progress = (elapsed - delay) / this->m_duration;
 
-                if (this->m_progress < 0.0f) {
-                    this->m_progress = 0.0f;
-                } else if (this->m_progress >= 1.0f) {
-                    this->m_progress = 1.0f;
-                }
+                ClampInPlace(this->m_progress, 0.0f, 1.0f);
 
                 this->m_frameElapsed = 0.0f;
             }
@@ -734,7 +730,7 @@ void CSimpleAlphaAnim::ApplyInverse(float progress) {
 // VERIFY: 41369f46 auto
 // OFFSET: 0x004982E0
 void CSimpleAlphaAnim::SetChange(float change) {
-    float value = change < -1.0f ? -1.0f : (change >= 1.0f ? 1.0f : change);
+    float value = fclamp(change, -1.0f, 1.0f);
     this->m_change = static_cast<int16_t>(value * 255.0f);
 }
 
@@ -1755,7 +1751,7 @@ void CSimpleAnimGroup::DoGroupUpdateWork(float elapsedSec) {
 
         this->m_region->AddAnimTranslation(this->m_initialOffset);
     } else {
-        float remaining = elapsedSec < 0.0f ? 0.0f : (elapsedSec >= 60.0f ? 60.0f : elapsedSec);
+        float remaining = fclamp(elapsedSec, 0.0f, 60.0f);
 
         while (true) {
             this->m_elapsed += remaining;
@@ -2121,11 +2117,7 @@ void CSimplePathAnim::UpdateControlPointPositions() {
         float position = (i + 1) * step;
         CSimpleControlPoint* point = this->m_sortedPoints[i];
 
-        if (position < 0.0f) {
-            position = 0.0f;
-        } else if (position >= 1.0f) {
-            position = 1.0f;
-        }
+        ClampInPlace(position, 0.0f, 1.0f);
 
         point->m_position = position;
     }

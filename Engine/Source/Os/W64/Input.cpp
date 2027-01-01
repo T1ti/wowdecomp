@@ -11,6 +11,7 @@
 #include "Engine/Source/Os/TimeManager.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Tempest/C2iVector.h"
+#include "Engine/Source/Tempest/cmath.h"
 
 #define WM_POPUPSYSTEMMENU 0x313
 
@@ -1286,7 +1287,7 @@ void OsInputSetMouseMode(OS_MOUSE_MODE mode) {
 
 // OFFSET: 0x0086A070
 void OsInputSetMouseSpeed(float speed) {
-    float clamped = speed < 0.1f ? 0.1f : (speed >= 2.0f ? 2.0f : speed);
+    float clamped = fclamp(speed, 0.1f, 2.0f);
     s_mouseSpeed = static_cast<int32_t>(clamped * 10.0f);
 
     if (s_appActive) {

@@ -71,9 +71,17 @@ int32_t CFramePoint::GetRelativeRect(CRect& rect) {
     this->m_flags &= ~POINT_FLAGS::FLAG_CHANGED_DURING_READ;
 
     STORM_ASSERT(m_relative);
-    if (!this->m_relative->IsResizePending() || (this->m_relative->Resize(1), !(this->m_flags & POINT_FLAGS::FLAG_CHANGED_DURING_READ))) {
+    if (this->m_relative->IsResizePending()) {
+        this->m_relative->Resize(1);
+    }
+
+    if (!(this->m_flags & POINT_FLAGS::FLAG_CHANGED_DURING_READ)) {
         STORM_ASSERT(m_relative);
-        if (!(this->m_relative->m_layoutFlags & CLayoutFrame::LayoutFlags::LAYOUT_DEFERRED_RESIZE) || (this->m_relative->SetDeferredResize(0), !(this->m_flags & POINT_FLAGS::FLAG_CHANGED_DURING_READ))) {
+        if (this->m_relative->m_layoutFlags & CLayoutFrame::LayoutFlags::LAYOUT_DEFERRED_RESIZE) {
+            this->m_relative->SetDeferredResize(0);
+        }
+
+        if (!(this->m_flags & POINT_FLAGS::FLAG_CHANGED_DURING_READ)) {
             STORM_ASSERT(m_relative);
             if (this->m_relative->GetRect(&rect)) {
                 if (this->m_relative->IsAttachmentOrigin()) {

@@ -23,6 +23,7 @@
 #include "Engine/Source/FrameXML/LoadXML.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Tempest/CImVector.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "Engine/Source/lua-5.1/src/lauxlib.h"
 #include "Engine/Source/lua-5.1/src/lua.h"
 #include "WoW/Source/Ui/UIBindings.h"
@@ -853,11 +854,7 @@ static int32_t Script_SetAlpha(lua_State* L) {
 
     float alpha = lua_tonumber(L, 2);
 
-    if (alpha < 0.0f) {
-        alpha = 0.0f;
-    } else if (alpha >= 1.0f) {
-        alpha = 1.0f;
-    }
+    ClampInPlace(alpha, 0.0f, 1.0f);
 
     frame->SetFrameAlpha(static_cast<uint8_t>(alpha * 255.0f));
     return 0;

@@ -196,11 +196,9 @@ BOOL SI2::IsAdvancedSoundNear(int32_t soundKitId, const C3Vector* position) {
         SI2AdvancedSound* sound = node->m_sound;
 
         if (sound->m_rec->m_id == soundKitId) {
-            float dx = position->x - sound->m_position.x;
-            float dy = position->y - sound->m_position.y;
-            float dz = position->z - sound->m_position.z;
+            C3Vector delta = *position - sound->m_position;
 
-            if (dz * dz + dy * dy + dx * dx < 6.0f) {
+            if (C3Vector::Dot(delta, delta) < 6.0f) {
                 SE2::UnlockSoundList();
                 return 1;
             }
@@ -253,10 +251,8 @@ void SI2::UpdateDucking(int32_t elapsed) {
 
             if (sound) {
                 bool atOrigin = 0.0f == sound->m_position.x && 0.0f == sound->m_position.y && 0.0f == sound->m_position.z;
-                float dx = listener.x - sound->m_position.x;
-                float dy = listener.y - sound->m_position.y;
-                float dz = listener.z - sound->m_position.z;
-                float distance = CMath::sqrt_(dz * dz + dy * dy + dx * dx);
+                C3Vector delta = listener - sound->m_position;
+                float distance = CMath::sqrt_(C3Vector::Dot(delta, delta));
                 node->m_distance = distance;
 
                 if (atOrigin || distance < sound->m_innerRadiusOfInfluence || (distance < sound->m_outerRadiusOfInfluence && sound->m_inRange)) {
@@ -384,10 +380,8 @@ int32_t SI2::UpdateAdvancedSounds(const void* data, void* param) {
                     SI2::GetListenerPosition(&listener);
 
                     SI2AdvancedSound* advanced = node->m_sound;
-                    float dx = listener.x - advanced->m_position.x;
-                    float dy = listener.y - advanced->m_position.y;
-                    float dz = listener.z - advanced->m_position.z;
-                    float distanceSq = dz * dz + dy * dy + dx * dx;
+                    C3Vector delta = listener - advanced->m_position;
+                    float distanceSq = C3Vector::Dot(delta, delta);
                     float level;
 
                     if (advanced->m_innerRadius2d * advanced->m_innerRadius2d < distanceSq) {

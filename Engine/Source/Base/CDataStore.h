@@ -37,6 +37,7 @@ class CDataStore {
     int32_t IsReadOnly() const;
     uint32_t Size() const;
     uint32_t Tell() const;
+    void Seek(uint32_t pos);
     int32_t FetchRead(uint32_t pos, uint32_t bytes);
     CDataStore& Get(uint8_t& val);
     CDataStore& Get(uint16_t& val);
@@ -109,6 +110,12 @@ inline uint32_t CDataStore::Tell() const {
     return this->m_pos;
 }
 
+// INLINED: asserted at CDataStore.h:495 in 12213 (name inferred).
+inline void CDataStore::Seek(uint32_t pos) {
+    STORM_ASSERT(IsFinal());
+    this->m_pos = pos;
+}
+
 template <uint32_t size>
 class CDataStoreCache : public CDataStore {
     public:
@@ -151,17 +158,12 @@ void CDataStoreCache<size>::InternalInitialize(uint8_t*& data, uint32_t& base, u
 // OFFSET: 0x008CCF50
 template <uint32_t size>
 void CDataStoreCache<size>::InternalDestroy(uint8_t*& data, uint32_t& base, uint32_t& alloc) {
-    if (data == this->m_cache) {
-        data = nullptr;
-        alloc = 0;
-    } else {
-        if (data) {
-            SMemFree(data, __FILE__, __LINE__, 0);
-        }
-
-        data = nullptr;
-        alloc = 0;
+    if (data != this->m_cache && data) {
+        SMemFree(data, __FILE__, __LINE__, 0);
     }
+
+    data = nullptr;
+    alloc = 0;
 }
 
 // VERIFY: a0ace69c auto

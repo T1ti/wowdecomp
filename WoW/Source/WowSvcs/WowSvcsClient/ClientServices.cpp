@@ -550,7 +550,7 @@ void ClientServices::FileData(const uint8_t* data, uint32_t size) {
 // VERIFY: 74020b91 auto
 // OFFSET: 0x006B0F40
 const char* ClientServices::GetErrorToken(int32_t errorCode) {
-    if (static_cast<uint32_t>(errorCode - 1) > 0x66) {
+    if (errorCode < 1 || errorCode > 0x67) {
         return "";
     }
 
@@ -684,7 +684,7 @@ int32_t SendBugOpcode(uint32_t suggestion, const char* text) {
     int32_t vendor;
     OsGetProcessorFeaturesEx(vendor);
 
-    if (static_cast<uint32_t>(vendor) > OS_PROCESSOR_VENDOR_CPUID_FAILED) {
+    if (vendor < 0 || vendor > OS_PROCESSOR_VENDOR_CPUID_FAILED) {
         vendor = OS_PROCESSOR_VENDOR_UNKNOWN;
     }
 
