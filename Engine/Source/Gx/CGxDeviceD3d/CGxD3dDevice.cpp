@@ -3163,7 +3163,7 @@ void CGxDeviceD3d::ITexUpload(CGxTex* texId) {
                 rect.bottom = rect.top + 1 > texId->m_updateRect.maxY >> mip ? rect.top + 1 : texId->m_updateRect.maxY >> mip;
                 rect.right = rect.left + 1 > texId->m_updateRect.maxX >> mip ? rect.left + 1 : texId->m_updateRect.maxX >> mip;
 
-                if (static_cast<uint32_t>(texId->m_format - GxTex_Dxt1) <= 2) {
+                if (texId->m_format >= GxTex_Dxt1 && texId->m_format <= GxTex_Dxt5) {
                     rect.left &= ~3;
                     rect.top &= ~3;
                     rect.right = (rect.right + 3) & ~3;

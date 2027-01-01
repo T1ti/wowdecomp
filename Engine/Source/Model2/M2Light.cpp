@@ -231,10 +231,8 @@ void CM2Lighting::AddLight(CM2Light* light) {
         return;
     }
 
-    float dz = light->m_pos.z - this->m_sphere4.c.z;
-    float dy = light->m_pos.y - this->m_sphere4.c.y;
-    float dx = light->m_pos.x - this->m_sphere4.c.x;
-    float dist = dx * dx + (dy * dy + dz * dz);
+    C3Vector delta = light->m_pos - this->m_sphere4.c;
+    float dist = C3Vector::Dot(delta, delta);
 
     uint32_t count = this->m_lightCount;
     const uint32_t capacity = sizeof(this->m_lights) / sizeof(this->m_lights[0]);
@@ -434,16 +432,9 @@ void CM2Lighting::SetupGxFog() {
         GxRsSet(GxRs_FogEnd, this->m_fogEnd);
     }
 
-    float blue = this->m_fogColor.z > 0.0f ? (this->m_fogColor.z < 1.0f ? this->m_fogColor.z * 255.0f + 0.5f : 255.0f) : 0.0f;
-    float green = this->m_fogColor.y > 0.0f ? (this->m_fogColor.y < 1.0f ? this->m_fogColor.y * 255.0f + 0.5f : 255.0f) : 0.0f;
-    float red = this->m_fogColor.x > 0.0f ? (this->m_fogColor.x < 1.0f ? this->m_fogColor.x * 255.0f + 0.5f : 255.0f) : 0.0f;
-
     CImVector color;
-    color.b = static_cast<uint8_t>(blue);
-    color.a = 0xFF;
-    color.g = static_cast<uint8_t>(green);
-    color.r = static_cast<uint8_t>(red);
+    color.SetPinned(this->m_fogColor);
 
-    GxRsSet(GxRs_FogColor, *reinterpret_cast<int32_t*>(&color));
+    GxRsSet(GxRs_FogColor, color);
     GxRsSet(GxRs_Fog, 1);
 }

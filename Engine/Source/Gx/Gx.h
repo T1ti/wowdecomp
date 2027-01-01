@@ -12,6 +12,7 @@
 #include "Engine/Source/Storm/H/stpl.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Tempest/C2iVector.h"
+#include "Engine/Source/Tempest/CImVector.h"
 
 static const float oo255 = (1.0f / 255.0f);
 
@@ -26,7 +27,6 @@ struct CGxPool;
 class CGxQuery;
 class CGxTex;
 struct CGxTexParms;
-class CImVector;
 class CiRect;
 class CRect;
 
@@ -209,10 +209,28 @@ inline bool GxBufValid(const CGxBuf* buf) {
     return buf->m_hasData && buf->m_valid;
 }
 
+// INLINED: asserted at Gx.h:1721 in 12213 (name inferred). The next Exists check rebuilds the data.
+inline void GxBufDataInvalidate(CGxBuf* buf) {
+    STORM_ASSERT(buf);
+    buf->m_hasData = 0;
+}
+
+// INLINED: asserted at Gx.h:1722 in 12213 (name inferred).
+inline void GxBufDataValidate(CGxBuf* buf) {
+    STORM_ASSERT(buf);
+    buf->m_hasData = 1;
+}
+
 // INLINED
 inline CGxPool* GxBufPool(const CGxBuf* buf) {
     STORM_ASSERT(buf);
     return buf->m_pool;
+}
+
+// INLINED: asserted at Gx.h:1730 in 12213 (name inferred).
+inline EGxPoolUsage GxPoolUsage(const CGxPool* pool) {
+    STORM_ASSERT(pool);
+    return pool->m_usage;
 }
 
 // INLINED
@@ -296,6 +314,23 @@ inline uint32_t GxRsStackOffset() { return g_theGxDevicePtr->RsStackOffset(); }
 void GxRsSet(EGxRenderState which, void* value);
 void GxRsSet(EGxRenderState which, int32_t value);
 void GxRsSet(EGxRenderState which, float value);
+
+// VERIFY: 1324e85e auto
+// OFFSET: 0x0058EB20
+inline void GxRsSet(EGxRenderState which, CImVector value) {
+    if (!g_theGxDevicePtr->m_context) {
+        return;
+    }
+
+    CGxAppRenderState& state = g_theGxDevicePtr->m_appRenderStates[which];
+    int32_t color = *reinterpret_cast<int32_t*>(&value);
+
+    if (state.mValue.m_data.p != reinterpret_cast<void*>(static_cast<intptr_t>(color))) {
+        g_theGxDevicePtr->IRsDirty(which);
+        state.mValue.m_data.p = reinterpret_cast<void*>(static_cast<intptr_t>(color));
+    }
+}
+
 void GxRsDefault(EGxRenderState which);
 // mask is a combination of GxBufferBit_* values.
 void GxSceneClear(uint32_t mask, CImVector color);

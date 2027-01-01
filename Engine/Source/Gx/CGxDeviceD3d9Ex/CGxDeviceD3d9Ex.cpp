@@ -1370,19 +1370,19 @@ void CGxDeviceD3d9Ex::ISetAlphaOp(uint32_t tmu, uint32_t op) {
 // VERIFY: 262fdea4 auto
 // OFFSET: 0x006A81F0
 void CGxDeviceD3d9Ex::ISetMaterial(CImVector diffuse, CImVector emissive, CImVector specular, float specularExp) {
-    s_d3dMaterial.Diffuse.r = diffuse.r * (1.0f / 255.0f);
-    s_d3dMaterial.Diffuse.g = diffuse.g * (1.0f / 255.0f);
-    s_d3dMaterial.Diffuse.b = diffuse.b * (1.0f / 255.0f);
-    s_d3dMaterial.Diffuse.a = diffuse.a * (1.0f / 255.0f);
+    s_d3dMaterial.Diffuse.r = diffuse.r * ONE_OVER_255;
+    s_d3dMaterial.Diffuse.g = diffuse.g * ONE_OVER_255;
+    s_d3dMaterial.Diffuse.b = diffuse.b * ONE_OVER_255;
+    s_d3dMaterial.Diffuse.a = diffuse.a * ONE_OVER_255;
     s_d3dMaterial.Ambient = s_d3dMaterial.Diffuse;
-    s_d3dMaterial.Emissive.r = emissive.r * (1.0f / 255.0f);
-    s_d3dMaterial.Emissive.g = emissive.g * (1.0f / 255.0f);
-    s_d3dMaterial.Emissive.b = emissive.b * (1.0f / 255.0f);
-    s_d3dMaterial.Emissive.a = emissive.a * (1.0f / 255.0f);
-    s_d3dMaterial.Specular.r = specular.r * (1.0f / 255.0f);
-    s_d3dMaterial.Specular.g = specular.g * (1.0f / 255.0f);
-    s_d3dMaterial.Specular.b = specular.b * (1.0f / 255.0f);
-    s_d3dMaterial.Specular.a = specular.a * (1.0f / 255.0f);
+    s_d3dMaterial.Emissive.r = emissive.r * ONE_OVER_255;
+    s_d3dMaterial.Emissive.g = emissive.g * ONE_OVER_255;
+    s_d3dMaterial.Emissive.b = emissive.b * ONE_OVER_255;
+    s_d3dMaterial.Emissive.a = emissive.a * ONE_OVER_255;
+    s_d3dMaterial.Specular.r = specular.r * ONE_OVER_255;
+    s_d3dMaterial.Specular.g = specular.g * ONE_OVER_255;
+    s_d3dMaterial.Specular.b = specular.b * ONE_OVER_255;
+    s_d3dMaterial.Specular.a = specular.a * ONE_OVER_255;
     s_d3dMaterial.Power = specularExp;
     this->m_d3dDevice->SetMaterial(&s_d3dMaterial);
 }

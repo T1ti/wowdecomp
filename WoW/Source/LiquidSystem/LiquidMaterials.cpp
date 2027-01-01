@@ -114,9 +114,9 @@ void Liquid::SetShaderLighting(const CM2Lighting& lighting) {
         constants.m_position.z = position.z;
         constants.m_position.w = 1.0f;
 
-        constants.m_color.x = light->m_dirColor.x * (1.0f / 255.0f);
-        constants.m_color.y = light->m_dirColor.y * (1.0f / 255.0f);
-        constants.m_color.z = light->m_dirColor.z * (1.0f / 255.0f);
+        constants.m_color.x = light->m_dirColor.x * ONE_OVER_255;
+        constants.m_color.y = light->m_dirColor.y * ONE_OVER_255;
+        constants.m_color.z = light->m_dirColor.z * ONE_OVER_255;
         constants.m_color.w = 1.0f;
 
         constants.m_attenuation.x = light->m_constantAttenuation;

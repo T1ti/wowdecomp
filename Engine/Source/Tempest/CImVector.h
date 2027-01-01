@@ -3,8 +3,7 @@
 
 #include <cstddef>
 #include <cstdint>
-
-class C3Vector;
+#include "Engine/Source/Tempest/C3Vector.h"
 
 class CImVector {
     public:
@@ -21,6 +20,8 @@ class CImVector {
     void BlendRGB_(uint32_t t, const CImVector* src);
     void Set(float a, float r, float g, float b);
     CImVector& operator=(const C3Vector& color);
+    // From 0..1 per channel, pinned at both ends and rounded, with an opaque alpha (name inferred).
+    void SetPinned(const C3Vector& color);
 };
 
 // INLINED
@@ -37,6 +38,14 @@ inline CImVector::CImVector(uint8_t b, uint8_t g, uint8_t r, uint8_t a) {
     this->g = g;
     this->r = r;
     this->a = a;
+}
+
+// INLINED
+inline void CImVector::SetPinned(const C3Vector& color) {
+    this->b = static_cast<uint8_t>(static_cast<int32_t>(color.z > 0.0f ? (color.z < 1.0f ? color.z * 255.0f + 0.5f : 255.0f) : 0.0f));
+    this->g = static_cast<uint8_t>(static_cast<int32_t>(color.y > 0.0f ? (color.y < 1.0f ? color.y * 255.0f + 0.5f : 255.0f) : 0.0f));
+    this->r = static_cast<uint8_t>(static_cast<int32_t>(color.x > 0.0f ? (color.x < 1.0f ? color.x * 255.0f + 0.5f : 255.0f) : 0.0f));
+    this->a = 0xFF;
 }
 
 #endif

@@ -318,9 +318,9 @@ void CShaderEffect::SetLightingEnabled(BOOL enabled) {
 // OFFSET: 0x00873210
 void CShaderEffect::SetFogParams(float start, float end, float density, const CImVector& color) {
     if (CShaderEffect::s_enableShaders) {
-        CShaderEffect::s_fogColorAlphaRef.x = color.r * (1.0f / 255.0f);
-        CShaderEffect::s_fogColorAlphaRef.y = color.g * (1.0f / 255.0f);
-        CShaderEffect::s_fogColorAlphaRef.z = (1.0f / 255.0f) * color.b;
+        CShaderEffect::s_fogColorAlphaRef.x = color.r * ONE_OVER_255;
+        CShaderEffect::s_fogColorAlphaRef.y = color.g * ONE_OVER_255;
+        CShaderEffect::s_fogColorAlphaRef.z = ONE_OVER_255 * color.b;
 
         double scale = 1.0 / (end - start);
         CShaderEffect::s_fogParams.x = -(CShaderEffect::s_fogMul * scale);
@@ -337,7 +337,7 @@ void CShaderEffect::SetFogParams(float start, float end, float density, const CI
         GxRsSet(GxRs_FogEnd, end);
     }
 
-    GxRsSet(GxRs_FogColor, *reinterpret_cast<const int32_t*>(&color));
+    GxRsSet(GxRs_FogColor, color);
 }
 
 // VERIFY: af8a3952 manual
@@ -451,10 +451,10 @@ void CShaderEffect::SetDiffuse(const C4Vector& color) {
         return;
     }
 
-    float r = color.x < 0.0f ? 0.0f : (color.x >= 1.0f ? 1.0f : color.x);
-    float g = color.y < 0.0f ? 0.0f : (color.y >= 1.0f ? 1.0f : color.y);
-    float b = color.z < 0.0f ? 0.0f : (color.z >= 1.0f ? 1.0f : color.z);
-    float a = color.w < 0.0f ? 0.0f : (color.w >= 1.0f ? 1.0f : color.w);
+    float r = fclamp(color.x, 0.0f, 1.0f);
+    float g = fclamp(color.y, 0.0f, 1.0f);
+    float b = fclamp(color.z, 0.0f, 1.0f);
+    float a = fclamp(color.w, 0.0f, 1.0f);
 
     CImVector diffuse;
     diffuse.r = static_cast<uint8_t>(r * 255.0f);
@@ -462,7 +462,7 @@ void CShaderEffect::SetDiffuse(const C4Vector& color) {
     diffuse.b = static_cast<uint8_t>(b * 255.0f);
     diffuse.a = static_cast<uint8_t>(a * 255.0f);
 
-    GxRsSet(GxRs_MatDiffuse, *reinterpret_cast<int32_t*>(&diffuse));
+    GxRsSet(GxRs_MatDiffuse, diffuse);
 }
 
 // VERIFY: d0cdacd9 manual
@@ -473,10 +473,10 @@ void CShaderEffect::SetEmissive(const C4Vector& color) {
         return;
     }
 
-    float r = color.x < 0.0f ? 0.0f : (color.x >= 1.0f ? 1.0f : color.x);
-    float g = color.y < 0.0f ? 0.0f : (color.y >= 1.0f ? 1.0f : color.y);
-    float b = color.z < 0.0f ? 0.0f : (color.z >= 1.0f ? 1.0f : color.z);
-    float a = color.w < 0.0f ? 0.0f : (color.w >= 1.0f ? 1.0f : color.w);
+    float r = fclamp(color.x, 0.0f, 1.0f);
+    float g = fclamp(color.y, 0.0f, 1.0f);
+    float b = fclamp(color.z, 0.0f, 1.0f);
+    float a = fclamp(color.w, 0.0f, 1.0f);
 
     CImVector emissive;
     emissive.r = static_cast<uint8_t>(r * 255.0f);
@@ -484,7 +484,7 @@ void CShaderEffect::SetEmissive(const C4Vector& color) {
     emissive.b = static_cast<uint8_t>(b * 255.0f);
     emissive.a = static_cast<uint8_t>(a * 255.0f);
 
-    GxRsSet(GxRs_MatEmissive, *reinterpret_cast<int32_t*>(&emissive));
+    GxRsSet(GxRs_MatEmissive, emissive);
 }
 
 // VERIFY: 7e25358b manual
@@ -551,10 +551,7 @@ void CShaderEffect::SetLocalLighting(CM2Lighting* lighting, BOOL enabled, const 
     CShaderEffect::s_sunDir = lighting->m_sunDir;
 
     if (CShaderEffect::s_sunDir.x != 0.0f || CShaderEffect::s_sunDir.y != 0.0f || CShaderEffect::s_sunDir.z != 0.0f) {
-        float scale = 1.0 / CMath::sqrt_(CShaderEffect::s_sunDir.z * CShaderEffect::s_sunDir.z + CShaderEffect::s_sunDir.y * CShaderEffect::s_sunDir.y + CShaderEffect::s_sunDir.x * CShaderEffect::s_sunDir.x);
-        CShaderEffect::s_sunDir.x = CShaderEffect::s_sunDir.x * scale;
-        CShaderEffect::s_sunDir.y = CShaderEffect::s_sunDir.y * scale;
-        CShaderEffect::s_sunDir.z = scale * CShaderEffect::s_sunDir.z;
+        CShaderEffect::s_sunDir.Normalize();
     }
 
     CShaderEffect::s_sunAmbient = lighting->m_sunAmbient;
@@ -599,7 +596,7 @@ void CShaderEffect::SetLocalLighting(CM2Lighting* lighting, BOOL enabled, const 
 // VERIFY: fd00dfa0 manual
 // OFFSET: 0x00873EE0
 void CShaderEffect::SetAlphaRefDefault() {
-    float alphaRef = CGxDevice::s_alphaRef[g_theGxDevicePtr->m_appRenderStates[GxRs_BlendingMode].mValue.m_data.i[0]] * (1.0f / 255.0f);
+    float alphaRef = CGxDevice::s_alphaRef[g_theGxDevicePtr->m_appRenderStates[GxRs_BlendingMode].mValue.m_data.i[0]] * ONE_OVER_255;
     CShaderEffect::SetAlphaRef(alphaRef);
 }
 

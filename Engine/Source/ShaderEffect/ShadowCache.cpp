@@ -466,11 +466,7 @@ void CShadowCache::GatherBands(CShadowCacheQueryData& data, const C3Vector& pos,
             data.m_active[i] = 0;
 
             if (!band.m_updateCount) {
-                float dx = band.m_lastPos.x - pos.x;
-                float dy = band.m_lastPos.y - pos.y;
-                float dz = band.m_lastPos.z - pos.z;
-
-                if (dx * dx + dy * dy + dz * dz <= band.m_updateDistance) {
+                if ((band.m_lastPos - pos).SquaredMag() <= band.m_updateDistance) {
                     continue;
                 }
             }

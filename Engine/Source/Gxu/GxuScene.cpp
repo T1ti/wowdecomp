@@ -28,26 +28,20 @@ void GxuScene::Update(uint32_t time) {
     uint32_t index = 0;
     float elapsed = static_cast<float>(time - this->m_lastUpdateTime) / 1000.0f;
 
-    if (count) {
-        while (true) {
-            if (removed) {
-                this->m_sceneObjects[index] = this->m_sceneObjects[index + removed];
-            }
+    while (index < count) {
+        if (removed) {
+            this->m_sceneObjects[index] = this->m_sceneObjects[index + removed];
+        }
 
-            GxuSceneObject* object = this->m_sceneObjects[index];
+        GxuSceneObject* object = this->m_sceneObjects[index];
 
-            if (object->IsAlive()) {
-                object->Update(elapsed);
-                index++;
-            } else {
-                object->Release();
-                count--;
-                removed++;
-            }
-
-            if (index >= count) {
-                break;
-            }
+        if (object->IsAlive()) {
+            object->Update(elapsed);
+            index++;
+        } else {
+            object->Release();
+            count--;
+            removed++;
         }
     }
 

@@ -279,17 +279,11 @@ void CM2Scene::AnimateThread(void* param) {
 // OFFSET: 0x0081CF20
 int32_t CM2Scene::ComputeRayDirAndLen(const C3Vector& start, const C3Vector& end, float t, float* length, C3Vector* dir) {
     if (t >= 0.0000099999997f) {
-        float dx = end.x - start.x;
-        float dy = end.y - start.y;
-        float dz = end.z - start.z;
-        float len = CMath::sqrt_(dx * dx + dz * dz + dy * dy);
+        float len = C3Vector::Distance(end, start);
         *length = len;
 
         if (len >= 0.0000099999997f) {
-            float inv = 1.0f / len;
-            dir->x = dx * inv;
-            dir->y = dy * inv;
-            dir->z = inv * dz;
+            *dir = (end - start) * (1.0f / len);
             return 1;
         }
     }
@@ -839,14 +833,10 @@ void* CM2Scene::EndHitTestCollisionWorld(const C3Vector& start, const C3Vector& 
         C3Vector localEnd = end * inverse;
 
         C3Ray ray;
-        float dx = localEnd.x - localStart.x;
-        float dy = localEnd.y - localStart.y;
-        float dz = localEnd.z - localStart.z;
-        float invLength = 1.0f / CMath::sqrt_(dy * dy + dz * dz + dx * dx);
         ray.origin = localStart;
-        ray.dir.x = dx * invLength;
-        ray.dir.y = dy * invLength;
-        ray.dir.z = invLength * dz;
+        ray.dir = localEnd - localStart;
+        float invLength = 1.0f / CMath::sqrt_(C3Vector::Dot(ray.dir, ray.dir));
+        ray.dir *= invLength;
 
         const uint16_t* indices = data->collisionIndices.Data();
         const uint16_t* indicesEnd = indices + data->collisionIndices.count;
@@ -1824,7 +1814,7 @@ int32_t CM2Scene::Animate(const C3Vector& cameraPos) {
             float radius = CMath::sqrt_(matrix.a2 * matrix.a2 + matrix.a1 * matrix.a1 + matrix.a0 * matrix.a0) * data->bounds.m_radius;
             C3Vector position = center * matrix;
             const C4Plane& plane = lighting->m_liquidPlane;
-            float dist = plane.n.y * position.y + plane.n.z * position.z + position.x * plane.n.x + plane.d;
+            float dist = plane.DistSigned(position);
 
             above = 1;
 
@@ -2126,7 +2116,7 @@ int32_t CM2Scene::Animate(const C3Vector& cameraPos) {
             float radius = CMath::sqrt_(matrix.a2 * matrix.a2 + matrix.a1 * matrix.a1 + matrix.a0 * matrix.a0) * data->bounds.m_radius;
             C3Vector position = center * matrix;
             const C4Plane& plane = lighting->m_liquidPlane;
-            split = -radius <= plane.n.y * position.y + plane.n.z * position.z + plane.n.x * position.x + plane.d;
+            split = -radius <= plane.DistSigned(position);
         }
 
         for (uint32_t i = 0; i < data->particles.count; i++) {
@@ -2368,7 +2358,7 @@ void CM2SceneRender::SetupTextures() {
 
                 if (gxTex) {
                     uint32_t flags = this->m_data->textures[combo].m_flags;
-                    GxTexSetWrap(gxTex, static_cast<EGxTexWrapMode>(flags & 1), static_cast<EGxTexWrapMode>((flags >> 1) & 1));
+                    GxTexSetWrap(gxTex, static_cast<EGxTexWrapMode>(flags & M2Texture::FLAGS::WRAP_U), static_cast<EGxTexWrapMode>((flags & M2Texture::FLAGS::WRAP_V) >> 1));
                 }
             }
 
@@ -2482,10 +2472,9 @@ void CM2SceneRender::SetupLighting() {
         switch (fogMode) {
             case FOG_LIGHTING_COLOR: {
                 const C3Vector& fogColor = this->m_curLighting->m_fogColor;
-                uint8_t b = fogColor.z > 0.0f ? static_cast<uint8_t>(fogColor.z < 1.0f ? fogColor.z * 255.0f + 0.5f : 255.0f) : 0;
-                uint8_t g = fogColor.y > 0.0f ? static_cast<uint8_t>(1.0f > fogColor.y ? fogColor.y * 255.0f + 0.5f : 255.0f) : 0;
-                uint8_t r = 0.0f < fogColor.x ? static_cast<uint8_t>(1.0f > fogColor.x ? 255.0f * fogColor.x + 0.5f : 255.0f) : 0;
-                color = 0xFF000000 | (r << 16) | (g << 8) | b;
+                CImVector fog;
+                fog.SetPinned(fogColor);
+                color = *reinterpret_cast<uint32_t*>(&fog);
                 break;
             }
             case FOG_BLACK:

@@ -1550,7 +1550,9 @@ void CGxDevice::XformSetView(const C44Matrix& matrix) {
     stack.m_mtx[stack.m_level] = matrix;
 
     for (uint32_t i = 0; i < 8; i++) {
-        if (static_cast<uint32_t>(this->m_appRenderStates[GxRs_TexGen0 + i].mValue.m_data.i[0] - 1) <= 1) {
+        int32_t texGen = this->m_appRenderStates[GxRs_TexGen0 + i].mValue.m_data.i[0];
+
+        if (texGen >= GxTexGen_ObjectLinear && texGen <= GxTexGen_World) {
             this->IRsForceUpdate(static_cast<EGxRenderState>(GxRs_TexGen0 + i));
         }
     }

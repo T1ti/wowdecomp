@@ -98,7 +98,7 @@ bool GxuBufferCache::Exists(uint32_t handle) {
 
     GXU_ASSERT(entry.m_buffer && entry.m_pool);
 
-    if (entry.m_buffer->m_hasData && entry.m_buffer->m_valid) {
+    if (GxBufValid(entry.m_buffer)) {
         return true;
     }
 

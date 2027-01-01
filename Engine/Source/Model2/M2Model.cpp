@@ -2473,7 +2473,11 @@ void CM2Model::AnimateST() {
     M2Data* data = this->m_shared->m_data;
     CM2Model* parent = this->m_attachParent;
 
-    if (!parent || (this->m_runtimeFlags ^= (this->m_runtimeFlags ^ parent->m_runtimeFlags) & M2_FLAGS::M2_WORLD_TRANSFORM_VALID, parent->m_creationFlags & INSTANCE_FLAGS::INSTANCE_DISABLE_DEPTH_SORT_AND_CHILD_INHERITANCE)) {
+    if (parent) {
+        this->m_runtimeFlags ^= (this->m_runtimeFlags ^ parent->m_runtimeFlags) & M2_FLAGS::M2_WORLD_TRANSFORM_VALID;
+    }
+
+    if (!parent || (parent->m_creationFlags & INSTANCE_FLAGS::INSTANCE_DISABLE_DEPTH_SORT_AND_CHILD_INHERITANCE)) {
         this->m_currentLighting = &this->m_lighting;
     } else {
         this->m_currentLighting = parent->m_currentLighting;
@@ -2621,7 +2625,7 @@ void CM2Model::AnimateST() {
 int32_t CM2Model::SetIndices() {
     CGxBuf* buf = this->m_optGeo->m_indexBuf;
 
-    if (!buf->m_hasData || !buf->m_valid) {
+    if (!GxBufValid(buf)) {
         uint16_t* indices = reinterpret_cast<uint16_t*>(GxBufLock(buf));
 
         if (!indices) {
@@ -2631,11 +2635,7 @@ int32_t CM2Model::SetIndices() {
         CM2Shared* shared = this->m_shared;
         M2SkinProfile* skin = shared->m_skinData;
         uint32_t copyIndices = shared->m_cache->m_flags & CM2Cache::CACHE_FLAGS::CACHE_GPU_SHADERS;
-        int32_t singleBone;
-
-        if (shared->m_data->bones.count != 1 || (singleBone = 1, !(this->m_shared->m_cache->m_flags & CM2Cache::CACHE_FLAGS::CACHE_SINGLE_BONE_SHARED_VERTICES))) {
-            singleBone = 0;
-        }
+        int32_t singleBone = shared->m_data->bones.count == 1 && (this->m_shared->m_cache->m_flags & CM2Cache::CACHE_FLAGS::CACHE_SINGLE_BONE_SHARED_VERTICES);
 
         for (uint32_t i = 0; i < this->m_optGeo->m_skinSectionCount; i++) {
             M2BatchRange* range = &this->m_optGeo->m_batchRanges[this->m_optGeo->m_skinSections[i].skinSectionId];
@@ -5778,11 +5778,7 @@ void CM2Model::AnimateParticleST(float deltaTime, uint32_t index) {
 
         float alpha = this->m_effectiveAlpha;
 
-        if (alpha < 0.0f) {
-            alpha = 0.0f;
-        } else if (alpha >= 1.0f) {
-            alpha = 1.0f;
-        }
+        ClampInPlace(alpha, 0.0f, 1.0f);
 
         emitter->m_alphaScale = alpha;
     }

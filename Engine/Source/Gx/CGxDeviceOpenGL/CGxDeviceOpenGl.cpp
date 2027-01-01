@@ -644,10 +644,14 @@ void CGxDeviceOpenGl::ISetCaps(const CGxFormat& format) {
     this->m_caps.m_texTarget[GxTex_2d] = 1;
 
     maxSize = 0;
-    GLint cubeSize;
+    GLint cubeSize = 256;
 
-    if (!glARBTextureCubeMap || (glGetIntegerv(GL_MAX_CUBE_MAP_TEXTURE_SIZE_ARB, &maxSize), cubeSize = maxSize, maxSize < 256)) {
-        cubeSize = 256;
+    if (glARBTextureCubeMap) {
+        glGetIntegerv(GL_MAX_CUBE_MAP_TEXTURE_SIZE_ARB, &maxSize);
+
+        if (maxSize >= 256) {
+            cubeSize = maxSize;
+        }
     }
 
     this->m_caps.m_texMaxSize[GxTex_CubeMap] = cubeSize;
@@ -656,12 +660,15 @@ void CGxDeviceOpenGl::ISetCaps(const CGxFormat& format) {
     this->m_caps.m_texTarget[GxTex_CubeMap] = glARBTextureCubeMap;
     maxSize = 0;
 
-    GLint rectangleCap;
+    GLint rectangleCap = 256;
 
-    if (glARBTextureRectangle && (glGetIntegerv(GL_MAX_RECTANGLE_TEXTURE_SIZE_ARB, &maxSize), rectangleSize = maxSize, maxSize >= 256)) {
-        rectangleCap = maxSize;
-    } else {
-        rectangleCap = 256;
+    if (glARBTextureRectangle) {
+        glGetIntegerv(GL_MAX_RECTANGLE_TEXTURE_SIZE_ARB, &maxSize);
+        rectangleSize = maxSize;
+
+        if (maxSize >= 256) {
+            rectangleCap = maxSize;
+        }
     }
 
     this->m_caps.m_texMaxSize[GxTex_Rectangle] = rectangleCap;
@@ -3448,7 +3455,9 @@ void CGxDeviceOpenGl::IStateSyncXforms() {
 
         int32_t identity;
 
-        if (static_cast<uint32_t>(this->m_appRenderStates[GxRs_TextureShader0 + tmu].mValue.m_data.i[0] - 1) > 1) {
+        int32_t textureShader = this->m_appRenderStates[GxRs_TextureShader0 + tmu].mValue.m_data.i[0];
+
+        if (textureShader < 1 || textureShader > 2) {
             identity = 1;
             s_matrix.Identity();
         } else {

@@ -331,11 +331,7 @@ void DayNight::LoadLightingBands(int32_t time, CurrentLight* light, const LightP
 // VERIFY: dc45f41c manual
 // OFFSET: 0x007EC220
 void DayNight::BlendColors(CurrentLight* dst, const CurrentLight* src, float t) {
-    if (t < 0.0f) {
-        t = 0.0f;
-    } else if (t >= 1.0f) {
-        t = 1.0f;
-    }
+    ClampInPlace(t, 0.0f, 1.0f);
 
     dst->diffuse = DayNight::InterpColor(dst->diffuse, src->diffuse, t);
     dst->ambient = DayNight::InterpColor(dst->ambient, src->ambient, t);
@@ -553,11 +549,8 @@ bool operator>=(const LightQE& a, const LightQE& b) {
 
     C3Vector positionB = GetLightPosition(b.subscript);
     C3Vector positionA = GetLightPosition(a.subscript);
-    float dx = positionA.x - positionB.x;
-    float dy = positionA.y - positionB.y;
-    float dz = positionA.z - positionB.z;
 
-    if (CMath::sqrt_(dx * dx + dz * dz + dy * dy) > s_lightMergeDistance) {
+    if (C3Vector::Distance(positionA, positionB) > s_lightMergeDistance) {
         return b.dist <= a.dist;
     }
 
@@ -761,7 +754,7 @@ void DayNight::BlendOutputs(CurrentLight* dst, const CurrentLight* src, float t)
 // VERIFY: 41c99b68 auto
 // OFFSET: 0x007ED790
 CImVector DayNight::DarkenColor(CImVector color, float scale) {
-    C3Vector rgb(color.r * (1.0f / 255.0f), color.g * (1.0f / 255.0f), (1.0f / 255.0f) * color.b);
+    C3Vector rgb(color.r * ONE_OVER_255, color.g * ONE_OVER_255, ONE_OVER_255 * color.b);
     C3Vector hsv(0.0f, 0.0f, 0.0f);
     RGBtoHSV(rgb, hsv);
     hsv.z = hsv.z * scale;
@@ -944,11 +937,7 @@ void DayNight::DNPlanet::ClipGeometry(C3Vector* verts, C2Vector* texCoords, CImV
         if (fade < 0.001f) {
             float alpha = (0.4f + fade) * 2.5f;
 
-            if (alpha < 0.0f) {
-                alpha = 0.0f;
-            } else if (alpha >= 1.0f) {
-                alpha = 1.0f;
-            }
+            ClampInPlace(alpha, 0.0f, 1.0f);
 
             colors[i].a = static_cast<uint8_t>(alpha * 255.0f);
         }
@@ -1143,7 +1132,7 @@ void DayNight::SetLightColors() {
     info.shadowColor.a = bands.ShadowOpacity.r;
     info.light0.mid1 = info.light1.mid1;
 
-    C3Vector rgb(bands.ambient.r * (1.0f / 255.0f), bands.ambient.g * (1.0f / 255.0f), (1.0f / 255.0f) * bands.ambient.b);
+    C3Vector rgb(bands.ambient.r * ONE_OVER_255, bands.ambient.g * ONE_OVER_255, ONE_OVER_255 * bands.ambient.b);
     C3Vector hsv(0.0f, 0.0f, 0.0f);
     RGBtoHSV(rgb, hsv);
     hsv.y = hsv.y * SATURATION_SCALE;
@@ -2100,11 +2089,7 @@ void DayNight::UpdateFog() {
 
     float blend = distance * 0.04f;
 
-    if (blend < 0.0f) {
-        blend = 0.0f;
-    } else if (blend >= 1.0f) {
-        blend = 1.0f;
-    }
+    ClampInPlace(blend, 0.0f, 1.0f);
 
     info.interiorFogBlend = blend;
     info.interiorMapObjDef = nullptr;
@@ -2144,11 +2129,7 @@ void DayNight::UpdateFog() {
         if (info.timeSec <= s_glowEndTime) {
             float fade = 1.0f / static_cast<float>(CMath::exp2_((info.timeSec - s_glowStartTime) / s_glowDuration * 7.2134752f));
 
-            if (fade < 0.0f) {
-                fade = 0.0f;
-            } else if (fade >= 1.0f) {
-                fade = 1.0f;
-            }
+            ClampInPlace(fade, 0.0f, 1.0f);
 
             DayNight::s_glowBlend = 1.0f - fade;
             ApplyFogColorBlend(&info.fog);
@@ -2798,13 +2779,9 @@ DayNight::DNGlare::DNGlare() {
 // OFFSET: 0x007EF6E0
 void DayNight::DNGlare::Update(float deltaSec) {
     this->m_fadeTarget = 1.0f;
-    float dx = this->m_position.x - DayNight::g_dnInfo.cameraPos.x;
-    float dy = this->m_position.y - DayNight::g_dnInfo.cameraPos.y;
-    float dz = this->m_position.z - DayNight::g_dnInfo.cameraPos.z;
-    float length = CMath::sqrt_(dy * dy + dz * dz + dx * dx);
-    float dirX = dx * (1.0f / length);
-    float dirY = dy * (1.0f / length);
-    float dirZ = (1.0f / length) * dz;
+    C3Vector dir = this->m_position - DayNight::g_dnInfo.cameraPos;
+    float length = CMath::sqrt_(C3Vector::Dot(dir, dir));
+    dir *= 1.0f / length;
     this->m_fadeTarget = this->GetCloudDensityFade() * this->m_fadeTarget;
     this->m_fadeTarget = this->GetLiquidDepthFade() * this->m_fadeTarget;
     float skyboxWeight;
@@ -2843,7 +2820,7 @@ void DayNight::DNGlare::Update(float deltaSec) {
         this->m_fade = fade <= this->m_fadeTarget ? this->m_fadeTarget : fade;
     }
 
-    float dot = DayNight::g_dnInfo.cameraDir.y * dirY + DayNight::g_dnInfo.cameraDir.z * dirZ + DayNight::g_dnInfo.cameraDir.x * dirX;
+    float dot = C3Vector::Dot(DayNight::g_dnInfo.cameraDir, dir);
 
     if (dot < this->m_minDot) {
         dot = this->m_minDot;

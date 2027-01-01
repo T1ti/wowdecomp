@@ -256,7 +256,7 @@ int32_t CM2Shared::SetIndices() {
         }
     }
 
-    if (!this->m_indexBuf->m_hasData || !this->m_indexBuf->m_valid) {
+    if (!GxBufValid(this->m_indexBuf)) {
         uint16_t* indices = reinterpret_cast<uint16_t*>(GxBufLock(this->m_indexBuf));
 
         if (!indices) {
@@ -306,7 +306,7 @@ int32_t CM2Shared::SetVertices(uint32_t texCoordIndex) {
     }
 
     if (!CShaderEffect::s_enableShaders) {
-        if (!this->m_vertexBuf->m_hasData || !this->m_vertexBuf->m_valid) {
+        if (!GxBufValid(this->m_vertexBuf)) {
             M2VertexPNT2* vertices = reinterpret_cast<M2VertexPNT2*>(GxBufLock(this->m_vertexBuf));
 
             if (!vertices) {
@@ -336,7 +336,7 @@ int32_t CM2Shared::SetVertices(uint32_t texCoordIndex) {
         return 1;
     }
 
-    if (!this->m_vertexBuf->m_hasData || !this->m_vertexBuf->m_valid) {
+    if (!GxBufValid(this->m_vertexBuf)) {
         M2Vertex* vertices = reinterpret_cast<M2Vertex*>(GxBufLock(this->m_vertexBuf));
 
         if (!vertices) {

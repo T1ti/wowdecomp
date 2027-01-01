@@ -286,11 +286,11 @@ CGxVertexPCT0* BATCHEDRENDERFONTDESC::UnlockVertexPtrAndRender(CGxBuf*& buf, int
 
     GxBufUnlock(buf, sizeof(CGxVertexPCT0) * numVerts);
 
-    if (!BATCHEDRENDERFONTDESC::s_indexBuf->m_hasData || !BATCHEDRENDERFONTDESC::s_indexBuf->m_valid) {
+    if (!GxBufValid(BATCHEDRENDERFONTDESC::s_indexBuf)) {
         BATCHEDRENDERFONTDESC::InitializeIndexBuff();
     }
 
-    if (BATCHEDRENDERFONTDESC::s_indexBuf->m_hasData && BATCHEDRENDERFONTDESC::s_indexBuf->m_valid) {
+    if (GxBufValid(BATCHEDRENDERFONTDESC::s_indexBuf)) {
         GxPrimVertexPtr(buf, GxVBF_PCT);
         GxPrimIndexPtr(BATCHEDRENDERFONTDESC::s_indexBuf);
 

@@ -103,10 +103,8 @@ BOOL CRibbonEmitter::IsDead() const {
 // VERIFY: 6515ce90 manual
 // OFFSET: 0x0097F700
 void CRibbonEmitter::InitInterpDeltas() {
-    float dz = this->m_prevPos.z - this->m_currPos.z;
-    float dy = this->m_prevPos.y - this->m_currPos.y;
-    float dx = this->m_prevPos.x - this->m_currPos.x;
-    float distance = CMath::sqrt_(dx * dx + (dy * dy + dz * dz));
+    C3Vector delta = this->m_prevPos - this->m_currPos;
+    float distance = CMath::sqrt_(C3Vector::Dot(delta, delta));
 
     this->m_below0 = C3Vector(this->m_prevPos.x - this->m_prevVertical.x * this->m_below, this->m_prevPos.y - this->m_prevVertical.y * this->m_below, this->m_prevPos.z - this->m_below * this->m_prevVertical.z);
     this->m_below1 = C3Vector(this->m_currPos.x - this->m_currVertical.x * this->m_below, this->m_currPos.y - this->m_currVertical.y * this->m_below, this->m_currPos.z - this->m_below * this->m_currVertical.z);

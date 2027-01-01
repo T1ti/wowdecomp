@@ -674,7 +674,7 @@ void GxuDebugShapeDrawer::Draw(const TSGrowableArray<GxuDebugShapeObject>& objec
         }
 
         // The color as the material's (the state blocks turn lighting off), inside the block's RsPush.
-        GxRsSet(GxRs_MatDiffuse, *reinterpret_cast<const int32_t*>(&object.m_color));
+        GxRsSet(GxRs_MatDiffuse, object.m_color);
         GxXformPush(GxXform_World, world);
 
         uint32_t numVertices = factory->GetNumVertices();

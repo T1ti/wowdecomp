@@ -171,6 +171,12 @@ class M2Color {
 
 class M2Texture {
     public:
+    // (name inferred)
+    enum FLAGS : uint32_t {
+        WRAP_U = 0x1,
+        WRAP_V = 0x2,
+    };
+
     /* 0000 */ M2TEXTURETYPE m_type;
     /* 0004 */ uint32_t m_flags;
     /* 0008 */ M2Array<char> m_filename;

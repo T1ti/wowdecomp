@@ -831,14 +831,7 @@ void CParticleEmitter2::RenderParticlesPrep(const C44Matrix* frameOfReference, c
     this->m_billboardAxis.y = s_billboardXform.c1;
     this->m_billboardAxis.z = s_billboardXform.c2;
 
-    float lengthSq = C3Vector::Dot(this->m_billboardAxis, this->m_billboardAxis);
-
-    if (lengthSq > FEQUAL_EPSILON) {
-        float scale = 1.0f / CMath::sqrt_(lengthSq);
-        this->m_billboardAxis.x = this->m_billboardAxis.x * scale;
-        this->m_billboardAxis.y = this->m_billboardAxis.y * scale;
-        this->m_billboardAxis.z = scale * this->m_billboardAxis.z;
-    }
+    this->m_billboardAxis.NormalizeSafe();
 }
 
 // VERIFY: d76443ea auto
@@ -848,7 +841,7 @@ void __stdcall CParticleEmitter2::RenderParticleVertices(CGxBuf* buf, EGxVertexB
         return;
     }
 
-    if (!CParticleEmitter2::s_indexBuf->m_hasData || !CParticleEmitter2::s_indexBuf->m_valid) {
+    if (!GxBufValid(CParticleEmitter2::s_indexBuf)) {
         CParticleEmitter2::RenderIndices(CParticleEmitter2::s_indexBuf);
     }
 
@@ -1046,9 +1039,9 @@ void CParticleEmitter2::UpdateXform(const C44Matrix& transform, const C3Vector& 
 // VERIFY: f0d46ebb manual
 // OFFSET: 0x0097ACB0
 void CParticleEmitter2::InternalUpdate(float elapsedTime, int32_t child) {
-    float time = 0.0f;
+    float time = elapsedTime < 0.0f ? 0.0f : elapsedTime;
 
-    if (elapsedTime < 0.0f || (time = elapsedTime, elapsedTime <= s_maxTimeStep)) {
+    if (elapsedTime < 0.0f || elapsedTime <= s_maxTimeStep) {
         this->m_burstOffset = this->m_followOffset;
         this->StepUpdate(time, child);
         return;
@@ -1881,11 +1874,7 @@ void CParticleEmitter2::EmitNewParticles(float deltaTime, const C44Matrix& trans
     if (!(this->m_flags & CParticleEmitter2::RUNTIME_FLAGS::IGNORE_DISTANCE)) {
         distanceScale = 1.0f - (CParticleEmitter2::s_viewDist - 50.0f) * 0.02f;
 
-        if (distanceScale < 0.25f) {
-            distanceScale = 0.25f;
-        } else if (distanceScale >= 1.0f) {
-            distanceScale = 1.0f;
-        }
+        ClampInPlace(distanceScale, 0.25f, 1.0f);
     }
 
     float rate = CRandom::sfloat_(this->m_random) * this->m_particle.emissionRateVariation + this->m_particle.emissionRate;
@@ -2440,9 +2429,7 @@ void CParticleEmitter2::Update(float deltaTime, const C44Matrix& transform, cons
             follow = 1.0f;
         }
 
-        this->m_followOffset.x = this->m_followOffset.x * follow;
-        this->m_followOffset.y = follow * this->m_followOffset.y;
-        this->m_followOffset.z = follow * this->m_followOffset.z;
+        this->m_followOffset *= follow;
     } else {
         zero = 0.0f;
     }
@@ -2458,9 +2445,7 @@ void CParticleEmitter2::Update(float deltaTime, const C44Matrix& transform, cons
                 this->m_parentVelocity = C3Vector(this->m_xform.d0 - this->m_parentPosition.x, this->m_xform.d1 - this->m_parentPosition.y, this->m_xform.d2 - this->m_parentPosition.z);
 
                 float scale = 1.0f / rate * this->m_ivelScale;
-                this->m_parentVelocity.x = this->m_parentVelocity.x * scale;
-                this->m_parentVelocity.y = scale * this->m_parentVelocity.y;
-                this->m_parentVelocity.z = scale * this->m_parentVelocity.z;
+                this->m_parentVelocity *= scale;
             } else {
                 this->m_parentVelocity.x = zero;
                 this->m_parentVelocity.y = zero;
@@ -2852,9 +2837,7 @@ void CSphereParticleEmitter::CreateParticle(CParticle2& particle, float time, co
 
         if (lengthSq > FEQUAL_EPSILON) {
             float scale = CMath::sqrtinv_(lengthSq);
-            direction.x = direction.x * scale;
-            direction.y = direction.y * scale;
-            direction.z = direction.z * scale;
+            direction *= scale;
         }
 
         velocity = direction;
@@ -2865,9 +2848,7 @@ void CSphereParticleEmitter::CreateParticle(CParticle2& particle, float time, co
     }
 
     float speed = this->CalcVelocity();
-    velocity.x = velocity.x * speed;
-    velocity.y = velocity.y * speed;
-    velocity.z = speed * velocity.z;
+    velocity *= speed;
 
     if (this->m_flags & CParticleEmitter2::RUNTIME_FLAGS::LOCAL_SPACE) {
         particle.m_velocity = velocity;

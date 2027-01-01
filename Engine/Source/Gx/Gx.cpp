@@ -290,7 +290,7 @@ char* GxBufLock(CGxBuf* buf) {
 void GxBufUnlock(CGxBuf* buf, uint32_t size) {
     STORM_ASSERT(buf);
     g_theGxDevicePtr->BufUnlock(buf, size);
-    buf->m_hasData = 1;
+    GxBufDataValidate(buf);
 }
 
 // VERIFY: 13b86081 manual
@@ -492,7 +492,7 @@ void GxBufData(CGxBuf* buf, const void* data, uint32_t size, uint32_t offset) {
     }
 
     g_theGxDevicePtr->BufData(buf, data, size, offset);
-    buf->m_hasData = 1;
+    GxBufDataValidate(buf);
 }
 
 // VERIFY: 9c35593e manual
@@ -605,7 +605,7 @@ void GxTexSetDataFormat(CGxTex* texId, EGxTexFormat dataFormat) {
 void GxPrimIndexPtr(uint32_t indexCount, const uint16_t* indices) {
     CGxBuf* buf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, sizeof(uint16_t), indexCount);
     g_theGxDevicePtr->BufData(buf, indices, buf->m_itemSize * buf->m_itemCount, 0);
-    buf->m_hasData = 1;
+    GxBufDataValidate(buf);
     g_theGxDevicePtr->PrimIndexPtr(buf);
 }
 
@@ -628,7 +628,7 @@ void GxPrimLockIndexPtr(EGxPrim primType, uint32_t indexCount, const uint16_t* i
 
     CGxBuf* buf = g_theGxDevicePtr->BufStream(GxPoolTarget_Index, sizeof(uint16_t), indexCount);
     g_theGxDevicePtr->BufData(buf, indices, buf->m_itemSize * buf->m_itemCount, 0);
-    buf->m_hasData = 1;
+    GxBufDataValidate(buf);
     g_theGxDevicePtr->PrimIndexPtr(buf);
 }
 
@@ -826,7 +826,7 @@ void GxPrimVertexPtr(uint32_t vertexCount, const C3Vector* pos, uint32_t posStri
     }
 
     g_theGxDevicePtr->BufUnlock(buf, vertexCount * vertexSize);
-    buf->m_hasData = 1;
+    GxBufDataValidate(buf);
 
     const VertexBufDesc& desc = Buffer::s_vertexBufDesc[format];
     g_theGxDevicePtr->PrimVertexFormat(buf, desc.attribs, desc.attribCount);
