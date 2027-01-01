@@ -4302,7 +4302,7 @@ void CGCamera::FaceTarget(CGObject_C* target, uint32_t time) {
 // OFFSET: 0x006017E0
 static int32_t Script_CameraZoomIn(lua_State* L) {
     STORM_ASSERT(CGInputControl::GetActive());
-    uint32_t time = CSimpleTop::GetEventTime();
+    uint32_t time = CSimpleTop::GetLastEventTime();
     double distance = lua_isnumber(L, 1) ? lua_tonumber(L, 1) : 1.0;
 
     if (CGBarberShop::IsEnabled()) {
@@ -4317,7 +4317,7 @@ static int32_t Script_CameraZoomIn(lua_State* L) {
 // OFFSET: 0x00601840
 static int32_t Script_CameraZoomOut(lua_State* L) {
     STORM_ASSERT(CGInputControl::GetActive());
-    uint32_t time = CSimpleTop::GetEventTime();
+    uint32_t time = CSimpleTop::GetLastEventTime();
     double distance = lua_isnumber(L, 1) ? lua_tonumber(L, 1) : 1.0;
 
     if (CGBarberShop::IsEnabled()) {
@@ -4332,7 +4332,7 @@ static int32_t Script_CameraZoomOut(lua_State* L) {
 // OFFSET: 0x005FF000
 static int32_t MoveViewStart(lua_State* L, CGCameraMotion motion) {
     STORM_ASSERT(CGInputControl::GetActive());
-    uint32_t time = CSimpleTop::GetEventTime();
+    uint32_t time = CSimpleTop::GetLastEventTime();
     float speed = 1.0f;
 
     if (lua_isnumber(L, 1)) {
@@ -4351,7 +4351,7 @@ static int32_t Script_MoveViewInStart(lua_State* L) {
 
 static inline int32_t MoveViewStop(CGCameraMotion move) { // (inferred)
     STORM_ASSERT(CGInputControl::GetActive());
-    const uint32_t time = CSimpleTop::GetEventTime();
+    const uint32_t time = CSimpleTop::GetLastEventTime();
     CGWorldFrame::GetActiveCamera()->StopMotion(move, time);
     return 0;
 }

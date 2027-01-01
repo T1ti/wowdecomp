@@ -712,8 +712,8 @@ void CGlueMgr::Resume() {
 
     CRect rect = { 0.0f, 0.0f, 0.0f, 0.0f };
     GxCapsWindowSizeInScreenCoords(rect);
-    CGlueMgr::m_screenWidth = static_cast<int32_t>(rect.maxX - rect.minX);
-    CGlueMgr::m_screenHeight = static_cast<int32_t>(rect.maxY - rect.minY);
+    CGlueMgr::m_screenWidth = static_cast<int32_t>(rect.Width());
+    CGlueMgr::m_screenHeight = static_cast<int32_t>(rect.Height());
     CGlueMgr::m_aspect = Screen::GetAspectRatio();
     CoordinateSetAspectRatio(CGlueMgr::m_aspect);
 
@@ -1089,8 +1089,8 @@ void CGlueMgr::Initialize() {
     GxCapsWindowSize(rect);
 
     CSizeEvent event;
-    event.w = static_cast<int32_t>(rect.maxX - rect.minX);
-    event.h = static_cast<int32_t>(rect.maxY - rect.minY);
+    event.w = static_cast<int32_t>(rect.Width());
+    event.h = static_cast<int32_t>(rect.Height());
     CGlueMgr::HandleDisplaySizeChanged(event);
 
     FrameXML_RegisterFactory("ModelFFX", CSimpleModelFFX::Create, false);

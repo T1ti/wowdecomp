@@ -65,6 +65,13 @@ class CSimpleSlider : public CSimpleFrame {
     virtual void OnFrameSizeChanged(const CRect& rect);
 
     CSimpleSlider(CSimpleFrame* parent);
+    // INLINED
+    float GetMinValue() const { return this->m_baseValue; }
+    float GetMaxValue() const { return this->m_range + this->m_baseValue; }
+    float GetValue() const { return this->m_value; }
+    float GetValueStep() const { return this->m_valueStep; }
+    ORIENTATION GetOrientation() const { return this->m_orientation; }
+
     void RunOnMinMaxChangedScript();
     void SetMinMaxValues(float min, float max);
     void SetOrientation(ORIENTATION orientation);

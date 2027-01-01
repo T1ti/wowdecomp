@@ -59,7 +59,7 @@ void CSimpleHyperlinkButton::SetHyperlink(CSimpleFontString* string, const GXUFO
     float x = 0.0f;
     FRAMEPOINT point = FRAMEPOINT_TOPLEFT;
 
-    switch (string->m_styleFlags & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_H_MASK) {
+    switch (string->GetStyleFlags() & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_H_MASK) {
         case TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_LEFT:
             x = left;
             break;

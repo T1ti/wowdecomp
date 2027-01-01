@@ -49,6 +49,12 @@ class XMLNode {
     XMLNode(XMLNode* parent, const char* string);
     ~XMLNode();
     void Detach();
+    // INLINED
+    const char* GetName() const { return this->m_name.m_str; }
+    const char* GetBody() const { return this->m_body; }
+    XMLNode* GetChild() const { return this->m_child; }
+    XMLNode* GetSibling() const { return this->m_next; }
+
     const char* GetAttributeByName(const char* name) const;
     XMLNode* GetChildByName(const char* name) const;
     void Init(XMLNode* parent, const char* name);

@@ -653,9 +653,9 @@ void CSimpleFrame::RunOnKeyUpScript(const char* key) {
 // VERIFY: a4db5488 auto
 // OFFSET: 0x0048F1F0
 void CSimpleFrame::LoadXML_Layers(const XMLNode* node, CStatus* status) {
-    for (XMLNode* layerNode = node->m_child; layerNode; layerNode = layerNode->m_next) {
-        if (SStrCmpI(layerNode->m_name.m_str, "Layer", STORM_MAX_STR)) {
-            status->Add(STATUS_WARNING, "Frame %s: Unknown child node in %s element: %s", this->GetDisplayName(), node->m_name.m_str, layerNode->m_name.m_str);
+    for (XMLNode* layerNode = node->GetChild(); layerNode; layerNode = layerNode->GetSibling()) {
+        if (SStrCmpI(layerNode->GetName(), "Layer", STORM_MAX_STR)) {
+            status->Add(STATUS_WARNING, "Frame %s: Unknown child node in %s element: %s", this->GetDisplayName(), node->GetName(), layerNode->GetName());
             continue;
         }
 
@@ -666,15 +666,15 @@ void CSimpleFrame::LoadXML_Layers(const XMLNode* node, CStatus* status) {
             StringToDrawLayer(level, drawLayer);
         }
 
-        for (XMLNode* child = layerNode->m_child; child; child = child->m_next) {
-            if (!SStrCmpI(child->m_name.m_str, "Texture", STORM_MAX_STR)) {
+        for (XMLNode* child = layerNode->GetChild(); child; child = child->GetSibling()) {
+            if (!SStrCmpI(child->GetName(), "Texture", STORM_MAX_STR)) {
                 CSimpleTexture* texture = LoadXML_Texture(child, this, status);
                 texture->SetFrame(this, drawLayer, texture->m_shown);
-            } else if (!SStrCmpI(child->m_name.m_str, "FontString", STORM_MAX_STR)) {
+            } else if (!SStrCmpI(child->GetName(), "FontString", STORM_MAX_STR)) {
                 CSimpleFontString* string = LoadXML_String(child, this, status);
                 string->SetFrame(this, drawLayer, string->m_shown);
             } else {
-                status->Add(STATUS_WARNING, "Frame %s: Unknown child node in %s element: %s", this->GetDisplayName(), layerNode->m_name.m_str, child->m_name.m_str);
+                status->Add(STATUS_WARNING, "Frame %s: Unknown child node in %s element: %s", this->GetDisplayName(), layerNode->GetName(), child->GetName());
             }
         }
     }
@@ -756,7 +756,7 @@ void CSimpleFrame::LoadXMLInheritance(const XMLNode* node, CStatus* status) {
     XMLNode* frames = node->GetChildByName("Frames");
 
     if (frames) {
-        for (XMLNode* child = frames->m_child; child; child = child->m_next) {
+        for (XMLNode* child = frames->GetChild(); child; child = child->GetSibling()) {
             FrameXML_CreateFrame(child, this, status);
         }
     }
@@ -960,13 +960,13 @@ void CSimpleFrame::OnFrameSizeChanged(const CRect& rect) {
     this->m_hitRect.minY = this->m_hitRectInsets.minY * this->m_layoutScale + this->m_rect.minY;
     this->m_hitRect.maxY = this->m_rect.maxY - this->m_hitRectInsets.maxY * this->m_layoutScale;
 
-    if (CMath::fnotequal_(rect.maxX - rect.minX, this->m_rect.maxX - this->m_rect.minX) || CMath::fnotequal_(rect.maxY - rect.minY, this->m_rect.maxY - this->m_rect.minY)) {
+    if (CMath::fnotequal_(rect.Width(), this->m_rect.Width()) || CMath::fnotequal_(rect.Height(), this->m_rect.Height())) {
         if (this->m_backdropGenerator) {
             this->m_backdropGenerator->Generate(&this->m_rect);
         }
 
         float scale = 1.0f / this->m_layoutScale;
-        this->OnFrameSizeChanged((this->m_rect.maxX - this->m_rect.minX) * scale, (this->m_rect.maxY - this->m_rect.minY) * scale);
+        this->OnFrameSizeChanged(this->m_rect.Width() * scale, this->m_rect.Height() * scale);
     }
 
     this->m_simpleTop->NotifyFrameMovedOrResized(this);
@@ -1173,9 +1173,9 @@ void CSimpleFrame::NotifyScrollParent() {
 void CSimpleFrame::LoadXML_Scripts(const XMLNode* node, CStatus* status) {
     lua_State* L = FrameScript_GetContext();
 
-    for (XMLNode* child = node->m_child; child; child = child->m_next) {
-        const char* body = child->m_body;
-        const char* scriptName = child->m_name.m_str;
+    for (XMLNode* child = node->GetChild(); child; child = child->GetSibling()) {
+        const char* body = child->GetBody();
+        const char* scriptName = child->GetName();
 
         FrameScript_Object::ScriptData data;
         data.m_wrapper = "return function(self) %s end";
@@ -1221,7 +1221,7 @@ void CSimpleFrame::LoadXML_Scripts(const XMLNode* node, CStatus* status) {
 
         script->m_tainted = nullptr;
 
-        if (!SStrCmpI(child->m_name.m_str, "OnChar", STORM_MAX_STR) && !(this->m_eventmask & (1 << SIMPLE_EVENT_CHAR))) {
+        if (!SStrCmpI(child->GetName(), "OnChar", STORM_MAX_STR) && !(this->m_eventmask & (1 << SIMPLE_EVENT_CHAR))) {
             if (this->m_isVisible) {
                 this->m_simpleTop->RegisterForEvent(this, SIMPLE_EVENT_CHAR, 0, -1);
             }
@@ -1229,7 +1229,7 @@ void CSimpleFrame::LoadXML_Scripts(const XMLNode* node, CStatus* status) {
             this->m_eventmask |= 1 << SIMPLE_EVENT_CHAR;
         }
 
-        if ((!SStrCmpI(child->m_name.m_str, "OnKeyDown", STORM_MAX_STR) || !SStrCmpI(child->m_name.m_str, "OnKeyUp", STORM_MAX_STR)) && !(this->m_eventmask & (1 << SIMPLE_EVENT_KEY))) {
+        if ((!SStrCmpI(child->GetName(), "OnKeyDown", STORM_MAX_STR) || !SStrCmpI(child->GetName(), "OnKeyUp", STORM_MAX_STR)) && !(this->m_eventmask & (1 << SIMPLE_EVENT_KEY))) {
             if (this->m_isVisible) {
                 this->m_simpleTop->RegisterForEvent(this, SIMPLE_EVENT_KEY, 0, -1);
             }
@@ -1237,7 +1237,7 @@ void CSimpleFrame::LoadXML_Scripts(const XMLNode* node, CStatus* status) {
             this->m_eventmask |= 1 << SIMPLE_EVENT_KEY;
         }
 
-        if ((!SStrCmpI(child->m_name.m_str, "OnEnter", STORM_MAX_STR) || !SStrCmpI(child->m_name.m_str, "OnLeave", STORM_MAX_STR) || !SStrCmpI(child->m_name.m_str, "OnMouseDown", STORM_MAX_STR) || !SStrCmpI(child->m_name.m_str, "OnMouseUp", STORM_MAX_STR) || !SStrCmpI(child->m_name.m_str, "OnDragStart", STORM_MAX_STR)) && !(this->m_eventmask & (1 << SIMPLE_EVENT_MOUSE))) {
+        if ((!SStrCmpI(child->GetName(), "OnEnter", STORM_MAX_STR) || !SStrCmpI(child->GetName(), "OnLeave", STORM_MAX_STR) || !SStrCmpI(child->GetName(), "OnMouseDown", STORM_MAX_STR) || !SStrCmpI(child->GetName(), "OnMouseUp", STORM_MAX_STR) || !SStrCmpI(child->GetName(), "OnDragStart", STORM_MAX_STR)) && !(this->m_eventmask & (1 << SIMPLE_EVENT_MOUSE))) {
             if (this->m_isVisible) {
                 this->m_simpleTop->RegisterForEvent(this, SIMPLE_EVENT_MOUSE, 0, -1);
             }
@@ -1245,7 +1245,7 @@ void CSimpleFrame::LoadXML_Scripts(const XMLNode* node, CStatus* status) {
             this->m_eventmask |= 1 << SIMPLE_EVENT_MOUSE;
         }
 
-        if (!SStrCmpI(child->m_name.m_str, "OnMouseWheel", STORM_MAX_STR) && !(this->m_eventmask & (1 << SIMPLE_EVENT_MOUSEWHEEL))) {
+        if (!SStrCmpI(child->GetName(), "OnMouseWheel", STORM_MAX_STR) && !(this->m_eventmask & (1 << SIMPLE_EVENT_MOUSEWHEEL))) {
             if (this->m_isVisible) {
                 this->m_simpleTop->RegisterForEvent(this, SIMPLE_EVENT_MOUSEWHEEL, 0, -1);
             }
@@ -1338,7 +1338,7 @@ void CSimpleFrame::PostLoadXML(const XMLNode* node, CStatus* status) {
         }
 
         for (CSimpleRegion* region = this->m_regions.Head(); region; region = this->m_regions.Next(region)) {
-            if (region->m_visible) {
+            if (region->IsVisible()) {
                 region->SetDeferredResize(0);
             }
         }
@@ -2102,9 +2102,9 @@ bool CSimpleFrame::GetAttribute(const char* name, int32_t& luaRef) {
 void CSimpleFrame::LoadXML_Attributes(const XMLNode* node, CStatus* status) {
     lua_State* L = FrameScript_GetContext();
 
-    for (XMLNode* child = node->m_child; child; child = child->m_next) {
-        if (SStrCmpI(child->m_name.m_str, "Attribute", STORM_MAX_STR)) {
-            status->Add(STATUS_WARNING, "Frame %s: Unknown attributes element %s", this->GetDisplayName(), child->m_name.m_str);
+    for (XMLNode* child = node->GetChild(); child; child = child->GetSibling()) {
+        if (SStrCmpI(child->GetName(), "Attribute", STORM_MAX_STR)) {
+            status->Add(STATUS_WARNING, "Frame %s: Unknown attributes element %s", this->GetDisplayName(), child->GetName());
             continue;
         }
 
@@ -2337,8 +2337,8 @@ void CSimpleFrame::LoadXML(const XMLNode* node, CStatus* status) {
         this->SetFrameDepth(SStrToFloat(depth), false);
     }
 
-    for (XMLNode* child = node->m_child; child; child = child->m_next) {
-        if (!SStrCmpI(child->m_name.m_str, "TitleRegion", STORM_MAX_STR)) {
+    for (XMLNode* child = node->GetChild(); child; child = child->GetSibling()) {
+        if (!SStrCmpI(child->GetName(), "TitleRegion", STORM_MAX_STR)) {
             void* mem = SMemAlloc(sizeof(CSimpleTitleRegion), __FILE__, __LINE__, 0);
             CSimpleTitleRegion* titleRegion = mem ? new (mem) CSimpleTitleRegion : nullptr;
 
@@ -2346,7 +2346,7 @@ void CSimpleFrame::LoadXML(const XMLNode* node, CStatus* status) {
             titleRegion->LoadXML(child, status);
             this->m_titleRegion = titleRegion;
             titleRegion->SetDeferredResize((this->m_layoutFlags >> 8) & (CLayoutFrame::LayoutFlags::LAYOUT_DEFERRED_RESIZE >> 8));
-        } else if (!SStrCmpI(child->m_name.m_str, "ResizeBounds", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "ResizeBounds", STORM_MAX_STR)) {
             float minWidth = 0.0f;
             float minHeight = 0.0f;
             float maxWidth = 0.0f;
@@ -2368,13 +2368,13 @@ void CSimpleFrame::LoadXML(const XMLNode* node, CStatus* status) {
             this->m_resizeRect.minX = minWidth;
             this->m_resizeRect.maxY = maxHeight;
             this->m_resizeRect.maxX = maxWidth;
-        } else if (!SStrCmpI(child->m_name.m_str, "Backdrop", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "Backdrop", STORM_MAX_STR)) {
             void* mem = SMemAlloc(sizeof(CBackdropGenerator), __FILE__, __LINE__, 0);
             CBackdropGenerator* backdrop = mem ? new (mem) CBackdropGenerator() : nullptr;
 
             backdrop->LoadXML(child, status);
             this->SetBackdrop(backdrop);
-        } else if (!SStrCmpI(child->m_name.m_str, "HitRectInsets", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "HitRectInsets", STORM_MAX_STR)) {
             float left;
             float right;
             float top;
@@ -2383,11 +2383,11 @@ void CSimpleFrame::LoadXML(const XMLNode* node, CStatus* status) {
             if (LoadXML_Insets(child, left, right, top, bottom, status)) {
                 this->SetHitRectInsets(left, right, top, bottom);
             }
-        } else if (!SStrCmpI(child->m_name.m_str, "Layers", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "Layers", STORM_MAX_STR)) {
             this->LoadXML_Layers(child, status);
-        } else if (!SStrCmpI(child->m_name.m_str, "Attributes", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "Attributes", STORM_MAX_STR)) {
             this->LoadXML_Attributes(child, status);
-        } else if (!SStrCmpI(child->m_name.m_str, "Scripts", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "Scripts", STORM_MAX_STR)) {
             this->LoadXML_Scripts(child, status);
         }
     }

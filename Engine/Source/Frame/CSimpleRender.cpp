@@ -1004,7 +1004,7 @@ void CSimpleTexture::Draw(CRenderBatch* batch) {
 // OFFSET: 0x00485850
 void CSimpleFontString::QueueTextures(CRenderBatch* batch) {
     for (CSimpleEmbeddedTexture* embedded = this->m_textures.Head(); !TSList<CSimpleEmbeddedTexture, TSGetExplicitLink<CSimpleEmbeddedTexture> >::IsEnd(embedded); embedded = this->m_textures.RawNext(embedded)) {
-        if (embedded->m_texture && embedded->m_texture->m_texture) {
+        if (embedded->m_texture && embedded->m_texture->GetHTEXTURE()) {
             batch->QueueTexture(embedded->m_texture);
         }
     }
@@ -1571,7 +1571,7 @@ void CSimpleFontString::OnColorChanged(bool changed) {
     }
 
     for (CSimpleEmbeddedTexture* embedded = this->m_textures.Head(); !TSList<CSimpleEmbeddedTexture, TSGetExplicitLink<CSimpleEmbeddedTexture> >::IsEnd(embedded); embedded = this->m_textures.RawNext(embedded)) {
-        if (embedded->m_texture && embedded->m_texture->m_texture) {
+        if (embedded->m_texture && embedded->m_texture->GetHTEXTURE()) {
             CImVector color;
             this->GetVertexColor(color);
             CSimpleTexture* texture = embedded->m_texture;
@@ -1611,15 +1611,15 @@ void CSimpleFontString::UpdateString() {
         float width = this->CLayoutFrame::GetWidth();
         width = width != 0.0f ? width * this->m_layoutScale : this->m_cachedWidth;
 
-        if (fnotequalz(width, this->m_rect.maxX - this->m_rect.minX, 0.00001f)) {
-            width = this->m_rect.maxX - this->m_rect.minX;
+        if (fnotequalz(width, this->m_rect.Width(), 0.00001f)) {
+            width = this->m_rect.Width();
         }
 
         float height = this->CLayoutFrame::GetHeight();
         height = height != 0.0f ? height * this->m_layoutScale : this->m_cachedHeight;
 
-        if (fnotequalz(height, this->m_rect.maxY - this->m_rect.minY, 0.00001f)) {
-            height = this->m_rect.maxY - this->m_rect.minY;
+        if (fnotequalz(height, this->m_rect.Height(), 0.00001f)) {
+            height = this->m_rect.Height();
         }
 
         const char* text = this->GetDisplayText(width, height);
@@ -1688,7 +1688,7 @@ void CSimpleFontString::UpdateString() {
 void CSimpleFontString::OnFrameSizeChanged(const CRect& rect) {
     this->CLayoutFrame::OnFrameSizeChanged(rect);
 
-    if (this->m_string && CMath::fequalz_(rect.maxX - rect.minX, this->m_rect.maxX - this->m_rect.minX, 0.00001f) && CMath::fequalz_(rect.maxY - rect.minY, this->m_rect.maxY - this->m_rect.minY, 0.00001f)) {
+    if (this->m_string && CMath::fequalz_(rect.Width(), this->m_rect.Width(), 0.00001f) && CMath::fequalz_(rect.Height(), this->m_rect.Height(), 0.00001f)) {
         C3Vector position;
         position.x = this->m_justificationOffset.x * this->m_layoutScale + this->m_rect.minX;
         position.y = this->m_justificationOffset.y * this->m_layoutScale + this->m_rect.minY;
@@ -1935,7 +1935,7 @@ void CSimpleFontString::LoadXML(const XMLNode* node, CStatus* status) {
             }
 
             if (fontHeight <= FLT_EPSILON) {
-                status->Add(STATUS_WARNING, "FontString %s: invalid font height %f in %s element", this->GetDisplayName(), fontHeight, node->m_name.m_str);
+                status->Add(STATUS_WARNING, "FontString %s: invalid font height %f in %s element", this->GetDisplayName(), fontHeight, node->GetName());
                 return;
             }
 
@@ -2003,13 +2003,13 @@ void CSimpleFontString::LoadXML(const XMLNode* node, CStatus* status) {
         this->SetVertexAlpha(static_cast<uint8_t>(alpha * 255.0f));
     }
 
-    for (XMLNode* child = node->m_child; child; child = child->m_next) {
-        if (!SStrCmpI(child->m_name.m_str, "Color", STORM_MAX_STR)) {
+    for (XMLNode* child = node->GetChild(); child; child = child->GetSibling()) {
+        if (!SStrCmpI(child->GetName(), "Color", STORM_MAX_STR)) {
             CImVector color;
             LoadXML_Color(child, color, status);
             this->SetVertexColor(color);
             this->m_fontableFlags &= ~FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_COLOR_UPDATE;
-        } else if (!SStrCmpI(child->m_name.m_str, "Shadow", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "Shadow", STORM_MAX_STR)) {
             float offsetX = 0.001f;
             float offsetY = -0.001f;
             CImVector color;
@@ -2572,8 +2572,8 @@ void CSimpleTexture::LoadXML(const XMLNode* node, CStatus* status) {
         wrapV = 1;
     }
 
-    for (XMLNode* child = node->m_child; child; child = child->m_next) {
-        if (!SStrCmpI(child->m_name.m_str, "TexCoords", STORM_MAX_STR)) {
+    for (XMLNode* child = node->GetChild(); child; child = child->GetSibling()) {
+        if (!SStrCmpI(child->GetName(), "TexCoords", STORM_MAX_STR)) {
             float ulx = 0.0f;
             float uly = 0.0f;
             float llx = 0.0f;
@@ -2758,10 +2758,10 @@ void CSimpleTexture::LoadXML(const XMLNode* node, CStatus* status) {
                     wrapV = 1;
                 }
             }
-        } else if (!SStrCmpI(child->m_name.m_str, "Color", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "Color", STORM_MAX_STR)) {
             LoadXML_Color(child, color, status);
             this->SetTexture(color);
-        } else if (!SStrCmpI(child->m_name.m_str, "Gradient", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "Gradient", STORM_MAX_STR)) {
             ORIENTATION orientation;
             CImVector minColor;
             CImVector maxColor;
@@ -2955,7 +2955,7 @@ void CRenderBatch::QueueFontString(CSimpleFontString* string) {
 // VERIFY: 597baa7e manual
 // OFFSET: 0x004847A0
 void CRenderBatch::QueueTexture(CSimpleTexture* texture) {
-    CGxTex* texturedata = TextureGetGxTex(texture->m_texture, (texture->m_textureFlags & CSimpleTexture::TEXTURE_FLAGS::FLAG_NONBLOCKING) ? 0 : 2, nullptr);
+    CGxTex* texturedata = TextureGetGxTex(texture->GetHTEXTURE(), (texture->m_textureFlags & CSimpleTexture::TEXTURE_FLAGS::FLAG_NONBLOCKING) ? 0 : 2, nullptr);
 
     if (!texturedata) {
         texture->NotifyDelayedLoad();
@@ -3030,5 +3030,5 @@ void CRenderBatch::QueueTexture(CSimpleTexture* texture) {
     uint32_t colorCount = texture->m_colorCount;
     const CImVector* colors = colorCount ? texture->m_colors : nullptr;
 
-    this->Queue(texture->m_texture, texture->m_alphaMode, 4, texture->m_positions, texture->m_texCoords, colorCount > 1 ? 4 : 0, colors, 6, s_quadIndices, texture->m_shader);
+    this->Queue(texture->GetHTEXTURE(), texture->GetAlphaMode(), 4, texture->m_positions, texture->m_texCoords, colorCount > 1 ? 4 : 0, colors, 6, s_quadIndices, texture->m_shader);
 }

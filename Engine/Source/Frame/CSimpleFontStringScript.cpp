@@ -154,8 +154,7 @@ static int32_t Script_SetAlphaGradient(lua_State* L) {
 // OFFSET: 0x0048D1C0
 static int32_t Script_Show(lua_State* L) {
     CSimpleFontString* string = static_cast<CSimpleFontString*>(FrameScript_GetObjectThis(L, CSimpleFontString::GetObjectType()));
-    string->m_shown = 1;
-    string->ShowThis();
+    string->Show();
 
     return 0;
 }
@@ -174,7 +173,7 @@ static int32_t Script_Hide(lua_State* L) {
 static int32_t Script_IsVisible(lua_State* L) {
     CSimpleFontString* string = static_cast<CSimpleFontString*>(FrameScript_GetObjectThis(L, CSimpleFontString::GetObjectType()));
 
-    if (string->m_visible) {
+    if (string->IsVisible()) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
@@ -442,7 +441,7 @@ static int32_t Script_SetShadowOffset(lua_State* L) {
 // OFFSET: 0x0048DCA0
 static int32_t Script_GetSpacing(lua_State* L) {
     CSimpleFontString* string = static_cast<CSimpleFontString*>(FrameScript_GetObjectThis(L, CSimpleFontString::GetObjectType()));
-    float spacing = string->m_spacing;
+    float spacing = string->GetSpacing();
     lua_pushnumber(L, DDCToUIWidth(spacing));
 
     return 1;
@@ -509,7 +508,7 @@ static int32_t Script_GetStringHeight(lua_State* L) {
 // OFFSET: 0x0048DF70
 static int32_t Script_GetJustifyH(lua_State* L) {
     CSimpleFontString* string = static_cast<CSimpleFontString*>(FrameScript_GetObjectThis(L, CSimpleFontString::GetObjectType()));
-    lua_pushstring(L, JustifyToString(string->m_styleFlags & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_H_MASK));
+    lua_pushstring(L, JustifyToString(string->GetStyleFlags() & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_H_MASK));
 
     return 1;
 }
@@ -536,7 +535,7 @@ static int32_t Script_SetJustifyH(lua_State* L) {
 // OFFSET: 0x0048DFC0
 static int32_t Script_GetJustifyV(lua_State* L) {
     CSimpleFontString* string = static_cast<CSimpleFontString*>(FrameScript_GetObjectThis(L, CSimpleFontString::GetObjectType()));
-    lua_pushstring(L, JustifyToString(string->m_styleFlags & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_V_MASK));
+    lua_pushstring(L, JustifyToString(string->GetStyleFlags() & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_V_MASK));
 
     return 1;
 }
@@ -564,7 +563,7 @@ static int32_t Script_SetJustifyV(lua_State* L) {
 static int32_t Script_CanNonSpaceWrap(lua_State* L) {
     CSimpleFontString* string = static_cast<CSimpleFontString*>(FrameScript_GetObjectThis(L, CSimpleFontString::GetObjectType()));
 
-    if (string->m_styleFlags & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_NON_SPACE_WRAP) {
+    if (string->GetStyleFlags() & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_NON_SPACE_WRAP) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
@@ -589,7 +588,7 @@ static int32_t Script_SetNonSpaceWrap(lua_State* L) {
 static int32_t Script_CanWordWrap(lua_State* L) {
     CSimpleFontString* string = static_cast<CSimpleFontString*>(FrameScript_GetObjectThis(L, CSimpleFontString::GetObjectType()));
 
-    if (string->m_styleFlags & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_NO_WORD_WRAP) {
+    if (string->GetStyleFlags() & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_NO_WORD_WRAP) {
         lua_pushnil(L);
     } else {
         lua_pushnumber(L, 1.0);
@@ -614,7 +613,7 @@ static int32_t Script_SetWordWrap(lua_State* L) {
 static int32_t Script_GetIndentedWordWrap(lua_State* L) {
     CSimpleFontString* string = static_cast<CSimpleFontString*>(FrameScript_GetObjectThis(L, CSimpleFontString::GetObjectType()));
 
-    if (string->m_styleFlags & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_INDENTED) {
+    if (string->GetStyleFlags() & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_INDENTED) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);

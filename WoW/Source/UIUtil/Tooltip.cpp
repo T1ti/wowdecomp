@@ -7823,7 +7823,7 @@ void CGTooltip::SetFrameStack(bool showHidden) {
             }
         }
 
-        info.m_strata = frame->m_strata;
+        info.m_strata = frame->GetFrameStrata();
         info.m_level = frame->m_level;
         info.m_mouseEnabled = (frame->m_eventmask & (1 << SIMPLE_EVENT_MOUSE)) != 0;
         info.m_visible = visible;
@@ -8685,7 +8685,7 @@ static int32_t Script_SetHyperlink(lua_State* L) {
     if ((cursor = SStrStr(link, "item:")) != nullptr) {
         int32_t itemId = SStrToInt(cursor + 5);
 
-        if (tooltip->m_isShown && itemId == tooltip->m_itemId) {
+        if (tooltip->IsShown() && itemId == tooltip->m_itemId) {
             tooltip->Hide();
             return 0;
         }
@@ -8704,7 +8704,7 @@ static int32_t Script_SetHyperlink(lua_State* L) {
     if ((cursor = SStrStr(link, "enchant:")) != nullptr) {
         int32_t spellId = SStrToInt(cursor + 8);
 
-        if (tooltip->m_isShown && spellId == tooltip->m_spellId) {
+        if (tooltip->IsShown() && spellId == tooltip->m_spellId) {
             tooltip->Hide();
             return 0;
         }
@@ -8726,7 +8726,7 @@ static int32_t Script_SetHyperlink(lua_State* L) {
     if ((cursor = SStrStr(link, "spell:")) != nullptr) {
         int32_t spellId = SStrToInt(cursor + 6);
 
-        if (tooltip->m_isShown && spellId == tooltip->m_spellId) {
+        if (tooltip->IsShown() && spellId == tooltip->m_spellId) {
             tooltip->Hide();
             return 0;
         }
@@ -8738,7 +8738,7 @@ static int32_t Script_SetHyperlink(lua_State* L) {
     if ((cursor = SStrStr(link, "unit:")) != nullptr) {
         WOWGUID guid = StringToGuid(cursor + 5);
 
-        if (tooltip->m_isShown && guid == tooltip->m_unitGuid) {
+        if (tooltip->IsShown() && guid == tooltip->m_unitGuid) {
             tooltip->Hide();
             return 0;
         }
@@ -8751,7 +8751,7 @@ static int32_t Script_SetHyperlink(lua_State* L) {
     if ((cursor = SStrStr(link, "quest:")) != nullptr) {
         int32_t questId = SStrToInt(cursor + 6);
 
-        if (tooltip->m_isShown && questId == tooltip->m_questId) {
+        if (tooltip->IsShown() && questId == tooltip->m_questId) {
             tooltip->Hide();
             return 0;
         }
@@ -8788,7 +8788,7 @@ static int32_t Script_SetHyperlink(lua_State* L) {
         cursor += 12;
         int32_t achievementId = SStrToInt(cursor);
 
-        if (tooltip->m_isShown && achievementId == tooltip->m_achievementId) {
+        if (tooltip->IsShown() && achievementId == tooltip->m_achievementId) {
             tooltip->Hide();
             return 0;
         }

@@ -22,7 +22,7 @@ static int32_t Script_SetChecked(lua_State* L) {
 static int32_t Script_GetChecked(lua_State* L) {
     CSimpleCheckbox* checkbox = static_cast<CSimpleCheckbox*>(FrameScript_GetObjectThis(L, CSimpleCheckbox::GetObjectType()));
 
-    if (checkbox->m_checked) {
+    if (checkbox->GetChecked()) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);

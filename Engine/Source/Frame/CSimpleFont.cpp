@@ -228,7 +228,7 @@ void CSimpleFont::LoadXML(const XMLNode* node, CStatus* status) {
             }
 
             if (!(fontHeight > 0.0f)) {
-                status->Add(STATUS_WARNING, "Font %s: Missing font height in %s element", this->GetDisplayName(), node->m_name.m_str);
+                status->Add(STATUS_WARNING, "Font %s: Missing font height in %s element", this->GetDisplayName(), node->GetName());
                 return;
             }
 
@@ -303,8 +303,8 @@ void CSimpleFont::LoadXML(const XMLNode* node, CStatus* status) {
         this->SetIndented(StringToBOOL(indented));
     }
 
-    for (XMLNode* child = node->m_child; child; child = child->m_next) {
-        if (!SStrCmpI(child->m_name.m_str, "Color", STORM_MAX_STR)) {
+    for (XMLNode* child = node->GetChild(); child; child = child->GetSibling()) {
+        if (!SStrCmpI(child->GetName(), "Color", STORM_MAX_STR)) {
             CImVector color;
             LoadXML_Color(child, color, status);
 
@@ -314,7 +314,7 @@ void CSimpleFont::LoadXML(const XMLNode* node, CStatus* status) {
             }
 
             this->m_fontableFlags &= ~FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_COLOR_UPDATE;
-        } else if (!SStrCmpI(child->m_name.m_str, "Shadow", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "Shadow", STORM_MAX_STR)) {
             CImVector color;
             color.a = 0xFF;
             C2Vector offset;

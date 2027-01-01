@@ -143,7 +143,7 @@ uint32_t GxuFontGetFontFlags(CGxFont* face) {
         return CGxFont::FONT_FLAGS::FONT_NONE;
     }
 
-    return face->GetFontFlags();
+    return face->GetFlags();
 }
 
 // VERIFY: 44a249e9 auto
@@ -259,7 +259,7 @@ void GxuFontSetStringPosition(CGxString* string, const C3Vector& position) {
 // VERIFY: 96cf026e auto
 // OFFSET: 0x006BD0C0
 void GxuFontAddShadow(CGxString* string, const CImVector& color, const C2Vector& offset) {
-    if (string && !(string->m_flags & EGxStringFlags::EGxStringFlags_Unscaled)) {
+    if (string && !(string->Flags() & EGxStringFlags::EGxStringFlags_Unscaled)) {
         string->AddShadow(offset, color);
     }
 }
@@ -942,7 +942,7 @@ void GxuFontWindowSizeChanged() {
     CRect rect = { 0.0f, 0.0f, 0.0f, 0.0f };
     GxCapsWindowSize(rect);
 
-    if (rect.maxX - rect.minX == 0.0f || rect.maxY - rect.minY == 0.0f) {
+    if (rect.Width() == 0.0f || rect.Height() == 0.0f) {
         CRect defaultRect = { 0.0f, 0.0f, 480.0f, 640.0f };
         rect = defaultRect;
     }
@@ -950,8 +950,8 @@ void GxuFontWindowSizeChanged() {
     if (s_currentRect.minY != rect.minY || s_currentRect.minX != rect.minX || s_currentRect.maxY != rect.maxY || s_currentRect.maxX != rect.maxX) {
         s_currentRect = rect;
 
-        g_widthPixels = static_cast<uint32_t>(rect.maxX - rect.minX);
-        g_heightPixels = static_cast<uint32_t>(rect.maxY - rect.minY);
+        g_widthPixels = static_cast<uint32_t>(rect.Width());
+        g_heightPixels = static_cast<uint32_t>(rect.Height());
         g_indentPixelWidth = 15.0f;
         g_indentNormWidth = 15.0f / static_cast<float>(g_widthPixels);
 

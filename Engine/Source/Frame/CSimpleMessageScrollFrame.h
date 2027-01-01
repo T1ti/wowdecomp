@@ -125,6 +125,10 @@ class CSimpleMessageScrollFrame : public CSimpleHyperlinkedFrame, public CSimple
     void ScrollToTop();
     int32_t ScrollUp();
     void SetFadeDuration(float duration);
+    // INLINED
+    int32_t AtBottom() { return this->m_atBottom; }
+    int32_t GetNumDisplayLines() { return this->m_numDisplayed; }
+
     void SetInsertMode(SimpleMessageFrameInsertMode mode);
     void SetMaxLines(int32_t maxLines);
     void SetScrollOffset(int32_t offset);

@@ -716,8 +716,8 @@ bool CChunkLiquid::GetTris(World::TriData* triData, const CAaBox& box, const CiR
     query.maxX = rect.maxX + 1;
     CiRect clip = reinterpret_cast<const CiRect&>(this->tileBegin) & query;
     C2iVector size;
-    size.x = clip.maxX - clip.minX;
-    size.y = clip.maxY - clip.minY;
+    size.x = clip.Width();
+    size.y = clip.Height();
     int32_t stride = this->tileEnd.y - this->tileBegin.y + 1;
     C2iVector start;
     start.x = clip.minX;
@@ -751,8 +751,8 @@ bool CChunkLiquid::GetTris(World::TriData* triData, const CFrustum& frustum, con
     query.maxX = rect.maxX + 1;
     CiRect clip = reinterpret_cast<const CiRect&>(this->tileBegin) & query;
     C2iVector size;
-    size.x = clip.maxX - clip.minX;
-    size.y = clip.maxY - clip.minY;
+    size.x = clip.Width();
+    size.y = clip.Height();
     int32_t stride = this->tileEnd.y - this->tileBegin.y + 1;
     C2iVector start;
     start.x = clip.minX;

@@ -104,7 +104,7 @@ static uint32_t RectOutsideBorder(CRect* clippedRect, CRect rect, int32_t testOn
     static float VIEWABLE_HEIGHT = top - BOTTOMBORDER;
 
     uint32_t hitFlags = SRECTCLAMP_NONE;
-    float width = rect.maxX - rect.minX;
+    float width = rect.Width();
     float height = rect.minY - rect.maxY;
     STORM_ASSERT(CheckRect(rect,0));
     STORM_ASSERT(rect.minY >= rect.maxY);  // 12213: "rect.t >= rect.b"
@@ -179,7 +179,7 @@ static uint32_t SmartScreenRectGridPos(const CRect& rect) {
     float screenWidth = NDCToDDCWidth(1.0f);
     float screenHeight = NDCToDDCHeight(1.0f);
 
-    uint32_t columns = static_cast<uint32_t>(screenWidth / (rect.maxX - rect.minX)) + 1;
+    uint32_t columns = static_cast<uint32_t>(screenWidth / rect.Width()) + 1;
     int32_t rows = static_cast<int32_t>(screenHeight / (rect.minY - rect.maxY)) + 1;
 
     return columns * rows;
@@ -189,7 +189,7 @@ static uint32_t SmartScreenRectGridPos(const CRect& rect) {
 // OFFSET: 0x00615240
 static void SmartScreenRectClipRect(CRect& rect) {
     float height = rect.minY - rect.maxY;
-    float width = rect.maxX - rect.minX;
+    float width = rect.Width();
     STORM_ASSERT(height >= 0);
     STORM_ASSERT(width >= 0);
     float screenWidth = NDCToDDCWidth(1.0f);
@@ -359,7 +359,7 @@ static CRect SmartScreenRectFindFreeRect(SCREENRECTGRIDS grid, const CRect& rect
     STORM_ASSERT(grid < NUM_SRECTGRIDS);
     STORM_ASSERT(CheckRect(rect,0));
 #if defined(WOWDECOMP_ASSERTIONS)
-    float width = rect.maxX - rect.minX;
+    float width = rect.Width();
     float height = rect.minY - rect.maxY;
 #endif
 
@@ -421,7 +421,7 @@ static CRect SmartScreenRectFindFreeRect(SCREENRECTGRIDS grid, const CRect& rect
             if (node->m_rect.minY == moved.minY && node->m_rect.minX == moved.minX && node->m_rect.maxY == moved.maxY && node->m_rect.maxX == moved.maxX) {
                 result = moved;
                 SmartScreenRectRecycleNodes();
-                STORM_ASSERT(CMath::fequalz_(result.maxX - result.minX, width, 0.0001f)); // 12213: "CMath::fequalz_(rect.r-rect.l,width,0.0001f)"
+                STORM_ASSERT(CMath::fequalz_(result.Width(), width, 0.0001f)); // 12213: "CMath::fequalz_(rect.r-rect.l,width,0.0001f)"
                 STORM_ASSERT(CMath::fequalz_(result.minY - result.maxY, height, 0.0001f)); // 12213: "CMath::fequalz_(rect.t-rect.b,height,0.0001f)"
                 return result;
             }
@@ -436,7 +436,7 @@ static CRect SmartScreenRectFindFreeRect(SCREENRECTGRIDS grid, const CRect& rect
 
     result = rect;
     SmartScreenRectRecycleNodes();
-    STORM_ASSERT(CMath::fequalz_(result.maxX - result.minX, width, 0.0001f)); // 12213: "CMath::fequalz_(rect.r-rect.l,width,0.0001f)"
+    STORM_ASSERT(CMath::fequalz_(result.Width(), width, 0.0001f)); // 12213: "CMath::fequalz_(rect.r-rect.l,width,0.0001f)"
     STORM_ASSERT(CMath::fequalz_(result.minY - result.maxY, height, 0.0001f)); // 12213: "CMath::fequalz_(rect.t-rect.b,height,0.0001f)"
 
     return result;
@@ -472,8 +472,8 @@ static inline void SmartScreenRectAdd(SCREENRECTGRIDS grid, const CRect& rect) {
 // VERIFY: 9ea2ce49 manual
 // OFFSET: 0x00615CD0
 void SmartScreenRectPlace(SCREENRECTGRIDS grid, CRect& rect) {
-    float height = fabsf(rect.maxY - rect.minY);
-    float halfWidth = fabsf(rect.maxX - rect.minX) * 0.5f;
+    float height = fabsf(rect.Height());
+    float halfWidth = fabsf(rect.Width()) * 0.5f;
     float halfHeight = height * 0.5f;
     float screenWidth = NDCToDDCWidth(1.0f);
     float screenHeight = NDCToDDCHeight(1.0f);

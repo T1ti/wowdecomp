@@ -126,8 +126,7 @@ void CSimpleCheckbox::SetChecked(int32_t state, BOOL force) {
         }
     }
 
-    texture->m_shown = 1;
-    texture->ShowThis();
+    texture->Show();
 }
 
 // VERIFY: 2558c229 auto
@@ -193,10 +192,10 @@ void CSimpleCheckbox::LoadXML(const XMLNode* node, CStatus* status) {
         this->SetChecked(StringToBOOL(checked), 0);
     }
 
-    for (XMLNode* child = node->m_child; child; child = child->m_next) {
-        if (!SStrCmpI(child->m_name.m_str, "CheckedTexture", STORM_MAX_STR)) {
+    for (XMLNode* child = node->GetChild(); child; child = child->GetSibling()) {
+        if (!SStrCmpI(child->GetName(), "CheckedTexture", STORM_MAX_STR)) {
             this->SetCheckedTexture(LoadXML_Texture(child, this, status));
-        } else if (!SStrCmpI(child->m_name.m_str, "DisabledCheckedTexture", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "DisabledCheckedTexture", STORM_MAX_STR)) {
             this->SetDisabledCheckedTexture(LoadXML_Texture(child, this, status));
         }
     }

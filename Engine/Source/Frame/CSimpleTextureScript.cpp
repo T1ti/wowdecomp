@@ -77,7 +77,7 @@ static int32_t Script_SetDrawLayer(lua_State* L) {
 static int32_t Script_GetBlendMode(lua_State* L) {
     CSimpleTexture* texture = static_cast<CSimpleTexture*>(FrameScript_GetObjectThis(L, CSimpleTexture::GetObjectType()));
 
-    lua_pushstring(L, BlendModeToString(texture->m_alphaMode));
+    lua_pushstring(L, BlendModeToString(texture->GetAlphaMode()));
     return 1;
 }
 
@@ -87,7 +87,7 @@ static int32_t Script_SetBlendMode(lua_State* L) {
     CSimpleTexture* texture = static_cast<CSimpleTexture*>(FrameScript_GetObjectThis(L, CSimpleTexture::GetObjectType()));
 
     if (lua_isstring(L, 2)) {
-        EGxBlend blend = texture->m_alphaMode;
+        EGxBlend blend = texture->GetAlphaMode();
 
         if (StringToBlendMode(lua_tolstring(L, 2, nullptr), blend)) {
             texture->SetBlendMode(blend);
@@ -207,8 +207,7 @@ static int32_t Script_GetAlpha(lua_State* L) {
 static int32_t Script_Show(lua_State* L) {
     CSimpleTexture* texture = static_cast<CSimpleTexture*>(FrameScript_GetObjectThis(L, CSimpleTexture::GetObjectType()));
 
-    texture->m_shown = 1;
-    texture->ShowThis();
+    texture->Show();
 
     return 0;
 }
@@ -228,7 +227,7 @@ static int32_t Script_Hide(lua_State* L) {
 static int32_t Script_IsVisible(lua_State* L) {
     CSimpleTexture* texture = static_cast<CSimpleTexture*>(FrameScript_GetObjectThis(L, CSimpleTexture::GetObjectType()));
 
-    if (texture->m_visible) {
+    if (texture->IsVisible()) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);

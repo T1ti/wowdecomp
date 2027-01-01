@@ -299,8 +299,8 @@ void CSimpleModel::LoadXML(const XMLNode* node, CStatus* status) {
         this->m_fogFar = value < 0.0f ? 0.0f : value;
     }
 
-    for (XMLNode* child = node->m_child; child; child = child->m_next) {
-        if (!SStrCmpI(child->m_name.m_str, "FogColor", STORM_MAX_STR)) {
+    for (XMLNode* child = node->GetChild(); child; child = child->GetSibling()) {
+        if (!SStrCmpI(child->GetName(), "FogColor", STORM_MAX_STR)) {
             CImVector color;
             LoadXML_Color(child, color, status);
             this->m_fogColor = color;
@@ -408,7 +408,7 @@ void CSimpleModel::UpdateModel() {
 void CSimpleModel::RenderModel(void* arg) {
     CSimpleModel* simpleModel = static_cast<CSimpleModel*>(arg);
 
-    if (!simpleModel->m_model) {
+    if (!simpleModel->GetModel()) {
         return;
     }
 

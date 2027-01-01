@@ -14,6 +14,8 @@ class CRect {
     /* 0008 */ float maxY;
     /* 000C */ float maxX;
 
+    float Width() const;
+    float Height() const;
     bool ContainsPoint(const C2Vector& point) const;
     bool IsPointInside(const C2Vector& point) const;
     CRect operator&=(const CRect& r);
@@ -32,6 +34,16 @@ CRect operator&(const CRect& l, const CRect& r);
 CRect operator+(const CRect& l, const CRect& r);
 CRect operator/(const CRect& l, const CRect& r);
 CRect operator|(const CRect& l, const CRect& r);
+
+// INLINED
+inline float CRect::Width() const {
+    return this->maxX - this->minX;
+}
+
+// INLINED
+inline float CRect::Height() const {
+    return this->maxY - this->minY;
+}
 
 // VERIFY: 58e5bdcd auto
 // OFFSET: 0x0047FC40

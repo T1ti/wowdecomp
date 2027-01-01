@@ -608,12 +608,12 @@ static bool IsPTRBuild() {
         XMLTree* tree = XMLTree_Load(data, size);
 
         if (tree) {
-            XMLNode* root = XMLTree_GetRoot(tree)->m_child;
+            XMLNode* root = XMLTree_GetRoot(tree)->GetChild();
 
             if (root) {
                 XMLNode* product = root->GetChildByName("product");
 
-                if (product && !SStrCmp(product->m_body, "WoWT", STORM_MAX_STR)) {
+                if (product && !SStrCmp(product->GetBody(), "WoWT", STORM_MAX_STR)) {
                     isPTR = true;
                 }
             }

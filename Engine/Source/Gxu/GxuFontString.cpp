@@ -262,9 +262,9 @@ void CGxString::InitializeTextLine(const char* currentText, uint32_t numBytes, C
     float scale = pixelHeight / this->m_currentFace->GetPixelSize();
     float cellHeight = ScreenToPixelHeight((this->m_flags >> 7) & 1, this->m_currentFontHeight);
 
-    if (this->m_currentFace->GetFontFlags() & CGxFont::FONT_FLAGS::FONT_THICK_OUTLINE) {
+    if (this->m_currentFace->GetFlags() & CGxFont::FONT_FLAGS::FONT_THICK_OUTLINE) {
         cellHeight = cellHeight + 4.0;
-    } else if (this->m_currentFace->GetFontFlags() & CGxFont::FONT_FLAGS::FONT_OUTLINE) {
+    } else if (this->m_currentFace->GetFlags() & CGxFont::FONT_FLAGS::FONT_OUTLINE) {
         cellHeight = cellHeight + 2.0;
     }
 
@@ -394,9 +394,9 @@ void CGxString::InitializeTextLine(const char* currentText, uint32_t numBytes, C
                             x = 0.0;
                         }
 
-                        if (this->m_currentFace->GetFontFlags() & CGxFont::FONT_FLAGS::FONT_THICK_OUTLINE) {
+                        if (this->m_currentFace->GetFlags() & CGxFont::FONT_FLAGS::FONT_THICK_OUTLINE) {
                             x = 4.0 * scale + x;
-                        } else if (this->m_currentFace->GetFontFlags() & CGxFont::FONT_FLAGS::FONT_OUTLINE) {
+                        } else if (this->m_currentFace->GetFlags() & CGxFont::FONT_FLAGS::FONT_OUTLINE) {
                             x = scale + scale + x;
                         }
                     }
@@ -506,9 +506,9 @@ void CGxString::InitializeTextLine(const char* currentText, uint32_t numBytes, C
                         width = floor(width);
                     }
 
-                    if (this->m_currentFace->GetFontFlags() & CGxFont::FONT_FLAGS::FONT_THICK_OUTLINE) {
+                    if (this->m_currentFace->GetFlags() & CGxFont::FONT_FLAGS::FONT_THICK_OUTLINE) {
                         vert.vc.y = vert.vc.y - 2.0;
-                    } else if (this->m_currentFace->GetFontFlags() & CGxFont::FONT_FLAGS::FONT_OUTLINE) {
+                    } else if (this->m_currentFace->GetFlags() & CGxFont::FONT_FLAGS::FONT_OUTLINE) {
                         vert.vc.y = vert.vc.y - 1.0;
                     }
 

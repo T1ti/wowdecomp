@@ -677,8 +677,8 @@ void RenderPortraitTexture(CSimpleTexture* texture, CGUnit_C* unit) {
     window.maxY = 0.0f;
     window.maxX = 0.0f;
     GxCapsWindowSizeInScreenCoords(window);
-    float width = window.maxX - window.minX;
-    float height = window.maxY - window.minY;
+    float width = window.Width();
+    float height = window.Height();
     float ddcHeight = NDCToDDCHeight(1.0f);
     float top = ddcHeight - NDCToDDCHeight(1.0f) / height * 64.0f;
     ddcHeight = NDCToDDCHeight(1.0f);

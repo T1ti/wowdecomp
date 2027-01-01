@@ -314,7 +314,7 @@ static int32_t Script_GetText(lua_State* L) {
         lua_tainted = editBox->m_textTaint;
     }
 
-    lua_pushstring(L, editBox->m_text);
+    lua_pushstring(L, editBox->GetText());
     return 1;
 }
 
@@ -340,7 +340,7 @@ static int32_t Script_GetNumber(lua_State* L) {
         lua_tainted = editBox->m_textTaint;
     }
 
-    lua_pushnumber(L, SStrToFloat(editBox->m_text));
+    lua_pushnumber(L, SStrToFloat(editBox->GetText()));
     return 1;
 }
 
@@ -494,7 +494,7 @@ static int32_t Script_GetMaxLetters(lua_State* L) {
 // OFFSET: 0x009766A0
 static int32_t Script_GetNumLetters(lua_State* L) {
     CSimpleEditBox* editBox = static_cast<CSimpleEditBox*>(FrameScript_GetObjectThis(L, CSimpleEditBox::GetObjectType()));
-    int32_t letters = editBox->HasEditBoxFlag(EDITBOX_FLAGS::EDITBOX_COUNT_INVISIBLE_LETTERS) ? SStrLenUTF8(editBox->m_text) : editBox->GetLenToNum(0, editBox->m_textLength);
+    int32_t letters = editBox->HasEditBoxFlag(EDITBOX_FLAGS::EDITBOX_COUNT_INVISIBLE_LETTERS) ? SStrLenUTF8(editBox->GetText()) : editBox->GetLenToNum(0, editBox->m_textLength);
     lua_pushnumber(L, letters);
     return 1;
 }
@@ -597,7 +597,7 @@ static int32_t Script_GetCursorPosition(lua_State* L) {
 // OFFSET: 0x00976A70
 static int32_t Script_GetUTF8CursorPosition(lua_State* L) {
     CSimpleEditBox* editBox = static_cast<CSimpleEditBox*>(FrameScript_GetObjectThis(L, CSimpleEditBox::GetObjectType()));
-    lua_pushnumber(L, SStrLenUTF8(editBox->m_text, editBox->GetCursorPosition()));
+    lua_pushnumber(L, SStrLenUTF8(editBox->GetText(), editBox->GetCursorPosition()));
     return 1;
 }
 

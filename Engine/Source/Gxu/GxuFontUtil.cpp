@@ -291,7 +291,7 @@ bool ParseEmbeddedTexture(const char* text, GXUEMBEDDEDTEXTUREINFO* info, float 
     window.maxX = 0.0f;
     GxCapsWindowSize(window);
 
-    float windowHeight = window.maxY - window.minY;
+    float windowHeight = window.Height();
 
     double height = fontHeight;
     float referenceHeight = 14.0 / (CoordinateGetAspectCompensation() * 1024.0);
@@ -525,9 +525,9 @@ void InternalGetTextExtent(CGxFont* face, const char* text, uint32_t numBytes, f
         width = ceil(static_cast<double>(CMath::fint_n(shadowPixels)));
     }
 
-    if (face->GetFontFlags() & CGxFont::FONT_FLAGS::FONT_THICK_OUTLINE) {
+    if (face->GetFlags() & CGxFont::FONT_FLAGS::FONT_THICK_OUTLINE) {
         width = width + 4.0;
-    } else if (face->GetFontFlags() & CGxFont::FONT_FLAGS::FONT_OUTLINE) {
+    } else if (face->GetFlags() & CGxFont::FONT_FLAGS::FONT_OUTLINE) {
         width = width + 2.0;
     }
 
@@ -635,9 +635,9 @@ uint32_t InternalGetMaxCharsWithinWidth(CGxFont* face, const char* text, float f
         width = ceil(static_cast<double>(CMath::fint_n(shadowPixels)));
     }
 
-    if (face->GetFontFlags() & CGxFont::FONT_FLAGS::FONT_THICK_OUTLINE) {
+    if (face->GetFlags() & CGxFont::FONT_FLAGS::FONT_THICK_OUTLINE) {
         width = width + 4.0;
-    } else if (face->GetFontFlags() & CGxFont::FONT_FLAGS::FONT_OUTLINE) {
+    } else if (face->GetFlags() & CGxFont::FONT_FLAGS::FONT_OUTLINE) {
         width = width + 2.0;
     }
 
@@ -863,9 +863,9 @@ static void CalcWrapPointNonBillboarded(const char* text, CGxFont* face, float f
         lineWidth = ceil(static_cast<double>(CMath::fint_n(shadowPixels)));
     }
 
-    if (face->GetFontFlags() & CGxFont::FONT_FLAGS::FONT_THICK_OUTLINE) {
+    if (face->GetFlags() & CGxFont::FONT_FLAGS::FONT_THICK_OUTLINE) {
         lineWidth = lineWidth + 4.0;
-    } else if (face->GetFontFlags() & CGxFont::FONT_FLAGS::FONT_OUTLINE) {
+    } else if (face->GetFlags() & CGxFont::FONT_FLAGS::FONT_OUTLINE) {
         lineWidth = lineWidth + 2.0;
     }
 

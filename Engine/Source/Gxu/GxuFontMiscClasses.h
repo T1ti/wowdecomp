@@ -51,8 +51,8 @@ struct CHARCODEDESC : public TSHashObject<CHARCODEDESC, HASHKEY_NONE> {
         return this->glyphStartPixel <= this->glyphEndPixel;
     }
 
-    uint32_t GapToPrevious();
-    inline uint32_t GapToNext(); // (inferred)
+    uint32_t GapToPreviousTexture();
+    inline uint32_t GapToNextTexture();
 };
 
 struct TEXTLINETEXTURE : public TSLinkedNode<TEXTLINETEXTURE> {

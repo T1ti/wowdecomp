@@ -288,10 +288,10 @@ void CSimpleMessageFrame::UpdateRect() {
     if (lineHeight <= 0.0f) {
         this->m_rows = 0;
     } else {
-        uint32_t rows = static_cast<uint32_t>((this->m_messageFrameArea.maxY - this->m_messageFrameArea.minY) / lineHeight);
+        uint32_t rows = static_cast<uint32_t>(this->m_messageFrameArea.Height() / lineHeight);
         this->m_rows = rows;
 
-        if (CMath::fequal_(lineHeight * static_cast<float>(rows + 1), this->m_messageFrameArea.maxY - this->m_messageFrameArea.minY)) {
+        if (CMath::fequal_(lineHeight * static_cast<float>(rows + 1), this->m_messageFrameArea.Height())) {
             this->m_rows = rows + 1;
         }
     }
@@ -303,7 +303,7 @@ void CSimpleMessageFrame::UpdateRect() {
     this->m_lines.SetCount(this->m_rows);
 
     float invScale = 1.0f / this->m_layoutScale;
-    float width = (this->m_messageFrameArea.maxX - this->m_messageFrameArea.minX) * invScale;
+    float width = this->m_messageFrameArea.Width() * invScale;
     float offsetX = this->m_messageFrameInset.minX;
     float offsetY = this->m_messageFrameInset.maxY;
 
@@ -489,8 +489,8 @@ void CSimpleMessageFrame::LoadXML(const XMLNode* node, CStatus* status) {
         this->UpdateRect();
     }
 
-    for (XMLNode* child = node->m_child; child; child = child->m_next) {
-        if (!SStrCmpI(child->m_name.m_str, "FontString", STORM_MAX_STR)) {
+    for (XMLNode* child = node->GetChild(); child; child = child->GetSibling()) {
+        if (!SStrCmpI(child->GetName(), "FontString", STORM_MAX_STR)) {
             if (this->m_font->m_fontObject) {
                 CSimpleFont* fontObject = this->m_font->m_fontObject;
                 status->Add(STATUS_WARNING, "%s: FontString element overriding font %s", this->GetDisplayName(), fontObject->GetName());
@@ -503,7 +503,7 @@ void CSimpleMessageFrame::LoadXML(const XMLNode* node, CStatus* status) {
             if (bytes && *bytes) {
                 this->m_textMaxSize = SStrToInt(bytes);
             }
-        } else if (!SStrCmpI(child->m_name.m_str, "TextInsets", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "TextInsets", STORM_MAX_STR)) {
             float left;
             float right;
             float top;

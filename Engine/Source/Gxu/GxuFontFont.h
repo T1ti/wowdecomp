@@ -61,7 +61,7 @@ struct CGxFont : public TSLinkedNode<CGxFont> {
     static float FindNearestFixedSize(FT_Face face, float height);
 
     public:
-    uint32_t GetFontFlags() const { return this->m_fontFlags; } // (inferred)
+    uint32_t GetFlags() const { return this->m_fontFlags; }
     CGxFont();
     ~CGxFont();
     int32_t CheckStringGlyphs(const char* string);

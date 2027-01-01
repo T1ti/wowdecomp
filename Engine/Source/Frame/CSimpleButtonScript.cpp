@@ -74,7 +74,7 @@ static int32_t SetStateTexture(lua_State* L, CSimpleButtonState state, const cha
 // OFFSET: 0x00977BF0
 static int32_t GetStateTexture(lua_State* L, CSimpleButtonState state) {
     CSimpleButton* button = static_cast<CSimpleButton*>(FrameScript_GetObjectThis(L, CSimpleButton::GetObjectType()));
-    CSimpleTexture* texture = button->m_stateTextures[state];
+    CSimpleTexture* texture = button->GetStateTexture(state);
 
     if (!texture) {
         lua_pushnil(L);
@@ -120,7 +120,7 @@ static int32_t Script_Disable(lua_State* L) {
 static int32_t Script_IsEnabled(lua_State* L) {
     CSimpleButton* button = static_cast<CSimpleButton*>(FrameScript_GetObjectThis(L, CSimpleButton::GetObjectType()));
 
-    lua_pushnumber(L, button->m_state != BUTTONSTATE_DISABLED);
+    lua_pushnumber(L, button->IsEnabled());
     return 1;
 }
 
@@ -129,7 +129,7 @@ static int32_t Script_IsEnabled(lua_State* L) {
 static int32_t Script_GetButtonState(lua_State* L) {
     CSimpleButton* button = static_cast<CSimpleButton*>(FrameScript_GetObjectThis(L, CSimpleButton::GetObjectType()));
 
-    switch (button->m_state) {
+    switch (button->GetButtonState()) {
         case BUTTONSTATE_DISABLED:
             lua_pushstring(L, "DISABLED");
             return 1;
@@ -180,7 +180,7 @@ static int32_t Script_SetNormalFontObject(lua_State* L) {
     }
 
     button->m_normalFont = font;
-    button->UpdateTextState(button->m_state);
+    button->UpdateTextState(button->GetButtonState());
     return 0;
 }
 
@@ -216,7 +216,7 @@ static int32_t Script_SetDisabledFontObject(lua_State* L) {
     }
 
     button->m_disabledFont = font;
-    button->UpdateTextState(button->m_state);
+    button->UpdateTextState(button->GetButtonState());
     return 0;
 }
 
@@ -252,7 +252,7 @@ static int32_t Script_SetHighlightFontObject(lua_State* L) {
     }
 
     button->m_highlightFont = font;
-    button->UpdateTextState(button->m_state);
+    button->UpdateTextState(button->GetButtonState());
     return 0;
 }
 
@@ -300,7 +300,7 @@ static int32_t Script_SetFontString(lua_State* L) {
 // OFFSET: 0x009778E0
 static int32_t Script_GetFontString(lua_State* L) {
     CSimpleButton* button = static_cast<CSimpleButton*>(FrameScript_GetObjectThis(L, CSimpleButton::GetObjectType()));
-    CSimpleFontString* fontString = button->m_fontString;
+    CSimpleFontString* fontString = button->GetText();
 
     if (!fontString) {
         lua_pushnil(L);
@@ -336,8 +336,8 @@ static int32_t Script_GetText(lua_State* L) {
     CSimpleButton* button = static_cast<CSimpleButton*>(FrameScript_GetObjectThis(L, CSimpleButton::GetObjectType()));
     const char* text = nullptr;
 
-    if (button->m_fontString && button->m_fontString->m_text && *button->m_fontString->m_text) {
-        text = button->m_fontString->m_text;
+    if (button->GetText() && button->GetText()->GetText() && *button->GetText()->GetText()) {
+        text = button->GetText()->GetText();
     }
 
     lua_pushstring(L, text);
@@ -474,7 +474,7 @@ static int32_t Script_GetPushedTextOffset(lua_State* L) {
 // OFFSET: 0x009780D0
 static int32_t Script_GetTextWidth(lua_State* L) {
     CSimpleButton* button = static_cast<CSimpleButton*>(FrameScript_GetObjectThis(L, CSimpleButton::GetObjectType()));
-    float width = button->m_fontString ? button->m_fontString->GetWidth() : 0.0f;
+    float width = button->GetText() ? button->GetText()->GetWidth() : 0.0f;
 
     lua_pushnumber(L, DDCToUIWidth(width));
     return 1;
@@ -484,7 +484,7 @@ static int32_t Script_GetTextWidth(lua_State* L) {
 // OFFSET: 0x00978150
 static int32_t Script_GetTextHeight(lua_State* L) {
     CSimpleButton* button = static_cast<CSimpleButton*>(FrameScript_GetObjectThis(L, CSimpleButton::GetObjectType()));
-    float height = button->m_fontString ? button->m_fontString->GetHeight() : 0.0f;
+    float height = button->GetText() ? button->GetText()->GetHeight() : 0.0f;
 
     lua_pushnumber(L, DDCToUIWidth(height));
     return 1;

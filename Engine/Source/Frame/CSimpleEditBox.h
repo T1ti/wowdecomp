@@ -175,6 +175,7 @@ class CSimpleEditBox : public CSimpleFrame, public CSimpleFontedFrame {
     void AddHistoryLine(const char* text, const char* taint);
     void ClearHistory();
     void DisableIME();
+    const char* GetText() { return this->m_text; } // INLINED
     const char* GetInputLanguageString();
     int32_t GetLenToNum(int32_t offset, int32_t amount);
     void GetEditTextInsets(float& left, float& right, float& top, float& bottom);

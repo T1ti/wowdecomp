@@ -77,7 +77,7 @@ void CSimpleHTML::SetHyperlinkFormat(const char* format) {
 void CSimpleHTML::OnFrameSizeChanged(const CRect& rect) {
     CSimpleFrame::OnFrameSizeChanged(rect);
 
-    if (CMath::fnotequalz_(rect.maxX - rect.minX, this->m_rect.maxX - this->m_rect.minX, 0.00001f) || CMath::fnotequalz_(rect.maxY - rect.minY, this->m_rect.maxY - this->m_rect.minY, 0.00001f)) {
+    if (CMath::fnotequalz_(rect.Width(), this->m_rect.Width(), 0.00001f) || CMath::fnotequalz_(rect.Height(), this->m_rect.Height(), 0.00001f)) {
         this->m_hyperlinksDirty = 1;
     }
 }
@@ -284,11 +284,11 @@ void CSimpleHTML::ParseP(const XMLNode* node, HTML_TEXT_TYPE type, CStatus* stat
         StringToJustify(align, justify);
     }
 
-    char* text = SStrDupA(node->m_body ? node->m_body : "", __FILE__, __LINE__);
+    char* text = SStrDupA(node->GetBody() ? node->GetBody() : "", __FILE__, __LINE__);
     uint32_t offset = 0;
 
-    for (XMLNode* child = node->m_child; child; child = child->m_next) {
-        if (!SStrCmpI(child->m_name.m_str, "BR", STORM_MAX_STR)) {
+    for (XMLNode* child = node->GetChild(); child; child = child->GetSibling()) {
+        if (!SStrCmpI(child->GetName(), "BR", STORM_MAX_STR)) {
             char* newText = static_cast<char*>(SMemAlloc(SStrLen(text) + 3, __FILE__, __LINE__, 0));
             SStrCopy(newText, text, offset + child->m_offset + 1);
             SStrPack(newText, "|n", STORM_MAX_STR);
@@ -296,8 +296,8 @@ void CSimpleHTML::ParseP(const XMLNode* node, HTML_TEXT_TYPE type, CStatus* stat
             SMemFree(text, __FILE__, __LINE__, 0);
             offset += 2;
             text = newText;
-        } else if (!SStrCmpI(child->m_name.m_str, "A", STORM_MAX_STR)) {
-            const char* linkText = child->m_body;
+        } else if (!SStrCmpI(child->GetName(), "A", STORM_MAX_STR)) {
+            const char* linkText = child->GetBody();
             const char* href = child->GetAttributeByName("href");
 
             if (linkText && *linkText && href && *href) {
@@ -314,7 +314,7 @@ void CSimpleHTML::ParseP(const XMLNode* node, HTML_TEXT_TYPE type, CStatus* stat
                 offset += SStrLen(link);
             }
         } else {
-            status->Add(STATUS_WARNING, "Frame %s: Unknown element type: %s", this->GetDisplayName(), child->m_name.m_str);
+            status->Add(STATUS_WARNING, "Frame %s: Unknown element type: %s", this->GetDisplayName(), child->GetName());
         }
     }
 
@@ -424,21 +424,21 @@ void CSimpleHTML::OnLayerUpdate(float elapsedSec) {
 // VERIFY: 0a739ef6 auto
 // OFFSET: 0x0096D740
 void CSimpleHTML::ParseBODY(const XMLNode* node, CStatus* status) {
-    for (XMLNode* child = node->m_child; child; child = child->m_next) {
-        if (!SStrCmpI(child->m_name.m_str, "H1", STORM_MAX_STR)) {
+    for (XMLNode* child = node->GetChild(); child; child = child->GetSibling()) {
+        if (!SStrCmpI(child->GetName(), "H1", STORM_MAX_STR)) {
             this->ParseP(child, HTML_TEXT_HEADER1, status);
-        } else if (!SStrCmpI(child->m_name.m_str, "H2", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "H2", STORM_MAX_STR)) {
             this->ParseP(child, HTML_TEXT_HEADER2, status);
-        } else if (!SStrCmpI(child->m_name.m_str, "H3", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "H3", STORM_MAX_STR)) {
             this->ParseP(child, HTML_TEXT_HEADER3, status);
-        } else if (!SStrCmpI(child->m_name.m_str, "P", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "P", STORM_MAX_STR)) {
             this->ParseP(child, HTML_TEXT_NORMAL, status);
-        } else if (!SStrCmpI(child->m_name.m_str, "BR", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "BR", STORM_MAX_STR)) {
             this->AddText("\n", HTML_TEXT_NORMAL, 1);
-        } else if (!SStrCmpI(child->m_name.m_str, "IMG", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "IMG", STORM_MAX_STR)) {
             this->ParseIMG(child, status);
         } else {
-            status->Add(STATUS_WARNING, "Frame %s: Unknown element type: %s", this->GetDisplayName(), child->m_name.m_str);
+            status->Add(STATUS_WARNING, "Frame %s: Unknown element type: %s", this->GetDisplayName(), child->GetName());
         }
     }
 }
@@ -468,17 +468,17 @@ bool CSimpleHTML::SetText(const char* text, CStatus* status) {
     if (tree) {
         XMLNode* root = XMLTree_GetRoot(tree);
 
-        if (SStrCmpI(root->m_name.m_str, "HTML", STORM_MAX_STR)) {
-            status->Add(STATUS_WARNING, "Frame %s: Unknown element type: %s (expected HTML)", this->GetDisplayName(), root->m_name.m_str);
+        if (SStrCmpI(root->GetName(), "HTML", STORM_MAX_STR)) {
+            status->Add(STATUS_WARNING, "Frame %s: Unknown element type: %s (expected HTML)", this->GetDisplayName(), root->GetName());
         } else {
-            for (XMLNode* child = root->m_child; child; child = child->m_next) {
-                if (!SStrCmpI(child->m_name.m_str, "BODY", STORM_MAX_STR)) {
+            for (XMLNode* child = root->GetChild(); child; child = child->GetSibling()) {
+                if (!SStrCmpI(child->GetName(), "BODY", STORM_MAX_STR)) {
                     parsed = true;
                     this->ParseBODY(child, status);
                     break;
                 }
 
-                status->Add(STATUS_WARNING, "Frame %s: Unknown element type: %s (expected BODY)", this->GetDisplayName(), child->m_name.m_str);
+                status->Add(STATUS_WARNING, "Frame %s: Unknown element type: %s (expected BODY)", this->GetDisplayName(), child->GetName());
             }
         }
 
@@ -512,14 +512,14 @@ void CSimpleHTML::LoadXML(const XMLNode* node, CStatus* status) {
         }
     }
 
-    for (XMLNode* child = node->m_child; child; child = child->m_next) {
-        if (!SStrCmpI(child->m_name.m_str, "FontString", STORM_MAX_STR)) {
+    for (XMLNode* child = node->GetChild(); child; child = child->GetSibling()) {
+        if (!SStrCmpI(child->GetName(), "FontString", STORM_MAX_STR)) {
             this->m_fonts[HTML_TEXT_NORMAL]->LoadXML(child, status);
-        } else if (!SStrCmpI(child->m_name.m_str, "FontStringHeader1", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "FontStringHeader1", STORM_MAX_STR)) {
             this->m_fonts[HTML_TEXT_HEADER1]->LoadXML(child, status);
-        } else if (!SStrCmpI(child->m_name.m_str, "FontStringHeader2", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "FontStringHeader2", STORM_MAX_STR)) {
             this->m_fonts[HTML_TEXT_HEADER2]->LoadXML(child, status);
-        } else if (!SStrCmpI(child->m_name.m_str, "FontStringHeader3", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "FontStringHeader3", STORM_MAX_STR)) {
             this->m_fonts[HTML_TEXT_HEADER3]->LoadXML(child, status);
         }
     }

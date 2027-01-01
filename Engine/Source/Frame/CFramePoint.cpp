@@ -77,7 +77,7 @@ int32_t CFramePoint::GetRelativeRect(CRect& rect) {
 
     if (!(this->m_flags & POINT_FLAGS::FLAG_CHANGED_DURING_READ)) {
         STORM_ASSERT(m_relative);
-        if (this->m_relative->m_layoutFlags & CLayoutFrame::LayoutFlags::LAYOUT_DEFERRED_RESIZE) {
+        if (this->m_relative->IsResizeDeferred()) {
             this->m_relative->SetDeferredResize(0);
         }
 

@@ -1951,7 +1951,7 @@ static int32_t Script_UpdateMapHighlight(lua_State* L) {
             rect.maxX = overlay->m_hitRectRight * 0.00099800399;
             rect.maxY = overlay->m_hitRectBottom * 0.001497006;
 
-            if (rect.maxX - rect.minX == 0.0 || rect.maxY - rect.minY == 0.0) {
+            if (rect.Width() == 0.0 || rect.Height() == 0.0) {
                 continue;
             }
 

@@ -124,7 +124,7 @@ static int32_t Script_SetVerticalScroll(lua_State* L) {
 static int32_t Script_GetHorizontalScroll(lua_State* L) {
     CSimpleScrollFrame* scrollFrame = static_cast<CSimpleScrollFrame*>(FrameScript_GetObjectThis(L, CSimpleScrollFrame::GetObjectType()));
 
-    lua_pushnumber(L, DDCToUIWidth(scrollFrame->m_scrollOffset.x));
+    lua_pushnumber(L, DDCToUIWidth(scrollFrame->GetHorizontalScroll()));
     return 1;
 }
 
@@ -133,7 +133,7 @@ static int32_t Script_GetHorizontalScroll(lua_State* L) {
 static int32_t Script_GetVerticalScroll(lua_State* L) {
     CSimpleScrollFrame* scrollFrame = static_cast<CSimpleScrollFrame*>(FrameScript_GetObjectThis(L, CSimpleScrollFrame::GetObjectType()));
 
-    lua_pushnumber(L, DDCToUIWidth(scrollFrame->m_scrollOffset.y));
+    lua_pushnumber(L, DDCToUIWidth(scrollFrame->GetVerticalScroll()));
     return 1;
 }
 
@@ -142,7 +142,7 @@ static int32_t Script_GetVerticalScroll(lua_State* L) {
 static int32_t Script_GetHorizontalScrollRange(lua_State* L) {
     CSimpleScrollFrame* scrollFrame = static_cast<CSimpleScrollFrame*>(FrameScript_GetObjectThis(L, CSimpleScrollFrame::GetObjectType()));
 
-    lua_pushnumber(L, DDCToUIWidth(scrollFrame->m_scrollRange.x));
+    lua_pushnumber(L, DDCToUIWidth(scrollFrame->GetHorizontalScrollRange()));
     return 1;
 }
 
@@ -151,7 +151,7 @@ static int32_t Script_GetHorizontalScrollRange(lua_State* L) {
 static int32_t Script_GetVerticalScrollRange(lua_State* L) {
     CSimpleScrollFrame* scrollFrame = static_cast<CSimpleScrollFrame*>(FrameScript_GetObjectThis(L, CSimpleScrollFrame::GetObjectType()));
 
-    lua_pushnumber(L, DDCToUIWidth(scrollFrame->m_scrollRange.y));
+    lua_pushnumber(L, DDCToUIWidth(scrollFrame->GetVerticalScrollRange()));
     return 1;
 }
 

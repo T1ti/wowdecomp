@@ -78,19 +78,19 @@ static float ComputeCenterPosition(float first, float second, float size) {
 void GetRectFramePoints(const CRect& rect, C2Vector* points) {
     points[FRAMEPOINT_TOPLEFT].x = rect.minX;
     points[FRAMEPOINT_TOPLEFT].y = rect.maxY;
-    points[FRAMEPOINT_TOP].x = (rect.maxX - rect.minX) * 0.5f + rect.minX;
+    points[FRAMEPOINT_TOP].x = rect.Width() * 0.5f + rect.minX;
     points[FRAMEPOINT_TOP].y = rect.maxY;
     points[FRAMEPOINT_TOPRIGHT].x = rect.maxX;
     points[FRAMEPOINT_TOPRIGHT].y = rect.maxY;
     points[FRAMEPOINT_LEFT].x = rect.minX;
-    points[FRAMEPOINT_LEFT].y = (rect.maxY - rect.minY) * 0.5f + rect.minY;
-    points[FRAMEPOINT_CENTER].x = (rect.maxX - rect.minX) * 0.5f + rect.minX;
-    points[FRAMEPOINT_CENTER].y = (rect.maxY - rect.minY) * 0.5f + rect.minY;
+    points[FRAMEPOINT_LEFT].y = rect.Height() * 0.5f + rect.minY;
+    points[FRAMEPOINT_CENTER].x = rect.Width() * 0.5f + rect.minX;
+    points[FRAMEPOINT_CENTER].y = rect.Height() * 0.5f + rect.minY;
     points[FRAMEPOINT_RIGHT].x = rect.maxX;
-    points[FRAMEPOINT_RIGHT].y = (rect.maxY - rect.minY) * 0.5f + rect.minY;
+    points[FRAMEPOINT_RIGHT].y = rect.Height() * 0.5f + rect.minY;
     points[FRAMEPOINT_BOTTOMLEFT].x = rect.minX;
     points[FRAMEPOINT_BOTTOMLEFT].y = rect.minY;
-    points[FRAMEPOINT_BOTTOM].x = 0.5f * (rect.maxX - rect.minX) + rect.minX;
+    points[FRAMEPOINT_BOTTOM].x = 0.5f * rect.Width() + rect.minX;
     points[FRAMEPOINT_BOTTOM].y = rect.minY;
     points[FRAMEPOINT_BOTTOMRIGHT].x = rect.maxX;
     points[FRAMEPOINT_BOTTOMRIGHT].y = rect.minY;
@@ -801,8 +801,8 @@ void CLayoutFrame::GetSize(float& width, float& height, BOOL ignoreRect) {
     }
 
     if (this->m_layoutFlags & LayoutFlags::LAYOUT_RECT_VALID) {
-        width = (this->m_rect.maxX - this->m_rect.minX) / this->m_layoutScale;
-        height = (this->m_rect.maxY - this->m_rect.minY) / this->m_layoutScale;
+        width = this->m_rect.Width() / this->m_layoutScale;
+        height = this->m_rect.Height() / this->m_layoutScale;
     }
 }
 
@@ -1001,13 +1001,13 @@ int32_t CLayoutFrame::FlattenFrame(CLayoutFrame* relative, float width, float he
     this->SetPoint(FRAMEPOINT_TOPLEFT, relative, FRAMEPOINT_TOPLEFT, x, y, 0);
 
     if (width == 0.0f) {
-        width = (rect.maxX - rect.minX) / this->m_layoutScale;
+        width = rect.Width() / this->m_layoutScale;
     }
 
     this->SetWidth(width);
 
     if (height == 0.0f) {
-        height = (rect.maxY - rect.minY) / this->m_layoutScale;
+        height = rect.Height() / this->m_layoutScale;
     }
 
     this->SetHeight(height);
@@ -1361,7 +1361,7 @@ void CLayoutFrame::LoadXML(const XMLNode* node, CStatus* status) {
         status->Add(STATUS_WARNING, "SETALLPOINTS set to true in frame with anchors (ignored)");
     }
 
-    for (XMLNode* anchor = anchorsNode->m_child; anchor; anchor = anchor->m_next) {
+    for (XMLNode* anchor = anchorsNode->GetChild(); anchor; anchor = anchor->GetSibling()) {
         float offsetX = 0.0f;
         float offsetY = 0.0f;
         CLayoutFrame* relative = parent;

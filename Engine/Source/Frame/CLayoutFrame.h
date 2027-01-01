@@ -120,6 +120,7 @@ class CLayoutFrame {
         STORM_ASSERT(whichPoint < sizeof(this->m_points) / sizeof(this->m_points[0])); // 12213: "whichPoint < ARRSIZE(m_points)"
         return this->m_points[whichPoint];
     }
+    int32_t IsResizeDeferred() const { return (this->m_layoutFlags & LayoutFlags::LAYOUT_DEFERRED_RESIZE) != 0; } // INLINED
     int32_t GetRect(CRect* rect);
     BOOL HasAnyFramepoints();
     void GetVerticalFramePoint(const FRAMEPOINT* points, int32_t count, float& y);

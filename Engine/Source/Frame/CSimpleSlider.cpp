@@ -311,10 +311,10 @@ void CSimpleSlider::OnLayerUpdate(float elapsedSec) {
     STORM_ASSERT(CMath::fnotequal_(this->GetLayoutScale(), 0.0f));
 
     if (this->m_orientation != ORIENTATION_HORIZONTAL) {
-        float height = (this->m_rect.maxY - this->m_rect.minY) / this->m_layoutScale;
+        float height = this->m_rect.Height() / this->m_layoutScale;
         thumb->SetPoint(FRAMEPOINT_TOP, this, FRAMEPOINT_TOP, 0.0f, -((height - thumb->GetHeight()) * position), 1);
     } else {
-        float width = (this->m_rect.maxX - this->m_rect.minX) / this->m_layoutScale;
+        float width = this->m_rect.Width() / this->m_layoutScale;
         thumb->SetPoint(FRAMEPOINT_LEFT, this, FRAMEPOINT_LEFT, (width - thumb->GetWidth()) * position, 0.0f, 1);
     }
 
@@ -329,10 +329,10 @@ int32_t CSimpleSlider::OnLayerTrackUpdate(const CMouseEvent& evt) {
         float offset;
 
         if (this->m_orientation != ORIENTATION_HORIZONTAL) {
-            length = this->m_rect.maxY - this->m_rect.minY - this->m_thumbTexture->GetHeight();
+            length = this->m_rect.Height() - this->m_thumbTexture->GetHeight();
             offset = this->m_rect.maxY - this->m_thumbTexture->GetHeight() * 0.5f - evt.y;
         } else {
-            length = this->m_rect.maxX - this->m_rect.minX - this->m_thumbTexture->GetWidth();
+            length = this->m_rect.Width() - this->m_thumbTexture->GetWidth();
             offset = evt.x - (this->m_thumbTexture->GetWidth() * 0.5f + this->m_rect.minX);
         }
 
@@ -387,8 +387,8 @@ void CSimpleSlider::LoadXML(const XMLNode* node, CStatus* status) {
         StringToDrawLayer(drawLayerAttr, drawLayer);
     }
 
-    for (XMLNode* child = node->m_child; child; child = child->m_next) {
-        if (!SStrCmpI(child->m_name.m_str, "ThumbTexture", STORM_MAX_STR)) {
+    for (XMLNode* child = node->GetChild(); child; child = child->GetSibling()) {
+        if (!SStrCmpI(child->GetName(), "ThumbTexture", STORM_MAX_STR)) {
             this->SetThumbTexture(LoadXML_Texture(child, this, status), drawLayer);
         }
     }
@@ -421,7 +421,7 @@ void CSimpleSlider::LoadXML(const XMLNode* node, CStatus* status) {
         if (StringToOrientation(orientationAttr, orientation)) {
             this->SetOrientation(orientation);
         } else {
-            status->Add(STATUS_WARNING, "Frame %s: Unknown orientation %s in element %s", this->GetDisplayName(), orientationAttr, node->m_name.m_str);
+            status->Add(STATUS_WARNING, "Frame %s: Unknown orientation %s in element %s", this->GetDisplayName(), orientationAttr, node->GetName());
         }
     }
 }

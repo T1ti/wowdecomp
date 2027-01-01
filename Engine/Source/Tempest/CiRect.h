@@ -13,6 +13,8 @@ class CiRect {
 
     CiRect();
     CiRect(int32_t minY, int32_t minX, int32_t maxY, int32_t maxX);
+    int32_t Width() const;
+    int32_t Height() const;
     CiRect operator&=(const CiRect& r);
 #if defined(WOWDECOMP_TOOL_FEATURES)
     // operator& and |, and an empty rectangle, under their names in 0.5.3 and 0.9.1.
@@ -40,6 +42,16 @@ inline CiRect::CiRect(int32_t minY, int32_t minX, int32_t maxY, int32_t maxX) {
     this->minX = minX;
     this->maxY = maxY;
     this->maxX = maxX;
+}
+
+// INLINED
+inline int32_t CiRect::Width() const {
+    return this->maxX - this->minX;
+}
+
+// INLINED
+inline int32_t CiRect::Height() const {
+    return this->maxY - this->minY;
 }
 
 // VERIFY: 224583e3 manual

@@ -129,9 +129,9 @@ static int32_t Script_GetRect(lua_State* L) {
     float scale = 1.0f / region->m_layoutScale;
     lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * scale * rect.minX));
     lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * scale * rect.minY));
-    float width = rect.maxX - rect.minX;
+    float width = rect.Width();
     lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * scale * width));
-    float height = rect.maxY - rect.minY;
+    float height = rect.Height();
     lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * scale * height));
 
     return 4;
@@ -149,9 +149,9 @@ static int32_t Script_GetCenter(lua_State* L) {
     CRect rect = { 0.0f, 0.0f, 0.0f, 0.0f };
 
     if (region->GetRect(&rect)) {
-        float width = rect.maxX - rect.minX;
+        float width = rect.Width();
         lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * ((width * 0.5f + rect.minX) / region->m_layoutScale)));
-        float height = rect.maxY - rect.minY;
+        float height = rect.Height();
         lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * ((height * 0.5f + rect.minY) / region->m_layoutScale)));
     } else {
         lua_pushnil(L);
@@ -255,7 +255,7 @@ static int32_t Script_GetWidth(lua_State* L) {
         CRect rect = { 0.0f, 0.0f, 0.0f, 0.0f };
 
         if (region->GetRect(&rect)) {
-            width = (rect.maxX - rect.minX) / region->m_layoutScale;
+            width = rect.Width() / region->m_layoutScale;
         }
     }
 
@@ -298,7 +298,7 @@ static int32_t Script_GetHeight(lua_State* L) {
         CRect rect = { 0.0f, 0.0f, 0.0f, 0.0f };
 
         if (region->GetRect(&rect)) {
-            height = (rect.maxY - rect.minY) / region->m_layoutScale;
+            height = rect.Height() / region->m_layoutScale;
         }
     }
 

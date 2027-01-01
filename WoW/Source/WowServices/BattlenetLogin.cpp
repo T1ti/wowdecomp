@@ -246,8 +246,8 @@ void BattlenetLogin::LogonResultBN(int32_t result) {
 static void GetComponentVersion(const char* name, uint32_t& version, const char* data, uint32_t size) {
     XMLTree* tree = XMLTree_Load(data, size);
 
-    for (XMLNode* node = XMLTree_GetRoot(tree)->m_child; node; node = node->m_next) {
-        if (!SStrCmpI(node->m_name.m_str, "component", STORM_MAX_STR)) {
+    for (XMLNode* node = XMLTree_GetRoot(tree)->GetChild(); node; node = node->GetSibling()) {
+        if (!SStrCmpI(node->GetName(), "component", STORM_MAX_STR)) {
             const char* componentName = node->GetAttributeByName("name");
             const char* componentVersion = node->GetAttributeByName("version");
 

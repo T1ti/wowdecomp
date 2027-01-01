@@ -148,16 +148,12 @@ inline void GxXformIdentity(EGxXform xf) {
 
 // INLINED: 0.9.1 names it.
 inline void GxXform(EGxXform xf, C44Matrix& matrix) {
-    CGxMatrixStack& stack = g_theGxDevicePtr->m_xforms[xf];
-    matrix = stack.m_mtx[stack.m_level];
+    matrix = g_theGxDevicePtr->m_xforms[xf].TopConst();
 }
 
 // INLINED: 0.9.1 names it.
 inline void GxXformMult(EGxXform xf, const C44Matrix& matrix) {
-    CGxMatrixStack& stack = g_theGxDevicePtr->m_xforms[xf];
-    stack.m_dirty = 1;
-    stack.m_flags[stack.m_level] &= ~CGxMatrixStack::F_Identity;
-    stack.m_mtx[stack.m_level] *= matrix;
+    g_theGxDevicePtr->m_xforms[xf].Top() *= matrix;
 }
 
 // INLINED: 0.5.3 names it.

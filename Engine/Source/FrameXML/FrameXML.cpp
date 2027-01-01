@@ -293,16 +293,16 @@ CSimpleFrame* FrameXML_CreateFrame(const XMLNode* node, CSimpleFrame* parent, CS
         const char* frameName = node->GetAttributeByName("name");
 
         if (frameName && *frameName) {
-            status->Add(STATUS_INFO, "-- Creating %s named %s", node->m_name.m_str, frameName);
+            status->Add(STATUS_INFO, "-- Creating %s named %s", node->GetName(), frameName);
         } else {
-            status->Add(STATUS_INFO, "-- Creating unnamed %s", node->m_name.m_str);
+            status->Add(STATUS_INFO, "-- Creating unnamed %s", node->GetName());
         }
     }
 
-    FrameFactoryNode* factory = s_factories.Ptr(node->m_name.m_str);
+    FrameFactoryNode* factory = s_factories.Ptr(node->GetName());
 
     if (!factory) {
-        status->Add(STATUS_WARNING, "Unknown frame type: %s", node->m_name.m_str);
+        status->Add(STATUS_WARNING, "Unknown frame type: %s", node->GetName());
         return nullptr;
     }
 
@@ -364,7 +364,7 @@ CSimpleFrame* FrameXML_CreateFrame(const XMLNode* node, CSimpleFrame* parent, CS
     CSimpleFrame* frame = factory->m_factory(parent);
 
     if (!frame) {
-        status->Add(STATUS_WARNING, "Unable to create frame type: %s", node->m_name.m_str);
+        status->Add(STATUS_WARNING, "Unable to create frame type: %s", node->GetName());
         return nullptr;
     }
 
@@ -488,15 +488,15 @@ int32_t FrameXML_ProcessFile(const char* filename, const char* wrapper, MD5_CTX*
     }
 
     CStatus fileStatus;
-    XMLNode* child = XMLTree_GetRoot(tree)->m_child;
+    XMLNode* child = XMLTree_GetRoot(tree)->GetChild();
 
     if (child) {
         XMLNode* next;
 
         do {
-            next = child->m_next;
+            next = child->GetSibling();
 
-            if (!SStrCmpI(child->m_name.m_str, "Include", STORM_MAX_STR)) {
+            if (!SStrCmpI(child->GetName(), "Include", STORM_MAX_STR)) {
                 const char* file = child->GetAttributeByName("file");
 
                 if (file) {
@@ -519,7 +519,7 @@ int32_t FrameXML_ProcessFile(const char* filename, const char* wrapper, MD5_CTX*
                 } else {
                     fileStatus.Add(STATUS_ERROR, "Element 'Include' without file attribute");
                 }
-            } else if (!SStrCmpI(child->m_name.m_str, "Script", STORM_MAX_STR)) {
+            } else if (!SStrCmpI(child->GetName(), "Script", STORM_MAX_STR)) {
                 const char* file = child->GetAttributeByName("file");
 
                 if (file) {
@@ -541,14 +541,14 @@ int32_t FrameXML_ProcessFile(const char* filename, const char* wrapper, MD5_CTX*
                     FrameScript_ExecuteFile(scriptPath, wrapper, md5, &fileStatus);
                 }
 
-                const char* body = child->m_body;
+                const char* body = child->GetBody();
 
                 if (body && *body) {
                     char scriptName[271];
                     SStrPrintf(scriptName, sizeof(scriptName), "%s:<Scripts>", filename);
                     FrameScript_Execute(body, scriptName, lua_tainted);
                 }
-            } else if (!SStrCmpI(child->m_name.m_str, "Font", STORM_MAX_STR)) {
+            } else if (!SStrCmpI(child->GetName(), "Font", STORM_MAX_STR)) {
                 const char* fontName = child->GetAttributeByName("name");
 
                 if (fontName && *fontName) {

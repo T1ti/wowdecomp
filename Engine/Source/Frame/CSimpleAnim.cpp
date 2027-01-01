@@ -171,9 +171,9 @@ void CSimpleAnim::RunOnUpdateScript(float elapsedSec) {
 void CSimpleAnim::LoadXML_Scripts(const XMLNode* node, CStatus* status) {
     lua_State* L = FrameScript_GetContext();
 
-    for (XMLNode* child = node->m_child; child; child = child->m_next) {
-        const char* body = child->m_body;
-        const char* scriptName = child->m_name.m_str;
+    for (XMLNode* child = node->GetChild(); child; child = child->GetSibling()) {
+        const char* body = child->GetBody();
+        const char* scriptName = child->GetName();
 
         FrameScript_Object::ScriptData data;
         data.m_wrapper = "return function(self) %s end";
@@ -637,8 +637,8 @@ void CSimpleAnim::LoadXML(const XMLNode* node, CStatus* status) {
         this->m_order = order < 0 ? 0 : (order > 99 ? 99 : order);
     }
 
-    for (XMLNode* child = node->m_child; child; child = child->m_next) {
-        if (!SStrCmpI(child->m_name.m_str, "Scripts", STORM_MAX_STR)) {
+    for (XMLNode* child = node->GetChild(); child; child = child->GetSibling()) {
+        if (!SStrCmpI(child->GetName(), "Scripts", STORM_MAX_STR)) {
             this->LoadXML_Scripts(child, status);
         }
     }
@@ -777,8 +777,8 @@ void CSimpleAlphaAnim::LoadXML(const XMLNode* node, CStatus* status) {
 
     this->m_change = static_cast<int16_t>(value * 255.0f);
 
-    for (XMLNode* child = node->m_child; child; child = child->m_next) {
-        if (!SStrCmpI(child->m_name.m_str, "Scripts", STORM_MAX_STR)) {
+    for (XMLNode* child = node->GetChild(); child; child = child->GetSibling()) {
+        if (!SStrCmpI(child->GetName(), "Scripts", STORM_MAX_STR)) {
             this->LoadXML_Scripts(child, status);
         }
     }
@@ -911,9 +911,9 @@ void CSimpleAnimGroup::RunOnUpdateScript(float elapsedSec) {
 void CSimpleAnimGroup::LoadXML_Scripts(const XMLNode* node, CStatus* status) {
     lua_State* L = FrameScript_GetContext();
 
-    for (XMLNode* child = node->m_child; child; child = child->m_next) {
-        const char* body = child->m_body;
-        const char* scriptName = child->m_name.m_str;
+    for (XMLNode* child = node->GetChild(); child; child = child->GetSibling()) {
+        const char* body = child->GetBody();
+        const char* scriptName = child->GetName();
 
         FrameScript_Object::ScriptData data;
         data.m_wrapper = "return function(self) %s end";
@@ -1215,8 +1215,8 @@ void CSimpleAnimGroup::LoadXML(const XMLNode* node, CStatus* status) {
     offset.y = offsetY;
     this->SetInitialOffset(offset);
 
-    for (XMLNode* child = node->m_child; child; child = child->m_next) {
-        if (!SStrCmpI(child->m_name.m_str, "Animation", STORM_MAX_STR)) {
+    for (XMLNode* child = node->GetChild(); child; child = child->GetSibling()) {
+        if (!SStrCmpI(child->GetName(), "Animation", STORM_MAX_STR)) {
             void* mem = SMemAlloc(sizeof(CSimpleAnim), __FILE__, __LINE__, 0);
 
             if (!mem) {
@@ -1225,7 +1225,7 @@ void CSimpleAnimGroup::LoadXML(const XMLNode* node, CStatus* status) {
 
             CSimpleAnim* anim = new (mem) CSimpleAnim(this);
             this->LoadXML_Anim(child, status, anim);
-        } else if (!SStrCmpI(child->m_name.m_str, "Translation", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "Translation", STORM_MAX_STR)) {
             void* mem = SMemAlloc(sizeof(CSimpleTranslationAnim), __FILE__, __LINE__, 0);
 
             if (!mem) {
@@ -1234,7 +1234,7 @@ void CSimpleAnimGroup::LoadXML(const XMLNode* node, CStatus* status) {
 
             CSimpleAnim* anim = new (mem) CSimpleTranslationAnim(this);
             this->LoadXML_Anim(child, status, anim);
-        } else if (!SStrCmpI(child->m_name.m_str, "Rotation", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "Rotation", STORM_MAX_STR)) {
             void* mem = SMemAlloc(sizeof(CSimpleRotationAnim), __FILE__, __LINE__, 0);
 
             if (!mem) {
@@ -1243,16 +1243,16 @@ void CSimpleAnimGroup::LoadXML(const XMLNode* node, CStatus* status) {
 
             CSimpleAnim* anim = new (mem) CSimpleRotationAnim(this);
             this->LoadXML_Anim(child, status, anim);
-        } else if (!SStrCmpI(child->m_name.m_str, "Scale", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "Scale", STORM_MAX_STR)) {
             void* mem = SMemAlloc(sizeof(CSimpleScaleAnim), __FILE__, __LINE__, 0);
             this->LoadXML_Anim(child, status, mem ? new (mem) CSimpleScaleAnim(this) : nullptr);
-        } else if (!SStrCmpI(child->m_name.m_str, "Path", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "Path", STORM_MAX_STR)) {
             void* mem = SMemAlloc(sizeof(CSimplePathAnim), __FILE__, __LINE__, 0);
             this->LoadXML_Anim(child, status, mem ? new (mem) CSimplePathAnim(this) : nullptr);
-        } else if (!SStrCmpI(child->m_name.m_str, "Alpha", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "Alpha", STORM_MAX_STR)) {
             void* mem = SMemAlloc(sizeof(CSimpleAlphaAnim), __FILE__, __LINE__, 0);
             this->LoadXML_Anim(child, status, mem ? new (mem) CSimpleAlphaAnim(this) : nullptr);
-        } else if (!SStrCmpI(child->m_name.m_str, "Scripts", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "Scripts", STORM_MAX_STR)) {
             this->LoadXML_Scripts(child, status);
         }
     }
@@ -2408,9 +2408,9 @@ void CSimplePathAnim::LoadXML(const XMLNode* node, CStatus* status) {
         return;
     }
 
-    for (XMLNode* child = controlPoints->m_child; child; child = child->m_next) {
-        if (SStrCmpI(child->m_name.m_str, "ControlPoint", STORM_MAX_STR)) {
-            status->Add(STATUS_WARNING, "%s %s: Unknown child node in %s element: %s", this->GetObjectTypeName(), this->GetDisplayName(), controlPoints->m_name.m_str, child->m_name.m_str);
+    for (XMLNode* child = controlPoints->GetChild(); child; child = child->GetSibling()) {
+        if (SStrCmpI(child->GetName(), "ControlPoint", STORM_MAX_STR)) {
+            status->Add(STATUS_WARNING, "%s %s: Unknown child node in %s element: %s", this->GetObjectTypeName(), this->GetDisplayName(), controlPoints->GetName(), child->GetName());
         } else {
             this->LoadXML_ControlPoint(child, status);
         }
@@ -2543,10 +2543,10 @@ void CSimpleRotationAnim::LoadXML(const XMLNode* node, CStatus* status) {
         this->m_radians = SStrToFloat(radians);
     }
 
-    for (XMLNode* child = node->m_child; child; child = child->m_next) {
-        if (!SStrCmpI(child->m_name.m_str, "Scripts", STORM_MAX_STR)) {
+    for (XMLNode* child = node->GetChild(); child; child = child->GetSibling()) {
+        if (!SStrCmpI(child->GetName(), "Scripts", STORM_MAX_STR)) {
             this->LoadXML_Scripts(child, status);
-        } else if (!SStrCmpI(child->m_name.m_str, "Origin", STORM_MAX_STR) && !LoadXML_AnimOrigin(child, this->m_origin, this->m_originOffset, status)) {
+        } else if (!SStrCmpI(child->GetName(), "Origin", STORM_MAX_STR) && !LoadXML_AnimOrigin(child, this->m_origin, this->m_originOffset, status)) {
             status->Add(STATUS_WARNING, "%s %s: Error loading Origin element", this->GetObjectTypeName(), this->GetDisplayName());
         }
     }
@@ -2679,10 +2679,10 @@ void CSimpleScaleAnim::LoadXML(const XMLNode* node, CStatus* status) {
 
     this->SetScale(scale);
 
-    for (XMLNode* child = node->m_child; child; child = child->m_next) {
-        if (!SStrCmpI(child->m_name.m_str, "Scripts", STORM_MAX_STR)) {
+    for (XMLNode* child = node->GetChild(); child; child = child->GetSibling()) {
+        if (!SStrCmpI(child->GetName(), "Scripts", STORM_MAX_STR)) {
             this->LoadXML_Scripts(child, status);
-        } else if (!SStrCmpI(child->m_name.m_str, "Origin", STORM_MAX_STR) && !LoadXML_AnimOrigin(child, this->m_origin, this->m_originOffset, status)) {
+        } else if (!SStrCmpI(child->GetName(), "Origin", STORM_MAX_STR) && !LoadXML_AnimOrigin(child, this->m_origin, this->m_originOffset, status)) {
             status->Add(STATUS_WARNING, "%s %s: Error loading Origin element", this->GetObjectTypeName(), this->GetDisplayName());
         }
     }
@@ -2793,8 +2793,8 @@ void CSimpleTranslationAnim::LoadXML(const XMLNode* node, CStatus* status) {
 
     this->SetOffset(offset);
 
-    for (XMLNode* child = node->m_child; child; child = child->m_next) {
-        if (!SStrCmpI(child->m_name.m_str, "Scripts", STORM_MAX_STR)) {
+    for (XMLNode* child = node->GetChild(); child; child = child->GetSibling()) {
+        if (!SStrCmpI(child->GetName(), "Scripts", STORM_MAX_STR)) {
             this->LoadXML_Scripts(child, status);
         }
     }

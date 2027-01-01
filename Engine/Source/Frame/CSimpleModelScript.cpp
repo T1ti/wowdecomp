@@ -81,7 +81,7 @@ static int32_t Script_SetModel(lua_State* L) {
         const char* fileName = lua_tolstring(L, 2, nullptr);
         model->SetModel(fileName);
 
-        if (!model->m_model) {
+        if (!model->GetModel()) {
             luaL_error(L, "Invalid model file: %s", fileName);
             return 0;
         }
@@ -98,8 +98,8 @@ static int32_t Script_SetModel(lua_State* L) {
 static int32_t Script_GetModel(lua_State* L) {
     CSimpleModel* model = static_cast<CSimpleModel*>(FrameScript_GetObjectThis(L, CSimpleModel::GetObjectType()));
 
-    if (model->m_model) {
-        lua_pushstring(L, model->m_model->m_shared->m_fileName);
+    if (model->GetModel()) {
+        lua_pushstring(L, model->GetModel()->m_shared->m_fileName);
     }
 
     return 1;
@@ -135,7 +135,7 @@ static int32_t Script_SetFacing(lua_State* L) {
     CSimpleModel* model = static_cast<CSimpleModel*>(FrameScript_GetObjectThis(L, CSimpleModel::GetObjectType()));
 
     if (lua_isnumber(L, 2)) {
-        model->m_facing = lua_tonumber(L, 2);
+        model->SetFacing(lua_tonumber(L, 2));
         return 0;
     }
 
@@ -149,7 +149,7 @@ static int32_t Script_SetModelScale(lua_State* L) {
     CSimpleModel* model = static_cast<CSimpleModel*>(FrameScript_GetObjectThis(L, CSimpleModel::GetObjectType()));
 
     if (lua_isnumber(L, 2)) {
-        model->m_modelScale = lua_tonumber(L, 2);
+        model->SetScale(lua_tonumber(L, 2));
         return 0;
     }
 
@@ -382,7 +382,7 @@ static int32_t Script_GetPosition(lua_State* L) {
 static int32_t Script_GetFacing(lua_State* L) {
     CSimpleModel* model = static_cast<CSimpleModel*>(FrameScript_GetObjectThis(L, CSimpleModel::GetObjectType()));
 
-    lua_pushnumber(L, model->m_facing);
+    lua_pushnumber(L, model->GetFacing());
     return 1;
 }
 
@@ -391,7 +391,7 @@ static int32_t Script_GetFacing(lua_State* L) {
 static int32_t Script_GetModelScale(lua_State* L) {
     CSimpleModel* model = static_cast<CSimpleModel*>(FrameScript_GetObjectThis(L, CSimpleModel::GetObjectType()));
 
-    lua_pushnumber(L, model->m_modelScale);
+    lua_pushnumber(L, model->GetScale());
     return 1;
 }
 
@@ -425,8 +425,8 @@ static int32_t Script_SetFogColor(lua_State* L) {
     CImVector color;
 
     FrameScript_GetColor(L, 2, color);
-    model->m_flags |= CSimpleModel::MODEL_FOGGED;
-    model->m_fogColor = color;
+    model->SetFog(1);
+    model->SetFogColor(color);
 
     return 0;
 }
@@ -435,7 +435,7 @@ static int32_t Script_SetFogColor(lua_State* L) {
 // OFFSET: 0x00961200
 static int32_t Script_GetFogColor(lua_State* L) {
     CSimpleModel* model = static_cast<CSimpleModel*>(FrameScript_GetObjectThis(L, CSimpleModel::GetObjectType()));
-    CImVector color = model->m_fogColor;
+    CImVector color = model->GetFogColor();
 
     lua_pushnumber(L, color.r * 0.00392156f);
     lua_pushnumber(L, color.g * 0.00392156f);
@@ -451,7 +451,7 @@ static int32_t Script_SetFogNear(lua_State* L) {
     CSimpleModel* model = static_cast<CSimpleModel*>(FrameScript_GetObjectThis(L, CSimpleModel::GetObjectType()));
 
     if (lua_isnumber(L, 2)) {
-        model->m_fogNear = lua_tonumber(L, 2);
+        model->SetFogNear(lua_tonumber(L, 2));
         return 0;
     }
 
@@ -464,7 +464,7 @@ static int32_t Script_SetFogNear(lua_State* L) {
 static int32_t Script_GetFogNear(lua_State* L) {
     CSimpleModel* model = static_cast<CSimpleModel*>(FrameScript_GetObjectThis(L, CSimpleModel::GetObjectType()));
 
-    lua_pushnumber(L, model->m_fogNear);
+    lua_pushnumber(L, model->GetFogNear());
     return 1;
 }
 
@@ -474,7 +474,7 @@ static int32_t Script_SetFogFar(lua_State* L) {
     CSimpleModel* model = static_cast<CSimpleModel*>(FrameScript_GetObjectThis(L, CSimpleModel::GetObjectType()));
 
     if (lua_isnumber(L, 2)) {
-        model->m_fogFar = lua_tonumber(L, 2);
+        model->SetFogFar(lua_tonumber(L, 2));
         return 0;
     }
 
@@ -487,7 +487,7 @@ static int32_t Script_SetFogFar(lua_State* L) {
 static int32_t Script_GetFogFar(lua_State* L) {
     CSimpleModel* model = static_cast<CSimpleModel*>(FrameScript_GetObjectThis(L, CSimpleModel::GetObjectType()));
 
-    lua_pushnumber(L, model->m_fogFar);
+    lua_pushnumber(L, model->GetFogFar());
     return 1;
 }
 
@@ -496,7 +496,7 @@ static int32_t Script_GetFogFar(lua_State* L) {
 static int32_t Script_ClearFog(lua_State* L) {
     CSimpleModel* model = static_cast<CSimpleModel*>(FrameScript_GetObjectThis(L, CSimpleModel::GetObjectType()));
 
-    model->m_flags &= ~CSimpleModel::MODEL_FOGGED;
+    model->SetFog(0);
     return 0;
 }
 

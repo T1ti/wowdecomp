@@ -79,6 +79,10 @@ struct CGxString : public TSLinkedNode<CGxString> {
     /* 00B4 */ TEXTLINETEXTURE* m_textLines[8];
     /* 00D4 */ int32_t m_idleTicks;
 
+    // INLINED
+    uint32_t Flags() { return this->m_flags; }
+    CGxFont* GetCurrentFace() const { return this->m_currentFace; }
+
     CGxString();
     ~CGxString();
     void AddShadow(const C2Vector& offset, const CImVector& color);

@@ -150,6 +150,12 @@ class CSimpleButton : public CSimpleFrame {
     virtual void SetMotionScriptsWhileDisabled(BOOL enabled);
     virtual int32_t GetMotionScriptsWhileDisabled();
 
+    // INLINED
+    CSimpleFontString* GetText() { return this->m_fontString; }
+    CSimpleTexture* GetStateTexture(CSimpleButtonState state) { return this->m_stateTextures[state]; }
+    CSimpleButtonState GetButtonState() { return this->m_state; }
+    int32_t IsEnabled() { return this->m_state != BUTTONSTATE_DISABLED; }
+
     CSimpleButton(CSimpleFrame* parent);
     void RunOnClickScript(const char* btn, int32_t down);
     void RunOnDoubleClickScript(const char* btn);

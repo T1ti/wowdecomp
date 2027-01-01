@@ -55,7 +55,7 @@ void CAngle::Set_(const float& angle) {
 // OFFSET: 0x004BECF0
 void CCamera::SetupWorldProjection(const CRect& projectionRect, uint32_t flags) {
     C44Matrix projection;
-    GxuXformCreateProjection_SG(this->m_fov.m_data, (projectionRect.maxX - projectionRect.minX) / (projectionRect.maxY - projectionRect.minY), this->m_zNear.m_data, this->m_zFar.m_data, projection);
+    GxuXformCreateProjection_SG(this->m_fov.m_data, projectionRect.Width() / projectionRect.Height(), this->m_zNear.m_data, this->m_zFar.m_data, projection);
     GxXformSetProjection(projection);
 
     C44Matrix view;
@@ -92,8 +92,8 @@ void CameraSetupScreenProjection(const CRect& rect, const C2Vector& offset, floa
     if (!caps.m_pixelCenterOnEdge && caps.m_texelCenterOnEdge) {
         CRect window = { 0.0f, 0.0f, 0.0f, 0.0f };
         GxCapsWindowSizeInScreenCoords(window);
-        projection.d0 = projection.d0 - (rect.maxX - rect.minX) / (window.maxX - window.minX) * 0.5f;
-        projection.d1 = 0.5f * ((rect.maxY - rect.minY) / (window.maxY - window.minY)) + projection.d1;
+        projection.d0 = projection.d0 - rect.Width() / window.Width() * 0.5f;
+        projection.d1 = 0.5f * (rect.Height() / window.Height()) + projection.d1;
     }
 
     GxXformSetProjection(projection);

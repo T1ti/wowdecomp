@@ -1858,8 +1858,8 @@ void CGGameUI::InitializeFrameXML() {
     CSimpleScriptManager::Create();
 
     CSizeEvent sizeEvent;
-    sizeEvent.w = static_cast<int32_t>(windowRect.maxX - windowRect.minX);
-    sizeEvent.h = static_cast<int32_t>(windowRect.maxY - windowRect.minY);
+    sizeEvent.w = static_cast<int32_t>(windowRect.Width());
+    sizeEvent.h = static_cast<int32_t>(windowRect.Height());
     CGGameUI::HandleDisplaySizeChanged(sizeEvent);
 
     CGGameUI::m_initialized = 1;
@@ -2120,7 +2120,7 @@ int32_t CGGameUI::Idle(const void* data, void* param) {
     DBCache_Idle();
     Script_SendUniqueSignals();
 
-    int32_t idleTime = OsGetAsyncTimeMs() - CSimpleTop::GetEventTime();
+    int32_t idleTime = OsGetAsyncTimeMs() - CSimpleTop::GetLastEventTime();
 
     if (idleTime - AUTO_SIT_IDLE_TIME >= 0) {
         if (idleTime - AUTO_LOGOUT_IDLE_TIME < 0) {
@@ -6083,13 +6083,13 @@ static void PlaceFrame(CSimpleFrame* frame, int32_t level, FRAMEPOINT point, int
         frame->SetFrameLevel(level, 1);
     }
 
-    if (frame->m_frameFlags & CSimpleFrame::FrameFlags::FRAME_MOVABLE) {
+    if (frame->IsMovable()) {
         frame->MarkFramePointsUnused();
         frame->SetPoint(point, frame->m_simpleTop, point, UIToDDCWidth(x), UIToDDCWidth(y), 1);
         frame->SetFrameFlag(CSimpleFrame::FrameFlags::FRAME_USER_PLACED, 1);
     }
 
-    if (frame->m_frameFlags & CSimpleFrame::FrameFlags::FRAME_RESIZABLE) {
+    if (frame->IsResizable()) {
         frame->SetWidth(UIToDDCWidth(width));
         frame->SetHeight(UIToDDCWidth(height));
         frame->SetFrameFlag(CSimpleFrame::FrameFlags::FRAME_USER_PLACED, 1);
@@ -7700,9 +7700,9 @@ static void PlacedFrameCallback(HOSFILE file, CSimpleFrame* frame) {
     OsWriteFile(file, line, SStrLen(line), &written);
     SStrPrintf(line, sizeof(line), "Y: %d\n", CMath::fint_(DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * (dy / scale))));
     OsWriteFile(file, line, SStrLen(line), &written);
-    SStrPrintf(line, sizeof(line), "W: %d\n", CMath::fint_(DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f / frame->m_layoutScale * (rect.maxX - rect.minX))));
+    SStrPrintf(line, sizeof(line), "W: %d\n", CMath::fint_(DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f / frame->m_layoutScale * rect.Width())));
     OsWriteFile(file, line, SStrLen(line), &written);
-    SStrPrintf(line, sizeof(line), "H: %d\n", CMath::fint_(DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f / frame->m_layoutScale * (rect.maxY - rect.minY))));
+    SStrPrintf(line, sizeof(line), "H: %d\n", CMath::fint_(DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f / frame->m_layoutScale * rect.Height())));
     OsWriteFile(file, line, SStrLen(line), &written);
 }
 
@@ -15087,7 +15087,7 @@ bool CVarHandler_useUiScale(CVar* var, const char* oldValue, const char* value, 
     } else {
         CRect rect = { 0.0f, 0.0f, 0.0f, 0.0f };
         GxCapsWindowSizeInScreenCoords(rect);
-        CGGameUI::ScaleToScreenSize(static_cast<int32_t>(rect.maxX - rect.minX), static_cast<int32_t>(rect.maxY - rect.minY), 1);
+        CGGameUI::ScaleToScreenSize(static_cast<int32_t>(rect.Width()), static_cast<int32_t>(rect.Height()), 1);
     }
 
     return true;

@@ -361,8 +361,8 @@ int32_t CSimpleColorSelect::OnLayerTrackUpdate(const CMouseEvent& evt) {
             CRect rect = { 0.0f, 0.0f, 0.0f, 0.0f };
             this->m_wheelTexture->GetRect(&rect);
 
-            float x = (point.x - (rect.maxX + rect.minX) * 0.5f) / ((rect.maxX - rect.minX) * 0.5f);
-            float y = (point.y - (rect.maxY + rect.minY) * 0.5f) / ((rect.maxY - rect.minY) * 0.5f);
+            float x = (point.x - (rect.maxX + rect.minX) * 0.5f) / (rect.Width() * 0.5f);
+            float y = (point.y - (rect.maxY + rect.minY) * 0.5f) / (rect.Height() * 0.5f);
             float distance = CMath::sqrt_(y * y + x * x);
 
             this->m_hsv.x = (atan2(y, x) + PI) * RAD_TO_DEG;
@@ -379,7 +379,7 @@ int32_t CSimpleColorSelect::OnLayerTrackUpdate(const CMouseEvent& evt) {
             CRect rect = { 0.0f, 0.0f, 0.0f, 0.0f };
             this->m_valueTexture->GetRect(&rect);
 
-            float value = (y - rect.minY) / (rect.maxY - rect.minY);
+            float value = (y - rect.minY) / rect.Height();
 
             if (value < 0.0f) {
                 this->m_hsv.z = 0.0f;
@@ -496,14 +496,14 @@ void CSimpleColorSelect::SetColorWheelTexture(CSimpleTexture* texture) {
 void CSimpleColorSelect::LoadXML(const XMLNode* node, CStatus* status) {
     CSimpleFrame::LoadXML(node, status);
 
-    for (XMLNode* child = node->m_child; child; child = child->m_next) {
-        if (!SStrCmpI(child->m_name.m_str, "ColorWheelTexture", STORM_MAX_STR)) {
+    for (XMLNode* child = node->GetChild(); child; child = child->GetSibling()) {
+        if (!SStrCmpI(child->GetName(), "ColorWheelTexture", STORM_MAX_STR)) {
             this->SetColorWheelTexture(LoadXML_Texture(child, this, status));
-        } else if (!SStrCmpI(child->m_name.m_str, "ColorWheelThumbTexture", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "ColorWheelThumbTexture", STORM_MAX_STR)) {
             this->SetColorWheelThumbTexture(LoadXML_Texture(child, this, status));
-        } else if (!SStrCmpI(child->m_name.m_str, "ColorValueTexture", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "ColorValueTexture", STORM_MAX_STR)) {
             this->SetColorValueTexture(LoadXML_Texture(child, this, status));
-        } else if (!SStrCmpI(child->m_name.m_str, "ColorValueThumbTexture", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "ColorValueThumbTexture", STORM_MAX_STR)) {
             this->SetColorValueThumbTexture(LoadXML_Texture(child, this, status));
         }
     }

@@ -347,7 +347,7 @@ static int32_t Script_AtTop(lua_State* L) {
 static int32_t Script_AtBottom(lua_State* L) {
     CSimpleMessageScrollFrame* frame = static_cast<CSimpleMessageScrollFrame*>(FrameScript_GetObjectThis(L, CSimpleMessageScrollFrame::GetObjectType()));
 
-    if (frame->m_atBottom) {
+    if (frame->AtBottom()) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
@@ -384,7 +384,7 @@ static int32_t Script_GetNumMessages(lua_State* L) {
 // OFFSET: 0x009736A0
 static int32_t Script_GetNumLinesDisplayed(lua_State* L) {
     CSimpleMessageScrollFrame* frame = static_cast<CSimpleMessageScrollFrame*>(FrameScript_GetObjectThis(L, CSimpleMessageScrollFrame::GetObjectType()));
-    lua_pushnumber(L, frame->m_numDisplayed);
+    lua_pushnumber(L, frame->GetNumDisplayLines());
     return 1;
 }
 

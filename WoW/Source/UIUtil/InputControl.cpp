@@ -288,8 +288,8 @@ XMLTree* LoadJoystickConfig(XMLNode*& config) {
         return nullptr;
     }
 
-    for (XMLNode* joystick = XMLTree_GetRoot(tree)->m_child; joystick; joystick = joystick->m_next) {
-        if (SStrCmpI(joystick->m_name.m_str, "Joystick", STORM_MAX_STR)) {
+    for (XMLNode* joystick = XMLTree_GetRoot(tree)->GetChild(); joystick; joystick = joystick->GetSibling()) {
+        if (SStrCmpI(joystick->GetName(), "Joystick", STORM_MAX_STR)) {
             continue;
         }
 
@@ -299,8 +299,8 @@ XMLTree* LoadJoystickConfig(XMLNode*& config) {
             continue;
         }
 
-        for (XMLNode* child = joystick->m_child; child; child = child->m_next) {
-            if (SStrCmpI(child->m_name.m_str, "name", STORM_MAX_STR)) {
+        for (XMLNode* child = joystick->GetChild(); child; child = child->GetSibling()) {
+            if (SStrCmpI(child->GetName(), "name", STORM_MAX_STR)) {
                 continue;
             }
 
@@ -1360,7 +1360,7 @@ void DescendStart() {
     CGInputControl* inputControl = CGInputControl::s_inputControl;
 
     if (CGGameUI::CanPerformAction(UI_ACTION::UI_ACTION_MOVEMENT)) {
-        uint32_t time = CSimpleTop::GetEventTime();
+        uint32_t time = CSimpleTop::GetLastEventTime();
 
         if (inputControl->SetControlBit(INPUT_DESCEND_PLAYER_KEY, time)) {
             inputControl->UpdatePlayer(time, 1);
@@ -1413,7 +1413,7 @@ static int32_t Script_JumpOrAscendStart(lua_State* L) {
         return 0;
     }
 
-    input->ToggleControlBit(INPUT_ASCEND_PLAYER_KEY, 1, CSimpleTop::GetEventTime(), 0);
+    input->ToggleControlBit(INPUT_ASCEND_PLAYER_KEY, 1, CSimpleTop::GetLastEventTime(), 0);
 
     if (mover->m_movement->IsSwimmingOrFlying()) {
         return 0;
@@ -1425,7 +1425,7 @@ static int32_t Script_JumpOrAscendStart(lua_State* L) {
         return 0;
     }
 
-    uint32_t time = CSimpleTop::GetEventTime();
+    uint32_t time = CSimpleTop::GetLastEventTime();
 
     if ((mover->GetClientStandState() != UNIT_STANDING)) {
         mover->ChangeStandState(UNIT_STANDING);
@@ -1453,7 +1453,7 @@ static int32_t Script_AscendStop(lua_State* L) {
         return 0;
     }
 
-    input->ToggleControlBit(INPUT_ASCEND_PLAYER_KEY, 0, CSimpleTop::GetEventTime(), 0);
+    input->ToggleControlBit(INPUT_ASCEND_PLAYER_KEY, 0, CSimpleTop::GetLastEventTime(), 0);
     return 0;
 }
 
@@ -1466,7 +1466,7 @@ static int32_t Script_DescendStop(lua_State* L) {
         return 0;
     }
 
-    input->ToggleControlBit(INPUT_DESCEND_PLAYER_KEY, 0, CSimpleTop::GetEventTime(), 0);
+    input->ToggleControlBit(INPUT_DESCEND_PLAYER_KEY, 0, CSimpleTop::GetLastEventTime(), 0);
     return 0;
 }
 
@@ -1483,7 +1483,7 @@ static int32_t Script_ToggleRun(lua_State* L) {
         return 0;
     }
 
-    uint32_t time = CSimpleTop::GetEventTime();
+    uint32_t time = CSimpleTop::GetLastEventTime();
 
     if (mover->GetHealth() > 0 && !mover->m_movement->IsSplineMover() && !mover->IsAlteredFormTransitionPreventingMovement() && mover->CanMove()) {
         mover->ToggleRunModeLocal(time);
@@ -1502,7 +1502,7 @@ static int32_t Script_ToggleAutoRun(lua_State* L) {
         return 0;
     }
 
-    input->ToggleControlBit(INPUT_MOVE_PLAYER_AUTORUN, enable, CSimpleTop::GetEventTime(), 0);
+    input->ToggleControlBit(INPUT_MOVE_PLAYER_AUTORUN, enable, CSimpleTop::GetLastEventTime(), 0);
     return 0;
 }
 
@@ -1515,7 +1515,7 @@ static int32_t Script_MoveForwardStart(lua_State* L) {
         return 0;
     }
 
-    input->ToggleControlBit(INPUT_MOVE_PLAYER_FORWARD_KEY, 1, CSimpleTop::GetEventTime(), 0);
+    input->ToggleControlBit(INPUT_MOVE_PLAYER_FORWARD_KEY, 1, CSimpleTop::GetLastEventTime(), 0);
     return 0;
 }
 
@@ -1528,7 +1528,7 @@ static int32_t Script_MoveForwardStop(lua_State* L) {
         return 0;
     }
 
-    input->ToggleControlBit(INPUT_MOVE_PLAYER_FORWARD_KEY, 0, CSimpleTop::GetEventTime(), 0);
+    input->ToggleControlBit(INPUT_MOVE_PLAYER_FORWARD_KEY, 0, CSimpleTop::GetLastEventTime(), 0);
     return 0;
 }
 
@@ -1541,7 +1541,7 @@ static int32_t Script_MoveBackwardStart(lua_State* L) {
         return 0;
     }
 
-    input->ToggleControlBit(INPUT_MOVE_PLAYER_BACKWARD_KEY, 1, CSimpleTop::GetEventTime(), 0);
+    input->ToggleControlBit(INPUT_MOVE_PLAYER_BACKWARD_KEY, 1, CSimpleTop::GetLastEventTime(), 0);
     return 0;
 }
 
@@ -1554,7 +1554,7 @@ static int32_t Script_MoveBackwardStop(lua_State* L) {
         return 0;
     }
 
-    input->ToggleControlBit(INPUT_MOVE_PLAYER_BACKWARD_KEY, 0, CSimpleTop::GetEventTime(), 0);
+    input->ToggleControlBit(INPUT_MOVE_PLAYER_BACKWARD_KEY, 0, CSimpleTop::GetLastEventTime(), 0);
     return 0;
 }
 
@@ -1567,7 +1567,7 @@ static int32_t Script_TurnLeftStart(lua_State* L) {
         return 0;
     }
 
-    input->ToggleControlBit(INPUT_TURN_PLAYER_LEFT_KEY, 1, CSimpleTop::GetEventTime(), 0);
+    input->ToggleControlBit(INPUT_TURN_PLAYER_LEFT_KEY, 1, CSimpleTop::GetLastEventTime(), 0);
     return 0;
 }
 
@@ -1580,7 +1580,7 @@ static int32_t Script_TurnLeftStop(lua_State* L) {
         return 0;
     }
 
-    input->ToggleControlBit(INPUT_TURN_PLAYER_LEFT_KEY, 0, CSimpleTop::GetEventTime(), 0);
+    input->ToggleControlBit(INPUT_TURN_PLAYER_LEFT_KEY, 0, CSimpleTop::GetLastEventTime(), 0);
     return 0;
 }
 
@@ -1593,7 +1593,7 @@ static int32_t Script_TurnRightStart(lua_State* L) {
         return 0;
     }
 
-    input->ToggleControlBit(INPUT_TURN_PLAYER_RIGHT_KEY, 1, CSimpleTop::GetEventTime(), 0);
+    input->ToggleControlBit(INPUT_TURN_PLAYER_RIGHT_KEY, 1, CSimpleTop::GetLastEventTime(), 0);
     return 0;
 }
 
@@ -1606,7 +1606,7 @@ static int32_t Script_TurnRightStop(lua_State* L) {
         return 0;
     }
 
-    input->ToggleControlBit(INPUT_TURN_PLAYER_RIGHT_KEY, 0, CSimpleTop::GetEventTime(), 0);
+    input->ToggleControlBit(INPUT_TURN_PLAYER_RIGHT_KEY, 0, CSimpleTop::GetLastEventTime(), 0);
     return 0;
 }
 
@@ -1619,7 +1619,7 @@ static int32_t Script_StrafeLeftStart(lua_State* L) {
         return 0;
     }
 
-    input->ToggleControlBit(INPUT_STRAFE_PLAYER_LEFT_KEY, 1, CSimpleTop::GetEventTime(), 0);
+    input->ToggleControlBit(INPUT_STRAFE_PLAYER_LEFT_KEY, 1, CSimpleTop::GetLastEventTime(), 0);
     return 0;
 }
 
@@ -1632,7 +1632,7 @@ static int32_t Script_StrafeLeftStop(lua_State* L) {
         return 0;
     }
 
-    input->ToggleControlBit(INPUT_STRAFE_PLAYER_LEFT_KEY, 0, CSimpleTop::GetEventTime(), 0);
+    input->ToggleControlBit(INPUT_STRAFE_PLAYER_LEFT_KEY, 0, CSimpleTop::GetLastEventTime(), 0);
     return 0;
 }
 
@@ -1645,7 +1645,7 @@ static int32_t Script_StrafeRightStart(lua_State* L) {
         return 0;
     }
 
-    input->ToggleControlBit(INPUT_STRAFE_PLAYER_RIGHT_KEY, 1, CSimpleTop::GetEventTime(), 0);
+    input->ToggleControlBit(INPUT_STRAFE_PLAYER_RIGHT_KEY, 1, CSimpleTop::GetLastEventTime(), 0);
     return 0;
 }
 
@@ -1658,7 +1658,7 @@ static int32_t Script_StrafeRightStop(lua_State* L) {
         return 0;
     }
 
-    input->ToggleControlBit(INPUT_STRAFE_PLAYER_RIGHT_KEY, 0, CSimpleTop::GetEventTime(), 0);
+    input->ToggleControlBit(INPUT_STRAFE_PLAYER_RIGHT_KEY, 0, CSimpleTop::GetLastEventTime(), 0);
     return 0;
 }
 
@@ -1671,7 +1671,7 @@ static int32_t Script_VehicleAimUpStop(lua_State* L) {
         return 0;
     }
 
-    input->ToggleControlBit(INPUT_PITCH_PLAYER_UP_KEY, 0, CSimpleTop::GetEventTime(), 0);
+    input->ToggleControlBit(INPUT_PITCH_PLAYER_UP_KEY, 0, CSimpleTop::GetLastEventTime(), 0);
     return 0;
 }
 
@@ -1685,7 +1685,7 @@ static int32_t Script_VehicleAimDownStop(lua_State* L) {
         return 0;
     }
 
-    control->ToggleControlBit(INPUT_PITCH_PLAYER_DOWN_KEY, 0, CSimpleTop::GetEventTime(), 0);
+    control->ToggleControlBit(INPUT_PITCH_PLAYER_DOWN_KEY, 0, CSimpleTop::GetLastEventTime(), 0);
     return 0;
 }
 
@@ -1698,7 +1698,7 @@ static int32_t Script_VehicleAimUpStart(lua_State* L) {
         return 0;
     }
 
-    input->ToggleControlBit(INPUT_PITCH_PLAYER_UP_KEY, 1, CSimpleTop::GetEventTime(), 0);
+    input->ToggleControlBit(INPUT_PITCH_PLAYER_UP_KEY, 1, CSimpleTop::GetLastEventTime(), 0);
     return 0;
 }
 
@@ -1711,7 +1711,7 @@ static int32_t Script_VehicleAimDownStart(lua_State* L) {
         return 0;
     }
 
-    input->ToggleControlBit(INPUT_PITCH_PLAYER_DOWN_KEY, 1, CSimpleTop::GetEventTime(), 0);
+    input->ToggleControlBit(INPUT_PITCH_PLAYER_DOWN_KEY, 1, CSimpleTop::GetLastEventTime(), 0);
     return 0;
 }
 
@@ -1729,7 +1729,7 @@ static int32_t Script_TurnOrActionStart(lua_State* L) {
     STORM_ASSERT(control);
 
     if (CGGameUI::CanPerformAction(UI_ACTION::UI_ACTION_MOVEMENT)) {
-        uint32_t time = CSimpleTop::GetEventTime();
+        uint32_t time = CSimpleTop::GetLastEventTime();
 
         if (!(control->m_flags & INPUT_MOUSE_LOOK_MASK)) {
             control->m_pendingDefaultAction = INPUT_RELEASE_ACTION;
@@ -1755,7 +1755,7 @@ static int32_t Script_TurnOrActionStop(lua_State* L) {
     STORM_ASSERT(control);
 
     if (CGGameUI::CanPerformAction(UI_ACTION::UI_ACTION_MOVEMENT)) {
-        uint32_t time = CSimpleTop::GetEventTime();
+        uint32_t time = CSimpleTop::GetLastEventTime();
 
         if (control->UnsetControlBit(INPUT_TURN_PLAYER, time, 0)) {
             control->UpdatePlayer(time, 1);
@@ -1772,7 +1772,7 @@ static int32_t Script_CameraOrSelectOrMoveStart(lua_State* L) {
     STORM_ASSERT(control);
 
     if (CGGameUI::CanPerformAction(UI_ACTION::UI_ACTION_MOVEMENT)) {
-        uint32_t time = CSimpleTop::GetEventTime();
+        uint32_t time = CSimpleTop::GetLastEventTime();
 
         if (!(control->m_flags & INPUT_MOUSE_LOOK_MASK)) {
             control->m_pendingDefaultAction = INPUT_RELEASE_SELECT;
@@ -1798,7 +1798,7 @@ static int32_t Script_CameraOrSelectOrMoveStop(lua_State* L) {
     STORM_ASSERT(control);
 
     if (CGGameUI::CanPerformAction(UI_ACTION::UI_ACTION_MOVEMENT)) {
-        uint32_t time = CSimpleTop::GetEventTime();
+        uint32_t time = CSimpleTop::GetLastEventTime();
 
         if (control->UnsetControlBit(INPUT_TURN_CAMERA, time, StringToBOOL(L, 1, 0))) {
             control->UpdatePlayer(time, 1);
@@ -1813,7 +1813,7 @@ static int32_t Script_CameraOrSelectOrMoveStop(lua_State* L) {
 static int32_t Script_MouselookStop(lua_State* L) {
     CGInputControl* control = CGInputControl::GetActive();
     STORM_ASSERT(control);
-    uint32_t time = CSimpleTop::GetEventTime();
+    uint32_t time = CSimpleTop::GetLastEventTime();
     control->m_pendingDefaultAction = INPUT_RELEASE_NONE;
 
     if (control->UnsetControlBit(INPUT_TURN_PLAYER, time, 0)) {
@@ -1831,7 +1831,7 @@ static int32_t Script_MouselookStop(lua_State* L) {
 static int32_t Script_MouselookStart(lua_State* L) {
     CGInputControl* control = CGInputControl::GetActive();
     STORM_ASSERT(control);
-    uint32_t time = CSimpleTop::GetEventTime();
+    uint32_t time = CSimpleTop::GetLastEventTime();
     control->m_pendingDefaultAction = INPUT_RELEASE_NONE;
 
     if (control->SetControlBit(INPUT_TURN_PLAYER, time)) {
@@ -1953,7 +1953,7 @@ static int32_t Script_MoveAndSteerStop(lua_State* L) {
     STORM_ASSERT(control);
 
     if (CGGameUI::CanPerformAction(UI_ACTION::UI_ACTION_MOVEMENT)) {
-        uint32_t time = CSimpleTop::GetEventTime();
+        uint32_t time = CSimpleTop::GetLastEventTime();
 
         if (control->UnsetControlBit(INPUT_TURN_CAMERA, time, 0)) {
             control->UpdatePlayer(time, 1);
@@ -2048,7 +2048,7 @@ static int32_t Script_VehicleAimGetNormAngle(lua_State* L) {
 static int32_t Script_VehicleAimRequestAngle(lua_State* L) {
     CGInputControl* control = CGInputControl::GetActive();
     STORM_ASSERT(control);
-    uint32_t time = CSimpleTop::GetEventTime();
+    uint32_t time = CSimpleTop::GetLastEventTime();
     CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGUnit_C::s_activeMover, TYPE_UNIT, __FILE__, __LINE__));
 
     if (unit) {
@@ -2067,7 +2067,7 @@ static int32_t Script_VehicleAimRequestAngle(lua_State* L) {
 static int32_t Script_VehicleAimRequestNormAngle(lua_State* L) {
     CGInputControl* control = CGInputControl::GetActive();
     STORM_ASSERT(control);
-    uint32_t time = CSimpleTop::GetEventTime();
+    uint32_t time = CSimpleTop::GetLastEventTime();
     CGUnit_C* unit = GetVehicleUnitPtr();
 
     if (!unit) {
@@ -2160,7 +2160,7 @@ static int32_t Script_VehicleNextSeat(lua_State* L) {
 // VERIFY: f9b60516 auto
 // OFFSET: 0x005FB770
 static int32_t Script_VehicleAimIncrement(lua_State* L) {
-    uint32_t time = CSimpleTop::GetEventTime();
+    uint32_t time = CSimpleTop::GetLastEventTime();
     CGInputControl* control = CGInputControl::GetActive();
     STORM_ASSERT(control);
 
@@ -2176,7 +2176,7 @@ static int32_t Script_VehicleAimIncrement(lua_State* L) {
 // VERIFY: 40c0ff35 auto
 // OFFSET: 0x005FB7D0
 static int32_t Script_VehicleAimDecrement(lua_State* L) {
-    uint32_t time = CSimpleTop::GetEventTime();
+    uint32_t time = CSimpleTop::GetLastEventTime();
     CGInputControl* control = CGInputControl::GetActive();
     STORM_ASSERT(control);
     double delta = lua_isnumber(L, 1) ? lua_tonumber(L, 1) : 0.1;
@@ -2194,7 +2194,7 @@ static int32_t Script_MoveAndSteerStart(lua_State* L) {
         return 0;
     }
 
-    uint32_t time = CSimpleTop::GetEventTime();
+    uint32_t time = CSimpleTop::GetLastEventTime();
 
     if (!(control->m_flags & INPUT_MOUSE_LOOK_MASK)) {
         control->m_pendingDefaultAction = INPUT_RELEASE_SELECT;
@@ -2308,8 +2308,8 @@ CVar* s_cvEnableWowMouse;
 static void ApplyJoystickConfig(XMLNode* config) {
     char name[32];
 
-    for (XMLNode* child = config->m_child; child; child = child->m_next) {
-        if (!SStrCmpI(child->m_name.m_str, "stick", STORM_MAX_STR)) {
+    for (XMLNode* child = config->GetChild(); child; child = child->GetSibling()) {
+        if (!SStrCmpI(child->GetName(), "stick", STORM_MAX_STR)) {
             int32_t stick = 0;
             int32_t xAxis = 0;
             int32_t yAxis = 1;
@@ -2333,13 +2333,13 @@ static void ApplyJoystickConfig(XMLNode* config) {
             }
 
             OsJoystickMapStick(s_joystick, stick, xAxis, yAxis);
-        } else if (!SStrCmpI(child->m_name.m_str, "slider", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "slider", STORM_MAX_STR)) {
             const char* value = child->GetAttributeByName("axis");
 
             if (value) {
                 OsJoystickMapSlider(s_joystick, SStrToInt(value) - 1);
             }
-        } else if (!SStrCmpI(child->m_name.m_str, "hat", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "hat", STORM_MAX_STR)) {
             int32_t hat = 0;
             int32_t buttons[4] = { -1, -1, -1, -1 };
 

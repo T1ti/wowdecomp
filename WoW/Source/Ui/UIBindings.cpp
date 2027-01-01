@@ -498,7 +498,7 @@ void CGUIBindings::LoadBindings() {
             XMLNode* node = config->GetChildByName("DefaultBindings");
 
             if (node) {
-                CGUIBindings::LoadBindings(BINDING_SET_DEFAULT, node->m_body);
+                CGUIBindings::LoadBindings(BINDING_SET_DEFAULT, node->GetBody());
             }
 
             XMLTree_Free(tree);
@@ -1503,13 +1503,13 @@ int32_t CGUIBindings::Load(const char* file, MD5_CTX* md5, CStatus* status) {
         return 0;
     }
 
-    for (XMLNode* node = XMLTree_GetRoot(tree)->m_child; node; node = node->m_next) {
-        if (!SStrCmpI(node->m_name.m_str, "Binding", STORM_MAX_STR)) {
+    for (XMLNode* node = XMLTree_GetRoot(tree)->GetChild(); node; node = node->GetSibling()) {
+        if (!SStrCmpI(node->GetName(), "Binding", STORM_MAX_STR)) {
             this->LoadBinding(file, node, status);
-        } else if (!SStrCmpI(node->m_name.m_str, "ModifiedClick", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(node->GetName(), "ModifiedClick", STORM_MAX_STR)) {
             this->LoadModifiedClick(file, node, status);
         } else {
-            status->Add(STATUS_WARNING, "Unknown node type %s in %s", node->m_name.m_str, file);
+            status->Add(STATUS_WARNING, "Unknown node type %s in %s", node->GetName(), file);
         }
     }
 
@@ -1522,7 +1522,7 @@ int32_t CGUIBindings::Load(const char* file, MD5_CTX* md5, CStatus* status) {
 // OFFSET: 0x00564470
 void CGUIBindings::LoadBinding(const char* file, XMLNode* node, CStatus* status) {
     const char* name = node->GetAttributeByName("name");
-    const char* body = node->m_body;
+    const char* body = node->GetBody();
 
     if (!name || !*name) {
         status->Add(STATUS_WARNING, "Found binding with no name in %s", file);

@@ -472,18 +472,18 @@ int32_t LoadXML_Value(const XMLNode* node, float& value, CStatus* status) {
         value = NDCToDDCWidth(ndc);
     }
 
-    XMLNode* child = node->m_child;
+    XMLNode* child = node->GetChild();
 
     if (!child) {
         if (!valueString) {
-            status->Add(STATUS_WARNING, "No \"val\" attribute in element: %s", node->m_name.m_str);
+            status->Add(STATUS_WARNING, "No \"val\" attribute in element: %s", node->GetName());
             return 0;
         }
 
         return 1;
     }
 
-    if (!SStrCmpI(child->m_name.m_str, "AbsValue", STORM_MAX_STR)) {
+    if (!SStrCmpI(child->GetName(), "AbsValue", STORM_MAX_STR)) {
         const char* absString = child->GetAttributeByName("val");
 
         if (absString && *absString) {
@@ -494,7 +494,7 @@ int32_t LoadXML_Value(const XMLNode* node, float& value, CStatus* status) {
         return 1;
     }
 
-    if (!SStrCmpI(child->m_name.m_str, "RelValue", STORM_MAX_STR)) {
+    if (!SStrCmpI(child->GetName(), "RelValue", STORM_MAX_STR)) {
         const char* relString = child->GetAttributeByName("val");
 
         if (relString && *relString) {
@@ -504,7 +504,7 @@ int32_t LoadXML_Value(const XMLNode* node, float& value, CStatus* status) {
         return 1;
     }
 
-    status->Add(STATUS_WARNING, "Unknown child node in %s element: %s", node->m_name.m_str, child->m_name.m_str);
+    status->Add(STATUS_WARNING, "Unknown child node in %s element: %s", node->GetName(), child->GetName());
 
     return 0;
 }
@@ -529,13 +529,13 @@ int32_t LoadXML_Dimensions(const XMLNode* node, float& x, float& y, CStatus* sta
         y = NDCToDDCWidth(ndc);
     }
 
-    XMLNode* child = node->m_child;
+    XMLNode* child = node->GetChild();
 
     if (!child) {
         return yString != nullptr;
     }
 
-    if (!SStrCmpI(child->m_name.m_str, "AbsDimension", STORM_MAX_STR)) {
+    if (!SStrCmpI(child->GetName(), "AbsDimension", STORM_MAX_STR)) {
         const char* absX = child->GetAttributeByName("x");
 
         if (absX && *absX) {
@@ -553,7 +553,7 @@ int32_t LoadXML_Dimensions(const XMLNode* node, float& x, float& y, CStatus* sta
         return 1;
     }
 
-    if (!SStrCmpI(child->m_name.m_str, "RelDimension", STORM_MAX_STR)) {
+    if (!SStrCmpI(child->GetName(), "RelDimension", STORM_MAX_STR)) {
         const char* relX = child->GetAttributeByName("x");
 
         if (relX && *relX) {
@@ -569,7 +569,7 @@ int32_t LoadXML_Dimensions(const XMLNode* node, float& x, float& y, CStatus* sta
         return 1;
     }
 
-    status->Add(STATUS_WARNING, "Unknown child node in %s element: %s", node->m_name.m_str, child->m_name.m_str);
+    status->Add(STATUS_WARNING, "Unknown child node in %s element: %s", node->GetName(), child->GetName());
 
     return 0;
 }
@@ -610,18 +610,18 @@ int32_t LoadXML_Insets(const XMLNode* node, float& left, float& right, float& to
         bottom = NDCToDDCWidth(ndc);
     }
 
-    XMLNode* child = node->m_child;
+    XMLNode* child = node->GetChild();
 
     if (!child) {
         if (!bottomString) {
-            status->Add(STATUS_WARNING, "No \"right\", \"left\", \"top\", or \"bottom\" attributes in element: %s", node->m_name.m_str);
+            status->Add(STATUS_WARNING, "No \"right\", \"left\", \"top\", or \"bottom\" attributes in element: %s", node->GetName());
             return 0;
         }
 
         return 1;
     }
 
-    if (!SStrCmpI(child->m_name.m_str, "AbsInset", STORM_MAX_STR)) {
+    if (!SStrCmpI(child->GetName(), "AbsInset", STORM_MAX_STR)) {
         const char* absRight = child->GetAttributeByName("right");
 
         if (absRight && *absRight) {
@@ -653,7 +653,7 @@ int32_t LoadXML_Insets(const XMLNode* node, float& left, float& right, float& to
         return 1;
     }
 
-    if (!SStrCmpI(child->m_name.m_str, "RelInset", STORM_MAX_STR)) {
+    if (!SStrCmpI(child->GetName(), "RelInset", STORM_MAX_STR)) {
         const char* relRight = child->GetAttributeByName("right");
 
         if (relRight && *relRight) {
@@ -681,7 +681,7 @@ int32_t LoadXML_Insets(const XMLNode* node, float& left, float& right, float& to
         return 1;
     }
 
-    status->Add(STATUS_WARNING, "Unknown child node in %s element: %s", node->m_name.m_str, child->m_name.m_str);
+    status->Add(STATUS_WARNING, "Unknown child node in %s element: %s", node->GetName(), child->GetName());
 
     return 0;
 }
@@ -731,15 +731,15 @@ int32_t LoadXML_Gradient(const XMLNode* node, ORIENTATION& orientation, CImVecto
     const char* orientationString = node->GetAttributeByName("orientation");
 
     if (orientationString && *orientationString && !StringToOrientation(orientationString, orientation)) {
-        status->Add(STATUS_WARNING, "Unknown orientation %s in element %s", orientationString, node->m_name.m_str);
+        status->Add(STATUS_WARNING, "Unknown orientation %s in element %s", orientationString, node->GetName());
     }
 
-    for (XMLNode* child = node->m_child; child; child = child->m_next) {
-        if (!SStrCmpI(child->m_name.m_str, "MinColor", STORM_MAX_STR)) {
+    for (XMLNode* child = node->GetChild(); child; child = child->GetSibling()) {
+        if (!SStrCmpI(child->GetName(), "MinColor", STORM_MAX_STR)) {
             LoadXML_Color(child, minColor, status);
         }
 
-        if (!SStrCmpI(child->m_name.m_str, "MaxColor", STORM_MAX_STR)) {
+        if (!SStrCmpI(child->GetName(), "MaxColor", STORM_MAX_STR)) {
             LoadXML_Color(child, maxColor, status);
         }
     }
@@ -758,7 +758,7 @@ int32_t LoadXML_AnimOrigin(const XMLNode* node, FRAMEPOINT& point, C2Vector& off
 
     if (pointString && *pointString) {
         if (!StringToFramePoint(pointString, point)) {
-            status->Add(STATUS_WARNING, "Invalid origin point %s in element %s", pointString, node->m_name.m_str);
+            status->Add(STATUS_WARNING, "Invalid origin point %s in element %s", pointString, node->GetName());
         }
 
         XMLNode* offsetNode = node->GetChildByName("Offset");

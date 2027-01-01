@@ -523,8 +523,8 @@ void FFX::AllocTex() {
     CRect rect = { 0.0f, 0.0f, 0.0f, 0.0f };
     GxCapsWindowSize(rect);
 
-    int32_t width = static_cast<int32_t>(rect.maxX - rect.minX);
-    int32_t height = static_cast<int32_t>(rect.maxY - rect.minY);
+    int32_t width = static_cast<int32_t>(rect.Width());
+    int32_t height = static_cast<int32_t>(rect.Height());
 
     FFX::s_screen.size.x = width;
     FFX::s_screen.size.y = height;
@@ -573,8 +573,8 @@ void FFX::Start() {
     CRect rect = { 0.0f, 0.0f, 0.0f, 0.0f };
     GxCapsWindowSize(rect);
 
-    int32_t width = static_cast<int32_t>(rect.maxX - rect.minX);
-    int32_t height = static_cast<int32_t>(rect.maxY - rect.minY);
+    int32_t width = static_cast<int32_t>(rect.Width());
+    int32_t height = static_cast<int32_t>(rect.Height());
 
     if (width != FFX::s_screen.size.x || height != FFX::s_screen.size.y) {
         FFX::AllocTex();
@@ -583,12 +583,12 @@ void FFX::Start() {
     float scaleX = 1.0f;
     float scaleY = 1.0f;
 
-    if (rect.maxX - rect.minX > FFX::s_full[0].size.x) {
-        scaleX = FFX::s_full[0].size.x / (rect.maxX - rect.minX);
+    if (rect.Width() > FFX::s_full[0].size.x) {
+        scaleX = FFX::s_full[0].size.x / rect.Width();
     }
 
-    if (rect.maxY - rect.minY > FFX::s_full[0].size.y) {
-        scaleY = FFX::s_full[0].size.y / (rect.maxY - rect.minY);
+    if (rect.Height() > FFX::s_full[0].size.y) {
+        scaleY = FFX::s_full[0].size.y / rect.Height();
     }
 
     GxXformSetViewport(0.0f, scaleX, 0.0f, scaleY, 0.0f, 1.0f);

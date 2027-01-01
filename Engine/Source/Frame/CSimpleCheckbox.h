@@ -48,6 +48,9 @@ class CSimpleCheckbox : public CSimpleButton {
     virtual void OnClick(const char* btn, int32_t down);
 
     CSimpleCheckbox(CSimpleFrame* parent);
+    // INLINED
+    int32_t GetChecked() { return this->m_checked; }
+
     void SetChecked(int32_t state, BOOL force);
     int32_t SetCheckedTexture(const char* texFile);
     void SetCheckedTexture(CSimpleTexture* texture);

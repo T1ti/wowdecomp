@@ -162,6 +162,22 @@ class CSimpleFrame : public CScriptRegion {
     /* 028C */ TSLink<CSimpleFrame> m_destroyedLink;
     /* 0294 */ TSLink<CSimpleFrame> m_strataLink;
 
+    // INLINED
+    int32_t IsToplevel() const { return (this->m_frameFlags & FrameFlags::FRAME_TOPLEVEL) != 0; }
+    int32_t IsOccluded() const { return (this->m_frameFlags & FrameFlags::FRAME_OCCLUDED) != 0; }
+    int32_t IsMovable() const { return (this->m_frameFlags & FrameFlags::FRAME_MOVABLE) != 0; }
+    int32_t IsResizable() const { return (this->m_frameFlags & FrameFlags::FRAME_RESIZABLE) != 0; }
+    int32_t IsUserPlaced() const { return (this->m_frameFlags & FrameFlags::FRAME_USER_PLACED) != 0; }
+    int32_t IsBeingScrolled() const { return (this->m_frameFlags & FrameFlags::FRAME_BEING_SCROLLED) != 0; }
+    int32_t IsShown() const { return this->m_isShown; }
+    int32_t GetFrameStrata() const { return this->m_strata; }
+    int32_t GetFrameLevel() const { return this->m_level; }
+    int32_t GetId() const { return this->m_id; }
+    void SetId(int32_t id) { this->m_id = id; }
+    CSimpleTop* GetTop() const { return this->m_simpleTop; }
+    CSimpleTitleRegion* GetTitleRegion() { return this->m_titleRegion; }
+    CBackdropGenerator* GetBackdrop() { return this->m_backdropGenerator; }
+
     // INLINED: as 0.9.1 names it: the nearest of the frame and its parents that is top level.
     CSimpleFrame* GetToplevelFrame() {
         CSimpleFrame* frame = this;

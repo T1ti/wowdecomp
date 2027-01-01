@@ -146,20 +146,20 @@ void CBackdropGenerator::LoadXML(const XMLNode* node, CStatus* status) {
     this->m_border.Copy(edgeFile);
     this->m_alphaMode = blend;
 
-    for (XMLNode* child = node->m_child; child; child = child->m_next) {
-        if (!SStrCmpI(child->m_name.m_str, "TileSize", STORM_MAX_STR)) {
+    for (XMLNode* child = node->GetChild(); child; child = child->GetSibling()) {
+        if (!SStrCmpI(child->GetName(), "TileSize", STORM_MAX_STR)) {
             float value;
 
             if (LoadXML_Value(child, value, status)) {
                 this->m_backgroundSize = value;
             }
-        } else if (!SStrCmpI(child->m_name.m_str, "EdgeSize", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "EdgeSize", STORM_MAX_STR)) {
             float value;
 
             if (LoadXML_Value(child, value, status)) {
                 this->m_cornerSize = value;
             }
-        } else if (!SStrCmpI(child->m_name.m_str, "BackgroundInsets", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "BackgroundInsets", STORM_MAX_STR)) {
             float left;
             float right;
             float top;
@@ -171,16 +171,16 @@ void CBackdropGenerator::LoadXML(const XMLNode* node, CStatus* status) {
                 this->m_topInset = top;
                 this->m_bottomInset = bottom;
             }
-        } else if (!SStrCmpI(child->m_name.m_str, "Color", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "Color", STORM_MAX_STR)) {
             CImVector color;
             LoadXML_Color(child, color, status);
             this->SetVertexColor(color);
-        } else if (!SStrCmpI(child->m_name.m_str, "BorderColor", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "BorderColor", STORM_MAX_STR)) {
             CImVector color;
             LoadXML_Color(child, color, status);
             this->SetBorderVertexColor(color);
         } else {
-            status->Add(STATUS_WARNING, "Unknown child node in %s element: %s", node->m_name.m_str, child->m_name.m_str);
+            status->Add(STATUS_WARNING, "Unknown child node in %s element: %s", node->GetName(), child->GetName());
         }
     }
 }
@@ -195,10 +195,10 @@ void CBackdropGenerator::Generate(const CRect* rect) {
 
     C2Vector texCoords[4];
 
-    float width = rect->maxX - rect->minX;
+    float width = rect->Width();
     float scale = 1.0f / this->m_cornerSize;
     float tilesX = scale * width - 2.0f;
-    float height = rect->maxY - rect->minY;
+    float height = rect->Height();
     float tilesY = scale * height - 2.0f;
 
     if (tilesX < 0.0f) {

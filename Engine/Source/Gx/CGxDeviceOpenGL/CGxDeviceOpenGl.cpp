@@ -1379,8 +1379,8 @@ int32_t CGxDeviceOpenGl::BufUnlock(CGxBuf* buf, uint32_t size) {
 void CGxDeviceOpenGl::DeviceReadPixels(CiRect& rect, TSGrowableArray<CImVector>& pixels) {
     this->ClampRectToWindow(rect);
 
-    int32_t height = rect.maxY - rect.minY;
-    int32_t width = rect.maxX - rect.minX;
+    int32_t height = rect.Height();
+    int32_t width = rect.Width();
     pixels.SetCount(width * height);
 
     const CRect& window = this->DeviceCurWindow();
@@ -1410,8 +1410,8 @@ void CGxDeviceOpenGl::DeviceReadPixels(CiRect& rect, TSGrowableArray<CImVector>&
 void CGxDeviceOpenGl::DeviceReadDepths(CiRect& rect, TSGrowableArray<float>& depths) {
     this->ClampRectToWindow(rect);
 
-    int32_t width = rect.maxX - rect.minX;
-    int32_t height = rect.maxY - rect.minY;
+    int32_t width = rect.Width();
+    int32_t height = rect.Height();
     depths.SetCount(width * height);
 
     const CRect& window = this->DeviceCurWindow();
@@ -1773,7 +1773,7 @@ void CGxDeviceOpenGl::DeviceCreatePbuffer() {
     attributes[0] = 0;
     attributes[1] = 0;
 
-    this->m_pbuffer = wglCreatePbufferARB(this->m_hdc, pixelFormat, static_cast<int32_t>(window.maxX - window.minX), static_cast<int32_t>(window.maxY - window.minY), attributes);
+    this->m_pbuffer = wglCreatePbufferARB(this->m_hdc, pixelFormat, static_cast<int32_t>(window.Width()), static_cast<int32_t>(window.Height()), attributes);
     this->m_pbufferDC = wglGetPbufferDCARB(this->m_pbuffer);
 
     PIXELFORMATDESCRIPTOR pfd;
@@ -2275,7 +2275,7 @@ LRESULT CALLBACK CGxDeviceOpenGl::WindowProcGl(HWND hwnd, UINT message, WPARAM w
             rect.maxX = sizingRect->right;
             rect.maxY = sizingRect->bottom;
 
-            if (rect.maxX - rect.minX <= 0 || rect.maxY - rect.minY <= 0) {
+            if (rect.Width() <= 0 || rect.Height() <= 0) {
                 return 0;
             }
 
@@ -2363,7 +2363,7 @@ int32_t CGxDeviceOpenGl::DeviceWM(EGxWM wm, uintptr_t param1, uintptr_t param2) 
 
                 const CRect& window = this->DeviceDefWindow();
                 const CRect* rect = reinterpret_cast<const CRect*>(param1);
-                bool grew = window.maxX - window.minX < rect->maxX - rect->minX || window.maxY - window.minY < rect->maxY - rect->minY;
+                bool grew = window.Width() < rect->Width() || window.Height() < rect->Height();
                 this->DeviceSetDefWindow(*rect);
 
                 if (grew) {
@@ -3279,7 +3279,7 @@ void CGxDeviceOpenGl::IStateSyncLights() {
             if (flags & CGxApiLight::FIELD_MASK::FIELD_DIRECTION_OR_POSITION) {
                 if (!modelViewSet) {
                     CGxMatrixStack& view = this->m_xforms[GxXform_View];
-                    this->IXformSetModelView(view.m_mtx[view.m_level]);
+                    this->IXformSetModelView(view.TopConst());
                     modelViewSet = 1;
                 }
 
@@ -3433,7 +3433,7 @@ void CGxDeviceOpenGl::IStateSyncXforms() {
     if (this->m_viewDirty) {
         CGxMatrixStack& world = this->m_xforms[GxXform_World];
         CGxMatrixStack& view = this->m_xforms[GxXform_View];
-        this->IXformSetModelView(world.m_mtx[world.m_level] * view.m_mtx[view.m_level]);
+        this->IXformSetModelView(world.TopConst() * view.TopConst());
         world.m_dirty = 0;
         view.m_dirty = 0;
     }
@@ -3462,7 +3462,7 @@ void CGxDeviceOpenGl::IStateSyncXforms() {
             s_matrix.Identity();
         } else {
             identity = 0;
-            s_matrix = texGen.m_mtx[texGen.m_level] * xform.m_mtx[xform.m_level];
+            s_matrix = texGen.TopConst() * xform.TopConst();
         }
 
         xform.m_dirty = 0;
@@ -3528,7 +3528,7 @@ void CGxDeviceOpenGl::IStateSetContextDefaults() {
 
     CGxMatrixStack& world = this->m_xforms[GxXform_World];
     CGxMatrixStack& view = this->m_xforms[GxXform_View];
-    this->IXformSetModelView(world.m_mtx[world.m_level] * view.m_mtx[view.m_level]);
+    this->IXformSetModelView(world.TopConst() * view.TopConst());
     this->m_viewDirty = 0;
 
     glEnable(GL_COLOR_MATERIAL);
@@ -3599,12 +3599,9 @@ void CGxDeviceOpenGl::ISetTexGen(uint32_t tmu, EGxTexGen texGen) {
 
     if (texGen == GxTexGen_World) {
         CGxMatrixStack& stack = this->m_texGen[tmu];
-        stack.m_dirty = 1;
-        stack.m_flags[stack.m_level] &= ~CGxMatrixStack::F_Identity;
-
-        C44Matrix& matrix = stack.m_mtx[stack.m_level];
+        C44Matrix& matrix = stack.Top();
         CGxMatrixStack& view = this->m_xforms[GxXform_View];
-        this->IXformGLModelView(view.m_mtx[view.m_level], matrix);
+        this->IXformGLModelView(view.TopConst(), matrix);
         matrix = matrix.AffineInverse();
     } else {
         this->m_texGen[tmu].Identity();

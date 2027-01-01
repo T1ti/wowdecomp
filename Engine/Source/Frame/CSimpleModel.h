@@ -88,6 +88,27 @@ class CSimpleModel : public CSimpleFrame {
     virtual float GetHeight();
 
     CSimpleModel(CSimpleFrame* parent);
+    // INLINED
+    float GetFacing() { return this->m_facing; }
+    void SetFacing(float facing) { this->m_facing = facing; }
+    float GetScale() { return this->m_modelScale; }
+    void SetScale(float scale) { this->m_modelScale = scale; }
+    CM2Model* GetModel() { return this->m_model; }
+    void SetFog(int32_t enable) {
+        if (enable) {
+            this->m_flags |= MODEL_FOGGED;
+        } else {
+            this->m_flags &= ~MODEL_FOGGED;
+        }
+    }
+
+    const CImVector& GetFogColor() { return this->m_fogColor; }
+    void SetFogColor(const CImVector& color) { this->m_fogColor = color; }
+    float GetFogNear() { return this->m_fogNear; }
+    float GetFogFar() { return this->m_fogFar; }
+    void SetFogNear(float fogNear) { this->m_fogNear = fogNear; }
+    void SetFogFar(float fogFar) { this->m_fogFar = fogFar; }
+
     int32_t AdvanceTime();
     CM2Scene* GetScene();
     void ReplaceTexture(uint32_t materialID, const char* textureName);

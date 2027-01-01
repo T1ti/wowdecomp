@@ -32,7 +32,7 @@
 // OFFSET: 0x0049E5B0
 static int32_t Script_GetTitleRegion(lua_State* L) {
     CSimpleFrame* frame = static_cast<CSimpleFrame*>(FrameScript_GetObjectThis(L, CSimpleFrame::GetObjectType()));
-    CSimpleTitleRegion* titleRegion = frame->m_titleRegion;
+    CSimpleTitleRegion* titleRegion = frame->GetTitleRegion();
 
     if (!titleRegion) {
         lua_pushnil(L);
@@ -47,7 +47,7 @@ static int32_t Script_GetTitleRegion(lua_State* L) {
 // OFFSET: 0x0049E630
 static int32_t Script_CreateTitleRegion(lua_State* L) {
     CSimpleFrame* frame = static_cast<CSimpleFrame*>(FrameScript_GetObjectThis(L, CSimpleFrame::GetObjectType()));
-    CSimpleTitleRegion* titleRegion = frame->m_titleRegion;
+    CSimpleTitleRegion* titleRegion = frame->GetTitleRegion();
 
     if (titleRegion) {
         titleRegion->MarkFramePointsUnused();
@@ -204,9 +204,9 @@ static int32_t Script_GetBoundsRect(lua_State* L) {
     float scale = 1.0f / frame->m_layoutScale;
     lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * scale * rect.minX));
     lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * scale * rect.minY));
-    float width = rect.maxX - rect.minX;
+    float width = rect.Width();
     lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * scale * width));
-    float height = rect.maxY - rect.minY;
+    float height = rect.Height();
     lua_pushnumber(L, DDCToNDCWidth(CoordinateGetAspectCompensation() * 1024.0f * scale * height));
 
     return 4;
@@ -291,7 +291,7 @@ static int32_t Script_GetChildren(lua_State* L) {
 static int32_t Script_GetFrameStrata(lua_State* L) {
     CSimpleFrame* frame = static_cast<CSimpleFrame*>(FrameScript_GetObjectThis(L, CSimpleFrame::GetObjectType()));
 
-    lua_pushstring(L, FrameStrataToString(static_cast<FRAME_STRATA>(frame->m_strata)));
+    lua_pushstring(L, FrameStrataToString(static_cast<FRAME_STRATA>(frame->GetFrameStrata())));
     return 1;
 }
 
@@ -327,7 +327,7 @@ static int32_t Script_SetFrameStrata(lua_State* L) {
 static int32_t Script_GetFrameLevel(lua_State* L) {
     CSimpleFrame* frame = static_cast<CSimpleFrame*>(FrameScript_GetObjectThis(L, CSimpleFrame::GetObjectType()));
 
-    lua_pushnumber(L, frame->m_level);
+    lua_pushnumber(L, frame->GetFrameLevel());
     return 1;
 }
 
@@ -865,7 +865,7 @@ static int32_t Script_SetAlpha(lua_State* L) {
 static int32_t Script_GetID(lua_State* L) {
     CSimpleFrame* frame = static_cast<CSimpleFrame*>(FrameScript_GetObjectThis(L, CSimpleFrame::GetObjectType()));
 
-    lua_pushnumber(L, frame->m_id);
+    lua_pushnumber(L, frame->GetId());
     return 1;
 }
 
@@ -885,7 +885,7 @@ static int32_t Script_SetID(lua_State* L) {
         return 0;
     }
 
-    frame->m_id = static_cast<int32_t>(lua_tonumber(L, 2));
+    frame->SetId(static_cast<int32_t>(lua_tonumber(L, 2)));
     return 0;
 }
 
@@ -909,7 +909,7 @@ static int32_t Script_SetToplevel(lua_State* L) {
 static int32_t Script_IsToplevel(lua_State* L) {
     CSimpleFrame* frame = static_cast<CSimpleFrame*>(FrameScript_GetObjectThis(L, CSimpleFrame::GetObjectType()));
 
-    if (frame->m_frameFlags & CSimpleFrame::FrameFlags::FRAME_TOPLEVEL) {
+    if (frame->IsToplevel()) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
@@ -995,7 +995,7 @@ static int32_t Script_IsVisible(lua_State* L) {
 static int32_t Script_IsShown(lua_State* L) {
     CSimpleFrame* frame = static_cast<CSimpleFrame*>(FrameScript_GetObjectThis(L, CSimpleFrame::GetObjectType()));
 
-    if (frame->m_isShown) {
+    if (frame->IsShown()) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
@@ -1202,7 +1202,7 @@ static int32_t Script_SetMovable(lua_State* L) {
 static int32_t Script_IsMovable(lua_State* L) {
     CSimpleFrame* frame = static_cast<CSimpleFrame*>(FrameScript_GetObjectThis(L, CSimpleFrame::GetObjectType()));
 
-    if (frame->m_frameFlags & CSimpleFrame::FrameFlags::FRAME_MOVABLE) {
+    if (frame->IsMovable()) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
@@ -1248,7 +1248,7 @@ static int32_t Script_SetResizable(lua_State* L) {
 static int32_t Script_IsResizable(lua_State* L) {
     CSimpleFrame* frame = static_cast<CSimpleFrame*>(FrameScript_GetObjectThis(L, CSimpleFrame::GetObjectType()));
 
-    if (frame->m_frameFlags & CSimpleFrame::FrameFlags::FRAME_RESIZABLE) {
+    if (frame->IsResizable()) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
@@ -1262,12 +1262,12 @@ static int32_t Script_IsResizable(lua_State* L) {
 static int32_t Script_StartMoving(lua_State* L) {
     CSimpleFrame* frame = static_cast<CSimpleFrame*>(FrameScript_GetObjectThis(L, CSimpleFrame::GetObjectType()));
 
-    if (!(frame->m_frameFlags & CSimpleFrame::FrameFlags::FRAME_MOVABLE)) {
+    if (!frame->IsMovable()) {
         luaL_error(L, "Frame %s is not movable", frame->GetDisplayName());
         return 0;
     }
 
-    CSimpleTop* top = frame->m_simpleTop;
+    CSimpleTop* top = frame->GetTop();
     STORM_ASSERT(top);
 
     if (!top->m_moveResizeFrame) {
@@ -1288,7 +1288,7 @@ static int32_t Script_StartMoving(lua_State* L) {
 static int32_t Script_StartSizing(lua_State* L) {
     CSimpleFrame* frame = static_cast<CSimpleFrame*>(FrameScript_GetObjectThis(L, CSimpleFrame::GetObjectType()));
 
-    if (!(frame->m_frameFlags & CSimpleFrame::FrameFlags::FRAME_RESIZABLE)) {
+    if (!frame->IsResizable()) {
         luaL_error(L, "Frame %s is not resizable", frame->GetDisplayName());
         return 0;
     }
@@ -1299,7 +1299,7 @@ static int32_t Script_StartSizing(lua_State* L) {
         StringToFramePoint(lua_tolstring(L, 2, nullptr), point);
     }
 
-    CSimpleTop* top = frame->m_simpleTop;
+    CSimpleTop* top = frame->GetTop();
     STORM_ASSERT(top);
 
     if (!top->m_moveResizeFrame) {
@@ -1319,7 +1319,7 @@ static int32_t Script_StartSizing(lua_State* L) {
 // OFFSET: 0x004A0C20
 static int32_t Script_StopMovingOrSizing(lua_State* L) {
     CSimpleFrame* frame = static_cast<CSimpleFrame*>(FrameScript_GetObjectThis(L, CSimpleFrame::GetObjectType()));
-    CSimpleTop* top = frame->m_simpleTop;
+    CSimpleTop* top = frame->GetTop();
     STORM_ASSERT(top);
 
     if (top->m_moveResizeFrame == frame) {
@@ -1348,7 +1348,7 @@ static int32_t Script_SetUserPlaced(lua_State* L) {
 static int32_t Script_IsUserPlaced(lua_State* L) {
     CSimpleFrame* frame = static_cast<CSimpleFrame*>(FrameScript_GetObjectThis(L, CSimpleFrame::GetObjectType()));
 
-    if (frame->m_frameFlags & CSimpleFrame::FrameFlags::FRAME_USER_PLACED) {
+    if (frame->IsUserPlaced()) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
@@ -1536,7 +1536,7 @@ static int32_t Script_IsJoystickEnabled(lua_State* L) {
 // OFFSET: 0x004A12D0
 static int32_t Script_GetBackdrop(lua_State* L) {
     CSimpleFrame* frame = static_cast<CSimpleFrame*>(FrameScript_GetObjectThis(L, CSimpleFrame::GetObjectType()));
-    CBackdropGenerator* backdrop = frame->m_backdropGenerator;
+    CBackdropGenerator* backdrop = frame->GetBackdrop();
 
     if (!backdrop) {
         return 0;
@@ -1745,7 +1745,7 @@ static int32_t Script_SetBackdrop(lua_State* L) {
 // OFFSET: 0x004A19A0
 static int32_t Script_GetBackdropColor(lua_State* L) {
     CSimpleFrame* frame = static_cast<CSimpleFrame*>(FrameScript_GetObjectThis(L, CSimpleFrame::GetObjectType()));
-    CBackdropGenerator* backdrop = frame->m_backdropGenerator;
+    CBackdropGenerator* backdrop = frame->GetBackdrop();
 
     if (!backdrop) {
         return 0;
@@ -1768,8 +1768,8 @@ static int32_t Script_SetBackdropColor(lua_State* L) {
 
     FrameScript_GetColor(L, 2, color);
 
-    if (frame->m_backdropGenerator) {
-        frame->m_backdropGenerator->SetVertexColor(color);
+    if (frame->GetBackdrop()) {
+        frame->GetBackdrop()->SetVertexColor(color);
     }
 
     return 0;
@@ -1779,7 +1779,7 @@ static int32_t Script_SetBackdropColor(lua_State* L) {
 // OFFSET: 0x004A1AF0
 static int32_t Script_GetBackdropBorderColor(lua_State* L) {
     CSimpleFrame* frame = static_cast<CSimpleFrame*>(FrameScript_GetObjectThis(L, CSimpleFrame::GetObjectType()));
-    CBackdropGenerator* backdrop = frame->m_backdropGenerator;
+    CBackdropGenerator* backdrop = frame->GetBackdrop();
 
     if (!backdrop) {
         return 0;
@@ -1802,8 +1802,8 @@ static int32_t Script_SetBackdropBorderColor(lua_State* L) {
 
     FrameScript_GetColor(L, 2, color);
 
-    if (frame->m_backdropGenerator) {
-        frame->m_backdropGenerator->SetBorderVertexColor(color);
+    if (frame->GetBackdrop()) {
+        frame->GetBackdrop()->SetBorderVertexColor(color);
     }
 
     return 0;

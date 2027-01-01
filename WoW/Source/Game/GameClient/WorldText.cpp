@@ -268,8 +268,8 @@ static void WorldTextSetupOrthoProjection() {
     window.maxX = 0.0f;
     GxCapsWindowSize(window);
 
-    uint32_t width = static_cast<uint32_t>(window.maxX - window.minX);
-    uint32_t height = static_cast<uint32_t>(window.maxY - window.minY);
+    uint32_t width = static_cast<uint32_t>(window.Width());
+    uint32_t height = static_cast<uint32_t>(window.Height());
 
     C44Matrix ortho;
     float h = static_cast<float>(height);
@@ -455,8 +455,8 @@ void WORLDTEXTSTRING::AddIcon() {
     window.maxX = 0.0f;
     GxCapsWindowSize(window);
 
-    float width = window.maxX - window.minX;
-    float height = window.maxY - window.minY;
+    float width = window.Width();
+    float height = window.Height();
 
     SWorldTextIcon* icon = s_worldTextIcons.New();
     icon->m_size = this->halfHeight * height + this->halfHeight * height;

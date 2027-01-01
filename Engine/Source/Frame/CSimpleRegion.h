@@ -47,6 +47,14 @@ class CSimpleRegion : public CScriptRegion {
     CSimpleRegion(CSimpleFrame* frame, uint32_t drawlayer, BOOL show);
     uint8_t GetVertexAlpha();
     void GetVertexColor(CImVector& color);
+    // INLINED
+    void Show() {
+        this->m_shown = 1;
+        this->ShowThis();
+    }
+
+    int32_t IsVisible() { return this->m_visible; }
+
     void Hide();
     void HideThis();
     void NotifyDelayedLoad();

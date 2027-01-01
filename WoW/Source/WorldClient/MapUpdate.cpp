@@ -263,20 +263,20 @@ void CMap::UpdateArea(int32_t addToScene, CMapArea* area, CiRect* chunkRect, int
         CiRect rect;
         rect.minY = chunkRect->minY;
         rect.minX = chunkRect->minX;
-        rect.maxY = chunkRect->minY + ((chunkRect->maxY - chunkRect->minY) >> 1);
-        rect.maxX = chunkRect->minX + ((chunkRect->maxX - chunkRect->minX) >> 1);
+        rect.maxY = chunkRect->minY + (chunkRect->Height() >> 1);
+        rect.maxX = chunkRect->minX + (chunkRect->Width() >> 1);
         CMap::UpdateArea(addToScene, area, &rect, depth + 1);
 
-        rect.minX = ((chunkRect->maxX - chunkRect->minX) >> 1) + chunkRect->minX + 1;
+        rect.minX = (chunkRect->Width() >> 1) + chunkRect->minX + 1;
         rect.maxX = chunkRect->maxX;
         CMap::UpdateArea(addToScene, area, &rect, depth + 1);
 
-        rect.minY = ((chunkRect->maxY - chunkRect->minY) >> 1) + chunkRect->minY + 1;
+        rect.minY = (chunkRect->Height() >> 1) + chunkRect->minY + 1;
         rect.maxY = chunkRect->maxY;
         CMap::UpdateArea(addToScene, area, &rect, depth + 1);
 
         rect.minX = chunkRect->minX;
-        rect.maxX = chunkRect->minX + ((chunkRect->maxX - chunkRect->minX) >> 1);
+        rect.maxX = chunkRect->minX + (chunkRect->Width() >> 1);
         CMap::UpdateArea(addToScene, area, &rect, depth + 1);
     }
 }

@@ -1353,13 +1353,13 @@ bool CGLCD::LoadLCDMap(int32_t screen, XMLNode* node, CStatus* status, int32_t s
     MAPDATA* map = CGLCD::m_mapData.NewNode(TSLIST_LINK_BEFORE, 0, 0);
     map->m_screen = screen;
 
-    for (XMLNode* child = node->m_child; child; child = child->m_next) {
-        if (!SStrCmpI(child->m_name.m_str, "Size", STORM_MAX_STR)) {
+    for (XMLNode* child = node->GetChild(); child; child = child->GetSibling()) {
+        if (!SStrCmpI(child->GetName(), "Size", STORM_MAX_STR)) {
             const char* x = child->GetAttributeByName("x");
             map->m_size.x = x && *x ? SStrToInt(x) : 0;
             const char* y = child->GetAttributeByName("y");
             map->m_size.y = y && *y ? SStrToInt(y) : 0;
-        } else if (!SStrCmpI(child->m_name.m_str, "Offset", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "Offset", STORM_MAX_STR)) {
             const char* x = child->GetAttributeByName("x");
             map->m_offset.x = x && *x ? SStrToInt(x) : 0;
             const char* y = child->GetAttributeByName("y");
@@ -1402,8 +1402,8 @@ bool CGLCD::LoadLCDText(int32_t screen, XMLNode* node, CStatus* status, int32_t 
         SStrCopy(text, "", STORM_MAX_STR);
     }
 
-    for (XMLNode* child = node->m_child; child; child = child->m_next) {
-        if (!SStrCmpI(child->m_name.m_str, "Font", STORM_MAX_STR)) {
+    for (XMLNode* child = node->GetChild(); child; child = child->GetSibling()) {
+        if (!SStrCmpI(child->GetName(), "Font", STORM_MAX_STR)) {
             const char* fontSize = child->GetAttributeByName("Size");
 
             if (!fontSize || !*fontSize) {
@@ -1444,7 +1444,7 @@ bool CGLCD::LoadLCDText(int32_t screen, XMLNode* node, CStatus* status, int32_t 
             if (wrapAttr && *wrapAttr && (*wrapAttr == 't' || *wrapAttr == 'T')) {
                 wrap = true;
             }
-        } else if (!SStrCmpI(child->m_name.m_str, "RelOrigin", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "RelOrigin", STORM_MAX_STR)) {
             const char* relTo = child->GetAttributeByName("RelTo");
             LCDHANDLE* relative = CGLCD::m_handles.Ptr(relTo);
 
@@ -1459,18 +1459,18 @@ bool CGLCD::LoadLCDText(int32_t screen, XMLNode* node, CStatus* status, int32_t 
             int32_t offsetY = y && *y ? SStrToInt(y) : 0;
             originX = relative->m_position.x + offsetX;
             originY = relative->m_position.y + offsetY;
-        } else if (!SStrCmpI(child->m_name.m_str, "Origin", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "Origin", STORM_MAX_STR)) {
             const char* x = child->GetAttributeByName("x");
             originX = x && *x ? SStrToInt(x) : 0;
             const char* y = child->GetAttributeByName("y");
             originY = y && *y ? SStrToInt(y) : 0;
-        } else if (!SStrCmpI(child->m_name.m_str, "Size", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "Size", STORM_MAX_STR)) {
             const char* x = child->GetAttributeByName("x");
             sizeX = x && *x ? SStrToInt(x) : 0;
             const char* y = child->GetAttributeByName("y");
             sizeY = y && *y ? SStrToInt(y) : 0;
         } else {
-            status->Add(STATUS_WARNING, "Unknown attribute type of LCDText: %s", child->m_name.m_str);
+            status->Add(STATUS_WARNING, "Unknown attribute type of LCDText: %s", child->GetName());
         }
     }
 
@@ -1565,13 +1565,13 @@ bool CGLCD::LoadLCDBitmap(int32_t screen, XMLNode* node, CStatus* status) {
         }
     }
 
-    for (XMLNode* child = node->m_child; child; child = child->m_next) {
-        if (!SStrCmpI(child->m_name.m_str, "Origin", STORM_MAX_STR)) {
+    for (XMLNode* child = node->GetChild(); child; child = child->GetSibling()) {
+        if (!SStrCmpI(child->GetName(), "Origin", STORM_MAX_STR)) {
             const char* x = child->GetAttributeByName("x");
             originX = x && *x ? SStrToInt(x) : 0;
             const char* y = child->GetAttributeByName("y");
             originY = y && *y ? SStrToInt(y) : 0;
-        } else if (!SStrCmpI(child->m_name.m_str, "RelOrigin", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "RelOrigin", STORM_MAX_STR)) {
             const char* relTo = child->GetAttributeByName("RelTo");
             LCDHANDLE* relative = CGLCD::m_handles.Ptr(relTo);
 
@@ -1586,12 +1586,12 @@ bool CGLCD::LoadLCDBitmap(int32_t screen, XMLNode* node, CStatus* status) {
             int32_t offsetY = y && *y ? SStrToInt(y) : 0;
             originX = relative->m_position.x + offsetX;
             originY = relative->m_position.y + offsetY;
-        } else if (!SStrCmpI(child->m_name.m_str, "Size", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "Size", STORM_MAX_STR)) {
             const char* x = child->GetAttributeByName("x");
             sizeX = x && *x ? SStrToInt(x) : 0;
             const char* y = child->GetAttributeByName("y");
             sizeY = y && *y ? SStrToInt(y) : 0;
-        } else if (!SStrCmpI(child->m_name.m_str, "TexCoord", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "TexCoord", STORM_MAX_STR)) {
             const char* x = child->GetAttributeByName("x");
 
             if (x && *x) {
@@ -1658,7 +1658,7 @@ bool CGLCD::LoadLCDBitmap(int32_t screen, XMLNode* node, CStatus* status) {
 // VERIFY: 7a2c9599 auto
 // OFFSET: 0x0084CC00
 bool CGLCD::LoadLCDElement(int32_t screen, XMLNode* node, CStatus* status, int32_t subscreen) {
-    const char* name = node->m_name.m_str;
+    const char* name = node->GetName();
 
     if (!name || !*name) {
         return false;
@@ -1683,7 +1683,7 @@ bool CGLCD::LoadLCDElement(int32_t screen, XMLNode* node, CStatus* status, int32
 // VERIFY: e9a1626b auto
 // OFFSET: 0x0084CCC0
 bool CGLCD::LoadGlobals(XMLNode* node, CStatus* status) {
-    for (XMLNode* child = node->m_child; child; child = child->m_next) {
+    for (XMLNode* child = node->GetChild(); child; child = child->GetSibling()) {
         CGLCD::LoadLCDElement(-1, child, status, -1);
     }
 
@@ -1693,7 +1693,7 @@ bool CGLCD::LoadGlobals(XMLNode* node, CStatus* status) {
 // VERIFY: 9385021f manual
 // OFFSET: 0x0084CCF0
 bool CGLCD::GeneratePOIs(XMLNode* node) {
-    for (XMLNode* child = node->m_child; child; child = child->m_next) {
+    for (XMLNode* child = node->GetChild(); child; child = child->GetSibling()) {
         int32_t screen = CGLCD::GetScreenFromName(child->GetAttributeByName("Screen"));
 
         if (screen == -1) {
@@ -1772,8 +1772,8 @@ bool CGLCD::LoadScreen(XMLNode* node, CStatus* status) {
         CGLCD::m_lcd->SetBackground(value | static_cast<uint8_t>(SStrToInt(red)));
     }
 
-    for (XMLNode* child = node->m_child; child; child = child->m_next) {
-        if (SStrCmpI(child->m_name.m_str, "LCDSubscreen", STORM_MAX_STR)) {
+    for (XMLNode* child = node->GetChild(); child; child = child->GetSibling()) {
+        if (SStrCmpI(child->GetName(), "LCDSubscreen", STORM_MAX_STR)) {
             if (!CGLCD::LoadLCDElement(screen, child, status, -1)) {
                 return false;
             }
@@ -1789,7 +1789,7 @@ bool CGLCD::LoadScreen(XMLNode* node, CStatus* status) {
 
         int32_t subscreen = SStrToInt(id);
 
-        for (XMLNode* element = child->m_child; element; element = element->m_next) {
+        for (XMLNode* element = child->GetChild(); element; element = element->GetSibling()) {
             if (!CGLCD::LoadLCDElement(screen, element, status, subscreen)) {
                 return false;
             }
@@ -1825,16 +1825,16 @@ bool CGLCD::LoadLayout() {
         return false;
     }
 
-    for (XMLNode* child = XMLTree_GetRoot(tree)->m_child; child; child = child->m_next) {
-        if (!SStrCmpI(child->m_name.m_str, "Screen", STORM_MAX_STR)) {
+    for (XMLNode* child = XMLTree_GetRoot(tree)->GetChild(); child; child = child->GetSibling()) {
+        if (!SStrCmpI(child->GetName(), "Screen", STORM_MAX_STR)) {
             if (!CGLCD::LoadScreen(child, &status)) {
                 CGLCD::Shutdown();
                 XMLTree_Free(tree);
                 return false;
             }
-        } else if (!SStrCmpI(child->m_name.m_str, "Globals", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "Globals", STORM_MAX_STR)) {
             CGLCD::LoadGlobals(child, &status);
-        } else if (!SStrCmpI(child->m_name.m_str, "POI", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "POI", STORM_MAX_STR)) {
             CGLCD::GeneratePOIs(child);
         } else {
             status.Add(STATUS_ERROR, "Unknown element: %s");

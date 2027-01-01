@@ -68,7 +68,7 @@ static int32_t Script_SetThumbTexture(lua_State* L) {
 static int32_t Script_GetOrientation(lua_State* L) {
     CSimpleSlider* slider = static_cast<CSimpleSlider*>(FrameScript_GetObjectThis(L, CSimpleSlider::GetObjectType()));
 
-    lua_pushstring(L, OrientationToString(slider->m_orientation));
+    lua_pushstring(L, OrientationToString(slider->GetOrientation()));
     return 1;
 }
 
@@ -98,8 +98,8 @@ static int32_t Script_SetOrientation(lua_State* L) {
 static int32_t Script_GetMinMaxValues(lua_State* L) {
     CSimpleSlider* slider = static_cast<CSimpleSlider*>(FrameScript_GetObjectThis(L, CSimpleSlider::GetObjectType()));
 
-    lua_pushnumber(L, slider->m_baseValue);
-    lua_pushnumber(L, slider->m_range + slider->m_baseValue);
+    lua_pushnumber(L, slider->GetMinValue());
+    lua_pushnumber(L, slider->GetMaxValue());
     return 2;
 }
 
@@ -127,7 +127,7 @@ static int32_t Script_SetMinMaxValues(lua_State* L) {
 static int32_t Script_GetValue(lua_State* L) {
     CSimpleSlider* slider = static_cast<CSimpleSlider*>(FrameScript_GetObjectThis(L, CSimpleSlider::GetObjectType()));
 
-    lua_pushnumber(L, slider->m_value);
+    lua_pushnumber(L, slider->GetValue());
     return 1;
 }
 
@@ -150,7 +150,7 @@ static int32_t Script_SetValue(lua_State* L) {
 static int32_t Script_GetValueStep(lua_State* L) {
     CSimpleSlider* slider = static_cast<CSimpleSlider*>(FrameScript_GetObjectThis(L, CSimpleSlider::GetObjectType()));
 
-    lua_pushnumber(L, slider->m_valueStep);
+    lua_pushnumber(L, slider->GetValueStep());
     return 1;
 }
 

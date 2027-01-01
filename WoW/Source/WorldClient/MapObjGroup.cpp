@@ -1764,8 +1764,8 @@ bool CMapObjGroup::GetLiquidTris(const CAaBox& box, uint32_t flags, World::TriDa
     rect &= clip;
 
     int32_t vertSkip = this->liquidVerts.x - rect.maxX + rect.minX - 2;
-    int32_t height = rect.maxY - rect.minY;
-    int32_t width = rect.maxX - rect.minX;
+    int32_t height = rect.Height();
+    int32_t width = rect.Width();
     uint32_t cullSize = (width + 2) * (height + 2);
     int32_t first = rect.minX + rect.minY * this->liquidVerts.x;
 
@@ -1900,8 +1900,8 @@ bool CMapObjGroup::GetLiquidTris(const CFrustum& frustum, uint32_t flags, World:
     rect &= clip;
 
     int32_t vertSkip = this->liquidVerts.x - rect.maxX + rect.minX - 2;
-    int32_t height = rect.maxY - rect.minY;
-    int32_t width = rect.maxX - rect.minX;
+    int32_t height = rect.Height();
+    int32_t width = rect.Width();
     uint32_t cullSize = (width + 2) * (height + 2);
     int32_t first = rect.minX + rect.minY * this->liquidVerts.x;
 

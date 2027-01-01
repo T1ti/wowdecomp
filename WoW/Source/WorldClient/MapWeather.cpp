@@ -2587,7 +2587,7 @@ void Sand::RenderPacketsShader() {
     window.maxY = 0.0f;
     window.maxX = 0.0f;
     GxCapsWindowSize(window);
-    float params[4] = { -0.05f, 1.5f, (window.maxY - window.minY) * 0.0025f, 0.0f };
+    float params[4] = { -0.05f, 1.5f, window.Height() * 0.0025f, 0.0f };
     GxShaderConstantsSet(GxSh_Vertex, 9, params, 1);
     C4Vector fog(DayNight::GetInfo()->fog.color);
     GxShaderConstantsSet(GxSh_Vertex, 0, reinterpret_cast<const float*>(&fog), 1);

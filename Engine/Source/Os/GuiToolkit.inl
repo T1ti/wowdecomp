@@ -954,7 +954,7 @@ CiRect OsGuiGetWindowRect(void* window, int32_t clientOnly) {
 
 // 0.5.3 0x0045A310: rect in the parent's client coordinates.
 void OsGuiSetWindowRect(void* window, const CiRect& rect) {
-    SetWindowPos(static_cast<HWND>(window), nullptr, rect.minX, rect.minY, rect.maxX - rect.minX, rect.maxY - rect.minY,
+    SetWindowPos(static_cast<HWND>(window), nullptr, rect.minX, rect.minY, rect.Width(), rect.Height(),
                  SWP_NOZORDER | SWP_NOACTIVATE);
 }
 
@@ -1747,8 +1747,8 @@ void COsDialog::SetSize(int32_t width, int32_t height) {
 // 0.5.3 0x00454750
 void COsDialog::GetSize(int32_t* width, int32_t* height, int32_t clientOnly) {
     CiRect rect = OsGuiGetWindowRect(this->mHandle, clientOnly);
-    *width = rect.maxX - rect.minX;
-    *height = rect.maxY - rect.minY;
+    *width = rect.Width();
+    *height = rect.Height();
 }
 
 // 0.5.3 0x00454790: -1 leaves that dimension free.
@@ -2680,7 +2680,7 @@ int32_t COsEditBox::DoClipboardAction(int32_t action) {
 // 0.5.3 0x00456140: the drop-down is at most half the screen high.
 COsPopupMenu::COsPopupMenu(COsDialog* dialog, int16_t id) : COsControl(dialog, TYPE_COMBO_BOX, id, 0) {
     CiRect bounds = OsGuiGetScreenBounds();
-    this->mMaxHeight = (bounds.maxY - bounds.minY) / 2 - 20;
+    this->mMaxHeight = bounds.Height() / 2 - 20;
     this->mBaseHeight = 0;
 }
 

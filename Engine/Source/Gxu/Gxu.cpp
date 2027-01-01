@@ -283,8 +283,8 @@ int32_t GxuXformCalc3dScreenCoords(uint32_t count, const C3Vector* points, C3Vec
         }
 
         float invW = 1.0f / t.w;
-        screen[i].x = (t.x * invW * 0.5f + 0.5f) * (rect.maxX - rect.minX) + rect.minX;
-        screen[i].y = (t.y * invW * 0.5f + 0.5f) * (rect.maxY - rect.minY) + rect.maxY;
+        screen[i].x = (t.x * invW * 0.5f + 0.5f) * rect.Width() + rect.minX;
+        screen[i].y = (t.y * invW * 0.5f + 0.5f) * rect.Height() + rect.maxY;
         screen[i].z = (invW * t.z * 0.5f + 0.5f) * maxZ - minZ + minZ;
     }
 

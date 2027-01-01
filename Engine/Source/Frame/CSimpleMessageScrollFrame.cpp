@@ -207,8 +207,7 @@ void CSimpleMessageScrollFrame::RefreshMessages() {
         node.string->SetVertexColor(line->color);
 
         CSimpleFontStringRecord* string = node.string;
-        string->m_shown = 1;
-        string->ShowThis();
+        string->Show();
     }
 
     this->m_hyperlinksDirty = 1;
@@ -465,7 +464,7 @@ void CSimpleMessageScrollFrame::ScrollMessages(int32_t scroll) {
             this->m_atBottom = 0;
         }
 
-        float height = (this->m_messageFrameArea.maxY - this->m_messageFrameArea.minY) / this->m_layoutScale;
+        float height = this->m_messageFrameArea.Height() / this->m_layoutScale;
         int32_t count = this->m_numMessages;
 
         if (this->m_currentScroll != this->m_currentLine) {
@@ -498,7 +497,7 @@ void CSimpleMessageScrollFrame::ScrollMessages(int32_t scroll) {
                     string->SetFrame(this, DRAWLAYER_ARTWORK, 1);
                     string->m_fontableFlags &= ~FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_COLOR_UPDATE;
                     string->SetFontObject(this->m_font);
-                    string->SetWidth((this->m_messageFrameArea.maxX - this->m_messageFrameArea.minX) / this->m_layoutScale);
+                    string->SetWidth(this->m_messageFrameArea.Width() / this->m_layoutScale);
 
                     if (this->m_insertMode == INSERT_AT_BOTTOM) {
                         if (i == 0) {
@@ -525,8 +524,7 @@ void CSimpleMessageScrollFrame::ScrollMessages(int32_t scroll) {
                 }
 
                 if (line->isVisible) {
-                    string->m_shown = 1;
-                    string->ShowThis();
+                    string->Show();
                 } else {
                     string->Hide();
                 }
@@ -686,16 +684,16 @@ void CSimpleMessageScrollFrame::UpdateRect() {
         return;
     }
 
-    float oldWidth = this->m_messageFrameArea.maxX - this->m_messageFrameArea.minX;
-    float oldHeight = this->m_messageFrameArea.maxY - this->m_messageFrameArea.minY;
+    float oldWidth = this->m_messageFrameArea.Width();
+    float oldHeight = this->m_messageFrameArea.Height();
 
     this->m_messageFrameArea.minX = this->m_messageFrameInset.minX * this->m_layoutScale + this->m_rect.minX;
     this->m_messageFrameArea.maxX = this->m_rect.maxX - this->m_messageFrameInset.maxX * this->m_layoutScale;
     this->m_messageFrameArea.minY = this->m_messageFrameInset.minY * this->m_layoutScale + this->m_rect.minY;
     this->m_messageFrameArea.maxY = this->m_rect.maxY - this->m_messageFrameInset.maxY * this->m_layoutScale;
 
-    if (CMath::fnotequalz_(oldWidth, this->m_messageFrameArea.maxX - this->m_messageFrameArea.minX, 0.00001f) || CMath::fnotequalz_(oldHeight, this->m_messageFrameArea.maxY - this->m_messageFrameArea.minY, 0.00001f)) {
-        float width = (this->m_messageFrameArea.maxX - this->m_messageFrameArea.minX) / this->m_layoutScale;
+    if (CMath::fnotequalz_(oldWidth, this->m_messageFrameArea.Width(), 0.00001f) || CMath::fnotequalz_(oldHeight, this->m_messageFrameArea.Height(), 0.00001f)) {
+        float width = this->m_messageFrameArea.Width() / this->m_layoutScale;
 
         for (uint32_t i = 0; i < this->m_displayNodes.Count(); i++) {
             this->m_displayNodes[i].string->SetWidth(width);
@@ -983,8 +981,8 @@ void CSimpleMessageScrollFrame::LoadXML(const XMLNode* node, CStatus* status) {
         this->UpdateRect();
     }
 
-    for (XMLNode* child = node->m_child; child; child = child->m_next) {
-        if (!SStrCmpI(child->m_name.m_str, "FontString", STORM_MAX_STR)) {
+    for (XMLNode* child = node->GetChild(); child; child = child->GetSibling()) {
+        if (!SStrCmpI(child->GetName(), "FontString", STORM_MAX_STR)) {
             if (this->m_font->m_fontObject) {
                 CSimpleFont* fontObject = this->m_font->m_fontObject;
                 status->Add(STATUS_WARNING, "%s: FontString element overriding font %s", this->GetDisplayName(), fontObject->GetName());
@@ -997,7 +995,7 @@ void CSimpleMessageScrollFrame::LoadXML(const XMLNode* node, CStatus* status) {
             if (bytes && *bytes) {
                 this->m_textMaxSize = SStrToInt(bytes);
             }
-        } else if (!SStrCmpI(child->m_name.m_str, "TextInsets", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "TextInsets", STORM_MAX_STR)) {
             float left;
             float right;
             float top;

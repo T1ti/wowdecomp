@@ -232,7 +232,7 @@ void CSimpleScrollFrame::UpdateScrollChildRect(float w, float h) {
     CRect rect = { FLT_MAX, FLT_MAX, 0.0f, 0.0f };
     this->m_scrollChild->GetBoundsRect(rect);
 
-    float rangeX = rect.maxX - rect.minX - w;
+    float rangeX = rect.Width() - w;
 
     if (!(0.0f < rangeX)) {
         rangeX = 0.0f;
@@ -241,7 +241,7 @@ void CSimpleScrollFrame::UpdateScrollChildRect(float w, float h) {
     float scale = 1.0f / this->m_layoutScale;
     this->m_scrollRange.x = rangeX * scale;
 
-    float rangeY = rect.maxY - rect.minY - h;
+    float rangeY = rect.Height() - h;
     this->m_scrollRange.y = (rangeY > 0.0f ? rangeY : 0.0f) * scale;
 
     if (CMath::fnotequal8_(this->m_scrollRange.x, lastRange.x) || CMath::fnotequal8_(this->m_scrollRange.y, lastRange.y)) {
@@ -258,7 +258,7 @@ void CSimpleScrollFrame::OnLayerUpdate(float elapsedSec) {
         CRect rect = { 0.0f, 0.0f, 0.0f, 0.0f };
 
         if (this->GetRect(&rect)) {
-            this->UpdateScrollChildRect(rect.maxX - rect.minX, rect.maxY - rect.minY);
+            this->UpdateScrollChildRect(rect.Width(), rect.Height());
         }
 
         this->m_scrollChildUpdate = 0;
@@ -324,7 +324,7 @@ void CSimpleScrollFrame::RenderScrollChild(void* param) {
     DDCToNDC(viewRect.maxX, viewRect.maxY, &viewRect.maxX, &viewRect.maxY);
 
     if (viewRect.minX < 0.0f) {
-        viewRect.maxX = viewRect.maxX - viewRect.minX;
+        viewRect.maxX = viewRect.Width();
         viewRect.minX = 0.0f;
     }
 
@@ -334,7 +334,7 @@ void CSimpleScrollFrame::RenderScrollChild(void* param) {
     }
 
     if (viewRect.minY < 0.0f) {
-        viewRect.maxY = viewRect.maxY - viewRect.minY;
+        viewRect.maxY = viewRect.Height();
         viewRect.minY = 0.0f;
     }
 
@@ -364,8 +364,8 @@ void CSimpleScrollFrame::LoadXML(const XMLNode* node, CStatus* status) {
         return;
     }
 
-    if (scrollChild->m_child) {
-        CSimpleFrame* child = FrameXML_CreateFrame(scrollChild->m_child, this, status);
+    if (scrollChild->GetChild()) {
+        CSimpleFrame* child = FrameXML_CreateFrame(scrollChild->GetChild(), this, status);
 
         if (child) {
             this->SetScrollChild(child);

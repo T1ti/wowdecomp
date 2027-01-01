@@ -1283,10 +1283,10 @@ void ConsoleScreenInitialize(const char* title) {
     CRect windowSize;
     GxCapsWindowSize(windowSize);
 
-    float width = windowSize.maxX - windowSize.minX;
+    float width = windowSize.Width();
     s_caretpixwidth = width == 0.0f ? 1.0f : 1.0f / width;
 
-    float height = windowSize.maxY - windowSize.minY;
+    float height = windowSize.Height();
     s_caretpixheight = height == 0.0f ? 1.0f : 1.0f / height;
 
     SStrCopy(s_fontName, "Fonts\\ARIALN.ttf", sizeof(s_fontName));

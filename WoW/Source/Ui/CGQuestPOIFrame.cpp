@@ -221,8 +221,8 @@ void CGQuestPOIFrame::UpdateMouseOverPOI(float x, float y) {
     int32_t questId = 0;
     C3Vector point;
     point.z = 0.0f;
-    point.x = (this->m_rect.maxX - this->m_rect.minX) * x + this->m_rect.minX;
-    point.y = (this->m_rect.maxY - this->m_rect.minY) * (1.0f - y) + this->m_rect.minY;
+    point.x = this->m_rect.Width() * x + this->m_rect.minX;
+    point.y = this->m_rect.Height() * (1.0f - y) + this->m_rect.minY;
 
     for (uint32_t i = 0; i < ARRSIZE(this->m_groups); i++) {
         QuestPOIRenderGroup* group = &this->m_groups[i];
@@ -304,7 +304,7 @@ void CGQuestPOIFrame::MergeBlobs(uint32_t index) {
             QuestPOIRenderData* smaller;
             QuestPOIRenderData* larger;
 
-            if ((second->m_bounds.maxX - second->m_bounds.minX) * (second->m_bounds.maxY - second->m_bounds.minY) <= (first->m_bounds.maxX - first->m_bounds.minX) * (first->m_bounds.maxY - first->m_bounds.minY)) {
+            if (second->m_bounds.Width() * second->m_bounds.Height() <= first->m_bounds.Width() * first->m_bounds.Height()) {
                 smaller = second;
                 larger = first;
             } else {
@@ -455,8 +455,8 @@ void CGQuestPOIFrame::BuildBlobRenderData(QuestPOIRenderData* data, CGQuestLog::
         }
 
         C3Vector& vertex = data->m_fillVerts.m_data[i];
-        vertex.x = x * (this->m_rect.maxX - this->m_rect.minX) + this->m_rect.minX;
-        vertex.y = (1.0f - y) * (this->m_rect.maxY - this->m_rect.minY) + this->m_rect.minY;
+        vertex.x = x * this->m_rect.Width() + this->m_rect.minX;
+        vertex.y = (1.0f - y) * this->m_rect.Height() + this->m_rect.minY;
         vertex.z = 1.0f;
         data->m_fillTexCoords.m_data[i] = C2Vector(1.0f, 1.0f);
         center.x += vertex.x;

@@ -254,7 +254,7 @@ void GxXformViewport(float& minX, float& maxX, float& minY, float& maxY, float& 
 // OFFSET: 0x004080E0
 void GxXformView(C44Matrix& matrix) {
     CGxMatrixStack& stack = g_theGxDevicePtr->m_xforms[GxXform_View];
-    matrix = stack.m_mtx[stack.m_level];
+    matrix = stack.TopConst();
 }
 
 // VERIFY: 30d43d0d manual
@@ -264,7 +264,7 @@ void GxXformViewProjNativeTranspose(C44Matrix& matrix) {
     C44Matrix view;
     C44Matrix proj;
 
-    view = device->m_xforms[GxXform_View].m_mtx[device->m_xforms[GxXform_View].m_level];
+    view = device->m_xforms[GxXform_View].TopConst();
     GxXformProjNative(proj);
 
     matrix = (view * proj).Transpose();
@@ -321,30 +321,19 @@ void GxXformPush(EGxXform xf) {
 // VERIFY: 42304661 manual
 // OFFSET: 0x0057C420
 void GxXformPop(EGxXform xf) {
-    CGxMatrixStack& stack = g_theGxDevicePtr->m_xforms[xf];
-    stack.m_dirty = 1;
-
-    if (stack.m_level) {
-        stack.m_level--;
-    }
+    g_theGxDevicePtr->m_xforms[xf].Pop();
 }
 
 // VERIFY: 25db6ccb manual
 // OFFSET: 0x0057C4A0
 void GxXformTranslate(EGxXform xf, const C3Vector& move) {
-    CGxMatrixStack& stack = g_theGxDevicePtr->m_xforms[xf];
-    stack.m_dirty = 1;
-    stack.m_flags[stack.m_level] &= ~CGxMatrixStack::F_Identity;
-    stack.m_mtx[stack.m_level].Translate(move);
+    g_theGxDevicePtr->m_xforms[xf].Top().Translate(move);
 }
 
 // VERIFY: b3c95c9e manual
 // OFFSET: 0x0057C4F0
 void GxXformScale(EGxXform xf, const C3Vector& scale) {
-    CGxMatrixStack& stack = g_theGxDevicePtr->m_xforms[xf];
-    stack.m_dirty = 1;
-    stack.m_flags[stack.m_level] &= ~CGxMatrixStack::F_Identity;
-    stack.m_mtx[stack.m_level].Scale(scale);
+    g_theGxDevicePtr->m_xforms[xf].Top().Scale(scale);
 }
 
 // VERIFY: cd7c4ef1 manual
@@ -559,7 +548,7 @@ void GxXformViewProj(C44Matrix& matrix) {
     C44Matrix view;
     C44Matrix proj;
 
-    view = device->m_xforms[GxXform_View].m_mtx[device->m_xforms[GxXform_View].m_level];
+    view = device->m_xforms[GxXform_View].TopConst();
     proj = device->m_projection;
     matrix = view * proj;
 }
@@ -1004,10 +993,7 @@ void GxLightEnable(uint32_t whichLight, BOOL enable) {
 // VERIFY: 9ee00156 manual
 // OFFSET: 0x0057C450
 void GxXformSet(EGxXform xf, const C44Matrix& matrix) {
-    CGxMatrixStack& stack = g_theGxDevicePtr->m_xforms[xf];
-    stack.m_dirty = 1;
-    stack.m_flags[stack.m_level] &= ~CGxMatrixStack::F_Identity;
-    stack.m_mtx[stack.m_level] = matrix;
+    g_theGxDevicePtr->m_xforms[xf].Top() = matrix;
 }
 
 // VERIFY: 00114247 auto

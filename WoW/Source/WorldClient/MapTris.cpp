@@ -200,7 +200,7 @@ bool CMap::GetTriSubchunk(CMapChunk* chunk, const CiRect* rect, const CAaBox* bo
     int32_t base = TERRAIN_CHUNK_VERTEX_ROW_STRIDE * rect->minY + rect->minX;
     C3Vector* vertices = &CMapChunk::vertexList[base];
     float* height = &chunk->height[base];
-    int32_t rowSkip = TERRAIN_CHUNK_VERTEX_ROW_STRIDE - (rect->maxX - rect->minX + 1);
+    int32_t rowSkip = TERRAIN_CHUNK_VERTEX_ROW_STRIDE - (rect->Width() + 1);
     World::TriData::Batch* batch = nullptr;
     uint16_t* indices = nullptr;
     bool found = false;
@@ -247,7 +247,7 @@ bool CMap::GetTriSubchunk(CMapChunk* chunk, const CiRect* rect, const CAaBox* bo
                         batch->vertices = CMapChunk::vertexList;
                         batch->heights = chunk->height;
                         batch->normalList = nullptr;
-                        indices = World::TriData::AllocIndices(12 * (rect->maxX - rect->minX + 1) * (rect->maxY - rect->minY + 1));
+                        indices = World::TriData::AllocIndices(12 * (rect->Width() + 1) * (rect->Height() + 1));
                         batch->vertexIndices = indices;
                     }
                 }

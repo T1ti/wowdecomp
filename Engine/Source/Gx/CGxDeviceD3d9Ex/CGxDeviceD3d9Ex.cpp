@@ -1512,7 +1512,7 @@ void CGxDeviceD3d9Ex::IStateSyncXforms() {
 
     if (this->m_xforms[GxXform_View].m_dirty) {
         CGxMatrixStack& view = this->m_xforms[GxXform_View];
-        this->m_d3dDevice->SetTransform(D3DTS_VIEW, reinterpret_cast<const D3DMATRIX*>(&view.m_mtx[view.m_level]));
+        this->m_d3dDevice->SetTransform(D3DTS_VIEW, reinterpret_cast<const D3DMATRIX*>(&view.TopConst()));
         view.m_dirty = 0;
     }
 
@@ -1614,12 +1614,12 @@ void CGxDeviceD3d9Ex::ISetTexGen(uint32_t tmu, EGxTexGen texGen) {
 
     if (texGen == GxTexGen_ObjectLinear || texGen == GxTexGen_World) {
         CGxMatrixStack& view = this->m_xforms[GxXform_View];
-        matrix = view.m_mtx[view.m_level];
+        matrix = view.TopConst();
         matrix = matrix.AffineInverse();
 
         if (texGen == GxTexGen_ObjectLinear) {
             CGxMatrixStack& world = this->m_xforms[GxXform_World];
-            matrix = matrix * world.m_mtx[world.m_level].Inverse();
+            matrix = matrix * world.TopConst().Inverse();
         }
     } else if (texGen == GxTexGen_SphereMap) {
         matrix.a0 = 0.5f;
@@ -1632,9 +1632,7 @@ void CGxDeviceD3d9Ex::ISetTexGen(uint32_t tmu, EGxTexGen texGen) {
     }
 
     CGxMatrixStack& stack = this->m_texGen[tmu];
-    stack.m_dirty = 1;
-    stack.m_flags[stack.m_level] &= ~CGxMatrixStack::F_Identity;
-    stack.m_mtx[stack.m_level] = matrix;
+    stack.Top() = matrix;
 }
 
 // VERIFY: 2a15c7ca manual
@@ -2072,7 +2070,7 @@ void CGxDeviceD3d9Ex::IXformSetWorld() {
     CGxMatrixStack& world = this->m_xforms[GxXform_World];
 
     if (!s_isIdent || !(world.m_flags[world.m_level] & CGxMatrixStack::F_Identity)) {
-        this->m_d3dDevice->SetTransform(D3DTS_WORLD, reinterpret_cast<const D3DMATRIX*>(&world.m_mtx[world.m_level]));
+        this->m_d3dDevice->SetTransform(D3DTS_WORLD, reinterpret_cast<const D3DMATRIX*>(&world.TopConst()));
     }
 
     int32_t isIdent = world.m_flags[world.m_level] & CGxMatrixStack::F_Identity;
@@ -2091,16 +2089,16 @@ void CGxDeviceD3d9Ex::IXformSetTex(uint32_t tmu) {
     switch (g_theGxDevicePtr->m_appRenderStates[GxRs_TextureShader0 + tmu].mValue.m_data.i[0]) {
         case GxTS_PassThru:
             if (texGen.m_flags[texGen.m_level] & CGxMatrixStack::F_Identity) {
-                this->m_d3dDevice->SetTransform(state, reinterpret_cast<const D3DMATRIX*>(&texGen.m_mtx[texGen.m_level]));
+                this->m_d3dDevice->SetTransform(state, reinterpret_cast<const D3DMATRIX*>(&texGen.TopConst()));
             } else {
-                this->m_d3dDevice->SetTransform(state, reinterpret_cast<const D3DMATRIX*>(&texGen.m_mtx[texGen.m_level]));
+                this->m_d3dDevice->SetTransform(state, reinterpret_cast<const D3DMATRIX*>(&texGen.TopConst()));
                 flags = D3DTTFF_COUNT3;
             }
 
             break;
 
         case GxTS_Affine: {
-            C44Matrix product = texGen.m_mtx[texGen.m_level] * xform.m_mtx[xform.m_level];
+            C44Matrix product = texGen.TopConst() * xform.TopConst();
             C44Matrix matrix = product;
 
             if (this->m_appRenderStates[GxRs_TexGen0 + tmu].mValue.m_data.i[0]) {
@@ -2116,7 +2114,7 @@ void CGxDeviceD3d9Ex::IXformSetTex(uint32_t tmu) {
         }
 
         case GxTS_Proj: {
-            C44Matrix matrix = texGen.m_mtx[texGen.m_level] * xform.m_mtx[xform.m_level];
+            C44Matrix matrix = texGen.TopConst() * xform.TopConst();
             this->m_d3dDevice->SetTransform(state, reinterpret_cast<const D3DMATRIX*>(&matrix));
             flags = D3DTTFF_COUNT3 | D3DTTFF_PROJECTED;
             break;
@@ -3370,7 +3368,7 @@ LRESULT CALLBACK CGxDeviceD3d9Ex::WindowProcD3d(HWND hwnd, UINT message, WPARAM 
             rect.maxX = sizingRect->right;
             rect.maxY = sizingRect->bottom;
 
-            if (rect.maxX - rect.minX <= 0 || rect.maxY - rect.minY <= 0) {
+            if (rect.Width() <= 0 || rect.Height() <= 0) {
                 return 0;
             }
 
@@ -3519,7 +3517,7 @@ void CGxDeviceD3d9Ex::ICreateReadbackSurface() {
         format = s_GxFormatToD3dFormat[this->m_format.colorFormat];
     }
 
-    this->m_d3dDevice->CreateRenderTarget(static_cast<UINT>(window.maxX - window.minX), static_cast<UINT>(window.maxY - window.minY), format, D3DMULTISAMPLE_NONE, 0, TRUE, &this->m_surface3B44, nullptr);
+    this->m_d3dDevice->CreateRenderTarget(static_cast<UINT>(window.Width()), static_cast<UINT>(window.Height()), format, D3DMULTISAMPLE_NONE, 0, TRUE, &this->m_surface3B44, nullptr);
 }
 
 // VERIFY: fe072290 manual
@@ -3657,8 +3655,8 @@ CGxDeviceD3d9Ex::~CGxDeviceD3d9Ex() {
 void CGxDeviceD3d9Ex::DeviceReadPixels(CiRect& rect, TSGrowableArray<CImVector>& pixels) {
     this->ClampRectToWindow(rect);
 
-    uint32_t height = rect.maxY - rect.minY;
-    uint32_t width = rect.maxX - rect.minX;
+    uint32_t height = rect.Height();
+    uint32_t width = rect.Width();
     uint32_t count = width * height;
     pixels.SetCount(count);
 
@@ -3774,7 +3772,7 @@ int32_t CGxDeviceD3d9Ex::ICheckDepthStencilFormat(D3DFORMAT format) {
 void CGxDeviceD3d9Ex::DeviceReadDepths(CiRect& rect, TSGrowableArray<float>& depths) {
     this->ClampRectToWindow(rect);
 
-    uint32_t count = (rect.maxY - rect.minY) * (rect.maxX - rect.minX);
+    uint32_t count = rect.Height() * rect.Width();
     depths.SetCount(count);
     memset(depths.Ptr(), 0, sizeof(float) * count);
 }

@@ -701,8 +701,7 @@ void CSimpleButton::SetStateTexture(CSimpleButtonState state, CSimpleTexture* te
 
     if (texture && state == this->m_state) {
         this->m_activeTexture = texture;
-        texture->m_shown = 1;
-        texture->ShowThis();
+        texture->Show();
     }
 }
 
@@ -916,8 +915,7 @@ void CSimpleButton::SetButtonState(CSimpleButtonState state, int32_t stateLocked
 
     if (this->m_stateTextures[state]) {
         this->m_activeTexture = this->m_stateTextures[state];
-        this->m_activeTexture->m_shown = 1;
-        this->m_activeTexture->ShowThis();
+        this->m_activeTexture->Show();
     }
 
     this->UpdateTextState(state);
@@ -931,19 +929,19 @@ void CSimpleButton::LoadXML(const XMLNode* node, CStatus* status) {
 
     CSimpleFontString* fontString = nullptr;
 
-    for (XMLNode* child = node->m_child; child; child = child->m_next) {
-        if (!SStrCmpI(child->m_name.m_str, "NormalTexture", STORM_MAX_STR)) {
+    for (XMLNode* child = node->GetChild(); child; child = child->GetSibling()) {
+        if (!SStrCmpI(child->GetName(), "NormalTexture", STORM_MAX_STR)) {
             this->SetStateTexture(BUTTONSTATE_NORMAL, LoadXML_Texture(child, this, status));
-        } else if (!SStrCmpI(child->m_name.m_str, "PushedTexture", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "PushedTexture", STORM_MAX_STR)) {
             this->SetStateTexture(BUTTONSTATE_PUSHED, LoadXML_Texture(child, this, status));
-        } else if (!SStrCmpI(child->m_name.m_str, "DisabledTexture", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "DisabledTexture", STORM_MAX_STR)) {
             this->SetStateTexture(BUTTONSTATE_DISABLED, LoadXML_Texture(child, this, status));
-        } else if (!SStrCmpI(child->m_name.m_str, "HighlightTexture", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "HighlightTexture", STORM_MAX_STR)) {
             CSimpleTexture* texture = LoadXML_Texture(child, this, status);
-            this->SetHighlight(texture, texture->m_alphaMode);
-        } else if (!SStrCmpI(child->m_name.m_str, "ButtonText", STORM_MAX_STR)) {
+            this->SetHighlight(texture, texture->GetAlphaMode());
+        } else if (!SStrCmpI(child->GetName(), "ButtonText", STORM_MAX_STR)) {
             fontString = LoadXML_String(child, this, status);
-        } else if (!SStrCmpI(child->m_name.m_str, "NormalFont", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "NormalFont", STORM_MAX_STR)) {
             const char* style = child->GetAttributeByName("style");
 
             if (style && *style) {
@@ -953,7 +951,7 @@ void CSimpleButton::LoadXML(const XMLNode* node, CStatus* status) {
                     status->Add(STATUS_WARNING, "Couldn't find NORMAL font: %s", style);
                 }
             }
-        } else if (!SStrCmpI(child->m_name.m_str, "DisabledFont", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "DisabledFont", STORM_MAX_STR)) {
             const char* style = child->GetAttributeByName("style");
 
             if (style && *style) {
@@ -963,7 +961,7 @@ void CSimpleButton::LoadXML(const XMLNode* node, CStatus* status) {
                     status->Add(STATUS_WARNING, "Couldn't find DISABLED font: %s", style);
                 }
             }
-        } else if (!SStrCmpI(child->m_name.m_str, "HighlightFont", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "HighlightFont", STORM_MAX_STR)) {
             const char* style = child->GetAttributeByName("style");
 
             if (style && *style) {
@@ -973,19 +971,19 @@ void CSimpleButton::LoadXML(const XMLNode* node, CStatus* status) {
                     status->Add(STATUS_WARNING, "Couldn't find HIGHLIGHT font: %s", style);
                 }
             }
-        } else if (!SStrCmpI(child->m_name.m_str, "NormalColor", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "NormalColor", STORM_MAX_STR)) {
             CImVector color;
             LoadXML_Color(child, color, status);
             this->SetNormalFontColor(color);
-        } else if (!SStrCmpI(child->m_name.m_str, "DisabledColor", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "DisabledColor", STORM_MAX_STR)) {
             CImVector color;
             LoadXML_Color(child, color, status);
             this->SetNormalFontColor(color);
-        } else if (!SStrCmpI(child->m_name.m_str, "HighlightColor", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "HighlightColor", STORM_MAX_STR)) {
             CImVector color;
             LoadXML_Color(child, color, status);
             this->SetNormalFontColor(color);
-        } else if (!SStrCmpI(child->m_name.m_str, "PushedTextOffset", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "PushedTextOffset", STORM_MAX_STR)) {
             float x;
             float y;
 

@@ -220,7 +220,7 @@ const char* CKBPage::_GetBodyString(XMLNode* node) const {
         return nullptr;
     }
 
-    return node->m_body;
+    return node->GetBody();
 }
 
 // VERIFY: c12a4731 auto
@@ -283,7 +283,7 @@ const char* CKBPage::_GetBodyString(const char* element, const char* child) cons
     }
 
     node = node->GetChildByName(child);
-    return node ? node->m_body : nullptr;
+    return node ? node->GetBody() : nullptr;
 }
 
 // VERIFY: 58d9c09c manual
@@ -307,7 +307,7 @@ XMLNode* CKBSetup::GetLanguage(int32_t index) {
             XMLNode* languages = root->GetChildByName("Languages");
 
             if (languages) {
-                this->m_languages.m_node = languages->m_child;
+                this->m_languages.m_node = languages->GetChild();
                 this->m_languages.m_index = 0;
             }
         }
@@ -331,7 +331,7 @@ XMLNode* CKBSetup::GetCategoryNode(int32_t index) {
             XMLNode* categories = root->GetChildByName("Categories");
 
             if (categories) {
-                this->m_categories.m_node = categories->m_child;
+                this->m_categories.m_node = categories->GetChild();
                 this->m_categories.m_index = 0;
             }
         }
@@ -355,7 +355,7 @@ XMLNode* CKBSetup::GetArticleHeader(int32_t index) {
             XMLNode* headers = root->GetChildByName("ArticleHeaders");
 
             if (headers) {
-                this->m_articleHeaders.m_node = headers->m_child;
+                this->m_articleHeaders.m_node = headers->GetChild();
                 this->m_articleHeaders.m_index = 0;
             }
         }
@@ -375,13 +375,13 @@ void CKBSetup::_ComputeCachedData() {
         XMLNode* languages = root->GetChildByName("Languages");
 
         if (languages) {
-            node = languages->m_child;
+            node = languages->GetChild();
             this->m_articleHeaders.m_node = node;
             this->m_articleHeaders.m_index = 0;
         }
     }
 
-    for (this->m_numLanguages = 0; node; node = node->m_next) {
+    for (this->m_numLanguages = 0; node; node = node->GetSibling()) {
         this->m_numLanguages++;
     }
 
@@ -391,13 +391,13 @@ void CKBSetup::_ComputeCachedData() {
         XMLNode* categories = root->GetChildByName("Categories");
 
         if (categories) {
-            node = categories->m_child;
+            node = categories->GetChild();
             this->m_articleHeaders.m_node = node;
             this->m_articleHeaders.m_index = 0;
         }
     }
 
-    for (this->m_numCategories = 0; node; node = node->m_next) {
+    for (this->m_numCategories = 0; node; node = node->GetSibling()) {
         this->m_numCategories++;
     }
 
@@ -408,13 +408,13 @@ void CKBSetup::_ComputeCachedData() {
         XMLNode* headers = root->GetChildByName("ArticleHeaders");
 
         if (headers) {
-            node = headers->m_child;
+            node = headers->GetChild();
             this->m_articleHeaders.m_node = node;
             this->m_articleHeaders.m_index = 0;
         }
     }
 
-    for (this->m_numArticleHeaders = 0; node; node = node->m_next) {
+    for (this->m_numArticleHeaders = 0; node; node = node->GetSibling()) {
         this->m_numArticleHeaders++;
     }
 }
@@ -442,7 +442,7 @@ void CKBSetup::GetCategory(int32_t category) {
         return;
     }
 
-    XMLNode* child = subCategories->m_child;
+    XMLNode* child = subCategories->GetChild();
 
     if (!child) {
         return;
@@ -453,7 +453,7 @@ void CKBSetup::GetCategory(int32_t category) {
 
     do {
         this->m_numSubCategories++;
-        child = child->m_next;
+        child = child->GetSibling();
     } while (child);
 }
 
@@ -1031,7 +1031,7 @@ XMLNode* CKBQuery::GetArticleHeader(int32_t index) {
             XMLNode* headers = root->GetChildByName("ArticleHeaders");
 
             if (headers) {
-                this->m_articleHeaders.m_node = headers->m_child;
+                this->m_articleHeaders.m_node = headers->GetChild();
                 this->m_articleHeaders.m_index = 0;
             }
         }
@@ -1050,13 +1050,13 @@ void CKBQuery::_ComputeCachedData() {
         node = node->GetChildByName("ArticleHeaders");
 
         if (node) {
-            node = node->m_child;
+            node = node->GetChild();
             this->m_articleHeaders.m_node = node;
             this->m_articleHeaders.m_index = 0;
         }
     }
 
-    for (this->m_numArticleHeaders = 0; node; node = node->m_next) {
+    for (this->m_numArticleHeaders = 0; node; node = node->GetSibling()) {
         this->m_numArticleHeaders++;
     }
 }
@@ -1231,7 +1231,7 @@ void CKBIterator::GoToFirst() {
     }
 
     XMLNode* parent = this->m_node->m_parent;
-    this->m_node = parent ? parent->m_child : nullptr;
+    this->m_node = parent ? parent->GetChild() : nullptr;
     this->m_index = 0;
 }
 
@@ -1242,7 +1242,7 @@ void CKBIterator::GoToNext() {
         return;
     }
 
-    XMLNode* next = this->m_node->m_next;
+    XMLNode* next = this->m_node->GetSibling();
     this->m_index++;
     this->m_node = next;
 }
@@ -1258,7 +1258,7 @@ void CKBIterator::GoTo(int32_t index) {
 
     if (this->m_index == index - 1) {
         this->m_index++;
-        this->m_node = node->m_next;
+        this->m_node = node->GetSibling();
         return;
     }
 
@@ -1282,7 +1282,7 @@ void CKBIterator::GoTo(int32_t index) {
             break;
         }
 
-        node = node->m_next;
+        node = node->GetSibling();
         this->m_index++;
     }
 
@@ -1296,7 +1296,7 @@ void CKBIterator::GoToFirstChild() {
         return;
     }
 
-    this->m_node = this->m_node->m_child;
+    this->m_node = this->m_node->GetChild();
     this->m_index = 0;
 }
 
@@ -1307,14 +1307,14 @@ void CKBIterator::GoToChild(const char* name) {
         return;
     }
 
-    XMLNode* child = this->m_node->m_child;
+    XMLNode* child = this->m_node->GetChild();
 
     for (this->m_index = 0; child; this->m_index++) {
-        if (!SStrCmpI(child->m_name.m_str, name, STORM_MAX_STR)) {
+        if (!SStrCmpI(child->GetName(), name, STORM_MAX_STR)) {
             break;
         }
 
-        child = child->m_next;
+        child = child->GetSibling();
     }
 
     this->m_node = child;

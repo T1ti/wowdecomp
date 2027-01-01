@@ -284,8 +284,8 @@ void CGWorldFrame::AddObjectToHitTestList(CModelRecord* record, uint32_t flags) 
 // VERIFY: 611dc17c manual
 // OFFSET: 0x004F6450
 int32_t CGWorldFrame::GetLineSegment(float mouseX, float mouseY, C3Vector* a, C3Vector* b) {
-    float x = (mouseX - this->m_viewportDDC.minX) / (this->m_viewportDDC.maxX - this->m_viewportDDC.minX);
-    float y = (mouseY - this->m_viewportDDC.minY) / (this->m_viewportDDC.maxY - this->m_viewportDDC.minY);
+    float x = (mouseX - this->m_viewportDDC.minX) / this->m_viewportDDC.Width();
+    float y = (mouseY - this->m_viewportDDC.minY) / this->m_viewportDDC.Height();
 
     if (x < 0.0f || y < 0.0f || x > 1.0f || y > 1.0f) {
         return 0;
@@ -428,7 +428,7 @@ bool CGWorldFrame::GetScreenCoordinates(const C3Vector& world, C3Vector* screen,
 
     float ddcX;
     float ddcY;
-    NDCToDDC(ndcX * (this->m_viewportNDC.maxX - this->m_viewportNDC.minX), ndcY * (this->m_viewportNDC.maxY - this->m_viewportNDC.minY), &ddcX, &ddcY);
+    NDCToDDC(ndcX * this->m_viewportNDC.Width(), ndcY * this->m_viewportNDC.Height(), &ddcX, &ddcY);
 
     if (this->m_rect.minX < 0.0f) {
         ddcX -= this->m_rect.minX;
@@ -441,8 +441,8 @@ bool CGWorldFrame::GetScreenCoordinates(const C3Vector& world, C3Vector* screen,
     screen->x = ddcX;
     screen->y = ddcY;
 
-    float width = this->m_rect.maxX - this->m_rect.minX;
-    float height = this->m_rect.maxY - this->m_rect.minY;
+    float width = this->m_rect.Width();
+    float height = this->m_rect.Height();
 
     if (!result) {
         return ddcX >= 0.0f && width >= ddcX && ddcY >= 0.0f && height >= ddcY;
@@ -1688,7 +1688,7 @@ void CGWorldFrame::OnWorldRender() {
     CRect window = { 0.0f, 0.0f, 0.0f, 0.0f };
     GxCapsWindowSize(window);
 
-    if (0.0f == window.maxY - window.minY || window.maxX - window.minX == 0.0f) {
+    if (0.0f == window.Height() || window.Width() == 0.0f) {
         return;
     }
 

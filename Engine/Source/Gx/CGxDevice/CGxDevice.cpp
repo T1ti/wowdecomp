@@ -421,7 +421,7 @@ void CGxDevice::ITexMarkAsUpdated(CGxTex* texId) {
 #ifdef WOWDECOMP_DEBUG_FEATURES
         // Debug feature: the 0.5.3 performance counters (GxPerf.h).
         GxPerfAdd(GxPerf_TexUploads, 1);
-        GxPerfAdd(GxPerf_TexUploadBytes, this->ITexBitsSize(texId, texId->m_updateRect.maxX - texId->m_updateRect.minX, texId->m_updateRect.maxY - texId->m_updateRect.minY));
+        GxPerfAdd(GxPerf_TexUploadBytes, this->ITexBitsSize(texId, texId->m_updateRect.Width(), texId->m_updateRect.Height()));
 #endif
         texId->m_updateRect.minY = texId->m_height;
         texId->m_updateRect.minX = texId->m_width;
@@ -716,16 +716,7 @@ void CGxDevice::XformSetProjection(const C44Matrix& matrix) {
 // VERIFY: 1e7393f5 manual
 // OFFSET: 0x0057C3A0
 void CGxDevice::XformPush(EGxXform xf) {
-    CGxMatrixStack& stack = this->m_xforms[xf];
-    stack.m_level++;
-
-    if (stack.m_level >= 3) {
-        stack.m_level = 3;
-    }
-
-    stack.m_mtx[stack.m_level] = stack.m_mtx[stack.m_level - 1];
-    stack.m_flags[stack.m_level] = stack.m_flags[stack.m_level - 1];
-    stack.m_dirty = 1;
+    this->m_xforms[xf].Push();
 }
 
 // VERIFY: a5c0394a auto
@@ -781,10 +772,7 @@ CGxCaps& CGxDevice::Caps() {
 void CGxDevice::XformPushAndSet(EGxXform xf, const C44Matrix& matrix) {
     this->XformPush(xf);
 
-    CGxMatrixStack& stack = this->m_xforms[xf];
-    stack.m_dirty = 1;
-    stack.m_flags[stack.m_level] &= ~CGxMatrixStack::F_Identity;
-    stack.m_mtx[stack.m_level] = matrix;
+    this->m_xforms[xf].Top() = matrix;
 }
 
 // VERIFY: d13c8956 manual
@@ -1035,7 +1023,7 @@ void CGxDevice::CursorSetDepth(float depth) {
 // VERIFY: c79f0867 manual
 // OFFSET: 0x00683EA0
 void CGxDevice::ClampRectLeft(CiRect& windowRect) {
-    if (windowRect.maxX - windowRect.minX - s_clientAdjust.x < kWinMinSize.x) {
+    if (windowRect.Width() - s_clientAdjust.x < kWinMinSize.x) {
         windowRect.minX = windowRect.maxX - s_clientAdjust.x - kWinMinSize.x;
     }
 }
@@ -1043,7 +1031,7 @@ void CGxDevice::ClampRectLeft(CiRect& windowRect) {
 // VERIFY: c52fe6ce auto
 // OFFSET: 0x00683ED0
 void CGxDevice::ClampRectRight(CiRect& windowRect) {
-    if (windowRect.maxX - windowRect.minX - s_clientAdjust.x < kWinMinSize.x) {
+    if (windowRect.Width() - s_clientAdjust.x < kWinMinSize.x) {
         windowRect.maxX = kWinMinSize.x + s_clientAdjust.x + windowRect.minX;
     }
 }
@@ -1051,7 +1039,7 @@ void CGxDevice::ClampRectRight(CiRect& windowRect) {
 // VERIFY: 641be1e3 manual
 // OFFSET: 0x00683F00
 void CGxDevice::ClampRectTop(CiRect& windowRect) {
-    if (windowRect.maxY - windowRect.minY - s_clientAdjust.y < kWinMinSize.y) {
+    if (windowRect.Height() - s_clientAdjust.y < kWinMinSize.y) {
         windowRect.minY = windowRect.maxY - s_clientAdjust.y - kWinMinSize.y;
     }
 }
@@ -1059,7 +1047,7 @@ void CGxDevice::ClampRectTop(CiRect& windowRect) {
 // VERIFY: 4d3cc8da auto
 // OFFSET: 0x00683F30
 void CGxDevice::ClampRectBottom(CiRect& windowRect) {
-    if (windowRect.maxY - windowRect.minY - s_clientAdjust.y < kWinMinSize.y) {
+    if (windowRect.Height() - s_clientAdjust.y < kWinMinSize.y) {
         windowRect.maxY = kWinMinSize.y + s_clientAdjust.y + windowRect.minY;
     }
 }
@@ -1545,9 +1533,7 @@ void CGxDevice::IRsInit() {
 // OFFSET: 0x00689050
 void CGxDevice::XformSetView(const C44Matrix& matrix) {
     CGxMatrixStack& stack = this->m_xforms[GxXform_View];
-    stack.m_dirty = 1;
-    stack.m_flags[stack.m_level] &= ~CGxMatrixStack::F_Identity;
-    stack.m_mtx[stack.m_level] = matrix;
+    stack.Top() = matrix;
 
     for (uint32_t i = 0; i < 8; i++) {
         int32_t texGen = this->m_appRenderStates[GxRs_TexGen0 + i].mValue.m_data.i[0];
@@ -1592,7 +1578,7 @@ void CGxDevice::ClampRectToWindow(CiRect& rect) {
 // OFFSET: 0x00683D60
 void CGxDevice::ClampRectTopByAspect(CiRect& windowRect) {
     if (kWinAspect != 0.0f) {
-        windowRect.minY = windowRect.maxY - static_cast<int32_t>(static_cast<float>(windowRect.maxX - windowRect.minX - s_clientAdjust.x) / kWinAspect + 0.5f + s_clientAdjust.y);
+        windowRect.minY = windowRect.maxY - static_cast<int32_t>(static_cast<float>(windowRect.Width() - s_clientAdjust.x) / kWinAspect + 0.5f + s_clientAdjust.y);
     }
 }
 
@@ -1600,7 +1586,7 @@ void CGxDevice::ClampRectTopByAspect(CiRect& windowRect) {
 // OFFSET: 0x00683DB0
 void CGxDevice::ClampRectBottomByAspect(CiRect& windowRect) {
     if (kWinAspect != 0.0f) {
-        windowRect.maxY = windowRect.minY + static_cast<int32_t>(static_cast<float>(windowRect.maxX - windowRect.minX - s_clientAdjust.x) / kWinAspect + 0.5f + s_clientAdjust.y);
+        windowRect.maxY = windowRect.minY + static_cast<int32_t>(static_cast<float>(windowRect.Width() - s_clientAdjust.x) / kWinAspect + 0.5f + s_clientAdjust.y);
     }
 }
 
@@ -1608,7 +1594,7 @@ void CGxDevice::ClampRectBottomByAspect(CiRect& windowRect) {
 // OFFSET: 0x00683E00
 void CGxDevice::ClampRectLeftByAspect(CiRect& windowRect) {
     if (kWinAspect != 0.0f) {
-        windowRect.minX = windowRect.maxX - static_cast<int32_t>(kWinAspect * static_cast<float>(windowRect.maxY - windowRect.minY - s_clientAdjust.y) + 0.5f + s_clientAdjust.x);
+        windowRect.minX = windowRect.maxX - static_cast<int32_t>(kWinAspect * static_cast<float>(windowRect.Height() - s_clientAdjust.y) + 0.5f + s_clientAdjust.x);
     }
 }
 
@@ -1616,7 +1602,7 @@ void CGxDevice::ClampRectLeftByAspect(CiRect& windowRect) {
 // OFFSET: 0x00683E50
 void CGxDevice::ClampRectRightByAspect(CiRect& windowRect) {
     if (kWinAspect != 0.0f) {
-        windowRect.maxX = windowRect.minX + static_cast<int32_t>(kWinAspect * static_cast<float>(windowRect.maxY - windowRect.minY - s_clientAdjust.y) + 0.5f + s_clientAdjust.x);
+        windowRect.maxX = windowRect.minX + static_cast<int32_t>(kWinAspect * static_cast<float>(windowRect.Height() - s_clientAdjust.y) + 0.5f + s_clientAdjust.x);
     }
 }
 

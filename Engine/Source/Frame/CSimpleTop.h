@@ -63,7 +63,7 @@ class CSimpleTop : public CLayoutFrame {
     static CSimpleTop* s_instance;
 
     static CSimpleTop* GetInstance();
-    static uint32_t GetEventTime() { return s_eventTime; } // (inferred)
+    static uint32_t GetLastEventTime() { return s_eventTime; }
     static int32_t OnFocusChanged(const void* data, void* param);
     static float RoundToPixelHeight(float ddcHeight);
     static float RoundToPixelWidth(float ddcWidth);

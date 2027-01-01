@@ -67,7 +67,7 @@ int32_t CFrameStrataNode::BuildBatches() {
             batch->Clear();
 
             for (CSimpleFrame* frame = this->frames.Head(); frame; frame = this->frames.Next(frame)) {
-                if (!(frame->m_frameFlags & CSimpleFrame::FrameFlags::FRAME_BEING_SCROLLED)) {
+                if (!frame->IsBeingScrolled()) {
                     frame->OnFrameRender(batch, layer);
                     STORM_ASSERT(frames.IsLinked(frame));
                 }
@@ -126,16 +126,16 @@ void CSimpleTop::StopMoveOrResizeFrame() {
 // VERIFY: eccae11a auto
 // OFFSET: 0x00493C10
 void CSimpleTop::NotifyFrameLayerChanged(CSimpleFrame* frame, uint32_t layer) {
-    CFrameStrata* strata = this->m_strata[frame->m_strata];
-    strata->levels[frame->m_level]->batchDirty |= 1 << layer;
+    CFrameStrata* strata = this->m_strata[frame->GetFrameStrata()];
+    strata->levels[frame->GetFrameLevel()]->batchDirty |= 1 << layer;
     strata->batchDirty = 1;
 }
 
 // VERIFY: 6bdea284 auto
 // OFFSET: 0x00493C50
 void CSimpleTop::NotifyFrameDelayedLoad(CSimpleFrame* frame) {
-    CFrameStrata* strata = this->m_strata[frame->m_strata];
-    strata->levels[frame->m_level]->batchDirty |= BATCH_DIRTY_DELAYED_LOAD;
+    CFrameStrata* strata = this->m_strata[frame->GetFrameStrata()];
+    strata->levels[frame->GetFrameLevel()]->batchDirty |= BATCH_DIRTY_DELAYED_LOAD;
     strata->batchDirty = 1;
 }
 
@@ -172,7 +172,7 @@ float CSimpleTop::RoundToPixelWidth(float ddcWidth) {
     CRect windowRect = { 0.0f, 0.0f, 0.0f, 0.0f };
     GxCapsWindowSizeInScreenCoords(windowRect);
 
-    float windowWidth = windowRect.maxX - windowRect.minX;
+    float windowWidth = windowRect.Width();
 
     if (CMath::fequal_(windowWidth, 0.0f)) {
         return ddcWidth;
@@ -193,7 +193,7 @@ float CSimpleTop::RoundToPixelHeight(float ddcHeight) {
     CRect windowRect = { 0.0f, 0.0f, 0.0f, 0.0f };
     GxCapsWindowSizeInScreenCoords(windowRect);
 
-    float windowHeight = windowRect.maxY - windowRect.minY;
+    float windowHeight = windowRect.Height();
 
     if (CMath::fequal_(windowHeight, 0.0f)) {
         return ddcHeight;
@@ -213,10 +213,10 @@ void CSimpleTop::HideFrame(CSimpleFrame* frame, BOOL reregister) {
 
     frame->UnregisterForEvents(reregister);
 
-    CFrameStrata* strata = this->m_strata[frame->m_strata];
+    CFrameStrata* strata = this->m_strata[frame->GetFrameStrata()];
 
-    if (frame->m_level < strata->levels.Count()) {
-        strata->batchDirty |= strata->levels[frame->m_level]->RemoveFrame(frame);
+    if (frame->GetFrameLevel() < strata->levels.Count()) {
+        strata->batchDirty |= strata->levels[frame->GetFrameLevel()]->RemoveFrame(frame);
         strata->levelsDirty = 1;
     }
 }
@@ -289,9 +289,9 @@ int32_t CSimpleTop::StartMoveOrResizeFrame(CSimpleFrame* frame, MOVERESIZE_REASO
         }
 
         float offsetY = y - rect.minY;
-        float quarterWidth = (rect.maxX - rect.minX) * 0.25f;
+        float quarterWidth = rect.Width() * 0.25f;
         float offsetX = x - rect.minX;
-        float quarterHeight = (rect.maxY - rect.minY) * 0.25f;
+        float quarterHeight = rect.Height() * 0.25f;
 
         if (offsetX < quarterWidth) {
             if (offsetY < quarterHeight) {
@@ -686,7 +686,7 @@ int32_t CFrameStrata::FrameOccluded(CSimpleFrame* thisFrame) {
     CRect frameRect = { 0.0f, 0.0f, 0.0f, 0.0f };
     CRect otherRect = { 0.0f, 0.0f, 0.0f, 0.0f };
 
-    for (uint32_t level = thisFrame->m_level; level < this->topLevel; level++) {
+    for (uint32_t level = thisFrame->GetFrameLevel(); level < this->topLevel; level++) {
         CFrameStrataNode* node = this->levels[level];
 
         for (CSimpleFrame* other = node->frames.Head(); other; other = node->frames.Next(other)) {
@@ -718,7 +718,7 @@ void CFrameStrata::CheckOcclusion() {
         CFrameStrataNode* node = this->levels[i];
 
         for (CSimpleFrame* frame = node->frames.Head(); frame; frame = node->frames.Next(frame)) {
-            if (frame->m_frameFlags & CSimpleFrame::FrameFlags::FRAME_TOPLEVEL) {
+            if (frame->IsToplevel()) {
                 frame->SetFrameFlag(CSimpleFrame::FrameFlags::FRAME_OCCLUDED, this->FrameOccluded(frame));
                 STORM_ASSERT(levels[i]->frames.IsLinked(frame));
             }
@@ -778,10 +778,10 @@ void CSimpleTop::UnregisterFrame(CSimpleFrame* frame) {
 
     frame->UnregisterForEvents(0);
 
-    CFrameStrata* strata = this->m_strata[frame->m_strata];
+    CFrameStrata* strata = this->m_strata[frame->GetFrameStrata()];
 
-    if (frame->m_level < strata->levels.Count()) {
-        strata->batchDirty |= strata->levels[frame->m_level]->RemoveFrame(frame);
+    if (frame->GetFrameLevel() < strata->levels.Count()) {
+        strata->batchDirty |= strata->levels[frame->GetFrameLevel()]->RemoveFrame(frame);
         strata->levelsDirty = 1;
     }
 
@@ -810,7 +810,7 @@ void CSimpleTop::CompressStrata(int32_t strata) {
 
         if (!used) {
             for (CSimpleFrame* frame = this->m_frames.Head(); frame; frame = this->m_frames.Next(frame)) {
-                if (frame->m_strata == strata && frame->m_level == level) {
+                if (frame->GetFrameStrata() == strata && frame->GetFrameLevel() == level) {
                     used = 1;
                     break;
                 }
@@ -835,7 +835,7 @@ void CSimpleTop::CompressStrata(int32_t strata) {
 
         for (uint32_t moveLevel = level; moveLevel < topLevel; moveLevel++) {
             for (CSimpleFrame* frame = this->m_frames.Head(); frame; frame = this->m_frames.Next(frame)) {
-                if (frame->m_strata == strata && frame->m_level == moveLevel) {
+                if (frame->GetFrameStrata() == strata && frame->GetFrameLevel() == moveLevel) {
                     frame->SetFrameLevel(moveLevel - gap, 0);
                 }
             }
@@ -866,12 +866,12 @@ int32_t CSimpleTop::RaiseFrame(CSimpleFrame* frame, int32_t checkOcclusion) {
             frame->Resize(1);
         }
 
-        frame->SetFrameFlag(CSimpleFrame::FrameFlags::FRAME_OCCLUDED, this->m_strata[frame->m_strata]->FrameOccluded(frame));
+        frame->SetFrameFlag(CSimpleFrame::FrameFlags::FRAME_OCCLUDED, this->m_strata[frame->GetFrameStrata()]->FrameOccluded(frame));
     }
 
-    if (frame->m_frameFlags & CSimpleFrame::FrameFlags::FRAME_OCCLUDED) {
-        this->CompressStrata(frame->m_strata);
-        frame->SetFrameLevel(this->m_strata[frame->m_strata]->topLevel, 1);
+    if (frame->IsOccluded()) {
+        this->CompressStrata(frame->GetFrameStrata());
+        frame->SetFrameLevel(this->m_strata[frame->GetFrameStrata()]->topLevel, 1);
         this->m_checkFocus = 1;
     }
 
@@ -899,10 +899,10 @@ int32_t CSimpleTop::StartMoveOrResizeFrame(const CMouseEvent& evt, MOVERESIZE_RE
     }
 
     if (resize) {
-        if (!(frame->m_frameFlags & CSimpleFrame::FrameFlags::FRAME_RESIZABLE)) {
+        if (!frame->IsResizable()) {
             return 0;
         }
-    } else if (!(frame->m_frameFlags & CSimpleFrame::FrameFlags::FRAME_MOVABLE)) {
+    } else if (!frame->IsMovable()) {
         return 0;
     }
 
@@ -983,12 +983,12 @@ int32_t CSimpleTop::OnMouseDown(const void* data, void* param) {
 
     frame->Raise();
 
-    if (frame->m_titleRegion) {
+    if (frame->GetTitleRegion()) {
         C2Vector pt;
         pt.x = evt.x;
         pt.y = evt.y;
 
-        if (frame->m_titleRegion->PtInFrameRect(pt)) {
+        if (frame->GetTitleRegion()->PtInFrameRect(pt)) {
             top->StartMoveOrResizeFrame(frame, MOVERESIZE_REASON_TITLE, evt.x, evt.y, FRAMEPOINT_CENTER);
             return 0;
         }
@@ -1026,7 +1026,7 @@ int32_t CSimpleTop::OnDisplaySizeChanged(const void* data, void* param) {
 // VERIFY: 524e2c20 auto
 // OFFSET: 0x00495840
 void CSimpleTop::NotifyFrameMovedOrResized(CSimpleFrame* frame) {
-    this->m_strata[frame->m_strata]->levelsDirty = 1;
+    this->m_strata[frame->GetFrameStrata()]->levelsDirty = 1;
 
     if (this->m_moveResizeFrame) {
         this->RaiseFrame(this->m_moveResizeFrame, 0);
@@ -1042,10 +1042,10 @@ void CSimpleTop::RegisterForEvent(CSimpleFrame* frame, CSimpleEventType event, B
     STORM_ASSERT(frame->IsVisible());
     STORM_ASSERT(event < NUM_SIMPLE_EVENTS);
 
-    CSimpleSortedArray<FRAMEPRIORITY*>& queue = this->m_eventqueue[event][frame->m_strata];
+    CSimpleSortedArray<FRAMEPRIORITY*>& queue = this->m_eventqueue[event][frame->GetFrameStrata()];
 
     if (priority == -1) {
-        priority = frame->m_level;
+        priority = frame->GetFrameLevel();
     }
 
     FRAMEPRIORITY* framePriority = static_cast<FRAMEPRIORITY*>(SMemAlloc(sizeof(FRAMEPRIORITY), __FILE__, __LINE__, 0));
@@ -1063,7 +1063,7 @@ void CSimpleTop::RegisterForEvent(CSimpleFrame* frame, CSimpleEventType event, B
 void CSimpleTop::UnregisterForEvent(CSimpleFrame* frame, CSimpleEventType event, BOOL reregister) {
     STORM_ASSERT(event < NUM_SIMPLE_EVENTS);
 
-    CSimpleSortedArray<FRAMEPRIORITY*>& queue = this->m_eventqueue[event][frame->m_strata];
+    CSimpleSortedArray<FRAMEPRIORITY*>& queue = this->m_eventqueue[event][frame->GetFrameStrata()];
 
     for (uint32_t i = 0; i < queue.m_count; i++) {
         FRAMEPRIORITY* framePriority = queue[i];
@@ -1148,7 +1148,7 @@ CFrameStrata::CFrameStrata() {
 // VERIFY: 46f7c2a5 manual
 // OFFSET: 0x00495DE0
 void CFrameStrata::AddFrame(CSimpleFrame* frame) {
-    uint32_t level = frame->m_level;
+    uint32_t level = frame->GetFrameLevel();
 
     if (level >= this->levels.Count()) {
         uint32_t count = this->levels.Count();
@@ -1169,7 +1169,7 @@ void CFrameStrata::AddFrame(CSimpleFrame* frame) {
         TSExplicitList<CSimpleFrame, offsetof(CSimpleFrame, m_strataLink)>* list = node->pendingFrame ? &node->m_pendingFrames : &node->frames;
         list->LinkToTail(frame);
 
-        if (!(frame->m_frameFlags & CSimpleFrame::FrameFlags::FRAME_BEING_SCROLLED)) {
+        if (!frame->IsBeingScrolled()) {
             node->batchDirty = -1;
         }
     }
@@ -1238,7 +1238,7 @@ CSimpleTop::CSimpleTop() {
 // VERIFY: 4c3b2719 auto
 // OFFSET: 0x004960D0
 void CSimpleTop::ShowFrame(CSimpleFrame* frame, BOOL reregister) {
-    this->m_strata[frame->m_strata]->AddFrame(frame);
+    this->m_strata[frame->GetFrameStrata()]->AddFrame(frame);
     frame->RegisterForEvents(reregister);
 }
 
@@ -1311,7 +1311,7 @@ int32_t CFrameStrataNode::RemoveFrame(CSimpleFrame* frame) {
 
     frame->m_strataLink.Unlink();
 
-    if (!(frame->m_frameFlags & CSimpleFrame::FrameFlags::FRAME_BEING_SCROLLED)) {
+    if (!frame->IsBeingScrolled()) {
         this->batchDirty = -1;
     }
 

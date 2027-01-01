@@ -350,10 +350,10 @@ void CSimpleStatusBar::LoadXML(const XMLNode* node, CStatus* status) {
         StringToDrawLayer(drawLayerAttr, drawLayer);
     }
 
-    for (XMLNode* child = node->m_child; child; child = child->m_next) {
-        if (!SStrCmpI(child->m_name.m_str, "BarTexture", STORM_MAX_STR)) {
+    for (XMLNode* child = node->GetChild(); child; child = child->GetSibling()) {
+        if (!SStrCmpI(child->GetName(), "BarTexture", STORM_MAX_STR)) {
             this->SetBarTexture(LoadXML_Texture(child, this, status), drawLayer);
-        } else if (!SStrCmpI(child->m_name.m_str, "BarColor", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "BarColor", STORM_MAX_STR)) {
             CImVector color;
 
             if (LoadXML_Color(child, color, status)) {
@@ -396,7 +396,7 @@ void CSimpleStatusBar::LoadXML(const XMLNode* node, CStatus* status) {
             this->m_changed = 1;
             this->m_orientation = orientation;
         } else {
-            const char* nodeName = node->m_name.m_str;
+            const char* nodeName = node->GetName();
             status->Add(STATUS_WARNING, "Frame %s: Unknown orientation %s in element %s", this->GetDisplayName(), orientationAttr, nodeName);
         }
     }

@@ -109,7 +109,7 @@ void CSimpleModelFFX::Render(void* arg) {
     clearColor.a = 0xFF;
     GxSceneClear(GxBufferBit_Color | GxBufferBit_Depth, clearColor);
 
-    if (model->m_model) {
+    if (model->GetModel()) {
         CSimpleModel::RenderModel(model);
     }
 

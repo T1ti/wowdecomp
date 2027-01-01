@@ -90,6 +90,8 @@ class CSimpleTexture : public CSimpleRegion {
     void GetTexCoord(C2Vector* texCoords);
     int32_t GetTexture(char* buffer, uint32_t bufferLen);
     void PostLoadXML(const XMLNode* node, CStatus* status);
+    HTEXTURE GetHTEXTURE() { return this->m_texture; } // INLINED
+    EGxBlend GetAlphaMode() { return this->m_alphaMode; } // INLINED
     void SetBlendMode(EGxBlend mode);
     void SetPosition(const CRect& rect, C3Vector* position);
     void SetRotation(float radians, float centerX, float centerY);

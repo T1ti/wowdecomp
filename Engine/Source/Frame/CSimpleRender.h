@@ -137,6 +137,11 @@ class CSimpleFontString : public CSimpleRegion, public CSimpleFontable {
         }
     }
 
+    // INLINED
+    const char* GetText() const { return this->m_text; }
+    float GetSpacing() const { return this->m_spacing; }
+    uint32_t GetStyleFlags() const { return this->m_styleFlags; }
+
     void SetIndented(int32_t indented);
     void SetJustificationOffset(float x, float y);
     void SetJustifyH(uint8_t justify);

@@ -931,8 +931,8 @@ void CSimpleEditBox::UpdateSizes() {
     }
 
     this->m_string->MarkFramePointsUnused();
-    this->m_string->SetWidth((this->m_rect.maxX - this->m_rect.minX) / this->m_layoutScale - (this->m_textInsets.maxX + this->m_textInsets.minX));
-    this->m_string->SetHeight(this->IsMultiLine() ? 0.0f : (this->m_rect.maxY - this->m_rect.minY) / this->m_layoutScale - (this->m_textInsets.maxY + this->m_textInsets.minY));
+    this->m_string->SetWidth(this->m_rect.Width() / this->m_layoutScale - (this->m_textInsets.maxX + this->m_textInsets.minX));
+    this->m_string->SetHeight(this->IsMultiLine() ? 0.0f : this->m_rect.Height() / this->m_layoutScale - (this->m_textInsets.maxY + this->m_textInsets.minY));
     this->m_string->SetPoint(FRAMEPOINT_TOPLEFT, this, FRAMEPOINT_TOPLEFT, this->m_textInsets.minX, -this->m_textInsets.maxY, 1);
 
     float fontHeight = this->m_string->GetFontHeight(true);
@@ -1541,13 +1541,13 @@ int32_t CSimpleEditBox::ConvertCoordinateToIndex(float x, float y, int32_t& posi
     }
 
     const char* text = this->IsPassword() ? this->m_textHidden : this->m_text;
-    float spacing = this->m_string->m_spacing;
+    float spacing = this->m_string->GetSpacing();
     float fontHeight = CSimpleTop::RoundToPixelHeight(this->m_string->GetFontHeight(true) * this->m_layoutScale);
     float lineHeight = CSimpleTop::RoundToPixelHeight(this->m_layoutScale * spacing) + fontHeight;
     uint32_t line = 0;
 
     if (this->IsMultiLine()) {
-        for (float offset = stringRect.maxY - stringRect.minY - (y - stringRect.minY); offset > lineHeight; line++) {
+        for (float offset = stringRect.Height() - (y - stringRect.minY); offset > lineHeight; line++) {
             if (line >= this->m_visibleLines.m_count - 2) {
                 break;
             }
@@ -1559,9 +1559,9 @@ int32_t CSimpleEditBox::ConvertCoordinateToIndex(float x, float y, int32_t& posi
     float left;
     float right;
 
-    if ((this->m_string->m_styleFlags & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_H_MASK) == TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_CENTER) {
+    if ((this->m_string->GetStyleFlags() & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_H_MASK) == TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_CENTER) {
         float textWidth = this->m_string->GetTextWidth(&text[this->m_visibleLines.m_data[line]], this->m_visibleLines.m_data[line + 1] - this->m_visibleLines.m_data[line]);
-        float width = stringRect.maxX - stringRect.minX;
+        float width = stringRect.Width();
         left = stringRect.minX + (width - textWidth) * 0.5f;
         stringRect.minX = left;
         right = stringRect.maxX - (width - textWidth) * 0.5f;
@@ -1582,7 +1582,7 @@ int32_t CSimpleEditBox::ConvertCoordinateToIndex(float x, float y, int32_t& posi
         offset = right;
     }
 
-    uint32_t justify = this->m_string->m_styleFlags & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_H_MASK;
+    uint32_t justify = this->m_string->GetStyleFlags() & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_H_MASK;
 
     if (!justify) {
         return 1;
@@ -1650,7 +1650,7 @@ void CSimpleEditBox::UpdateVisibleCursor() {
     const char* text = this->IsPassword() ? this->m_textHidden : this->m_text;
     float x = 0.0f;
     float y = 0.0f;
-    float spacing = this->m_string->m_spacing;
+    float spacing = this->m_string->GetSpacing();
     float fontHeight = CSimpleTop::RoundToPixelHeight(this->m_string->GetFontHeight(true) * this->m_layoutScale);
     float lineHeight = (CSimpleTop::RoundToPixelHeight(this->m_layoutScale * spacing) + fontHeight) / this->m_layoutScale;
     uint32_t* lines = this->m_visibleLines.m_data;
@@ -1667,7 +1667,7 @@ void CSimpleEditBox::UpdateVisibleCursor() {
 
     this->m_cursor->MarkFramePointsUnused();
 
-    switch (this->m_string->m_styleFlags & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_H_MASK) {
+    switch (this->m_string->GetStyleFlags() & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_H_MASK) {
         case TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_LEFT:
             x = static_cast<uint32_t>(cursor) == this->m_visibleLines.m_data[line] ? 0.0f : this->m_string->GetTextWidth(&text[this->m_visibleLines.m_data[line]], cursor - this->m_visibleLines.m_data[line]);
 
@@ -1710,8 +1710,7 @@ void CSimpleEditBox::UpdateVisibleCursor() {
     this->RunOnCursorChangedScript(x, y, width, height);
 
     if (this == CSimpleEditBox::s_currentFocus) {
-        this->m_cursor->m_shown = 1;
-        this->m_cursor->ShowThis();
+        this->m_cursor->Show();
         return;
     }
 
@@ -1725,7 +1724,7 @@ void CSimpleEditBox::UpdateHighlightArea(CSimpleRegion* area, int32_t left, int3
 
     const char* text = this->IsPassword() ? this->m_textHidden : this->m_text;
     float y = 0.0f;
-    float spacing = this->m_string->m_spacing;
+    float spacing = this->m_string->GetSpacing();
     float fontHeight = CSimpleTop::RoundToPixelHeight(this->m_string->GetFontHeight(true) * this->m_layoutScale);
     float lineHeight = (CSimpleTop::RoundToPixelHeight(this->m_layoutScale * spacing) + fontHeight) / this->m_layoutScale;
     uint32_t* lines = this->m_visibleLines.m_data;
@@ -1760,7 +1759,7 @@ void CSimpleEditBox::UpdateHighlightArea(CSimpleRegion* area, int32_t left, int3
 
     area->MarkFramePointsUnused();
 
-    switch (this->m_string->m_styleFlags & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_H_MASK) {
+    switch (this->m_string->GetStyleFlags() & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_H_MASK) {
         case TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_LEFT:
             x = static_cast<uint32_t>(left) == this->m_visibleLines.m_data[line] ? 0.0f : this->m_string->GetTextWidth(&text[this->m_visibleLines.m_data[line]], left - this->m_visibleLines.m_data[line]);
 
@@ -1802,8 +1801,7 @@ void CSimpleEditBox::UpdateHighlightArea(CSimpleRegion* area, int32_t left, int3
     if (static_cast<uint32_t>(left) >= static_cast<uint32_t>(right) || CMath::fequal_(width, 0.0f)) {
         area->Hide();
     } else {
-        area->m_shown = 1;
-        area->ShowThis();
+        area->Show();
     }
 }
 
@@ -2247,8 +2245,7 @@ void CSimpleEditBox::UpdateVisibleHighlight() {
     if (endLine - startLine + 1 == 2) {
         this->m_highlight[1]->Hide();
     } else {
-        this->m_highlight[1]->m_shown = 1;
-        this->m_highlight[1]->ShowThis();
+        this->m_highlight[1]->Show();
     }
 
     this->UpdateHighlightArea(this->m_highlight[2], this->m_visibleLines.m_data[endLine], this->m_highlightRight);
@@ -2780,8 +2777,8 @@ void CSimpleEditBox::LoadXML(const XMLNode* node, CStatus* status) {
         this->SetHistoryLines(SStrToInt(historyLines) <= 0 ? 0 : SStrToInt(historyLines));
     }
 
-    for (XMLNode* child = node->m_child; child; child = child->m_next) {
-        if (!SStrCmpI(child->m_name.m_str, "FontString", STORM_MAX_STR)) {
+    for (XMLNode* child = node->GetChild(); child; child = child->GetSibling()) {
+        if (!SStrCmpI(child->GetName(), "FontString", STORM_MAX_STR)) {
             if (this->m_font->m_fontObject) {
                 CSimpleFont* fontObject = this->m_font->m_fontObject;
                 status->Add(STATUS_WARNING, "%s: FontString element overriding font %s", this->GetDisplayName(), fontObject->GetName());
@@ -2795,7 +2792,7 @@ void CSimpleEditBox::LoadXML(const XMLNode* node, CStatus* status) {
                 int32_t maxBytes = SStrToInt(bytes);
                 this->m_textLengthMax = maxBytes <= 0 ? -1 : maxBytes - 1;
             }
-        } else if (!SStrCmpI(child->m_name.m_str, "HighlightColor", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "HighlightColor", STORM_MAX_STR)) {
             CImVector color;
 
             if (LoadXML_Color(child, color, status)) {
@@ -2803,7 +2800,7 @@ void CSimpleEditBox::LoadXML(const XMLNode* node, CStatus* status) {
                     this->m_highlight[i]->SetTexture(color);
                 }
             }
-        } else if (!SStrCmpI(child->m_name.m_str, "TextInsets", STORM_MAX_STR)) {
+        } else if (!SStrCmpI(child->GetName(), "TextInsets", STORM_MAX_STR)) {
             float left;
             float right;
             float top;
@@ -2847,8 +2844,7 @@ void CSimpleEditBox::OnLayerUpdate(float elapsedSec) {
         if (this->m_cursor->m_shown) {
             this->m_cursor->Hide();
         } else {
-            this->m_cursor->m_shown = 1;
-            this->m_cursor->ShowThis();
+            this->m_cursor->Show();
         }
 
         this->m_blinkElapsedTime = 0.0f;

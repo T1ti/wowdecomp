@@ -56,6 +56,12 @@ class CSimpleScrollFrame : public CSimpleFrame {
     virtual void LoadXML(const XMLNode* node, CStatus* status);
 
     CSimpleScrollFrame(CSimpleFrame* parent);
+    // INLINED
+    float GetHorizontalScroll() const { return this->m_scrollOffset.x; }
+    float GetVerticalScroll() const { return this->m_scrollOffset.y; }
+    float GetHorizontalScrollRange() { return this->m_scrollRange.x; }
+    float GetVerticalScrollRange() { return this->m_scrollRange.y; }
+
     void RunOnHorizontalScrollScript();
     void RunOnScrollRangeChangedScript();
     void RunOnVerticalScrollScript();
