@@ -127,14 +127,7 @@ int32_t EvaluateButton(const WOWGUID* unit, const TSGrowableArray<MacroSubstring
 
             SStrCopy(name, GetMouseButtonName(IndexToMouseButton(index)), sizeof(name));
         } else {
-            uint32_t length = arg.m_end - arg.m_start;
-
-            if (length > 1023) {
-                length = 1023;
-            }
-
-            memcpy(name, arg.m_start, length);
-            name[length] = '\0';
+            arg.GetText(name, sizeof(name));
         }
 
         if ((button && !SStrCmpUTF8I(name, button, STORM_MAX_STR)) || (macroButton && !SStrCmpUTF8I(name, macroButton, STORM_MAX_STR))) {
@@ -316,14 +309,7 @@ int32_t EvaluateCursor(const WOWGUID* unit, const TSGrowableArray<MacroSubstring
     for (uint32_t i = args->m_count; i; i--) {
         const MacroSubstring& arg = args->m_data[i - 1];
         char text[1024];
-        uint32_t length = arg.m_end - arg.m_start;
-
-        if (length > 1023) {
-            length = 1023;
-        }
-
-        memcpy(text, arg.m_start, length);
-        text[length] = '\0';
+        arg.GetText(text, sizeof(text));
 
         if (!SStrCmpI(text, type, STORM_MAX_STR)) {
             return 1;
@@ -523,14 +509,7 @@ int32_t EvaluatePet(const WOWGUID* unit, const TSGrowableArray<MacroSubstring>* 
     for (uint32_t i = args->m_count; i; i--) {
         const MacroSubstring& arg = args->m_data[i - 1];
         char text[1024];
-        uint32_t length = arg.m_end - arg.m_start;
-
-        if (length > 1023) {
-            length = 1023;
-        }
-
-        memcpy(text, arg.m_start, length);
-        text[length] = '\0';
+        arg.GetText(text, sizeof(text));
 
         if (!SStrCmpUTF8I(text, name, STORM_MAX_STR) || !SStrCmpUTF8I(text, family, STORM_MAX_STR)) {
             return 1;
@@ -552,14 +531,7 @@ int32_t EvaluateEquipped(const WOWGUID* unit, const TSGrowableArray<MacroSubstri
     for (uint32_t i = args->m_count; i; i--) {
         const MacroSubstring& arg = args->m_data[i - 1];
         char text[1024];
-        uint32_t length = arg.m_end - arg.m_start;
-
-        if (length > 1023) {
-            length = 1023;
-        }
-
-        memcpy(text, arg.m_start, length);
-        text[length] = '\0';
+        arg.GetText(text, sizeof(text));
 
         int32_t inventoryType = INVTYPE_INVALID;
 
@@ -611,14 +583,7 @@ int32_t EvaluateChanneling(const WOWGUID* unit, const TSGrowableArray<MacroSubst
     for (uint32_t i = args->m_count; i; i--) {
         const MacroSubstring& arg = args->m_data[i - 1];
         char text[1024];
-        uint32_t length = arg.m_end - arg.m_start;
-
-        if (length > 1023) {
-            length = 1023;
-        }
-
-        memcpy(text, arg.m_start, length);
-        text[length] = '\0';
+        arg.GetText(text, sizeof(text));
 
         if (!SStrCmpUTF8I(text, spell.m_name_lang, STORM_MAX_STR)) {
             return 1;
@@ -818,14 +783,7 @@ int32_t MacroConditions::Evaluate(MacroSubstring* target) {
     if (count) {
         WOWGUID unit;
         char token[32];
-        uint32_t length = this->m_target.m_end - this->m_target.m_start;
-
-        if (length > 31) {
-            length = 31;
-        }
-
-        memcpy(token, this->m_target.m_start, length);
-        token[length] = '\0';
+        this->m_target.GetText(token, sizeof(token));
         Script_GetGUIDFromToken(token, unit, true);
 
         for (uint32_t i = 0; i < count; i++) {
@@ -873,14 +831,7 @@ void MacroCondition::Parse(const char* start, const char* end) {
 
     if (type == MacroCondition::TYPE_COUNT) {
         char text[1024];
-        uint32_t length = option.m_end - option.m_start;
-
-        if (length > 1023) {
-            length = 1023;
-        }
-
-        memcpy(text, option.m_start, length);
-        text[length] = '\0';
+        option.GetText(text, sizeof(text));
         CGGameUI::DisplayError(ERR_UNKNOWN_MACRO_OPTION_S, text);
         return;
     }
@@ -955,14 +906,7 @@ int32_t EvaluateModifier(const WOWGUID* unit, const TSGrowableArray<MacroSubstri
     for (uint32_t i = args->m_count; i; i--) {
         const MacroSubstring& arg = args->m_data[i - 1];
         char action[1024];
-        uint32_t length = arg.m_end - arg.m_start;
-
-        if (length > 1023) {
-            length = 1023;
-        }
-
-        memcpy(action, arg.m_start, length);
-        action[length] = '\0';
+        arg.GetText(action, sizeof(action));
 
         if (bindings->IsModifiedClick(action)) {
             return 1;

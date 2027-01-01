@@ -48,7 +48,7 @@ bool MacroSubstring::operator==(const char* str) {
 
 // VERIFY: ceea7ffe auto
 // OFFSET: 0x005EEAC0
-void MacroSubstring::GetText(char* buffer, uint32_t size) {
+void MacroSubstring::GetText(char* buffer, uint32_t size) const {
     uint32_t length = size - 1;
 
     if (length >= static_cast<uint32_t>(this->m_end - this->m_start)) {

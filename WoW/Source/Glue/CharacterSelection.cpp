@@ -434,13 +434,8 @@ void CCharacterSelection::ShowCharacter() {
     CreatureModelDataRec* modelRec = nullptr;
     ComponentData data;
 
-    if (CCharacterSelection::m_modelFrame && CCharacterSelection::m_modelFrame->m_model) {
-        CCharacterSelection::m_modelFrame->m_model->DetachAllChildrenById(MODEL_ATTACHMENT_ID::ATTACH_SHIELD);
-    }
-
-    if (CCharacterSelection::m_modelFrame && CCharacterSelection::m_modelFrame->m_model) {
-        CCharacterSelection::m_modelFrame->m_model->DetachAllChildrenById(MODEL_ATTACHMENT_ID::ATTACH_HANDR);
-    }
+    CCharacterSelection::ClearCharacterModel();
+    CCharacterSelection::ClearPetModel();
 
     CCharacterSelection::s_charFacing = 0.0f;
 
@@ -650,13 +645,8 @@ void CCharacterSelection::UpdateCharacterList() {
         CCharacterSelection::ShowCharacter();
         FrameScript_SignalEvent(GLUE_EVENT_UPDATE_SELECTED_CHARACTER, "%d", CCharacterSelection::s_selectionIndex + 1);
 
-        if (CCharacterSelection::m_modelFrame && CCharacterSelection::m_modelFrame->m_model) {
-            CCharacterSelection::m_modelFrame->m_model->DetachAllChildrenById(MODEL_ATTACHMENT_ID::ATTACH_SHIELD);
-        }
-
-        if (CCharacterSelection::m_modelFrame && CCharacterSelection::m_modelFrame->m_model) {
-            CCharacterSelection::m_modelFrame->m_model->DetachAllChildrenById(MODEL_ATTACHMENT_ID::ATTACH_HANDR);
-        }
+        CCharacterSelection::ClearCharacterModel();
+        CCharacterSelection::ClearPetModel();
     } else {
         CCharacterSelection::s_raceRestrictions[CCharacterSelection::RACE_RESTRICTION_HUMAN] = ClientServices::Connection()->m_restrictHuman;
         CCharacterSelection::s_raceRestrictions[CCharacterSelection::RACE_RESTRICTION_DWARF] = ClientServices::Connection()->m_restrictDwarf;
@@ -685,18 +675,27 @@ void CCharacterSelection::UpdateCharacterList() {
     FrameScript_SignalEvent(GLUE_EVENT_CHARACTER_LIST_UPDATE, nullptr);
 }
 
+// INLINED
+void CCharacterSelection::ClearCharacterModel() {
+    if (CCharacterSelection::m_modelFrame && CCharacterSelection::m_modelFrame->m_model) {
+        CCharacterSelection::m_modelFrame->m_model->DetachAllChildrenById(MODEL_ATTACHMENT_ID::ATTACH_SHIELD);
+    }
+}
+
+// INLINED
+void CCharacterSelection::ClearPetModel() {
+    if (CCharacterSelection::m_modelFrame && CCharacterSelection::m_modelFrame->m_model) {
+        CCharacterSelection::m_modelFrame->m_model->DetachAllChildrenById(MODEL_ATTACHMENT_ID::ATTACH_HANDR);
+    }
+}
+
 // VERIFY: 83731d6e auto
 // OFFSET: 0x004E47F0
 void CCharacterSelection::ClearCharacterList() {
     CCharacterSelection::s_characterList.SetCount(0);
 
-    if (CCharacterSelection::m_modelFrame && CCharacterSelection::m_modelFrame->m_model) {
-        CCharacterSelection::m_modelFrame->m_model->DetachAllChildrenById(MODEL_ATTACHMENT_ID::ATTACH_SHIELD);
-    }
-
-    if (CCharacterSelection::m_modelFrame && CCharacterSelection::m_modelFrame->m_model) {
-        CCharacterSelection::m_modelFrame->m_model->DetachAllChildrenById(MODEL_ATTACHMENT_ID::ATTACH_HANDR);
-    }
+    CCharacterSelection::ClearCharacterModel();
+    CCharacterSelection::ClearPetModel();
 
     CCharacterSelection::s_selectionIndex = 0;
     CCharacterSelection::ShowCharacter();
@@ -989,13 +988,8 @@ static int32_t Script_SetCharSelectBackground(lua_State* L) {
 static int32_t Script_GetCharacterListUpdate(lua_State* L) {
     CCharacterSelection::s_characterList.SetCount(0);
 
-    if (CCharacterSelection::m_modelFrame && CCharacterSelection::m_modelFrame->m_model) {
-        CCharacterSelection::m_modelFrame->m_model->DetachAllChildrenById(MODEL_ATTACHMENT_ID::ATTACH_SHIELD);
-    }
-
-    if (CCharacterSelection::m_modelFrame && CCharacterSelection::m_modelFrame->m_model) {
-        CCharacterSelection::m_modelFrame->m_model->DetachAllChildrenById(MODEL_ATTACHMENT_ID::ATTACH_HANDR);
-    }
+    CCharacterSelection::ClearCharacterModel();
+    CCharacterSelection::ClearPetModel();
 
     CGlueMgr::GetCharacterList();
     return 0;

@@ -183,6 +183,24 @@ struct CalendarEventSelection {
     /* 000C */ uint32_t m_endTime;
     /* 0010 */ uint32_t m_holidayID;
     /* 0014 */ int32_t m_eventType;
+
+    // INLINED (name inferred)
+    void Clear() {
+        this->m_eventID = 0;
+        this->m_startTime = 0;
+        this->m_endTime = 0;
+        this->m_holidayID = 0;
+        this->m_eventType = 0;
+    }
+
+    // INLINED (name inferred)
+    void Set(const EventListInfo* event) {
+        this->m_eventID = event->m_eventID;
+        this->m_startTime = event->m_startTime;
+        this->m_endTime = event->m_endTime;
+        this->m_holidayID = event->m_holidayID;
+        this->m_eventType = event->m_type;
+    }
 };
 
 class CalendarEventTables {

@@ -529,9 +529,9 @@ bool CGWorldMap::GetWorldPosition(const C3Vector& position, int32_t mapID, float
 
     DungeonMapRec* dungeonRec;
 
-    if (dungeonMap == (CGWorldMap::m_currentOrphanZone == -1 ? -1 : CGWorldMap::m_currentDungeonMap)) {
+    if (dungeonMap == CGWorldMap::GetCurrentDungeonMap()) {
         dungeonRec = g_dungeonMapDB.GetRecord(dungeonMap);
-    } else if (transformedDungeonMap == (CGWorldMap::m_currentOrphanZone == -1 ? -1 : CGWorldMap::m_currentDungeonMap)) {
+    } else if (transformedDungeonMap == CGWorldMap::GetCurrentDungeonMap()) {
         dungeonRec = g_dungeonMapDB.GetRecord(transformedDungeonMap);
     } else {
         if (CGWorldMap::GetCurrentDungeonMap() > 0) {
@@ -1062,7 +1062,7 @@ int32_t CGWorldMap::GetCurrentMapHeight() {
         return 0;
     }
 
-    DungeonMapRec* dungeonRec = g_dungeonMapDB.GetRecord(CGWorldMap::m_currentOrphanZone == -1 ? -1 : CGWorldMap::m_currentDungeonMap);
+    DungeonMapRec* dungeonRec = g_dungeonMapDB.GetRecord(CGWorldMap::GetCurrentDungeonMap());
     double width;
     double height;
 
@@ -1412,11 +1412,7 @@ void CGWorldMap::ProcessClick(float x, float y) {
 // VERIFY: a5a7a1db auto
 // OFFSET: 0x005470D0
 int32_t PlayerExploredZonesUpdateHandler(WOWGUID guid, uint32_t fieldOffset, uint32_t fieldSize, const void* oldValue, void* param) {
-    if (CGWorldMap::m_currentOrphanZone == -1) {
-        CGWorldMap::SetMap(CGWorldMap::m_currentContinent, CGWorldMap::m_currentZone, CGWorldMap::m_currentOrphanZone);
-    } else {
-        CGWorldMap::SetMap(CGWorldMap::m_currentContinent, CGWorldMap::m_currentOrphanZone, CGWorldMap::m_currentDungeonMap);
-    }
+    CGWorldMap::RefreshCurrentMap();
 
     return 1;
 }
@@ -1602,7 +1598,7 @@ static int32_t Script_GetMapContinents(lua_State* L) {
 // VERIFY: 0341ee29 manual
 // OFFSET: 0x00544D40
 static int32_t Script_GetCurrentMapContinent(lua_State* L) {
-    int32_t dungeonMap = CGWorldMap::m_currentOrphanZone == -1 ? -1 : CGWorldMap::m_currentDungeonMap;
+    int32_t dungeonMap = CGWorldMap::GetCurrentDungeonMap();
     DungeonMapRec* rec = g_dungeonMapDB.GetRecord(dungeonMap);
 
     if (rec) {
@@ -1675,7 +1671,7 @@ static int32_t Script_GetCurrentMapZone(lua_State* L) {
 // VERIFY: 8e02e31e auto
 // OFFSET: 0x00544FC0
 static int32_t Script_GetCurrentMapDungeonLevel(lua_State* L) {
-    int32_t dungeonMap = CGWorldMap::m_currentOrphanZone == -1 ? -1 : CGWorldMap::m_currentDungeonMap;
+    int32_t dungeonMap = CGWorldMap::GetCurrentDungeonMap();
     DungeonMapRec* rec = g_dungeonMapDB.GetRecord(dungeonMap);
     int32_t level = rec ? rec->m_floorIndex : 0;
     WorldMapAreaRec* area = g_worldMapAreaDB.GetRecord(CGWorldMap::m_currentOrphanZone);
@@ -1746,7 +1742,7 @@ static int32_t Script_ShowMiniWorldMapArrowFrame(lua_State* L) {
 // OFFSET: 0x00545050
 static int32_t Script_IsZoomOutAvailable(lua_State* L) {
     bool available = true;
-    int32_t dungeonMap = CGWorldMap::m_currentOrphanZone == -1 ? -1 : CGWorldMap::m_currentDungeonMap;
+    int32_t dungeonMap = CGWorldMap::GetCurrentDungeonMap();
 
     if (!g_dungeonMapDB.GetRecord(dungeonMap) && CGWorldMap::m_currentContinent == WORLDMAP_CONTINENT_COSMIC) {
         WorldMapAreaRec* area = g_worldMapAreaDB.GetRecord(CGWorldMap::GetCurrentAreaID());

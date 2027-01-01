@@ -1807,11 +1807,7 @@ void CGCalendar::GetEvent(uint32_t offset, uint32_t day, uint32_t index) {
         return;
     }
 
-    CGCalendar::m_selectedEvent.m_eventID = event->m_eventID;
-    CGCalendar::m_selectedEvent.m_startTime = event->m_startTime;
-    CGCalendar::m_selectedEvent.m_endTime = event->m_endTime;
-    CGCalendar::m_selectedEvent.m_holidayID = event->m_holidayID;
-    CGCalendar::m_selectedEvent.m_eventType = event->m_type;
+    CGCalendar::m_selectedEvent.Set(event);
     FrameScript_SignalEvent(SCRIPT_EVENT_CALENDAR_OPEN_EVENT, "%s", CGCalendar::GetCalendarTypeString(event->m_type));
 }
 
@@ -1975,11 +1971,7 @@ void CGCalendar::SelectContextEvent(uint32_t offset, uint32_t day, uint32_t inde
         return;
     }
 
-    CGCalendar::m_contextEvent.m_eventID = event->m_eventID;
-    CGCalendar::m_contextEvent.m_startTime = event->m_startTime;
-    CGCalendar::m_contextEvent.m_endTime = event->m_endTime;
-    CGCalendar::m_contextEvent.m_holidayID = event->m_holidayID;
-    CGCalendar::m_contextEvent.m_eventType = event->m_type;
+    CGCalendar::m_contextEvent.Set(event);
     CGCalendar::m_contextEventInfo = event;
 }
 
@@ -2121,11 +2113,7 @@ void CGCalendar::CreatePlayerEvent() {
 
     void* mem = SMemAlloc(sizeof(CGCalendarEvent), __FILE__, __LINE__, 0);
     CGCalendar::m_curEvent = mem ? new (mem) CGCalendarEvent(player->m_obj->m_guid, player->m_unit->unitFieldLevel, 0) : nullptr;
-    CGCalendar::m_selectedEvent.m_eventID = 0;
-    CGCalendar::m_selectedEvent.m_startTime = 0;
-    CGCalendar::m_selectedEvent.m_endTime = 0;
-    CGCalendar::m_selectedEvent.m_holidayID = 0;
-    CGCalendar::m_selectedEvent.m_eventType = 0;
+    CGCalendar::m_selectedEvent.Clear();
 
     if (CGCalendar::m_curEvent) {
         FrameScript_SignalEvent(SCRIPT_EVENT_CALENDAR_UPDATE_INVITE_LIST, "%b", 1);
@@ -2152,11 +2140,7 @@ void CGCalendar::CreateGuildAnnouncement() {
 
     void* mem = SMemAlloc(sizeof(CGCalendarEvent), __FILE__, __LINE__, 0);
     CGCalendar::m_curEvent = mem ? new (mem) CGCalendarEvent(WOWGUID(), 0, 1) : nullptr;
-    CGCalendar::m_selectedEvent.m_eventID = 0;
-    CGCalendar::m_selectedEvent.m_startTime = 0;
-    CGCalendar::m_selectedEvent.m_endTime = 0;
-    CGCalendar::m_selectedEvent.m_holidayID = 0;
-    CGCalendar::m_selectedEvent.m_eventType = 0;
+    CGCalendar::m_selectedEvent.Clear();
 }
 
 // VERIFY: 8c223278 manual
@@ -2179,11 +2163,7 @@ void CGCalendar::CreateGuildEvent() {
 
     void* mem = SMemAlloc(sizeof(CGCalendarEvent), __FILE__, __LINE__, 0);
     CGCalendar::m_curEvent = mem ? new (mem) CGCalendarEvent(player->m_obj->m_guid, player->m_unit->unitFieldLevel, 2) : nullptr;
-    CGCalendar::m_selectedEvent.m_eventID = 0;
-    CGCalendar::m_selectedEvent.m_startTime = 0;
-    CGCalendar::m_selectedEvent.m_endTime = 0;
-    CGCalendar::m_selectedEvent.m_holidayID = 0;
-    CGCalendar::m_selectedEvent.m_eventType = 0;
+    CGCalendar::m_selectedEvent.Clear();
 }
 
 // VERIFY: f0dee297 manual
@@ -2668,10 +2648,7 @@ void CGCalendar::ProcessGetEvent(CDataStore* msg) {
         return;
     }
 
-    CGCalendar::m_selectedEvent.m_startTime = 0;
-    CGCalendar::m_selectedEvent.m_endTime = 0;
-    CGCalendar::m_selectedEvent.m_holidayID = 0;
-    CGCalendar::m_selectedEvent.m_eventType = 0;
+    CGCalendar::m_selectedEvent.Clear();
     CGCalendar::m_selectedEvent.m_eventID = eventID;
     WowTime::WowEncodeTime(CGCalendar::m_selectedEvent.m_startTime, &CGCalendar::m_curEvent->m_date);
 
@@ -3045,11 +3022,7 @@ void CGCalendar::ProcessInviteRemovedAlert(CDataStore* msg) {
         remove = false;
     } else {
         if (CGCalendar::m_selectedEvent.m_eventID == eventID) {
-            CGCalendar::m_selectedEvent.m_eventID = 0;
-            CGCalendar::m_selectedEvent.m_startTime = 0;
-            CGCalendar::m_selectedEvent.m_endTime = 0;
-            CGCalendar::m_selectedEvent.m_holidayID = 0;
-            CGCalendar::m_selectedEvent.m_eventType = 0;
+            CGCalendar::m_selectedEvent.Clear();
         }
 
         if (CGCalendar::m_curEvent && CGCalendar::m_curEvent->m_eventID == eventID) {
@@ -3059,11 +3032,7 @@ void CGCalendar::ProcessInviteRemovedAlert(CDataStore* msg) {
         }
 
         if (CGCalendar::m_contextEvent.m_eventID == eventID) {
-            CGCalendar::m_contextEvent.m_eventID = 0;
-            CGCalendar::m_contextEvent.m_startTime = 0;
-            CGCalendar::m_contextEvent.m_endTime = 0;
-            CGCalendar::m_contextEvent.m_holidayID = 0;
-            CGCalendar::m_contextEvent.m_eventType = 0;
+            CGCalendar::m_contextEvent.Clear();
             CGCalendar::m_contextEventInfo = nullptr;
         }
     }
@@ -3096,11 +3065,7 @@ void CGCalendar::ProcessEventRemovedAlert(CDataStore* msg, uint8_t* clearPending
     msg->Get(date);
 
     if (CGCalendar::m_selectedEvent.m_eventID == eventID) {
-        CGCalendar::m_selectedEvent.m_eventID = 0;
-        CGCalendar::m_selectedEvent.m_startTime = 0;
-        CGCalendar::m_selectedEvent.m_endTime = 0;
-        CGCalendar::m_selectedEvent.m_holidayID = 0;
-        CGCalendar::m_selectedEvent.m_eventType = 0;
+        CGCalendar::m_selectedEvent.Clear();
     }
 
     if (CGCalendar::m_curEvent && eventID == CGCalendar::m_curEvent->m_eventID) {
@@ -3110,11 +3075,7 @@ void CGCalendar::ProcessEventRemovedAlert(CDataStore* msg, uint8_t* clearPending
     }
 
     if (CGCalendar::m_contextEvent.m_eventID == eventID) {
-        CGCalendar::m_contextEvent.m_eventID = 0;
-        CGCalendar::m_contextEvent.m_startTime = 0;
-        CGCalendar::m_contextEvent.m_endTime = 0;
-        CGCalendar::m_contextEvent.m_holidayID = 0;
-        CGCalendar::m_contextEvent.m_eventType = 0;
+        CGCalendar::m_contextEvent.Clear();
         CGCalendar::m_contextEventInfo = nullptr;
     }
 
@@ -3802,11 +3763,7 @@ static int32_t Script_CalendarGetMinDate(lua_State* L) {
 // VERIFY: 7d9608cb auto
 // OFFSET: 0x005B84A0
 static int32_t Script_CalendarCloseEvent(lua_State* L) {
-    CGCalendar::m_selectedEvent.m_eventID = 0;
-    CGCalendar::m_selectedEvent.m_startTime = 0;
-    CGCalendar::m_selectedEvent.m_endTime = 0;
-    CGCalendar::m_selectedEvent.m_holidayID = 0;
-    CGCalendar::m_selectedEvent.m_eventType = 0;
+    CGCalendar::m_selectedEvent.Clear();
     return 0;
 }
 
@@ -4103,11 +4060,7 @@ static int32_t Script_CalendarEventGetNumInvites(lua_State* L) {
 // VERIFY: ebc8d474 auto
 // OFFSET: 0x005B8510
 static int32_t Script_CalendarContextDeselectEvent(lua_State* L) {
-    CGCalendar::m_contextEvent.m_eventID = 0;
-    CGCalendar::m_contextEvent.m_startTime = 0;
-    CGCalendar::m_contextEvent.m_endTime = 0;
-    CGCalendar::m_contextEvent.m_holidayID = 0;
-    CGCalendar::m_contextEvent.m_eventType = 0;
+    CGCalendar::m_contextEvent.Clear();
     CGCalendar::m_contextEventInfo = nullptr;
     return 0;
 }

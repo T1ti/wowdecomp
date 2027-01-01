@@ -410,6 +410,7 @@ class CGGameUI {
     static void BreakTarget(WOWGUID guid);
     static void DestroyTotem(int32_t slot);
     static void ClearTarget(WOWGUID guid, BOOL sendSelection);
+    static void ClearLockedTarget();
     static BOOL IsPartyMember(const WOWGUID& guid);
     static BOOL IsInParty(const WOWGUID& guid);
     static void GetSelectionHighlightColor(const WOWGUID& guid, CImVector* color, int32_t socialColors);

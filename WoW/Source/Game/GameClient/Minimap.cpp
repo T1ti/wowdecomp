@@ -666,11 +666,7 @@ void MinimapSetDynamicPOI(int32_t index, int32_t flags, float x, float y, int32_
     if (index == DYNAMIC_POI_GOSSIP) {
         s_worldMapRefreshTime = static_cast<uint32_t>(time(nullptr)) + 480;
 
-        if (CGWorldMap::m_currentOrphanZone == -1) {
-            CGWorldMap::SetMap(CGWorldMap::m_currentContinent, CGWorldMap::m_currentZone, CGWorldMap::m_currentOrphanZone);
-        } else {
-            CGWorldMap::SetMap(CGWorldMap::m_currentContinent, CGWorldMap::m_currentOrphanZone, CGWorldMap::m_currentDungeonMap);
-        }
+        CGWorldMap::RefreshCurrentMap();
     }
 
     UpdatePointsOfInterest();
@@ -1200,11 +1196,7 @@ int32_t MinimapUpdate(CMapEntity* entity, int32_t mapId, const C3Vector* positio
             s_worldMapRefreshPos.y = 0.0f;
             s_worldMapRefreshTime = 0;
 
-            if (CGWorldMap::m_currentOrphanZone == -1) {
-                CGWorldMap::SetMap(CGWorldMap::m_currentContinent, CGWorldMap::m_currentZone, CGWorldMap::m_currentOrphanZone);
-            } else {
-                CGWorldMap::SetMap(CGWorldMap::m_currentContinent, CGWorldMap::m_currentOrphanZone, CGWorldMap::m_currentDungeonMap);
-            }
+            CGWorldMap::RefreshCurrentMap();
         }
     }
 

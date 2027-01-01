@@ -10478,17 +10478,7 @@ CGUnit_C::~CGUnit_C() {
     g_nameDBCache.CancelCallback(this->m_obj->m_guid.m_guid, &NameQueryCallback, nullptr);
     g_petNameCache.CancelCallback(this->m_unit->unitFieldPetnumber, &NameQueryCallback, nullptr);
 
-    if (this->m_precastMissileModel) {
-        if (this->m_precastMissileModel->m_attachParent) {
-            this->m_precastMissileModel->DetachFromParent();
-        }
-
-        this->m_precastMissileModel->Release();
-        this->m_precastMissileModel = nullptr;
-        this->m_precastCastCount = 0;
-    }
-
-    this->m_clientFlags &= ~UNIT_CLIENT_FLAGS::UNIT_CLIENT_FLAG_PRECAST_MISSILE_MODEL_USED;
+    this->ClearPrecastMissileModel(0);
 #if defined(WOWDECOMP_ASSERTIONS)
     if (this->m_vehicle) {
         STORM_ASSERT(m_vehicle->GetPassengerList().IsEmpty());
@@ -10699,17 +10689,7 @@ void CGUnit_C::Disable() {
     g_nameDBCache.CancelCallback(this->m_obj->m_guid.m_guid, &NameQueryCallback, nullptr);
     g_petNameCache.CancelCallback(this->m_unit->unitFieldPetnumber, &NameQueryCallback, nullptr);
 
-    if (this->m_precastMissileModel) {
-        if (this->m_precastMissileModel->m_attachParent) {
-            this->m_precastMissileModel->DetachFromParent();
-        }
-
-        this->m_precastMissileModel->Release();
-        this->m_precastMissileModel = nullptr;
-        this->m_precastCastCount = 0;
-    }
-
-    this->m_clientFlags &= ~UNIT_CLIENT_FLAGS::UNIT_CLIENT_FLAG_PRECAST_MISSILE_MODEL_USED;
+    this->ClearPrecastMissileModel(0);
 
     CGUnit_C* player = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
@@ -18332,17 +18312,7 @@ void CGUnit_C::ReleaseMissiles(const C3Vector& position) {
                 }
 
                 if (this->m_precastMissileModel == this->m_missileList->m_model) {
-                    if (this->m_precastMissileModel) {
-                        if (this->m_precastMissileModel->m_attachParent) {
-                            this->m_precastMissileModel->DetachFromParent();
-                        }
-
-                        this->m_precastMissileModel->Release();
-                        this->m_precastMissileModel = nullptr;
-                        this->m_precastCastCount = 0;
-                    }
-
-                    this->m_clientFlags &= ~UNIT_CLIENT_FLAGS::UNIT_CLIENT_FLAG_PRECAST_MISSILE_MODEL_USED;
+                    this->ClearPrecastMissileModel(0);
                 }
 
                 this->m_missileList->DeleteSelf();
@@ -18360,17 +18330,7 @@ void CGUnit_C::ReleaseMissiles(const C3Vector& position) {
             precast->Animate();
             C44Matrix transform = precast->m_matrixF4 * precast->m_scene->m_viewInv;
 
-            if (this->m_precastMissileModel) {
-                if (this->m_precastMissileModel->m_attachParent) {
-                    this->m_precastMissileModel->DetachFromParent();
-                }
-
-                this->m_precastMissileModel->Release();
-                this->m_precastMissileModel = nullptr;
-                this->m_precastCastCount = 0;
-            }
-
-            this->m_clientFlags &= ~UNIT_CLIENT_FLAGS::UNIT_CLIENT_FLAG_PRECAST_MISSILE_MODEL_USED;
+            this->ClearPrecastMissileModel(0);
             this->m_missileList->m_flags |= MISSILE_FLAGS::MISSILE_FLAG_USE_ANIMATED_MODEL_TRANSFORM;
             CM2Model* missileModel = this->m_missileList->m_model;
             missileModel->SetWorldTransform(transform);
@@ -18392,17 +18352,7 @@ void CGUnit_C::ReleaseMissiles(const C3Vector& position) {
         }
     }
 
-    if (this->m_precastMissileModel) {
-        if (this->m_precastMissileModel->m_attachParent) {
-            this->m_precastMissileModel->DetachFromParent();
-        }
-
-        this->m_precastMissileModel->Release();
-        this->m_precastMissileModel = nullptr;
-        this->m_precastCastCount = 0;
-    }
-
-    this->m_clientFlags &= ~UNIT_CLIENT_FLAGS::UNIT_CLIENT_FLAG_PRECAST_MISSILE_MODEL_USED;
+    this->ClearPrecastMissileModel(0);
 }
 
 // VERIFY: 402547fa manual

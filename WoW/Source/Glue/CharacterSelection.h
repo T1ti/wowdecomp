@@ -38,6 +38,8 @@ class CCharacterSelection {
     static uint32_t s_raceRestrictions[NUM_RACE_RESTRICTIONS];
 
     static void ClearCharacterList();
+    static void ClearCharacterModel();
+    static void ClearPetModel();
     static void EnumerateCharactersCallback(CHARACTER_INFO& info, void* param);
     static void GenericLightingCallback(CM2Model* model, CM2Lighting* lighting, void* arg);
     static CharacterSelectionDisplay* GetCharacterDisplay(uint32_t index);

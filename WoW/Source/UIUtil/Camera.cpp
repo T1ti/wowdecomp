@@ -1568,6 +1568,14 @@ uint32_t CGCamera::CanSmoothTargetFacing(CGObject_C* target) {
     return this->m_state & STATE_FLAGS::STATE_COLLISION_MASK;
 }
 
+// INLINED (name inferred)
+void CGCamera::CancelSmoothDistance() {
+    this->m_state &= ~STATE_FLAGS::STATE_SMOOTH_DISTANCE;
+    this->m_smoothDistance.m_target = this->m_distance;
+    this->m_smoothDistance.m_startTimeMs = 0;
+    this->m_smoothDistance.m_rate = 0.0f;
+}
+
 // VERIFY: 1d04ff0c auto
 // OFFSET: 0x005FEEE0
 void CGCamera::CancelSmoothPitch() {
@@ -1973,10 +1981,7 @@ void CGCamera::SetVehicleSeatZoomMaxDistance(float distance) {
     this->m_overrideDistanceRange.h = distance;
 
     if (distance < this->m_smoothDistance.m_target) {
-        this->m_state &= ~STATE_FLAGS::STATE_SMOOTH_DISTANCE;
-        this->m_smoothDistance.m_target = this->m_distance;
-        this->m_smoothDistance.m_startTimeMs = 0;
-        this->m_smoothDistance.m_rate = 0.0f;
+        this->CancelSmoothDistance();
     }
 }
 
@@ -1986,10 +1991,7 @@ void CGCamera::SetVehicleSeatZoomMaxDistanceToDefault() {
     this->m_flags &= ~FLAGS::FLAG_VEHICLE_ZOOM_MAX;
 
     if (this->m_smoothDistance.m_target > MAX_CAMERA_DIST) {
-        this->m_state &= ~STATE_FLAGS::STATE_SMOOTH_DISTANCE;
-        this->m_smoothDistance.m_target = this->m_distance;
-        this->m_smoothDistance.m_startTimeMs = 0;
-        this->m_smoothDistance.m_rate = 0.0f;
+        this->CancelSmoothDistance();
     }
 }
 
@@ -2000,10 +2002,7 @@ void CGCamera::SetVehicleSeatZoomMinDistance(float distance) {
     this->m_overrideDistanceRange.l = distance;
 
     if (distance > this->m_smoothDistance.m_target) {
-        this->m_state &= ~STATE_FLAGS::STATE_SMOOTH_DISTANCE;
-        this->m_smoothDistance.m_target = this->m_distance;
-        this->m_smoothDistance.m_startTimeMs = 0;
-        this->m_smoothDistance.m_rate = 0.0f;
+        this->CancelSmoothDistance();
     }
 }
 
@@ -2013,10 +2012,7 @@ void CGCamera::SetVehicleSeatZoomMinDistanceToDefault() {
     this->m_flags &= ~FLAGS::FLAG_VEHICLE_ZOOM_MIN;
 
     if (this->m_smoothDistance.m_target < 0.0f) {
-        this->m_state &= ~STATE_FLAGS::STATE_SMOOTH_DISTANCE;
-        this->m_smoothDistance.m_target = this->m_distance;
-        this->m_smoothDistance.m_startTimeMs = 0;
-        this->m_smoothDistance.m_rate = 0.0f;
+        this->CancelSmoothDistance();
     }
 }
 
@@ -3806,10 +3802,7 @@ void CGCamera::UpdateTargetSmoothing(CGObject_C* target, uint32_t time) {
     }
 
     if (fequal(this->m_smoothDistance.m_target, this->m_distance)) {
-        this->m_state &= ~STATE_FLAGS::STATE_SMOOTH_DISTANCE;
-        this->m_smoothDistance.m_target = this->m_distance;
-        this->m_smoothDistance.m_startTimeMs = 0;
-        this->m_smoothDistance.m_rate = 0.0f;
+        this->CancelSmoothDistance();
     } else if ((this->m_state & STATE_FLAGS::STATE_SMOOTH_DISTANCE) && static_cast<int32_t>(time - this->m_smoothDistance.m_startTimeMs) >= 0) {
         float t = (time - this->m_smoothDistance.m_startTimeMs) * 0.001f / this->m_smoothDistance.m_rate;
         this->m_distance = t < 1.0f ? OrganicSmooth(this->m_smoothDistance.m_startValue, this->m_smoothDistance.m_target, t) : this->m_smoothDistance.m_target;

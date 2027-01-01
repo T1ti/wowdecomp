@@ -2407,16 +2407,7 @@ int32_t CGGameUI::HandleWorldClick(const CWorldClickEvent& evt) {
         }
 
         if (noCursorItem && g_deselectOnClickCVar->m_intValue) {
-            CGGameUI::unused_BD08CC = 0;
-
-            if (CGGameUI::m_lockedTarget) {
-                CGGameUI::m_lastTarget = CGGameUI::m_lockedTarget;
-                CGGameUI::ClearTarget(CGGameUI::m_lockedTarget, 1);
-
-                if (Spell_C_GetAutoRepeatingSpell()) {
-                    Spell_C_CancelAutoRepeat(true);
-                }
-            }
+            CGGameUI::ClearLockedTarget();
         }
     }
 
@@ -2788,21 +2779,25 @@ void CGGameUI::AcceptAreaSpiritHeal() {
     ClientServices::Send2(&msg);
 }
 
+// INLINED (name inferred)
+void CGGameUI::ClearLockedTarget() {
+    CGGameUI::unused_BD08CC = 0;
+
+    if (CGGameUI::m_lockedTarget) {
+        CGGameUI::m_lastTarget = CGGameUI::m_lockedTarget;
+        CGGameUI::ClearTarget(CGGameUI::m_lockedTarget, 1);
+
+        if (Spell_C_GetAutoRepeatingSpell()) {
+            Spell_C_CancelAutoRepeat(true);
+        }
+    }
+}
+
 // VERIFY: 7e358d82 manual
 // OFFSET: 0x00524BF0
 void CGGameUI::Target(WOWGUID guid) {
     if (!guid) {
-        CGGameUI::unused_BD08CC = 0;
-
-        if (CGGameUI::m_lockedTarget) {
-            CGGameUI::m_lastTarget = CGGameUI::m_lockedTarget;
-            CGGameUI::ClearTarget(CGGameUI::m_lockedTarget, 1);
-
-            if (Spell_C_GetAutoRepeatingSpell()) {
-                Spell_C_CancelAutoRepeat(true);
-            }
-        }
-
+        CGGameUI::ClearLockedTarget();
         return;
     }
 
@@ -2910,16 +2905,7 @@ int32_t CGGameUI::OnTerrainClick(const CTerrainClickEvent& evt) {
             }
 
             if (g_deselectOnClickCVar->m_intValue) {
-                CGGameUI::unused_BD08CC = 0;
-
-                if (CGGameUI::m_lockedTarget) {
-                    CGGameUI::m_lastTarget = CGGameUI::m_lockedTarget;
-                    CGGameUI::ClearTarget(CGGameUI::m_lockedTarget, 1);
-
-                    if (Spell_C_GetAutoRepeatingSpell()) {
-                        Spell_C_CancelAutoRepeat(true);
-                    }
-                }
+                CGGameUI::ClearLockedTarget();
             }
 
             return 1;
@@ -7487,16 +7473,7 @@ void CGGameUI::Shutdown() {
     g_theGxDevicePtr->RemoveTextureRecreationCallback(UpdateAllPortraits);
     g_theGxDevicePtr->RemoveDeviceRestoredCallback(UpdateAllPortraits);
     CGChat::Pause();
-    CGGameUI::unused_BD08CC = 0;
-
-    if (CGGameUI::m_lockedTarget != WOWGUID()) {
-        CGGameUI::m_lastTarget = CGGameUI::m_lockedTarget;
-        CGGameUI::ClearTarget(CGGameUI::m_lockedTarget, 1);
-
-        if (Spell_C_GetAutoRepeatingSpell()) {
-            Spell_C_CancelAutoRepeat(true);
-        }
-    }
+    CGGameUI::ClearLockedTarget();
 
     CGGameUI::SetFocusTarget(WOWGUID());
     Trade_C_CancelTrade();
@@ -8117,11 +8094,7 @@ void CCapturePointUIManager::DeleteNode(CapturePointUIManagerNode* node) {
 
     CGWorldStateInfo::SetWorldState(worldState, 0);
 
-    if (CGWorldMap::m_currentOrphanZone == -1) {
-        CGWorldMap::SetMap(CGWorldMap::m_currentContinent, CGWorldMap::m_currentZone, CGWorldMap::m_currentOrphanZone);
-    } else {
-        CGWorldMap::SetMap(CGWorldMap::m_currentContinent, CGWorldMap::m_currentOrphanZone, CGWorldMap::m_currentDungeonMap);
-    }
+    CGWorldMap::RefreshCurrentMap();
 
     FrameScript_SignalEvent(SCRIPT_EVENT_UPDATE_WORLD_STATES, nullptr);
 }
@@ -8205,16 +8178,7 @@ void CGGameUI::LeaveWorld() {
     CGGameUI::CloseInteraction();
 
     if (CGGameUI::m_lockedTarget && !CGGameUI::IsRaidMemberOrPet(CGGameUI::m_lockedTarget)) {
-        CGGameUI::unused_BD08CC = 0;
-
-        if (CGGameUI::m_lockedTarget) {
-            CGGameUI::m_lastTarget = CGGameUI::m_lockedTarget;
-            CGGameUI::ClearTarget(CGGameUI::m_lockedTarget, 1);
-
-            if (Spell_C_GetAutoRepeatingSpell()) {
-                Spell_C_CancelAutoRepeat(1);
-            }
-        }
+        CGGameUI::ClearLockedTarget();
     }
 
     if (CGGameUI::m_focusTarget && !CGGameUI::IsRaidMemberOrPet(CGGameUI::m_focusTarget)) {
@@ -10514,16 +10478,7 @@ static int32_t Script_GetXPExhaustion(lua_State* L) {
 // OFFSET: 0x00525FC0
 static int32_t Script_ClearTarget(lua_State* L) {
     int32_t hadTarget = CGGameUI::m_lockedTarget != WOWGUID();
-    CGGameUI::unused_BD08CC = 0;
-
-    if (CGGameUI::m_lockedTarget) {
-        CGGameUI::m_lastTarget = CGGameUI::m_lockedTarget;
-        CGGameUI::ClearTarget(CGGameUI::m_lockedTarget, 1);
-
-        if (Spell_C_GetAutoRepeatingSpell()) {
-            Spell_C_CancelAutoRepeat(true);
-        }
-    }
+    CGGameUI::ClearLockedTarget();
 
     if (hadTarget) {
         lua_pushnumber(L, 1.0);

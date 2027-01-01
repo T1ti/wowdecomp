@@ -313,6 +313,7 @@ class CGCamera : public CSimpleCamera {
     void CalcTerrainTilt(CGObject_C* target, uint32_t time);
     void CameraTeleported(float facing);
     uint32_t CanSmoothTargetFacing(CGObject_C* target);
+    void CancelSmoothDistance();
     void CancelSmoothPitch();
     void CancelSmoothTargetOffset();
     void CancelSmoothYaw();
