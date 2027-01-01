@@ -1232,11 +1232,11 @@ WOWGUID StringToGuid(const char* string) {
         char c = *string++;
         uint32_t digit;
 
-        if (static_cast<uint8_t>(c - '0') <= 9) {
+        if (c >= '0' && c <= '9') {
             digit = c - '0';
-        } else if (static_cast<uint32_t>(c - 'a') <= 5) {
+        } else if (c >= 'a' && c <= 'f') {
             digit = c - 'a' + 10;
-        } else if (static_cast<uint32_t>(c - 'A') <= 5) {
+        } else if (c >= 'A' && c <= 'F') {
             digit = c - 'A' + 10;
         } else {
             break;
@@ -1704,7 +1704,7 @@ int32_t CombatLog::HandleSpellLogExecute(CDataStore* msg, int32_t timeOffset) {
     SpellRec spell;
 
     if (!g_spellDB.GetRecord(spellId, &spell)) {
-        msg->m_pos = msg->m_size;
+        msg->Seek(msg->m_size);
         return 1;
     }
 
@@ -2651,7 +2651,7 @@ int32_t CombatLog::HandlePeriodicAuraLog(CDataStore* msg, int32_t timeOffset) {
     CGUnit_C* unit;
 
     if (!g_spellDB.GetRecord(spellId, &spell) || !(unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(target, TYPE_UNIT, __FILE__, __LINE__)))) {
-        msg->m_pos = msg->m_size;
+        msg->Seek(msg->m_size);
         return 1;
     }
 
@@ -2757,7 +2757,7 @@ int32_t CombatLog::HandlePeriodicAuraLog(CDataStore* msg, int32_t timeOffset) {
             }
 
             default:
-                msg->m_pos = msg->m_size;
+                msg->Seek(msg->m_size);
                 return 1;
         }
     }
@@ -2786,7 +2786,7 @@ void UnitCombatLogUnitDead(CGUnit_C* unit) {
         if (!g_spellDB.GetRecord(unit->m_unit->unitCreatedBySpell, &spell) && spell.m_effect[0] == SPELL_EFFECT_SUMMON) {
             SummonPropertiesRec* summon = g_summonPropertiesDB.GetRecord(spell.m_effectMiscValueB[0]);
 
-            if (summon && static_cast<uint32_t>(summon->m_slot - SUMMON_SLOT_TOTEM_1) <= (SUMMON_SLOT_TOTEM_4 - SUMMON_SLOT_TOTEM_1)) {
+            if (summon && summon->m_slot >= SUMMON_SLOT_TOTEM_1 && summon->m_slot <= SUMMON_SLOT_TOTEM_4) {
                 event = COMBAT_LOG_EVENT::COMBAT_LOG_EVENT_UNIT_DESTROYED;
             }
         }

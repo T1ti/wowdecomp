@@ -2053,9 +2053,7 @@ void CGUnit_C::RotateWheels() {
                 if (fabsf(pivot.z) > 0.001f) {
                     C44Matrix transform = model->m_worldTransform;
                     float scale = CMath::sqrt_(transform.a1 * transform.a1 + transform.a0 * transform.a0 + transform.a2 * transform.a2);
-                    pivot.x = pivot.x * scale;
-                    pivot.y = pivot.y * scale;
-                    pivot.z = pivot.z * scale;
+                    pivot *= scale;
                     this->m_wheelAngles[i] = (pivot.y * turn + distance) / pivot.z + this->m_wheelAngles[i];
 
                     while (this->m_wheelAngles[i] < -PI) {
@@ -2149,11 +2147,7 @@ void CGUnit_C::CreateRipple(uint32_t trigger) {
     float scale = this->GetScale() * 0.33333334f;
     float size = (CRandom::ufloat_(g_rndSeed) * 0.2f - 0.1f + 1.0f) * scale;
 
-    if (size < 0.33333334f) {
-        size = 0.33333334f;
-    } else if (size >= 1.6666666f) {
-        size = 1.6666666f;
-    }
+    ClampInPlace(size, 0.33333334f, 1.6666666f);
 
     float alpha = CRandom::ufloat_(g_rndSeed) * 0.1f - 0.05f + 0.65f;
     float rippleSpeed = (CRandom::ufloat_(g_rndSeed) * 1.5f - 0.75f + 3.75f) * 12.0f * 0.027777778f * invSpeed;
@@ -6233,7 +6227,7 @@ void CGUnit_C::SetCastingAnim(bool enable) {
 // OFFSET: 0x00715B50
 float CGUnit_C::GetBaseAlpha() const {
     if (this->m_displayInfo) {
-        return this->m_displayInfo->m_creatureModelAlpha * (1.0f / 255.0f);
+        return this->m_displayInfo->m_creatureModelAlpha * ONE_OVER_255;
     }
 
     return 1.0f;
@@ -9114,19 +9108,14 @@ BOOL CGUnit_C::IsFacingUnchangedSinceSent() const {
 // VERIFY: 3cad216e auto
 // OFFSET: 0x0071B580
 float __fastcall CGUnit_C::ComputeTrackingElevationAngle(const C3Vector& position, const C3Vector& target) {
-    float dx = position.x - target.x;
-    float dy = position.y - target.y;
-    float dz = position.z - target.z;
-    float scale = 1.0f / CMath::sqrt_(dz * dz + dy * dy + dx * dx);
-    dx *= scale;
-    dy *= scale;
-    dz *= scale;
+    C3Vector direction = position - target;
+    direction.Normalize();
 
-    if (CMath::fequalz_(dx, 0.0f, 0.001f) && CMath::fequalz_(dy, 0.0f, 0.001f)) {
+    if (CMath::fequalz_(direction.x, 0.0f, 0.001f) && CMath::fequalz_(direction.y, 0.0f, 0.001f)) {
         return target.z >= position.z ? -HALF_PI : HALF_PI;
     }
 
-    return asin(dz);
+    return asin(direction.z);
 }
 
 // VERIFY: cb7d9a59 manual
@@ -12205,7 +12194,7 @@ BOOL CGUnit_C::HandleMovementPacket(void* param, NETMESSAGE msgId, uint32_t time
         return unit->OnMoveEvent(msgId, time, msg);
     }
 
-    msg->m_pos = msg->m_size;
+    msg->Seek(msg->m_size);
     return FALSE;
 }
 
@@ -12222,7 +12211,7 @@ BOOL CGUnit_C::HandleSpeedChangePacket(void* param, NETMESSAGE msgId, uint32_t t
         return unit->OnSpeedChangeEvent(msgId, time, msg);
     }
 
-    msg->m_pos = msg->m_size;
+    msg->Seek(msg->m_size);
     return FALSE;
 }
 
@@ -12253,7 +12242,7 @@ BOOL Packet_SplineMoveEffect(void* param, NETMESSAGE msgId, uint32_t time, CData
         return unit->OnSplineMoveEffectPacket(msgId);
     }
 
-    msg->m_pos = msg->m_size;
+    msg->Seek(msg->m_size);
     return FALSE;
 }
 
@@ -12272,7 +12261,7 @@ BOOL Packet_SplineSpeedChange(void* param, NETMESSAGE msgId, uint32_t time, CDat
         return unit->OnSplineSpeedChange(msgId, value);
     }
 
-    msg->m_pos = msg->m_size;
+    msg->Seek(msg->m_size);
     return FALSE;
 }
 
@@ -12286,7 +12275,7 @@ BOOL Packet_MSG_MOVE_TIME_SKIPPED(void* param, NETMESSAGE msgId, uint32_t time, 
     CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(guid, TYPE_UNIT, __FILE__, __LINE__));
 
     if (!unit) {
-        msg->m_pos = msg->m_size;
+        msg->Seek(msg->m_size);
         return FALSE;
     }
 
@@ -12926,7 +12915,7 @@ BOOL CGUnit_C::HandleMonsterMovePacket(void* param, NETMESSAGE msgId, uint32_t t
     CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(guid, TYPE_UNIT, __FILE__, __LINE__));
 
     if (!unit) {
-        msg->m_pos = msg->m_size;
+        msg->Seek(msg->m_size);
         return FALSE;
     }
 
@@ -13485,7 +13474,7 @@ BOOL Packet_AuraUpdate(void* param, NETMESSAGE msgId, uint32_t time, CDataStore*
     CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(guid, TYPE_UNIT, __FILE__, __LINE__));
 
     if (!unit) {
-        msg->m_pos = msg->m_size;
+        msg->Seek(msg->m_size);
         return FALSE;
     }
 
@@ -14995,7 +14984,7 @@ void CGUnit_C::ExchangeSheathedWeapon(const C3Vector* position, uint32_t hand, u
     if (state != WEAPONMODE_RANGEDMODE) {
         this->SheatheHandItem(hand, sheathe);
         SI2::PlaySheatheSound(item, sheathe, position, this->IsActiveMover());
-    } else if (!ranged || (ranged->m_inventoryType == INVTYPE_RANGED ? hand != 0 : (static_cast<uint8_t>(ranged->m_inventoryType - INVTYPE_THROWN) > 1 || hand != 1))) {
+    } else if (!ranged || (ranged->m_inventoryType == INVTYPE_RANGED ? hand != 0 : (ranged->m_inventoryType < INVTYPE_THROWN || ranged->m_inventoryType > INVTYPE_RANGEDRIGHT || hand != 1))) {
         this->ShowRangedWeapon(sheathe, nullptr);
         SI2::PlaySheatheSound(ranged, sheathe, position, this->IsActiveMover());
     }
@@ -17840,7 +17829,7 @@ BOOL Packet_ThreatUpdate(void* param, NETMESSAGE msgId, uint32_t time, CDataStor
     if (unit) {
         unit->UpdateThreat(msg, msgId == SMSG_HIGHEST_THREAT_UPDATE);
     } else {
-        msg->m_pos = msg->m_size;
+        msg->Seek(msg->m_size);
     }
 
     return TRUE;
@@ -17858,7 +17847,7 @@ BOOL Packet_SMSG_THREAT_REMOVE(void* param, NETMESSAGE msgId, uint32_t time, CDa
         WOWGUID target = guid;
         unit->RemoveThreat(target);
     } else {
-        msg->m_pos = msg->m_size;
+        msg->Seek(msg->m_size);
     }
 
     return TRUE;
@@ -18090,7 +18079,7 @@ BOOL Packet_SMSG_LOOT_LIST(void* param, NETMESSAGE msgId, uint32_t time, CDataSt
     if (unit) {
         unit->ReadLootList(msg);
     } else {
-        msg->m_pos = msg->m_size;
+        msg->Seek(msg->m_size);
     }
 
     return TRUE;
@@ -19058,11 +19047,7 @@ void CGUnit_C::CreateMissile(const WOWGUID* target, PendingSpellCastData* data, 
         missile->m_followGroundRate = rate;
         float approach = SPELL_VISUAL_GROUND_PARAMETER_SCALE * spellVisual->m_missileFollowGroundApproach;
 
-        if (approach < 0.0f) {
-            approach = 0.0f;
-        } else if (approach >= 1.0f) {
-            approach = 1.0f;
-        }
+        ClampInPlace(approach, 0.0f, 1.0f);
 
         missile->m_followGroundStart = approach;
         missile->m_motionFlags = spellVisual->m_missileFollowGroundFlags;
@@ -19304,11 +19289,7 @@ void CGUnit_C::CreateMissile(const SpellCastTargetPoint* point, PendingSpellCast
         missile->m_followGroundRate = rate;
         float approach = SPELL_VISUAL_GROUND_PARAMETER_SCALE * spellVisual->m_missileFollowGroundApproach;
 
-        if (approach < 0.0f) {
-            approach = 0.0f;
-        } else if (approach >= 1.0f) {
-            approach = 1.0f;
-        }
+        ClampInPlace(approach, 0.0f, 1.0f);
 
         missile->m_followGroundStart = approach;
         missile->m_motionFlags = spellVisual->m_missileFollowGroundFlags;
@@ -19495,11 +19476,7 @@ void CGUnit_C::CreateMissile(const TSStackArray<SpellCastTargetPoint>* points, P
         missile->m_followGroundRate = rate;
         float approach = SPELL_VISUAL_GROUND_PARAMETER_SCALE * spellVisual->m_missileFollowGroundApproach;
 
-        if (approach < 0.0f) {
-            approach = 0.0f;
-        } else if (approach >= 1.0f) {
-            approach = 1.0f;
-        }
+        ClampInPlace(approach, 0.0f, 1.0f);
 
         missile->m_followGroundStart = approach;
         missile->m_motionFlags = spellVisual->m_missileFollowGroundFlags;
@@ -21534,10 +21511,8 @@ void CGUnit_C::FootstepAnimEventHit(const C3Vector* position, int32_t left) {
     }
 
     const C3Vector& cameraPos = CGWorldFrame::GetActiveCamera()->m_position;
-    float dx = position->x - cameraPos.x;
-    float dy = position->y - cameraPos.y;
-    float dz = position->z - cameraPos.z;
-    float distanceSquared = dx * dx + (dy * dy + dz * dz);
+    C3Vector delta = *position - cameraPos;
+    float distanceSquared = C3Vector::Dot(delta, delta);
 
     if (distanceSquared > FOOTPRINT_MAX_DIST_SQ) {
         return;
@@ -21937,11 +21912,7 @@ void CGUnit_C::CancelShapeshift() {
 // VERIFY: 8e89ab2b manual
 // OFFSET: 0x00719B80
 void CGUnit_C::ComputeSmoothedSwimMatrix(C44Matrix* matrix, float elapsed, int32_t flying) {
-    if (elapsed < 0.011111111f) {
-        elapsed = 0.011111111f;
-    } else if (elapsed >= 0.05f) {
-        elapsed = 0.05f;
-    }
+    ClampInPlace(elapsed, 0.011111111f, 0.05f);
 
     uint32_t moveFlags = this->m_movement->m_flags;
     float pitch;
@@ -21994,11 +21965,7 @@ void CGUnit_C::ComputeSmoothedSwimMatrix(C44Matrix* matrix, float elapsed, int32
 
         float rate = elapsed * 12.566371f;
 
-        if (rate < 0.0f) {
-            rate = 0.0f;
-        } else if (rate >= 1.0f) {
-            rate = 1.0f;
-        }
+        ClampInPlace(rate, 0.0f, 1.0f);
 
         float smoothed = pitchDelta * rate + this->m_smoothSwimPitch;
         this->m_smoothSwimPitch = smoothed;
@@ -22023,11 +21990,7 @@ void CGUnit_C::ComputeSmoothedSwimMatrix(C44Matrix* matrix, float elapsed, int32
             rate = rate * 4.0f;
         }
 
-        if (rate < 0.0f) {
-            rate = 0.0f;
-        } else if (rate >= 1.0f) {
-            rate = 1.0f;
-        }
+        ClampInPlace(rate, 0.0f, 1.0f);
 
         float roll = rollDelta * rate + this->m_smoothSwimRoll;
 
@@ -22792,11 +22755,9 @@ bool CGPlayer_C::CTMAttackUnit(CGUnit_C* unit) {
 
     C3Vector target = unit->GetPosition();
     C3Vector position = this->GetPosition();
-    float dz = position.z - target.z;
-    float dy = position.y - target.y;
-    float dx = position.x - target.x;
+    C3Vector delta = position - target;
 
-    if (range * range > dx * dx + (dy * dy + dz * dz)) {
+    if (range * range > C3Vector::Dot(delta, delta)) {
         C3Vector current = this->GetPosition();
         return this->CTMFace(CalculateFacingTo(&current, &target));
     }
@@ -22843,9 +22804,7 @@ void CGUnit_C::SetTrackingDirection(const C3Vector& direction) {
 
     C3Vector dir = direction;
     float scale = 1.0f / dir.Mag();
-    dir.x *= scale;
-    dir.y *= scale;
-    dir.z *= scale;
+    dir *= scale;
 
     bool flying = this->m_movement->IsSwimmingOrFlying();
     float up = fabs((dir.x + dir.y) * 0.0f + dir.z);
@@ -23043,11 +23002,7 @@ void CGUnit_C::HandleTracking(float drunkness, float turnOffset) {
                 break;
 
             default: {
-                float sx = start.x - target.x;
-                float sy = start.y - target.y;
-                float sz = start.z - target.z;
-
-                if (sx * sx + sy * sy + sz * sz < distSq3) {
+                if ((start - target).SquaredMag() < distSq3) {
                     stuck = true;
 
                     if (++CGUnit_C::s_trackingStuckCount >= 5) {
@@ -23128,11 +23083,7 @@ void CGUnit_C::HandleTracking(float drunkness, float turnOffset) {
     }
 
     if ((this->m_movement->m_flags & MOVEMENTFLAG_MOVE_MASK) && !turning && !pitching && s_clickToMoveActions[CGUnit_C::s_trackingType].m_detectStuck) {
-        float mx = position.x - start.x;
-        float my = position.y - start.y;
-        float mz = position.z - start.z;
-
-        if (mx * mx + my * my + mz * mz < s_trackingStuckDistanceSq) {
+        if ((position - start).SquaredMag() < s_trackingStuckDistanceSq) {
             stuck = true;
 
             if (++CGUnit_C::s_trackingStuckCount >= 5) {
@@ -23724,7 +23675,7 @@ void CGUnit_C::OnReceiveMirrorImageDataFromServer(CDataStore* msg) {
     msg->Get(displayId);
 
     if (displayId != this->m_unit->unitFieldDisplayid) {
-        msg->m_pos = msg->m_size;
+        msg->Seek(msg->m_size);
         return;
     }
 

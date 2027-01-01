@@ -556,7 +556,7 @@ void CEffect::ReleaseLightningRef() {
 void CEffect::AddSpecialEffect(int32_t type, const WOWGUID& target, void (*callback)(CM2Model* model, uint32_t boneId, uint32_t sequenceId, int32_t interrupted, uint32_t time, uint64_t param)) {
     CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(target, TYPE_UNIT, __FILE__, __LINE__));
 
-    if (!unit || static_cast<uint32_t>(type) >= NUM_UNITEFFECTSPECIALS) {
+    if (!unit || type >= NUM_UNITEFFECTSPECIALS) {
         return;
     }
 
@@ -1646,10 +1646,7 @@ void CEffect::DrawFishingString(CM2Model* model, const CM2Lighting* lighting, vo
     CGxVertexPC* vertices = reinterpret_cast<CGxVertexPC*>(GxBufLock(buf));
     const C3Vector& ambient = lighting->m_sunAmbient;
     CImVector color;
-    color.b = static_cast<uint8_t>(static_cast<int32_t>(ambient.z > 0.0f ? (ambient.z < 1.0f ? ambient.z * 255.0f + 0.5f : 255.0f) : 0.0f));
-    color.g = static_cast<uint8_t>(static_cast<int32_t>(ambient.y > 0.0f ? (ambient.y < 1.0f ? ambient.y * 255.0f + 0.5f : 255.0f) : 0.0f));
-    color.r = static_cast<uint8_t>(static_cast<int32_t>(ambient.x > 0.0f ? (ambient.x < 1.0f ? ambient.x * 255.0f + 0.5f : 255.0f) : 0.0f));
-    color.a = 0xFF;
+    color.SetPinned(ambient);
     GxFormatColor(color);
 
     for (int32_t i = 0; i < 65; i++) {

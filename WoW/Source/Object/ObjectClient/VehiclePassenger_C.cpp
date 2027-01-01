@@ -1520,10 +1520,18 @@ void CVehiclePassenger_C::BeginTransition(WOWGUID vehicleGuid, uint8_t seat, uin
 // OFFSET: 0x00749D80
 C3Vector CVehiclePassenger_C::GetEndPosition() {
     VehicleSeatRec* seatRec = this->m_seatRec;
-    CGUnit_C* vehicle;
-    CM2Model* model;
+    CGUnit_C* vehicle = nullptr;
+    CM2Model* model = nullptr;
 
-    if (this->m_state && this->m_transitionVehicleGuid.GetLow() && (vehicle = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(this->m_transitionVehicleGuid, TYPE_UNIT, __FILE__, __LINE__))) != nullptr && (model = vehicle->GetObjectModel()) != nullptr && model->IsLoaded(0, 0) && seatRec) {
+    if (this->m_state && this->m_transitionVehicleGuid.GetLow()) {
+        vehicle = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(this->m_transitionVehicleGuid, TYPE_UNIT, __FILE__, __LINE__));
+    }
+
+    if (vehicle) {
+        model = vehicle->GetObjectModel();
+    }
+
+    if (model && model->IsLoaded(0, 0) && seatRec) {
         C3Vector position(0.0f, 0.0f, 0.0f);
         this->ComputeSeatPos(vehicle, model, seatRec, position);
         return position;
@@ -1742,7 +1750,7 @@ void CVehiclePassenger_C::ComputeEndValues(CGUnit_C* vehicle, VehicleSeatRec* se
             this->m_endTime = this->m_startTime;
         } else {
             direction /= distance;
-            float speed = seatRec->m_enterSpeed - (velocity.y * direction.y + velocity.z * direction.z + velocity.x * direction.x);
+            float speed = seatRec->m_enterSpeed - C3Vector::Dot(velocity, direction);
 
             if (speed <= 0.0001f) {
                 duration = maxDuration;
@@ -1755,10 +1763,7 @@ void CVehiclePassenger_C::ComputeEndValues(CGUnit_C* vehicle, VehicleSeatRec* se
         }
     } else {
         C3Vector position = this->m_unit->GetPosition();
-        float dy = position.y - this->m_startModelPosition.y;
-        float dx = position.x - this->m_startModelPosition.x;
-        float dz = position.z - this->m_startModelPosition.z;
-        duration = CMath::sqrt_(dx * dx + dy * dy + dz * dz) / seatRec->m_exitSpeed;
+        duration = (position - this->m_startModelPosition).Mag() / seatRec->m_exitSpeed;
         ClampInPlace(duration, minDuration, maxDuration);
         this->m_endTime = this->m_startTime - static_cast<int32_t>(-1000.0f * duration);
     }
@@ -1974,11 +1979,9 @@ int32_t CVehiclePassenger_C::PostSetState(CGUnit_C* vehicle, VehicleSeatRec* sea
     uint32_t state = this->m_state;
 
     if (state && state != TRANSITION_STATE::STATE_RIDING) {
-        float dz = endPosition.z - this->m_startModelPosition.z;
-        float dy = endPosition.y - this->m_startModelPosition.y;
-        float dx = endPosition.x - this->m_startModelPosition.x;
+        C3Vector delta = endPosition - this->m_startModelPosition;
 
-        if (dx * dx + (dy * dy + dz * dz) > 22500.0f) {
+        if (C3Vector::Dot(delta, delta) > 22500.0f) {
             WOWGUID transport;
             transport.m_guid = this->m_unit->GetTransportGUID();
 

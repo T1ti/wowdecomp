@@ -71,7 +71,7 @@ int32_t GetDeclinedWord(const char* word, int32_t declension, char* buffer, uint
 
         int32_t index = declension - 1;
 
-        if (static_cast<uint32_t>(index) <= 4) {
+        if (index >= 0 && index < NUM_DECLENSIONS) {
             NameCache* name = g_nameDBCache.GetRecordByName(word);
 
             if (name && name->m_declinedNames) {

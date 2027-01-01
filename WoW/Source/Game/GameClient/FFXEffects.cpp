@@ -797,8 +797,8 @@ bool PassFogCombine::Valid() {
 void PassFogCombine::Execute() {
     FFX::SetupGx(this->m_output);
 
-    bool rebuildVertices = !(this->m_vertexBuf->m_hasData && this->m_vertexBuf->m_valid);
-    bool rebuildIndices = !(this->m_indexBuf->m_hasData && this->m_indexBuf->m_valid);
+    bool rebuildVertices = !GxBufValid(this->m_vertexBuf);
+    bool rebuildIndices = !GxBufValid(this->m_indexBuf);
     const C2iVector& size = this->m_output->size;
 
     if (this->m_lastWidth != size.x || this->m_lastHeight != size.y) {

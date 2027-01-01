@@ -7,6 +7,7 @@
 #include "Engine/Source/Gx/Gx.h"
 #include "Engine/Source/Services/Texture.h"
 #include "Engine/Source/Tempest/CImVector.h"
+#include "Engine/Source/Tempest/Color.h"
 #include "Engine/Source/Tempest/cmath.h"
 #include "Engine/Source/Tempest/CiRect.h"
 #include "Engine/Source/Model2/M2Model.h"
@@ -318,7 +319,7 @@ void CWorldScene::RenderStreamingRequestDecal(CM2Model* model, const CAaBox* box
     GxRsSet(GxRs_Fog, 0);
     GxRsSet(GxRs_DepthWrite, 0);
     GxRsSet(GxRs_Texture0, TextureGetGxTex(s_shadowBlobTexture, 1, nullptr));
-    GxRsSet(GxRs_FogColor, static_cast<int32_t>(0xFFFFFFFF));
+    GxRsSet(GxRs_FogColor, CImVector(COLOR_WHITE_BGRA));
     GxRsSet(GxRs_ColorOp0, GxTexOp_Fade);
     GxRsSet(GxRs_AlphaOp0, GxTexOp_PassThru);
     float alpha = 0.0f;
@@ -640,7 +641,7 @@ static void ProjectTexRender2d(const CAaBox& box, const CImVector& color, uint32
     CImVector packed = color;
 
     if (flags & PROJECT_TEX_MATERIAL_COLOR) {
-        GxRsSet(GxRs_MatDiffuse, *reinterpret_cast<const int32_t*>(&color));
+        GxRsSet(GxRs_MatDiffuse, color);
     } else {
         GxFormatColor(packed);
     }
@@ -702,7 +703,7 @@ static void ProjectTexRender2d(const CAaBox& box, const CImVector& color, uint32
             STORM_ASSERT(model);
             C44Matrix world = model->m_worldTransform;
             GxXformSet(GxXform_World, world * view);
-            GxRsSet(GxRs_MatDiffuse, *reinterpret_cast<const int32_t*>(&color));
+            GxRsSet(GxRs_MatDiffuse, color);
             model->RenderModelBatchesForProjectedTexture();
         }
     }

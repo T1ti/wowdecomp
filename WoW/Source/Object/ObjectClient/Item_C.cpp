@@ -207,7 +207,9 @@ static int32_t OnUpdateDynamicFlags(WOWGUID guid, uint32_t fieldOffset, uint32_t
     if (item && ((*static_cast<const uint8_t*>(oldValue) ^ item->m_item->m_itemFieldFlags) & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_UNUSABLE)) {
         CGPlayer_C* owner = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(item->m_item->m_itemFieldOwner, TYPE_PLAYER, __FILE__, __LINE__));
 
-        if (owner && owner->IsActivePlayer() && static_cast<uint32_t>(owner->GetBag()->FindItemSlot(item->m_obj->m_guid)) <= EQUIPPED_LAST) {
+        int32_t invSlot;
+
+        if (owner && owner->IsActivePlayer() && (invSlot = owner->GetBag()->FindItemSlot(item->m_obj->m_guid)) >= 0 && invSlot <= EQUIPPED_LAST) {
             CGCharacterInfo::UpdateInventoryAlerts();
         }
     }

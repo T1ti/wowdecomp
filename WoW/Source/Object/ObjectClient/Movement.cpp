@@ -1218,11 +1218,7 @@ void CMovement_C::SetCollisionBox(float width, float height, float scale, float 
 // OFFSET: 0x006E9470
 void CMovement_C::SnapToSpline(const C3Vector& position, BOOL force) {
     if (!force) {
-        float dx = position.x - this->m_position.x;
-        float dy = position.y - this->m_position.y;
-        float dz = position.z - this->m_position.z;
-
-        if (dx * dx + dy * dy + dz * dz < 9.0f) {
+        if ((position - this->m_position).SquaredMag() < 9.0f) {
             return;
         }
     }
@@ -1549,13 +1545,7 @@ void CMovement_C::Launch(const C2Vector& direction, float speed, float verticalS
             inverse.b2 * this->m_moveDir2D.y + inverse.a2 * this->m_moveDir2D.x);
         this->m_moveDir2D = C2Vector(this->m_moveDir);
 
-        float lengthSq = this->m_moveDir2D.y * this->m_moveDir2D.y + this->m_moveDir2D.x * this->m_moveDir2D.x;
-
-        if (lengthSq > FEQUAL_EPSILON) {
-            float scale = 1.0f / CMath::sqrt_(lengthSq);
-            this->m_moveDir2D.x = this->m_moveDir2D.x * scale;
-            this->m_moveDir2D.y = scale * this->m_moveDir2D.y;
-        }
+        this->m_moveDir2D.NormalizeSafe();
     }
 
     this->m_currentSpeed = speed;
@@ -2959,10 +2949,8 @@ void CMovement_C::Teleport(WOWGUID transport, const C3Vector& position, float fa
         return;
     }
 
-    float dx = this->m_position.x - position.x;
-    float dy = this->m_position.y - position.y;
-    float dz = this->m_position.z - position.z;
-    int32_t preload = dz * dz + dy * dy + dx * dx > MAX_SHORT_RANGE_TELEPORT_SQUARED;
+    C3Vector delta = this->m_position - position;
+    int32_t preload = C3Vector::Dot(delta, delta) > MAX_SHORT_RANGE_TELEPORT_SQUARED;
 
     this->CMovementShared::Teleport(position, facing, removeSpline);
     this->RemoveFromMoversList(1);
@@ -3021,7 +3009,7 @@ int32_t CMovement_C::UpdateStatusInternal(uint32_t time, const CMovementStatus& 
     } else {
         if (!(this->m_flags & MOVEMENTFLAG_ACTIVE_MASK) && !this->m_moveQueue.Head()) {
             timeOffset += skew - this->m_timeSkew;
-            timeOffset = static_cast<uint32_t>(timeOffset + 500) > 1500 ? (timeOffset + 500 < 0 ? -500 : 1000) : timeOffset;
+            timeOffset = Clamp(timeOffset, -500, 1000);
 
             if (static_cast<int32_t>(time + timeOffset - this->m_statusTimeMs) < 0) {
                 timeOffset = this->m_statusTimeMs - time;
@@ -3030,7 +3018,7 @@ int32_t CMovement_C::UpdateStatusInternal(uint32_t time, const CMovementStatus& 
             this->m_timeSkew = skew;
         }
 
-        timeOffset = static_cast<uint32_t>(timeOffset + 500) > 1500 ? (timeOffset + 500 < 0 ? -500 : 1000) : timeOffset;
+        timeOffset = Clamp(timeOffset, -500, 1000);
         this->m_statusTimeMs = time + timeOffset;
 
         if (static_cast<int32_t>(globals->GetLastUpdateTime() - this->m_statusTimeMs) < 0) {

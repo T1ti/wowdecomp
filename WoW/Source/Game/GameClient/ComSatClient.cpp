@@ -1976,9 +1976,9 @@ static int32_t Script_GetVoiceCurrentSessionID(lua_State* L) {
 // VERIFY: fe6382b3 manual
 // OFFSET: 0x007DB0B0
 static int32_t Script_GetVoiceSessionInfo(lua_State* L) {
-    uint32_t id;
+    int32_t id;
 
-    if (!lua_isnumber(L, 1) || (id = static_cast<uint32_t>(lua_tonumber(L, 1))) >= MAX_VOICE_SESSIONS) {
+    if (!lua_isnumber(L, 1) || (id = static_cast<int32_t>(lua_tonumber(L, 1))) < 0 || id >= MAX_VOICE_SESSIONS) {
         lua_pushnil(L);
         return 1;
     }

@@ -448,9 +448,7 @@ void SpellVisualsComputeMountTransitionJumpVec(const MountTransitionObject* moun
     jump->z = attach.z - world.z;
 
     float height = mountTransObj->m_height;
-    jump->x = jump->x * height;
-    jump->y = jump->y * height;
-    jump->z = height * jump->z;
+    *jump *= height;
 }
 
 // VERIFY: 32467c5c manual

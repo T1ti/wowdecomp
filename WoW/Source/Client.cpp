@@ -2860,13 +2860,17 @@ static bool ForceAdditiveParticleSortCallback(CVar* var, const char* oldValue, c
 // VERIFY: 138a79f8 auto
 // OFFSET: 0x00402670
 static bool AsyncFileReadThreadSleepCallback(CVar* var, const char* oldValue, const char* value, void* arg) {
-    return static_cast<uint32_t>(SStrToInt(value)) <= 100;
+    int32_t amount = SStrToInt(value);
+
+    return amount >= 0 && amount <= 100;
 }
 
 // VERIFY: 7d364ca0 auto
 // OFFSET: 0x00402690
 static bool AsyncFileReadHandlerTimeoutCallback(CVar* var, const char* oldValue, const char* value, void* arg) {
-    return static_cast<uint32_t>(SStrToInt(value) - 20) <= 230;
+    int32_t timeout = SStrToInt(value);
+
+    return timeout >= 20 && timeout <= 250;
 }
 
 // VERIFY: aabf0f07 manual
@@ -2948,7 +2952,7 @@ void ClientRegisterConsoleCommands() {
 
     CVar* showToolsUI = CVar::Register("showToolsUI", "Display the launcher when starting the game", CVAR_FLAGS::CVAR_NONE, "-1", nullptr, CATEGORY_GAME, false, nullptr, false);
 
-    if (static_cast<uint32_t>(showToolsUI->m_intValue) >= 2) {
+    if (showToolsUI->m_intValue < 0 || showToolsUI->m_intValue > 1) {
         showToolsUI->Set("1", true, false, false, true);
     }
 

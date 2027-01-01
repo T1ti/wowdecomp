@@ -10,6 +10,7 @@
 #include "Engine/Source/Tempest/CImVector.h"
 #include "Engine/Source/Tempest/CRect.h"
 #include "WoW/Source/DB/WowClientDB.h"
+#include "WoW/Source/DB/Rec/TaxiPathNodeRec.h"
 
 struct BackgroundImage {
     /* 0000 */ const char* m_path;
@@ -101,7 +102,7 @@ void CLoadingScreenShipInfo<T>::Initialize(WowClientDB<T>* nodeDB, uint32_t path
             startNodeID = 0;
         }
 
-        if (node->m_flags & 1) {
+        if (node->m_flags & TAXI_PATH_NODE_FLAG_TELEPORT) {
             this->m_paths[node->m_PathID].m_legs.New(this->m_legs.Count());
 
             LOADINGSCREENTAXIPATHINFO* info = this->m_legs.New();
@@ -117,7 +118,7 @@ void CLoadingScreenShipInfo<T>::Initialize(WowClientDB<T>* nodeDB, uint32_t path
             info->m_startNodeID = startNodeID;
 
             startNodeID = 0;
-        } else if (node->m_flags & 2) {
+        } else if (node->m_flags & TAXI_PATH_NODE_FLAG_STOP) {
             endNodeID = node->m_ID;
 
             if (!startNodeID) {

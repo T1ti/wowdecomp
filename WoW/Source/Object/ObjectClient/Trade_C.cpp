@@ -386,7 +386,7 @@ static int32_t Packet_SMSG_TRADE_STATUS_EXTENDED(void* param, NETMESSAGE msgId, 
     if (!whichPlayer) {
         if (clientStateIndex < s_clientStateIndex) {
             STORM_ASSERT(msg->IsFinal()); // 12213: "IsFinal()"
-            msg->m_pos = msg->m_size;
+            msg->Seek(msg->m_size);
             return 1;
         }
 

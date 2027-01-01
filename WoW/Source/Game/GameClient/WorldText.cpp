@@ -546,7 +546,7 @@ void WorldTextRenderBatch() {
         }
 
         CImVector color(0xFF, 0xFF, 0xFF, icon.m_color.a);
-        GxRsSet(GxRs_MatDiffuse, *reinterpret_cast<int32_t*>(&color));
+        GxRsSet(GxRs_MatDiffuse, color);
         GxRsSet(GxRs_Texture0, static_cast<void*>(nullptr));
 
         C44Matrix world;

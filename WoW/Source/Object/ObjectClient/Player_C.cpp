@@ -341,7 +341,7 @@ static WOWGUID s_binder;
 static C3Vector s_bindPosition;
 
 // STATIC: 0x00AD9F6C
-static int32_t s_actionButtons[144];
+static int32_t s_actionButtons[CGActionBar::NUM_ACTION_SLOTS];
 
 // STATIC: 0x00C9EB38
 static TSGrowableArray<InitialSpellStruct> s_initialSpells;
@@ -1469,12 +1469,9 @@ int32_t CGPlayer_C::CheckSpiritHealerDistance() {
 
     C3Vector position = this->GetPosition();
     C3Vector unitPosition = unit->GetPosition();
-    float dx = unitPosition.x - position.x;
-    float dy = unitPosition.y - position.y;
-    float dz = unitPosition.z - position.z;
     float range = unit->m_unit->unitFieldCombatreach + NPC_INTERACT_DISTANCE;
 
-    return dy * dy + dx * dx + dz * dz <= range * range;
+    return (unitPosition - position).SquaredMag() <= range * range;
 }
 
 // VERIFY: fdee41de manual
@@ -1488,12 +1485,9 @@ int32_t CGPlayer_C::CheckTalentMasterDistance() {
 
     C3Vector position = this->GetPosition();
     C3Vector unitPosition = unit->GetPosition();
-    float dx = unitPosition.x - position.x;
-    float dy = unitPosition.y - position.y;
-    float dz = unitPosition.z - position.z;
     float range = unit->m_unit->unitFieldCombatreach + NPC_INTERACT_DISTANCE;
 
-    return dy * dy + dx * dx + dz * dz <= range * range;
+    return (unitPosition - position).SquaredMag() <= range * range;
 }
 
 // VERIFY: 9db57599 manual
@@ -1507,12 +1501,9 @@ int32_t CGPlayer_C::CheckBinderDistance() {
 
     C3Vector position = this->GetPosition();
     C3Vector unitPosition = unit->GetPosition();
-    float dx = unitPosition.x - position.x;
-    float dy = unitPosition.y - position.y;
-    float dz = unitPosition.z - position.z;
     float range = unit->m_unit->unitFieldCombatreach + NPC_INTERACT_DISTANCE;
 
-    return dy * dy + dx * dx + dz * dz <= range * range;
+    return (unitPosition - position).SquaredMag() <= range * range;
 }
 
 // VERIFY: 76878623 manual
@@ -2699,7 +2690,7 @@ int32_t __stdcall CGPlayer_C::OnRefundInfo(CDataStore* msg) {
     CGItem_C* item = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(guid, TYPE_ITEM, __FILE__, __LINE__));
 
     if (!item) {
-        msg->m_pos = msg->m_size;
+        msg->Seek(msg->m_size);
         return 1;
     }
 
@@ -2709,7 +2700,7 @@ int32_t __stdcall CGPlayer_C::OnRefundInfo(CDataStore* msg) {
         data = new (__FILE__, __LINE__) CGItem_C::ItemPurchaseData;
 
         if (!data) {
-            msg->m_pos = msg->m_size;
+            msg->Seek(msg->m_size);
             return 1;
         }
 
@@ -3061,7 +3052,7 @@ void CGPlayer_C::PostInitActivePlayer() {
 
     if (!ClntObjMgrGetPlayerType()) {
         for (uint32_t i = 0; i < sizeof(s_actionButtons) / sizeof(s_actionButtons[0]); i++) {
-            if ((s_actionButtons[i] & 0xF0000000) || this->IsSpellKnown(s_actionButtons[i])) {
+            if ((s_actionButtons[i] & CGActionBar::ACTION_MASK::ACTION_MASK_TAG) || this->IsSpellKnown(s_actionButtons[i])) {
                 CGActionBar::SetAction(i, s_actionButtons[i], 0, 1);
             }
         }
@@ -5903,7 +5894,7 @@ InspectItem* CGPlayer_C::GetInspectedItem(int32_t slot) {
             return nullptr;
         }
 
-        if (static_cast<uint32_t>(slot) < 19) {
+        if (static_cast<uint32_t>(slot) < EQUIPPED_LAST + 1) {
             return &s_inspectData->m_items[slot];
         }
     }
@@ -6062,12 +6053,9 @@ void CGPlayer_C::TalkToBinder(const WOWGUID& guid) {
 
     C3Vector position = this->GetPosition();
     C3Vector unitPosition = unit->GetPosition();
-    float dx = unitPosition.x - position.x;
-    float dy = unitPosition.y - position.y;
-    float dz = unitPosition.z - position.z;
     float range = unit->m_unit->unitFieldCombatreach + NPC_INTERACT_DISTANCE;
 
-    if (dy * dy + dx * dx + dz * dz > range * range) {
+    if ((unitPosition - position).SquaredMag() > range * range) {
         return;
     }
 
@@ -6155,12 +6143,9 @@ void CGPlayer_C::TalkToSpiritHealer(const WOWGUID& guid) {
 
     C3Vector position = this->GetPosition();
     C3Vector unitPosition = unit->GetPosition();
-    float dx = unitPosition.x - position.x;
-    float dy = unitPosition.y - position.y;
-    float dz = unitPosition.z - position.z;
     float range = unit->m_unit->unitFieldCombatreach + NPC_INTERACT_DISTANCE;
 
-    if (dy * dy + dx * dx + dz * dz > range * range) {
+    if ((unitPosition - position).SquaredMag() > range * range) {
         return;
     }
 
@@ -6467,10 +6452,8 @@ void CGPlayer_C::HandleOnRightClick(CGUnit_C* unit, bool autoInteract) {
 
     C3Vector unitPosition = unit->GetPosition();
     C3Vector position = this->GetPosition();
-    float dx = position.x - unitPosition.x;
-    float dy = position.y - unitPosition.y;
-    float dz = position.z - unitPosition.z;
-    float distanceSq = dz * dz + dy * dy + dx * dx;
+    C3Vector delta = position - unitPosition;
+    float distanceSq = C3Vector::Dot(delta, delta);
 
     if (autoInteract) {
         float reach = unit->m_unit->unitFieldCombatreach + NPC_INTERACT_DISTANCE;
@@ -8079,7 +8062,7 @@ int32_t Packet_SMSG_INSPECT(void* param, NETMESSAGE msgId, uint32_t time, CDataS
     if (guid == CGCharacterInfo::m_inspectTarget) {
         ReadInspectItems(msg);
     } else {
-        msg->m_pos = msg->m_size;
+        msg->Seek(msg->m_size);
     }
 
     return 1;
@@ -8370,7 +8353,7 @@ int32_t CGPlayer_C::AutoCombatModeEventHandler(const void* data, void* param) {
 
         C3Vector direction = player->m_movementData.GetDirection();
 
-        if (direction.y * toTarget.y + direction.z * toTarget.z + direction.x * toTarget.x > 0.0f && !(player->m_movement->m_flags & (MOVEMENTFLAG_MOVE_MASK | MOVEMENTFLAG_TURN_MASK)) && maxRange * maxRange > distanceSq && Spell_C::CastSpell(CGSpellBook::m_autoRangedSpell, nullptr, target->m_obj->m_guid, false)) {
+        if (C3Vector::Dot(direction, toTarget) > 0.0f && !(player->m_movement->m_flags & (MOVEMENTFLAG_MOVE_MASK | MOVEMENTFLAG_TURN_MASK)) && maxRange * maxRange > distanceSq && Spell_C::CastSpell(CGSpellBook::m_autoRangedSpell, nullptr, target->m_obj->m_guid, false)) {
             Spell_C_ClearLastAutoRangedCombatError();
         }
     }
@@ -8641,7 +8624,7 @@ int32_t CGPlayer_C::OnLootSlotChanged(CDataStore* msg) {
     msg->Get(slot);
 
     if (!ClntObjMgrObjectPtr(this->m_lootTarget, TYPE_OBJECT, __FILE__, __LINE__) || this->m_lootTarget != guid) {
-        msg->m_pos = msg->m_size;
+        msg->Seek(msg->m_size);
         return 1;
     }
 
@@ -8681,11 +8664,9 @@ void CGPlayer_C::LootCorpse(CGCorpse_C* corpse, bool autoInteract) {
     if (autoInteract) {
         C3Vector corpsePosition = corpse->GetPosition();
         C3Vector position = this->GetPosition();
-        float dz = position.z - corpsePosition.z;
-        float dy = position.y - corpsePosition.y;
-        float dx = position.x - corpsePosition.x;
+        C3Vector delta = position - corpsePosition;
 
-        if (dx * dx + (dy * dy + dz * dz) > 25.0f) {
+        if (C3Vector::Dot(delta, delta) > 25.0f) {
             WOWGUID guid = corpse->m_obj->m_guid;
 
             if (this->SetTrackingTarget(guid, TRACKTYPE_LOOT)) {
@@ -8715,11 +8696,9 @@ void CGPlayer_C::LootUnit(CGUnit_C* unit, bool autoInteract) {
         float range = this->GetMeleeRange(unit);
         C3Vector unitPosition = unit->GetPosition();
         C3Vector position = this->GetPosition();
-        float dz = position.z - unitPosition.z;
-        float dy = position.y - unitPosition.y;
-        float dx = position.x - unitPosition.x;
+        C3Vector delta = position - unitPosition;
 
-        if (range * range < dx * dx + (dy * dy + dz * dz)) {
+        if (range * range < C3Vector::Dot(delta, delta)) {
             WOWGUID guid = unit->m_obj->m_guid;
 
             if (this->SetTrackingTarget(guid, TRACKTYPE_LOOT)) {
@@ -11477,7 +11456,7 @@ int32_t Packet_SMSG_GROUP_LIST(void* param, NETMESSAGE msgId, uint32_t time, CDa
     if (group && sequence) {
         if (groupType & GROUP_TYPE_FLAG_BATTLEGROUND) {
             if (CGPlayer_C::s_lastUpdatePVPGroup == group && CGPlayer_C::s_lastUpdatePVPTime && CGPlayer_C::s_lastUpdatePVPSequence >= sequence && static_cast<int32_t>(static_cast<uint32_t>(::time(nullptr)) - CGPlayer_C::s_lastUpdatePVPTime - 60) < 0) {
-                msg->m_pos = msg->m_size;
+                msg->Seek(msg->m_size);
                 return 1;
             }
 
@@ -11486,7 +11465,7 @@ int32_t Packet_SMSG_GROUP_LIST(void* param, NETMESSAGE msgId, uint32_t time, CDa
             CGPlayer_C::s_lastUpdatePVPTime = static_cast<uint32_t>(::time(nullptr));
         } else {
             if (CGPlayer_C::s_lastUpdateGroup == group && CGPlayer_C::s_lastUpdateTime && CGPlayer_C::s_lastUpdateSequence >= sequence && static_cast<int32_t>(static_cast<uint32_t>(::time(nullptr)) - CGPlayer_C::s_lastUpdateTime - 60) < 0) {
-                msg->m_pos = msg->m_size;
+                msg->Seek(msg->m_size);
                 return 1;
             }
 

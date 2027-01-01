@@ -478,7 +478,11 @@ void CGUnit_C::UpdateMissileTrajectoryTargeting() {
         spellId = CGUnit_C::s_missileTrajectoryTargetingSpell;
     }
 
-    if (spellId <= 0 || (g_spellDB.GetRecord(spellId, &spell), !spell.m_ID)) {
+    if (spellId > 0) {
+        g_spellDB.GetRecord(spellId, &spell);
+    }
+
+    if (spellId <= 0 || !spell.m_ID) {
         for (uint32_t i = 0; i < 10; i++) {
             PetAction* action = GetPetAction(i);
 
@@ -1015,10 +1019,8 @@ int32_t CMissileCollision::Init(const C3Vector* start, const C3Vector* end, floa
         if (speed <= 0.0001f) {
             time = 1.0f;
         } else {
-            float dz = end->z - start->z;
-            float dy = end->y - start->y;
-            float dx = end->x - start->x;
-            time = CMath::sqrt_(dx * dx + (dy * dy + dz * dz)) / speed;
+            C3Vector delta = *end - *start;
+            time = CMath::sqrt_(C3Vector::Dot(delta, delta)) / speed;
         }
 
         this->m_speed = 0.01f / time;

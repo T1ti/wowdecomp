@@ -235,7 +235,7 @@ void CGGameObject_C_Type_DestructibleBuilding::PostInitWithStats() {
 
     C3Vector position = this->m_owner->m_passenger.GetPosition(this->m_owner->m_passenger.m_position);
 
-    for (int32_t i = 0; i < 4; i++) {
+    for (int32_t i = 0; i < NUM_DESTRUCTIBLE_STATES; i++) {
         DestructibleBuildingState& entry = this->m_states[i];
 
         if (entry.m_object || !entry.m_modelName) {
@@ -1401,10 +1401,8 @@ BOOL CGGameObject_C_Type_DestructibleBuilding::IsHighlightSuppressed() const {
 // VERIFY: 6612f5da manual
 // OFFSET: 0x0070C550
 float CGGameObject_C_Type_TransportBase::UpdateCurrentVelocity(uint32_t elapsed, const C3Vector& position, C3Vector* direction) {
-    float dx = position.x - this->m_position.x;
-    float dy = position.y - this->m_position.y;
-    float dz = position.z - this->m_position.z;
-    float distance = CMath::sqrt_(dx * dx + dy * dy + dz * dz);
+    C3Vector delta = position - this->m_position;
+    float distance = delta.Mag();
     float speed = distance / ((float)elapsed * 0.001f);
 
     if (this->m_speed != speed && this->m_owner->m_effectManager) {
@@ -1414,10 +1412,7 @@ float CGGameObject_C_Type_TransportBase::UpdateCurrentVelocity(uint32_t elapsed,
     this->m_speed = speed;
 
     if (direction && CMath::fnotequal_(distance, 0.0f)) {
-        float scale = 1.0f / distance;
-        direction->x = dx * scale;
-        direction->y = dy * scale;
-        direction->z = scale * dz;
+        *direction = delta * (1.0f / distance);
     }
 
     return distance;
@@ -1590,7 +1585,7 @@ CGGameObject_C_Type_DestructibleBuilding::~CGGameObject_C_Type_DestructibleBuild
         World::FindOrCreateDestructibleProxy(&this->m_proxy);
     }
 
-    for (uint32_t i = 0; i < 4; i++) {
+    for (uint32_t i = 0; i < NUM_DESTRUCTIBLE_STATES; i++) {
         if (this->m_states[i].m_object) {
             CWorld::ObjectDestroy(this->m_states[i].m_object);
             this->m_states[i].m_object = nullptr;

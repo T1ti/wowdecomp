@@ -102,7 +102,7 @@ int32_t ComponentGetNumColors(const st_race* lookup, int32_t raceID, int32_t sex
 // VERIFY: 387cd93c manual
 // OFFSET: 0x004F3B50
 bool ComponentValidateBase(const st_race* lookup, int32_t raceID, int32_t sexID, CHARTEXTUREVARIATIONS variation, int32_t variationIndex, int32_t colorIndex) {
-    if (static_cast<uint32_t>(variation) >= CHARTEXTUREVARIATIONS_NUM || variationIndex < 0) {
+    if (variation < 0 || variation >= CHARTEXTUREVARIATIONS_NUM || variationIndex < 0) {
         return false;
     }
 
@@ -122,7 +122,7 @@ bool ComponentValidateBase(const st_race* lookup, int32_t raceID, int32_t sexID,
 CharSectionsRec* ComponentGetSectionsRecord(const st_race* lookup, int32_t raceID, int32_t sexID, COMPONENT_VARIATIONS section, int32_t variationIndex, int32_t colorIndex, bool* found) {
     STORM_ASSERT(section >= 0 && section < NUM_COMPONENT_VARIATIONS);
 
-    if (static_cast<uint32_t>(section) < NUM_COMPONENT_VARIATIONS && variationIndex >= 0) {
+    if (section >= 0 && section < NUM_COMPONENT_VARIATIONS && variationIndex >= 0) {
         const CharVariationList& list = lookup[raceID * 2 + sexID].sections[section];
 
         if (variationIndex < list.variationCount && list.variationCount && colorIndex >= 0) {

@@ -180,7 +180,7 @@ TSFixedArray<regex_t> g_reservedNameTokens[9];
 
 // INLINED
 static inline uint16_t LowerNameChar(uint16_t c) {
-    if (static_cast<uint16_t>(c - 'A') <= 25 || static_cast<uint16_t>(c - 0xC0) <= 30 || static_cast<uint16_t>(c - 0x410) <= 31) {
+    if ((c >= 'A' && c <= 'Z') || (c >= 0xC0 && c <= 0xDE) || (c >= 0x410 && c <= 0x42F)) {
         return c + 32;
     }
 
@@ -213,13 +213,13 @@ static inline bool MatchesToken(TSFixedArray<regex_t>& tokens, const char* name)
 // VERIFY: 6facc888 auto
 // OFFSET: 0x007E0F30
 bool IsAlphaLatin1(uint16_t c) {
-    return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (static_cast<uint16_t>(c - 0xC0) <= 0x1D && c != 0xD7) || c == 0xDF || (static_cast<uint16_t>(c - 0xE0) <= 0x1F && c != 0xF7 && c != 0xFE);
+    return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= 0xC0 && c <= 0xDD && c != 0xD7) || c == 0xDF || (c >= 0xE0 && c <= 0xFF && c != 0xF7 && c != 0xFE);
 }
 
 // VERIFY: bdd999a5 auto
 // OFFSET: 0x007E0F90
 bool IsAlphaEnglish(uint16_t c) {
-    return (c >= 'A' && c <= 'Z') || static_cast<uint16_t>(c - 'a') <= 25;
+    return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z');
 }
 
 // VERIFY: 03f42fb0 manual
@@ -653,13 +653,13 @@ bool TruncateNewLines(char* text) {
 // VERIFY: e53de9f6 manual
 // OFFSET: 0x007E0F10
 bool IsNumeric(uint16_t c) {
-    return static_cast<uint16_t>(c - '0') <= 9;
+    return c >= '0' && c <= '9';
 }
 
 // VERIFY: 41f5554f manual
 // OFFSET: 0x007E10F0
 bool IsUpper(uint16_t c) {
-    if (static_cast<uint16_t>(c - 'a') <= 25 || static_cast<uint16_t>(c - 0xE0) <= 30 || static_cast<uint16_t>(c - 0x430) <= 31) {
+    if ((c >= 'a' && c <= 'z') || (c >= 0xE0 && c <= 0xFE) || (c >= 0x430 && c <= 0x44F)) {
         return false;
     }
 
@@ -669,7 +669,7 @@ bool IsUpper(uint16_t c) {
 // VERIFY: 23567433 manual
 // OFFSET: 0x007E1130
 uint16_t ToUpper(uint16_t c) {
-    if (static_cast<uint16_t>(c - 'a') <= 25 || static_cast<uint16_t>(c - 0xE0) <= 30) {
+    if ((c >= 'a' && c <= 'z') || (c >= 0xE0 && c <= 0xFE)) {
         return c - 32;
     }
 
@@ -677,7 +677,7 @@ uint16_t ToUpper(uint16_t c) {
         return 0x152;
     }
 
-    if (static_cast<uint16_t>(c - 0x430) <= 31) {
+    if (c >= 0x430 && c <= 0x44F) {
         return c - 32;
     }
 
@@ -691,7 +691,7 @@ uint16_t ToUpper(uint16_t c) {
 // VERIFY: d241f64e manual
 // OFFSET: 0x007E1180
 uint16_t ToLower(uint16_t c) {
-    if (static_cast<uint16_t>(c - 'A') <= 25 || static_cast<uint16_t>(c - 0xC0) <= 30) {
+    if ((c >= 'A' && c <= 'Z') || (c >= 0xC0 && c <= 0xDE)) {
         return c + 32;
     }
 
@@ -699,7 +699,7 @@ uint16_t ToLower(uint16_t c) {
         return 0x153;
     }
 
-    if (static_cast<uint16_t>(c - 0x410) <= 31) {
+    if (c >= 0x410 && c <= 0x42F) {
         return c + 32;
     }
 
@@ -957,7 +957,7 @@ bool StripHyperlinks(const char* text, char* buffer, uint32_t size) {
 // VERIFY: febf9d45 auto
 // OFFSET: 0x007E1030
 bool IsRussian(uint16_t c) {
-    return static_cast<uint16_t>(c - 0x400) <= 0xFF;
+    return c >= 0x400 && c <= 0x4FF;
 }
 
 // VERIFY: 52f9f8af manual
@@ -1034,11 +1034,11 @@ bool FixCharacterNameCase(char* buffer, const char* source, uint32_t size) {
         uint16_t c = wideBuffer[i];
 
         if (i) {
-            if (static_cast<uint16_t>(c - 'A') <= 25 || static_cast<uint16_t>(c - 0xC0) <= 30) {
+            if ((c >= 'A' && c <= 'Z') || (c >= 0xC0 && c <= 0xDE)) {
                 c += 32;
             } else if (c == 0x152) {
                 c = 0x153;
-            } else if (static_cast<uint16_t>(c - 0x410) <= 31) {
+            } else if (c >= 0x410 && c <= 0x42F) {
                 c += 32;
             } else if (c == 0x401) {
                 c = 0x451;

@@ -555,21 +555,10 @@ void ShipPath::ComputeRollAndPitch(float speed, float facing, float distance, ui
             ShipPath::Leg* pathLeg = &this->m_leg.m_data[leg];
             float u = ahead / pathLeg->m_spline.cachedLength;
 
-            if (u < 0.0f) {
-                u = 0.0f;
-            } else if (u >= 1.0f) {
-                u = 1.0f;
-            }
+            ClampInPlace(u, 0.0f, 1.0f);
 
             pathLeg->m_spline.Vel(u, vel, C3Spline::EVAL_ARCLENGTH);
-            float lengthSq = C3Vector::Dot(vel, vel);
-
-            if (lengthSq > FEQUAL_EPSILON) {
-                float inv = CMath::sqrtinv_(lengthSq);
-                vel.x *= inv;
-                vel.y *= inv;
-                vel.z *= inv;
-            }
+            vel.NormalizeSafe();
 
             float heading = atan2f(-vel.y, -vel.x);
             float delta = facing - heading;
@@ -626,6 +615,7 @@ void ShipPath::GetPosition(uint32_t time, uint32_t elapsed, int32_t* mapId, uint
     uint32_t startTime = pathLeg->m_startTime;
     uint32_t seg = 0;
     float distance;
+    bool atStop = false;
 
     if (pathLeg->m_segments.m_count != 1) {
         ShipPath::Segment* segments = pathLeg->m_segments.m_data;
@@ -634,7 +624,8 @@ void ShipPath::GetPosition(uint32_t time, uint32_t elapsed, int32_t* mapId, uint
             if (pathTime - segments[seg].m_time < segments[seg].m_delay) {
                 distance = segments[seg].m_distance;
                 *sequence = ANIM_STAND;
-                goto frame;
+                atStop = true;
+                break;
             }
 
             prevDistance = segments[seg].m_distance;
@@ -646,7 +637,7 @@ void ShipPath::GetPosition(uint32_t time, uint32_t elapsed, int32_t* mapId, uint
         }
     }
 
-    {
+    if (!atStop) {
         float t = static_cast<float>(pathTime - startTime) * 0.001f;
         float segTime = 0.001f * static_cast<float>(pathLeg->m_segments.m_data[seg].m_time - startTime);
         bool last = seg == pathLeg->m_segments.m_count - 1;
@@ -680,15 +671,10 @@ void ShipPath::GetPosition(uint32_t time, uint32_t elapsed, int32_t* mapId, uint
         distance = moved + prevDistance;
     }
 
-frame:
     pathLeg = &this->m_leg.m_data[*leg];
     float u = distance / pathLeg->m_spline.cachedLength;
 
-    if (u < 0.0f) {
-        u = 0.0f;
-    } else if (u >= 1.0f) {
-        u = 1.0f;
-    }
+    ClampInPlace(u, 0.0f, 1.0f);
 
     pathLeg->m_spline.Frame(u, frame, C3Spline::EVAL_ARCLENGTH);
     float x = -frame.a0;

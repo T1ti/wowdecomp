@@ -262,7 +262,7 @@ HTEXTURECACHE CCharacterComponent::LoadItemComponentTexture(const ItemDisplayInf
 // OFFSET: 0x004E7030
 static void CompressBlockSSE(const uint8_t* src, uint32_t stride, uint32_t* out) {
     const __m128i zero = _mm_setzero_si128();
-    const __m128 scale = _mm_set1_ps(1.0f / 255.0f);
+    const __m128 scale = _mm_set1_ps(ONE_OVER_255);
 
     __m128i row0 = _mm_load_si128(reinterpret_cast<const __m128i*>(src));
     __m128i row1 = _mm_load_si128(reinterpret_cast<const __m128i*>(src + stride));
@@ -920,7 +920,7 @@ char* CCharacterComponent::GetTabardBorderFileName(COMPONENT_SECTIONS section, i
 // VERIFY: 9acefab0 manual
 // OFFSET: 0x004E82B0
 void CCharacterComponent::SetItemSlotUsingAttachSlot(ITEM_SLOT itemSlot, MODEL_ATTACHMENT_ID link) {
-    if (static_cast<uint32_t>(link) < NUM_ATTACH_SLOTS) {
+    if (link >= 0 && link < NUM_ATTACH_SLOTS) {
         this->m_itemSlotForAttachSlot[link] = itemSlot;
     }
 }
@@ -2155,7 +2155,7 @@ CM2Model* CCharacterComponent::MakeAmmoModel(CM2Model* model, const ItemDisplayI
 // VERIFY: eb4afbd7 manual
 // OFFSET: 0x004EACD0
 MODEL_ATTACHMENT_ID CCharacterComponent::AddHandItem(CM2Model* model, const ItemDisplayInfoRec* displayRec, INVENTORY_SLOTS invSlot, SHEATHE_TYPE sheatheType, bool sheathed, bool shield, bool mainHand, int32_t itemVisual) {
-    if (!model || !displayRec || static_cast<uint32_t>(invSlot) > INVSLOT_TABARD) {
+    if (!model || !displayRec || invSlot < 0 || invSlot > INVSLOT_TABARD) {
         return ATTACH_NONE;
     }
 
@@ -2233,7 +2233,7 @@ void CCharacterComponent::RemoveVisuals(CM2Model* model) {
 // VERIFY: eec03863 manual
 // OFFSET: 0x004EB070
 void CCharacterComponent::RemoveHandItem(CM2Model* model, INVENTORY_SLOTS invSlot, SHEATHE_TYPE sheatheType, bool shield) {
-    if (!model || static_cast<uint32_t>(invSlot - INVSLOT_BACK) > 4) {
+    if (!model || invSlot < INVSLOT_BACK || invSlot > INVSLOT_TABARD) {
         return;
     }
 

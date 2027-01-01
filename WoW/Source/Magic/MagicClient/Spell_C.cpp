@@ -1994,10 +1994,7 @@ void PendingSpellCast::OnSpellGo(CDataStore* msg) {
     if (unit && spell.m_speed != 0.0f) {
         if (this->m_data.m_targetFlags & SPELL_TARGET_TYPE::TARGET_FLAG_DEST_LOCATION) {
             C3Vector position = unit->GetPosition();
-            float dx = position.x - destLocation.x;
-            float dy = position.y - destLocation.y;
-            float dz = position.z - destLocation.z;
-            arrival = now - static_cast<int32_t>(CMath::sqrt_(dx * dx + dy * dy + dz * dz) / spell.m_speed * -TIME_MILLISECONDS_PER_SECOND_FLOAT);
+            arrival = now - static_cast<int32_t>((position - destLocation).Mag() / spell.m_speed * -TIME_MILLISECONDS_PER_SECOND_FLOAT);
             Spell_C_AddToInTransitList(caster, &spell, serverTime, arrival);
         } else if (hitCount) {
             CGObject_C* target = ClntObjMgrObjectPtr(hits.m_data[0], TYPE_OBJECT, __FILE__, __LINE__);
@@ -2005,10 +2002,7 @@ void PendingSpellCast::OnSpellGo(CDataStore* msg) {
             if (target) {
                 C3Vector targetPosition = target->GetPosition();
                 C3Vector position = unit->GetPosition();
-                float dx = position.x - targetPosition.x;
-                float dy = position.y - targetPosition.y;
-                float dz = position.z - targetPosition.z;
-                arrival = now - static_cast<int32_t>(CMath::sqrt_(dx * dx + dy * dy + dz * dz) / spell.m_speed * -TIME_MILLISECONDS_PER_SECOND_FLOAT);
+                arrival = now - static_cast<int32_t>((position - targetPosition).Mag() / spell.m_speed * -TIME_MILLISECONDS_PER_SECOND_FLOAT);
                 Spell_C_AddToInTransitList(caster, &spell, serverTime, arrival);
             }
         }
@@ -2017,10 +2011,7 @@ void PendingSpellCast::OnSpellGo(CDataStore* msg) {
             for (uint32_t i = 0; i < points.m_count; i++) {
                 const SpellCastTargetPoint& point = points.m_data[i];
                 C3Vector position = unit->GetPosition();
-                float dx = position.x - point.m_worldPosition.x;
-                float dy = position.y - point.m_worldPosition.y;
-                float dz = position.z - point.m_worldPosition.z;
-                arrival = now - static_cast<int32_t>(CMath::sqrt_(dx * dx + dy * dy + dz * dz) / spell.m_speed * -TIME_MILLISECONDS_PER_SECOND_FLOAT);
+                arrival = now - static_cast<int32_t>((position - point.m_worldPosition).Mag() / spell.m_speed * -TIME_MILLISECONDS_PER_SECOND_FLOAT);
                 Spell_C_AddToInTransitList(caster, &spell, serverTime, arrival);
             }
         }
@@ -2440,7 +2431,7 @@ void PendingSpellCast::OnSpellGo(CDataStore* msg) {
                         startRecoveryTime = pct * (startRecoveryTime + flat) / SPELL_PERCENT_BASE;
                     }
 
-                    if (static_cast<uint32_t>(startRecoveryTime - SPELL_GLOBAL_COOLDOWN_MIN_MS) > (SPELL_GLOBAL_COOLDOWN_DEFAULT_MS - SPELL_GLOBAL_COOLDOWN_MIN_MS)) {
+                    if (startRecoveryTime < SPELL_GLOBAL_COOLDOWN_MIN_MS || startRecoveryTime > SPELL_GLOBAL_COOLDOWN_DEFAULT_MS) {
                         startRecoveryTime = startRecoveryTime - SPELL_GLOBAL_COOLDOWN_MIN_MS < 0
                             ? SPELL_GLOBAL_COOLDOWN_MIN_MS : SPELL_GLOBAL_COOLDOWN_DEFAULT_MS;
                     }
@@ -2488,7 +2479,7 @@ uint32_t Spell_C_GetPowerDisplayMod(POWER_TYPE powerType) {
 const char* GetPowerString(POWER_TYPE powerType) {
     const char* tokens[NUM_POWER_TYPES] = { "MANA", "RAGE", "FOCUS", "ENERGY", "HAPPINESS", "RUNES", "RUNIC_POWER" };
 
-    if (static_cast<uint32_t>(powerType) < sizeof(tokens) / sizeof(tokens[0])) {
+    if (powerType >= 0 && powerType < NUM_POWER_TYPES) {
         return tokens[powerType];
     }
 
@@ -6136,7 +6127,7 @@ void Spell_C_StartSpellCooldown(const SpellRec* spell, CGUnit_C* caster) {
         float scaled = recovery * caster->m_unit->unitModCastSpeed;
         recovery = CMath::fint_(scaled - SPELL_RECOVERY_ROUNDING_BIAS);
 
-        if (static_cast<uint32_t>(recovery - SPELL_GLOBAL_COOLDOWN_MIN_MS) > (SPELL_GLOBAL_COOLDOWN_DEFAULT_MS - SPELL_GLOBAL_COOLDOWN_MIN_MS)) {
+        if (recovery < SPELL_GLOBAL_COOLDOWN_MIN_MS || recovery > SPELL_GLOBAL_COOLDOWN_DEFAULT_MS) {
             recovery = recovery - SPELL_GLOBAL_COOLDOWN_MIN_MS < 0
                 ? SPELL_GLOBAL_COOLDOWN_MIN_MS : SPELL_GLOBAL_COOLDOWN_DEFAULT_MS;
         }
@@ -9666,7 +9657,7 @@ static int32_t Script_CancelItemTempEnchantment(lua_State* L) {
 
     uint32_t slot;
 
-    if (!lua_isnumber(L, 1) || (slot = static_cast<uint32_t>(lua_tonumber(L, 1)) - 1, slot > 1)) {
+    if (!lua_isnumber(L, 1) || (slot = static_cast<uint32_t>(lua_tonumber(L, 1)) - 1) > 1) {
         luaL_error(L, "Usage: CancelItemTempEnchantment(slot)");
         return 0;
     }

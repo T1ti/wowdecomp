@@ -284,11 +284,7 @@ static void UpdateProgressValue() {
 
     s_progress = xmlProgress + s_asyncProgress * 0.0f + worldScale * s_worldProgress;
 
-    if (s_progress < 0.0f) {
-        s_progress = 0.0f;
-    } else if (s_progress >= 1.0f) {
-        s_progress = 1.0f;
-    }
+    ClampInPlace(s_progress, 0.0f, 1.0f);
 
     if (SFile::IsTrial() && s_raceDataTip) {
         if (StreamingIsRaceDataReady(StreamingGetRace())) {
@@ -1076,7 +1072,7 @@ static void BuildPathVertices(C3Spline* spline, int32_t segments) {
     DYNAMICELEMENTVERT* vertex = &s_dynamicElements.m_data[8];
 
     for (int32_t i = 0; i < segments + 1; i++) {
-        t = t < 0.0f ? 0.0f : (1.0f <= t ? 1.0f : t);
+        ClampInPlace(t, 0.0f, 1.0f);
 
         C3Vector position(t, t, t);
         spline->Pos(t, position, C3Spline::EVAL_ARCLENGTH);

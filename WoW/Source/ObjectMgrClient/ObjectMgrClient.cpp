@@ -1684,7 +1684,7 @@ static void UpdateOutOfRangeObjects(CDataStore* msg) {
 
     CVehiclePassenger_C::StartAddingPendingRescueTransitions();
 
-    uint32_t read = msg->m_pos;
+    uint32_t read = msg->Tell();
 
     for (uint32_t i = count; i; i--) {
         SmartGUID guid;
@@ -1715,7 +1715,7 @@ static void UpdateOutOfRangeObjects(CDataStore* msg) {
         }
     }
 
-    msg->m_pos = read;
+    msg->Seek(read);
 
     for (uint32_t i = count; i; i--) {
         SmartGUID guid;
@@ -1741,7 +1741,7 @@ static int32_t Packet_SMSG_UPDATE_OBJECT(void* param, NETMESSAGE msgId, uint32_t
     uint32_t count;
     msg->Get(count);
 
-    uint32_t read = msg->m_pos;
+    uint32_t read = msg->Tell();
     uint32_t index = 0;
 
     OBJECT_UPDATE_TYPE type = UPDATE_PARTIAL;
@@ -1751,7 +1751,7 @@ static int32_t Packet_SMSG_UPDATE_OBJECT(void* param, NETMESSAGE msgId, uint32_t
         UpdateOutOfRangeObjects(msg);
         index = 1;
     } else {
-        msg->m_pos = read;
+        msg->Seek(read);
     }
 
     int32_t result = 0;
@@ -1761,7 +1761,7 @@ static int32_t Packet_SMSG_UPDATE_OBJECT(void* param, NETMESSAGE msgId, uint32_t
 #endif
     if (ObjectUpdateFirstPass(index, msg, time, count)) {
         STORM_ASSERT(s_localPlayerUpdates <= 1);
-        msg->m_pos = read;
+        msg->Seek(read);
         result = ObjectUpdateSecondPass(msg, time, count);
     }
 
