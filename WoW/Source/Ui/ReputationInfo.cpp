@@ -560,7 +560,7 @@ void CGReputationInfo::SortFactions() {
     for (uint32_t i = 0; i < CGReputationInfo::m_numHeaders; i++) {
         expanded[i] = CGReputationInfo::m_headers[i]->m_factionId;
 
-        if (i >= 64 || (CGReputationInfo::m_collapsedHeaders & (1 << i))) {
+        if (i >= ARRSIZE(CGReputationInfo::m_headers) || (CGReputationInfo::m_collapsedHeaders & (1 << i))) {
             expanded[i] = -2;
         }
     }
@@ -1171,7 +1171,7 @@ void CGReputationInfo::ShutdownGame() {
         CGReputationInfo::m_visibleFactions.m_data[i] = nullptr;
     }
 
-    for (uint32_t i = 0; i < 64; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(CGReputationInfo::m_headers); i++) {
         delete CGReputationInfo::m_headers[i];
         CGReputationInfo::m_headers[i] = nullptr;
     }

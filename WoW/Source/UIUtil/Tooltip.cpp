@@ -1758,7 +1758,7 @@ int32_t CGItemStatsSummary::Fill(const char* link) {
         cursor++;
     }
 
-    for (uint32_t i = 0; i < 3; i++) {
+    for (uint32_t i = 0; i < MAX_NUM_SOCKETS; i++) {
         if (*cursor && SeekLinkSeparator(cursor)) {
             cursor++;
         }
@@ -4767,7 +4767,7 @@ static void AddItemArmorAndStatLines(CGTooltip* tooltip, const ItemStats_C* stat
     }
 
     if (!stats->m_scalingStatValue) {
-        for (uint32_t i = 0; i < 11; i++) {
+        for (uint32_t i = 0; i < ARRSIZE(s_primaryStatOrder); i++) {
             uint32_t j = 0;
 
             for (; j < NUM_ITEM_STATS; j++) {
@@ -4776,7 +4776,7 @@ static void AddItemArmorAndStatLines(CGTooltip* tooltip, const ItemStats_C* stat
                 }
             }
 
-            if (j == 10) {
+            if (j == NUM_ITEM_STATS) {
                 continue;
             }
 
@@ -4792,7 +4792,7 @@ static void AddItemArmorAndStatLines(CGTooltip* tooltip, const ItemStats_C* stat
     } else if (distribution) {
         int32_t budget = values ? GetScalingStatBudget(values, stats->m_scalingStatValue) : 0;
 
-        for (uint32_t i = 0; i < 11; i++) {
+        for (uint32_t i = 0; i < ARRSIZE(s_primaryStatOrder); i++) {
             int32_t value = 0;
             uint32_t j = 0;
 
@@ -4802,7 +4802,7 @@ static void AddItemArmorAndStatLines(CGTooltip* tooltip, const ItemStats_C* stat
                 }
             }
 
-            if (j == 10) {
+            if (j == NUM_SCALING_STAT_DISTRIBUTION_STATS) {
                 continue;
             }
 
@@ -4979,7 +4979,7 @@ static int32_t AddItemSocketLines(CGTooltip* tooltip, const ItemStats_C* stats, 
             continue;
         }
 
-        if (slot == 6 || (stats->m_socketBonus && static_cast<int32_t>(stats->m_socketBonus) == enchantId)) {
+        if (slot == CGItemData::ENCHANTMENT_SLOT::PRISMATIC || (stats->m_socketBonus && static_cast<int32_t>(stats->m_socketBonus) == enchantId)) {
             continue;
         }
 
@@ -10511,7 +10511,7 @@ static int32_t Script_SetSocketGem(lua_State* L) {
     }
 
     uint32_t index = static_cast<int32_t>(lua_tonumber(L, 2)) - 1;
-    WOWGUID gem = index >= 3 ? WOWGUID() : CGItemSocketInfo::m_gemItems[index];
+    WOWGUID gem = index >= MAX_NUM_SOCKETS ? WOWGUID() : CGItemSocketInfo::m_gemItems[index];
     CGItem_C* item = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(gem, TYPE_ITEM, __FILE__, __LINE__));
 
     if (item) {

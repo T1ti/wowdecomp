@@ -912,7 +912,7 @@ void CGWorldFrame::OnLayerTrackObject(const HITTESTRESULT& result) {
 // VERIFY: f0b2f3d4 manual
 // OFFSET: 0x004F77C0
 CGWorldFrameUnkObj::CGWorldFrameUnkObj() {
-    for (int32_t i = 0; i < 16; i++) {
+    for (int32_t i = 0; i < ARRSIZE(this->m_elements); i++) {
         CGWorldFrameUnkObjSomeElement& element = this->m_elements[i];
         element.unused_0014 = 0.0f;
         element.unused_0018 = 0.0f;
@@ -926,7 +926,7 @@ CGWorldFrameUnkObj::CGWorldFrameUnkObj() {
         element.unused_0038 = 0.0f;
     }
 
-    for (int32_t i = 0; i < 13; i++) {
+    for (int32_t i = 0; i < ARRSIZE(this->m_tail); i++) {
         this->m_tail[i] = 0.0f;
     }
 }

@@ -452,7 +452,7 @@ CGMinimapFrame::CGMinimapFrame(CSimpleFrame* parent) : CSimpleFrame(parent) {
 
     float halfSizes[3] = { CGMinimapFrame::s_blipHalfSize1, CGMinimapFrame::s_blipHalfSize2, CGMinimapFrame::s_blipHalfSize3 };
 
-    for (uint32_t i = 0; i < 3; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(CGMinimapFrame::s_blipQuads); i++) {
         float half = halfSizes[i];
         CGMinimapFrame::s_blipQuads[i][0] = C3Vector(-half, -half, 0.0f);
         CGMinimapFrame::s_blipQuads[i][1] = C3Vector(half, -half, 0.0f);
@@ -1201,7 +1201,7 @@ void CGMinimapFrame::Render() {
 
         this->m_playerTexture->SetVertexColor(*playerColor);
 
-        for (uint32_t i = 0; i < 5; i++) {
+        for (uint32_t i = 0; i < ARRSIZE(s_partyMembers); i++) {
             if (!s_partyMembers[i].m_onMap) {
                 continue;
             }
@@ -1820,7 +1820,7 @@ void CGMinimapFrame::RenderPartyBlips(const C44Matrix& rotation) {
 
     MinimapGetPartyMembers(s_partyMembers);
 
-    for (uint32_t i = 0; i < 5; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(s_partyMembers); i++) {
         if (!s_partyMembers[i].m_offMap) {
             continue;
         }
@@ -2281,7 +2281,7 @@ int32_t CGMinimapFrame::OnLayerTrackUpdate(const CMouseEvent& evt) {
 
     uint32_t party = 0;
 
-    for (uint32_t i = 0; i < 5; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(s_partyMembers); i++) {
         if (s_partyMembers[i].m_offMap && std::fabs(mouseX - (s_partyArrowPositions[i].x + baseRect.minX)) < tolerance && std::fabs(mouseY - (s_partyArrowPositions[i].y + baseRect.minY)) < tolerance) {
             party |= 1 << i;
         }
@@ -2346,7 +2346,7 @@ int32_t CGMinimapFrame::OnLayerTrackUpdate(const CMouseEvent& evt) {
     text[0] = 0;
 
     if (s_hoverPOIDirections) {
-        for (uint32_t i = 0; i < 3; i++) {
+        for (uint32_t i = 0; i < ARRSIZE(s_poiArrowPositions); i++) {
             if (s_hoverPOIDirections & (1 << i)) {
                 if (!first) {
                     SStrPack(text, "\n", sizeof(text));
@@ -2359,7 +2359,7 @@ int32_t CGMinimapFrame::OnLayerTrackUpdate(const CMouseEvent& evt) {
     }
 
     if (s_hoverParty) {
-        for (uint32_t i = 0; i < 5; i++) {
+        for (uint32_t i = 0; i < ARRSIZE(s_partyMembers); i++) {
             if (s_hoverParty & (1 << i)) {
                 if (!first) {
                     SStrPack(text, "\n", sizeof(text));
@@ -2483,7 +2483,7 @@ void CGMinimapFrame::ShutdownGame() {
 
     s_classBlipTexture = nullptr;
 
-    for (uint32_t i = 0; i < 7; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(s_vehicleBlipTextures); i++) {
         HandleClose(reinterpret_cast<HOBJECT>(s_vehicleBlipTextures[i]));
         s_vehicleBlipTextures[i] = nullptr;
     }

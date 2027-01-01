@@ -101,7 +101,7 @@ void CGPetitionVendorInfo::ShowPetitionList(WOWGUID vendor, const GuildPetitionI
         FrameScript_SignalEvent(SCRIPT_EVENT_PETITION_VENDOR_UPDATE, nullptr);
     }
 
-    if (count >= 10) {
+    if (count >= ARRSIZE(CGPetitionVendorInfo::m_petitionItems)) {
         count = 10;
     }
 
@@ -135,7 +135,7 @@ void CGPetitionVendorInfo::BuyPetition(uint32_t index, const char* name) {
     }
 
     if (CGPetitionVendorInfo::m_petitionItems[index].m_charterType == CGPetition::STATIC_TYPE_ARENA) {
-        for (uint32_t i = 0; i < 3; i++) {
+        for (uint32_t i = 0; i < MAX_ARENA_TEAMS; i++) {
             ArenaTeam* team = CGArenaTeamInfo::GetArenaTeam(i);
 
             if (!team || !team->m_teamId) {

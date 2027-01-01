@@ -230,7 +230,9 @@ static const uint8_t s_signatureModulus[256] = {
 };
 #endif
 // STATIC: 0x00AB6158
-static const char* s_dataDirectories[3] = { "Data\\", "..\\Data\\", "Data\\" };
+static const int32_t NUM_DATA_DIRECTORIES = 3; // (name inferred)
+
+static const char* s_dataDirectories[NUM_DATA_DIRECTORIES] = { "Data\\", "..\\Data\\", "Data\\" };
 
 // STATIC: 0x00AB6350
 WowClientDB<Startup_StringsRec> g_startup_StringsDB;
@@ -725,7 +727,7 @@ static void CheckAvailableLocales(char* locale) {
         char path[1024];
         g_hasIsoLocale[i] = false;
 
-        for (int32_t directory = 0; directory < 3; directory++) {
+        for (int32_t directory = 0; directory < NUM_DATA_DIRECTORIES; directory++) {
             if (BuildDataFileName(directory, path, sizeof(path), s_archives[ARCHIVE_INDEX_LOCALE].m_name, g_localeNames[i]) && OsFileExists(path)) {
                 g_hasIsoLocale[i] = true;
                 break;
@@ -1187,7 +1189,7 @@ static int32_t InitializeEngineCallback(const void* data, void* param) {
 // VERIFY: 12e55922 auto
 // OFFSET: 0x00404930
 static bool OpenArchiveWithRetry(const char* name, int32_t priority, uint32_t slot, const char* locale) {
-    for (int32_t directory = 0; directory < 3; directory++) {
+    for (int32_t directory = 0; directory < NUM_DATA_DIRECTORIES; directory++) {
         char path[260];
 
         if (!BuildDataFileName(directory, path, sizeof(path), name, locale)) {

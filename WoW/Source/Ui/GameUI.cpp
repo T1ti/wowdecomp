@@ -7133,7 +7133,7 @@ void CGGameUI::LoadMinimapTrackingState(const char* state) {
     CGUnit_C* player = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
     uint32_t classMask = player ? 1 << player->m_unit->classId : 0;
 
-    for (uint32_t i = 0; i < 15; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(CGMinimapFrame::s_trackingTypes); i++) {
         const TrackingTypeInfo& info = CGMinimapFrame::s_trackingTypes[i];
 
         if (!SStrCmp(state, info.m_name, STORM_MAX_STR) && (!info.m_classMask || (info.m_classMask & classMask))) {
@@ -11094,7 +11094,7 @@ static int32_t Script_SetCursor(lua_State* L) {
         return 0;
     }
 
-    for (uint32_t i = 0; i < 52; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(cursors); i++) {
         if (!SStrCmpI(cursors[i].m_name, name, STORM_MAX_STR)) {
             CursorSetMode(cursors[i].m_mode);
             lua_pushnumber(L, 1.0);
@@ -11807,7 +11807,7 @@ static int32_t Script_GetNumDeclensionSets(lua_State* L) {
     if (lua_isnumber(L, 2)) {
         int32_t value = lua_tointeger(L, 2);
 
-        for (int32_t i = 0; i < 3; i++) {
+        for (int32_t i = 0; i < UNITSEX_LAST; i++) {
             if (s_unitSexValues[i] == value) {
                 sex = i;
                 break;
@@ -11833,7 +11833,7 @@ static int32_t Script_DeclineName(lua_State* L) {
     if (lua_isnumber(L, 2)) {
         int32_t value = lua_tointeger(L, 2);
 
-        for (int32_t i = 0; i < 3; i++) {
+        for (int32_t i = 0; i < UNITSEX_LAST; i++) {
             if (s_unitSexValues[i] == value) {
                 sex = i;
                 break;

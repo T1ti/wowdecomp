@@ -1228,7 +1228,7 @@ static int32_t Script_GetNumDeclensionSets(lua_State* L) {
     if (lua_isnumber(L, 2)) {
         int32_t value = lua_tointeger(L, 2);
 
-        for (int32_t i = 0; i < 3; i++) {
+        for (int32_t i = 0; i < UNITSEX_LAST; i++) {
             if (g_scriptSexIndex[i] == value) {
                 sex = i;
                 break;
@@ -1254,7 +1254,7 @@ static int32_t Script_DeclineName(lua_State* L) {
     if (lua_isnumber(L, 2)) {
         int32_t value = lua_tointeger(L, 2);
 
-        for (int32_t i = 0; i < 3; i++) {
+        for (int32_t i = 0; i < UNITSEX_LAST; i++) {
             if (g_scriptSexIndex[i] == value) {
                 sex = i;
                 break;

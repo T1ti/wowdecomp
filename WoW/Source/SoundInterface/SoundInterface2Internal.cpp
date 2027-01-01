@@ -28,7 +28,7 @@ static TSHashTable<ZONESOUNDOVERRIDELOOKUP, HASHKEY_STRI> s_zoneSoundOverrides;
 // VERIFY: 14413abb auto
 // OFFSET: 0x004CB8C0
 SOUNDKITDEF::~SOUNDKITDEF() {
-    for (int32_t i = 0; i < 10; i++) {
+    for (int32_t i = 0; i < NUM_SOUNDKIT_FILES; i++) {
         if (this->m_files[i]) {
             free(this->m_files[i]);
             this->m_files[i] = nullptr;
@@ -42,7 +42,7 @@ SOUNDKITDEF::~SOUNDKITDEF() {
 // VERIFY: cca97730 auto
 // OFFSET: 0x004CB8F0
 void SOUNDKITDEF::ResetWeights() {
-    for (int32_t i = 0; i < 10; i++) {
+    for (int32_t i = 0; i < NUM_SOUNDKIT_FILES; i++) {
         this->m_weights[i] = 0;
     }
 }
@@ -53,11 +53,11 @@ SOUNDKITDEF::SOUNDKITDEF() {
     this->m_numFiles = 0;
     this->m_advancedId = 0;
 
-    for (int32_t i = 0; i < 10; i++) {
+    for (int32_t i = 0; i < NUM_SOUNDKIT_FILES; i++) {
         this->m_files[i] = nullptr;
     }
 
-    for (int32_t i = 0; i < 10; i++) {
+    for (int32_t i = 0; i < NUM_SOUNDKIT_FILES; i++) {
         this->m_weights[i] = 0;
     }
 
@@ -136,7 +136,7 @@ const char* SOUNDKITDEF::SelectFile(SE2_FILE_SELECT_MODE mode, int32_t* index, i
         }
 
         if (mode == SE2_FILE_SELECT_SEQUENTIAL) {
-            for (int32_t i = 0; i < 10; i++) {
+            for (int32_t i = 0; i < NUM_SOUNDKIT_FILES; i++) {
                 this->m_weights[i] = 1;
             }
         } else if (mode == SE2_FILE_SELECT_WEIGHTED_RANDOM || mode == SE2_FILE_SELECT_WEIGHTED_CYCLE) {
@@ -207,7 +207,7 @@ const char* SOUNDKITDEF::SelectFile(SE2_FILE_SELECT_MODE mode, int32_t* index, i
     }
 
     if (mode == SE2_FILE_SELECT_WEIGHTED_RANDOM) {
-        for (int32_t k = 0; k < 10; k++) {
+        for (int32_t k = 0; k < NUM_SOUNDKIT_FILES; k++) {
             this->m_weights[k] = 0;
         }
     }

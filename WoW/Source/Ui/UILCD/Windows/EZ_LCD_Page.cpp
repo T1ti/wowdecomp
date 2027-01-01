@@ -15,7 +15,7 @@ CEzLcdPage::CEzLcdPage() {
 CEzLcdPage::CEzLcdPage(CEzLcd* container) {
     this->m_container = container;
 
-    for (int32_t i = 0; i < 11; i++) {
+    for (int32_t i = 0; i < ARRSIZE(this->m_buttonIsPressed); i++) {
         this->m_buttonIsPressed[i] = 0;
         this->m_buttonWasPressed[i] = 0;
     }

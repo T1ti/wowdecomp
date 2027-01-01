@@ -480,7 +480,7 @@ void CGAchievementInfo::ShutdownGame() {
     s_trackedAchievements.Clear();
     s_completedQuests.Clear();
 
-    for (uint32_t i = 0; i < 124; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(s_criteriaByType); i++) {
         ACHIEVEMENTCRITERIALIST* list = s_criteriaByType[i].m_fulllist.Head();
 
         while (list) {

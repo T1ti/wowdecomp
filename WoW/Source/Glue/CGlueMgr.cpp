@@ -1970,7 +1970,7 @@ bool CGlueMgr::DeclineCharacter(WOWGUID guid, const char** names) {
         return true;
     }
 
-    for (int32_t i = 0; i < 5; i++) {
+    for (int32_t i = 0; i < NUM_DECLENSIONS; i++) {
         if (!names[i] || !*names[i]) {
             return true;
         }
@@ -1992,7 +1992,7 @@ bool CGlueMgr::DeclineCharacter(WOWGUID guid, const char** names) {
     msg.Put(guid.m_guid);
     msg.PutString(display->m_characterInfo.name);
 
-    for (int32_t i = 0; i < 5; i++) {
+    for (int32_t i = 0; i < NUM_DECLENSIONS; i++) {
         msg.PutString(names[i]);
     }
 

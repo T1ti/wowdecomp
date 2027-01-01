@@ -500,7 +500,7 @@ static int32_t Script_ContainerIDToInventoryID(lua_State* L) {
         return 0;
     }
 
-    int32_t slot = static_cast<int32_t>(id) >= 4 ? id + 64 : id + 20;
+    int32_t slot = static_cast<int32_t>(id) >= NUM_BAG_SLOTS ? id - NUM_BAG_SLOTS + BANKBAG_FIRST + 1 : id + INVSLOT_BAG0 + 1;
     lua_pushnumber(L, slot);
     return 1;
 }
@@ -1607,7 +1607,7 @@ static int32_t Script_GetContainerItemGems(lua_State* L) {
         CGItem_C* item = bag->GetItemPointer(slot);
 
         if (item) {
-            for (int32_t i = 0; i < 3; i++) {
+            for (int32_t i = 0; i < MAX_NUM_SOCKETS; i++) {
                 int32_t enchantId = item->IsPetition() ? 0 : item->m_item->m_itemFieldEnchantment[CGItemData::ENCHANTMENT_SLOT::SOCKET_1 + i].id;
                 SpellItemEnchantmentRec* enchant = g_spellItemEnchantmentDB.GetRecord(enchantId);
 

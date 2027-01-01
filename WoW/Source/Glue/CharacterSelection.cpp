@@ -886,9 +886,9 @@ static int32_t Script_DeclineCharacter(lua_State* L) {
         return 0;
     }
 
-    const char* names[5];
+    const char* names[NUM_DECLENSIONS];
 
-    for (int32_t i = 0; i < 5; i++) {
+    for (int32_t i = 0; i < NUM_DECLENSIONS; i++) {
         names[i] = lua_tolstring(L, i + 2, nullptr);
 
         if (!names[i] || !*names[i]) {

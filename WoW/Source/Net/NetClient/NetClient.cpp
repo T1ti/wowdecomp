@@ -349,7 +349,7 @@ void NetClient::GetNetStats(float& bandwidthIn, float& bandwidthOut, uint32_t& l
     uint32_t end = this->m_latencyEnd;
 
     while (index != end) {
-        if (index >= 16) {
+        if (index >= ARRSIZE(this->m_latency)) {
             index = 0;
 
             if (!end) {
@@ -481,12 +481,12 @@ void NetClient::HandlePong(WowConnection* connection, CDataStore* msg) {
 
     this->m_latency[this->m_latencyEnd++] = OsGetAsyncTimeMs() - this->m_pingSent;
 
-    if (this->m_latencyEnd >= 16) {
+    if (this->m_latencyEnd >= ARRSIZE(this->m_latency)) {
         this->m_latencyEnd = 0;
     }
 
     if (this->m_latencyEnd == this->m_latencyStart) {
-        if (++this->m_latencyStart >= 16) {
+        if (++this->m_latencyStart >= ARRSIZE(this->m_latency)) {
             this->m_latencyStart = 0;
         }
     }

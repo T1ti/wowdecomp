@@ -779,7 +779,7 @@ void FriendList::SendWho(const char* filter) {
         }
     }
 
-    for (uint32_t i = wordCount; i < 10; i++) {
+    for (uint32_t i = wordCount; i < ARRSIZE(this->m_whoStrings); i++) {
         this->m_whoStrings[i][0] = '\0';
     }
 

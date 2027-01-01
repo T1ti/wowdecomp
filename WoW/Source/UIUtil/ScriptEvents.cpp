@@ -4636,8 +4636,8 @@ static int32_t PushItemStatsTable(lua_State* L, const CGItemStatsSummary* summar
         lua_settable(L, -3);
     }
 
-    for (uint32_t i = 0; i < 73; i++) {
-        if (i == 49 || i == 50) {
+    for (uint32_t i = 0; i < NUM_STAT_SUMMARY; i++) {
+        if (i == STAT_SUMMARY_ITEM_MOD + ITEM_MOD_ATTACK_POWER || i == STAT_SUMMARY_ITEM_MOD + ITEM_MOD_RANGED_ATTACK_POWER) {
             continue;
         }
 

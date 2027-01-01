@@ -16,12 +16,14 @@ struct Settings;
 
 typedef void (*EnumFunctionsCallback)(void* param, const char* name, GeneralFunction::Function func, void* funcParam);
 
+static const int32_t MAX_TENDRILS = 20; // (name inferred)
+
 class TumorManager {
     public:
     static TumorManager* Create(Application& application, const Authentication::Settings& settings);
 
     /* 0004 */ EventRouter* m_eventAdapter;
-    /* 0008 */ Tendril* m_tendrils[20];
+    /* 0008 */ Tendril* m_tendrils[MAX_TENDRILS];
     /* 0058 */ Tumor m_tumor;
     /* 0A44 */ uint32_t m_tendrilId;
 

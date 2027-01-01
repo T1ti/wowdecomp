@@ -1167,7 +1167,7 @@ int32_t SI2::ChaosModeUpdate(const void* data, void* param) {
                 break;
             }
 
-            for (SI2SoundHandle* object = s_loopObjects; object < &s_loopObjects[80]; object++) {
+            for (SI2SoundHandle* object = s_loopObjects; object < &s_loopObjects[ARRSIZE(s_loopObjects)]; object++) {
                 if (!object->m_sound.IsPlaying()) {
                     position = RandomListenerOffset();
                     SI2::PlaySoundKit(soundKitId, &position, object, &loopProperties, 0, nullptr, 1, 0);

@@ -71,7 +71,7 @@ void CGCalendarEvent::Clear() {
     this->m_description[0] = '\0';
     this->m_type = CALENDAR_TYPE::CALENDAR_TYPE_RAID;
     this->m_repeatOption = CALENDAR_REPEAT::CALENDAR_REPEAT_NEVER;
-    this->m_maxSize = 100;
+    this->m_maxSize = MAX_CALENDAR_INVITES;
     this->m_flags = CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_NONE;
     this->m_new = 0;
     this->m_changed = 0;
@@ -521,8 +521,8 @@ bool CGCalendarEvent::AddEvent() {
             return false;
         }
 
-        if (this->m_maxSize > 100) {
-            CGCalendar::CalendarError("CALENDAR_ERROR_INVITES_EXCEEDED", 100);
+        if (this->m_maxSize > MAX_CALENDAR_INVITES) {
+            CGCalendar::CalendarError("CALENDAR_ERROR_INVITES_EXCEEDED", MAX_CALENDAR_INVITES);
             return false;
         }
     }
@@ -637,8 +637,8 @@ bool CGCalendarEvent::Invite(const char* name) {
         return false;
     }
 
-    if (this->m_numInvites >= 100) {
-        CGCalendar::CalendarError("CALENDAR_ERROR_INVITES_EXCEEDED", 100);
+    if (this->m_numInvites >= MAX_CALENDAR_INVITES) {
+        CGCalendar::CalendarError("CALENDAR_ERROR_INVITES_EXCEEDED", MAX_CALENDAR_INVITES);
         return false;
     }
 
@@ -873,7 +873,7 @@ void CGCalendarEvent::SetModeratorStatus(uint32_t index, uint32_t status) {
         return;
     }
 
-    if (index >= this->m_numInvites || status >= 2 || !this->CanModerate(index)) {
+    if (index >= this->m_numInvites || status >= CALENDAR_MODERATOR_STATUS_CREATOR || !this->CanModerate(index)) {
         return;
     }
 

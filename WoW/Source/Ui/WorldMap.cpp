@@ -208,8 +208,8 @@ void CGWorldMap::InitializeGame() {
             SFileReadFile(file, continent->m_zoneMap, sizeof(continent->m_zoneMap), nullptr, nullptr, 0);
             SFileCloseFile(file);
 
-            for (uint32_t y = 0; y < 128; y++) {
-                for (uint32_t x = 0; x < 128; x++) {
+            for (uint32_t y = 0; y < ARRSIZE(continent->m_zoneMap); y++) {
+                for (uint32_t x = 0; x < ARRSIZE(continent->m_zoneMap[0]); x++) {
                     int32_t areaID = continent->m_zoneMap[y][x];
                     continent->m_zoneMap[y][x] = 0;
 

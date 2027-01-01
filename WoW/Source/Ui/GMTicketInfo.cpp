@@ -433,8 +433,8 @@ static int32_t Script_GMSurveyAnswerSubmit(lua_State* L) {
     int32_t rank = static_cast<int32_t>(lua_tonumber(L, 2));
     const char* comment = lua_tolstring(L, 3, nullptr);
 
-    if (question >= 10) {
-        luaL_error(L, "GMSurveyAnswerSubmit: Questions limited from %d to %d", 1, 10);
+    if (question >= MAX_SURVEY_QUESTIONS) {
+        luaL_error(L, "GMSurveyAnswerSubmit: Questions limited from %d to %d", 1, MAX_SURVEY_QUESTIONS);
         return 0;
     }
 
@@ -465,7 +465,7 @@ static int32_t Script_GMSurveyQuestion(lua_State* L) {
     uint32_t index = static_cast<int32_t>(lua_tonumber(L, 1));
     const char* question;
 
-    if (index >= 1 && index <= 10 && (question = CGGMSurveyInfo::GetQuestion(index))) {
+    if (index >= 1 && index <= MAX_SURVEY_QUESTIONS && (question = CGGMSurveyInfo::GetQuestion(index))) {
         lua_pushstring(L, question);
     } else {
         lua_pushnil(L);
@@ -486,7 +486,7 @@ static int32_t Script_GMSurveyAnswer(lua_State* L) {
     double answerIndex = lua_tonumber(L, 2);
     const char* answer;
 
-    if (index >= 1 && index <= 10 && (answer = CGGMSurveyInfo::GetAnswer(index, static_cast<int32_t>(answerIndex)))) {
+    if (index >= 1 && index <= MAX_SURVEY_QUESTIONS && (answer = CGGMSurveyInfo::GetAnswer(index, static_cast<int32_t>(answerIndex)))) {
         lua_pushstring(L, answer);
     } else {
         lua_pushnil(L);
@@ -506,7 +506,7 @@ static int32_t Script_GMSurveyNumAnswers(lua_State* L) {
     int32_t count = 0;
     uint32_t index = static_cast<int32_t>(lua_tonumber(L, 1));
 
-    if (index >= 1 && index <= 10) {
+    if (index >= 1 && index <= MAX_SURVEY_QUESTIONS) {
         count = CGGMSurveyInfo::GetNumAnswers(index);
     }
 
@@ -629,10 +629,10 @@ void GMTicketInfoUnregisterScriptFunctions() {
 }
 
 // STATIC: 0x00C1E8C4
-uint8_t CGGMSurveyInfo::m_surveyAnswers[10];
+uint8_t CGGMSurveyInfo::m_surveyAnswers[MAX_SURVEY_QUESTIONS];
 
 // STATIC: 0x00C1E8D8
-char* CGGMSurveyInfo::m_surveyAnswerComments[10];
+char* CGGMSurveyInfo::m_surveyAnswerComments[MAX_SURVEY_QUESTIONS];
 
 // STATIC: 0x00C1E900
 char* CGGMSurveyInfo::m_surveyComment;
@@ -763,7 +763,7 @@ void CGGMSurveyInfo::InitializeGame() {
 // VERIFY: 849050ba manual
 // OFFSET: 0x005AC1F0
 void CGGMSurveyInfo::FreeAnswers() {
-    for (uint32_t i = 0; i < 10; i++) {
+    for (uint32_t i = 0; i < MAX_SURVEY_QUESTIONS; i++) {
         CGGMSurveyInfo::m_surveyAnswers[i] = 0;
 
         if (CGGMSurveyInfo::m_surveyAnswerComments[i]) {

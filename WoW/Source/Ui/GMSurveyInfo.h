@@ -4,10 +4,12 @@
 #include <cstddef>
 #include <cstdint>
 
+static const uint32_t MAX_SURVEY_QUESTIONS = 10; // FrameXML
+
 class CGGMSurveyInfo {
     public:
-    static uint8_t m_surveyAnswers[10];
-    static char* m_surveyAnswerComments[10];
+    static uint8_t m_surveyAnswers[MAX_SURVEY_QUESTIONS];
+    static char* m_surveyAnswerComments[MAX_SURVEY_QUESTIONS];
     static char* m_surveyComment;
     static void ShutdownGame();
     static void EnterWorld();

@@ -16,6 +16,9 @@ class CGPartyPetState;
 class CGObject_C;
 struct lua_State;
 
+static const int32_t MAX_BATTLEFIELD_QUEUES = 2; // FrameXML
+static const uint32_t MAX_BATTLEFIELD_VEHICLES = 40; // (name inferred)
+
 struct BattlefieldScore {
     /* 0000 */ WOWGUID m_guid;
     /* 0008 */ uint32_t m_killingBlows;
@@ -163,7 +166,7 @@ class CGBattlefieldInfo {
     static CGPartyMemberState m_arenaOpponentStats[MAX_ARENA_ENEMIES];
     static int32_t m_instanceType; // MAP_INSTANCE_TYPE, copied from MapRec
     static int32_t m_activeIndex;
-    static BattlefieldStatus m_status[2];
+    static BattlefieldStatus m_status[MAX_BATTLEFIELD_QUEUES];
     static uint32_t m_activeMapID;
     static WOWGUID m_flagCarriers[2];
     static WOWGUID m_playerPositionGuids[40];
@@ -198,7 +201,7 @@ class CGBattlefieldInfo {
     static uint32_t m_numScores;
     static uint32_t m_numWorldStateStats;
     static uint32_t m_numVehicles;
-    static WOWGUID m_vehicleGuids[40];
+    static WOWGUID m_vehicleGuids[MAX_BATTLEFIELD_VEHICLES];
     static uint32_t m_instanceStartTime;
     static uint32_t m_instanceExpiration;
     static char m_teamNames[2][96];

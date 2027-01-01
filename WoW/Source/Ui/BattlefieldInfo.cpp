@@ -75,7 +75,7 @@ uint32_t CGBattlefieldInfo::m_numWorldStateStats;
 uint32_t CGBattlefieldInfo::m_numVehicles;
 
 // STATIC: 0x00BE9F70
-WOWGUID CGBattlefieldInfo::m_vehicleGuids[40];
+WOWGUID CGBattlefieldInfo::m_vehicleGuids[MAX_BATTLEFIELD_VEHICLES];
 
 // STATIC: 0x00BEA578
 uint32_t CGBattlefieldInfo::m_instanceStartTime;
@@ -105,7 +105,7 @@ uint32_t CGBattlefieldInfo::m_avgMatchmakingRating[2];
 int32_t CGBattlefieldInfo::m_activeIndex = -1;
 
 // STATIC: 0x00BEA4B8
-BattlefieldStatus CGBattlefieldInfo::m_status[2];
+BattlefieldStatus CGBattlefieldInfo::m_status[MAX_BATTLEFIELD_QUEUES];
 
 // STATIC: 0x00BEA564
 uint32_t CGBattlefieldInfo::m_activeMapID;
@@ -425,7 +425,7 @@ int32_t Packet_SMSG_BATTLEFIELD_STATUS(void* param, NETMESSAGE msgId, uint32_t t
     uint32_t index;
     msg->Get(index);
 
-    if (index >= 2) {
+    if (index >= MAX_BATTLEFIELD_QUEUES) {
         msg->Seek(msg->m_size);
         return 1;
     }
@@ -813,7 +813,7 @@ void CGBattlefieldInfo::InitializeGame() {
         CGBattlefieldInfo::m_worldPvPQueues[i].m_queueID = 0;
     }
 
-    for (uint32_t i = 0; i < 80; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(CGBattlefieldInfo::m_scores); i++) {
         CGBattlefieldInfo::m_scores[i] = static_cast<BattlefieldScore*>(SMemAlloc(sizeof(BattlefieldScore), __FILE__, __LINE__, 0));
     }
 
@@ -1332,18 +1332,18 @@ void CGBattlefieldInfo::RemoveVehicle(const WOWGUID& guid) {
     uint32_t index = 0;
 
     while (CGBattlefieldInfo::m_vehicleGuids[index] != guid) {
-        if (++index >= 40) {
+        if (++index >= MAX_BATTLEFIELD_VEHICLES) {
             return;
         }
     }
 
     CGBattlefieldInfo::m_numVehicles--;
 
-    if (index != 39) {
-        memcpy(&CGBattlefieldInfo::m_vehicleGuids[index], &CGBattlefieldInfo::m_vehicleGuids[index + 1], sizeof(WOWGUID) * (39 - index));
+    if (index != MAX_BATTLEFIELD_VEHICLES - 1) {
+        memcpy(&CGBattlefieldInfo::m_vehicleGuids[index], &CGBattlefieldInfo::m_vehicleGuids[index + 1], sizeof(WOWGUID) * (MAX_BATTLEFIELD_VEHICLES - 1 - index));
     }
 
-    CGBattlefieldInfo::m_vehicleGuids[39] = WOWGUID();
+    CGBattlefieldInfo::m_vehicleGuids[MAX_BATTLEFIELD_VEHICLES - 1] = WOWGUID();
 }
 
 // VERIFY: 8d4125f3 auto
@@ -1526,7 +1526,7 @@ void BattlefieldNameCacheCallback() {
 // VERIFY: a2ac32e1 auto
 // OFFSET: 0x0054ABA0
 void CGBattlefieldInfo::AddVehicle(const WOWGUID& guid) {
-    if (!guid || CGBattlefieldInfo::m_numVehicles >= 40) {
+    if (!guid || CGBattlefieldInfo::m_numVehicles >= MAX_BATTLEFIELD_VEHICLES) {
         return;
     }
 
@@ -1791,7 +1791,7 @@ void CGBattlefieldInfo::ShutdownGame() {
     ClientServices::ClearMessageHandler(SMSG_BATTLEFIELD_MGR_QUEUE_INVITE);
     ClientServices::ClearMessageHandler(SMSG_BATTLEFIELD_MGR_STATE_CHANGE);
 
-    for (uint32_t i = 0; i < 80; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(CGBattlefieldInfo::m_scores); i++) {
         delete CGBattlefieldInfo::m_scores[i];
     }
 
@@ -2094,10 +2094,10 @@ static int32_t Script_GetBattlefieldTeamInfo(lua_State* L) {
     }
 
     uint32_t team = static_cast<uint32_t>(lua_tonumber(L, 1));
-    lua_pushstring(L, team >= 2 ? nullptr : CGBattlefieldInfo::m_teamNames[team]);
-    lua_pushnumber(L, team >= 2 ? 0 : CGBattlefieldInfo::m_teamRatings[team]);
-    lua_pushnumber(L, team >= 2 ? 0 : CGBattlefieldInfo::m_newTeamRatings[team]);
-    lua_pushnumber(L, team >= 2 ? 0 : CGBattlefieldInfo::m_avgMatchmakingRating[team]);
+    lua_pushstring(L, team >= ARRSIZE(CGBattlefieldInfo::m_teamNames) ? nullptr : CGBattlefieldInfo::m_teamNames[team]);
+    lua_pushnumber(L, team >= ARRSIZE(CGBattlefieldInfo::m_teamNames) ? 0 : CGBattlefieldInfo::m_teamRatings[team]);
+    lua_pushnumber(L, team >= ARRSIZE(CGBattlefieldInfo::m_teamNames) ? 0 : CGBattlefieldInfo::m_newTeamRatings[team]);
+    lua_pushnumber(L, team >= ARRSIZE(CGBattlefieldInfo::m_teamNames) ? 0 : CGBattlefieldInfo::m_avgMatchmakingRating[team]);
     return 4;
 }
 
@@ -2457,7 +2457,7 @@ static int32_t Script_GetBattlefieldStatData(lua_State* L) {
         if (score) {
             uint32_t stat = static_cast<uint32_t>(lua_tonumber(L, 2)) - 1;
 
-            if (stat <= 8) {
+            if (stat <= ARRSIZE(score->m_stats) - 1) {
                 value = score->m_stats[stat];
             }
         }
@@ -2913,7 +2913,7 @@ static int32_t Script_AcceptBattlefieldPort(lua_State* L) {
     uint32_t index = static_cast<int32_t>(lua_tonumber(L, 1)) - 1;
     BattlefieldStatus* status;
 
-    if (index >= 2 || !(status = &CGBattlefieldInfo::m_status[index])) {
+    if (index >= MAX_BATTLEFIELD_QUEUES || !(status = &CGBattlefieldInfo::m_status[index])) {
         lua_pushnil(L);
         return 1;
     }

@@ -3572,7 +3572,7 @@ void CGCalendar::ProcessInviteAlert(CDataStore* msg) {
         event->m_flags |= CALENDAR_DAY_EVENT_FLAGS::CALENDAR_DAY_FLAG_MODERATOR;
     }
 
-    if (creator == player->m_obj->m_guid || rank == 2) {
+    if (creator == player->m_obj->m_guid || rank == CALENDAR_MODERATOR_STATUS_CREATOR) {
         event->m_flags |= CALENDAR_DAY_EVENT_FLAGS::CALENDAR_DAY_FLAG_CREATOR;
     }
 
@@ -3705,7 +3705,7 @@ static int32_t Script_CalendarIsActionPending(lua_State* L) {
 static int32_t Script_CalendarGetMonthNames(lua_State* L) {
     lua_checkstack(L, 12);
 
-    for (uint32_t i = 0; i < 12; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(s_monthNames); i++) {
         lua_pushstring(L, FrameScript_GetText(s_monthNames[i], -1, GENDER_NOT_APPLICABLE));
     }
 
@@ -3717,7 +3717,7 @@ static int32_t Script_CalendarGetMonthNames(lua_State* L) {
 static int32_t Script_CalendarGetWeekdayNames(lua_State* L) {
     lua_checkstack(L, 7);
 
-    for (uint32_t i = 0; i < 7; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(s_weekdayNames); i++) {
         lua_pushstring(L, FrameScript_GetText(s_weekdayNames[i], -1, GENDER_NOT_APPLICABLE));
     }
 

@@ -139,7 +139,7 @@ void CGDressUpModelFrame::Undress() {
     }
 
     if (this->m_component) {
-        for (uint32_t i = 0; i < 12; i++) {
+        for (uint32_t i = 0; i < NUM_ITEM_SLOT; i++) {
             this->m_component->RemoveItem(static_cast<ITEM_SLOT>(i));
         }
     }

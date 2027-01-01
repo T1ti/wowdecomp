@@ -1776,7 +1776,7 @@ BOOL CGCamera::IsFirstPersonView() {
 // VERIFY: 00e1843f manual
 // OFFSET: 0x005FF8E0
 BOOL CGCamera::IsViewDefault(uint32_t view) {
-    for (uint32_t i = 0; i < 3; i++) {
+    for (uint32_t i = 0; i < NUM_CAMERA_VIEW_DATA; i++) {
         float value = SStrToFloat(s_cameraViewDefaults[view].m_values[i]);
 
         if (s_cameraViewAngular[i]) {

@@ -1798,7 +1798,7 @@ static int32_t Script_GetInventoryItemGems(lua_State* L) {
         return 0;
     }
 
-    for (int32_t i = 0; i < 3; i++) {
+    for (int32_t i = 0; i < MAX_NUM_SOCKETS; i++) {
         SpellItemEnchantmentRec* enchant = g_spellItemEnchantmentDB.GetRecord(item->GetEnchantmentId(CGItemData::ENCHANTMENT_SLOT::SOCKET_1 + i));
 
         if (enchant && enchant->m_srcItemID) {

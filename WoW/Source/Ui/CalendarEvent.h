@@ -38,6 +38,8 @@ enum CALENDAR_INVITE_TYPE : uint8_t {
     CALENDAR_INVITE_TYPE_GUILD = 1, // Guild event entry: CALENDAR_DAY_FLAG_GUILD_INVITE, cannot be moderated.
 };
 
+static const uint32_t MAX_CALENDAR_INVITES = 100; // (name inferred)
+
 class EventInviteInfo {
     public:
     /* 0000 */ uint64_t m_inviteID;

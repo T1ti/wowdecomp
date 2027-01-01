@@ -123,7 +123,7 @@ static std::string Md5Hex(const void* data, uint32_t size) {
 
     char buffer[33];
 
-    for (uint32_t i = 0; i < 16; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(digest); i++) {
         snprintf(buffer + i * 2, 3, "%02x", digest[i]);
     }
 

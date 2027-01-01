@@ -2161,7 +2161,7 @@ static int32_t Script_GetTradeSkillInvSlotFilter(lua_State* L) {
             count++;
         }
 
-        if (++slot >= 27) {
+        if (++slot >= NUM_TRADESKILL_INVSLOTS) {
             luaL_error(L, "Bad inv type in GetTradeSkillInvSlotFilter");
             return 0;
         }
@@ -2289,7 +2289,7 @@ static int32_t Script_SetTradeSkillInvSlotFilter(lua_State* L) {
             count++;
         }
 
-        if (++slot >= 27) {
+        if (++slot >= NUM_TRADESKILL_INVSLOTS) {
             luaL_error(L, "Bad inv slot in SetTradeSkillInvSlotFilter");
         }
     }

@@ -399,7 +399,7 @@ static bool PaintBackgroundImage() {
     CImVector color;
     *reinterpret_cast<uint32_t*>(&color) = COLOR_WHITE_ARGB;
 
-    for (uint32_t i = 0; i < 12; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(s_tileVertices); i++) {
         GxPrimLockVertexPtrs(4, s_tileVertices[i], sizeof(C3Vector), nullptr, 0, &color, 0, nullptr, 0, s_tileTexCoords[i], sizeof(C2Vector), nullptr, 0);
         GxRsSet(GxRs_Texture0, TextureGetGxTex(s_dynamicBackgroundTextures[i], 1, nullptr));
         GxDrawLockedElements(GxPrim_TriangleStrip, 4, s_indices);
@@ -919,7 +919,7 @@ bool LoadDynamicBackground() {
         }
     }
 
-    for (uint32_t i = 0; i < 12; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(s_dynamicBackgroundTextures); i++) {
         char fileName[260];
         SStrPrintf(fileName, sizeof(fileName), "Interface\\WorldMap\\World\\World%d", i + 1);
 

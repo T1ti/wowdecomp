@@ -30,7 +30,7 @@
 #include "WoW/Source/Object/ObjectClient/Unit_C.h"
 
 // STATIC: 0x00C211E0
-GuildEventLogEntry CGGuildInfo::m_eventLog[100];
+GuildEventLogEntry CGGuildInfo::m_eventLog[MAX_GUILD_EVENT_LOG_ENTRIES];
 
 // STATIC: 0x00C22ACC
 int32_t CGGuildInfo::m_numEventLogEntries;
@@ -145,7 +145,7 @@ int32_t Packet_MSG_GUILD_EVENT_LOG_QUERY(void* param, NETMESSAGE msgId, uint32_t
     CGGuildInfo::m_pendingEventLogNames = 0;
     uint8_t count;
     msg->Get(count);
-    CGGuildInfo::m_numEventLogEntries = count <= 100 ? count : 100;
+    CGGuildInfo::m_numEventLogEntries = count <= MAX_GUILD_EVENT_LOG_ENTRIES ? count : MAX_GUILD_EVENT_LOG_ENTRIES;
 
     for (uint32_t i = 0; i < static_cast<uint32_t>(CGGuildInfo::m_numEventLogEntries); i++) {
         GuildEventLogEntry& entry = CGGuildInfo::m_eventLog[i];

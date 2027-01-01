@@ -1013,7 +1013,7 @@ int32_t LFGPacketHandler(void* param, NETMESSAGE msgId, uint32_t time, CDataStor
                 }
             }
 
-            for (uint32_t i = 0; i < 17; i++) {
+            for (uint32_t i = 0; i < ARRSIZE(s_joinResultErrors); i++) {
                 if (s_joinResultErrors[i].m_result == result) {
                     CGGameUI::DisplayError(s_joinResultErrors[i].m_error);
                     break;
@@ -1155,7 +1155,7 @@ int32_t LFGPacketHandler(void* param, NETMESSAGE msgId, uint32_t time, CDataStor
                 info.m_noPartial = flag4 != 0;
                 info.m_achievements = flag5 != 0;
 
-                for (uint32_t i = 0; i < 3; i++) {
+                for (uint32_t i = 0; i < ARRSIZE(info.m_roles); i++) {
                     msg->Get(info.m_roles[i]);
                 }
 
@@ -2239,7 +2239,7 @@ static int32_t Script_GetLFGInfoLocal(lua_State* L) {
     lua_pushstring(L, CGLookingForGroup::m_localInfo.m_comment);
     lua_pushnumber(L, CGLookingForGroup::m_localInfo.m_numDungeons);
 
-    for (uint32_t i = 0; i < 3; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(CGLookingForGroup::m_localInfo.m_roles); i++) {
         lua_pushnumber(L, CGLookingForGroup::m_localInfo.m_roles[i]);
     }
 
@@ -2268,7 +2268,7 @@ static int32_t Script_GetLFGInfoServer(lua_State* L) {
     lua_pushstring(L, info->m_comment);
     lua_pushnumber(L, info->m_numDungeons);
 
-    for (uint32_t i = 0; i < 3; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(info->m_roles); i++) {
         lua_pushnumber(L, info->m_roles[i]);
     }
 
@@ -4079,7 +4079,7 @@ void CGLookingForGroup::JoinLFG() {
 
     msg.Put(static_cast<uint8_t>(3));
 
-    for (uint32_t i = 0; i < 3; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(CGLookingForGroup::m_localInfo.m_roles); i++) {
         msg.Put(CGLookingForGroup::m_localInfo.m_roles[i]);
     }
 
@@ -4208,7 +4208,7 @@ void CGLookingForGroup::ProposalResponse(bool accept) {
     ClientServices::Send2(&msg);
 
     if (accept) {
-        for (uint32_t i = 0; i < 5; i++) {
+        for (uint32_t i = 0; i < LFGProposal::MAX_MEMBERS; i++) {
             if (CGLookingForGroup::m_proposal.m_members[i].m_isLocal) {
                 CGLookingForGroup::m_proposal.m_members[i].m_answered = 1;
                 CGLookingForGroup::m_proposal.m_members[i].m_isAccepted = 1;
@@ -4877,7 +4877,7 @@ void LFGHandler::ReadGroupInfo(CDataStore* msg, LFGListParty* party) {
     }
 
     if (flags & LFG_LIST_UPDATE_ROLES) {
-        for (uint32_t i = 0; i < 3; i++) {
+        for (uint32_t i = 0; i < ARRSIZE(party->roles); i++) {
             msg->Get(party->roles[i]);
         }
     }

@@ -2,6 +2,7 @@
 #define WOW_SOURCE_GLUE_CHARACTERCREATION_H
 
 #include <cstdint>
+#include "WoW/Common/Types.h"
 #include "Engine/Source/Storm/H/stpl.h"
 #include "WoW/Source/Glue/NameGen.h"
 #include "WoW/Source/Glue/Types.h"
@@ -14,7 +15,7 @@ struct CharacterPreferences;
 
 class CCharacterCreation {
     public:
-    static CharacterPreferences* m_charPreferences[22][2];
+    static CharacterPreferences* m_charPreferences[NUM_RACES + 1][2];
     static CCharacterComponent* m_character;
     static CNameGen m_nameGen;
     static CSimpleModelFFX* m_charCustomizeFrame;

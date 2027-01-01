@@ -115,7 +115,7 @@ static BOOL IsValidKeyName(const char* key) {
     do {
         found = false;
 
-        for (uint32_t i = 0; i < 3; i++) {
+        for (uint32_t i = 0; i < ARRSIZE(s_modifierPrefixes); i++) {
             if (!SStrCmp(s_modifierPrefixes[i].m_prefix, key, s_modifierPrefixes[i].m_length)) {
                 key += s_modifierPrefixes[i].m_length;
                 found = true;
@@ -130,7 +130,7 @@ static BOOL IsValidKeyName(const char* key) {
         return 1;
     }
 
-    for (uint32_t i = 0; i < 6; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(s_numberedKeys); i++) {
         if (!SStrCmp(s_numberedKeys[i].m_prefix, key, s_numberedKeys[i].m_length) && key[s_numberedKeys[i].m_length] >= '0' && key[s_numberedKeys[i].m_length] <= '9') {
             const char* suffix = key + s_numberedKeys[i].m_length;
 
@@ -150,7 +150,7 @@ static BOOL IsValidKeyName(const char* key) {
         }
     }
 
-    for (uint32_t i = 0; i < 31; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(s_keyNames); i++) {
         if (!SStrCmp(key, s_keyNames[i], STORM_MAX_STR)) {
             return 1;
         }
@@ -2056,7 +2056,7 @@ static int32_t Script_LoadBindings(lua_State* L) {
 
     int32_t set = static_cast<int32_t>(lua_tonumber(L, 1));
 
-    if (set >= 3) {
+    if (set >= BINDING_SET_CURRENT) {
         luaL_error(L, "Usage: LoadBindings(0||1||2)");
         return 0;
     }
@@ -2100,7 +2100,7 @@ static int32_t Script_IsModifiedClick(lua_State* L) {
 static int32_t Script_SaveBindings(lua_State* L) {
     int32_t set = static_cast<int32_t>(lua_tonumber(L, 1));
 
-    if (set != 1 && set != 2) {
+    if (set != BINDING_SET_ACCOUNT && set != BINDING_SET_CHARACTER) {
         luaL_error(L, "Usage: SaveBindings(1||2)");
         return 0;
     }

@@ -224,7 +224,7 @@ void CGQuestPOIFrame::UpdateMouseOverPOI(float x, float y) {
     point.x = (this->m_rect.maxX - this->m_rect.minX) * x + this->m_rect.minX;
     point.y = (this->m_rect.maxY - this->m_rect.minY) * (1.0f - y) + this->m_rect.minY;
 
-    for (uint32_t i = 0; i < 4; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(this->m_groups); i++) {
         QuestPOIRenderGroup* group = &this->m_groups[i];
 
         if (!group->m_info || !group->m_info->m_visible) {
@@ -633,7 +633,7 @@ void CGQuestPOIFrame::AddQuest(QuestPOIInfo* info) {
 
     int32_t slot = -1;
 
-    for (uint32_t i = 0; i < 4; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(this->m_groups); i++) {
         if (this->m_groups[i].m_info) {
             if (this->m_groups[i].m_info->m_questId == info->m_questId) {
                 return;
@@ -688,7 +688,7 @@ void CGQuestPOIFrame::Render() {
     GxRsSet(GxRs_Texture0, fillTexture);
     GxRsSet(GxRs_MatDiffuse, CImVector(0xFF, 0xFF, 0xFF, this->m_fillAlpha));
 
-    for (uint32_t i = 0; i < 4; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(this->m_groups); i++) {
         QuestPOIRenderGroup* group = &this->m_groups[i];
 
         if (!group->m_info) {
@@ -723,7 +723,7 @@ void CGQuestPOIFrame::Render() {
     GxRsSet(GxRs_Texture0, borderTexture);
     GxRsSet(GxRs_MatDiffuse, CImVector(0xFF, 0xFF, 0xFF, this->m_borderAlpha));
 
-    for (uint32_t i = 0; i < 4; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(this->m_groups); i++) {
         QuestPOIRenderGroup* group = &this->m_groups[i];
 
         if (!group->m_info) {

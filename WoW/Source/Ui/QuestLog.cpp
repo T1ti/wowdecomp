@@ -3509,7 +3509,7 @@ static int32_t Script_GetAbandonQuestItems(lua_State* L) {
         for (uint32_t j = 0; j < QUEST_COLLECT_ITEMS; j++) {
             int32_t itemId = quest->m_collectItemId[j];
 
-            for (uint32_t k = 0; k < 11; k++) {
+            for (uint32_t k = 0; k < ARRSIZE(items); k++) {
                 if (itemId > 0 && itemId == items[k]) {
                     items[k] = 0;
                     count--;
@@ -3519,7 +3519,7 @@ static int32_t Script_GetAbandonQuestItems(lua_State* L) {
 
         int32_t startingId = quest->m_startingItemId;
 
-        for (uint32_t k = 0; k < 11; k++) {
+        for (uint32_t k = 0; k < ARRSIZE(items); k++) {
             if (startingId > 0 && startingId == items[k]) {
                 items[k] = 0;
                 count--;
@@ -3535,7 +3535,7 @@ static int32_t Script_GetAbandonQuestItems(lua_State* L) {
 
     bool first = true;
 
-    for (uint32_t k = 0; k < 11; k++) {
+    for (uint32_t k = 0; k < ARRSIZE(items); k++) {
         if (!items[k]) {
             continue;
         }

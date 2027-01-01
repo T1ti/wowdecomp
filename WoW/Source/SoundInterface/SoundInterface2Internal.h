@@ -10,10 +10,12 @@ enum SE2_FILE_SELECT_MODE : int32_t;
 
 class SoundEntriesAdvancedRec;
 
+static const int32_t NUM_SOUNDKIT_FILES = 10; // (name inferred)
+
 class SOUNDKITDEF {
     public:
     /* 0000 */ const char* m_name;
-    /* 0004 */ char* m_files[10];
+    /* 0004 */ char* m_files[NUM_SOUNDKIT_FILES];
     /* 002C */ float m_minDistance;
     /* 0030 */ float m_distanceCutoff;
     /* 0034 */ float m_volume;
@@ -21,8 +23,8 @@ class SOUNDKITDEF {
     /* 003C */ uint32_t m_flags; // SOUND_ENTRY_FLAGS
     /* 0040 */ int32_t m_numFiles;
     /* 0044 */ int32_t m_lastIndex;
-    /* 0048 */ int32_t m_frequencies[10];
-    /* 0070 */ int32_t m_weights[10];
+    /* 0048 */ int32_t m_frequencies[NUM_SOUNDKIT_FILES];
+    /* 0070 */ int32_t m_weights[NUM_SOUNDKIT_FILES];
     /* 0098 */ FMOD::SoundGroup* m_pInitialSoundGroup;
     /* 009C */ FMOD::SoundGroup* m_pSoundGroup;
     /* 00A0 */ int32_t m_pendingIndex;

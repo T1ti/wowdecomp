@@ -56,7 +56,7 @@ static const char* s_mathDelimiters = "()[]^*/%+-#,> ";
 // VERIFY: 419474d0 auto
 // OFFSET: 0x00576B10
 static MATHOP LookupMathFunction(const char* name, int32_t* argCount) {
-    for (uint32_t i = 0; i < 12; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(s_mathFunctions); i++) {
         if (!SStrCmpI(name, s_mathFunctions[i].m_name, STORM_MAX_STR)) {
             *argCount = s_mathFunctions[i].m_argCount;
             return static_cast<MATHOP>(i + MATHOP_ABS);
@@ -74,7 +74,7 @@ static MATHOP LookupMathVariable(const char* name) {
         return MATHOP_CONSTANT;
     }
 
-    for (uint32_t i = 0; i < 140; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(s_mathVariables); i++) {
         if (!SStrCmp(name, s_mathVariables[i], STORM_MAX_STR)) {
             return static_cast<MATHOP>(i + MATHOP_STAT_STRENGTH);
         }

@@ -406,7 +406,7 @@ void CGTradeInfo::OnTradeUpdated(const TRADE_ITEM* items) {
         const TRADE_ITEM& item = items[i];
         int32_t socketsChanged = 0;
 
-        for (uint32_t j = 0; j < 3; j++) {
+        for (uint32_t j = 0; j < MAX_NUM_SOCKETS; j++) {
             if (CGTradeInfo::m_targetSocketEnchants[i][j] != item.m_socketEnchants[j]) {
                 socketsChanged = 1;
                 break;
@@ -434,7 +434,7 @@ void CGTradeInfo::OnTradeUpdated(const TRADE_ITEM* items) {
         CGTradeInfo::m_targetDurability[i] = item.m_durability;
         FrameScript_SignalEvent(SCRIPT_EVENT_TRADE_TARGET_ITEM_CHANGED, "%d", i + 1);
 
-        if (i == 6 && CGTradeInfo::m_enchantingItem) {
+        if (i == NUM_TRADED_ITEM_SLOTS && CGTradeInfo::m_enchantingItem) {
             CGGameUI::UnlockItem(CGTradeInfo::m_enchantingItem);
             CGTradeInfo::m_enchantingItem = WOWGUID();
         }
@@ -810,7 +810,7 @@ static int32_t Script_GetTradeTargetItemLink(lua_State* L) {
 
     int32_t gems[MAX_NUM_SOCKETS];
 
-    for (uint32_t i = 0; i < 3; i++) {
+    for (uint32_t i = 0; i < MAX_NUM_SOCKETS; i++) {
         gems[i] = CGTradeInfo::m_targetSocketEnchants[index][i];
     }
 

@@ -49,7 +49,7 @@ int32_t CCharacterCreation::m_selectedClassID = CLASS_WARRIOR;
 int32_t CCharacterCreation::m_existingCharacterIndex = -1;
 
 // STATIC: 0x00B6B0D0
-CharacterPreferences* CCharacterCreation::m_charPreferences[22][2];
+CharacterPreferences* CCharacterCreation::m_charPreferences[NUM_RACES + 1][2];
 
 // STATIC: 0x00B6B180
 uint32_t CCharacterCreation::m_raceIndex;
@@ -136,7 +136,7 @@ void CCharacterCreation::Shutdown() {
     CCharacterCreation::m_nameGen.m_names.Clear();
     CCharacterCreation::m_nameGen.m_dictionary.Clear();
 
-    for (uint32_t i = 0; i < 22; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(CCharacterCreation::m_charPreferences); i++) {
         for (uint32_t j = 0; j < 2; j++) {
             delete CCharacterCreation::m_charPreferences[i][j];
             CCharacterCreation::m_charPreferences[i][j] = nullptr;
@@ -1339,7 +1339,7 @@ static int32_t Script_SetSelectedSex(lua_State* L) {
 
     lua_Integer sex = lua_tointeger(L, 1);
 
-    for (uint32_t i = 0; i < 3; i++) {
+    for (uint32_t i = 0; i < UNITSEX_LAST; i++) {
         if (sex == g_scriptSexIndex[i]) {
             CCharacterCreation::SetSelectedSex(i);
         }

@@ -49,7 +49,7 @@ void Battlenet::TumorManager::AddTendril(Tendril* tendril) {
     uint32_t i = 0;
 
     while (this->m_tendrils[i]) {
-        if (++i >= 20) {
+        if (++i >= MAX_TENDRILS) {
             DebugLog("No room for new tendril!");
             return;
         }
@@ -62,7 +62,7 @@ void Battlenet::TumorManager::AddTendril(Tendril* tendril) {
 // VERIFY: afb39340 auto
 // OFFSET: 0x009BFE30
 void Battlenet::TumorManager::DestroyTendrils() {
-    for (int32_t i = 0; i < 20; i++) {
+    for (int32_t i = 0; i < MAX_TENDRILS; i++) {
         if (this->m_tendrils[i]) {
             this->m_tendrils[i]->Destroy();
             this->m_tendrils[i] = nullptr;

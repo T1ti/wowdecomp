@@ -5684,7 +5684,7 @@ ChatRecord* GetChatRecordEx(const char* name, const char* text, uint32_t lineID)
     ChatRecord* best = nullptr;
     CGChat::COMPLAINT_PRIORITY bestPriority = CGChat::COMPLAINT_PRIORITY::UNSUPPORTED;
 
-    for (uint32_t i = 0; i < 60; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(CGChat::m_chatHistory); i++) {
         ChatRecord* record = &CGChat::m_chatHistory[(i + CGChat::m_currentChatIndex) % 60];
 
         if (!record->m_description[0]) {

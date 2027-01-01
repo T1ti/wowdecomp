@@ -99,6 +99,8 @@ enum GUILD_MEMBER_STATUS : uint8_t {
     GUILD_MEMBER_STATUS_DND = 0x4,
 };
 
+static const int32_t MAX_GUILD_EVENT_LOG_ENTRIES = 100; // (name inferred)
+
 struct GuildRankInfo {
     /* 0000 */ uint32_t m_rights; // GUILD_RANK_RIGHTS
     /* 0004 */ int32_t m_bankMoneyPerDay;
@@ -187,7 +189,7 @@ class CGGuildInfo {
     static GuildRankInfo m_rankInfo[MAX_GUILD_RANKS];
     static int32_t m_numEventLogEntries;
     static uint32_t m_numRanks;
-    static GuildEventLogEntry m_eventLog[100];
+    static GuildEventLogEntry m_eventLog[MAX_GUILD_EVENT_LOG_ENTRIES];
     static void SortRoster(int32_t column);
     static void EnterWorld();
     static void InitializeGame();
