@@ -170,6 +170,8 @@ void WORLDTEXTSTRING::RecreateString() {
 // VERIFY: d96a0c47 manual
 // OFFSET: 0x007E6850
 void WORLDTEXTSTRING::CalculateNewColor(uint32_t elapsed) {
+    STORM_ASSERT(m_string);
+
     const WORLDTEXTTYPE& type = s_worldTextTypes[this->m_type];
     uint32_t duration = type.m_duration;
     float progress = static_cast<float>(elapsed) / static_cast<float>(duration);

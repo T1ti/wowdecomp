@@ -407,6 +407,7 @@ static void ProcessComSatCallbacks() {
                 break;
 
             default:
+                STORM_ASSERT(0);
                 break;
         }
     }
@@ -1417,6 +1418,10 @@ static void DispatchComSatEvents() {
 
                 case ComSatEvent::COMMAND::UPDATE_PUSH_TO_TALK_KEY:
                     UpdatePushToTalkKey();
+                    break;
+
+                default:
+                    STORM_ASSERT(0);
                     break;
             }
         }

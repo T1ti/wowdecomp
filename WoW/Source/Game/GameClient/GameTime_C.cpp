@@ -160,6 +160,7 @@ void ClientInitializeGameTime() {
 // VERIFY: 3f0c07d8 auto
 // OFFSET: 0x007E27F0
 int32_t ClientGameTimeTickHandler(const void* data, void* param) {
+    STORM_ASSERT(data);
     g_clientGameTime.GameTimeUpdate(*static_cast<const float*>(data));
     return 1;
 }

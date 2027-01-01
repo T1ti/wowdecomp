@@ -53,6 +53,7 @@ void CurrencyBreakdown(int32_t amount, int32_t* coins) {
     STORM_ASSERT(coins);
 
     for (int32_t denomination = 2; denomination; denomination--) {
+        STORM_ASSERT(s_lootInitialized);
         STORM_ASSERT(denomination >= 0 && denomination < MAX_CURRENCY_TYPES);
         int32_t multiplier = static_cast<int32_t>(s_currencyMultiplier[denomination]);
 

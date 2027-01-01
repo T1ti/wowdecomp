@@ -1032,11 +1032,13 @@ int32_t MinimapUpdate(CMapEntity* entity, int32_t mapId, const C3Vector* positio
         s_mapObjIndoorArea = indoorArea;
         int32_t wmoId;
         int32_t wmoHash;
+        bool isMapObj = false;
 
         if (groupRec && (groupRec->m_Flags & WMO_AREA_FLAG_CHUNK_USES_TERRAIN_FOR_MINIMAP)) {
             inside = 0;
             s_mapObjIndoorArea = 0;
         } else if ((outdoorArea || indoorArea || inside) && World::QueryMapObjIDs(entity, &wmoId, &wmoHash, &groupId)) {
+            isMapObj = true;
             indoor->m_active = 1;
 
             if (wmoId != s_mapObjId || wmoHash != s_mapObjGroup) {
@@ -1062,27 +1064,28 @@ int32_t MinimapUpdate(CMapEntity* entity, int32_t mapId, const C3Vector* positio
             } else if (position->y >= s_indoorBounds.t.y) {
                 reload = 1;
             }
-
-            goto indoorChecked;
         }
 
-        indoor->m_active = 0;
-        s_mapObjAreaGroup = -1;
-        s_mapObjGroup = -1;
-        s_mapObjId = -1;
+        if (!isMapObj) {
+            indoor->m_active = 0;
+            s_mapObjAreaGroup = -1;
+            s_mapObjGroup = -1;
+            s_mapObjId = -1;
+        }
 
-    indoorChecked:
         if (s_isIndoors != indoor->m_active) {
             s_updateFlags |= MINIMAP_UPDATE_RELOAD;
             s_isIndoors = indoor->m_active;
             FrameScript_SignalEvent(SCRIPT_EVENT_MINIMAP_UPDATE_ZOOM, nullptr);
         }
+    } else if (changed) {
+        inside = World::QueryObjectInside(entity);
     } else {
-        if (!changed) {
-            goto done;
+        if (force && !indoor->m_active) {
+            MinimapUpdatePosition(mapId, position, center, scale, tiles);
         }
 
-        inside = World::QueryObjectInside(entity);
+        return changed;
     }
 
     if (indoor->m_active) {
@@ -1135,13 +1138,15 @@ int32_t MinimapUpdate(CMapEntity* entity, int32_t mapId, const C3Vector* positio
         }
 
         if (s_updateFlags & MINIMAP_UPDATE_TEXTURES_PENDING) {
-            for (uint32_t i = 0; i < MAX_MINIMAP_TILES; i++) {
+            uint32_t i;
+
+            for (i = 0; i < MAX_MINIMAP_TILES; i++) {
                 uint32_t flags = tiles[i].m_flags;
 
                 if ((flags & MINIMAPTILE::FLAGS::IN_USE) && (flags & MINIMAPTILE::FLAGS::TEXTURE_PENDING)) {
                     if (tiles[i].m_texture) {
                         if (!TextureGetGxTex(tiles[i].m_texture, 0, nullptr)) {
-                            goto texturesPending;
+                            break;
                         }
 
                         tiles[i].m_flags &= ~MINIMAPTILE::FLAGS::TEXTURE_PENDING;
@@ -1151,21 +1156,22 @@ int32_t MinimapUpdate(CMapEntity* entity, int32_t mapId, const C3Vector* positio
                 }
             }
 
-            s_updateFlags &= ~MINIMAP_UPDATE_TEXTURES_PENDING;
-            C3Vector boxCenter;
-            boxCenter.x = (s_indoorBounds.t.x + s_indoorBounds.b.x) * 0.5f;
-            indoor->m_center.x = boxCenter.x;
-            boxCenter.y = (s_indoorBounds.t.y + s_indoorBounds.b.y) * 0.5f;
-            indoor->m_center.y = boxCenter.y;
-            boxCenter.z = 0.5f * (s_indoorBounds.t.z + s_indoorBounds.b.z);
-            indoor->m_center.z = boxCenter.z;
-            indoor->m_matrix = s_mapObjMatrix;
-            indoor->m_invMatrix = s_mapObjInvMatrix;
-            indoor->m_dirty = 1;
-            indoor->m_radius = s_indoorZoomRadius[s_indoorZoom];
+            if (i == MAX_MINIMAP_TILES) {
+                s_updateFlags &= ~MINIMAP_UPDATE_TEXTURES_PENDING;
+                C3Vector boxCenter;
+                boxCenter.x = (s_indoorBounds.t.x + s_indoorBounds.b.x) * 0.5f;
+                indoor->m_center.x = boxCenter.x;
+                boxCenter.y = (s_indoorBounds.t.y + s_indoorBounds.b.y) * 0.5f;
+                indoor->m_center.y = boxCenter.y;
+                boxCenter.z = 0.5f * (s_indoorBounds.t.z + s_indoorBounds.b.z);
+                indoor->m_center.z = boxCenter.z;
+                indoor->m_matrix = s_mapObjMatrix;
+                indoor->m_invMatrix = s_mapObjInvMatrix;
+                indoor->m_dirty = 1;
+                indoor->m_radius = s_indoorZoomRadius[s_indoorZoom];
+            }
         }
 
-    texturesPending:
         if (!reload && indoor->m_invMatrix != s_mapObjInvMatrix) {
             bool notPending = !(s_updateFlags & MINIMAP_UPDATE_TEXTURES_PENDING);
             indoor->m_center.x = indoor->m_center.x + delta.x;
@@ -1208,7 +1214,6 @@ int32_t MinimapUpdate(CMapEntity* entity, int32_t mapId, const C3Vector* positio
 
     changed = false;
 
-done:
     if (force && !indoor->m_active) {
         MinimapUpdatePosition(mapId, position, center, scale, tiles);
     }

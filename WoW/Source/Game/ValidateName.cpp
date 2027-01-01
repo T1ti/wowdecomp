@@ -611,17 +611,19 @@ void ValidateNameInitialize(int32_t localeMask, int32_t charsetMask) {
 
 // VERIFY: 4de6e424 auto
 // OFFSET: 0x007E0EC0
-bool ValidateStringIsUTF8(const char* string) {
+bool ValidateStringIsUTF8(const char* text) {
+    STORM_ASSERT(text);
+
     int32_t chars;
-    uint32_t c = sgetu8(reinterpret_cast<const uint8_t*>(string), &chars);
+    uint32_t c = sgetu8(reinterpret_cast<const uint8_t*>(text), &chars);
 
     while (c != SUNI_END_OF_STRING) {
         if (c == SUNI_MALFORMED) {
             return false;
         }
 
-        string += chars;
-        c = sgetu8(reinterpret_cast<const uint8_t*>(string), &chars);
+        text += chars;
+        c = sgetu8(reinterpret_cast<const uint8_t*>(text), &chars);
     }
 
     return true;
@@ -840,6 +842,8 @@ void CaseAccentInsensitiveParse(char* string, uint32_t size, int32_t locale) {
 // VERIFY: e07359a4 manual
 // OFFSET: 0x007E1680
 bool StripHyperlinks(const char* text, char* buffer, uint32_t size) {
+    STORM_ASSERT(text);
+
     bool stripped = false;
     char* dest = buffer;
     char c = *text;
