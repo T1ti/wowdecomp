@@ -2047,7 +2047,7 @@ void CGUnit_C::RotateWheels() {
 
                 if (fabsf(pivot.z) > 0.001f) {
                     C44Matrix transform = model->m_worldTransform;
-                    float scale = CMath::sqrt_(transform.a1 * transform.a1 + transform.a0 * transform.a0 + transform.a2 * transform.a2);
+                    float scale = transform.Row0AsVec3()->Mag();
                     pivot *= scale;
                     this->m_wheelAngles[i] = (pivot.y * turn + distance) / pivot.z + this->m_wheelAngles[i];
 
@@ -7474,9 +7474,7 @@ C44Matrix CGUnit_C::GetMatrix() const {
 
     C44Matrix matrix;
     C3Vector position = this->GetRawPosition();
-    matrix.d0 = position.x;
-    matrix.d1 = position.y;
-    matrix.d2 = position.z;
+    *matrix.Row3AsVec3() = position;
     matrix.RotateAroundZ(this->GetRawFacing());
 
     if (this->GetTransportGUID()) {
@@ -7635,9 +7633,7 @@ void CGUnit_C::BuildSmoothMatrix(C44Matrix& matrix) const {
     matrix = C44Matrix::RotationAroundZ(this->m_smoothTarget.m_value);
 
     C3Vector position = this->GetRawPosition();
-    matrix.d0 = position.x;
-    matrix.d1 = position.y;
-    matrix.d2 = position.z;
+    *matrix.Row3AsVec3() = position;
 
     CGObject_C* transport = ClntObjMgrObjectPtr(WOWGUID{ this->GetTransportGUID() }, TYPE_OBJECT, __FILE__, __LINE__);
 
@@ -7680,9 +7676,7 @@ void CGUnit_C::GetSwimMatrix(C44Matrix& matrix) const {
     matrix.Scale(this->GetTrueScale());
 
     C3Vector position = this->GetPosition();
-    matrix.d0 = position.x;
-    matrix.d1 = position.y;
-    matrix.d2 = position.z;
+    *matrix.Row3AsVec3() = position;
 }
 
 // VERIFY: 54b43bec manual
@@ -9230,9 +9224,9 @@ bool CGUnit_C::IsMovingToward(CGObject_C* unitptr) const {
 
     C3Vector position = this->GetPosition();
     C3Vector targetPosition = unitptr->GetPosition();
-    C3Vector delta(targetPosition.x - position.x, targetPosition.y - position.y, targetPosition.z - position.z);
+    C3Vector delta = targetPosition - position;
     C3Vector direction = this->m_movement->GetDirection();
-    return direction.x * delta.x + direction.y * delta.y + direction.z * delta.z >= 0.0f;
+    return C3Vector::Dot(direction, delta) >= 0.0f;
 }
 
 // VERIFY: fbe09df2 auto
@@ -9277,11 +9271,9 @@ void CGUnit_C::UpdateWorldTransform(float elapsed) {
     C3Vector normal = this->m_movement->GetGroundNormal();
 
     if (normal.z >= 0.35721236f) {
-        C3Vector delta(this->m_groundNormal.x - normal.x, this->m_groundNormal.y - normal.y, this->m_groundNormal.z - normal.z);
+        C3Vector delta = this->m_groundNormal - normal;
         float decay = pow(0.0018f, elapsed);
-        this->m_groundNormal.x = delta.x * decay + normal.x;
-        this->m_groundNormal.y = delta.y * decay + normal.y;
-        this->m_groundNormal.z = delta.z * decay + normal.z;
+        this->m_groundNormal = delta * decay + normal;
     }
 
     CM2Model* model = this->GetObjectModel();
@@ -12771,7 +12763,7 @@ C3Vector* ComputeTransportRelativeMovement(const C3Vector& position, C3Vector* p
     }
 
     if (count == 1) {
-        if ((points[0].x - pos.x) * (points[0].x - pos.x) + (points[0].y - pos.y) * (points[0].y - pos.y) + (points[0].z - pos.z) * (points[0].z - pos.z) >= 0.00077160494f) {
+        if ((points[0] - pos).SquaredMag() >= 0.00077160494f) {
             points[-1] = pos;
             count++;
             return points - 1;
@@ -12814,7 +12806,7 @@ C3Vector* ComputeTransportRelativeMovement(const C3Vector& position, C3Vector* p
     if (behind == segments) {
         C3Vector& last = points[count - 1];
 
-        if ((last.x - pos.x) * (last.x - pos.x) + (last.z - pos.z) * (last.z - pos.z) + (last.y - pos.y) * (last.y - pos.y) >= 0.00077160494f) {
+        if ((last - pos).SquaredMag() >= 0.00077160494f) {
             points[0] = pos;
             points[1] = points[count - 1];
             count = 2;
@@ -12834,7 +12826,7 @@ C3Vector* ComputeTransportRelativeMovement(const C3Vector& position, C3Vector* p
         dir.Normalize();
         float d = -(C3Vector::Dot(pos, dir));
         float start = C3Vector::Dot(dir, points[i]) + d;
-        float end = dir.x * points[i + 1].x + (dir.y * points[i + 1].y + dir.z * points[i + 1].z) + d;
+        float end = C3Vector::Dot(dir, points[i + 1]) + d;
 
         if (start > 0.0f || end < 0.0f) {
             if (start >= 0.0f && end >= 0.0f) {
@@ -12854,11 +12846,11 @@ C3Vector* ComputeTransportRelativeMovement(const C3Vector& position, C3Vector* p
         }
 
         float t = start / (start - end);
-        C3Vector projected = { (points[i + 1].x - points[i].x) * t + points[i].x, (points[i + 1].y - points[i].y) * t + points[i].y, (points[i + 1].z - points[i].z) * t + points[i].z };
+        C3Vector projected = (points[i + 1] - points[i]) * t + points[i];
 
-        if ((points[i + 1].y - projected.y) * (points[i + 1].y - projected.y) + (points[i + 1].z - projected.z) * (points[i + 1].z - projected.z) + (points[i + 1].x - projected.x) * (points[i + 1].x - projected.x) >= 0.00077160494f) {
+        if ((points[i + 1] - projected).SquaredMag() >= 0.00077160494f) {
             points[i] = projected;
-        } else if ((points[i + 1].x - pos.x) * (points[i + 1].x - pos.x) + (points[i + 1].y - pos.y) * (points[i + 1].y - pos.y) + (points[i + 1].z - pos.z) * (points[i + 1].z - pos.z) >= 0.00077160494f) {
+        } else if ((points[i + 1] - pos).SquaredMag() >= 0.00077160494f) {
             points[i] = pos;
             count -= i;
             return &points[i];
@@ -12973,7 +12965,7 @@ void CGUnit_C::OnMonsterMove(CDataStore* msg, NETMESSAGE msgId, uint64_t transpo
         case MONSTER_MOVE_STOP: {
             C3Vector position = this->GetRawPosition();
             MONSTER_MOVE_CHECK_FLOATS(&position, 3, "OnMonsterMove_rawpos");
-            float squaredDist = (start.x - position.x) * (start.x - position.x) + (start.y - position.y) * (start.y - position.y) + (start.z - position.z) * (start.z - position.z);
+            float squaredDist = (start - position).SquaredMag();
             MONSTER_MOVE_CHECK_FLOATS(&squaredDist, 1, "OnMonsterMove_squaredDist");
 
             if (CGUnit_C::s_cvPathingDistTolerance->m_floatValue * CGUnit_C::s_cvPathingDistTolerance->m_floatValue > squaredDist) {
@@ -13055,7 +13047,7 @@ void CGUnit_C::OnMonsterMove(CDataStore* msg, NETMESSAGE msgId, uint64_t transpo
         uint32_t count = 1;
 
         if (numPoints <= 1) {
-            if ((end.x - start.x) * (end.x - start.x) + (end.y - start.y) * (end.y - start.y) + (end.z - start.z) * (end.z - start.z) > 0.00077160494f) {
+            if ((end - start).SquaredMag() > 0.00077160494f) {
                 path[1] = end;
                 count = 2;
             }
@@ -13105,7 +13097,7 @@ void CGUnit_C::OnMonsterMove(CDataStore* msg, NETMESSAGE msgId, uint64_t transpo
         msg->Get(point.z);
         MONSTER_MOVE_CHECK_FLOATS(&point, 3, "OnMonsterMove_point1");
 
-        if ((point.x - position.x) * (point.x - position.x) + (point.y - position.y) * (point.y - position.y) + (point.z - position.z) * (point.z - position.z) >= 0.00077160494f) {
+        if ((point - position).SquaredMag() >= 0.00077160494f) {
             points[2] = point;
             count = 3;
         }
@@ -13140,7 +13132,7 @@ void CGUnit_C::OnMonsterMove(CDataStore* msg, NETMESSAGE msgId, uint64_t transpo
         for (uint32_t i = pointCount - 3; i > 0; i--) {
             MONSTER_MOVE_CHECK_FLOATS(&points[i + 1], 3, "msgPoints[i]");
             MONSTER_MOVE_CHECK_FLOATS(&points[i], 3, "msgPoints[i-1]");
-            length += CMath::sqrt_((points[i + 1].x - points[i].x) * (points[i + 1].x - points[i].x) + (points[i + 1].y - points[i].y) * (points[i + 1].y - points[i].y) + (points[i + 1].z - points[i].z) * (points[i + 1].z - points[i].z));
+            length += (points[i + 1] - points[i]).Mag();
         }
 
         if (length > 0.16666667f) {
@@ -19043,13 +19035,9 @@ void CGUnit_C::CreateMissile(const WOWGUID* target, PendingSpellCastData* data, 
 
         if (hasOffset) {
             C44Matrix matrix = this->m_vehiclePassenger ? this->GetModelMatrix() : this->GetMatrix();
-            matrix.d0 = 0.0f;
-            matrix.d1 = 0.0f;
-            matrix.d2 = 0.0f;
+            matrix.Row3AsVec3()->Zero();
             C3Vector rotated = offset * matrix;
-            missile->m_impactPos.x = missile->m_impactPos.x + rotated.x;
-            missile->m_impactPos.y = rotated.y + missile->m_impactPos.y;
-            missile->m_impactPos.z = rotated.z + missile->m_impactPos.z;
+            missile->m_impactPos += rotated;
         }
     } else {
         if (!targets->m_count) {
@@ -19264,13 +19252,9 @@ void CGUnit_C::CreateMissile(const SpellCastTargetPoint* point, PendingSpellCast
 
     if (hasOffset) {
         C44Matrix matrix = this->m_vehiclePassenger ? this->GetModelMatrix() : this->GetMatrix();
-        matrix.d0 = 0.0f;
-        matrix.d1 = 0.0f;
-        matrix.d2 = 0.0f;
+        matrix.Row3AsVec3()->Zero();
         C3Vector rotated = offset * matrix;
-        missile->m_impactPos.x = missile->m_impactPos.x + rotated.x;
-        missile->m_impactPos.y = rotated.y + missile->m_impactPos.y;
-        missile->m_impactPos.z = rotated.z + missile->m_impactPos.z;
+        missile->m_impactPos += rotated;
     }
 
     missile->m_flags &= ~MISSILE_FLAGS::MISSILE_FLAG_BOUNCING;
@@ -19533,7 +19517,7 @@ void CGUnit_C::ChatBubbleShow(int32_t type, const char* text) {
 
             C3Vector delta = this->GetPosition() - player->GetPosition();
 
-            if (C3Vector::Dot(delta, delta) <= 625.0f) {
+            if (delta.SquaredMag() <= 625.0f) {
                 CImVector color = CGChat::GetChatColor(type);
                 this->ChatBubbleRemove();
                 this->m_chatBubble = CGChatBubbleFrame::GetNewChatBubble(CGWorldFrame::GetActive());
@@ -19992,10 +19976,10 @@ static bool GetNamePlateScreenPos(CGUnit_C* unit, CGWorldFrame* worldFrame, C3Ve
 static float NamePlateScreenCenterDistanceSquared(C3Vector position) {
     static C3Vector s_screenCenter(0.4f, 0.3f, 0.0f);
 
-    C3Vector delta(position.x - s_screenCenter.x, position.y - s_screenCenter.y, position.z - s_screenCenter.z);
+    C3Vector delta = position - s_screenCenter;
     C2Vector delta2(delta);
 
-    return delta2.x * delta2.x + delta2.y * delta2.y;
+    return delta2.SquaredMag();
 }
 
 // VERIFY: 7bc35de9 auto
@@ -20088,10 +20072,10 @@ void CGUnit_C::NamePlateAddOrUpdate(const C3Vector& position, CGWorldFrame* worl
     }
 
     C3Vector oldPosition = this->m_namePlateFrame->m_position;
-    C3Vector delta(position.x - oldPosition.x, position.y - oldPosition.y, position.z - oldPosition.z);
+    C3Vector delta = position - oldPosition;
     C2Vector delta2(delta);
 
-    if ((CGUnit_C::s_namePlateFlags & NAMEPLATE_FLAG_RESORT_ALL) || delta2.y * delta2.y + delta2.x * delta2.x != 0.0f) {
+    if ((CGUnit_C::s_namePlateFlags & NAMEPLATE_FLAG_RESORT_ALL) || delta2.SquaredMag() != 0.0f) {
         this->m_namePlateFrame->m_position = position;
         NamePlateSort(this->m_namePlateFrame);
         worldFrame->SetNamePlateUpdate();
@@ -21459,7 +21443,7 @@ void CGUnit_C::FootstepAnimEventHit(const C3Vector* position, int32_t left) {
 
     const C3Vector& cameraPos = CGWorldFrame::GetActiveCamera()->m_position;
     C3Vector delta = *position - cameraPos;
-    float distanceSquared = C3Vector::Dot(delta, delta);
+    float distanceSquared = delta.SquaredMag();
 
     if (distanceSquared > FOOTPRINT_MAX_DIST_SQ) {
         return;
@@ -21634,9 +21618,7 @@ int32_t CGUnit_C::OverrideMissileFirePos(C3Vector* position, const SpellRec* spe
         }
 
         C44Matrix matrix = this->GetModelMatrix();
-        matrix.d0 = 0.0f;
-        matrix.d1 = 0.0f;
-        matrix.d2 = 0.0f;
+        matrix.Row3AsVec3()->Zero();
         offset.x = visual->m_missileCastOffset[0];
         offset.y = -visual->m_missileCastOffset[1];
         offset.z = visual->m_missileCastOffset[2];
@@ -21763,7 +21745,7 @@ CM2Model* CGUnit_C::CreateItemModel(uint32_t displayId, uint32_t inventoryType, 
 
         if (worldModel->HasAttachment(attachId)) {
             C44Matrix transform = worldModel->GetAttachmentWorldTransform(attachId);
-            *scale = sqrtf(transform.a1 * transform.a1 + transform.a2 * transform.a2 + transform.a0 * transform.a0);
+            *scale = transform.Row0AsVec3()->Mag();
         }
     }
 
@@ -21986,9 +21968,7 @@ void CGUnit_C::ComputeSmoothedSwimMatrix(C44Matrix* matrix, float elapsed, int32
     *matrix = C44Matrix(rotation);
     matrix->Scale(this->GetTrueScale());
     C3Vector position = this->GetPosition();
-    matrix->d0 = position.x;
-    matrix->d1 = position.y;
-    matrix->d2 = position.z;
+    *matrix->Row3AsVec3() = position;
     uint32_t flags = this->m_clientFlags2 & ~UNIT_CLIENT_FLAGS2::UNIT_CLIENT_FLAG2_SWIM_SMOOTHING;
     flags |= fabs(this->m_smoothSwimPitch - targetPitch) > 0.01f ? UNIT_CLIENT_FLAGS2::UNIT_CLIENT_FLAG2_SMOOTH_SWIM_PITCH : 0;
     this->m_clientFlags2 = flags;
@@ -22704,7 +22684,7 @@ bool CGPlayer_C::CTMAttackUnit(CGUnit_C* unit) {
     C3Vector position = this->GetPosition();
     C3Vector delta = position - target;
 
-    if (range * range > C3Vector::Dot(delta, delta)) {
+    if (range * range > delta.SquaredMag()) {
         C3Vector current = this->GetPosition();
         return this->CTMFace(CalculateFacingTo(&current, &target));
     }
@@ -22750,8 +22730,7 @@ void CGUnit_C::SetTrackingDirection(const C3Vector& direction) {
     }
 
     C3Vector dir = direction;
-    float scale = 1.0f / dir.Mag();
-    dir *= scale;
+    dir /= dir.Mag();
 
     bool flying = this->m_movement->IsSwimmingOrFlying();
     float up = fabs((dir.x + dir.y) * 0.0f + dir.z);
@@ -22769,10 +22748,7 @@ void CGUnit_C::SetTrackingDirection(const C3Vector& direction) {
     }
 
     C3Vector current = this->GetPosition();
-    C3Vector target;
-    target.x = current.x + dir.x;
-    target.y = current.y + dir.y;
-    target.z = current.z + dir.z;
+    C3Vector target = current + dir;
 
     C3Vector position = this->GetPosition();
     float facing = CalculateFacingTo(&position, &target);
@@ -23061,10 +23037,7 @@ void CGUnit_C::HandleTracking(float drunkness, float turnOffset) {
     static float s_flightAngleCos = cos(0.7853981852531433);
 
     if (!pitching && useTarget && !this->m_movement->IsSwimmingOrFlying() && (this->GetCanFly())) {
-        C3Vector dir;
-        dir.x = target.x - position.x;
-        dir.y = target.y - position.y;
-        dir.z = target.z - position.z;
+        C3Vector dir = target - position;
 
         if (dir.SquaredMag() > 2.0f) {
             dir.Normalize();
@@ -23408,13 +23381,9 @@ void CGUnit_C::MountTransitionSetCharacterTransform(float elapsed) {
     C3Vector normal = this->m_movement->GetGroundNormal();
 
     if (normal.z >= 0.35721236f) {
-        float dx = this->m_groundNormal.x - normal.x;
-        float dy = this->m_groundNormal.y - normal.y;
-        float dz = this->m_groundNormal.z - normal.z;
+        C3Vector delta = this->m_groundNormal - normal;
         float decay = static_cast<float>(pow(0.0018f, elapsed));
-        this->m_groundNormal.x = dx * decay + normal.x;
-        this->m_groundNormal.y = dy * decay + normal.y;
-        this->m_groundNormal.z = dz * decay + normal.z;
+        this->m_groundNormal = delta * decay + normal;
     }
 
     CM2Model* mountModel = this->m_mountTransitionEffect->m_model;
@@ -23431,9 +23400,7 @@ void CGUnit_C::MountTransitionSetCharacterTransform(float elapsed) {
     C44Matrix transform = this->GetObjectModel()->m_worldTransform;
     C3Vector jump(0.0f, 0.0f, 0.0f);
     SpellVisualsComputeMountTransitionJumpVec(this->m_mountTransitionObject, &jump);
-    transform.d0 = transform.d0 + jump.x;
-    transform.d1 = transform.d1 + jump.y;
-    transform.d2 = transform.d2 + jump.z;
+    *transform.Row3AsVec3() += jump;
 
     CM2Model* objectModel = this->GetObjectModel();
     objectModel->SetWorldTransform(transform);
@@ -23483,7 +23450,7 @@ void CGUnit_C::AttachPrecastMissileModel(const SpellVisualRec* visual, uint8_t c
     position.x = 0.0f;
     position.y = 0.0f;
     position.z = 0.0f;
-    float scale = effectName->m_scale / CMath::sqrt_(world.a1 * world.a1 + world.a2 * world.a2 + world.a0 * world.a0);
+    float scale = effectName->m_scale / world.Row0AsVec3()->Mag();
     this->m_precastMissileModel->SetWorldTransform(position, -HALF_PI, scale);
     this->m_precastMissileModel->AttachToParent(this->GetObjectModel(), attachId, nullptr, 0);
     this->m_precastCastCount = castCount;

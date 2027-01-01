@@ -846,9 +846,7 @@ void CGGameObject_C::UpdateInteractIconAttach() {
 
     if (transform.c1 < 0.99f) {
         C44Matrix inverse = transform.AffineInverse();
-        inverse.d0 = 0.0f;
-        inverse.d1 = 0.0f;
-        inverse.d2 = 0.0f;
+        inverse.Row3AsVec3()->Zero();
         this->m_interactIcon->SetWorldTransform(inverse);
     }
 
@@ -1427,7 +1425,7 @@ float CGGameObject_C_Type_TransportBase::UpdateCurrentVelocity(uint32_t elapsed,
     this->m_speed = speed;
 
     if (direction && CMath::fnotequal_(distance, 0.0f)) {
-        *direction = delta * (1.0f / distance);
+        *direction = delta / distance;
     }
 
     return distance;
@@ -2685,7 +2683,7 @@ void CGGameObject_C::UpdateWorldObject(int32_t skipEntityUpdate) {
             CWorldMath::TransformAABox(this->m_matrix, bounds, this->m_worldBounds);
             box = model->GetBoundingBox();
             sphere = model->GetBoundingSphere();
-            center = C3Vector((bounds.t.x + bounds.b.x) * 0.5f, (bounds.t.y + bounds.b.y) * 0.5f, 0.5f * (bounds.t.z + bounds.b.z));
+            center = bounds.Center();
         }
 
         model->SetWorldTransform(this->m_matrix);
@@ -3537,9 +3535,7 @@ void CGGameObject_C_Type_MapObjTransport::UpdateMovement(uint32_t time, uint32_t
     this->m_position = position;
     C44Matrix& matrix = this->m_owner->m_matrix;
     matrix.Identity();
-    matrix.d0 = this->m_position.x;
-    matrix.d1 = this->m_position.y;
-    matrix.d2 = this->m_position.z;
+    *matrix.Row3AsVec3() = this->m_position;
     matrix.RotateAroundZ(facing);
     matrix.RotateAroundY(pitch);
     matrix.RotateAroundX(roll);
@@ -5220,9 +5216,7 @@ void CGGameObject_C_Type_Transport::InitializeMovement() {
     this->m_pathTime = time;
     this->Interpolate(time, &offset, &rotation);
     C3Vector position = this->m_owner->m_passenger.GetPosition(this->m_owner->m_passenger.m_position);
-    this->m_position.x = position.x + offset.x;
-    this->m_position.y = position.y + offset.y;
-    this->m_position.z = position.z + offset.z;
+    this->m_position = position + offset;
     CPassenger& passenger = this->m_owner->m_passenger;
     reinterpret_cast<C4QuaternionCompressed&>(passenger.m_facing) = rotation;
     passenger.m_passengerFlags |= CPassenger::PASSENGER_QUATERNION_FACING;
@@ -5400,9 +5394,7 @@ void CGGameObject_C_Type_Transport::Interpolate(uint32_t time, C3Vector* positio
 C44Matrix& CGGameObject_C_Type_Transport::UpdateOwnerMatrix() {
     C44Matrix& matrix = this->m_owner->m_matrix;
     matrix = this->m_owner->GetRotation();
-    matrix.d0 = this->m_position.x;
-    matrix.d1 = this->m_position.y;
-    matrix.d2 = this->m_position.z;
+    *matrix.Row3AsVec3() = this->m_position;
     return matrix;
 }
 
@@ -5441,9 +5433,7 @@ void CGGameObject_C_Type_Transport::UpdateMovement(uint32_t time, uint32_t elaps
         passenger.m_passengerFlags |= CPassenger::PASSENGER_QUATERNION_FACING;
         C3Vector position = this->m_owner->m_passenger.GetPosition(this->m_owner->m_passenger.m_position);
         step = MAX_TRANSPORT_UPDATE_STEP;
-        this->m_position.x = position.x + offset.x;
-        this->m_position.y = position.y + offset.y;
-        this->m_position.z = position.z + offset.z;
+        this->m_position = position + offset;
     }
 
     this->m_pathTime = this->m_owner->m_transportTimeOffset + time;
@@ -5456,7 +5446,7 @@ void CGGameObject_C_Type_Transport::UpdateMovement(uint32_t time, uint32_t elaps
     rotation.w = 1.0f;
     this->Interpolate(this->m_pathTime, &offset, &rotation);
     C3Vector base = this->m_owner->m_passenger.GetPosition(this->m_owner->m_passenger.m_position);
-    C3Vector position(base.x + offset.x, base.y + offset.y, base.z + offset.z);
+    C3Vector position = base + offset;
     C3Vector direction(0.0f, 0.0f, 0.0f);
     float speed = this->UpdateCurrentVelocity(step, position, &direction);
 
@@ -5552,9 +5542,7 @@ void CGGameObject_C_Type_TrapDoor::PostInitWithStats() {
 
     C44Matrix& matrix = this->m_owner->m_matrix;
     matrix = this->m_owner->GetRotation();
-    matrix.d0 = this->m_position.x;
-    matrix.d1 = this->m_position.y;
-    matrix.d2 = this->m_position.z;
+    *matrix.Row3AsVec3() = this->m_position;
     World::ObjectSetSequenceFinishedCallback(this->m_objectId, &CGGameObject_C_Type_WorldObj::SequenceFinishedHandler, 0, 0);
     World::ObjectUpdate(this->m_objectId, this->m_owner->GetMatrix());
 

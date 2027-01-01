@@ -879,7 +879,7 @@ void CGMinimapFrame::Render() {
 
     C44Matrix view;
     GxXformView(view);
-    C3Vector translation(view.d0, view.d1, view.d2);
+    C3Vector translation = *view.Row3AsVec3();
     C44Matrix rotatedView;
 
     if (g_rotateMinimapCVar->m_intValue) {
@@ -888,7 +888,7 @@ void CGMinimapFrame::Render() {
         C3Vector axis(0.0f, 0.0f, 1.0f);
         rotatedView *= C44Matrix::Rotation(-this->m_facing, axis, true);
         C44Matrix untranslate;
-        untranslate.Translate(C3Vector(-translation.x, -translation.y, -translation.z));
+        untranslate.Translate(-translation);
         rotatedView *= untranslate;
         rotatedView *= view;
         GxXformSetView(rotatedView);
@@ -949,7 +949,7 @@ void CGMinimapFrame::Render() {
                 s_indoor.m_dirty = 0;
             }
 
-            C3Vector direction(s_indoor.m_position.x - s_indoor.m_center.x, s_indoor.m_position.y - s_indoor.m_center.y, s_indoor.m_position.z - s_indoor.m_center.z);
+            C3Vector direction = s_indoor.m_position - s_indoor.m_center;
             C3Vector local = TransformDirection(direction, s_indoor.m_invMatrix);
             direction = TransformDirection(local, s_indoor.m_matrix);
             float inv = 1.0f / s_indoor.m_radius;
@@ -1010,7 +1010,7 @@ void CGMinimapFrame::Render() {
         C3Vector axis(0.0f, 0.0f, 1.0f);
         rotation *= C44Matrix::Rotation(-this->m_facing, axis, true);
         C44Matrix untranslate;
-        untranslate.Translate(C3Vector(-translation.x, -translation.y, -translation.z));
+        untranslate.Translate(-translation);
         rotation *= untranslate;
     }
 
@@ -1041,9 +1041,7 @@ void CGMinimapFrame::Render() {
         uint16_t base = static_cast<uint16_t>(s_blipVertices.m_count);
 
         for (uint32_t j = 0; j < 4; j++) {
-            vertices[j].x = CGMinimapFrame::s_blipQuads[0][j].x * this->m_layoutScale + point.x;
-            vertices[j].y = CGMinimapFrame::s_blipQuads[0][j].y * this->m_layoutScale + point.y;
-            vertices[j].z = CGMinimapFrame::s_blipQuads[0][j].z * this->m_layoutScale + point.z;
+            vertices[j] = CGMinimapFrame::s_blipQuads[0][j] * this->m_layoutScale + point;
         }
 
         s_blipVertices.Add(4, vertices);
@@ -1139,7 +1137,7 @@ void CGMinimapFrame::Render() {
             C3Vector delta = vehiclePosition - position;
             float limit = viewRadius * 0.8f;
 
-            if (C3Vector::Dot(delta, delta) > limit * limit) {
+            if (delta.SquaredMag() > limit * limit) {
                 continue;
             }
 
@@ -1541,9 +1539,7 @@ void CGMinimapFrame::RenderOverlay(const C44Matrix& rotation) {
         s_poiArrowPositions[i].y = point.y;
 
         for (uint32_t j = 0; j < 4; j++) {
-            vertices[j].x = CGMinimapFrame::s_blipQuads[2][j].x * this->m_layoutScale + point.x;
-            vertices[j].y = CGMinimapFrame::s_blipQuads[2][j].y * this->m_layoutScale + point.y;
-            vertices[j].z = CGMinimapFrame::s_blipQuads[2][j].z * this->m_layoutScale + point.z;
+            vertices[j] = CGMinimapFrame::s_blipQuads[2][j] * this->m_layoutScale + point;
         }
 
         GxPrimLockVertexPtrs(4, vertices, sizeof(C3Vector), &s_normal, 0, &color, 0, nullptr, 0, texCoords, sizeof(C2Vector), nullptr, 0);
@@ -1844,9 +1840,7 @@ void CGMinimapFrame::RenderPartyBlips(const C44Matrix& rotation) {
         C3Vector vertices[4];
 
         for (uint32_t j = 0; j < 4; j++) {
-            vertices[j].x = CGMinimapFrame::s_blipQuads[2][j].x * this->m_layoutScale + point.x;
-            vertices[j].y = CGMinimapFrame::s_blipQuads[2][j].y * this->m_layoutScale + point.y;
-            vertices[j].z = CGMinimapFrame::s_blipQuads[2][j].z * this->m_layoutScale + point.z;
+            vertices[j] = CGMinimapFrame::s_blipQuads[2][j] * this->m_layoutScale + point;
         }
 
         s_blipVertices.Add(4, vertices);
@@ -1928,9 +1922,7 @@ void CGMinimapFrame::RenderRaidArrows(const C44Matrix& rotation) {
         C3Vector vertices[4];
 
         for (uint32_t j = 0; j < 4; j++) {
-            vertices[j].x = CGMinimapFrame::s_blipQuads[2][j].x * this->m_layoutScale + point.x;
-            vertices[j].y = CGMinimapFrame::s_blipQuads[2][j].y * this->m_layoutScale + point.y;
-            vertices[j].z = CGMinimapFrame::s_blipQuads[2][j].z * this->m_layoutScale + point.z;
+            vertices[j] = CGMinimapFrame::s_blipQuads[2][j] * this->m_layoutScale + point;
         }
 
         s_blipVertices.Add(4, vertices);
@@ -2064,7 +2056,7 @@ void CGMinimapFrame::RenderInsideTexture(const CImVector* color) {
     GxXformIdentity(GxXform_World);
     GxXformMult(GxXform_World, s_indoor.m_matrix);
     C3Vector center = s_indoor.m_center * s_indoor.m_invMatrix;
-    GxXformTranslate(GxXform_World, C3Vector(-center.x, -center.y, -center.z));
+    GxXformTranslate(GxXform_World, -center);
 
     MINIMAPTILE* head = nullptr;
     CGMinimapFrame::RenderInsideSortQuads(&head);

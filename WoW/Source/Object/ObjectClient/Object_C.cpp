@@ -291,7 +291,7 @@ void CGObject_C::UpdateInteractIconScale() {
 
     C44Matrix matrix;
     matrix = this->m_interactIcon->m_worldTransform;
-    float current = CMath::sqrt_(matrix.a1 * matrix.a1 + matrix.a2 * matrix.a2 + matrix.a0 * matrix.a0);
+    float current = matrix.Row0AsVec3()->Mag();
 
     if (0.01f < current && fabsf(scale - current) > 0.01f) {
         matrix.Scale(scale / current);
@@ -487,7 +487,7 @@ void CGObject_C::UpdateWorldObject(int32_t skipEntityUpdate) {
         }
 
         CAaBox bounds = model->m_shared->m_data->collisionBounds.m_extent;
-        vec = C3Vector((bounds.t.x + bounds.b.x) * 0.5f, (bounds.t.y + bounds.b.y) * 0.5f, (bounds.t.z + bounds.b.z) * 0.5f);
+        vec = bounds.Center();
         box = this->m_worldModel->GetBoundingBox();
         sphere = this->m_worldModel->GetBoundingSphere();
     }

@@ -198,7 +198,7 @@ BOOL SI2::IsAdvancedSoundNear(int32_t soundKitId, const C3Vector* position) {
         if (sound->m_rec->m_id == soundKitId) {
             C3Vector delta = *position - sound->m_position;
 
-            if (C3Vector::Dot(delta, delta) < 6.0f) {
+            if (delta.SquaredMag() < 6.0f) {
                 SE2::UnlockSoundList();
                 return 1;
             }
@@ -252,7 +252,7 @@ void SI2::UpdateDucking(int32_t elapsed) {
             if (sound) {
                 bool atOrigin = 0.0f == sound->m_position.x && 0.0f == sound->m_position.y && 0.0f == sound->m_position.z;
                 C3Vector delta = listener - sound->m_position;
-                float distance = CMath::sqrt_(C3Vector::Dot(delta, delta));
+                float distance = delta.Mag();
                 node->m_distance = distance;
 
                 if (atOrigin || distance < sound->m_innerRadiusOfInfluence || (distance < sound->m_outerRadiusOfInfluence && sound->m_inRange)) {
@@ -381,7 +381,7 @@ int32_t SI2::UpdateAdvancedSounds(const void* data, void* param) {
 
                     SI2AdvancedSound* advanced = node->m_sound;
                     C3Vector delta = listener - advanced->m_position;
-                    float distanceSq = C3Vector::Dot(delta, delta);
+                    float distanceSq = delta.SquaredMag();
                     float level;
 
                     if (advanced->m_innerRadius2d * advanced->m_innerRadius2d < distanceSq) {

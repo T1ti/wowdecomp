@@ -1513,7 +1513,7 @@ static int32_t TargetDirectionProc(WOWGUID guid, void* param) {
     C3Vector unitPosition = data->m_unit->GetPosition();
     C3Vector delta = unit->GetPosition() - unitPosition;
 
-    if (C3Vector::Dot(delta, delta) > 1681.0f) {
+    if (delta.SquaredMag() > 1681.0f) {
         return 1;
     }
 
@@ -1560,7 +1560,7 @@ static int32_t TargetDirectionProc(WOWGUID guid, void* param) {
     }
 
     C3Vector screenDelta = screen - data->m_originScreen;
-    float distance = C3Vector::Dot(screenDelta, screenDelta);
+    float distance = screenDelta.SquaredMag();
 
     if (!inCone) {
         distance = distance * ((1.0f - dot) * (1.0f - dot));
@@ -2389,9 +2389,9 @@ int32_t CGGameUI::HandleSpriteClick(const CSpriteClickEvent& evt) {
 int32_t CGGameUI::HandleWorldClick(const CWorldClickEvent& evt) {
     int32_t noCursorItem = CGGameUI::m_cursorItemType == UICURSOR_EMPTY;
     CGUnit_C* mover = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGUnit_C::s_activeMover, TYPE_PLAYER, __FILE__, __LINE__));
-    C3Vector direction(evt.segment.end.x - evt.segment.start.x, evt.segment.end.y - evt.segment.start.y, evt.segment.end.z - evt.segment.start.z);
+    C3Vector direction = evt.segment.Direction();
 
-    if (noCursorItem && direction.x * direction.x + direction.z * direction.z + direction.y * direction.y != 0.0f && mover && mover->CanAutoInteract() && evt.button == MOUSE_BUTTON_RIGHT) {
+    if (noCursorItem && direction.SquaredMag() != 0.0f && mover && mover->CanAutoInteract() && evt.button == MOUSE_BUTTON_RIGHT) {
         mover->SetTrackingDirection(direction);
         return 1;
     }
@@ -5564,7 +5564,7 @@ int32_t CGGameUI::StartCinematicCamera() {
     C3Vector position(0.0f, 0.0f, 0.0f);
     DataMgrGetCoord(reinterpret_cast<HDATAMGR>(camera->m_model->GetCameraByIndex(0)), 7, &position);
 
-    if ((previous.x - position.x) * (previous.x - position.x) + (previous.y - position.y) * (previous.y - position.y) + (previous.z - position.z) * (previous.z - position.z) > MAX_CAMERA_SHIFT_SQUARED) {
+    if ((previous - position).SquaredMag() > MAX_CAMERA_SHIFT_SQUARED) {
         World::Preload(position, 0);
     }
 
@@ -6843,7 +6843,7 @@ void CGGameUI::StopCinematicInternal(void* param) {
         C3Vector position = target->GetPosition();
         C3Vector delta = camera->m_position - position;
 
-        if (C3Vector::Dot(delta, delta) > MAX_CAMERA_SHIFT_SQUARED) {
+        if (delta.SquaredMag() > MAX_CAMERA_SHIFT_SQUARED) {
             World::Preload(target->GetPosition(), 0);
         }
     }
@@ -6948,7 +6948,7 @@ void CGGameUI::UpdateCorpseDistance() {
             C3Vector position = player->GetPosition();
             C3Vector delta = position - corpse;
 
-            if (C3Vector::Dot(delta, delta) <= s_corpseRangeSq) {
+            if (delta.SquaredMag() <= s_corpseRangeSq) {
                 inRange = 1;
             }
         }
@@ -13507,7 +13507,7 @@ static int32_t Script_CanInspect(lua_State* L) {
                 C3Vector unitPosition = unit->GetPosition();
                 C3Vector delta = player->GetPosition() - unitPosition;
 
-                if (C3Vector::Dot(delta, delta) > s_inspectDistSq) {
+                if (delta.SquaredMag() > s_inspectDistSq) {
                     CGGameUI::DisplayError(ERR_OUT_OF_RANGE);
                 }
             } else {

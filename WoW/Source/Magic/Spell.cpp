@@ -66,7 +66,7 @@ float SpellUtils_ComputeMissileTrajectoryTravelTime(float pitch, float speed, co
     float horizontal = cos(pitch) * speed;
 
     if (horizontal > 0.0001f) {
-        return CMath::sqrt_(delta->y * delta->y + delta->x * delta->x) / horizontal;
+        return C2Vector(*delta).Mag() / horizontal;
     }
 
     if (speed <= 0.0001f) {
@@ -101,7 +101,7 @@ float SpellUtils_ComputeMissileTrajectoryTravelTime(float pitch, float speed, co
 int32_t SpellUtils_ComputeMissileTrajectory(float pitch, const C3Vector* delta, float gravity, float* speed, float* time, C3Vector* velocity) {
     float c = cos(pitch);
     float s = sin(pitch);
-    float horizontal = CMath::sqrt_(delta->y * delta->y + delta->x * delta->x);
+    float horizontal = C2Vector(*delta).Mag();
 
     if (CMath::fequalz_(c, 0.0f, 0.0001f) || CMath::fequalz_(horizontal, 0.0f, 0.0001f) || CMath::fequalz_(gravity, 0.0f, 0.0001f)) {
         return 1;

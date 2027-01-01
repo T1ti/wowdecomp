@@ -46,9 +46,7 @@ void CDrawBowString::DrawBowString(CM2Model* model, const CM2Lighting* lighting,
             hand = unit->m_worldModel->GetAttachmentPosition(MODEL_ATTACHMENT_ID::ATTACH_HANDR);
         }
     } else {
-        hand.x = (bottom.x + top.x) * 0.5f;
-        hand.y = (bottom.y + top.y) * 0.5f;
-        hand.z = (top.z + bottom.z) * 0.5f;
+        hand = (bottom + top) * 0.5f;
     }
 
     vertices[0].p = top;

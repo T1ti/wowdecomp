@@ -477,9 +477,7 @@ C3Vector CGUnit_C::GetAttachmentPosition(uint32_t attachId, const C3Vector* offs
 
     if (!offset || (offset->x == 0.0f && offset->y == 0.0f && offset->z == 0.0f)) {
         C3Vector base = this->m_vehiclePassenger ? this->GetModelPosition() : this->GetPosition();
-        position.x = base.x + position.x;
-        position.y = base.y + position.y;
-        position.z = base.z + position.z;
+        position += base;
     } else {
         position *= this->m_vehiclePassenger ? this->GetModelMatrix() : this->GetMatrix();
     }

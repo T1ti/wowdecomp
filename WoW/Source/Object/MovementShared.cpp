@@ -214,11 +214,8 @@ void CMovementShared::CalcDirection(BOOL force) {
             this->m_moveDir.z = forwardZ;
             this->m_moveDir2D.x = this->m_moveDir2D.x + forward2DX;
             this->m_moveDir2D.y = this->m_moveDir2D.y + forward2DY;
-            this->m_moveDir.x = this->m_moveDir.x * 0.70710677f;
-            this->m_moveDir.y = this->m_moveDir.y * 0.70710677f;
-            this->m_moveDir.z = this->m_moveDir.z * 0.70710677f;
-            this->m_moveDir2D.x = this->m_moveDir2D.x * 0.70710677f;
-            this->m_moveDir2D.y = 0.70710677f * this->m_moveDir2D.y;
+            this->m_moveDir *= 0.70710677f;
+            this->m_moveDir2D *= 0.70710677f;
             return;
         }
     } else if (flags & MOVEMENTFLAG_STRAFE_MASK) {
@@ -239,11 +236,8 @@ void CMovementShared::CalcDirection(BOOL force) {
     }
 
     if (flags & MOVEMENTFLAG_BACKWARD) {
-        this->m_moveDir = C3Vector(-this->m_moveDir.x, -this->m_moveDir.y, -this->m_moveDir.z);
-        float x = -this->m_moveDir2D.x;
-        float y = -this->m_moveDir2D.y;
-        this->m_moveDir2D.x = x;
-        this->m_moveDir2D.y = y;
+        this->m_moveDir = -this->m_moveDir;
+        this->m_moveDir2D = -this->m_moveDir2D;
     }
 }
 
@@ -965,7 +959,7 @@ void CMovementShared::PlotSpiralPosition(float dt, C3Vector* move) const {
 // OFFSET: 0x009876B0
 void CMovementShared::PlotStraight(float dt, C3Vector* move) const {
     float speed = this->m_currentSpeed;
-    *move = C3Vector(this->m_moveDir.x * dt * speed, this->m_moveDir.y * dt * speed, dt * this->m_moveDir.z * speed);
+    *move = this->m_moveDir * dt * speed;
 }
 
 // VERIFY: 1d4a74d1 manual
@@ -2201,7 +2195,7 @@ uint32_t CMovementShared::PlotUnitSplineMovement(uint32_t time, C3Vector* positi
         this->m_facing = s_twoPi + this->m_facing;
     }
 
-    this->m_moveDir = *reinterpret_cast<C3Vector*>(&frame.a0);
+    this->m_moveDir = *frame.Row0AsVec3();
 
     if (this->m_flags & MOVEMENTFLAG_SWIMMING_OR_FLYING_MASK) {
         this->m_pitch = static_cast<float>(asin(static_cast<double>(frame.a2)));
@@ -2221,20 +2215,20 @@ uint32_t CMovementShared::PlotUnitSplineMovement(uint32_t time, C3Vector* positi
 
         C2Vector direction(this->m_moveDir);
         C3Vector world = this->GetPosition(this->m_position);
-        C3Vector delta(point.x - world.x, point.y - world.y, point.z - world.z);
+        C3Vector delta = point - world;
         C2Vector target(delta);
         direction.SafeNormalize();
         target.SafeNormalize();
 
-        float cosAngle = direction.y * target.y + target.x * direction.x;
+        float cosAngle = C2Vector::Dot(direction, target);
         ClampInPlace(cosAngle, -1.0f, 1.0f);
 
-        double angle = target.y * direction.x - direction.y * target.x < 0.0f ? acos(static_cast<double>(cosAngle)) : -acos(static_cast<double>(cosAngle));
+        double angle = C2Vector::Cross(direction, target) < 0.0f ? acos(static_cast<double>(cosAngle)) : -acos(static_cast<double>(cosAngle));
         C33Matrix rotation = C33Matrix::Rotation(fclamp(static_cast<float>(angle + angle), -HALF_PI, HALF_PI), this->m_moveDir, false);
-        this->m_groundNormal = *reinterpret_cast<C3Vector*>(&frame.c0) * rotation;
+        this->m_groundNormal = *frame.Row2AsVec3() * rotation;
     }
 
-    *position = *reinterpret_cast<C3Vector*>(&frame.d0);
+    *position = *frame.Row3AsVec3();
     spline = this->m_spline;
     uint32_t flags = spline->flags;
 

@@ -125,17 +125,13 @@ C3Vector LightningObject::GetImpactPosition(CGUnit_C* unit, uint32_t spellId) {
 
     if (visual->m_missileImpactOffset[0] != 0.0f || visual->m_missileImpactOffset[1] != 0.0f || visual->m_missileImpactOffset[2] != 0.0f) {
         C44Matrix matrix = unit->m_vehiclePassenger ? unit->GetModelMatrix() : unit->GetMatrix();
-        matrix.d0 = 0.0f;
-        matrix.d1 = 0.0f;
-        matrix.d2 = 0.0f;
+        matrix.Row3AsVec3()->Zero();
         C3Vector offset;
         offset.x = visual->m_missileImpactOffset[0];
         offset.y = -visual->m_missileImpactOffset[1];
         offset.z = visual->m_missileImpactOffset[2];
         C3Vector transformed = offset * matrix;
-        position.x = transformed.x + position.x;
-        position.y = transformed.y + position.y;
-        position.z = transformed.z + position.z;
+        position += transformed;
     }
 
     return position;
@@ -443,9 +439,7 @@ void SpellVisualsComputeMountTransitionJumpVec(const MountTransitionObject* moun
 
     C3Vector world = model->GetWorldPosition();
     C3Vector attach = model->GetAttachmentPosition(MODEL_ATTACHMENT_ID::ATTACH_SHIELD);
-    jump->x = attach.x - world.x;
-    jump->y = attach.y - world.y;
-    jump->z = attach.z - world.z;
+    *jump = attach - world;
 
     float height = mountTransObj->m_height;
     *jump *= height;
@@ -564,14 +558,10 @@ void LightningObject::CreateFromSpell(CGObject_C* caster, CEffect* effect, uint3
         if (useLocation) {
             CGUnit_C* unit = static_cast<CGUnit_C*>(caster);
             C44Matrix matrix = unit->m_vehiclePassenger ? unit->GetModelMatrix() : unit->GetMatrix();
-            matrix.d0 = 0.0f;
-            matrix.d1 = 0.0f;
-            matrix.d2 = 0.0f;
+            matrix.Row3AsVec3()->Zero();
             C3Vector transformed = targetOffset * matrix;
             object->flags |= LightningObject::LIGHTNING_FLAGS::FLAG_FIXED_DESTINATION;
-            object->targetOffset.x = transformed.x + location->x;
-            object->targetOffset.y = transformed.y + location->y;
-            object->targetOffset.z = transformed.z + location->z;
+            object->targetOffset = transformed + *location;
         } else {
             object->targetOffset = targetOffset;
         }
@@ -823,9 +813,7 @@ void BlizzardObject::SetFrameOfReference(const C44Matrix* matrix) {
     this->frame = *matrix;
     C44Matrix transform;
     C3Vector position = this->GetWorldPosition();
-    transform.d0 = position.x;
-    transform.d1 = position.y;
-    transform.d2 = position.z;
+    *transform.Row3AsVec3() = position;
     CAaSphere sphere;
     sphere.r = this->radius;
     sphere.c = C3Vector(0.0f, 0.0f, 0.0f);
@@ -904,9 +892,7 @@ void BlizzardObject::Init(const C3Vector* position, const char* modelName, float
 
     SStrCopy(this->modelName, modelName, sizeof(this->modelName));
     C44Matrix transform;
-    transform.d0 = position->x;
-    transform.d1 = position->y;
-    transform.d2 = position->z;
+    *transform.Row3AsVec3() = *position;
     this->entity = CMap::ObjectCreate(nullptr, BlizzardObject::WorldObjectRender, this, 0, 0, (MAP_OBJECT_CREATE_FLAG_NO_BLOB_SHADOW | MAP_OBJECT_CREATE_FLAG_ALWAYS_ANIMATE | MAP_OBJECT_CREATE_FLAG_LINK_MULTIPLE_WMO_GROUPS));
     CAaSphere sphere;
     sphere.r = radius;
@@ -954,7 +940,7 @@ bool BlizzardObject::Update() {
 
         if (World::Intersect(start, end, &hit, &distance, WORLD_QUERY_COLLISION_MASK | WORLD_QUERY_LIQUID, nullptr)) {
             float t = distance * 0.95f;
-            ground = C3Vector(start.x + (end.x - start.x) * t, (end.y - start.y) * t + start.y, start.z + (end.z - start.z) * t);
+            ground = (end - start) * t + start;
         } else {
             ground = end;
         }
@@ -1025,7 +1011,7 @@ int32_t MountTransitionObject::UpdateCharacterData() {
     C44Matrix world = unit->m_worldModel->m_worldTransform;
     this->m_eventPivot *= world;
     world = unit->m_worldModel->m_worldTransform;
-    this->m_jumpVector = *reinterpret_cast<const C3Vector*>(&world.d0) - this->m_eventPivot;
+    this->m_jumpVector = *world.Row3AsVec3() - this->m_eventPivot;
     uint32_t jumpStart = mountModel->GetEventSequenceTime(ANIM_BIRTH, M2_EVENT_ID::MountTransitionBegin_STB);
     uint32_t jumpEnd = mountModel->GetEventSequenceTime(ANIM_BIRTH, M2_EVENT_ID::MountTransitionEnd_STE);
     this->m_jumpStart = static_cast<float>(jumpStart) * rate;
@@ -1083,12 +1069,8 @@ bool MountTransitionObject::Tick() {
 
             World::FacetData facets;
             float range = CMath::sqrt_(1.0f - jump) * 10.0f;
-            this->m_position.x = this->m_jumpVector.x * jump;
-            this->m_position.y = this->m_jumpVector.y * jump;
-            this->m_position.z = jump * this->m_jumpVector.z;
-            this->m_position.x = this->m_eventPivot.x + this->m_position.x;
-            this->m_position.y = this->m_eventPivot.y + this->m_position.y;
-            this->m_position.z = this->m_eventPivot.z + this->m_position.z;
+            this->m_position = this->m_jumpVector * jump;
+            this->m_position += this->m_eventPivot;
             C3Vector hit(0.0f, 0.0f, 0.0f);
             C3Vector top(this->m_position.x, this->m_position.y, this->m_position.z + range);
             C3Vector bottom(this->m_position.x, this->m_position.y, this->m_position.z - range);
@@ -1114,9 +1096,7 @@ bool MountTransitionObject::Tick() {
         this->m_position = unit->GetPosition();
     }
 
-    normal.x = (normal.x - this->m_groundNormal.x) * 0.25f + this->m_groundNormal.x;
-    normal.y = (normal.y - this->m_groundNormal.y) * 0.25f + this->m_groundNormal.y;
-    normal.z = (normal.z - this->m_groundNormal.z) * 0.25f + this->m_groundNormal.z;
+    normal = (normal - this->m_groundNormal) * 0.25f + this->m_groundNormal;
     this->m_groundNormal = normal;
     this->m_groundNormal.Normalize();
 

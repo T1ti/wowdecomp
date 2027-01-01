@@ -324,30 +324,19 @@ static MINIMAPTILE* MinimapFindTile(MINIMAPTILE* tiles, const MINIMAPQUADINFO* q
 // OFFSET: 0x007F3E00
 static void SetupMapObjMatrices(CMapEntity* entity) {
     World::QueryMapObjMatrix(entity, &s_mapObjMatrix, &s_mapObjInvMatrix);
-    float a0 = s_mapObjMatrix.a0;
-    float a1 = s_mapObjMatrix.a1;
-    float a2 = s_mapObjMatrix.a2;
-    float lengthSq = a1 * a1 + a2 * a2 + a0 * a0;
+    float lengthSq = s_mapObjMatrix.Row0AsVec3()->SquaredMag();
 
     if (CMath::fnotequal_(lengthSq, 1.0f)) {
         float inv = 1.0f / CMath::sqrt_(lengthSq);
         float scale = inv / CMath::sqrt_(lengthSq);
-        s_mapObjMatrix.a0 = a0 * scale;
-        s_mapObjMatrix.a1 = a1 * scale;
-        s_mapObjMatrix.a2 = scale * a2;
-        float b = inv / CMath::sqrt_(s_mapObjMatrix.b2 * s_mapObjMatrix.b2 + s_mapObjMatrix.b1 * s_mapObjMatrix.b1 + s_mapObjMatrix.b0 * s_mapObjMatrix.b0);
-        s_mapObjMatrix.b0 = s_mapObjMatrix.b0 * b;
-        s_mapObjMatrix.b1 = s_mapObjMatrix.b1 * b;
-        s_mapObjMatrix.b2 = s_mapObjMatrix.b2 * b;
-        float c = CMath::sqrt_(s_mapObjMatrix.c2 * s_mapObjMatrix.c2 + s_mapObjMatrix.c1 * s_mapObjMatrix.c1 + s_mapObjMatrix.c0 * s_mapObjMatrix.c0);
-        s_mapObjMatrix.c0 = s_mapObjMatrix.c0 * (inv / c);
-        s_mapObjMatrix.c1 = s_mapObjMatrix.c1 * (inv / c);
-        s_mapObjMatrix.c2 = inv / c * s_mapObjMatrix.c2;
+        *s_mapObjMatrix.Row0AsVec3() *= scale;
+        float b = inv / s_mapObjMatrix.Row1AsVec3()->Mag();
+        *s_mapObjMatrix.Row1AsVec3() *= b;
+        float c = s_mapObjMatrix.Row2AsVec3()->Mag();
+        *s_mapObjMatrix.Row2AsVec3() *= inv / c;
     }
 
-    s_mapObjMatrix.d0 = 0.0f;
-    s_mapObjMatrix.d1 = 0.0f;
-    s_mapObjMatrix.d2 = 0.0f;
+    s_mapObjMatrix.Row3AsVec3()->Zero();
     s_mapObjMatrix.RotateAroundZ(s_mapObjRotation * DEG_TO_RAD);
 }
 
@@ -1001,9 +990,7 @@ int32_t MinimapUpdate(CMapEntity* entity, int32_t mapId, const C3Vector* positio
 
     if (s_playerPosition.x != position->x || s_playerPosition.y != position->y || mapId != s_mapId) {
         result = true;
-        delta.x = position->x - s_playerPosition.x;
-        delta.y = position->y - s_playerPosition.y;
-        delta.z = position->z - s_playerPosition.z;
+        delta = *position - s_playerPosition;
         s_playerPosition = *position;
         s_mapId = mapId;
 
@@ -1155,12 +1142,8 @@ int32_t MinimapUpdate(CMapEntity* entity, int32_t mapId, const C3Vector* positio
             if (i == MAX_MINIMAP_TILES) {
                 s_updateFlags &= ~MINIMAP_UPDATE_TEXTURES_PENDING;
                 C3Vector boxCenter;
-                boxCenter.x = (s_indoorBounds.t.x + s_indoorBounds.b.x) * 0.5f;
-                indoor->m_center.x = boxCenter.x;
-                boxCenter.y = (s_indoorBounds.t.y + s_indoorBounds.b.y) * 0.5f;
-                indoor->m_center.y = boxCenter.y;
-                boxCenter.z = 0.5f * (s_indoorBounds.t.z + s_indoorBounds.b.z);
-                indoor->m_center.z = boxCenter.z;
+                boxCenter = s_indoorBounds.Center();
+                indoor->m_center = boxCenter;
                 indoor->m_matrix = s_mapObjMatrix;
                 indoor->m_invMatrix = s_mapObjInvMatrix;
                 indoor->m_dirty = 1;
@@ -1170,9 +1153,7 @@ int32_t MinimapUpdate(CMapEntity* entity, int32_t mapId, const C3Vector* positio
 
         if (!reload && indoor->m_invMatrix != s_mapObjInvMatrix) {
             bool notPending = !(s_updateFlags & MINIMAP_UPDATE_TEXTURES_PENDING);
-            indoor->m_center.x = indoor->m_center.x + delta.x;
-            indoor->m_center.y = delta.y + indoor->m_center.y;
-            indoor->m_center.z = delta.z + indoor->m_center.z;
+            indoor->m_center += delta;
             indoor->m_matrix = s_mapObjMatrix;
             indoor->m_invMatrix = s_mapObjInvMatrix;
 

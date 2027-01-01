@@ -324,9 +324,7 @@ void CVehicle_C::BuildWorldMatrix(const C44Matrix* parent) {
     matrix->Identity();
 
     C3Vector position = this->m_unit->GetRawPosition();
-    matrix->d0 = position.x;
-    matrix->d1 = position.y;
-    matrix->d2 = position.z;
+    *matrix->Row3AsVec3() = position;
     matrix->RotateAroundZ(this->m_unit->GetRawFacing());
 
     if (parent) {

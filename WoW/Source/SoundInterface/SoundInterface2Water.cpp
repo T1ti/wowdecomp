@@ -133,7 +133,7 @@ int32_t SI2::HandleWaterSounds(const void* data, void* param) {
 
         if (!(liquidType->m_flags & LIQUID_TYPE_FLAG_OUTDOOR_AMBIENCE_ONLY) || !entity || !World::QueryObjectInside(entity)) {
             C3Vector offset = results[i].m_offset;
-            _AddNearestWaterSound(offset.x * offset.x + offset.y * offset.y, C3Vector(position.x + offset.x, position.y + offset.y, position.z + offset.z), liquidType);
+            _AddNearestWaterSound(offset.x * offset.x + offset.y * offset.y, position + offset, liquidType);
         }
     }
 

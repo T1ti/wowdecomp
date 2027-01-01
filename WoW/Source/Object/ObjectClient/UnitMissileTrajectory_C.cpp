@@ -775,27 +775,20 @@ void CGUnit_C::CorrectTrajectoryOfPendingMissiles(uint8_t castId, const C3Vector
 // VERIFY: ca588b4f manual
 // OFFSET: 0x006FC360
 static float ComputeTrajectoryImpact(const C3Vector* start, const C3Vector* delta, const CAaSphere* spheres) {
-    float x = delta->x;
-    float y = delta->y;
-    float z = delta->z;
-    float length = CMath::sqrt_(z * z + y * y + delta->x * delta->x);
+    float length = delta->Mag();
 
     if (length < 0.00001f) {
         return -1.0f;
     }
 
     float inv = 1.0f / length;
-    float dirX = x * inv;
-    float dirY = y * inv;
-    float dirZ = inv * z;
+    C3Vector dir = *delta * inv;
 
     for (uint32_t i = 0; spheres[i].r > 0.0f; i++) {
-        float dx = spheres[i].c.x - start->x;
-        float dy = spheres[i].c.y - start->y;
-        float dz = spheres[i].c.z - start->z;
-        float projection = dz * dirZ + dx * dirX + dy * dirY;
+        C3Vector offset = spheres[i].c - *start;
+        float projection = C3Vector::Dot(offset, dir);
 
-        if (projection >= 0.0f && dy * dy + dx * dx + dz * dz - projection * projection <= spheres[i].r * spheres[i].r && length >= projection) {
+        if (projection >= 0.0f && offset.SquaredMag() - projection * projection <= spheres[i].r * spheres[i].r && length >= projection) {
             return projection * inv;
         }
     }
@@ -857,20 +850,17 @@ float CMissileCollision::ComputeUnitRank(CGUnit_C* unit) {
     }
 
     C2Vector position(sphere.c);
-    float dx = this->m_end.x - position.x;
-    float dy = this->m_end.y - position.y;
+    C2Vector toEnd = this->m_end - position;
     float rank;
 
     if (this->m_speed <= speed) {
         rank = -1.0f;
     } else {
-        float distance = fabs(this->m_perp.y * dy + this->m_perp.x * dx);
-        float along = (this->m_perp.x * distance + position.x - this->m_start.x) * this->m_dir.x + (this->m_perp.y * distance + position.y - this->m_start.y) * this->m_dir.y;
+        float distance = fabs(C2Vector::Dot(this->m_perp, toEnd));
+        float along = C2Vector::Dot(this->m_perp * distance + position - this->m_start, this->m_dir);
 
         if (along < 0.0001f) {
-            float sx = this->m_start.x - position.x;
-            float sy = this->m_start.y - position.y;
-            rank = (radius * radius - (sx * sx + sy * sy)) * 10000.0f;
+            rank = (radius * radius - (this->m_start - position).SquaredMag()) * 10000.0f;
         } else if (this->m_length <= along) {
             rank = -1.0f;
         } else {
@@ -880,7 +870,7 @@ float CMissileCollision::ComputeUnitRank(CGUnit_C* unit) {
     }
 
     float reach = this->m_duration * speed + radius;
-    float endRank = (reach * reach - (dx * dx + dy * dy)) / this->m_length;
+    float endRank = (reach * reach - toEnd.SquaredMag()) / this->m_length;
 
     if (endRank > 0.0f && endRank > rank) {
         return endRank;
@@ -949,10 +939,7 @@ float CMissileCollision::ComputeSegmentImpactTime(const C3Vector* start, const C
     }
 
     this->ComputeHitSpheres(spheres);
-    C3Vector delta;
-    delta.x = end->x - start->x;
-    delta.y = end->y - start->y;
-    delta.z = end->z - start->z;
+    C3Vector delta = *end - *start;
     return ComputeTrajectoryImpact(start, &delta, spheres);
 }
 
@@ -987,17 +974,12 @@ int32_t CMissileCollision::MaybeAddUnitToWorkingList(WOWGUID guid, void* param) 
 // VERIFY: 8c3f617d manual
 // OFFSET: 0x006FCB60
 int32_t CMissileCollision::Init(const C3Vector* start, const C3Vector* end, float pitch, float speed, const SpellMissileRec* missile, CGUnit_C* caster) {
-    this->m_start.x = start->x;
-    this->m_start.y = start->y;
-    this->m_end.x = end->x;
-    this->m_end.y = end->y;
-    float dirX = this->m_end.x - this->m_start.x;
-    float dirY = this->m_end.y - this->m_start.y;
-    this->m_dir.x = dirX;
-    this->m_dir.y = dirY;
+    this->m_start = *start;
+    this->m_end = *end;
+    this->m_dir = this->m_end - this->m_start;
 
     if (CMath::fnotequalz_(this->m_dir.x, 0.0f, 0.001f) || CMath::fnotequalz_(this->m_dir.y, 0.0f, 0.001f)) {
-        this->m_length = CMath::sqrt_(this->m_dir.y * this->m_dir.y + this->m_dir.x * this->m_dir.x);
+        this->m_length = this->m_dir.Mag();
         this->m_dir.Normalize();
 
         float frac;
@@ -1021,7 +1003,7 @@ int32_t CMissileCollision::Init(const C3Vector* start, const C3Vector* end, floa
             time = 1.0f;
         } else {
             C3Vector delta = *end - *start;
-            time = CMath::sqrt_(C3Vector::Dot(delta, delta)) / speed;
+            time = delta.Mag() / speed;
         }
 
         this->m_speed = 0.01f / time;
@@ -1137,10 +1119,8 @@ int32_t CGUnit_C::ComputeMissileTrajectory(const SpellRec* spell, float* pitch, 
         C44Matrix transform = model->GetAnimatedWorldTransform();
 
         if (transform.c2 < 1.0f) {
-            transform.Scale(1.0f / CMath::sqrt_(transform.a2 * transform.a2 + transform.a0 * transform.a0 + transform.a1 * transform.a1));
-            transform.d0 = 0.0f;
-            transform.d1 = 0.0f;
-            transform.d2 = 0.0f;
+            transform.Scale(1.0f / transform.Row0AsVec3()->Mag());
+            transform.Row3AsVec3()->Zero();
             transform.RotateAroundZ(-yaw);
             velocity = TransformDirection(velocity, transform);
             *pitch = asin(velocity.z);
@@ -1148,10 +1128,9 @@ int32_t CGUnit_C::ComputeMissileTrajectory(const SpellRec* spell, float* pitch, 
     }
 
     float scale = *speed * 0.1f;
-    velocity.x = velocity.x * scale;
-    velocity.y = velocity.y * scale;
+    velocity *= scale;
     float gravity = missile->m_gravity * 0.010000001f;
-    velocity.z = scale * velocity.z - gravity * 0.5f;
+    velocity.z = velocity.z - gravity * 0.5f;
 
     int32_t steps;
 
@@ -1176,15 +1155,9 @@ int32_t CGUnit_C::ComputeMissileTrajectory(const SpellRec* spell, float* pitch, 
     }
 
     C3Vector normal = root->m_movement->GetGroundNormal();
-    C3Vector up;
-    up.x = normal.x * center.z;
-    up.y = normal.y * center.z;
-    up.z = center.z * normal.z;
+    C3Vector up = normal * center.z;
     C3Vector rootPosition = root->GetPosition();
-    C3Vector start;
-    start.x = rootPosition.x + up.x;
-    start.y = rootPosition.y + up.y;
-    start.z = rootPosition.z + up.z;
+    C3Vector start = rootPosition + up;
     C3Vector hit(0.0f, 0.0f, 0.0f);
     float t = 1.0f;
 
@@ -1209,10 +1182,7 @@ int32_t CGUnit_C::ComputeMissileTrajectory(const SpellRec* spell, float* pitch, 
 
     if (preview && (missile->m_flags & SPELL_MISSILE_FLAG_UNIT_COLLISION_MASK)) {
         CMissileCollision collision;
-        C3Vector travel;
-        travel.x = velocity.x * steps;
-        travel.y = velocity.y * steps;
-        travel.z = steps * velocity.z;
+        C3Vector travel = velocity * steps;
         C3Vector end = *launch + travel;
         collision.Init(launch, &end, *pitch, *speed, missile, root);
         collision.ComputeHitSpheres(spheres);
@@ -1221,10 +1191,7 @@ int32_t CGUnit_C::ComputeMissileTrajectory(const SpellRec* spell, float* pitch, 
     }
 
     C3Vector from = *launch;
-    C3Vector to;
-    to.x = from.x + velocity.x;
-    to.y = from.y + velocity.y;
-    to.z = from.z + velocity.z;
+    C3Vector to = from + velocity;
     t = 1.0f;
     float traveled;
 
@@ -1237,9 +1204,7 @@ int32_t CGUnit_C::ComputeMissileTrajectory(const SpellRec* spell, float* pitch, 
                 float fraction = ComputeTrajectoryImpact(&from, &velocity, spheres);
 
                 if (-1.0f != fraction) {
-                    impact->x = velocity.x * fraction + from.x;
-                    impact->y = velocity.y * fraction + from.y;
-                    impact->z = fraction * velocity.z + from.z;
+                    *impact = velocity * fraction + from;
                     traveled = fraction + (maxSteps - steps);
                     break;
                 }
@@ -1257,9 +1222,7 @@ int32_t CGUnit_C::ComputeMissileTrajectory(const SpellRec* spell, float* pitch, 
 
             velocity.z = velocity.z - gravity;
             from = to;
-            to.x = from.x + velocity.x;
-            to.y = from.y + velocity.y;
-            to.z = velocity.z + from.z;
+            to = from + velocity;
             t = 1.0f;
 
             if (World::Intersect(from, to, &hit, &t, WORLD_QUERY_COLLISION_MASK, nullptr)) {

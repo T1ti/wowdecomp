@@ -365,11 +365,9 @@ void CGCommentator::OnUpdate(float elapsed) {
         float hitDistance = 1.0f;
 
         if (this->m_cameraCollision && World::Intersect(target, eye, &hit, &hitDistance, WORLD_QUERY_COLLISION_MASK | WORLD_QUERY_WMO_RENDER | WORLD_QUERY_WMO_CAMERA, nullptr)) {
-            C3Vector direction(target.x - hit.x, target.y - hit.y, target.z - hit.z);
+            C3Vector direction = target - hit;
             direction.SafeNormalize();
-            this->m_position.x = direction.x * 0.8f + hit.x;
-            this->m_position.y = direction.y * 0.8f + hit.y;
-            this->m_position.z = direction.z * 0.8f + hit.z;
+            this->m_position = direction * 0.8f + hit;
         } else {
             this->m_position = eye;
         }
@@ -407,7 +405,7 @@ void CGCommentator::OnUpdate(float elapsed) {
             C3Vector direction(target.x - this->m_position.x, target.y - this->m_position.y, z - this->m_position.z);
             direction.SafeNormalize();
 
-            if (direction.x * direction.x + direction.z * direction.z + direction.y * direction.y < 0.0001f) {
+            if (direction.SquaredMag() < 0.0001f) {
                 direction.x = 1.0f;
                 direction.y = 0.0f;
                 direction.z = 0.0f;

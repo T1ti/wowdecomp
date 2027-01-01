@@ -6465,7 +6465,7 @@ void CGPlayer_C::HandleOnRightClick(CGUnit_C* unit, bool autoInteract) {
     C3Vector unitPosition = unit->GetPosition();
     C3Vector position = this->GetPosition();
     C3Vector delta = position - unitPosition;
-    float distanceSq = C3Vector::Dot(delta, delta);
+    float distanceSq = delta.SquaredMag();
 
     if (autoInteract) {
         float reach = unit->m_unit->unitFieldCombatreach + NPC_INTERACT_DISTANCE;
@@ -8351,7 +8351,7 @@ int32_t CGPlayer_C::AutoCombatModeEventHandler(const void* data, void* param) {
     float minRange;
     float maxRange;
     Spell_C::GetSpellRange(player, CGSpellBook::m_autoRangedSpell, &minRange, &maxRange, target);
-    float distanceSq = C3Vector::Dot(toTarget, toTarget);
+    float distanceSq = toTarget.SquaredMag();
 
     if (minRange * minRange < distanceSq || !player->CGUnit_C::IsInMelee()) {
         if (player->CGUnit_C::IsInMelee()) {
@@ -8678,7 +8678,7 @@ void CGPlayer_C::LootCorpse(CGCorpse_C* corpse, bool autoInteract) {
         C3Vector position = this->GetPosition();
         C3Vector delta = position - corpsePosition;
 
-        if (C3Vector::Dot(delta, delta) > 25.0f) {
+        if (delta.SquaredMag() > 25.0f) {
             WOWGUID guid = corpse->m_obj->m_guid;
 
             if (this->SetTrackingTarget(guid, TRACKTYPE_LOOT)) {
@@ -8710,7 +8710,7 @@ void CGPlayer_C::LootUnit(CGUnit_C* unit, bool autoInteract) {
         C3Vector position = this->GetPosition();
         C3Vector delta = position - unitPosition;
 
-        if (range * range < C3Vector::Dot(delta, delta)) {
+        if (range * range < delta.SquaredMag()) {
             WOWGUID guid = unit->m_obj->m_guid;
 
             if (this->SetTrackingTarget(guid, TRACKTYPE_LOOT)) {
@@ -14090,11 +14090,9 @@ void CGPlayer_C::TalkToTalentMaster(const WOWGUID& guid, uint32_t cost) {
 
     C3Vector position = this->GetPosition();
     C3Vector unitPosition = unit->GetPosition();
-    float dy = unitPosition.y - position.y;
-    float dx = unitPosition.x - position.x;
     float reach = unit->m_unit->unitFieldCombatreach + NPC_INTERACT_DISTANCE;
 
-    if (reach * reach < dx * dx + dy * dy + (unitPosition.z - position.z) * (unitPosition.z - position.z)) {
+    if (reach * reach < (unitPosition - position).SquaredMag()) {
         return;
     }
 

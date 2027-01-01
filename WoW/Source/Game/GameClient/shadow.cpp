@@ -278,7 +278,7 @@ void CWorldScene::RenderStreamingRequestDecal(CM2Model* model, const CAaBox* box
     local.t.y = halfY;
     local.t.z = box->t.z;
     C44Matrix transform = model->m_worldTransform;
-    float modelScale = CMath::sqrt_(transform.a0 * transform.a0 + transform.a1 * transform.a1 + transform.a2 * transform.a2);
+    float modelScale = transform.Row0AsVec3()->Mag();
     local *= modelScale;
     local.b.Minimize(C3Vector(5.0f, 5.0f, 5.0f));
     local.b.Maximize(C3Vector(-5.0f, -5.0f, -5.0f));
@@ -537,22 +537,7 @@ void ProjectTex2dDrawShaderEffect(const CAaBox& box, const CImVector& color, uin
     C3Vector cameraPos(0.0f, 0.0f, 0.0f);
     CGWorldFrame::GetCameraPosition(&cameraPos);
     C44Matrix view;
-    view.a0 = 1.0f;
-    view.a1 = 0.0f;
-    view.a2 = 0.0f;
-    view.a3 = 0.0f;
-    view.b0 = 0.0f;
-    view.b1 = 1.0f;
-    view.b2 = 0.0f;
-    view.b3 = 0.0f;
-    view.c0 = 0.0f;
-    view.c1 = 0.0f;
-    view.c2 = 1.0f;
-    view.c3 = 0.0f;
-    view.d0 = -cameraPos.x;
-    view.d1 = -cameraPos.y;
-    view.d2 = -cameraPos.z;
-    view.d3 = 1.0f;
+    *view.Row3AsVec3() = -cameraPos;
     GxXformPush(GxXform_World);
 
     if (tris) {
@@ -649,22 +634,7 @@ static void ProjectTexRender2d(const CAaBox& box, const CImVector& color, uint32
     C3Vector cameraPos(0.0f, 0.0f, 0.0f);
     CGWorldFrame::GetCameraPosition(&cameraPos);
     C44Matrix view;
-    view.a0 = 1.0f;
-    view.a1 = 0.0f;
-    view.a2 = 0.0f;
-    view.a3 = 0.0f;
-    view.b0 = 0.0f;
-    view.b1 = 1.0f;
-    view.b2 = 0.0f;
-    view.b3 = 0.0f;
-    view.c0 = 0.0f;
-    view.c1 = 0.0f;
-    view.c2 = 1.0f;
-    view.c3 = 0.0f;
-    view.d0 = -cameraPos.x;
-    view.d1 = -cameraPos.y;
-    view.d2 = -cameraPos.z;
-    view.d3 = 1.0f;
+    *view.Row3AsVec3() = -cameraPos;
     GxXformPush(GxXform_World);
 
     if (tris) {

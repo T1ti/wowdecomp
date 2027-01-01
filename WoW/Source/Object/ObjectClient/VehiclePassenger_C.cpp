@@ -681,7 +681,7 @@ C3Vector CVehiclePassenger_C::ComputeStartWorldPosition(const C3Vector& offset, 
     if (relative) {
         if (relative->IsA(TYPE_UNIT)) {
             C3Vector position = static_cast<CGUnit_C*>(relative)->BuildSmoothPosition();
-            return C3Vector(offset.x + position.x, position.y + offset.y, position.z + offset.z);
+            return offset + position;
         }
 
         return offset * relative->GetMatrix();
@@ -758,10 +758,10 @@ C3Vector CVehiclePassenger_C::ComputeInterpolatedUnitPosition() const {
             if (this->m_flags & VEHICLE_PASSENGER_FLAGS::VEHICLE_PASSENGER_FLAG_END_VALUES_COMPUTED) {
                 float blend = this->m_facingBlend;
                 C3Vector smooth = this->m_unit->BuildSmoothPosition();
-                C3Vector end(blend * smooth.x, smooth.y * blend, blend * smooth.z);
+                C3Vector end = smooth * blend;
                 float inverse = 1.0f - this->m_facingBlend;
                 C3Vector start = this->ComputeStartWorldPosition(this->m_startOffset, this->m_startPosition);
-                return C3Vector(start.x * inverse + end.x, start.y * inverse + end.y, start.z * inverse + end.z);
+                return start * inverse + end;
             }
 
             return this->m_startPosition;
@@ -1299,7 +1299,7 @@ void CVehiclePassenger_C::ComputeModelTransform(C44Matrix& matrix, CM2Model*& mo
 
     if (hasAttachment) {
         C44Matrix transform = model->GetAttachmentWorldTransform(attachment);
-        float length = CMath::sqrt_(transform.a2 * transform.a2 + transform.a1 * transform.a1 + transform.a0 * transform.a0);
+        float length = transform.Row0AsVec3()->Mag();
 
         if (length <= 0.0001f) {
             matrix.Scale(this->m_unit->GetTrueScale());
@@ -1319,18 +1319,14 @@ void CVehiclePassenger_C::ComputeModelTransform(C44Matrix& matrix, CM2Model*& mo
         && (this->m_flags & VEHICLE_PASSENGER_FLAGS::VEHICLE_PASSENGER_FLAG_HAS_PASSENGER_ATTACHMENT)) {
         offset = this->m_seatOffset;
         offset *= matrix;
-        offset.x = seat->m_attachmentOffset[0] * vehicleScale + offset.x;
-        offset.y = seat->m_attachmentOffset[1] * vehicleScale + offset.y;
-        offset.z = seat->m_attachmentOffset[2] * vehicleScale + offset.z;
+        offset += C3Vector(seat->m_attachmentOffset[0], seat->m_attachmentOffset[1], seat->m_attachmentOffset[2]) * vehicleScale;
     } else {
         offset.x = seat->m_attachmentOffset[0] * vehicleScale;
         offset.y = seat->m_attachmentOffset[1] * vehicleScale;
         offset.z = vehicleScale * seat->m_attachmentOffset[2];
     }
 
-    matrix.d0 = offset.x;
-    matrix.d1 = offset.y;
-    matrix.d2 = offset.z;
+    *matrix.Row3AsVec3() = offset;
 
     if (hasAttachment) {
         return;
@@ -1343,14 +1339,12 @@ void CVehiclePassenger_C::ComputeModelTransform(C44Matrix& matrix, CM2Model*& mo
     if (vehiclePassenger && vehiclePassenger->m_state && vehiclePassenger->m_state != TRANSITION_STATE::STATE_RIDING) {
         CM2Model* vehicleModel = model;
         vehicleModel->Animate();
-        position = *reinterpret_cast<const C3Vector*>(&vehicleModel->m_matrixF4.d0) * vehicleModel->m_scene->m_viewInv;
+        position = *vehicleModel->m_matrixF4.Row3AsVec3() * vehicleModel->m_scene->m_viewInv;
     } else {
         position = vehicle->GetPosition();
     }
 
-    world.d0 = position.x;
-    world.d1 = position.y;
-    world.d2 = position.z;
+    *world.Row3AsVec3() = position;
     vehiclePassenger = vehicle->m_vehiclePassenger;
     world.RotateAroundZ(vehiclePassenger && vehiclePassenger->m_state && vehiclePassenger->m_state != TRANSITION_STATE::STATE_RIDING ? vehiclePassenger->m_smoothFacing : vehicleFacing);
     matrix *= world;
@@ -1373,9 +1367,7 @@ void CVehiclePassenger_C::ComputeSeatPos(CGUnit_C* vehicle, CM2Model* model, Veh
         C44Matrix matrix;
         float facing = (this->m_state == TRANSITION_STATE::STATE_EXIT_DELAY || this->m_state == TRANSITION_STATE::STATE_EXITING) ? this->m_startTargetFacing : this->m_unit->m_smoothTarget.m_value;
         this->ComputeModelTransform(matrix, model, vehicle, seat, attachment, facing);
-        position.x = matrix.d0;
-        position.y = matrix.d1;
-        position.z = matrix.d2;
+        position = *matrix.Row3AsVec3();
     } else {
         position.x = seat->m_attachmentOffset[0];
         position.y = seat->m_attachmentOffset[1];
@@ -1395,9 +1387,7 @@ void CVehiclePassenger_C::ComputeSeatPos(CGUnit_C* vehicle, CM2Model* model, Veh
             float scale = vehicle->GetTrueScale();
 
             if (animated.c2 <= 0.999f) {
-                position.x = position.x - animated.d0;
-                position.y = position.y - animated.d1;
-                position.z = position.z - animated.d2;
+                position -= *animated.Row3AsVec3();
             } else {
                 position *= animated.AffineInverse(scale);
             }
@@ -1407,9 +1397,7 @@ void CVehiclePassenger_C::ComputeSeatPos(CGUnit_C* vehicle, CM2Model* model, Veh
             smooth.Scale(scale);
 
             if (animated.c2 <= 0.999f) {
-                position.x = position.x + smooth.d0;
-                position.y = position.y + smooth.d1;
-                position.z = smooth.d2 + position.z;
+                position += *smooth.Row3AsVec3();
             } else {
                 position *= smooth;
             }
@@ -1668,8 +1656,8 @@ void CVehiclePassenger_C::ComputeEndValues(CGUnit_C* vehicle, VehicleSeatRec* se
     if (relative) {
         if (relative->IsA(TYPE_UNIT)) {
             C3Vector position = static_cast<CGUnit_C*>(relative)->BuildSmoothPosition();
-            this->m_startModelOffset = C3Vector(this->m_startModelPosition.x - position.x, this->m_startModelPosition.y - position.y, this->m_startModelPosition.z - position.z);
-            this->m_startOffset = C3Vector(this->m_startPosition.x - position.x, this->m_startPosition.y - position.y, this->m_startPosition.z - position.z);
+            this->m_startModelOffset = this->m_startModelPosition - position;
+            this->m_startOffset = this->m_startPosition - position;
         } else {
             C44Matrix inverse = relative->GetMatrix().AffineInverse();
             this->m_startModelOffset = this->m_startModelPosition * inverse;
@@ -1744,7 +1732,7 @@ void CVehiclePassenger_C::ComputeEndValues(CGUnit_C* vehicle, VehicleSeatRec* se
     if (state == TRANSITION_STATE::STATE_ENTERING && vehicle) {
         C3Vector velocity = vehicle->GetVelocity();
         C3Vector direction = endPosition - this->m_startModelPosition;
-        float distance = CMath::sqrt_(C3Vector::Dot(direction, direction));
+        float distance = direction.Mag();
 
         if (distance <= 0.0001f) {
             duration = 0.0f;
@@ -1880,9 +1868,7 @@ void CVehiclePassenger_C::UpdateModel() {
         C3Vector end(0.0f, 0.0f, 0.0f);
         this->ComputeEndPos(vehicle, seatRec, end);
         float blend = this->m_facingBlend;
-        start.x = end.x * blend + start.x * (1.0f - blend);
-        start.y = end.y * blend + start.y * (1.0f - blend);
-        start.z = blend * end.z + (1.0f - blend) * start.z;
+        start = end * blend + start * (1.0f - blend);
         position = start;
         position.z = start.z + arc;
         facing = this->m_smoothFacing;
@@ -1982,7 +1968,7 @@ int32_t CVehiclePassenger_C::PostSetState(CGUnit_C* vehicle, VehicleSeatRec* sea
     if (state && state != TRANSITION_STATE::STATE_RIDING) {
         C3Vector delta = endPosition - this->m_startModelPosition;
 
-        if (C3Vector::Dot(delta, delta) > 22500.0f) {
+        if (delta.SquaredMag() > 22500.0f) {
             WOWGUID transport;
             transport.m_guid = this->m_unit->GetTransportGUID();
 

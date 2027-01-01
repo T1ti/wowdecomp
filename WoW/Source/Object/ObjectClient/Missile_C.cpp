@@ -299,12 +299,8 @@ C3Vector CMissile::TransformPositionByTransport() {
 // OFFSET: 0x006FFED0
 void CMissile::UpdateProgress(float distance) {
     C3Vector impact = this->TransformPositionByTransport();
-    float dx = impact.x - this->m_launchPos.x;
-    float dy = impact.y - this->m_launchPos.y;
-    float dz = impact.z - this->m_launchPos.z;
-    float dySq = dy * dy;
-    float dxSq = dx * dx;
-    float remaining = CMath::sqrt_(dxSq + dz * dz + dySq);
+    C2Vector path = impact - this->m_launchPos;
+    float remaining = C3Vector::Distance(impact, this->m_launchPos);
     float progress = 1.0f;
 
     if (!(remaining <= 1.0e-6f)) {
@@ -318,13 +314,11 @@ void CMissile::UpdateProgress(float distance) {
     this->m_progress = progress;
 
     impact = this->TransformPositionByTransport();
-    float hx = impact.x - this->m_position.x;
-    float hy = impact.y - this->m_position.y;
-    float total = CMath::sqrt_(dxSq + dySq);
+    float total = path.Mag();
     float horizontalProgress = 1.0f;
 
     if (!(total <= 1.0e-6f)) {
-        horizontalProgress = 1.0f - CMath::sqrt_(hx * hx + hy * hy) / total;
+        horizontalProgress = 1.0f - C2Vector(impact - this->m_position).Mag() / total;
     }
 
     if (horizontalProgress < this->m_horizontalProgress) {
@@ -339,17 +333,10 @@ void CMissile::UpdateProgress(float distance) {
 int32_t CMissile::ApplyMotionScriptFunctionTranslation(const SimpleScriptIO& io, C44Matrix& matrix) {
     C3Vector impact = this->TransformPositionByTransport();
     C3Vector dir(impact.x - this->m_launchPos.x, impact.y - this->m_launchPos.y, 0.0f);
-    float lengthSq = dir.y * dir.y + dir.x * dir.x;
-
-    if (lengthSq > FEQUAL_EPSILON) {
-        float scale = 1.0f / CMath::sqrt_(lengthSq);
-        dir.x = dir.x * scale;
-        dir.y = dir.y * scale;
-        dir.z = 0.0f * scale;
-    }
+    dir.SafeNormalize();
 
     C3Vector side(-dir.y, dir.x, dir.z);
-    C3Vector start(matrix.d0, matrix.d1, matrix.d2);
+    C3Vector start = *matrix.Row3AsVec3();
     const double* numbers = io.numbers;
 
     if (0.0 != numbers[1]) {
@@ -370,10 +357,7 @@ int32_t CMissile::ApplyMotionScriptFunctionTranslation(const SimpleScriptIO& io,
 
     matrix.d2 = numbers[4] + matrix.d2;
 
-    float dx = matrix.d0 - start.x;
-    float dy = matrix.d1 - start.y;
-    float dz = matrix.d2 - start.z;
-    float moved = dx * dx + (dy * dy + dz * dz);
+    float moved = (*matrix.Row3AsVec3() - start).SquaredMag();
 
     if (moved > 0.2f) {
         this->m_flags |= MISSILE_FLAGS::MISSILE_FLAG_USE_MODEL_IMPACT_POSITION;
@@ -393,23 +377,14 @@ int32_t CMissile::CallMotionScriptFunction(SimpleScriptIO& io) {
     io.numbers[2] = this->m_missileIndex;
     io.numbers[3] = this->m_missileCount;
 
-    float dx = this->m_launchPos.x - this->m_position.x;
-    float dy = this->m_launchPos.y - this->m_position.y;
-    float dz = this->m_launchPos.z - this->m_position.z;
-    io.numbers[4] = CMath::sqrt_(dz * dz + dy * dy + dx * dx);
+    io.numbers[4] = (this->m_launchPos - this->m_position).Mag();
 
     C3Vector impact = this->TransformPositionByTransport();
-    dx = impact.x - this->m_position.x;
-    dy = impact.y - this->m_position.y;
-    dz = impact.z - this->m_position.z;
-    io.numbers[5] = CMath::sqrt_(dz * dz + dy * dy + dx * dx);
+    io.numbers[5] = (impact - this->m_position).Mag();
     io.numbers[6] = this->m_initialDistance;
 
     impact = this->TransformPositionByTransport();
-    dx = impact.x - this->m_launchPos.x;
-    dy = impact.y - this->m_launchPos.y;
-    dz = impact.z - this->m_launchPos.z;
-    io.numbers[7] = CMath::sqrt_(dz * dz + dy * dy + dx * dx);
+    io.numbers[7] = (impact - this->m_launchPos).Mag();
     io.numbers[8] = this->m_random[0];
     io.numbers[9] = this->m_random[1];
     io.numbers[10] = this->m_random[2];
@@ -457,14 +432,10 @@ ChaserState::ChaserState(const C3Vector& position, const C3Vector& velocity) {
 void ChaserState::ChaserImplementation(const C3Vector& target, float stiffness, float elapsed) {
     float x = stiffness * elapsed;
     float damping = 1.0f / (x + x * x * x * 0.235f + x * x * 0.48f + 1.0f);
-    float dx = this->m_position.x - target.x;
-    float dy = this->m_position.y - target.y;
-    float dz = this->m_position.z - target.z;
-    float vx = (dx * stiffness + this->m_velocity.x) * elapsed;
-    float vy = (this->m_velocity.y + dy * stiffness) * elapsed;
-    float vz = elapsed * (this->m_velocity.z + dz * stiffness);
-    this->m_position = C3Vector((dx + vx) * damping + target.x, (dy + vy) * damping + target.y, (dz + vz) * damping + target.z);
-    this->m_velocity = C3Vector((this->m_velocity.x - vx * stiffness) * damping, (this->m_velocity.y - vy * stiffness) * damping, (this->m_velocity.z - stiffness * vz) * damping);
+    C3Vector offset = this->m_position - target;
+    C3Vector change = (this->m_velocity + offset * stiffness) * elapsed;
+    this->m_position = (offset + change) * damping + target;
+    this->m_velocity = (this->m_velocity - change * stiffness) * damping;
 }
 
 // VERIFY: 1f83aaf4 auto
@@ -554,7 +525,7 @@ int32_t CMissile::AttachToVictim(CGUnit_C* victim, uint32_t duration) {
     this->m_model->AttachToParent(victim->m_worldModel, this->m_attachmentID, nullptr, 0);
     C44Matrix attach = victim->m_worldModel->GetAttachmentWorldTransform(this->m_attachmentID);
     C44Matrix world = this->m_model->m_worldTransform;
-    this->m_model->SetWorldTransform(world * attach.AffineInverse(CMath::sqrt_(attach.a1 * attach.a1 + attach.a2 * attach.a2 + attach.a0 * attach.a0)));
+    this->m_model->SetWorldTransform(world * attach.AffineInverse(attach.Row0AsVec3()->Mag()));
     this->m_flags |= MISSILE_FLAGS::MISSILE_FLAG_ATTACHED_TO_VICTIM;
     return 1;
 }
@@ -613,51 +584,46 @@ void CMissile::UpdateImpactPos() {
     }
 
     if (this->m_flags & MISSILE_FLAGS::MISSILE_FLAG_MISS_FLY_BY) {
-        C3Vector delta(position.x - this->m_position.x, position.y - this->m_position.y, position.z - this->m_position.z);
-        float length = CMath::sqrt_(C3Vector::Dot(delta, delta));
+        C3Vector delta = position - this->m_position;
+        float length = delta.Mag();
 
         if (CMath::fequal_(length, 0.0f)) {
             return;
         }
 
-        float inv = 1.0f / length;
-        C3Vector dir(inv * delta.x, delta.y * inv, inv * delta.z);
+        C3Vector dir = delta / length;
 
         if (CMath::fequal_(fabs(dir.z), 1.0f)) {
             return;
         }
 
         float extended = length + this->m_speed * 0.5f;
-        C3Vector offset(extended * dir.x, dir.y * extended, extended * dir.z);
-        C3Vector axis(-(delta.x * delta.z), delta.z * -delta.y, delta.x * delta.x - delta.y * -delta.y);
+        C3Vector offset = dir * extended;
+        C3Vector axis = delta % C2Vector(-delta.y, delta.x);
         float angle = sin(CRandom::sfloat_(g_rndSeed) * HALF_PI) * 0.052359879f;
         C3Vector rotated = offset * C33Matrix::Rotation(angle, axis, false);
-        this->m_impactPos.x = this->m_position.x + rotated.x;
-        this->m_impactPos.y = rotated.y + this->m_position.y;
-        this->m_impactPos.z = rotated.z + this->m_position.z;
+        this->m_impactPos = this->m_position + rotated;
         this->m_transportGuid = WOWGUID();
         return;
     }
 
     if (target->IsA(TYPE_UNIT)) {
         CMovement_C* movement = static_cast<CGUnit_C*>(target)->m_movement;
-        C3Vector toTarget(position.x - this->m_position.x, position.y - this->m_position.y, position.z - this->m_position.z);
+        C3Vector toTarget = position - this->m_position;
         float speed = movement->m_currentSpeed;
-        C3Vector velocity(movement->m_moveDir.x * speed, movement->m_moveDir.y * speed, speed * movement->m_moveDir.z);
+        C3Vector velocity = movement->m_moveDir * speed;
         float speedSq = this->m_speed * this->m_speed;
 
-        if (C3Vector::Dot(velocity, velocity) > speedSq) {
+        if (velocity.SquaredMag() > speedSq) {
             velocity.SafeNormalize();
-            velocity.x = velocity.x * this->m_speed;
-            velocity.y = velocity.y * this->m_speed;
-            velocity.z = this->m_speed * velocity.z;
+            velocity *= this->m_speed;
         }
 
-        C3Vector half(velocity.x * 0.5f, velocity.y * 0.5f, velocity.z * 0.5f);
-        float a = C3Vector::Dot(half, half) - speedSq;
+        C3Vector half = velocity * 0.5f;
+        float a = half.SquaredMag() - speedSq;
         float dot = C3Vector::Dot(half, toTarget);
         float b = dot + dot;
-        float c = C3Vector::Dot(toTarget, toTarget) * a;
+        float c = toTarget.SquaredMag() * a;
         float discriminant = b * b - c * 4.0f;
 
         if (discriminant >= 0.0f && a * a >= 0.00001f) {
@@ -676,10 +642,8 @@ void CMissile::UpdateImpactPos() {
             }
 
             if (FLT_MAX != best) {
-                this->m_impactPos.x = half.x * best + position.x;
+                this->m_impactPos = half * best + position;
                 this->m_transportGuid = WOWGUID();
-                this->m_impactPos.y = half.y * best + position.y;
-                this->m_impactPos.z = best * half.z + position.z;
                 return;
             }
         }
@@ -734,11 +698,9 @@ void CMissile::ApplyTargetTransportOffset(CGObject_C* target, C3Vector* position
     C3Vector transportPos = object->IsA(TYPE_UNIT) ? static_cast<CGUnit_C*>(object)->BuildSmoothPosition() : object->GetPosition();
 
     if (this->m_flags & MISSILE_FLAGS::MISSILE_FLAG_TRANSPORT_OFFSET_INITIALIZED) {
-        C3Vector delta(transportPos.x - this->m_lastTransportPos.x, transportPos.y - this->m_lastTransportPos.y, transportPos.z - this->m_lastTransportPos.z);
+        C3Vector delta = transportPos - this->m_lastTransportPos;
         this->m_transportOffset.ChaserImplementation(delta, 5.0f, elapsed);
-        position->x = position->x + this->m_transportOffset.m_position.x;
-        position->y = this->m_transportOffset.m_position.y + position->y;
-        position->z = this->m_transportOffset.m_position.z + position->z;
+        *position += this->m_transportOffset.m_position;
     } else {
         this->m_transportOffset.m_position = C3Vector(0.0f, 0.0f, 0.0f);
         this->m_transportOffset.m_velocity = C3Vector(0.0f, 0.0f, 0.0f);
@@ -753,12 +715,12 @@ void CMissile::ApplyTargetTransportOffset(CGObject_C* target, C3Vector* position
 void CMissile::FollowGround(const C3Vector& direction, float distance) {
     ClampInPlace(distance, 0.0f, 50.0f);
 
-    C3Vector target(direction.x * distance * 2.0f + this->m_position.x, direction.y * distance * 2.0f + this->m_position.y, direction.z * distance * 2.0f + this->m_position.z);
+    C3Vector target = direction * distance * 2.0f + this->m_position;
     C3Vector flat;
 
     if (fabs(direction.z) <= 0.999f) {
-        float inv = 1.0f / CMath::sqrt_(direction.y * direction.y + direction.x * direction.x);
-        flat = C3Vector(direction.x * inv, direction.y * inv, inv * 0.0f);
+        flat = C3Vector(direction.x, direction.y, 0.0f);
+        flat.Normalize();
     } else {
         flat = C3Vector(1.0f, 0.0f, 0.0f);
     }
@@ -768,9 +730,9 @@ void CMissile::FollowGround(const C3Vector& direction, float distance) {
     C3Vector end;
 
     while (true) {
-        C3Vector step(flat.x * remaining, flat.y * remaining, remaining * flat.z);
+        C3Vector step = flat * remaining;
         C3Vector start = this->m_position;
-        end = C3Vector(step.x + this->m_position.x, step.y + this->m_position.y, step.z + this->m_position.z);
+        end = step + this->m_position;
         float t = 1.0f;
         C3Vector hit(0.0f, 0.0f, 0.0f);
 
@@ -778,9 +740,7 @@ void CMissile::FollowGround(const C3Vector& direction, float distance) {
             break;
         }
 
-        this->m_position.x = step.x * t + this->m_position.x;
-        this->m_position.y = step.y * t + this->m_position.y;
-        this->m_position.z = step.z * t + this->m_position.z;
+        this->m_position += step * t;
         remaining = (1.0f - t) * remaining;
         this->m_position.z = this->m_groundOffset + this->m_position.z;
 
@@ -815,15 +775,11 @@ void CMissile::FollowGround(const C3Vector& direction, float distance) {
 
         if (this->m_motionFlags & SPELL_VISUAL_FOLLOW_GROUND_FLAGS::SPELL_VISUAL_FOLLOW_GROUND_APPROACH_FORWARD_POINT) {
             float keep = 1.0f - blend;
-            this->m_position.x = target.x * blend + this->m_position.x * keep;
-            this->m_position.y = this->m_position.y * keep + target.y * blend;
-            this->m_position.z = target.z * blend + keep * this->m_position.z;
+            this->m_position = target * blend + this->m_position * keep;
         } else {
             C3Vector impact = this->TransformPositionByTransport();
             float keep = 1.0f - blend;
-            this->m_position.x = impact.x * blend + this->m_position.x * keep;
-            this->m_position.y = impact.y * blend + this->m_position.y * keep;
-            this->m_position.z = impact.z * blend + keep * this->m_position.z;
+            this->m_position = impact * blend + this->m_position * keep;
         }
     }
 }
@@ -832,22 +788,7 @@ void CMissile::FollowGround(const C3Vector& direction, float distance) {
 // OFFSET: 0x006FF470
 C44Matrix CMissile::GetPositionMatrix() const {
     C44Matrix matrix;
-    matrix.a0 = 1.0f;
-    matrix.a1 = 0.0f;
-    matrix.a2 = 0.0f;
-    matrix.a3 = 0.0f;
-    matrix.b0 = 0.0f;
-    matrix.b2 = 0.0f;
-    matrix.b3 = 0.0f;
-    matrix.c0 = 0.0f;
-    matrix.c1 = 0.0f;
-    matrix.c3 = 0.0f;
-    matrix.b1 = 1.0f;
-    matrix.c2 = 1.0f;
-    matrix.d0 = this->m_position.x;
-    matrix.d1 = this->m_position.y;
-    matrix.d2 = this->m_position.z;
-    matrix.d3 = 1.0f;
+    *matrix.Row3AsVec3() = this->m_position;
     return matrix;
 }
 
@@ -876,7 +817,7 @@ void CMissile::BeginWaitingForModelFX(int32_t disableEffects) {
                 this->m_model->AttachToParent(targetModel, this->m_attachmentID, nullptr, 0);
                 C44Matrix attach = targetModel->GetAttachmentWorldTransform(this->m_attachmentID);
                 C44Matrix world = this->m_model->m_worldTransform;
-                this->m_model->SetWorldTransform(world * attach.AffineInverse(CMath::sqrt_(attach.a1 * attach.a1 + attach.a2 * attach.a2 + attach.a0 * attach.a0)));
+                this->m_model->SetWorldTransform(world * attach.AffineInverse(attach.Row0AsVec3()->Mag()));
             }
         }
     }
@@ -1142,7 +1083,7 @@ void CMissile::UpdateAttachments(WOWGUID guid) {
                 missile->m_model->AttachToParent(unitModel, missile->m_attachmentID, nullptr, 0);
                 C44Matrix attach = unitModel->GetAttachmentWorldTransform(missile->m_attachmentID);
                 C44Matrix world = missile->m_model->m_worldTransform;
-                missile->m_model->SetWorldTransform(world * attach.AffineInverse(CMath::sqrt_(attach.a1 * attach.a1 + attach.a2 * attach.a2 + attach.a0 * attach.a0)));
+                missile->m_model->SetWorldTransform(world * attach.AffineInverse(attach.Row0AsVec3()->Mag()));
             } else {
                 missile->DeleteSelf();
             }
@@ -1178,7 +1119,7 @@ void CMissile::ScriptManagerCallback(uint32_t event) {
 // OFFSET: 0x00700880
 void CMissile::InitializeTrajectory() {
     C3Vector impact = this->TransformPositionByTransport();
-    C3Vector delta(impact.x - this->m_launchPos.x, impact.y - this->m_launchPos.y, impact.z - this->m_launchPos.z);
+    C3Vector delta = impact - this->m_launchPos;
     float pitch = this->m_pitch;
     C3Vector velocity(0.0f, 0.0f, 0.0f);
 
@@ -1238,8 +1179,7 @@ void CMissile::InitializeTrajectory() {
             }
 
             if (this->m_flags & MISSILE_FLAGS::MISSILE_FLAG_BALLISTIC_TRAJECTORY) {
-                float inv = 1.0f / this->m_travelTime;
-                velocity = C3Vector(delta.x * inv, delta.y * inv, inv * delta.z);
+                velocity = delta / this->m_travelTime;
             }
         } else {
             this->m_flags &= ~MISSILE_FLAGS::MISSILE_FLAG_BALLISTIC_TRAJECTORY;
@@ -1258,7 +1198,7 @@ void CMissile::InitializeTrajectory() {
 
         ClampInPlace(this->m_timeScale, 0.0f, 2.0f);
     } else {
-        float newSpeed = CMath::sqrt_(C3Vector::Dot(delta, delta)) / remaining;
+        float newSpeed = delta.Mag() / remaining;
         this->m_speed = newSpeed;
         this->m_baseSpeed = newSpeed;
     }
@@ -1374,9 +1314,7 @@ void CMissile::HitTargetAreaEffect(const SpellRec* spell, const SpellVisualRec* 
 // VERIFY: 72a88afd manual
 // OFFSET: 0x00701230
 void CMissile::ComputeModelMatrix(C44Matrix* matrix, const C3Vector* position, const C3Vector* direction) {
-    matrix->d0 = position->x;
-    matrix->d1 = position->y;
-    matrix->d2 = position->z;
+    *matrix->Row3AsVec3() = *position;
 
     if (this->m_motionScriptFunction != -1) {
         if (this->CallMotionScriptFunction(s_msfIO)) {
@@ -1390,20 +1328,18 @@ void CMissile::ComputeModelMatrix(C44Matrix* matrix, const C3Vector* position, c
 
     if (this->m_flags & MISSILE_FLAGS::MISSILE_FLAG_USE_ANIMATED_MODEL_TRANSFORM) {
         CM2Model* model = this->m_model;
-        C3Vector translation(matrix->d0, matrix->d1, matrix->d2);
+        C3Vector translation = *matrix->Row3AsVec3();
         model->Animate();
         *matrix = model->m_matrixF4 * model->m_scene->m_viewInv;
-        matrix->d0 = translation.x;
-        matrix->d1 = translation.y;
-        matrix->d2 = translation.z;
+        *matrix->Row3AsVec3() = translation;
         this->m_flags &= ~MISSILE_FLAGS::MISSILE_FLAG_USE_ANIMATED_MODEL_TRANSFORM;
         animated = 1;
     } else {
         bool haveForward = false;
 
         if (this->m_model && (this->m_flags & MISSILE_FLAGS::MISSILE_FLAG_ORIENT_TO_MOVEMENT)) {
-            C3Vector delta(matrix->d0 - this->m_lastModelPos.x, matrix->d1 - this->m_lastModelPos.y, matrix->d2 - this->m_lastModelPos.z);
-            float length = CMath::sqrt_(C3Vector::Dot(delta, delta));
+            C3Vector delta = *matrix->Row3AsVec3() - this->m_lastModelPos;
+            float length = delta.Mag();
 
             if (length > FEQUAL_EPSILON) {
                 if (length < 0.01f && (this->m_flags & MISSILE_FLAGS::MISSILE_FLAG_HAS_SMOOTH_DIRECTION)) {
@@ -1415,23 +1351,18 @@ void CMissile::ComputeModelMatrix(C44Matrix* matrix, const C3Vector* position, c
 
                     delta *= weight;
                     delta += this->m_smoothDirection * (1.0f - weight);
-                    length = CMath::sqrt_(C3Vector::Dot(delta, delta));
+                    length = delta.Mag();
                 }
 
                 this->m_smoothDirection = delta;
                 this->m_flags |= MISSILE_FLAGS::MISSILE_FLAG_HAS_SMOOTH_DIRECTION;
-                float inv = 1.0f / length;
-                matrix->a0 = delta.x * inv;
-                matrix->a1 = delta.y * inv;
-                matrix->a2 = inv * delta.z;
+                *matrix->Row0AsVec3() = delta / length;
                 haveForward = true;
             }
         }
 
         if (!haveForward) {
-            matrix->a0 = direction->x;
-            matrix->a1 = direction->y;
-            matrix->a2 = direction->z;
+            *matrix->Row0AsVec3() = *direction;
         }
 
         float forwardX = matrix->a0;
@@ -1444,16 +1375,12 @@ void CMissile::ComputeModelMatrix(C44Matrix* matrix, const C3Vector* position, c
             matrix->b0 = inv * matrix->b0;
             matrix->b1 = inv * matrix->b1;
             C2Vector side(matrix->b0, matrix->b1);
-            matrix->c0 = -(side.y * matrix->a2);
-            matrix->c1 = side.x * matrix->a2;
-            matrix->c2 = matrix->a0 * side.y - matrix->a1 * side.x;
+            *matrix->Row2AsVec3() = *matrix->Row0AsVec3() % side;
         } else {
             bool oriented = false;
 
             if (this->m_model && (this->m_flags & MISSILE_FLAGS::MISSILE_FLAG_ORIENT_TO_MOVEMENT)) {
-                matrix->a0 = direction->x;
-                matrix->a1 = direction->y;
-                matrix->a2 = direction->z;
+                *matrix->Row0AsVec3() = *direction;
                 matrix->b0 = -direction->y;
                 matrix->b1 = direction->x;
                 matrix->b2 = 0.0f;
@@ -1463,10 +1390,7 @@ void CMissile::ComputeModelMatrix(C44Matrix* matrix, const C3Vector* position, c
                     side.Normalize();
                     matrix->b0 = side.x;
                     matrix->b1 = side.y;
-                    C3Vector up = C3Vector(matrix->a0, matrix->a1, matrix->a2) % C2Vector(matrix->b0, matrix->b1);
-                    matrix->c0 = up.x;
-                    matrix->c1 = up.y;
-                    matrix->c2 = up.z;
+                    *matrix->Row2AsVec3() = *matrix->Row0AsVec3() % C2Vector(matrix->b0, matrix->b1);
                     oriented = true;
                 }
             }
@@ -1579,13 +1503,12 @@ void CMissile::ReachedTarget(CGUnit_C* target, const C3Vector* direction) {
     this->m_horizontalProgress = 1.0f;
     this->m_position = this->TransformPositionByTransport();
     C3Vector dir = *direction;
-    float length = CMath::sqrt_(C3Vector::Dot(dir, dir));
+    float length = dir.Mag();
 
     if (CMath::fequal_(length, 0.0f)) {
         dir = C3Vector(0.0f, 0.0f, 1.0f);
     } else {
-        float inv = 1.0f / length;
-        dir *= inv;
+        dir /= length;
     }
 
     if (this->m_model && (this->m_model->m_runtimeFlags & M2_FLAGS::M2_WORLD_TRANSFORM_VALID)) {
@@ -1593,7 +1516,7 @@ void CMissile::ReachedTarget(CGUnit_C* target, const C3Vector* direction) {
         this->ComputeModelMatrix(&matrix, &this->m_position, &dir);
         CM2Model* model = this->m_model;
         model->SetWorldTransform(matrix);
-        this->m_lastModelPos = C3Vector(matrix.d0, matrix.d1, matrix.d2);
+        this->m_lastModelPos = *matrix.Row3AsVec3();
     }
 
     SI2::StopSound(&this->m_missileSound, 0, 0.15f, 1);
@@ -1686,7 +1609,7 @@ void CMissile::CalcPosition(int32_t advance) {
     float step = elapsed * this->m_speed;
     C3Vector impact = this->TransformPositionByTransport();
     uint32_t flags = this->m_flags;
-    C3Vector delta(impact.x - this->m_position.x, impact.y - this->m_position.y, impact.z - this->m_position.z);
+    C3Vector delta = impact - this->m_position;
     uint32_t arrival = this->m_arrivalTime;
     float distance = delta.Mag();
     float timeScale = this->m_timeScale;
@@ -1724,10 +1647,7 @@ void CMissile::CalcPosition(int32_t advance) {
     if (CMath::fequal_(distance, 0.0f)) {
         dir = C3Vector(0.0f, 0.0f, 1.0f);
     } else {
-        float inv = 1.0f / distance;
-        dir.x = delta.x * inv;
-        dir.y = dir.y * inv;
-        dir.z = inv * dir.z;
+        dir /= distance;
     }
 
     C3Vector previous = this->m_position;
@@ -1736,9 +1656,7 @@ void CMissile::CalcPosition(int32_t advance) {
         float total = (arrival - this->m_fireTime) * TIME_SECONDS_PER_MILLISECOND_FLOAT;
         float left = TIME_SECONDS_PER_MILLISECOND_FLOAT * (arrival - now);
         float t = timeScale * (total - left);
-        this->m_position.x = this->m_velocity.x * t + this->m_launchPos.x;
-        this->m_position.y = this->m_velocity.y * t + this->m_launchPos.y;
-        this->m_position.z = this->m_velocity.z * t + this->m_launchPos.z;
+        this->m_position = this->m_velocity * t + this->m_launchPos;
         this->m_position.z = this->m_position.z - t * (this->m_gravity * t) * 0.5f;
 
         if (this->m_flags & MISSILE_FLAGS::MISSILE_FLAG_UPDATE_PROGRESS) {
@@ -1752,15 +1670,13 @@ void CMissile::CalcPosition(int32_t advance) {
         this->m_horizontalProgress = t;
         C3Vector target = this->TransformPositionByTransport();
         float keep = 1.0f - this->m_progress;
-        this->m_position.x = target.x * t + this->m_launchPos.x * keep;
-        this->m_position.y = target.y * t + this->m_launchPos.y * keep;
-        this->m_position.z = keep * this->m_launchPos.z + target.z * t;
+        this->m_position = target * t + this->m_launchPos * keep;
     } else {
         if (step > 0.0f) {
             if (this->m_flags & MISSILE_FLAGS::MISSILE_FLAG_FOLLOW_GROUND) {
                 this->FollowGround(dir, step);
             } else {
-                this->m_position += C3Vector(dir.x * step, dir.y * step, step * dir.z);
+                this->m_position += dir * step;
             }
         }
 
@@ -1773,7 +1689,7 @@ void CMissile::CalcPosition(int32_t advance) {
         float current = (this->m_position - this->m_remoteCollisionPos).SquaredMag();
         C3Vector delta = previous - this->m_remoteCollisionPos;
 
-        if (C3Vector::Dot(delta, delta) < current) {
+        if (delta.SquaredMag() < current) {
             this->m_impactPos = previous;
             this->m_transportGuid = WOWGUID();
             this->ReachedTarget(nullptr, &delta);
@@ -1785,9 +1701,7 @@ void CMissile::CalcPosition(int32_t advance) {
         float t = this->m_missileCollision->ComputeSegmentImpactTime(&previous, &this->m_position);
 
         if (t >= 0.0f) {
-            this->m_position.x = (this->m_position.x - previous.x) * t + previous.x;
-            this->m_position.y = (this->m_position.y - previous.y) * t + previous.y;
-            this->m_position.z = t * (this->m_position.z - previous.z) + previous.z;
+            this->m_position = (this->m_position - previous) * t + previous;
             this->HandleMissileTrajectoryCollision(&delta);
             return;
         }
@@ -1798,7 +1712,7 @@ void CMissile::CalcPosition(int32_t advance) {
         this->ComputeModelMatrix(&matrix, &this->m_position, &dir);
         CM2Model* model = this->m_model;
         model->SetWorldTransform(matrix);
-        this->m_lastModelPos = C3Vector(matrix.d0, matrix.d1, matrix.d2);
+        this->m_lastModelPos = *matrix.Row3AsVec3();
 
         if (this->m_fizzleTime) {
             float fade = (this->m_fizzleTime - now) * 0.002f;
@@ -1910,7 +1824,7 @@ void CMissile::MissedTarget(CGUnit_C* target, const C3Vector* direction) {
 
     if (!(flags & MISSILE_FLAGS::MISSILE_FLAG_MISS_FLY_BY)) {
         if (flags & MISSILE_FLAGS::MISSILE_FLAG_MISS_DEFLECT) {
-            C3Vector dir(-direction->x, -direction->y, -direction->z);
+            C3Vector dir = -*direction;
             float length = dir.Mag();
 
             if (fnotequal(length, 0.0f) && fnotequal(length, fabs(dir.z))) {
@@ -1922,9 +1836,7 @@ void CMissile::MissedTarget(CGUnit_C* target, const C3Vector* direction) {
                 dir *= second;
                 float speed = this->m_speed * 0.5f;
                 this->m_speed = speed;
-                this->m_impactPos.x = dir.x * (0.5f * speed) + this->m_position.x;
-                this->m_impactPos.y = 0.5f * speed * dir.y + this->m_position.y;
-                this->m_impactPos.z = 0.5f * speed * dir.z + this->m_position.z;
+                this->m_impactPos = dir * (0.5f * speed) + this->m_position;
                 this->m_transportGuid = WOWGUID();
 
                 if (this->m_model) {
@@ -2003,15 +1915,15 @@ void CMissile::FireMissiles(const C3Vector* position) {
     this->m_progress = 0.0f;
     this->m_horizontalProgress = 0.0f;
     C3Vector impact = this->TransformPositionByTransport();
-    C3Vector delta(impact.x - this->m_position.x, impact.y - this->m_position.y, impact.z - this->m_position.z);
+    C3Vector delta = impact - this->m_position;
     this->m_fireTime = OsGetAsyncTimeMs();
-    this->m_initialDistance = CMath::sqrt_(delta.x * delta.x + delta.z * delta.z + delta.y * delta.y);
+    this->m_initialDistance = delta.Mag();
 
     this->m_random[0] = CRandom::ufloat_(g_rndSeed);
     this->m_random[1] = CRandom::ufloat_(g_rndSeed);
     this->m_random[2] = CRandom::ufloat_(g_rndSeed);
 
-    this->m_lastModelPos = C3Vector(this->m_position.x - delta.x, this->m_position.y - delta.y, this->m_position.z - delta.z);
+    this->m_lastModelPos = this->m_position - delta;
     this->m_smoothDirection = C3Vector(0.0f, 0.0f, 0.0f);
     this->m_flags &= ~MISSILE_FLAGS::MISSILE_FLAG_HAS_SMOOTH_DIRECTION;
     this->UpdateImpactPos();
@@ -2044,14 +1956,14 @@ void CMissile::FireMissiles(const C3Vector* position) {
             if (visual && (visual->m_flags & SPELL_VISUAL_FLAG_USE_CLIENT_ANIMATED_TIME_FOR_MISSILE)) {
                 if (caster) {
                     C3Vector offset = this->TransformPositionByTransport() - this->m_launchPos;
-                    distance = CMath::sqrt_(C3Vector::Dot(offset, offset));
+                    distance = offset.Mag();
                 } else {
                     distance = this->m_initialDistance;
                 }
             } else if (caster) {
                 C3Vector casterPos = caster->GetPosition();
                 C3Vector offset = this->TransformPositionByTransport() - casterPos;
-                distance = CMath::sqrt_(C3Vector::Dot(offset, offset));
+                distance = offset.Mag();
             } else {
                 distance = this->m_initialDistance;
             }

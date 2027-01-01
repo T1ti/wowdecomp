@@ -333,10 +333,7 @@ int32_t CMovement_C::Interpolate(uint32_t now, uint32_t elapsed, C3Vector* posit
     float inverse = 1.0f - t;
 
     if (this->m_moveFlags2 & MOVEFLAG2_INTERPOLATED_MOVEMENT) {
-        C3Vector interpolated;
-        interpolated.x = (next->position.x - this->m_interpolationPos.x * t) * inverse + position->x * t;
-        interpolated.y = (next->position.y - this->m_interpolationPos.y * t) * inverse + position->y * t;
-        interpolated.z = (next->position.z - this->m_interpolationPos.z * t) * inverse + position->z * t;
+        C3Vector interpolated = (next->position - this->m_interpolationPos * t) * inverse + *position * t;
 
         float dx = interpolated.x - this->m_position.x;
         float dy = interpolated.y - this->m_position.y;
@@ -2110,11 +2107,11 @@ int32_t CMovement_C::InsertPitchToAngleStop(uint32_t time, float pitch) {
 // VERIFY: 4ab3008b auto
 // OFFSET: 0x006E9E20
 uint32_t CMovement_C::RequestMove(uint32_t time, uint32_t elapsed, const C3Vector& move) {
-    C3Vector target(move.x + this->m_anchorPos.x, this->m_anchorPos.y + move.y, this->m_anchorPos.z + move.z);
+    C3Vector target = move + this->m_anchorPos;
     CGUnit_C* unit = this->m_unit;
 
     if (unit->IsActiveMover() || !this->m_spline || (unit->m_modelFlags & OBJECT_MODEL_FLAGS::OBJECT_MODEL_FLAG_COLLIDE_MOVEMENT)) {
-        C3Vector delta(target.x - this->m_position.x, target.y - this->m_position.y, target.z - this->m_position.z);
+        C3Vector delta = target - this->m_position;
 #if defined(WOWDECOMP_ASSERTIONS)
         // Assertion builds only: 12213 checks the delta here (Movement.cpp:1215).
         if (!CMath::finite_(delta.x) || !CMath::finite_(delta.y) || !CMath::finite_(delta.z)) {
@@ -2609,22 +2606,18 @@ void CMovement_C::ApplyMovement(uint32_t time, uint32_t elapsed) {
                 return;
             }
 
-            move.x = destination.x - this->m_anchorPos.x;
-            move.y = destination.y - this->m_anchorPos.y;
-            move.z = destination.z - this->m_anchorPos.z;
+            move = destination - this->m_anchorPos;
         } else {
             if (!this->PlotUnitMovement(this->GetMoveStartTime(step), &move) && !(this->m_flags & MOVEMENTFLAG_HOVER)) {
                 return;
             }
 
             if (this->m_moveFlags2 & MOVEFLAG2_INTERP_MASK) {
-                C3Vector target(this->m_anchorPos.x + move.x, this->m_anchorPos.y + move.y, this->m_anchorPos.z + move.z);
+                C3Vector target = this->m_anchorPos + move;
 
                 if (this->Interpolate(time - step, step, &target, &this->m_facing, &this->m_pitch)) {
                     interpolated = 1;
-                    move.x = target.x - this->m_anchorPos.x;
-                    move.y = target.y - this->m_anchorPos.y;
-                    move.z = target.z - this->m_anchorPos.z;
+                    move = target - this->m_anchorPos;
                 }
             }
         }

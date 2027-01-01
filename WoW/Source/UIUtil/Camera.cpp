@@ -431,10 +431,7 @@ void CGCamera::CalcTerrainTilt(CGObject_C* target, uint32_t time) {
 
     points[0] = position;
 
-    C3Vector end;
-    end.x = direction.x * FOCAL_DISTANCE + position.x;
-    end.y = direction.y * FOCAL_DISTANCE + position.y;
-    end.z = FOCAL_DISTANCE * direction.z + position.z;
+    C3Vector end = direction * FOCAL_DISTANCE + position;
 
     points[1] = end;
     points[2] = end;
@@ -442,9 +439,7 @@ void CGCamera::CalcTerrainTilt(CGObject_C* target, uint32_t time) {
     float distance = 1.0f;
     World::Intersect(points[0], points[1], &points[2], &distance, WORLD_QUERY_M2_COLLISION | WORLD_QUERY_WMO_COLLISION | WORLD_QUERY_WMO_CAMERA | WORLD_QUERY_TERRAIN, nullptr);
 
-    points[2].x -= direction.x * 0.27777779f;
-    points[2].y -= direction.y * 0.27777779f;
-    points[2].z -= 0.27777779f * direction.z;
+    points[2] -= direction * 0.27777779f;
 
     points[3].x = points[2].x;
     points[3].y = points[2].y;
@@ -454,13 +449,10 @@ void CGCamera::CalcTerrainTilt(CGObject_C* target, uint32_t time) {
     distance = 1.0f;
     World::Intersect(points[2], points[3], &points[4], &distance, WORLD_QUERY_M2_COLLISION | WORLD_QUERY_WMO_COLLISION | WORLD_QUERY_WMO_CAMERA | WORLD_QUERY_TERRAIN, nullptr);
 
-    C3Vector delta;
-    delta.x = points[2].x - points[0].x;
-    delta.y = points[2].y - points[0].y;
-    delta.z = points[2].z - points[0].z;
+    C3Vector delta = points[2] - points[0];
 
     C2Vector horizontal(delta);
-    float slope = (points[4].z - points[2].z + WAIST_HEIGHT) / CMath::sqrt_(horizontal.y * horizontal.y + horizontal.x * horizontal.x);
+    float slope = (points[4].z - points[2].z + WAIST_HEIGHT) / horizontal.Mag();
 
     float magnitude;
     float sign;
@@ -1689,9 +1681,7 @@ C3Vector CGCamera::GetCameraPosition(const C3Vector& target, float distance, con
     C3Vector forward = this->Forward();
     this->RotateOffsetByRoll(forward);
 
-    position.x -= forward.x * distance;
-    position.y -= forward.y * distance;
-    position.z -= forward.z * distance;
+    position -= forward * distance;
 
     if (distance > 0.0f && CMath::fnotequal_(this->m_flyingMountHeight, 0.0f)) {
         float scale = this->m_collideExtent * this->m_flyingMountHeight * distance;
@@ -1700,15 +1690,11 @@ C3Vector CGCamera::GetCameraPosition(const C3Vector& target, float distance, con
         if (maxDistance > 0.0f) {
             scale /= maxDistance;
             C3Vector up = this->Up();
-            position.x = up.x * scale + position.x;
-            position.y = up.y * scale + position.y;
-            position.z = up.z * scale + position.z;
+            position += up * scale;
         }
     }
 
-    position.x = position.x + offset.x;
-    position.y = offset.y + position.y;
-    position.z = offset.z + position.z;
+    position += offset;
 
     return position;
 }
@@ -2432,14 +2418,12 @@ void CGCamera::CalcTargetCamera(CGObject_C* target, uint32_t time) {
     if (!onFlyingSpline && !swimming) {
         C3Vector base = C3Vector(safePos.x, safePos.y, this->m_height + safePos.z);
         C3Vector forward = this->Forward();
-        C3Vector position = C3Vector(base.x - forward.x * this->m_distance, base.y - forward.y * this->m_distance, base.z - forward.z * this->m_distance);
+        C3Vector position = base - forward * this->m_distance;
         this->RunShakes(position, offset);
     }
 
     this->RunBobs(this->m_bobOffset);
-    offset.x = offset.x + this->m_bobOffset.x;
-    offset.y = this->m_bobOffset.y + offset.y;
-    offset.z = this->m_bobOffset.z + offset.z;
+    offset += this->m_bobOffset;
 
     uint32_t wasSubmerged = this->m_state & STATE_FLAGS::STATE_LIQUID_SUBMERGED;
     uint32_t wasSurfaced = this->m_state & STATE_FLAGS::STATE_LIQUID_SURFACED;
@@ -2535,7 +2519,7 @@ void CGCamera::CalcTargetCamera(CGObject_C* target, uint32_t time) {
     this->m_position = this->BumpCameraPositionFromLiquid(cameraTarget, cameraDist, this->m_position);
 
     if (!this->m_relativeTo && !s_cameraWaterCollision->m_intValue && 0.0f == this->m_vehicleYawOffset && (!unit || !unit->GetCanFly())) {
-        C3Vector forward = C3Vector(cameraTarget.x - this->m_position.x, cameraTarget.y - this->m_position.y, cameraTarget.z - this->m_position.z);
+        C3Vector forward = cameraTarget - this->m_position;
 
         if (forward.SquaredMag() > 0.1f) {
             forward.Normalize();
@@ -3580,7 +3564,7 @@ C3Vector CGCamera::BumpCameraPositionFromLiquid(const C3Vector& target, float di
         if (this->GetCameraDistance(distance, result, target, WORLD_QUERY_COLLISION_MASK | WORLD_QUERY_WMO_RENDER | WORLD_QUERY_WMO_CAMERA)) {
             C3Vector forward = this->Forward();
             this->RotateOffsetByRoll(forward);
-            result = C3Vector(target.x - forward.x * distance, target.y - forward.y * distance, target.z - forward.z * distance);
+            result = target - forward * distance;
         }
     }
 
@@ -3732,14 +3716,12 @@ uint32_t CGCamera::CollideCameraWithWorld(const C3Vector& target, float& distanc
     if (distance - this->m_clipRange.l > FEQUAL8_EPSILON) {
         C3Vector hit = C3Vector(0.0f, 0.0f, 0.0f);
         C3Vector forward = this->Forward();
-        C3Vector end = C3Vector(base.x - forward.x * distance, base.y - forward.y * distance, base.z - forward.z * distance);
+        C3Vector end = base - forward * distance;
 
         if (CMath::fnotequal_(this->m_flyingMountHeight, 0.0f)) {
             float lift = this->m_flyingMountHeight;
             C3Vector up = this->Up();
-            end.x = up.x * lift * extent + end.x;
-            end.y = up.y * lift * extent + end.y;
-            end.z = up.z * lift * extent + end.z;
+            end += up * lift * extent;
         }
 
         float hitDistance = 1.0f;
@@ -3888,14 +3870,10 @@ static void CreateFrustum(const C44Matrix& proj, const C44Matrix& view, float sc
     GxuXformCalcFrustumCorners(view, proj, corners);
 
     C3Vector center = (corners[1] + corners[0] + corners[2] + corners[3]);
-    center.x *= 0.25f;
-    center.y *= 0.25f;
-    center.z *= 0.25f;
+    center *= 0.25f;
 
     for (uint32_t i = 0; i < 4; i++) {
-        corners[i].x = (corners[i].x - center.x) * scale + center.x;
-        corners[i].y = (corners[i].y - center.y) * scale + center.y;
-        corners[i].z = (corners[i].z - center.z) * scale + center.z;
+        corners[i] = (corners[i] - center) * scale + center;
     }
 
     for (uint32_t i = 0; i < 4; i++) {
@@ -3971,20 +3949,19 @@ int32_t CGCamera::GetCameraDistance(float& distance, const C3Vector& position, c
         return 0;
     }
 
-    float inv = 1.0f / CMath::sqrt_(C3Vector::Dot(dir, dir));
-    C3Vector forward(dir.x * inv, dir.y * inv, dir.z * inv);
-    C3Vector up(forward.y * 0.0f - forward.z * 0.0f, forward.z - forward.x * 0.0f, forward.x * 0.0f - forward.y);
+    C3Vector forward = dir / dir.Mag();
+    C3Vector up = C3Vector::Cross(forward, C3Vector(1.0f, 0.0f, 0.0f));
 
-    if (C3Vector::Dot(up, up) < 0.001f) {
-        up = C3Vector(forward.y * 0.0f - forward.z, forward.z * 0.0f - forward.x * 0.0f, forward.x - forward.y * 0.0f);
+    if (up.SquaredMag() < 0.001f) {
+        up = C3Vector::Cross(forward, C3Vector(0.0f, 1.0f, 0.0f));
     }
 
     up.Normalize();
 
-    C3Vector offset(forward.x * range, forward.y * range, forward.z * range);
+    C3Vector offset = forward * range;
     C44Matrix view;
     C44Matrix proj;
-    C3Vector at(forward.x + position.x, forward.y + position.y, forward.z + position.z);
+    C3Vector at = forward + position;
     GxuXformCreateLookAtSgCompat(position, at, up, view);
     GxuXformCreateProjection_SG(this->FOV(), this->m_aspect, this->m_clipRange.l, this->m_clipRange.h, proj);
 
@@ -4141,7 +4118,7 @@ void CGCamera::SetTelescope(int32_t telescope) {
 
     C33Matrix facing = this->m_facing;
     C3Vector forward = this->Forward();
-    C3Vector aim(forward.x * 100.0f + this->m_position.x, this->m_position.y + forward.y * 100.0f, this->m_position.z + forward.z * 100.0f);
+    C3Vector aim = forward * 100.0f + this->m_position;
 
     float yaw;
     float pitch;
@@ -4150,10 +4127,10 @@ void CGCamera::SetTelescope(int32_t telescope) {
 
     float distance = this->m_distance;
     C3Vector back = this->Forward();
-    C3Vector eye(back.x * distance + this->m_position.x, this->m_position.y + back.y * distance, this->m_position.z + back.z * distance);
+    C3Vector eye = back * distance + this->m_position;
     this->m_facing = facing;
 
-    C3Vector dir(aim.x - eye.x, aim.y - eye.y, aim.z - eye.z);
+    C3Vector dir = aim - eye;
     dir.SafeNormalize();
 
     float offset = this->m_smoothTargetOffset.m_target;
@@ -4172,7 +4149,7 @@ void CGCamera::SetTelescope(int32_t telescope) {
 // VERIFY: 6665d6c2 auto
 // OFFSET: 0x005FF440
 void CGCamera::SetPositionAndTargetWithRoll(const C3Vector& position, const C3Vector& target, float roll) {
-    C3Vector forward(target.x - position.x, target.y - position.y, target.z - position.z);
+    C3Vector forward = target - position;
     forward.SafeNormalize();
 
     float c = cosf(roll);
@@ -4315,9 +4292,8 @@ void CGCamera::FaceTarget(CGObject_C* target, uint32_t time) {
 
     C3Vector direction(0.0f, 0.0f, 0.0f);
     direction = this->GetSafeWorldPos(target);
-    direction.x = direction.x - this->m_position.x;
-    direction.y = direction.y - this->m_position.y;
-    direction.z = this->m_targetHeightFar + direction.z - this->m_position.z;
+    direction.z = this->m_targetHeightFar + direction.z;
+    direction -= this->m_position;
     direction.SafeNormalize();
     this->SetFacing(direction);
 }

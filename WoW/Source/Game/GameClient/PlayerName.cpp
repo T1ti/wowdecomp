@@ -599,23 +599,10 @@ void PLAYERNAMEDESC::CreateWorldText(uint32_t type, const char* text, const CImV
         return;
     }
 
-    C3Vector corner;
-    corner.x = corners[4].x * 0.1f + corners[5].x * 0.9f;
-    corner.y = corners[4].y * 0.1f + corners[5].y * 0.9f;
-    corner.z = corners[5].z * 0.9f + corners[4].z * 0.1f;
-    corners[5] = corner;
-    corner.x = corners[7].x * 0.1f + corners[6].x * 0.9f;
-    corner.y = corners[7].y * 0.1f + corners[6].y * 0.9f;
-    corner.z = corners[6].z * 0.9f + corners[7].z * 0.1f;
-    corners[6] = corner;
-    corner.x = corners[0].x * 0.1f + corners[1].x * 0.9f;
-    corner.y = corners[0].y * 0.1f + corners[1].y * 0.9f;
-    corner.z = corners[1].z * 0.9f + corners[0].z * 0.1f;
-    corners[1] = corner;
-    corner.x = corners[3].x * 0.1f + corners[2].x * 0.9f;
-    corner.y = corners[2].y * 0.9f + corners[3].y * 0.1f;
-    corner.z = 0.9f * corners[2].z + 0.1f * corners[3].z;
-    corners[2] = corner;
+    corners[5] = corners[4] * 0.1f + corners[5] * 0.9f;
+    corners[6] = corners[7] * 0.1f + corners[6] * 0.9f;
+    corners[1] = corners[0] * 0.1f + corners[1] * 0.9f;
+    corners[2] = corners[3] * 0.1f + corners[2] * 0.9f;
 
     CWFrustum frustum(corners);
     float topZ = (frustum.planes[0].n.x * position.x + frustum.planes[0].n.y * position.y + frustum.planes[0].d) * (-1.0f / frustum.planes[0].n.z);

@@ -109,9 +109,7 @@ uint64_t CGDynamicObject_C::GetTransportGUID() const {
 C44Matrix CGDynamicObject_C::GetMatrix() const {
     C44Matrix matrix;
     C3Vector position = this->GetRawPosition();
-    matrix.d0 = position.x;
-    matrix.d1 = position.y;
-    matrix.d2 = position.z;
+    *matrix.Row3AsVec3() = position;
     matrix.RotateAroundZ(this->GetRawFacing());
 
     if (this->GetTransportGUID()) {

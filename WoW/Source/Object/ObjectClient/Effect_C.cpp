@@ -951,9 +951,7 @@ void CEffect::ApplyModelAttachRecToMatrix(const SpellVisualKitModelAttachRec* at
     float x = matrix.d0;
     float y = matrix.d1;
     float z = matrix.d2;
-    matrix.d0 = 0.0f;
-    matrix.d1 = 0.0f;
-    matrix.d2 = 0.0f;
+    matrix.Row3AsVec3()->Zero();
 
     if (0.0f != attach->m_yaw) {
         matrix.RotateAroundZ(-attach->m_yaw);
@@ -986,9 +984,7 @@ void CEffect::ApplyModelAttachRecToMatrix(const SpellVisualKitModelAttachRec* at
 C44Matrix* CEffect::TransformPosition(C44Matrix* matrix, CGObject_C* object) {
     *matrix = C44Matrix();
     C3Vector position = this->TransformPositionByTransport();
-    matrix->d0 = position.x;
-    matrix->d1 = position.y;
-    matrix->d2 = position.z;
+    *matrix->Row3AsVec3() = position;
     float facing = 0.0f;
 
     if (object) {
@@ -1608,9 +1604,7 @@ void CEffect::DrawFishingString(CM2Model* model, const CM2Lighting* lighting, vo
     C3Vector start = model->GetEventPosition(M2_EVENT_ID::FishingPole_CCH);
     C3Vector end = bobber->GetPosition();
     end.z = bobber->GetScale() * bobber->m_height * 0.2f + end.z;
-    float dx = end.x - start.x;
-    float dy = end.y - start.y;
-    float dz = end.z - start.z;
+    C3Vector delta = end - start;
     CGxBuf* buf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPC), 65);
     CGxVertexPC* vertices = reinterpret_cast<CGxVertexPC*>(GxBufLock(buf));
     const C3Vector& ambient = lighting->m_sunAmbient;
@@ -1620,9 +1614,7 @@ void CEffect::DrawFishingString(CM2Model* model, const CM2Lighting* lighting, vo
 
     for (int32_t i = 0; i < 65; i++) {
         float t = i * 0.015625f;
-        vertices[i].p.x = dx * t + start.x;
-        vertices[i].p.y = dy * t + start.y;
-        vertices[i].p.z = dz * t + start.z;
+        vertices[i].p = delta * t + start;
         vertices[i].p.z = vertices[i].p.z - sinf(t * PI) * 0.5f;
         vertices[i].c = color;
     }

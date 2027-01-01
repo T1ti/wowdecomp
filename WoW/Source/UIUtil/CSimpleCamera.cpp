@@ -132,15 +132,9 @@ static void BuildBillboardMatrix(C33Matrix& matrix, const C3Vector& direction) {
     C3Vector up(0.0f, 0.0f, 0.0f);
     FaceDirection(direction, right, forward, up);
 
-    matrix.a0 = forward.x;
-    matrix.a1 = forward.y;
-    matrix.a2 = forward.z;
-    matrix.b0 = right.x;
-    matrix.b1 = right.y;
-    matrix.b2 = right.z;
-    matrix.c0 = up.x;
-    matrix.c1 = up.y;
-    matrix.c2 = up.z;
+    *matrix.Row0AsVec3() = forward;
+    *matrix.Row1AsVec3() = right;
+    *matrix.Row2AsVec3() = up;
 }
 
 // VERIFY: 80ae91cc manual
@@ -153,15 +147,14 @@ static void FaceDirectionWithRoll(const C3Vector& direction, const C3Vector& upH
 
     forward = direction;
 
-    if (CMath::fequal_(fabs(upHint.y * forward.y + upHint.x * forward.x + upHint.z * forward.z), 1.0f)) {
+    if (CMath::fequal_(fabs(C3Vector::Dot(upHint, forward)), 1.0f)) {
         right.x = 1.0f;
         right.y = 0.0f;
         right.z = 0.0f;
     } else {
         right = C3Vector::Cross(upHint, forward);
 
-        float scale = 1.0f / CMath::sqrt_(right.x * right.x + right.z * right.z + right.y * right.y);
-        right *= scale;
+        right.Normalize();
     }
 
     up = C3Vector::Cross(forward, right);
@@ -175,15 +168,9 @@ static void BuildBillboardMatrixWithRoll(C33Matrix& matrix, const C3Vector& dire
     C3Vector up(0.0f, 0.0f, 0.0f);
     FaceDirectionWithRoll(direction, upHint, right, forward, up);
 
-    matrix.a0 = forward.x;
-    matrix.a1 = forward.y;
-    matrix.a2 = forward.z;
-    matrix.b0 = right.x;
-    matrix.b1 = right.y;
-    matrix.b2 = right.z;
-    matrix.c0 = up.x;
-    matrix.c1 = up.y;
-    matrix.c2 = up.z;
+    *matrix.Row0AsVec3() = forward;
+    *matrix.Row1AsVec3() = right;
+    *matrix.Row2AsVec3() = up;
 }
 
 // VERIFY: 2ba63539 auto

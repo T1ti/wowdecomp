@@ -120,9 +120,7 @@ int32_t CVehicleCamera_C::ConvertFromRawOrOffsetToWorld(C3Vector& position, CGOb
 
     if (relativeTo->IsA(TYPE_UNIT)) {
         C3Vector origin = relativeTo->GetPosition();
-        position.x = origin.x + position.x;
-        position.y = origin.y + position.y;
-        position.z = origin.z + position.z;
+        position += origin;
         return 1;
     }
 
@@ -139,9 +137,7 @@ int32_t CVehicleCamera_C::ConvertFromWorldToRawOrOffset(C3Vector& position, CGOb
 
     if (relativeTo->IsA(TYPE_UNIT)) {
         C3Vector origin = relativeTo->GetPosition();
-        position.x = position.x - origin.x;
-        position.y = position.y - origin.y;
-        position.z = position.z - origin.z;
+        position -= origin;
         return 1;
     }
 
@@ -477,9 +473,7 @@ C3Vector CVehicleCamera_C::ComputeEndWorldPosition(CGUnit_C* target) {
             float nextFacing = next->m_vehicleCamera->m_worldFacing;
             C44Matrix matrix;
             matrix.RotateAroundZ(nextFacing);
-            matrix.d0 = next->m_vehicleCamera->m_curWorldPos.x;
-            matrix.d1 = next->m_vehicleCamera->m_curWorldPos.y;
-            matrix.d2 = next->m_vehicleCamera->m_curWorldPos.z;
+            *matrix.Row3AsVec3() = next->m_vehicleCamera->m_curWorldPos;
             result = raw;
             result *= matrix;
             facing = nextFacing + targetFacing;
@@ -503,9 +497,7 @@ C3Vector CVehicleCamera_C::ComputeEndWorldPosition(CGUnit_C* target) {
     matrix.RotateAroundZ(facing);
     C3Vector offset(seat->m_field33512213049, -seat->m_field33512213048, seat->m_field33512213050);
     offset *= matrix;
-    result.x = result.x + offset.x;
-    result.y = result.y + offset.y;
-    result.z = result.z + offset.z;
+    result += offset;
     return result;
 }
 
@@ -535,26 +527,22 @@ void CVehicleCamera_C::ComputeSafeCurWorldPos() {
     }
 
     C3Vector position = this->m_curWorldPos;
-    float dx = position.x - origin.x;
-    float dy = position.y - origin.y;
-    float dz = camera->m_height + position.z - origin.z;
-    float length = CMath::sqrt_(dx * dx + dy * dy + dz * dz);
+    position.z = camera->m_height + position.z;
+    C3Vector delta = position - origin;
+    float length = delta.Mag();
 
     if (length <= 0.00001f) {
         return;
     }
 
-    float inverse = 1.0f / length;
-    float dirX = dx * inverse;
-    float dirY = dy * inverse;
-    float dirZ = inverse * dz;
+    C3Vector dir = delta / length;
     float distance = length + 1.0f;
 
     if (distance > 200.0f) {
         distance = 200.0f;
     }
 
-    C3Vector end(origin.x + dirX * distance, dirY * distance + origin.y, dirZ * distance + origin.z);
+    C3Vector end = origin + dir * distance;
     C3Vector hit(0.0f, 0.0f, 0.0f);
     float fraction = 1.0f;
     float safe;
@@ -579,7 +567,7 @@ void CVehicleCamera_C::ComputeSafeCurWorldPos() {
         safe = this->m_collideFraction * distance - 1.0f;
     }
 
-    this->m_safeCurWorldPos = C3Vector(dirX * safe + origin.x, dirY * safe + origin.y, safe * dirZ + origin.z);
+    this->m_safeCurWorldPos = dir * safe + origin;
     this->m_safeCurWorldPos.z = this->m_safeCurWorldPos.z - camera->m_height;
 }
 
@@ -665,9 +653,7 @@ void CVehicleCamera_C::UpdatePosition(CGUnit_C* target, uint32_t time, float pro
             CVehicleCamera_C::ConvertFromRawOrOffsetToWorld(this->m_curWorldPos, transport);
         }
     } else {
-        this->m_curWorldPos.x = (end.x - this->m_startWorldPos.x) * progress + this->m_startWorldPos.x;
-        this->m_curWorldPos.y = (end.y - this->m_startWorldPos.y) * progress + this->m_startWorldPos.y;
-        this->m_curWorldPos.z = (end.z - this->m_startWorldPos.z) * progress + this->m_startWorldPos.z;
+        this->m_curWorldPos = (end - this->m_startWorldPos) * progress + this->m_startWorldPos;
     }
 }
 
@@ -1167,8 +1153,8 @@ CVehicleCamera_C* CVehicleCamera_C::Create(CGUnit_C* unit, uint32_t time) {
     camera->m_relativeToGuid.m_guid = unit->GetTransportGUID();
     C44Matrix matrix;
     unit->BuildSmoothMatrix(matrix);
-    camera->m_startWorldPos = C3Vector(matrix.d0, matrix.d1, matrix.d2);
-    camera->m_curWorldPos = C3Vector(matrix.d0, matrix.d1, matrix.d2);
+    camera->m_startWorldPos = *matrix.Row3AsVec3();
+    camera->m_curWorldPos = *matrix.Row3AsVec3();
     camera->m_startRawPos = unit->GetRawPosition();
     camera->m_rawPosChaser.m_position = camera->m_startRawPos;
     camera->m_rawPosChaser.m_velocity = C3Vector(0.0f, 0.0f, 0.0f);

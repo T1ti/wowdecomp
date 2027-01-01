@@ -430,5 +430,5 @@ bool CGUnit::IsSitting() const {
 // OFFSET: 0x006FED70
 C3Vector CGUnit::GetVelocity() const {
     float speed = this->m_movement->m_currentSpeed;
-    return C3Vector(this->m_movement->m_moveDir.x * speed, this->m_movement->m_moveDir.y * speed, speed * this->m_movement->m_moveDir.z);
+    return this->m_movement->m_moveDir * speed;
 }

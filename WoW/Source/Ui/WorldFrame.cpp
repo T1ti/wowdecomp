@@ -387,9 +387,7 @@ void CGWorldFrame::OnLayerTrackTerrain(const HITTESTRESULT& result) {
 
     C44Matrix matrix;
     const C3Vector& position = Spell_C_GetCursorWorldObjectPosition();
-    matrix.d0 = position.x;
-    matrix.d1 = position.y;
-    matrix.d2 = position.z;
+    *matrix.Row3AsVec3() = position;
     matrix.RotateAroundZ(Spell_C_GetCursorWorldObjectFacing());
     CMap::ObjectUpdate(entity, matrix, box, sphere, center, false, 0xFFFFFFFF);
     World::ObjectSetHidden(entity, s_spellShadowStyle != SPELL_GOOD);
@@ -1097,8 +1095,7 @@ int32_t CGWorldFrame::HitTest(const C3Vector& start, const C3Vector& end, uint32
 
     if (CMath::fnotequal_(length, 0.0f)) {
         length = CMath::sqrt_(length);
-        float inverse = 1.0f / length;
-        direction *= inverse;
+        direction /= length;
     }
 
     int32_t hitWorld = World::Intersect(start, point, &hitPoint, &t, worldFlags, nullptr) != 0;
@@ -1110,9 +1107,7 @@ int32_t CGWorldFrame::HitTest(const C3Vector& start, const C3Vector& end, uint32
 
         length *= t;
         collision = s_lastCollisionGUID;
-        point.x = direction.x * length + start.x;
-        point.y = direction.y * length + start.y;
-        point.z = direction.z * length + start.z;
+        point = direction * length + start;
         t = length;
     }
 
@@ -1127,9 +1122,7 @@ int32_t CGWorldFrame::HitTest(const C3Vector& start, const C3Vector& end, uint32
             }
 
             length = objectDistance;
-            point.x = direction.x * objectDistance + start.x;
-            point.y = direction.y * objectDistance + start.y;
-            point.z = objectDistance * direction.z + start.z;
+            point = direction * objectDistance + start;
         }
     }
 
@@ -1146,9 +1139,7 @@ int32_t CGWorldFrame::HitTest(const C3Vector& start, const C3Vector& end, uint32
             length *= t;
             collision = s_lastCollisionGUID;
             hitWorld = 1;
-            point.x = direction.x * length + start.x;
-            point.y = direction.y * length + start.y;
-            point.z = direction.z * length + start.z;
+            point = direction * length + start;
             t = length;
         }
     }
@@ -2062,7 +2053,7 @@ void CGWorldFrame::OnWorldUpdate() {
     CGCamera* camera = this->m_camera;
     C3Vector camPos = camera->m_position;
     C3Vector forward = camera->Forward();
-    C3Vector camTarget = C3Vector(camera->m_position.x + forward.x, camera->m_position.y + forward.y, camera->m_position.z + forward.z);
+    C3Vector camTarget = camera->m_position + forward;
     this->m_camera->SetupWorldProjection(this->m_viewportDDC);
     this->UpdateDayNight(elapsedSec);
 
@@ -2091,7 +2082,7 @@ void CGWorldFrame::OnWorldUpdate() {
                 upDist = s_listenerUpDist->m_floatValue;
             }
 
-            C3Vector offset = C3Vector(facing.x * backDist, facing.y * backDist, backDist * facing.z);
+            C3Vector offset = facing * backDist;
             C3Vector listener;
 
             if (focus->m_worldModel && (focus->m_worldModel->m_runtimeFlags & M2_FLAGS::M2_WORLD_TRANSFORM_VALID)) {
@@ -2099,7 +2090,8 @@ void CGWorldFrame::OnWorldUpdate() {
                 listener.z = listener.z + upDist;
             } else {
                 C3Vector position = focus->GetPosition();
-                listener = C3Vector(position.x - offset.x, position.y - offset.y, position.z - offset.z + upDist);
+                listener = position - offset;
+                listener.z = listener.z + upDist;
             }
 
             SI2::SetListenerAttributes(&listener, &facing, &s_listenerUp, nullptr);
