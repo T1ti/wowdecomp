@@ -100,14 +100,14 @@ void CSimpleCamera::SetScreenAspect(const CRect& rect) {
 // VERIFY: 6c76bf00 auto
 // OFFSET: 0x00607DF0
 static void FaceDirection(const C3Vector& direction, C3Vector& right, C3Vector& forward, C3Vector& up) {
-    if (fabs(direction.SquaredMag()) < FEQUAL_EPSILON) {
+    if (CMath::fequal_(direction.SquaredMag(), 0.0f)) {
         SErrSetLastError(STORM_ERROR_INVALID_PARAMETER);
         return;
     }
 
     forward = direction;
 
-    if (fabs(forward.x * forward.x + forward.y * forward.y) < FEQUAL_EPSILON) {
+    if (CMath::fequal_(forward.x * forward.x + forward.y * forward.y, 0.0f)) {
         right.x = 1.0f;
         right.y = 0.0f;
         right.z = 0.0f;
@@ -146,14 +146,14 @@ static void BuildBillboardMatrix(C33Matrix& matrix, const C3Vector& direction) {
 // VERIFY: 80ae91cc manual
 // OFFSET: 0x00607F40
 static void FaceDirectionWithRoll(const C3Vector& direction, const C3Vector& upHint, C3Vector& right, C3Vector& forward, C3Vector& up) {
-    if (fabs(direction.SquaredMag()) < FEQUAL_EPSILON) {
+    if (CMath::fequal_(direction.SquaredMag(), 0.0f)) {
         SErrSetLastError(STORM_ERROR_INVALID_PARAMETER);
         return;
     }
 
     forward = direction;
 
-    if (fabs(fabs(upHint.y * forward.y + upHint.x * forward.x + upHint.z * forward.z) - 1.0f) < FEQUAL_EPSILON) {
+    if (CMath::fequal_(fabs(upHint.y * forward.y + upHint.x * forward.x + upHint.z * forward.z), 1.0f)) {
         right.x = 1.0f;
         right.y = 0.0f;
         right.z = 0.0f;

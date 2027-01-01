@@ -59,15 +59,15 @@ void CSimpleAnimSCurveSmoother::SetWeights(float in, float out) {
 // VERIFY: b5774e69 manual
 // OFFSET: 0x00497BA0
 float CSimpleAnimSCurveSmoother::GetSmoothProgress(float progress) {
-    if (fabsf(this->m_in) >= 0.001f && fabsf(this->m_out) >= 0.001f) {
+    if (CMath::fnotequalz_(this->m_in, 0.0f, 0.001f) && CMath::fnotequalz_(this->m_out, 0.0f, 0.001f)) {
         return 0.5f - cosf(progress * PI) * 0.5f;
     }
 
-    if (fabsf(this->m_in) >= 0.001f) {
+    if (CMath::fnotequalz_(this->m_in, 0.0f, 0.001f)) {
         return 1.0f - cosf(progress * HALF_PI);
     }
 
-    if (fabsf(this->m_out) >= 0.001f) {
+    if (CMath::fnotequalz_(this->m_out, 0.0f, 0.001f)) {
         return cosf((progress + 1.0f) * HALF_PI) * -1.0f;
     }
 
@@ -253,7 +253,7 @@ bool CSimpleAnim::IsDelaying() {
 
     float total = this->m_endDelay + this->m_duration + this->m_startDelay;
 
-    if (fabsf(total) < FEQUAL_EPSILON) {
+    if (CMath::fequal_(total, 0.0f)) {
         return false;
     }
 
@@ -316,7 +316,7 @@ float CSimpleAnim::UpdateProgress(float elapsedSec) {
             this->m_progressWithDelay = 1.0f;
         }
 
-        if (fabsf(this->m_duration) < FEQUAL_EPSILON) {
+        if (CMath::fequal_(this->m_duration, 0.0f)) {
             this->m_progress = 1.0f;
         } else {
             this->m_frameElapsed += elapsedSec;
@@ -2637,8 +2637,8 @@ void CSimpleScaleAnim::ApplyInverse(float progress) {
     if (region) {
         float x = this->m_scaleChange.x * progress;
         float y = progress * this->m_scaleChange.y;
-        float inverseY = fabsf(y) >= FEQUAL_EPSILON ? 1.0f / y : 1.0f;
-        float inverseX = fabsf(x) >= FEQUAL_EPSILON ? 1.0f / x : 1.0f;
+        float inverseY = CMath::fnotequal_(y, 0.0f) ? 1.0f / y : 1.0f;
+        float inverseX = CMath::fnotequal_(x, 0.0f) ? 1.0f / x : 1.0f;
 
         C2Vector scale;
         scale.x = 1.0f - inverseX;

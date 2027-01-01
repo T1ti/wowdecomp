@@ -1,4 +1,5 @@
 #include "Engine/Source/Images/DxtEncode.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include <cfloat>
 #include <cmath>
 #include <cstring>
@@ -120,7 +121,7 @@ static bool FitEndpoints(const ColorBlock& block, const ColorChoice& choice, boo
 
     const float determinant = aa * bb - ab * ab;
 
-    if (fabsf(determinant) < 1e-4f) {
+    if (CMath::fequalz_(determinant, 0.0f, 1e-4f)) {
         return false;
     }
 

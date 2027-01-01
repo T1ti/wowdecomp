@@ -4023,7 +4023,7 @@ CAaSphere CM2Model::GetCurrentBoundingSphere() {
     spheres[1].c.z = (box.t.z + box.b.z) * 0.5f;
     spheres[1].r = 0.5f * CMath::sqrt_((box.t.x - box.b.x) * (box.t.x - box.b.x) + (box.t.z - box.b.z) * (box.t.z - box.b.z) + (box.t.y - box.b.y) * (box.t.y - box.b.y));
 
-    if (fabsf(spheres[0].r) >= FEQUAL_EPSILON) {
+    if (CMath::fnotequal_(spheres[0].r, 0.0f)) {
         return CAaSphere::BoundingAccurate(spheres, 2);
     }
 
@@ -6532,7 +6532,7 @@ int32_t CM2Model::ProcessCallbacks() {
                 M2Sequence* sequence = &data->sequences[sequenceIndex];
                 uint32_t duration;
 
-                if (fabsf(speed - 1.0f) >= FEQUAL_EPSILON) {
+                if (CMath::fnotequal_(speed, 1.0f)) {
                     duration = static_cast<uint32_t>(speed * sequence->duration);
                 } else {
                     duration = sequence->duration;

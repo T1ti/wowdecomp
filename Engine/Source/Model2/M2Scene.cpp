@@ -329,7 +329,7 @@ uint32_t CM2Scene::SphereTestModels(const C3Vector& start, const C3Vector& dir, 
         M2Data* data = model->m_shared->m_data;
         const M2Bounds* bounds = model->m_hitTestMode == CM2Model::HIT_TEST_COLLISION ? &data->collisionBounds : &data->sequences[model->m_bones->sequence.m_sequenceIndex].bounds;
 
-        if (fabsf(bounds->m_radius) < FEQUAL_EPSILON) {
+        if (CMath::fequal_(bounds->m_radius, 0.0f)) {
             continue;
         }
 
@@ -474,7 +474,7 @@ M2HitRec* CM2Scene::IntersectHitTestTriangles(const uint16_t* indices, const uin
         const C3Vector& v2 = this->m_hitVerts[indices[2] - vertexStart];
         float det = (v2.y - v0.y) * (v1.x - v0.x) - (v2.x - v0.x) * (v1.y - v0.y);
 
-        if (fabsf(det) < 0.0000099999997f) {
+        if (CMath::fequalz_(det, 0.0f, 0.0000099999997f)) {
             continue;
         }
 
@@ -2452,7 +2452,7 @@ void CM2SceneRender::SetBatchVertices(int32_t sharedVertices) {
 // VERIFY: 8bd7c1b0 auto
 // OFFSET: 0x0081F800
 int32_t CM2SceneRender::LightingColorsMatch(const CM2Lighting* a, const CM2Lighting* b) {
-    return fabsf(a->m_sunAmbient.x - b->m_sunAmbient.x) < ONE_OVER_255 && fabsf(a->m_sunAmbient.y - b->m_sunAmbient.y) < ONE_OVER_255 && fabsf(a->m_sunAmbient.z - b->m_sunAmbient.z) < ONE_OVER_255 && fabsf(a->m_sunDiffuse.x - b->m_sunDiffuse.x) < ONE_OVER_255 && fequalz(a->m_sunDiffuse.y, b->m_sunDiffuse.y, ONE_OVER_255) && fequalz(a->m_sunDiffuse.z, b->m_sunDiffuse.z, ONE_OVER_255);
+    return CMath::fequalz_(a->m_sunAmbient.x, b->m_sunAmbient.x, ONE_OVER_255) && CMath::fequalz_(a->m_sunAmbient.y, b->m_sunAmbient.y, ONE_OVER_255) && CMath::fequalz_(a->m_sunAmbient.z, b->m_sunAmbient.z, ONE_OVER_255) && CMath::fequalz_(a->m_sunDiffuse.x, b->m_sunDiffuse.x, ONE_OVER_255) && fequalz(a->m_sunDiffuse.y, b->m_sunDiffuse.y, ONE_OVER_255) && fequalz(a->m_sunDiffuse.z, b->m_sunDiffuse.z, ONE_OVER_255);
 }
 
 // VERIFY: 702a8f8e manual

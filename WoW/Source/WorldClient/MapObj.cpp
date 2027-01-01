@@ -1357,7 +1357,7 @@ bool CMapObj::VectorIntersect(C3Vector& start, C3Vector& end, uint32_t flags, ui
 
     float length = CMath::sqrt_(C3Vector::Dot(normal, normal));
 
-    if (fabs(length) < FEQUAL_EPSILON) {
+    if (CMath::fequal_(length, 0.0f)) {
         return hit;
     }
 

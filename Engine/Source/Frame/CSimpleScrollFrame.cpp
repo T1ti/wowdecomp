@@ -204,7 +204,7 @@ void CSimpleScrollFrame::SetScrollChild(CSimpleFrame* child) {
 // VERIFY: 502c3b17 auto
 // OFFSET: 0x0096B440
 void CSimpleScrollFrame::SetHorizontalScroll(float offset) {
-    if (fabsf(offset - this->m_scrollOffset.x) >= FEQUAL8_EPSILON) {
+    if (CMath::fnotequal8_(offset, this->m_scrollOffset.x)) {
         this->m_scrollOffset.x = offset;
         this->UpdateScrollChild();
         this->RunOnHorizontalScrollScript();
@@ -214,7 +214,7 @@ void CSimpleScrollFrame::SetHorizontalScroll(float offset) {
 // VERIFY: 698f3f61 auto
 // OFFSET: 0x0096B480
 void CSimpleScrollFrame::SetVerticalScroll(float offset) {
-    if (fabsf(offset - this->m_scrollOffset.y) >= FEQUAL8_EPSILON) {
+    if (CMath::fnotequal8_(offset, this->m_scrollOffset.y)) {
         this->m_scrollOffset.y = offset;
         this->UpdateScrollChild();
         this->RunOnVerticalScrollScript();

@@ -666,7 +666,7 @@ float DayNight::InterpTable(const C2Vector* table, uint32_t count, float t) {
 
     float range = table[index].x - table[prev].x;
 
-    if (fabs(range) < 0.001f) {
+    if (CMath::fequalz_(range, 0.0f, 0.001f)) {
         return table[prev].y;
     }
 
@@ -2303,7 +2303,7 @@ void DayNight::DNClouds::GenSphere(float radius) {
         float texRadius = 0.5f * (row * 0.090909094f);
         float z = radius * cos(theta) + zOffset;
         uint16_t rowStart = static_cast<uint16_t>(verts - this->m_verts.m_data);
-        bool top = CMath::fequal8_(theta, 0.0f);
+        bool top = fequal8(theta, 0.0f);
         float phi = 0.0f;
 
         for (uint32_t i = 0; ; ) {
@@ -2321,7 +2321,7 @@ void DayNight::DNClouds::GenSphere(float radius) {
             texCoords->y = cosPhi * texRadius + 0.5f;
             texCoords++;
 
-            if (top || CMath::fequal8_(theta, TWO_PI) || ++i >= 16) {
+            if (top || fequal8(theta, TWO_PI) || ++i >= 16) {
                 break;
             }
 
@@ -2329,8 +2329,8 @@ void DayNight::DNClouds::GenSphere(float radius) {
         }
 
         if (row) {
-            bool prevPole = CMath::fequal8_(prevTheta, 0.0f);
-            bool pole = CMath::fequal8_(theta, TWO_PI);
+            bool prevPole = fequal8(prevTheta, 0.0f);
+            bool pole = fequal8(theta, TWO_PI);
 
             for (uint32_t i = 0; i < 17; i++) {
                 *indices++ = (prevPole ? 0 : i & 0xF) + prevRowStart;
@@ -2366,7 +2366,7 @@ void DayNight::DNSky::GenSphere(float sphRadius) {
         float sinTheta = CMath::sin_(theta);
         float z = sphRadius * cosTheta + zOffset;
         uint16_t rowStart = static_cast<uint16_t>(verts - this->m_geoVerts.m_data);
-        bool top = CMath::fequal8_(theta, 0.0f);
+        bool top = fequal8(theta, 0.0f);
 
         for (int32_t i = 0; ; ) {
             float angle = i * 0.041666668f * TWO_PI;
@@ -2375,14 +2375,14 @@ void DayNight::DNSky::GenSphere(float sphRadius) {
             verts->z = z;
             verts++;
 
-            if (top || CMath::fequal8_(theta, PI) || ++i >= 24) {
+            if (top || fequal8(theta, PI) || ++i >= 24) {
                 break;
             }
         }
 
         if (row > 0) {
-            bool prevPole = CMath::fequal8_(prevTheta, 0.0f);
-            bool pole = CMath::fequal8_(theta, PI);
+            bool prevPole = fequal8(prevTheta, 0.0f);
+            bool pole = fequal8(theta, PI);
 
             for (uint32_t i = 0; i < 25; i++) {
                 *indices++ = (prevPole ? 0 : i % 24) + prevRowStart;

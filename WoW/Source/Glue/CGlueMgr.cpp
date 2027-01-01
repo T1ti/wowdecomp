@@ -39,6 +39,7 @@
 #include "Engine/Source/Storm/Source/SLock.h"
 #include "Engine/Source/Tempest/C3Vector.h"
 #include "Engine/Source/Tempest/C44Matrix.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "Engine/Source/Tempest/CRect.h"
 #include "WoW/Source/Client.h"
 #include "WoW/Source/DB/DBClient/DBClient.h"
@@ -677,7 +678,7 @@ void CGlueMgr::HandleDisplaySizeChanged(const CSizeEvent& event) {
         CLayoutFrame::ResizePending();
     }
 
-    if (fabs(CGlueMgr::m_aspect - aspect) < 0.01f) {
+    if (CMath::fequalz_(CGlueMgr::m_aspect, aspect, 0.01f)) {
         return;
     }
 

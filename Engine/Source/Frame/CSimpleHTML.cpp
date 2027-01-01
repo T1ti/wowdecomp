@@ -21,6 +21,7 @@
 #include "Engine/Source/Gxu/GxuFont.h"
 #include "Engine/Source/Services/TextBlock.h"
 #include "Engine/Source/Storm/H/storm.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "Engine/Source/Tempest/CRect.h"
 #include "Engine/Source/lua-5.1/src/lauxlib.h"
 #include "Engine/Source/Frame/Types.h"
@@ -76,7 +77,7 @@ void CSimpleHTML::SetHyperlinkFormat(const char* format) {
 void CSimpleHTML::OnFrameSizeChanged(const CRect& rect) {
     CSimpleFrame::OnFrameSizeChanged(rect);
 
-    if (!(fabsf((rect.maxX - rect.minX) - (this->m_rect.maxX - this->m_rect.minX)) < 0.0000099999997f) || !(fabsf((rect.maxY - rect.minY) - (this->m_rect.maxY - this->m_rect.minY)) < 0.0000099999997f)) {
+    if (CMath::fnotequalz_(rect.maxX - rect.minX, this->m_rect.maxX - this->m_rect.minX, 0.0000099999997f) || CMath::fnotequalz_(rect.maxY - rect.minY, this->m_rect.maxY - this->m_rect.minY, 0.0000099999997f)) {
         this->m_hyperlinksDirty = 1;
     }
 }

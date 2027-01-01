@@ -1413,7 +1413,7 @@ float CGGameObject_C_Type_TransportBase::UpdateCurrentVelocity(uint32_t elapsed,
 
     this->m_speed = speed;
 
-    if (direction && !(fabs(distance) < FEQUAL_EPSILON)) {
+    if (direction && CMath::fnotequal_(distance, 0.0f)) {
         float scale = 1.0f / distance;
         direction->x = dx * scale;
         direction->y = dy * scale;
@@ -5441,7 +5441,7 @@ void CGGameObject_C_Type_Transport::UpdateMovement(uint32_t time, uint32_t elaps
     float speed = this->UpdateCurrentVelocity(step, position, &direction);
 
     if (!this->m_passengers.IsEmpty()) {
-        if (fabs(speed) >= FEQUAL8_EPSILON) {
+        if (CMath::fnotequal8_(speed, 0.0f)) {
             if (this->m_objectId && !World::ObjectIsWMO(this->m_objectId)) {
                 C44Matrix& matrix = this->UpdateOwnerMatrix();
 

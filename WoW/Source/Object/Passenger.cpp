@@ -116,8 +116,8 @@ float CPassenger::GetRawFacingFromRotation() const {
     float x = 1.0f - (rotation.z * rotation.z + rotation.y * rotation.y) * 2.0f;
     float y = (rotation.w * rotation.z + rotation.y * rotation.x) * 2.0f;
 
-    if (FEQUAL_EPSILON <= fabsf(x)) {
-        if (fabsf(y) < FEQUAL_EPSILON) {
+    if (CMath::fnotequal_(x, 0.0f)) {
+        if (CMath::fequal_(y, 0.0f)) {
             return 0.0f < x ? 0.0f : PI;
         }
 

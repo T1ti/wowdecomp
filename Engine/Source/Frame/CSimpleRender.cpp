@@ -1314,7 +1314,7 @@ int32_t CSimpleFontString::SetFont(const char* fontName, float fontHeight, uint3
 void CSimpleFontString::SetTextHeight(float height) {
     STORM_ASSERT(height > 0);
 
-    if (fabsf(height - this->m_fontHeight) >= FEQUAL_EPSILON) {
+    if (CMath::fnotequal_(height, this->m_fontHeight)) {
         this->m_fontHeight = height;
         this->m_styleFlags &= ~TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_FIXED_SIZE;
         this->ClearString();
@@ -1688,7 +1688,7 @@ void CSimpleFontString::UpdateString() {
 void CSimpleFontString::OnFrameSizeChanged(const CRect& rect) {
     this->CLayoutFrame::OnFrameSizeChanged(rect);
 
-    if (this->m_string && fabsf((rect.maxX - rect.minX) - (this->m_rect.maxX - this->m_rect.minX)) < 0.00001f && fabsf((rect.maxY - rect.minY) - (this->m_rect.maxY - this->m_rect.minY)) < 0.00001f) {
+    if (this->m_string && CMath::fequalz_(rect.maxX - rect.minX, this->m_rect.maxX - this->m_rect.minX, 0.00001f) && CMath::fequalz_(rect.maxY - rect.minY, this->m_rect.maxY - this->m_rect.minY, 0.00001f)) {
         C3Vector position;
         position.x = this->m_justificationOffset.x * this->m_layoutScale + this->m_rect.minX;
         position.y = this->m_justificationOffset.y * this->m_layoutScale + this->m_rect.minY;
@@ -1741,7 +1741,7 @@ void CSimpleFontString::SetSpacing(float spacing) {
         spacing = 0.0f;
     }
 
-    if (fabsf(spacing - this->m_spacing) >= FEQUAL_EPSILON) {
+    if (CMath::fnotequal_(spacing, this->m_spacing)) {
         this->m_spacing = spacing;
         this->m_cachedHeight = 0.0f;
 

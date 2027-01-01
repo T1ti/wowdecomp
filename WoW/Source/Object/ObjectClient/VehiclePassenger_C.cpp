@@ -1763,7 +1763,7 @@ void CVehiclePassenger_C::ComputeEndValues(CGUnit_C* vehicle, VehicleSeatRec* se
         this->m_endTime = this->m_startTime - static_cast<int32_t>(-1000.0f * duration);
     }
 
-    if (std::fabs(this->m_arcGravity) < 0.0001f) {
+    if (CMath::fequalz_(this->m_arcGravity, 0.0f, 0.0001f)) {
         if (minArcHeight > 0.0f) {
             this->m_arcGravity = 0.1f;
         } else if (maxArcHeight < 0.0f) {

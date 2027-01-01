@@ -456,7 +456,7 @@ C44Matrix C44Matrix::AffineInverse() const {
 // VERIFY: 61be4e70 manual
 // OFFSET: 0x004C30A0
 C44Matrix C44Matrix::AffineInverse(float scale) const {
-    if (fabs(scale - 1.0f) < FEQUAL8_EPSILON) {
+    if (CMath::fequal8_(scale, 1.0f)) {
         return this->AffineInverse();
     }
 

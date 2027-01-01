@@ -1,6 +1,7 @@
 #include "Engine/Source/Os/TimeManager.h"
 #include "MathState.h"
 #include "Engine/Source/Storm/H/storm.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "WoW/Source/DB/DBClient/DBCacheInstances.h"
 #include "WoW/Source/DB/DBClient/DBClient.h"
 #include "WoW/Source/DB/Rec/SpellRadiusRec.h"
@@ -378,7 +379,7 @@ void CFormula::ExecuteFunction(uint32_t op, CFloatStack* stack) {
             break;
 
         case MATHOP_EQ:
-            result = fabsf(args[0] - args[1]) >= 0.0001f ? 0.0f : 1.0f;
+            result = CMath::fnotequalz_(args[0], args[1], 0.0001f) ? 0.0f : 1.0f;
             break;
 
         case MATHOP_COND:

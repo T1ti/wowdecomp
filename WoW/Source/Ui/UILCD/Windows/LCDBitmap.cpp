@@ -1,5 +1,6 @@
 #include "WoW/Source/Ui/UILCD/Windows/LCDBitmap.h"
 #include "Engine/Source/Storm/H/storm.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include <cmath>
 #include "WoW/Source/Ui/UILCD/Windows/LCDGfx.h"
 
@@ -62,7 +63,7 @@ void CLCDBitmap::OnDraw(CLCDGfxBase& gfx) {
 
     if (gfx.GetLCDScreen()->Format == LGLCD_BMP_FORMAT_160x43x1) {
         BitBlt(gfx.GetHDC(), 0, 0, this->m_sizeLogical.cx, this->m_sizeLogical.cy, compatibleDC, 0, 0, this->m_dwROP);
-    } else if (std::fabs(1.0f - this->m_fZoom) >= 0.001f) {
+    } else if (CMath::fnotequalz_(1.0f, this->m_fZoom, 0.001f)) {
         if (s_alphaBlend) {
             BLENDFUNCTION blend = { AC_SRC_OVER, 0, 0xFF, AC_SRC_ALPHA };
 

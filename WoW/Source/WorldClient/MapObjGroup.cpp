@@ -1724,7 +1724,7 @@ bool CMapObjGroup::VectorIntersectLiquid(const C3Segment& seg, float* t, uint32_
 
     if (deltaY < FEQUAL_EPSILON) {
         this->VectorIntersectLiquidSX(startPoint, endPoint, tileCount, tiles, sizeof(tiles));
-    } else if (fabs(deltaX) < FEQUAL_EPSILON) {
+    } else if (CMath::fequal_(deltaX, 0.0f)) {
         this->VectorIntersectLiquidSY(startPoint, endPoint, tileCount, tiles, sizeof(tiles));
     } else if (deltaY >= fabs(deltaX)) {
         this->VectorIntersectLiquidDY(startPoint, endPoint, tileCount, tiles, sizeof(tiles));

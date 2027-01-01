@@ -165,7 +165,7 @@ void CSimpleTop::MoveOrResizeFrame(const CMouseEvent& evt) {
 // VERIFY: a9f9f36d auto
 // OFFSET: 0x00493D70
 float CSimpleTop::RoundToPixelWidth(float ddcWidth) {
-    if (fabs(ddcWidth) < FEQUAL_EPSILON) {
+    if (CMath::fequal_(ddcWidth, 0.0f)) {
         return ddcWidth;
     }
 
@@ -174,7 +174,7 @@ float CSimpleTop::RoundToPixelWidth(float ddcWidth) {
 
     float windowWidth = windowRect.maxX - windowRect.minX;
 
-    if (fabs(windowWidth) < FEQUAL_EPSILON) {
+    if (CMath::fequal_(windowWidth, 0.0f)) {
         return ddcWidth;
     }
 
@@ -186,7 +186,7 @@ float CSimpleTop::RoundToPixelWidth(float ddcWidth) {
 // VERIFY: c3d69b78 auto
 // OFFSET: 0x00493E00
 float CSimpleTop::RoundToPixelHeight(float ddcHeight) {
-    if (fabs(ddcHeight) < FEQUAL_EPSILON) {
+    if (CMath::fequal_(ddcHeight, 0.0f)) {
         return ddcHeight;
     }
 
@@ -195,7 +195,7 @@ float CSimpleTop::RoundToPixelHeight(float ddcHeight) {
 
     float windowHeight = windowRect.maxY - windowRect.minY;
 
-    if (fabs(windowHeight) < FEQUAL_EPSILON) {
+    if (CMath::fequal_(windowHeight, 0.0f)) {
         return ddcHeight;
     }
 

@@ -17,6 +17,7 @@
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/lua-5.1/src/lauxlib.h"
 #include "Engine/Source/Frame/Types.h"
+#include "Engine/Source/Tempest/cmath.h"
 
 // STATIC: 0x00DCE4A8
 CDataAllocator CSimpleMessageScrollFrame::s_simpleMessageScrollHeap(sizeof(CSimpleMessageScrollFrame), 5);
@@ -188,7 +189,7 @@ void CSimpleMessageScrollFrame::UpdateNode(CSimpleMessageScrollFrameDisplayNode*
         node->string->SetText("", 1);
     }
 
-    if (fabs(node->string->GetStringHeight() - height) >= 0.001f) {
+    if (CMath::fnotequalz_(node->string->GetStringHeight(), height, 0.001f)) {
         node->string->Resize(1);
     }
 }
@@ -702,7 +703,7 @@ void CSimpleMessageScrollFrame::UpdateRect() {
     this->m_messageFrameArea.minY = this->m_messageFrameInset.minY * this->m_layoutScale + this->m_rect.minY;
     this->m_messageFrameArea.maxY = this->m_rect.maxY - this->m_messageFrameInset.maxY * this->m_layoutScale;
 
-    if (fabs(oldWidth - (this->m_messageFrameArea.maxX - this->m_messageFrameArea.minX)) >= 0.0000099999997f || fabs(oldHeight - (this->m_messageFrameArea.maxY - this->m_messageFrameArea.minY)) >= 0.0000099999997f) {
+    if (CMath::fnotequalz_(oldWidth, this->m_messageFrameArea.maxX - this->m_messageFrameArea.minX, 0.0000099999997f) || CMath::fnotequalz_(oldHeight, this->m_messageFrameArea.maxY - this->m_messageFrameArea.minY, 0.0000099999997f)) {
         float width = (this->m_messageFrameArea.maxX - this->m_messageFrameArea.minX) / this->m_layoutScale;
 
         for (uint32_t i = 0; i < this->m_displayNodes.Count(); i++) {

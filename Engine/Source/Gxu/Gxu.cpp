@@ -151,7 +151,7 @@ void GxuXformCalcFrustumCorners(const C44Matrix& view, const C44Matrix& proj, C3
     C44Matrix toWorld = invProj * invView;
     C4Vector v;
 
-    if (fabs(proj.d3 - 1.0f) >= FEQUAL_EPSILON) {
+    if (CMath::fnotequal_(proj.d3, 1.0f)) {
         float zMin = -proj.d2 / (proj.c2 + 1.0f);
         float zMax = -proj.d2 / (proj.c2 - 1.0f);
         STORM_ASSERT_FLOAT(CMath::finite_(zMin), zMin); // Names from the 12213 asserts.
@@ -278,7 +278,7 @@ int32_t GxuXformCalc3dScreenCoords(uint32_t count, const C3Vector* points, C3Vec
         v.w = 1.0f;
         C4Vector t = v * toScreen;
 
-        if (fabs(t.w - 0.0f) < 0.001f) {
+        if (CMath::fequalz_(t.w, 0.0f, 0.001f)) {
             return 0;
         }
 

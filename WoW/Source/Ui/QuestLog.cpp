@@ -2203,7 +2203,7 @@ bool CGQuestLog::IsPOIOnCurrentMap(const int32_t* point, int32_t mapId, int32_t 
         return false;
     }
 
-    return !outland && fabs(fabs(x * y)) >= 0.001f;
+    return !outland && CMath::fnotequalz_(fabs(x * y), 0.0f, 0.001f);
 }
 
 // VERIFY: 6344359d auto

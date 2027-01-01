@@ -119,7 +119,7 @@ static void ComputeXZAxesFromYAxis(C3Vector& axisX, const C3Vector& axisY, C3Vec
     axisX.x = axisY.y;
     axisX.z = 0.0f;
 
-    if (fabs(axisX.x) >= FEQUAL_EPSILON) {
+    if (CMath::fnotequal_(axisX.x, 0.0f)) {
         axisX.y = -axisY.x;
         float scale = 1.0f / CMath::sqrt_(axisX.y * axisX.y + axisX.x * axisX.x);
         axisX.x = axisX.x * scale;
@@ -369,7 +369,7 @@ void CLightning::PrecomputeBeamValues() {
 
     const SpellChainEffectsRec* chainEffects = this->mRec;
 
-    if (fabs(chainEffects->m_waveHeight) >= FEQUAL_EPSILON && !(chainEffects->m_flags & SpellChainEffectsRec::CHAIN_EFFECT_FLAGS::HELICAL_WAVE)) {
+    if (CMath::fnotequal_(chainEffects->m_waveHeight, 0.0f) && !(chainEffects->m_flags & SpellChainEffectsRec::CHAIN_EFFECT_FLAGS::HELICAL_WAVE)) {
         float c = CMath::cos_(this->mWaveAngle) * chainEffects->m_waveHeight;
         float cx = s_beamAxisZ.x * c;
         float cy = s_beamAxisZ.y * c;
@@ -382,7 +382,7 @@ void CLightning::PrecomputeBeamValues() {
 
     chainEffects = this->mRec;
 
-    if (fabs(chainEffects->m_arcHeight) >= FEQUAL_EPSILON) {
+    if (CMath::fnotequal_(chainEffects->m_arcHeight, 0.0f)) {
         float c = CMath::cos_(this->mArcAngle) * chainEffects->m_arcHeight;
         float cx = s_beamAxisZ.x * c;
         float cy = s_beamAxisZ.y * c;

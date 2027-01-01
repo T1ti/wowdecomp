@@ -424,7 +424,7 @@ void CM2Light::SetVisible(BOOL visible) {
 // VERIFY: 530853de manual
 // OFFSET: 0x00835750
 void CM2Lighting::SetupGxFog() {
-    if (fabs(this->m_fogScale) < FEQUAL_EPSILON) {
+    if (CMath::fequal_(this->m_fogScale, 0.0f)) {
         GxRsSet(GxRs_Fog, 0);
         return;
     }

@@ -775,7 +775,7 @@ void CSimpleFrame::NotifyDelayedLoad() {
 // VERIFY: 4b524082 auto
 // OFFSET: 0x0048F580
 bool CSimpleFrame::SetFrameScale(float scale, bool force) {
-    if ((!force && fabs(scale - this->m_frameScale) < FEQUAL_EPSILON) || scale == 0.0f) {
+    if ((!force && CMath::fequal_(scale, this->m_frameScale)) || scale == 0.0f) {
         return false;
     }
 
@@ -786,7 +786,7 @@ bool CSimpleFrame::SetFrameScale(float scale, bool force) {
 // VERIFY: 00115b9e auto
 // OFFSET: 0x0048F5D0
 bool CSimpleFrame::SetFrameDepth(float depth, bool force) {
-    if (!force && fabs(depth - this->m_depth) < FEQUAL_EPSILON) {
+    if (!force && CMath::fequal_(depth, this->m_depth)) {
         return false;
     }
 
@@ -960,7 +960,7 @@ void CSimpleFrame::OnFrameSizeChanged(const CRect& rect) {
     this->m_hitRect.minY = this->m_hitRectInsets.minY * this->m_layoutScale + this->m_rect.minY;
     this->m_hitRect.maxY = this->m_rect.maxY - this->m_hitRectInsets.maxY * this->m_layoutScale;
 
-    if (fabs(rect.maxX - rect.minX - (this->m_rect.maxX - this->m_rect.minX)) >= FEQUAL_EPSILON || fabs(rect.maxY - rect.minY - (this->m_rect.maxY - this->m_rect.minY)) >= FEQUAL_EPSILON) {
+    if (CMath::fnotequal_(rect.maxX - rect.minX, this->m_rect.maxX - this->m_rect.minX) || CMath::fnotequal_(rect.maxY - rect.minY, this->m_rect.maxY - this->m_rect.minY)) {
         if (this->m_backdropGenerator) {
             this->m_backdropGenerator->Generate(&this->m_rect);
         }
@@ -1805,7 +1805,7 @@ bool CSimpleFrame::UpdateScale(bool force) {
         scale *= this->m_parent->m_layoutScale;
     }
 
-    if ((!force && fabs(scale - this->m_layoutScale) < FEQUAL_EPSILON) || scale == 0.0f) {
+    if ((!force && CMath::fequal_(scale, this->m_layoutScale)) || scale == 0.0f) {
         return false;
     }
 
@@ -1846,7 +1846,7 @@ void CSimpleFrame::UpdateAlpha() {
 bool CSimpleFrame::UpdateDepth(bool force) {
     float depth = this->m_parentDepth + this->m_depth;
 
-    if (!force && fabs(depth - this->m_layoutDepth) < FEQUAL_EPSILON) {
+    if (!force && CMath::fequal_(depth, this->m_layoutDepth)) {
         return false;
     }
 
@@ -1859,7 +1859,7 @@ bool CSimpleFrame::UpdateDepth(bool force) {
     for (SIMPLEFRAMENODE* node = this->m_children.Head(); node; node = this->m_children.Next(node)) {
         CSimpleFrame* child = node->frame;
 
-        if (force || fabs(depth - child->m_parentDepth) >= FEQUAL_EPSILON) {
+        if (force || CMath::fnotequal_(depth, child->m_parentDepth)) {
             child->m_parentDepth = depth;
             child->UpdateDepth(force);
         }

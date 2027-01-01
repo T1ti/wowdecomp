@@ -620,14 +620,14 @@ void CMissile::UpdateImpactPos() {
         C3Vector delta(position.x - this->m_position.x, position.y - this->m_position.y, position.z - this->m_position.z);
         float length = CMath::sqrt_(C3Vector::Dot(delta, delta));
 
-        if (fabs(length) < FEQUAL_EPSILON) {
+        if (CMath::fequal_(length, 0.0f)) {
             return;
         }
 
         float inv = 1.0f / length;
         C3Vector dir(inv * delta.x, delta.y * inv, inv * delta.z);
 
-        if (fabs(fabs(dir.z) - 1.0f) < FEQUAL_EPSILON) {
+        if (CMath::fequal_(fabs(dir.z), 1.0f)) {
             return;
         }
 
@@ -1596,7 +1596,7 @@ void CMissile::ReachedTarget(CGUnit_C* target, const C3Vector* direction) {
     C3Vector dir = *direction;
     float length = CMath::sqrt_(C3Vector::Dot(dir, dir));
 
-    if (fabs(length) < FEQUAL_EPSILON) {
+    if (CMath::fequal_(length, 0.0f)) {
         dir = C3Vector(0.0f, 0.0f, 1.0f);
     } else {
         float inv = 1.0f / length;
@@ -1738,7 +1738,7 @@ void CMissile::CalcPosition(int32_t advance) {
 
     C3Vector dir = delta;
 
-    if (fabs(distance) < FEQUAL_EPSILON) {
+    if (CMath::fequal_(distance, 0.0f)) {
         dir = C3Vector(0.0f, 0.0f, 1.0f);
     } else {
         float inv = 1.0f / distance;

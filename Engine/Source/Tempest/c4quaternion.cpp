@@ -59,7 +59,7 @@ C4Quaternion::C4Quaternion(const C4QuaternionCompressed& compressed) {
 
     float length = this->z * this->z + this->x * this->x + this->y * this->y;
 
-    if (fabs(length - 1.0f) >= FEQUAL8_EPSILON) {
+    if (CMath::fnotequal8_(length, 1.0f)) {
         this->w = CMath::sqrt_(1.0f - length);
     } else {
         this->w = 0.0f;
@@ -98,7 +98,7 @@ C4Quaternion C4Quaternion::Slerp(float t, const C4Quaternion& a, const C4Quatern
 
     C4Quaternion result;
 
-    if (fabs(sine) < FEQUAL4_EPSILON) {
+    if (CMath::fequalz_(sine, 0.0f, FEQUAL4_EPSILON)) {
         result.x = a.x;
         result.y = a.y;
         result.z = a.z;
@@ -229,7 +229,7 @@ C4Quaternion C4Quaternion::Exp() const {
     float s = sin(angle);
     float c = cos(angle);
 
-    if (fabs(s) < FEQUAL4_EPSILON) {
+    if (CMath::fequalz_(s, 0.0f, FEQUAL4_EPSILON)) {
         return C4Quaternion(c, this->x, this->y, this->z);
     }
 

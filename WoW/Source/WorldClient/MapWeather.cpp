@@ -720,7 +720,7 @@ void Weather::Update() {
         this->m_grid->UpdateOriginCell(&CWorldScene::s_activeWorldView);
     }
 
-    bool changed = fabsf(this->m_intensity - this->m_targetIntensity) >= FEQUAL_EPSILON || fabsf(this->m_fogIntensity - this->m_targetFogIntensity) >= FEQUAL_EPSILON || fabsf(this->m_densityBlend - this->m_targetDensityBlend) >= FEQUAL_EPSILON;
+    bool changed = CMath::fnotequal_(this->m_intensity, this->m_targetIntensity) || CMath::fnotequal_(this->m_fogIntensity, this->m_targetFogIntensity) || CMath::fnotequal_(this->m_densityBlend, this->m_targetDensityBlend);
 
     if ((changed && !stormUpdated) || this->m_densityChanged) {
         this->SetStormIntensity(this->m_startIntensity, this->m_targetIntensity);
@@ -920,7 +920,7 @@ void Weather::UpdatePosDeltas() {
     this->m_transportVelocityY = transportSum.y * transportScale;
     this->m_transportVelocityZ = transportSum.z * transportScale;
 
-    if (fabs(playerVelocity.x) < FEQUAL_EPSILON && fabs(playerVelocity.y) < FEQUAL_EPSILON && fabs(playerVelocity.z) < FEQUAL_EPSILON && this->m_transportVelocityX * this->m_transportVelocityX + this->m_transportVelocityY * this->m_transportVelocityY + this->m_transportVelocityZ * this->m_transportVelocityZ <= 2.0f) {
+    if (CMath::fequal_(playerVelocity.x, 0.0f) && CMath::fequal_(playerVelocity.y, 0.0f) && CMath::fequal_(playerVelocity.z, 0.0f) && this->m_transportVelocityX * this->m_transportVelocityX + this->m_transportVelocityY * this->m_transportVelocityY + this->m_transportVelocityZ * this->m_transportVelocityZ <= 2.0f) {
         this->m_playerVelocityX = 0.0f;
         this->m_playerVelocityY = 0.0f;
         this->m_playerVelocityZ = 0.0f;
@@ -1022,7 +1022,7 @@ void __stdcall Rain::GetMotionBlurMatrix(C33Matrix* matrix) {
 
     float angle = tilt * s_maxWindTilt;
 
-    if (fabs(lengthSq) < 0.001f) {
+    if (CMath::fequalz_(lengthSq, 0.0f, 0.001f)) {
         return;
     }
 
@@ -1033,7 +1033,7 @@ void __stdcall Rain::GetMotionBlurMatrix(C33Matrix* matrix) {
     C3Vector axis(dirY - dirZ, dirZ - dirX, dirX * 0.0f - 0.0f * dirY);
     float axisSq = axis.SquaredMag();
 
-    if (fabs(axisSq) < 0.001f) {
+    if (CMath::fequalz_(axisSq, 0.0f, 0.001f)) {
         return;
     }
 
@@ -1047,7 +1047,7 @@ void __stdcall Rain::GetMotionBlurMatrix(C33Matrix* matrix) {
 // VERIFY: 1f283a72 manual
 // OFFSET: 0x00784270
 float Rain::GetWindTiltFactor() {
-    if (fabs(World::s_weather->m_playerVelocityZ * World::s_weather->m_playerVelocityZ + World::s_weather->m_playerVelocityY * World::s_weather->m_playerVelocityY + World::s_weather->m_playerVelocityX * World::s_weather->m_playerVelocityX) >= 0.001f) {
+    if (CMath::fnotequalz_(World::s_weather->m_playerVelocityZ * World::s_weather->m_playerVelocityZ + World::s_weather->m_playerVelocityY * World::s_weather->m_playerVelocityY + World::s_weather->m_playerVelocityX * World::s_weather->m_playerVelocityX, 0.0f, 0.001f)) {
         return 0.0f;
     }
 

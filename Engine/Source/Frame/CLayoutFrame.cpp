@@ -484,7 +484,7 @@ int32_t CLayoutFrame::OnFrameResize() {
 
     this->m_layoutFlags &= ~LayoutFlags::LAYOUT_RESIZE_STATE_MASK;
 
-    if ((this->m_layoutFlags & LayoutFlags::LAYOUT_RECT_VALID) && fabs(rect.minX - this->m_rect.minX) < 0.0000099999997f && fabs(rect.maxX - this->m_rect.maxX) < 0.0000099999997f && fequalz(rect.minY, this->m_rect.minY, 0.0000099999997f) && fequalz(rect.maxY, this->m_rect.maxY, 0.0000099999997f)) {
+    if ((this->m_layoutFlags & LayoutFlags::LAYOUT_RECT_VALID) && CMath::fequalz_(rect.minX, this->m_rect.minX, 0.0000099999997f) && CMath::fequalz_(rect.maxX, this->m_rect.maxX, 0.0000099999997f) && fequalz(rect.minY, this->m_rect.minY, 0.0000099999997f) && fequalz(rect.maxY, this->m_rect.maxY, 0.0000099999997f)) {
         return 1;
     }
 
@@ -728,7 +728,7 @@ bool CLayoutFrame::SetLayoutScale(float scale, bool force) {
         return false;
     }
 
-    if ((force || fabs(scale - this->m_layoutScale) >= FEQUAL_EPSILON) && scale > FLT_EPSILON) {
+    if ((force || CMath::fnotequal_(scale, this->m_layoutScale)) && scale > FLT_EPSILON) {
         this->m_layoutScale = scale;
         this->m_rect = { 0.0f, 0.0f, 0.0f, 0.0f };
         this->m_layoutFlags &= ~LayoutFlags::LAYOUT_RECT_VALID;
@@ -742,7 +742,7 @@ bool CLayoutFrame::SetLayoutScale(float scale, bool force) {
 // VERIFY: f0599e98 auto
 // OFFSET: 0x00489F20
 bool CLayoutFrame::SetLayoutDepth(float depth, bool force) {
-    if (!force && fabs(depth - this->m_layoutDepth) < FEQUAL_EPSILON) {
+    if (!force && CMath::fequal_(depth, this->m_layoutDepth)) {
         return false;
     }
 

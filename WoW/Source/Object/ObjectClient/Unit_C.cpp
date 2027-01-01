@@ -3397,8 +3397,8 @@ float CalculateFacingTo(const C3Vector* from, const C3Vector* to) {
     float dx = to->x - from->x;
     float dy = to->y - from->y;
 
-    if (FEQUAL_EPSILON <= fabsf(dx)) {
-        if (fabsf(dy) < FEQUAL_EPSILON) {
+    if (CMath::fnotequal_(dx, 0.0f)) {
+        if (CMath::fequal_(dy, 0.0f)) {
             return from->x <= to->x ? 0.0f : PI;
         }
 
@@ -8508,7 +8508,7 @@ void CGUnit_C::UpdateSelectionRadius() {
     float dx = box.t.x - box.b.x;
     float dy = box.t.y - box.b.y;
 
-    if (fabs(dx) < FEQUAL_EPSILON && fabs(dy) < FEQUAL_EPSILON) {
+    if (CMath::fequal_(dx, 0.0f) && CMath::fequal_(dy, 0.0f)) {
         this->m_selectionRadius = 1.2f;
         return;
     }
@@ -9122,7 +9122,7 @@ float __fastcall CGUnit_C::ComputeTrackingElevationAngle(const C3Vector& positio
     dy *= scale;
     dz *= scale;
 
-    if (fabs(dx) < 0.001f && fabs(dy) < 0.001f) {
+    if (CMath::fequalz_(dx, 0.0f, 0.001f) && CMath::fequalz_(dy, 0.0f, 0.001f)) {
         return target.z >= position.z ? -HALF_PI : HALF_PI;
     }
 
@@ -17957,7 +17957,7 @@ void CGUnit_C::DoPowerRegen(POWER_TYPE powerType, uint32_t elapsed) {
 
     float regen = this->GetPowerRegen(powerType, interrupted);
 
-    if (fabs(regen) < FEQUAL_EPSILON) {
+    if (CMath::fequal_(regen, 0.0f)) {
         return;
     }
 
@@ -21985,7 +21985,7 @@ void CGUnit_C::ComputeSmoothedSwimMatrix(C44Matrix* matrix, float elapsed, int32
 
     float pitchDelta = targetPitch - this->m_smoothSwimPitch;
 
-    if (fabs(pitchDelta) >= 0.01f) {
+    if (CMath::fnotequalz_(pitchDelta, 0.0f, 0.01f)) {
         if (pitchDelta > PI) {
             pitchDelta = pitchDelta - TWO_PI;
         } else if (pitchDelta < -PI) {
@@ -22881,7 +22881,7 @@ bool CGUnit_C::HandleTrackingPitch(float targetZ, float z, float pitch, float ma
     int32_t liquidType;
     int32_t liquidFlags;
 
-    if (z < targetZ && World::QueryObjectLiquid(this->m_worldObject, &liquidType, &targetZ, &liquidFlags) && targetZ > z && fabs(targetZ - z - this->m_movementData.m_collisionHeight * 0.75f) < 0.001f) {
+    if (z < targetZ && World::QueryObjectLiquid(this->m_worldObject, &liquidType, &targetZ, &liquidFlags) && targetZ > z && CMath::fequalz_(targetZ - z, this->m_movementData.m_collisionHeight * 0.75f, 0.001f)) {
         if (0.0f != this->GetPitch()) {
             this->TrackingStartPitch(time, 0.0f);
             this->TrackingSetPitch(time, 0.0f);
@@ -22894,7 +22894,7 @@ bool CGUnit_C::HandleTrackingPitch(float targetZ, float z, float pitch, float ma
 
     float current = this->m_movementData.GetPitch();
 
-    if (fabs(pitch - current) < 0.001f) {
+    if (CMath::fequalz_(pitch, current, 0.001f)) {
         return false;
     }
 
@@ -22953,7 +22953,7 @@ bool CGUnit_C::HandleTrackingFacing(float facing, float maxTurn, uint32_t time) 
 
     float delta = CMath::normalizeangle0to2pi_(facing - this->GetFacing());
 
-    if (fabs(delta) < 0.001f || fabs(delta - TWO_PI) < 0.001f) {
+    if (CMath::fequalz_(delta, 0.0f, 0.001f) || CMath::fequalz_(delta, TWO_PI, 0.001f)) {
         return false;
     }
 

@@ -269,13 +269,13 @@ void ClampInPlace(float& value, float min, float max) {
 
 // VERIFY: 6b3260e6 auto
 // OFFSET: 0x004C1CF0
-bool CMath::fequal8_(float a, float b) {
+bool fequal8(float a, float b) {
     return fabsf(a - b) < FEQUAL8_EPSILON;
 }
 
 // VERIFY: 5575931b manual
 // OFFSET: 0x006E9320
-bool CMath::fnotequal8_(float a, float b) {
+bool fnotequal8(float a, float b) {
     return !(fabsf(a - b) < FEQUAL8_EPSILON);
 }
 

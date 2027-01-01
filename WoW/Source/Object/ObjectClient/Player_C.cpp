@@ -11018,12 +11018,12 @@ int32_t CGPlayer_C::UpdateUnitCollisionBox(int32_t skipFitCheck, BOOL force) {
     float modelScale;
     float scale = this->GetScaledModelScale(displayInfo, modelData, &modelScale);
 
-    if (fabsf(modelData->m_collisionWidth) < FEQUAL8_EPSILON || fabsf(modelData->m_collisionHeight) < FEQUAL8_EPSILON) {
+    if (CMath::fequal8_(modelData->m_collisionWidth, 0.0f) || CMath::fequal8_(modelData->m_collisionHeight, 0.0f)) {
         SysMsgPrintf(SYSMSG_ERROR, SYSMSG_FILTER_MODELS, "NOCOLLISIONBOX|%s", modelData->m_ModelName);
         return 1;
     }
 
-    if (CMath::fequal8_(scale, 0.0f)) {
+    if (fequal8(scale, 0.0f)) {
         SysMsgPrintf(SYSMSG_ERROR, SYSMSG_FILTER_WORLD, "ZEROSCALEUNIT|%d|%s", this->m_obj->m_entryID, this->GetUnitName(nullptr, 1));
         return 1;
     }

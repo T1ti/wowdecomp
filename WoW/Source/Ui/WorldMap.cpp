@@ -256,7 +256,7 @@ void CGWorldMap::InitializeGame() {
             continue;
         }
 
-        if (!(fabsf(zone->m_locLeft) < FEQUAL_EPSILON) || !(fabsf(zone->m_locRight) < FEQUAL_EPSILON) || !(fabsf(zone->m_locTop) < FEQUAL_EPSILON) || !(fabsf(zone->m_locBottom) < FEQUAL_EPSILON)) {
+        if (CMath::fnotequal_(zone->m_locLeft, 0.0f) || CMath::fnotequal_(zone->m_locRight, 0.0f) || CMath::fnotequal_(zone->m_locTop, 0.0f) || CMath::fnotequal_(zone->m_locBottom, 0.0f)) {
             uint32_t c = 0;
 
             for (; c < CGWorldMap::m_continents.Count(); c++) {
@@ -285,7 +285,7 @@ void CGWorldMap::InitializeGame() {
                 continue;
             }
 
-            if (!(fabsf(zone->m_locLeft) < FEQUAL_EPSILON) || !(fabsf(zone->m_locRight) < FEQUAL_EPSILON) || !(fabsf(zone->m_locTop) < FEQUAL_EPSILON) || !(fabsf(zone->m_locBottom) < FEQUAL_EPSILON)) {
+            if (CMath::fnotequal_(zone->m_locLeft, 0.0f) || CMath::fnotequal_(zone->m_locRight, 0.0f) || CMath::fnotequal_(zone->m_locTop, 0.0f) || CMath::fnotequal_(zone->m_locBottom, 0.0f)) {
                 uint32_t c = 0;
 
                 for (; c < CGWorldMap::m_continents.Count(); c++) {
@@ -631,7 +631,7 @@ void CGWorldMap::SetMap(uint32_t continent, uint32_t zone, int32_t dungeonMap) {
         float y = 0.0f;
         CGWorldMap::GetPOIPosition(poi, &x, &y);
 
-        if (fabs(x) < FEQUAL_EPSILON && fabs(y) < FEQUAL_EPSILON) {
+        if (CMath::fequal_(x, 0.0f) && CMath::fequal_(y, 0.0f)) {
             continue;
         }
 
@@ -661,14 +661,14 @@ void CGWorldMap::SetMap(uint32_t continent, uint32_t zone, int32_t dungeonMap) {
 
     AreaPOIRec* gossip = MinimapGetGossipPoi();
 
-    if (gossip && (fabs(gossip->m_pos[0]) >= FEQUAL_EPSILON || fabs(gossip->m_pos[1]) >= FEQUAL_EPSILON)) {
+    if (gossip && (CMath::fnotequal_(gossip->m_pos[0], 0.0f) || CMath::fnotequal_(gossip->m_pos[1], 0.0f))) {
         float x = 0.0f;
         float y = 0.0f;
         C3Vector position = { gossip->m_pos[0], gossip->m_pos[1], 0.0f };
         bool outland = false;
         CGWorldMap::GetWorldPosition(position, gossip->m_continentID, &x, &y, &outland, false, 0);
 
-        if (!outland && (fabs(x) >= FEQUAL_EPSILON || fabs(y) >= FEQUAL_EPSILON)) {
+        if (!outland && (CMath::fnotequal_(x, 0.0f) || CMath::fnotequal_(y, 0.0f))) {
             if (CGWorldMap::m_landmarks.Count() <= CGWorldMap::m_numLandmarks) {
                 CGWorldMap::m_landmarks.SetCount(2 * CGWorldMap::m_landmarks.Count());
             }
@@ -798,7 +798,7 @@ void CGWorldMap::SetMapToCurrentZone(int32_t debug) {
 
         MapRec* map = g_mapDB.GetRecord(mapID);
 
-        if (map && (fabs(map->m_corpse[0]) >= FEQUAL_EPSILON || fabs(map->m_corpse[1]) >= FEQUAL_EPSILON)) {
+        if (map && (CMath::fnotequal_(map->m_corpse[0], 0.0f) || CMath::fnotequal_(map->m_corpse[1], 0.0f))) {
             CGWorldMap::TransformPosition(map->m_corpseMapID, map->m_corpse[0], map->m_corpse[1], &mapID, &mapX, &mapY, &dungeonMapID);
 
             for (uint32_t i = 0; i < CGWorldMap::m_continents.m_count; i++) {
@@ -857,7 +857,7 @@ void CGWorldMap::SetMapToCurrentZone(int32_t debug) {
             continue;
         }
 
-        if (fabs(area->m_locLeft) >= FEQUAL_EPSILON || fabs(area->m_locRight) >= FEQUAL_EPSILON || fabs(area->m_locTop) >= FEQUAL_EPSILON || fabs(area->m_locBottom) >= FEQUAL_EPSILON) {
+        if (CMath::fnotequal_(area->m_locLeft, 0.0f) || CMath::fnotequal_(area->m_locRight, 0.0f) || CMath::fnotequal_(area->m_locTop, 0.0f) || CMath::fnotequal_(area->m_locBottom, 0.0f)) {
             zone = i;
             break;
         }
@@ -1999,7 +1999,7 @@ static int32_t Script_UpdateMapHighlight(lua_State* L) {
         return 8;
     }
 
-    if (!area || (!CMath::fnotequal8_(area->m_locLeft, 0.0f) && !CMath::fnotequal8_(area->m_locRight, 0.0f) && !CMath::fnotequal8_(area->m_locTop, 0.0f) && !CMath::fnotequal8_(area->m_locBottom, 0.0f))) {
+    if (!area || (!fnotequal(area->m_locLeft, 0.0f) && !fnotequal(area->m_locRight, 0.0f) && !fnotequal(area->m_locTop, 0.0f) && !fnotequal(area->m_locBottom, 0.0f))) {
         lua_pushnil(L);
         lua_pushnil(L);
 

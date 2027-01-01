@@ -103,7 +103,7 @@ int32_t SpellUtils_ComputeMissileTrajectory(float pitch, const C3Vector* delta, 
     float s = sin(pitch);
     float horizontal = CMath::sqrt_(delta->y * delta->y + delta->x * delta->x);
 
-    if (fabs(c) < 0.0001f || fabs(horizontal) < 0.0001f || fabs(gravity) < 0.0001f) {
+    if (CMath::fequalz_(c, 0.0f, 0.0001f) || CMath::fequalz_(horizontal, 0.0f, 0.0001f) || CMath::fequalz_(gravity, 0.0f, 0.0001f)) {
         return 1;
     }
 

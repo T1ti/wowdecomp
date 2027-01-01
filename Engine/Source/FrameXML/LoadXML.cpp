@@ -18,6 +18,7 @@
 #include "Engine/Source/Tempest/CImVector.h"
 #include "Engine/Source/lua-5.1/src/lua.h"
 #include "Engine/Source/Frame/Types.h"
+#include "Engine/Source/Tempest/cmath.h"
 
 // STATIC: 0x00A43F38
 static const XMLENUMVALUE s_frameStrata[] = {
@@ -451,7 +452,7 @@ int32_t StringToBOOL(lua_State* L, int32_t index, int32_t defaultValue) {
 // OFFSET: 0x00815590
 const char* SmoothWeightsToString(float in, float out) {
     for (uint32_t i = 0; i < sizeof(s_smoothWeights) / sizeof(s_smoothWeights[0]); i++) {
-        if (fabs(in - s_smoothWeights[i].m_in) < 0.001f && fabs(out - s_smoothWeights[i].m_out) < 0.001f) {
+        if (CMath::fequalz_(in, s_smoothWeights[i].m_in, 0.001f) && CMath::fequalz_(out, s_smoothWeights[i].m_out, 0.001f)) {
             return s_smoothWeights[i].m_name;
         }
     }

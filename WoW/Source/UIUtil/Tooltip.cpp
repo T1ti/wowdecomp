@@ -1298,7 +1298,7 @@ void CGTooltip::SetOwner(CSimpleFrame* owner, TOOLTIP_ANCHORPOINT anchorType, fl
     this->SetFrameAlpha(255);
     this->m_fading = 0;
 
-    if (owner == this->m_owner && anchorType == this->m_anchorType && fabs(offsetX - this->m_offsetX) < FEQUAL_EPSILON && fabs(offsetY - this->m_offsetY) < FEQUAL_EPSILON) {
+    if (owner == this->m_owner && anchorType == this->m_anchorType && CMath::fequal_(offsetX, this->m_offsetX) && CMath::fequal_(offsetY, this->m_offsetY)) {
         return;
     }
 

@@ -1799,7 +1799,7 @@ void CSimpleEditBox::UpdateHighlightArea(CSimpleRegion* area, int32_t left, int3
     area->SetWidth(width);
     area->Resize(1);
 
-    if (static_cast<uint32_t>(left) >= static_cast<uint32_t>(right) || fabs(width) < FEQUAL_EPSILON) {
+    if (static_cast<uint32_t>(left) >= static_cast<uint32_t>(right) || CMath::fequal_(width, 0.0f)) {
         area->Hide();
     } else {
         area->m_shown = 1;

@@ -486,7 +486,7 @@ void CWorldOcclusion::UpdateBuffer(const C3Vector* points, int32_t count, uint32
 // VERIFY: a0f63ed4 manual
 // OFFSET: 0x0078FC40
 uint32_t CWorldOcclusion::QueryBuffer(const C3Vector& center, float radius, uint8_t flags) {
-    if (!(CWorld::enables & Enables::Enable_Culling) || fabs(radius) < FEQUAL_EPSILON || CWorldScene::camVec.z < -0.9f || CWorldScene::camVec.z > 0.9f) {
+    if (!(CWorld::enables & Enables::Enable_Culling) || CMath::fequal_(radius, 0.0f) || CWorldScene::camVec.z < -0.9f || CWorldScene::camVec.z > 0.9f) {
         return 0;
     }
 

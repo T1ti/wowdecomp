@@ -300,7 +300,7 @@ void CSimpleMessageFrame::UpdateRect() {
         uint32_t rows = static_cast<uint32_t>((this->m_messageFrameArea.maxY - this->m_messageFrameArea.minY) / lineHeight);
         this->m_rows = rows;
 
-        if (fabs(lineHeight * static_cast<float>(rows + 1) - (this->m_messageFrameArea.maxY - this->m_messageFrameArea.minY)) < FEQUAL_EPSILON) {
+        if (CMath::fequal_(lineHeight * static_cast<float>(rows + 1), this->m_messageFrameArea.maxY - this->m_messageFrameArea.minY)) {
             this->m_rows = rows + 1;
         }
     }

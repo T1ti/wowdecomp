@@ -354,7 +354,7 @@ void CParticleEmitter2::SetZsource(float zsource) {
 void CParticleEmitter2::SetFollowParams(float speed1, float scale1, float speed2, float scale2) {
     float speedDelta = speed2 - speed1;
 
-    if (fabs(speedDelta) < FEQUAL_EPSILON) {
+    if (CMath::fequal_(speedDelta, 0.0f)) {
         this->m_followSlope = 0.0f;
         this->m_followIntercept = 0.0f;
         return;
@@ -823,7 +823,7 @@ void CParticleEmitter2::RenderParticlesPrep(const C44Matrix* frameOfReference, c
 
     s_billboardXform = C33Matrix(s_particleXform);
 
-    if ((this->m_flags & CParticleEmitter2::RUNTIME_FLAGS::LOCAL_SPACE) && fabs(this->m_xformScale) >= FEQUAL_EPSILON) {
+    if ((this->m_flags & CParticleEmitter2::RUNTIME_FLAGS::LOCAL_SPACE) && CMath::fnotequal_(this->m_xformScale, 0.0f)) {
         s_billboardXform.Scale(1.0f / this->m_xformScale);
     }
 
@@ -1809,7 +1809,7 @@ void CParticleEmitter2::DetermineIfSimple() {
     }
 
     for (uint32_t i = 0; i < scaleTrack->m_values.count; i++) {
-        if (CMath::fnotequal8_(scaleTrack->m_values[i].x, scaleTrack->m_values[i].y)) {
+        if (fnotequal(scaleTrack->m_values[i].x, scaleTrack->m_values[i].y)) {
             return;
         }
     }
@@ -2412,7 +2412,7 @@ void CParticleEmitter2::Update(float deltaTime, const C44Matrix& transform, cons
         this->m_childEmitters[i]->UpdateXform(transform, viewPos, frameOfReference);
     }
 
-    if (fabs(deltaTime) < FEQUAL_EPSILON) {
+    if (CMath::fequal_(deltaTime, 0.0f)) {
         this->m_flags |= CParticleEmitter2::RUNTIME_FLAGS::UNKNOWN_00000100;
         return;
     }
@@ -2915,7 +2915,7 @@ void CSplineParticleEmitter::SetHeight(float height) {
         }
     }
 
-    if (fabs(end - this->m_end) >= FEQUAL_EPSILON) {
+    if (CMath::fnotequal_(end, this->m_end)) {
         this->m_end = end;
         this->m_emitAtEnd = 1;
         this->m_particle.emissionRate = end * this->m_requestedEmissionRate;

@@ -487,11 +487,11 @@ void CMovement_C::SetInterpolation(uint32_t time) {
         this->m_moveFlags2 |= MOVEFLAG2_INTERPOLATED_MOVEMENT;
     }
 
-    if (CMath::fnotequal8_(this->m_facing, next->facing)) {
+    if (fnotequal8(this->m_facing, next->facing)) {
         this->m_moveFlags2 |= MOVEFLAG2_INTERPOLATED_TURNING;
     }
 
-    if (this->IsSwimmingOrFlying() && CMath::fnotequal8_(this->m_pitch, next->pitch)) {
+    if (this->IsSwimmingOrFlying() && fnotequal8(this->m_pitch, next->pitch)) {
         this->m_moveFlags2 |= MOVEFLAG2_INTERPOLATED_PITCHING;
     }
 
@@ -1200,7 +1200,7 @@ void CMovement_C::OnChangeSeatsOnControlledVehicleLocal(uint32_t eventTime, WOWG
 void CMovement_C::SetCollisionBox(float width, float height, float scale, float referenceScale, BOOL force) {
     float stepUpScale = 1.0f;
 
-    if (!(fabs(referenceScale) < FEQUAL_EPSILON)) {
+    if (CMath::fnotequal_(referenceScale, 0.0f)) {
         stepUpScale = scale / referenceScale;
     }
 
@@ -1982,7 +1982,7 @@ void CMovement_C::RemoveFromMoversList(BOOL stopSpline) {
     if (this->m_flags & MOVEMENTFLAG_HOVER) {
         float height;
 
-        if (!this->GetCurrentHoverHeight(&height, nullptr, nullptr) || CMath::fnotequal8_(height, this->m_hoverHeight)) {
+        if (!this->GetCurrentHoverHeight(&height, nullptr, nullptr) || fnotequal8(height, this->m_hoverHeight)) {
             return;
         }
     }

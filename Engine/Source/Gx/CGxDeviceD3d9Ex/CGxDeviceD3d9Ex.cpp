@@ -771,7 +771,7 @@ void CGxDeviceD3d9Ex::XformSetProjection(const C44Matrix& matrix) {
 
     C44Matrix projNative = matrix;
 
-    if (!(fabs(projNative.c3 - 1.0f) < FEQUAL_EPSILON) && !(fabs(projNative.c3) < FEQUAL_EPSILON)) {
+    if (CMath::fnotequal_(projNative.c3, 1.0f) && CMath::fnotequal_(projNative.c3, 0.0f)) {
         projNative *= 1.0f / projNative.c3;
     }
 

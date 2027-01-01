@@ -966,11 +966,11 @@ void CGCamera::PickVehicleCamera() {
 int32_t CGCamera::SetDesiredFoVOffset(float offset, float delay, float scale, uint32_t time) {
     this->m_targetFov = UnwrapAngleToward(offset, this->m_targetFov, -PI, PI);
 
-    if ((this->m_state & STATE_FLAGS::STATE_SMOOTH_FOV) && fabsf(this->m_smoothFoV.m_target - offset) < 0.001f && fabsf(this->m_smoothFoV.m_param4 - delay) < 0.001f && fabsf(this->m_smoothFoV.m_param3 - scale) < 0.001f) {
+    if ((this->m_state & STATE_FLAGS::STATE_SMOOTH_FOV) && CMath::fequalz_(this->m_smoothFoV.m_target, offset, 0.001f) && CMath::fequalz_(this->m_smoothFoV.m_param4, delay, 0.001f) && CMath::fequalz_(this->m_smoothFoV.m_param3, scale, 0.001f)) {
         return 1;
     }
 
-    if (fabsf(this->m_targetFov - offset) < 0.001f) {
+    if (CMath::fequalz_(this->m_targetFov, offset, 0.001f)) {
         return 0;
     }
 
@@ -993,11 +993,11 @@ int32_t CGCamera::SetDesiredFoVOffset(float offset, float delay, float scale, ui
 int32_t CGCamera::SetDesiredGroundOffset(float offset, float delay, float scale, uint32_t time) {
     this->m_groundTilt = UnwrapAngleToward(offset, this->m_groundTilt, -PI, PI);
 
-    if ((this->m_state & STATE_FLAGS::STATE_SMOOTH_GROUND_TILT) && fabsf(this->m_smoothGroundTilt.m_target - offset) < 0.001f && fabsf(this->m_smoothGroundTilt.m_param4 - delay) < 0.001f && fabsf(this->m_smoothGroundTilt.m_param3 - scale) < 0.001f) {
+    if ((this->m_state & STATE_FLAGS::STATE_SMOOTH_GROUND_TILT) && CMath::fequalz_(this->m_smoothGroundTilt.m_target, offset, 0.001f) && CMath::fequalz_(this->m_smoothGroundTilt.m_param4, delay, 0.001f) && CMath::fequalz_(this->m_smoothGroundTilt.m_param3, scale, 0.001f)) {
         return 1;
     }
 
-    if (fabsf(this->m_groundTilt - offset) < 0.001f) {
+    if (CMath::fequalz_(this->m_groundTilt, offset, 0.001f)) {
         return 0;
     }
 
@@ -1204,11 +1204,11 @@ void CGCamera::SetupWorldProjection(const CRect& projectionRect) {
 // VERIFY: 9dd566d0 manual
 // OFFSET: 0x00601550
 int32_t CGCamera::SmoothSetFlyingMountHeight(float height, float delay, float scale, uint32_t time) {
-    if ((this->m_state & STATE_FLAGS::STATE_SMOOTH_FLYING_HEIGHT) && fabsf(this->m_smoothFlyingHeight.m_target - height) < 0.001f && fabsf(this->m_smoothFlyingHeight.m_param4 - delay) < 0.001f && fabsf(this->m_smoothFlyingHeight.m_param3 - scale) < 0.001f) {
+    if ((this->m_state & STATE_FLAGS::STATE_SMOOTH_FLYING_HEIGHT) && CMath::fequalz_(this->m_smoothFlyingHeight.m_target, height, 0.001f) && CMath::fequalz_(this->m_smoothFlyingHeight.m_param4, delay, 0.001f) && CMath::fequalz_(this->m_smoothFlyingHeight.m_param3, scale, 0.001f)) {
         return 1;
     }
 
-    if (fabsf(this->m_flyingMountHeight - height) < 0.001f) {
+    if (CMath::fequalz_(this->m_flyingMountHeight, height, 0.001f)) {
         return 0;
     }
 
@@ -1223,11 +1223,11 @@ int32_t CGCamera::SmoothSetFlyingMountHeight(float height, float delay, float sc
 // VERIFY: d9ad0d06 manual
 // OFFSET: 0x00603230
 int32_t CGCamera::SmoothSetHeight(float height, float delay, float scale, uint32_t time) {
-    if ((this->m_state & STATE_FLAGS::STATE_SMOOTH_HEIGHT) && fabsf(this->m_smoothHeight.m_target - height) < 0.001f && fabsf(this->m_smoothHeight.m_param4 - delay) < 0.001f && fabsf(this->m_smoothHeight.m_param3 - scale) < 0.001f) {
+    if ((this->m_state & STATE_FLAGS::STATE_SMOOTH_HEIGHT) && CMath::fequalz_(this->m_smoothHeight.m_target, height, 0.001f) && CMath::fequalz_(this->m_smoothHeight.m_param4, delay, 0.001f) && CMath::fequalz_(this->m_smoothHeight.m_param3, scale, 0.001f)) {
         return 1;
     }
 
-    if (fabsf(this->m_height - height) < 0.001f) {
+    if (CMath::fequalz_(this->m_height, height, 0.001f)) {
         return 0;
     }
 
@@ -1271,7 +1271,7 @@ float CGCamera::SmoothTargetFacing(float facing, int32_t moved) {
 // VERIFY: d70414b5 auto
 // OFFSET: 0x005FEBF0
 int32_t CGCamera::StartSmoothFlyingMountHeight(float height, float rate, uint32_t startTime) {
-    if (fabsf(this->m_flyingMountHeight - height) < 0.001f) {
+    if (CMath::fequalz_(this->m_flyingMountHeight, height, 0.001f)) {
         return 0;
     }
 
@@ -1289,7 +1289,7 @@ int32_t CGCamera::StartSmoothFlyingMountHeight(float height, float rate, uint32_
 int32_t CGCamera::StartSmoothFoV(float offset, float rate, uint32_t startTime) {
     this->m_targetFov = UnwrapAngleToward(offset, this->m_targetFov, -PI, PI);
 
-    if (fabsf(this->m_targetFov - offset) < 0.001f && !(this->m_state & STATE_FLAGS::STATE_TELESCOPE_TRANSITION_MASK)) {
+    if (CMath::fequalz_(this->m_targetFov, offset, 0.001f) && !(this->m_state & STATE_FLAGS::STATE_TELESCOPE_TRANSITION_MASK)) {
         return 0;
     }
 
@@ -1307,7 +1307,7 @@ int32_t CGCamera::StartSmoothFoV(float offset, float rate, uint32_t startTime) {
 int32_t CGCamera::StartSmoothGroundTilt(float offset, float rate, uint32_t startTime) {
     this->m_groundTilt = UnwrapAngleToward(offset, this->m_groundTilt, -PI, PI);
 
-    if (fabsf(this->m_groundTilt - offset) < 0.001f) {
+    if (CMath::fequalz_(this->m_groundTilt, offset, 0.001f)) {
         return 0;
     }
 
@@ -1323,7 +1323,7 @@ int32_t CGCamera::StartSmoothGroundTilt(float offset, float rate, uint32_t start
 // VERIFY: b02bcfd3 auto
 // OFFSET: 0x006010E0
 int32_t CGCamera::StartSmoothHeight(float height, float rate, uint32_t startTime) {
-    if (fabsf(this->m_height - height) < 0.001f) {
+    if (CMath::fequalz_(this->m_height, height, 0.001f)) {
         return 0;
     }
 
@@ -1684,7 +1684,7 @@ C3Vector CGCamera::GetCameraPosition(const C3Vector& target, float distance, con
     position.y -= forward.y * distance;
     position.z -= forward.z * distance;
 
-    if (distance > 0.0f && fabsf(this->m_flyingMountHeight) >= FEQUAL_EPSILON) {
+    if (distance > 0.0f && CMath::fnotequal_(this->m_flyingMountHeight, 0.0f)) {
         float scale = this->m_collideExtent * this->m_flyingMountHeight * distance;
         float maxDistance = this->m_distance >= this->m_smoothDistance.m_target ? this->m_distance : this->m_smoothDistance.m_target;
 
@@ -1713,7 +1713,7 @@ BOOL CGCamera::HasModelCamera() {
 // VERIFY: 0bbc9b0f manual
 // OFFSET: 0x005FFE50
 BOOL CGCamera::HasTargetOffset() {
-    if (fabsf(this->m_bobOffset.z + this->m_bobOffset.y + this->m_bobOffset.x) < 0.001f) {
+    if (CMath::fequalz_(this->m_bobOffset.z + this->m_bobOffset.y + this->m_bobOffset.x, 0.0f, 0.001f)) {
         return 0;
     }
 
@@ -1774,7 +1774,7 @@ BOOL CGCamera::IsViewDefault(uint32_t view) {
             value *= DEG_TO_RAD;
         }
 
-        if (!(fabsf(this->m_views[view].Component(i) - value) < 0.001f)) {
+        if (CMath::fnotequalz_(this->m_views[view].Component(i), value, 0.001f)) {
             return 0;
         }
     }
@@ -1872,11 +1872,11 @@ void CGCamera::SaveViewToCVars(uint32_t view, float distance, float pitch, float
 int32_t CGCamera::SetDesiredPitchAngle(float pitch, float delay, float scale, uint32_t time) {
     this->m_pitch = UnwrapAngleToward(pitch, this->m_pitch, -PI, PI);
 
-    if ((this->m_state & STATE_FLAGS::STATE_SMOOTH_PITCH) && fabsf(this->m_smoothPitch.m_target - pitch) < 0.001f && fabsf(this->m_smoothPitch.m_param4 - delay) < 0.001f && fabsf(this->m_smoothPitch.m_param3 - scale) < 0.001f) {
+    if ((this->m_state & STATE_FLAGS::STATE_SMOOTH_PITCH) && CMath::fequalz_(this->m_smoothPitch.m_target, pitch, 0.001f) && CMath::fequalz_(this->m_smoothPitch.m_param4, delay, 0.001f) && CMath::fequalz_(this->m_smoothPitch.m_param3, scale, 0.001f)) {
         return 1;
     }
 
-    if (fabsf(this->m_pitch - pitch) < 0.001f) {
+    if (CMath::fequalz_(this->m_pitch, pitch, 0.001f)) {
         return 0;
     }
 
@@ -1893,11 +1893,11 @@ int32_t CGCamera::SetDesiredPitchAngle(float pitch, float delay, float scale, ui
 int32_t CGCamera::SetDesiredTargetOffset(float offset, float delay, float scale, uint32_t time) {
     this->m_targetOffset = UnwrapAngleToward(offset, this->m_targetOffset, -PI, PI);
 
-    if ((this->m_state & STATE_FLAGS::STATE_SMOOTH_TARGET_OFFSET) && fabsf(this->m_smoothTargetOffset.m_target - offset) < 0.001f && fabsf(this->m_smoothTargetOffset.m_param4 - delay) < 0.001f && fabsf(this->m_smoothTargetOffset.m_param3 - scale) < 0.001f) {
+    if ((this->m_state & STATE_FLAGS::STATE_SMOOTH_TARGET_OFFSET) && CMath::fequalz_(this->m_smoothTargetOffset.m_target, offset, 0.001f) && CMath::fequalz_(this->m_smoothTargetOffset.m_param4, delay, 0.001f) && CMath::fequalz_(this->m_smoothTargetOffset.m_param3, scale, 0.001f)) {
         return 1;
     }
 
-    if (fabsf(this->m_targetOffset - offset) < 0.001f) {
+    if (CMath::fequalz_(this->m_targetOffset, offset, 0.001f)) {
         return 0;
     }
 
@@ -1942,11 +1942,11 @@ void CGCamera::SetDesiredVehicleYawOffset(float offset, uint32_t startTime, uint
 int32_t CGCamera::SetDesiredYawAngle(float yaw, float delay, float scale, uint32_t time) {
     this->m_yaw = UnwrapAngleToward(yaw, this->m_yaw, -PI, PI);
 
-    if ((this->m_state & STATE_FLAGS::STATE_SMOOTH_YAW) && fabsf(this->m_smoothYaw.m_target - yaw) < 0.001f && fabsf(this->m_smoothYaw.m_param4 - delay) < 0.001f && fabsf(this->m_smoothYaw.m_param3 - scale) < 0.001f) {
+    if ((this->m_state & STATE_FLAGS::STATE_SMOOTH_YAW) && CMath::fequalz_(this->m_smoothYaw.m_target, yaw, 0.001f) && CMath::fequalz_(this->m_smoothYaw.m_param4, delay, 0.001f) && CMath::fequalz_(this->m_smoothYaw.m_param3, scale, 0.001f)) {
         return 1;
     }
 
-    if (fabsf(this->m_yaw - yaw) < 0.001f) {
+    if (CMath::fequalz_(this->m_yaw, yaw, 0.001f)) {
         return 0;
     }
 
@@ -2051,7 +2051,7 @@ void CGCamera::SetVehicleZoomEnabled(BOOL enabled, float duration, int32_t anima
         distance = distance < MIN_CAMERA_DIST ? MIN_CAMERA_DIST : (distance >= MAX_CAMERA_DIST ? MAX_CAMERA_DIST : distance);
     }
 
-    if (animate && fabsf(distance - this->m_distance) >= 0.001f) {
+    if (animate && CMath::fnotequalz_(distance, this->m_distance, 0.001f)) {
         if (distance <= this->m_distance) {
             this->ZoomIn(this->m_distance - distance, OsGetAsyncTimeMs(), duration);
         } else {
@@ -2073,11 +2073,11 @@ BOOL CGCamera::ShouldSmoothPitch(float minPitch, float maxPitch) {
 // VERIFY: d2778348 manual
 // OFFSET: 0x00600E00
 int32_t CGCamera::SmoothSetDistance(float distance, float delay, float scale, uint32_t time) {
-    if ((this->m_state & STATE_FLAGS::STATE_SMOOTH_DISTANCE) && fabsf(this->m_smoothDistance.m_target - distance) < 0.001f && fabsf(this->m_smoothDistance.m_param4 - delay) < 0.001f && fabsf(this->m_smoothDistance.m_param3 - scale) < 0.001f) {
+    if ((this->m_state & STATE_FLAGS::STATE_SMOOTH_DISTANCE) && CMath::fequalz_(this->m_smoothDistance.m_target, distance, 0.001f) && CMath::fequalz_(this->m_smoothDistance.m_param4, delay, 0.001f) && CMath::fequalz_(this->m_smoothDistance.m_param3, scale, 0.001f)) {
         return 1;
     }
 
-    if (fabsf(this->m_distance - distance) < 0.001f) {
+    if (CMath::fequalz_(this->m_distance, distance, 0.001f)) {
         return 0;
     }
 
@@ -2112,7 +2112,7 @@ void CGCamera::StartMotion(CGCameraMotion move, uint32_t time, uint32_t duration
 // VERIFY: f3b61fd8 auto
 // OFFSET: 0x005FE950
 int32_t CGCamera::StartSmoothDistance(float distance, float rate, uint32_t startTime) {
-    if (fabsf(this->m_distance - distance) < 0.001f) {
+    if (CMath::fequalz_(this->m_distance, distance, 0.001f)) {
         return 0;
     }
 
@@ -2130,7 +2130,7 @@ int32_t CGCamera::StartSmoothDistance(float distance, float rate, uint32_t start
 int32_t CGCamera::StartSmoothPitch(float pitch, float rate, uint32_t startTime) {
     this->m_pitch = UnwrapAngleToward(pitch, this->m_pitch, -PI, PI);
 
-    if (fabsf(this->m_pitch - pitch) < 0.001f) {
+    if (CMath::fequalz_(this->m_pitch, pitch, 0.001f)) {
         return 0;
     }
 
@@ -2148,7 +2148,7 @@ int32_t CGCamera::StartSmoothPitch(float pitch, float rate, uint32_t startTime) 
 int32_t CGCamera::StartSmoothTargetOffset(float offset, float rate, uint32_t startTime) {
     this->m_targetOffset = UnwrapAngleToward(offset, this->m_targetOffset, -PI, PI);
 
-    if (fabsf(this->m_targetOffset - offset) < 0.001f) {
+    if (CMath::fequalz_(this->m_targetOffset, offset, 0.001f)) {
         return 0;
     }
 
@@ -2166,7 +2166,7 @@ int32_t CGCamera::StartSmoothTargetOffset(float offset, float rate, uint32_t sta
 int32_t CGCamera::StartSmoothYaw(float yaw, float rate, uint32_t startTime) {
     this->m_yaw = UnwrapAngleToward(yaw, this->m_yaw, -PI, PI);
 
-    if (fabsf(this->m_yaw - yaw) < 0.001f) {
+    if (CMath::fequalz_(this->m_yaw, yaw, 0.001f)) {
         return 0;
     }
 
@@ -2325,7 +2325,7 @@ void CGCamera::ZoomToDistance(float distance, uint32_t time, float duration, int
         return;
     }
 
-    if (fabsf(distance - this->m_distance) < 0.001f) {
+    if (CMath::fequalz_(distance, this->m_distance, 0.001f)) {
         return;
     }
 
@@ -2554,7 +2554,7 @@ void CGCamera::CalcTargetCamera(CGObject_C* target, uint32_t time) {
         this->m_facing.RotateAroundY(-this->m_vehiclePitchOffset);
     }
 
-    if (fabsf(this->m_targetOffset) >= 0.001f) {
+    if (CMath::fnotequalz_(this->m_targetOffset, 0.0f, 0.001f)) {
         this->m_facing.RotateAroundY(this->m_targetOffset);
     }
 
@@ -2620,7 +2620,7 @@ void CGCamera::CalcTargetCamera(CGObject_C* target, uint32_t time) {
         if (cameraDist < this->m_height && this->m_pitch < fadeAngle) {
             float scale = (-HALF_PI - this->m_pitch) * -2.604353f;
 
-            if (fabsf(scale) >= FEQUAL_EPSILON) {
+            if (CMath::fnotequal_(scale, 0.0f)) {
                 fadeStart = fadeStart / (scale * scale);
             }
         }
@@ -2761,7 +2761,7 @@ void CGCamera::UpdateFreeLookFacing(float x, float y, float* pitchOut) {
     uint32_t state = this->m_state;
     int32_t adjust = 0;
 
-    if (!(state & STATE_FLAGS::STATE_SMOOTH_TARGET_OFFSET) && std::fabs(this->m_targetOffset) >= 0.001f) {
+    if (!(state & STATE_FLAGS::STATE_SMOOTH_TARGET_OFFSET) && CMath::fnotequalz_(this->m_targetOffset, 0.0f, 0.001f)) {
         adjust = 1;
     }
 
@@ -2771,7 +2771,7 @@ void CGCamera::UpdateFreeLookFacing(float x, float y, float* pitchOut) {
         }
 
         if (pitchDelta > 0.0f) {
-            int32_t nearZero = std::fabs(this->m_targetOffset) < FEQUAL_EPSILON;
+            int32_t nearZero = CMath::fequal_(this->m_targetOffset, 0.0f);
 
             if (this->m_targetOffset < 0.0f && pitchSign * pitchDelta + this->m_targetOffset > 0.0f) {
                 pitchDelta = pitchDelta + this->m_targetOffset;
@@ -3276,7 +3276,7 @@ void CGCamera::UpdateTrackingState(int32_t tracking) {
 // VERIFY: 3634e85f manual
 // OFFSET: 0x00602600
 BOOL CGCamera::CanSmoothTarget() {
-    if (fabs(this->m_targetOffset) < 0.001f) {
+    if (CMath::fequalz_(this->m_targetOffset, 0.0f, 0.001f)) {
         return 0;
     }
 
@@ -3704,7 +3704,7 @@ uint32_t CGCamera::CollideCameraWithWorld(const C3Vector& target, float& distanc
             height = hitDistance * height;
         }
 
-        if (std::fabs(probe - height) >= FEQUAL_EPSILON) {
+        if (CMath::fnotequal_(probe, height)) {
             height = height - 0.11111111f;
 
             if (height <= 0.11111111f) {
@@ -3742,7 +3742,7 @@ uint32_t CGCamera::CollideCameraWithWorld(const C3Vector& target, float& distanc
         C3Vector forward = this->Forward();
         C3Vector end = C3Vector(base.x - forward.x * distance, base.y - forward.y * distance, base.z - forward.z * distance);
 
-        if (std::fabs(this->m_flyingMountHeight) >= FEQUAL_EPSILON) {
+        if (CMath::fnotequal_(this->m_flyingMountHeight, 0.0f)) {
             float lift = this->m_flyingMountHeight;
             C3Vector up = this->Up();
             end.x = up.x * lift * extent + end.x;
@@ -4125,7 +4125,7 @@ void CGCamera::SetTelescope(int32_t telescope) {
             this->SetView(this->m_prevViewIndex, VIEW_BLEND_INSTANT, VIEW_TRANSITION_TELESCOPE_LEAVE);
             this->StartSmoothDistance(this->m_preTelescopeDistance, 0.5f, time);
 
-            if (fabsf(this->m_telescopePitchOffset) >= FEQUAL_EPSILON) {
+            if (CMath::fnotequal_(this->m_telescopePitchOffset, 0.0f)) {
                 this->StartSmoothTargetOffset(offset - this->m_telescopePitchOffset, 0.5f, time);
                 this->m_telescopePitchOffset = 0.0f;
             }
@@ -4140,7 +4140,7 @@ void CGCamera::SetTelescope(int32_t telescope) {
     this->StartSmoothFoV(telescope * DEG_TO_RAD - this->m_fov, 0.5f, time);
     this->StartSmoothDistance(0.0f, 0.5f, time);
 
-    if (fabsf(this->m_targetOffset) < FEQUAL_EPSILON) {
+    if (CMath::fequal_(this->m_targetOffset, 0.0f)) {
         return;
     }
 

@@ -55,6 +55,7 @@ class CMath {
     static bool fequal_(float a, float b);
     static bool fequalz_(float a, float b, float z);
     static bool fnotequal_(float a, float b);
+    static bool fnotequalz_(float a, float b, float z); // name inferred, after fnotequalz
     static float normalizeAnglePi(float angle);
     static float normalizeAngleNegPiToPi_(float angle);
     static float normalizeangle0to2pi_(float angle);
@@ -125,6 +126,8 @@ uint32_t CeilToInt64(float r);
 int32_t FloatToInt64(float value);
 void ClampInPlace(float& value, float min, float max);
 bool fnotequal(float a, float b);
+bool fequal8(float a, float b); // name inferred, after fequal
+bool fnotequal8(float a, float b); // name inferred, after fnotequal
 int32_t IsNaN(double value);
 
 // VERIFY: 7fd316a4 auto
@@ -143,19 +146,35 @@ inline int32_t Clamp(int32_t value, int32_t min, int32_t max) {
     return value;
 }
 
-// INLINED
+// INLINED: the comparisons below, for the callers 3.3.5a inlines them into; the free functions are the copies it
+// calls. The not-equal ones are true for a NaN.
 inline bool CMath::fequal_(float a, float b) {
-    return ::fequal(a, b);
+    return fabsf(a - b) < FEQUAL_EPSILON;
 }
 
 // INLINED
 inline bool CMath::fequalz_(float a, float b, float z) {
-    return ::fequalz(a, b, z) != 0;
+    return fabsf(a - b) < z;
 }
 
 // INLINED
 inline bool CMath::fnotequal_(float a, float b) {
-    return ::fnotequal(a, b);
+    return !(fabsf(a - b) < FEQUAL_EPSILON);
+}
+
+// INLINED
+inline bool CMath::fnotequalz_(float a, float b, float z) {
+    return !(fabsf(a - b) < z);
+}
+
+// INLINED
+inline bool CMath::fequal8_(float a, float b) {
+    return fabsf(a - b) < FEQUAL8_EPSILON;
+}
+
+// INLINED
+inline bool CMath::fnotequal8_(float a, float b) {
+    return !(fabsf(a - b) < FEQUAL8_EPSILON);
 }
 
 // VERIFY: 03d90c2d auto

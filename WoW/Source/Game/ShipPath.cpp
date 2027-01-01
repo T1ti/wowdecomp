@@ -499,7 +499,7 @@ void ShipPath::GetRollAndPitch(uint32_t time, float speed, float turn, C3Vector*
         damp = scale * ((1.0f - physics->m_speedDamp) * scale) + physics->m_speedDamp;
     }
 
-    if (fabsf(physics->m_waveTimeScale) >= FEQUAL_EPSILON) {
+    if (CMath::fnotequal_(physics->m_waveTimeScale, 0.0f)) {
         uint32_t period = static_cast<uint32_t>(6283.1855f / physics->m_waveTimeScale);
         position->z = sinf(static_cast<float>(time % period) * TWO_PI / static_cast<float>(period)) * physics->m_waveAmp * damp + position->z;
     }
@@ -514,14 +514,14 @@ void ShipPath::GetRollAndPitch(uint32_t time, float speed, float turn, C3Vector*
 
     float bank = bankTurn * (physics->m_maxBank / physics->m_maxBankTurnSpeed);
 
-    if (fabsf(physics->m_rollTimeScale) < FEQUAL_EPSILON) {
+    if (CMath::fequal_(physics->m_rollTimeScale, 0.0f)) {
         *roll = 0.0f;
     } else {
         uint32_t period = static_cast<uint32_t>(6283.1855f / physics->m_rollTimeScale);
         *roll = (bank + sinf(static_cast<float>(time % period) * TWO_PI / static_cast<float>(period) + 0.5f) * physics->m_rollAmp) * damp;
     }
 
-    if (fabsf(physics->m_pitchTimeScale) < FEQUAL_EPSILON) {
+    if (CMath::fequal_(physics->m_pitchTimeScale, 0.0f)) {
         *pitch = 0.0f;
     } else {
         uint32_t period = static_cast<uint32_t>(6283.1855f / physics->m_pitchTimeScale);

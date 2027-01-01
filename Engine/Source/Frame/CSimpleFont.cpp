@@ -263,7 +263,7 @@ void CSimpleFont::LoadXML(XMLNode* node, CStatus* status) {
         float spacing = SStrToFloat(spacingAttr);
         float ddcSpacing = UIToDDCWidth(spacing);
 
-        if (fabsf(ddcSpacing - this->m_spacing) >= FEQUAL_EPSILON || !(this->m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_SPACING_PRESENT)) {
+        if (CMath::fnotequal_(ddcSpacing, this->m_spacing) || !(this->m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_SPACING_PRESENT)) {
             this->m_flags |= FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_SPACING_PRESENT | FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_SPACING_UPDATE;
             this->m_spacing = ddcSpacing;
         }

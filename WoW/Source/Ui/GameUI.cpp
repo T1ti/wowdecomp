@@ -2254,7 +2254,7 @@ void CGGameUI::ScaleToScreenSize(int32_t width, int32_t height, BOOL force) {
         FrameScript_SignalEvent(SCRIPT_EVENT_UPDATE_FLOATING_CHAT_WINDOWS, nullptr);
     }
 
-    if (fabs(CGGameUI::m_aspect - aspect) >= 0.001f) {
+    if (CMath::fnotequalz_(CGGameUI::m_aspect, aspect, 0.001f)) {
         if (lua_tainted && CGGameUI::m_simpleTop && !CGGameUI::m_simpleTop->unused_1250) {
             CGGameUI::ShowBlockedActionFeedback(nullptr, BLOCKED_ACTION_BLOCKED);
             CGGameUI::m_aspect = aspect;
@@ -2279,7 +2279,7 @@ void CGGameUI::HandleDisplaySizeChanged(const CSizeEvent& evt) {
             CGGameUI::SetUIScale(scale);
             float aspect = Screen::GetAspectRatio();
 
-            if (fabs(CGGameUI::m_aspect - aspect) >= 0.001f) {
+            if (CMath::fnotequalz_(CGGameUI::m_aspect, aspect, 0.001f)) {
                 CGGameUI::Reload();
                 CGGameUI::m_aspect = aspect;
             }

@@ -92,7 +92,7 @@ void CSimpleFontStringAttributes::Update(CSimpleFontStringAttributes& attributes
     }
 
     if ((this->m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_SPACING_PRESENT) && (mask & FLAG_SPACING_UPDATE)) {
-        if (fabsf(this->m_spacing - attributes.m_spacing) >= FEQUAL_EPSILON || !(attributes.m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_SPACING_PRESENT)) {
+        if (CMath::fnotequal_(this->m_spacing, attributes.m_spacing) || !(attributes.m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_SPACING_PRESENT)) {
             attributes.m_flags |= FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_SPACING_PRESENT | FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_SPACING_UPDATE;
             attributes.m_spacing = this->m_spacing;
         }
@@ -161,7 +161,7 @@ CSimpleFontStringAttributes& CSimpleFontStringAttributes::operator=(const CSimpl
     }
 
     if (source.m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_SPACING_PRESENT) {
-        if (fabsf(source.m_spacing - this->m_spacing) >= FEQUAL_EPSILON || !(this->m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_SPACING_PRESENT)) {
+        if (CMath::fnotequal_(source.m_spacing, this->m_spacing) || !(this->m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_SPACING_PRESENT)) {
             this->m_flags |= FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_SPACING_PRESENT | FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_SPACING_UPDATE;
             this->m_spacing = source.m_spacing;
         }

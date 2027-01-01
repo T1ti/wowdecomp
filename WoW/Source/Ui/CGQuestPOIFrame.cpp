@@ -352,7 +352,7 @@ static bool __stdcall IntersectLines(const C3Vector& a0, const C3Vector& a1, con
     float bx = b0.x - b1.x;
     float denom = (b0.y - b1.y) * ax - (a0.y - a1.y) * bx;
 
-    if (fabs(denom) < FEQUAL_EPSILON) {
+    if (CMath::fequal_(denom, 0.0f)) {
         return false;
     }
 
@@ -449,7 +449,7 @@ void CGQuestPOIFrame::BuildBlobRenderData(QuestPOIRenderData* data, CGQuestLog::
         float y;
         bool outland = false;
 
-        if (!CGWorldMap::GetWorldPosition(position, area->m_mapID, &x, &y, &outland, false, 0) || outland || fabs(fabs(x * y)) < 0.001f) {
+        if (!CGWorldMap::GetWorldPosition(position, area->m_mapID, &x, &y, &outland, false, 0) || outland || CMath::fequalz_(fabs(x * y), 0.0f, 0.001f)) {
             failed = true;
             break;
         }
@@ -607,7 +607,7 @@ bool CGQuestPOIFrame::BuildRenderData(uint32_t index) {
         return true;
     }
 
-    if (fabs(this->m_rect.maxX - this->m_rect.minX) < 0.001f && fabs(this->m_rect.maxY - this->m_rect.minY) < 0.001f) {
+    if (CMath::fequalz_(this->m_rect.maxX, this->m_rect.minX, 0.001f) && CMath::fequalz_(this->m_rect.maxY, this->m_rect.minY, 0.001f)) {
         return false;
     }
 

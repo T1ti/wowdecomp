@@ -329,7 +329,7 @@ static void SetupMapObjMatrices(CMapEntity* entity) {
     float a2 = s_mapObjMatrix.a2;
     float lengthSq = a1 * a1 + a2 * a2 + a0 * a0;
 
-    if (std::fabs(lengthSq - 1.0f) >= FEQUAL_EPSILON) {
+    if (CMath::fnotequal_(lengthSq, 1.0f)) {
         float inv = 1.0f / CMath::sqrt_(lengthSq);
         float scale = inv / CMath::sqrt_(lengthSq);
         s_mapObjMatrix.a0 = a0 * scale;

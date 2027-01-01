@@ -117,7 +117,7 @@ void CMovementShared::CalcDirection() {
     dir2D.y = sin(facing);
     this->m_moveDir2D = dir2D;
 
-    if ((this->m_flags & MOVEMENTFLAG_SWIMMING_OR_FLYING_MASK) && fabs(this->m_anchorPitch) >= FEQUAL8_EPSILON) {
+    if ((this->m_flags & MOVEMENTFLAG_SWIMMING_OR_FLYING_MASK) && CMath::fnotequal8_(this->m_anchorPitch, 0.0f)) {
         float pitch = this->m_anchorPitch;
         this->m_pitchCos = cos(pitch);
         this->m_pitchSin = sin(pitch);
@@ -299,7 +299,7 @@ float CMovementShared::CalcTimeFallen(float distance, int32_t upward) const {
         velocity = terminal;
     }
 
-    if (fabs(velocity) < FEQUAL_EPSILON) {
+    if (CMath::fequal_(velocity, 0.0f)) {
         return TimeToFallDistance(distance, this->m_flags & MOVEMENTFLAG_SAFE_FALL);
     }
 
@@ -361,7 +361,7 @@ BOOL CMovementShared::CanCollideWhileFlying() const {
 // VERIFY: cad9b548 manual
 // OFFSET: 0x0098AE90
 int32_t CMovementShared::ChangeFlightBackSpeed(float speed) {
-    if (fabs(speed - this->m_flightBackSpeed) < FEQUAL_EPSILON) {
+    if (CMath::fequal_(speed, this->m_flightBackSpeed)) {
         return 0;
     }
 
@@ -374,7 +374,7 @@ int32_t CMovementShared::ChangeFlightBackSpeed(float speed) {
 // VERIFY: 525d42d2 manual
 // OFFSET: 0x0098AC40
 int32_t CMovementShared::ChangeFlightSpeed(float speed) {
-    if (fabs(speed - this->m_flightSpeed) < FEQUAL_EPSILON) {
+    if (CMath::fequal_(speed, this->m_flightSpeed)) {
         return 0;
     }
 
@@ -387,7 +387,7 @@ int32_t CMovementShared::ChangeFlightSpeed(float speed) {
 // VERIFY: ce302667 manual
 // OFFSET: 0x00989E80
 int32_t CMovementShared::ChangePitchRate(float rate) {
-    if (fabs(rate - this->m_pitchRate) < FEQUAL_EPSILON) {
+    if (CMath::fequal_(rate, this->m_pitchRate)) {
         return 0;
     }
 
@@ -399,7 +399,7 @@ int32_t CMovementShared::ChangePitchRate(float rate) {
 // VERIFY: 03d5fe82 manual
 // OFFSET: 0x0098A300
 int32_t CMovementShared::ChangeRunBackSpeed(float speed) {
-    if (fabs(speed - this->m_runBackSpeed) < FEQUAL_EPSILON) {
+    if (CMath::fequal_(speed, this->m_runBackSpeed)) {
         return 0;
     }
 
@@ -412,7 +412,7 @@ int32_t CMovementShared::ChangeRunBackSpeed(float speed) {
 // VERIFY: c93de573 manual
 // OFFSET: 0x0098A0B0
 int32_t CMovementShared::ChangeRunSpeed(float speed) {
-    if (fabs(speed - this->m_runSpeed) < FEQUAL_EPSILON) {
+    if (CMath::fequal_(speed, this->m_runSpeed)) {
         return 0;
     }
 
@@ -425,7 +425,7 @@ int32_t CMovementShared::ChangeRunSpeed(float speed) {
 // VERIFY: 517aee95 manual
 // OFFSET: 0x0098A9F0
 int32_t CMovementShared::ChangeSwimBackSpeed(float speed) {
-    if (fabs(speed - this->m_swimBackSpeed) < FEQUAL_EPSILON) {
+    if (CMath::fequal_(speed, this->m_swimBackSpeed)) {
         return 0;
     }
 
@@ -438,7 +438,7 @@ int32_t CMovementShared::ChangeSwimBackSpeed(float speed) {
 // VERIFY: 7a624ff9 manual
 // OFFSET: 0x0098A7A0
 int32_t CMovementShared::ChangeSwimSpeed(float speed) {
-    if (fabs(speed - this->m_swimSpeed) < FEQUAL_EPSILON) {
+    if (CMath::fequal_(speed, this->m_swimSpeed)) {
         return 0;
     }
 
@@ -451,7 +451,7 @@ int32_t CMovementShared::ChangeSwimSpeed(float speed) {
 // VERIFY: 8197cb37 manual
 // OFFSET: 0x00989C50
 int32_t CMovementShared::ChangeTurnRate(float rate) {
-    if (fabs(rate - this->m_turnRate) < FEQUAL_EPSILON) {
+    if (CMath::fequal_(rate, this->m_turnRate)) {
         return 0;
     }
 
@@ -463,7 +463,7 @@ int32_t CMovementShared::ChangeTurnRate(float rate) {
 // VERIFY: c9422bef manual
 // OFFSET: 0x0098A550
 int32_t CMovementShared::ChangeWalkSpeed(float speed) {
-    if (fabs(speed - this->m_walkSpeed) < FEQUAL_EPSILON) {
+    if (CMath::fequal_(speed, this->m_walkSpeed)) {
         return 0;
     }
 
@@ -1450,7 +1450,7 @@ void CMovementShared::SetFacing(float facing) {
     float transportFacing = transport ? MovementGetTransportFacing(transport) : 0.0f;
     float rawFacing = CMath::normalizeangle0to2pi_(facing - transportFacing);
 
-    if (!(fabs(rawFacing - this->m_facing) < FEQUAL8_EPSILON)) {
+    if (CMath::fnotequal8_(rawFacing, this->m_facing)) {
         int32_t falling = this->m_flags & MOVEMENTFLAG_FALLING;
         this->m_facing = rawFacing;
 
@@ -1465,7 +1465,7 @@ void CMovementShared::SetFacing(float facing) {
 // VERIFY: 2924c0f9 manual
 // OFFSET: 0x00989BC0
 int32_t CMovementShared::SetPitch(float pitch) {
-    if (fabs(pitch - this->m_pitch) < FEQUAL8_EPSILON) {
+    if (CMath::fequal8_(pitch, this->m_pitch)) {
         this->m_flags &= ~MOVEMENTFLAG_PITCH_MASK;
         return 0;
     }
@@ -1491,7 +1491,7 @@ int32_t CMovementShared::SetPitch(float pitch) {
 // VERIFY: dabb60f1 auto
 // OFFSET: 0x00989B70
 void CMovementShared::SetRawFacing(float facing) {
-    if (!(fabs(facing - this->m_facing) < FEQUAL8_EPSILON)) {
+    if (CMath::fnotequal8_(facing, this->m_facing)) {
         int32_t falling = this->m_flags & MOVEMENTFLAG_FALLING;
         this->m_facing = facing;
 

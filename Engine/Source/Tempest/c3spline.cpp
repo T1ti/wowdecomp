@@ -407,7 +407,7 @@ void C3Spline_Bezier3::IFrameArclength(float t, C44Matrix& frame) {
 
     float length = CMath::sqrt_(C3Vector::Dot(vel, vel));
 
-    if (!(fabs(length) < 0.01f)) {
+    if (CMath::fnotequalz_(length, 0.0f, 0.01f)) {
         float inv = 1.0f / length;
         vel.x = vel.x * inv;
         frame.a0 = vel.x;

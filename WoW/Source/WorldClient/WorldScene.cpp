@@ -803,7 +803,7 @@ bool World::NDCXform(CFrustum* frustum, C44Matrix* out, bool includeTranslation)
 
     float det = out->Determinant();
 
-    if (fabs(det) < FEQUAL_EPSILON) {
+    if (CMath::fequal_(det, 0.0f)) {
         *out = C44Matrix();
         return false;
     }
