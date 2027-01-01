@@ -2625,7 +2625,7 @@ static void KillVirtualSounds() {
                 static CVar* s_virtualPlayWindow = CVar::Lookup("Sound_VirtualPlayWindow");
 
                 if (!fileSound->m_streaming) {
-                    uint32_t window = s_virtualPlayWindow ? s_virtualPlayWindow->m_intValue : 400;
+                    uint32_t window = s_virtualPlayWindow ? s_virtualPlayWindow->GetInt() : 400;
 
                     if (now - fileSound->m_playTime > window) {
                         if (fileSound->m_loadSoundGroup && fileSound->m_pFMODSound) {
@@ -2657,7 +2657,7 @@ static void ProcessWaveDataDeleteList(BOOL force) {
     int32_t maxCacheSize = 0x1000000;
 
     if (s_maxCacheSize || (s_maxCacheSize = CVar::Lookup("Sound_MaxCacheSizeInBytes")) != nullptr) {
-        maxCacheSize = s_maxCacheSize->m_intValue;
+        maxCacheSize = s_maxCacheSize->GetInt();
 
         if (maxCacheSize < 0x400000) {
             maxCacheSize = 0x400000;
@@ -2982,7 +2982,7 @@ int32_t SE2::CreateWaveData(FMOD::System* pSystem, const char* filename, FMOD_MO
         uint32_t maxCacheableSize = 0x100000;
 
         if (s_maxCacheableSize || (s_maxCacheableSize = CVar::Lookup("Sound_MaxCacheableSizeInBytes")) != nullptr) {
-            maxCacheableSize = s_maxCacheableSize->m_intValue;
+            maxCacheableSize = s_maxCacheableSize->GetInt();
 
             if (maxCacheableSize > 0x200000) {
                 maxCacheableSize = 0x200000;
@@ -3267,9 +3267,9 @@ int32_t SE2::Init(int32_t maxChannels, bool (*positionCallback)(uint64_t, C3Vect
         // STATIC: 0x00D4395C
         static CVar* s_enableOpenAL = CVar::Lookup("Sound_EnableOpenAL");
 
-        int32_t hardware = s_enableHardware->m_intValue;
-        int32_t mode2 = s_enableMode2->m_intValue;
-        int32_t openAL = s_enableOpenAL ? s_enableOpenAL->m_intValue : 0;
+        int32_t hardware = s_enableHardware->GetInt();
+        int32_t mode2 = s_enableMode2->GetInt();
+        int32_t openAL = s_enableOpenAL ? s_enableOpenAL->GetInt() : 0;
 
         SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " - Hardware is %s", hardware ? "ENABLED" : "DISABLED");
 
@@ -3449,10 +3449,10 @@ int32_t SE2::Init(int32_t maxChannels, bool (*positionCallback)(uint64_t, C3Vect
         static CVar* s_dspBufferSize = CVar::Lookup("Sound_DSPBufferSize");
 
         if (s_dspBufferSize) {
-            int32_t numBuffers = s_dspBufferSize->m_intValue;
+            int32_t numBuffers = s_dspBufferSize->GetInt();
 
             if (numBuffers) {
-                SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " - DSPBufferSize = %d [Valid values are 0 = AUTO DETECT (default), 4 through 10]", s_dspBufferSize->m_intValue);
+                SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " - DSPBufferSize = %d [Valid values are 0 = AUTO DETECT (default), 4 through 10]", s_dspBufferSize->GetInt());
             } else {
                 SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " - DSPBufferSize = AUTO DETECT");
             }
@@ -3517,9 +3517,9 @@ int32_t SE2::Init(int32_t maxChannels, bool (*positionCallback)(uint64_t, C3Vect
         static CVar* s_outputQuality = CVar::Lookup("Sound_OutputQuality");
 
         if (s_outputQuality) {
-            if (s_outputQuality->m_intValue == SE2_OUTPUT_QUALITY_LOW) {
+            if (s_outputQuality->GetInt() == SE2_OUTPUT_QUALITY_LOW) {
                 sampleRate = 22050;
-            } else if (s_outputQuality->m_intValue == SE2_OUTPUT_QUALITY_MEDIUM) {
+            } else if (s_outputQuality->GetInt() == SE2_OUTPUT_QUALITY_MEDIUM) {
                 sampleRate = 44100;
             }
         }
@@ -3527,20 +3527,20 @@ int32_t SE2::Init(int32_t maxChannels, bool (*positionCallback)(uint64_t, C3Vect
         FMOD_DSP_RESAMPLER resampler = FMOD_DSP_RESAMPLER_LINEAR;
 
         if (s_outputQuality) {
-            resampler = static_cast<FMOD_DSP_RESAMPLER>(s_outputQuality->m_intValue == SE2_OUTPUT_QUALITY_HIGH);
+            resampler = static_cast<FMOD_DSP_RESAMPLER>(s_outputQuality->GetInt() == SE2_OUTPUT_QUALITY_HIGH);
         }
 
         // STATIC: 0x00D43950
         static CVar* s_enableMixMode2 = CVar::Lookup("Sound_EnableMixMode2");
 
-        if (s_enableMixMode2 && s_enableMixMode2->m_intValue) {
+        if (s_enableMixMode2 && s_enableMixMode2->GetInt()) {
             SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " -###########################################################################################");
             SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " -# NOTICE:   Using Mix Mode 2.");
 
-            if (s_enableMixMode2->m_intValue == SE2_MIX_MODE_PCM24) {
+            if (s_enableMixMode2->GetInt() == SE2_MIX_MODE_PCM24) {
                 SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " -# 2 PCM24");
                 SE_ERRCHECK(s_pGameSystem->setSoftwareFormat(sampleRate, FMOD_SOUND_FORMAT_PCM24, 0, 0, resampler));
-            } else if (s_enableMixMode2->m_intValue == SE2_MIX_MODE_PCM32) {
+            } else if (s_enableMixMode2->GetInt() == SE2_MIX_MODE_PCM32) {
                 SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " -# 3 PCM32");
                 SE_ERRCHECK(s_pGameSystem->setSoftwareFormat(sampleRate, FMOD_SOUND_FORMAT_PCM32, 0, 0, resampler));
             } else {
@@ -3825,9 +3825,9 @@ void SE2::InitCapture(int32_t* outputDriverIndex, const char* outputDriverName, 
         static CVar* s_outputQuality = CVar::Lookup("Sound_OutputQuality");
 
         if (s_outputQuality) {
-            if (s_outputQuality->m_intValue == SE2_OUTPUT_QUALITY_LOW) {
+            if (s_outputQuality->GetInt() == SE2_OUTPUT_QUALITY_LOW) {
                 outputRate = 22050;
-            } else if (s_outputQuality->m_intValue == SE2_OUTPUT_QUALITY_MEDIUM) {
+            } else if (s_outputQuality->GetInt() == SE2_OUTPUT_QUALITY_MEDIUM) {
                 outputRate = 44100;
             }
         }
@@ -3835,19 +3835,19 @@ void SE2::InitCapture(int32_t* outputDriverIndex, const char* outputDriverName, 
         FMOD_DSP_RESAMPLER resampler = FMOD_DSP_RESAMPLER_LINEAR;
 
         if (s_outputQuality) {
-            resampler = static_cast<FMOD_DSP_RESAMPLER>(s_outputQuality->m_intValue == SE2_OUTPUT_QUALITY_HIGH);
+            resampler = static_cast<FMOD_DSP_RESAMPLER>(s_outputQuality->GetInt() == SE2_OUTPUT_QUALITY_HIGH);
         }
 
         CVar* enableMixMode2 = CVar::Lookup("Sound_EnableMixMode2");
 
-        if (enableMixMode2 && enableMixMode2->m_intValue) {
+        if (enableMixMode2 && enableMixMode2->GetInt()) {
             SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " -###########################################################################################");
             SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " -# NOTICE:   Using Mix Mode 2.");
 
-            if (enableMixMode2->m_intValue == SE2_MIX_MODE_PCM24) {
+            if (enableMixMode2->GetInt() == SE2_MIX_MODE_PCM24) {
                 SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " -# 2 PCM24");
                 SE_ERRCHECK(s_pGameSystem->setSoftwareFormat(outputRate, FMOD_SOUND_FORMAT_PCM24, 0, 0, resampler));
-            } else if (enableMixMode2->m_intValue == SE2_MIX_MODE_PCM32) {
+            } else if (enableMixMode2->GetInt() == SE2_MIX_MODE_PCM32) {
                 SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " -# 3 PCM32");
                 SE_ERRCHECK(s_pGameSystem->setSoftwareFormat(outputRate, FMOD_SOUND_FORMAT_PCM32, 0, 0, resampler));
             } else {

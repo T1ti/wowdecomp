@@ -778,7 +778,7 @@ uint32_t GetCombatLogFlags(const WOWGUID& guid) {
         }
     }
 
-    if (guid == CGGameUI::m_lockedTarget) {
+    if (guid == CGGameUI::GetLockedTarget()) {
         flags |= COMBATLOG_OBJECT::COMBATLOG_OBJECT_TARGET;
     }
 
@@ -815,7 +815,7 @@ CombatLogEntry* GetCombatLogEntry(const WOWGUID& source, const WOWGUID& dest, in
     if (!entry) {
         CombatLogEntry* oldest = s_entries.Head();
 
-        if (oldest && static_cast<int32_t>(FrameTime::s_curTimeMs - 1000 * g_combatLogRetentionTimeCVar->m_intValue - oldest->m_timestamp) >= 0) {
+        if (oldest && static_cast<int32_t>(FrameTime::s_curTimeMs - 1000 * g_combatLogRetentionTimeCVar->GetInt() - oldest->m_timestamp) >= 0) {
             RecycleCombatLogEntry(oldest);
             entry = oldest;
         } else {
@@ -2172,13 +2172,13 @@ static bool ShouldShowMechanicText(WOWGUID guid, const SpellRec* spell) {
 
     CVar* all = CVar::Lookup("fctAllSpellMechanics");
 
-    if (all && all->m_intValue > 0) {
+    if (all && all->GetInt() > 0) {
         return true;
     }
 
     CVar* mechanics = CVar::Lookup("fctSpellMechanics");
 
-    if (!mechanics || !mechanics->m_intValue) {
+    if (!mechanics || !mechanics->GetInt()) {
         return false;
     }
 
@@ -2188,7 +2188,7 @@ static bool ShouldShowMechanicText(WOWGUID guid, const SpellRec* spell) {
         return true;
     }
 
-    return other && other->m_intValue;
+    return other && other->GetInt();
 }
 
 // VERIFY: 9c33925c manual
@@ -3314,7 +3314,7 @@ static int32_t Script_CombatLogResetFilter(lua_State* L) {
 // VERIFY: 1077789b auto
 // OFFSET: 0x0074D9E0
 static int32_t Script_CombatLogGetRetentionTime(lua_State* L) {
-    lua_pushinteger(L, g_combatLogRetentionTimeCVar->m_intValue);
+    lua_pushinteger(L, g_combatLogRetentionTimeCVar->GetInt());
     return 1;
 }
 

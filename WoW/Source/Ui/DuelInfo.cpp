@@ -211,7 +211,7 @@ static int32_t Script_StartDuel(lua_State* L) {
     WOWGUID guid = CGGameUI::ClosestObjectMatch(lua_tolstring(L, 1, nullptr), TYPE_PLAYER, UNIT_TARGET_ANY, exact, FLT_MAX, 0);
 
     if (guid) {
-        Spell_C::CastSpell(CGSpellBook::m_duelSpell, nullptr, guid, false);
+        Spell_C::CastSpell(CGSpellBook::GetDuelSpell(), nullptr, guid, false);
         CGDuelInfo::m_dueler = guid;
     }
 

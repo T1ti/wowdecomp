@@ -1080,7 +1080,7 @@ void CMap::RenderWaterRipples() {
         return;
     }
 
-    float polygonOffset = CWorldParam::cvar_footstepBias->m_floatValue * 0.0009765774f;
+    float polygonOffset = CWorldParam::cvar_footstepBias->GetFloat() * 0.0009765774f;
 
     GxRsPush();
     GxRsSet(GxRs_BlendingMode, GxBlend_Add);

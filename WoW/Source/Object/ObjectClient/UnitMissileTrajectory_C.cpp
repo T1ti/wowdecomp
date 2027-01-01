@@ -491,13 +491,13 @@ void CGUnit_C::UpdateMissileTrajectoryTargeting() {
                 continue;
             }
 
-            uint32_t kind = (action->m_action >> 24) & PetAction::PackingMasks::KIND_VALUE_MASK;
+            uint32_t kind = action->GetActionType();
 
             if (kind != PetAction::Kind::SPELL && (kind <= PetAction::Kind::ORDER || kind > PetAction::Kind::UNKNOWN_17)) {
                 continue;
             }
 
-            spellId = action->m_action & PetAction::PackingMasks::ID_MASK;
+            spellId = action->GetActionID();
 
             if (g_spellDB.GetRecord(spellId, &spell) && spell.m_spellMissileID) {
                 break;
@@ -588,7 +588,7 @@ void CGUnit_C::RenderMissileTrajectoryTargetingTexture() {
         GxRsPush();
         GxXformPush(GxXform_World);
         GxXformPush(GxXform_Tex0);
-        GxXformTranslate(GxXform_World, -CGWorldFrame::GetActiveCamera()->m_position);
+        GxXformTranslate(GxXform_World, -CGWorldFrame::GetActiveCamera()->Position());
         GxRsSet(GxRs_Culling, 0);
         GxRsSet(GxRs_Fog, 0);
         GxRsSet(GxRs_ColorOp0, GxTexOp_Mod);

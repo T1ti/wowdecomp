@@ -56,7 +56,7 @@ static int CompareRefreshRates(const void* a, const void* b) {
 // OFFSET: 0x0054EA60
 static int32_t Script_GetGamma(lua_State* L) {
     CVar* gamma = CVar::Lookup("gamma");
-    lua_pushnumber(L, 1.0 - gamma->m_floatValue);
+    lua_pushnumber(L, 1.0 - gamma->GetFloat());
     return 1;
 }
 
@@ -79,7 +79,7 @@ static int32_t Script_SetGamma(lua_State* L) {
 // OFFSET: 0x0054EB10
 static int32_t Script_GetTerrainMip(lua_State* L) {
     CVar* shadowLevel = CVar::Lookup("shadowLevel");
-    lua_pushnumber(L, 1.0 - shadowLevel->m_intValue);
+    lua_pushnumber(L, 1.0 - shadowLevel->GetInt());
     return 1;
 }
 
@@ -180,7 +180,7 @@ static void SetupFormats() {
     bool useDefaults = false;
     CVar* widescreen = CVar::Lookup("widescreen");
 
-    if (widescreen && widescreen->m_intValue) {
+    if (widescreen && widescreen->GetInt()) {
         TSGrowableArray<CGxMonitorMode> modes;
         GxAdapterMonitorModes(modes);
 
@@ -230,7 +230,7 @@ static void SetupMultisampleFormats() {
     CVar* gxApi = CVar::Lookup("gxApi");
 
     if (gxApi) {
-        const char* name = gxApi->m_stringValue.GetString();
+        const char* name = gxApi->GetString();
 
         for (int32_t i = GxApi_OpenGl; i < GxApis_Last; i++) {
             if (GxApiSupported(static_cast<EGxApi>(i)) && !SStrCmpI(name, g_gxApiNames[i], STORM_MAX_STR)) {
@@ -258,13 +258,13 @@ static void SetupMultisampleFormats() {
     CVar* var = CVar::Lookup("gxColorBits");
 
     if (var) {
-        colorBits = var->m_intValue;
+        colorBits = var->GetInt();
     }
 
     var = CVar::Lookup("gxDepthBits");
 
     if (var) {
-        depthBits = var->m_intValue;
+        depthBits = var->GetInt();
     }
 
     CVar::Lookup("gxMultisample");
@@ -319,11 +319,11 @@ static int32_t Script_GetCurrentResolution(lua_State* L) {
 
     CVar* gxResolution = CVar::Lookup("gxResolution");
 
-    if (gxResolution && gxResolution->m_stringValue.GetString()) {
+    if (gxResolution && gxResolution->GetString()) {
         int32_t width = 0;
         int32_t height = 0;
         char separator;
-        sscanf(gxResolution->m_stringValue.GetString(), "%d%c%d", &width, &separator, &height);
+        sscanf(gxResolution->GetString(), "%d%c%d", &width, &separator, &height);
 
         for (uint32_t i = 0; i < s_resolutions.Count(); i++) {
             if (width == s_resolutions[i].x && height == s_resolutions[i].y) {
@@ -410,19 +410,19 @@ static int32_t Script_GetCurrentMultisampleFormat(lua_State* L) {
     CVar* var = CVar::Lookup("gxColorBits");
 
     if (var) {
-        colorBits = var->m_intValue;
+        colorBits = var->GetInt();
     }
 
     var = CVar::Lookup("gxDepthBits");
 
     if (var) {
-        depthBits = var->m_intValue;
+        depthBits = var->GetInt();
     }
 
     var = CVar::Lookup("gxMultisample");
 
     if (var) {
-        multisample = var->m_intValue;
+        multisample = var->GetInt();
     }
 
     for (uint32_t i = 0; i < s_multisampleFormats.Count(); i++) {
@@ -483,11 +483,11 @@ static int32_t Script_SetScreenResolution(lua_State* L) {
 
     CVar* gxResolution = CVar::Lookup("gxResolution");
 
-    if (gxResolution && gxResolution->m_stringValue.GetString()) {
+    if (gxResolution && gxResolution->GetString()) {
         int32_t width = 0;
         int32_t height = 0;
         char separator;
-        sscanf(gxResolution->m_stringValue.GetString(), "%d%c%d", &width, &separator, &height);
+        sscanf(gxResolution->GetString(), "%d%c%d", &width, &separator, &height);
 
         if (width != s_resolutions[index].x || height != s_resolutions[index].y) {
             char value[32];
@@ -518,7 +518,7 @@ static int32_t Script_SetMultisampleFormat(lua_State* L) {
     if (colorBits && depthBits && multisample) {
         C3iVector& format = s_multisampleFormats[index];
 
-        if (colorBits->m_intValue != format.x || depthBits->m_intValue != format.y || multisample->m_intValue != format.z) {
+        if (colorBits->GetInt() != format.x || depthBits->GetInt() != format.y || multisample->GetInt() != format.z) {
             char value[32];
             SStrPrintf(value, sizeof(value), "%d", format.x);
             colorBits->Set(value, true, false, false, true);

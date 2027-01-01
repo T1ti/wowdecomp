@@ -79,7 +79,7 @@ static int32_t Script_SetSavedAccountName(lua_State* L) {
 // VERIFY: e4dc65d8 auto
 // OFFSET: 0x004DBF10
 static int32_t Script_GetUsesToken(lua_State* L) {
-    lua_pushboolean(L, g_accountUsesTokenVar->m_intValue);
+    lua_pushboolean(L, g_accountUsesTokenVar->GetInt());
     return 1;
 }
 
@@ -414,7 +414,7 @@ static int32_t Script_IsTrialAccount(lua_State* L) {
             return 1;
         }
 
-        trial = converted->m_intValue == 0;
+        trial = converted->GetInt() == 0;
     }
 
     if (trial) {
@@ -441,14 +441,14 @@ static int32_t Script_IsSystemSupported(lua_State* L) {
 // VERIFY: 0884af43 auto
 // OFFSET: 0x004DD5D0
 static int32_t Script_GetSavedAccountName(lua_State* L) {
-    lua_pushstring(L, g_accountNameVar->m_stringValue.GetString());
+    lua_pushstring(L, g_accountNameVar->GetString());
     return 1;
 }
 
 // VERIFY: 2a52a3da auto
 // OFFSET: 0x004DD5F0
 static int32_t Script_GetSavedAccountList(lua_State* L) {
-    lua_pushstring(L, g_accountListVar->m_stringValue.GetString());
+    lua_pushstring(L, g_accountListVar->GetString());
     return 1;
 }
 
@@ -631,7 +631,7 @@ static int32_t Script_GetCVar(lua_State* L) {
         return 0;
     }
 
-    lua_pushstring(L, var->m_stringValue.GetString());
+    lua_pushstring(L, var->GetString());
     return 1;
 }
 
@@ -650,8 +650,8 @@ static int32_t Script_GetCVarDefault(lua_State* L) {
         return 0;
     }
 
-    if (var->m_defaultValue.GetString()) {
-        lua_pushstring(L, var->m_defaultValue.GetString());
+    if (var->GetDefaultValue()) {
+        lua_pushstring(L, var->GetDefaultValue());
     } else {
         lua_pushnil(L);
     }
@@ -674,7 +674,7 @@ static int32_t Script_GetCVarMin(lua_State* L) {
         return 0;
     }
 
-    const char* name = var->m_key.GetString();
+    const char* name = var->GetName();
 
     if (!SStrCmpI(name, "extShadowQuality", STORM_MAX_STR)) {
         lua_pushnumber(L, 0.0);
@@ -705,7 +705,7 @@ static int32_t Script_GetCVarMax(lua_State* L) {
         return 0;
     }
 
-    const char* name = var->m_key.GetString();
+    const char* name = var->GetName();
 
     if (!SStrCmpI(name, "extShadowQuality", STORM_MAX_STR)) {
         uint32_t mode = 0;
@@ -747,7 +747,7 @@ static int32_t Script_GetCVarAbsoluteMin(lua_State* L) {
         return 0;
     }
 
-    if (SStrCmpI(var->m_key.GetString(), "extShadowQuality", STORM_MAX_STR)) {
+    if (SStrCmpI(var->GetName(), "extShadowQuality", STORM_MAX_STR)) {
         lua_pushnil(L);
     } else {
         lua_pushnumber(L, 0.0);
@@ -771,7 +771,7 @@ static int32_t Script_GetCVarAbsoluteMax(lua_State* L) {
         return 0;
     }
 
-    if (SStrCmpI(var->m_key.GetString(), "extShadowQuality", STORM_MAX_STR)) {
+    if (SStrCmpI(var->GetName(), "extShadowQuality", STORM_MAX_STR)) {
         lua_pushnil(L);
     } else {
         lua_pushnumber(L, CShadowCache::GetMaxShadowMode());
@@ -818,11 +818,11 @@ int32_t Script_IsLinuxClient(lua_State* L) {
 int32_t Script_GetMovieResolution(lua_State* L) {
     CVar* resolution = CVar::Lookup("gxResolution");
 
-    STORM_ASSERT_FATAL(resolution && resolution->m_stringValue.GetString()); // 3.0: "cvar && cvar->GetString()"
+    STORM_ASSERT_FATAL(resolution && resolution->GetString()); // 3.0: "cvar && cvar->GetString()"
 
     int32_t width;
     int32_t height;
-    sscanf(resolution->m_stringValue.GetString(), "%dx%d", &width, &height);
+    sscanf(resolution->GetString(), "%dx%d", &width, &height);
     lua_pushnumber(L, width);
 
     return 1;
@@ -861,7 +861,7 @@ static int32_t Script_GetCVarBool(lua_State* L) {
 
     CVar* var = CVar::LookupRegistered(lua_tolstring(L, 1, nullptr));
 
-    if (var && StringToBOOL(var->m_stringValue.GetString())) {
+    if (var && StringToBOOL(var->GetString())) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
@@ -873,7 +873,7 @@ static int32_t Script_GetCVarBool(lua_State* L) {
 // VERIFY: e563d98b auto
 // OFFSET: 0x004DDA10
 static int32_t Script_DisconnectFromServer(lua_State* L) {
-    if (ClientServices::Connection()->m_connected) {
+    if (ClientServices::Connection()->IsConnected()) {
         CGlueMgr::m_disconnectPending = 1;
         ClientServices::Connection()->Disconnect();
     }
@@ -892,7 +892,7 @@ static int32_t Script_EnterWorld(lua_State* L) {
 // VERIFY: fd0c42a5 auto
 // OFFSET: 0x004DDA50
 static int32_t Script_IsConnectedToServer(lua_State* L) {
-    if (ClientServices::Connection()->m_connected) {
+    if (ClientServices::Connection()->IsConnected()) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);

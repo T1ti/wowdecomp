@@ -195,7 +195,7 @@ void MovementUpdateCameraYaw(WOWGUID guid, WOWGUID transport) {
     CGCamera* camera = CGWorldFrame::GetActiveCamera();
     STORM_ASSERT(camera);
 
-    if (camera->m_targetGUID == guid) {
+    if (camera->GetTarget() == guid) {
         camera->MakeRelativeTo(transport);
     }
 }
@@ -205,7 +205,7 @@ void MovementUpdateCameraYaw(WOWGUID guid, WOWGUID transport) {
 void MovementUpdateWorld(WOWGUID guid, const C3Vector& position, int32_t preload) {
     CGCamera* camera = CGWorldFrame::GetActiveCamera();
 
-    if (camera->m_targetGUID == guid) {
+    if (camera->GetTarget() == guid) {
         if (preload) {
             World::Preload(position, 1);
         } else {

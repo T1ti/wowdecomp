@@ -401,7 +401,7 @@ void CGChatBubbleFrame::OnWorldLayerUpdate() {
         return;
     }
 
-    C3Vector camera = CGWorldFrame::GetActiveCamera()->m_position;
+    C3Vector camera = CGWorldFrame::GetActiveCamera()->Position();
     bool cameraMoved = false;
 
     if (!s_cameraPositionValid || camera.x != s_cameraPosition.x || camera.y != s_cameraPosition.y || camera.z != s_cameraPosition.z) {

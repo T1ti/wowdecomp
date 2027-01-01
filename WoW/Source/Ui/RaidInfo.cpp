@@ -209,7 +209,7 @@ BOOL CGRaidInfo::IsPlayerRaidOfficer(const WOWGUID& guid) {
 
     for (uint32_t i = 0; i < CGRaidInfo::m_numMembers; i++) {
         if (CGRaidInfo::m_members[i]->m_guid == guid) {
-            return CGRaidInfo::m_members[i]->m_rank > CGRaidMember::RANK::MEMBER || CGPartyInfo::m_leader == guid;
+            return CGRaidInfo::m_members[i]->m_rank > CGRaidMember::RANK::MEMBER || CGPartyInfo::GetLeader() == guid;
         }
     }
 
@@ -602,7 +602,7 @@ int32_t Packet_MSG_RAID_READY_CHECK(void* param, NETMESSAGE msgId, uint32_t time
                 }
             }
         }
-    } else if (CGPartyInfo::m_leader == ClntObjMgrGetActivePlayer()) {
+    } else if (CGPartyInfo::GetLeader() == ClntObjMgrGetActivePlayer()) {
         for (uint32_t i = 0; i < CGPartyInfo::GetNumPartyMembers(); i++) {
             if (GetPartyMemberGUID(i)) {
                 PartyReadyCheckInfo info;
@@ -632,7 +632,7 @@ int32_t Packet_MSG_RAID_READY_CHECK(void* param, NETMESSAGE msgId, uint32_t time
 // VERIFY: ccf05258 manual
 // OFFSET: 0x00574880
 void CGRaidInfo::RosterUpdateRefreshReadyCheck(uint32_t removed, WOWGUID leader) {
-    if (!CGRaidInfo::m_numMembers || !CGPartyInfo::m_members[0] || leader != CGPartyInfo::m_leader) {
+    if (!CGRaidInfo::m_numMembers || !CGPartyInfo::GetMember(0) || leader != CGPartyInfo::GetLeader()) {
         CGRaidInfo::m_readyCheckTime = 0;
         FrameScript_SignalEvent(SCRIPT_EVENT_READY_CHECK_FINISHED, "%b", 1);
         CGRaidInfo::m_readyCheckInitiator = WOWGUID();
@@ -662,7 +662,7 @@ void CGRaidInfo::RosterUpdateRefreshReadyCheck(uint32_t removed, WOWGUID leader)
 
         done = i == count;
     } else {
-        if (!CGRaidInfo::m_readyCheckTime || !removed || !player || player != CGPartyInfo::m_leader) {
+        if (!CGRaidInfo::m_readyCheckTime || !removed || !player || player != CGPartyInfo::GetLeader()) {
             return;
         }
 
@@ -806,7 +806,7 @@ void CGRaidInfo::UpdateRoster(const WOWGUID* guids, const uint32_t* subgroups, c
         member->m_subgroup = subgroups[i];
         member->m_assignments = flags[i];
         member->m_groupRole = roles[i];
-        member->m_rank = member->m_guid == CGPartyInfo::m_leader ? CGRaidMember::RANK::LEADER : static_cast<CGRaidMember::RANK>(flags[i] & CGPartyInfo::ASSIGNMENT_FLAGS::ASSISTANT);
+        member->m_rank = member->m_guid == CGPartyInfo::GetLeader() ? CGRaidMember::RANK::LEADER : static_cast<CGRaidMember::RANK>(flags[i] & CGPartyInfo::ASSIGNMENT_FLAGS::ASSISTANT);
         memcpy(&member->m_stats, &stats[i], sizeof(CGPartyMemberState));
 
         if (online[i]) {
@@ -993,7 +993,7 @@ BOOL CGRaidInfo::IsPlayerOrPetInRaid(const WOWGUID& guid) {
 // OFFSET: 0x005723E0
 int32_t CGRaidInfo::GetPartyMemberIndex(WOWGUID guid) {
     for (int32_t i = 0; i < CGPartyInfo::MAX_PARTY_MEMBERS; i++) {
-        if (CGPartyInfo::m_members[i] == guid) {
+        if (CGPartyInfo::GetMember(i) == guid) {
             return i;
         }
     }
@@ -1168,7 +1168,7 @@ void CGRaidInfo::SendReadyCheck() {
         if (!CGRaidInfo::IsPlayerRaidOfficer(player)) {
             return;
         }
-    } else if (player != CGPartyInfo::m_leader) {
+    } else if (player != CGPartyInfo::GetLeader()) {
         return;
     }
 
@@ -1324,7 +1324,7 @@ static int32_t Script_GetRealNumRaidMembers(lua_State* L) {
 // VERIFY: 8d0b38de auto
 // OFFSET: 0x00573A60
 static int32_t Script_IsRaidLeader(lua_State* L) {
-    if (ClntObjMgrGetActivePlayer() == CGPartyInfo::m_leader) {
+    if (ClntObjMgrGetActivePlayer() == CGPartyInfo::GetLeader()) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
@@ -1367,7 +1367,7 @@ static int32_t Script_SetRaidRosterSelection(lua_State* L) {
 // VERIFY: 452e857c manual
 // OFFSET: 0x00572C80
 static int32_t Script_GetReadyCheckTimeLeft(lua_State* L) {
-    if (CGRaidInfo::m_numMembers || CGPartyInfo::m_members[0]) {
+    if (CGRaidInfo::m_numMembers || CGPartyInfo::GetMember(0)) {
         uint32_t now = OsGetAsyncTimeMs();
         uint32_t remaining;
 
@@ -1388,7 +1388,7 @@ static int32_t Script_GetReadyCheckTimeLeft(lua_State* L) {
 // VERIFY: c4260696 manual
 // OFFSET: 0x00574A00
 static int32_t Script_ConvertToRaid(lua_State* L) {
-    if (CGPartyInfo::m_members[0] && CGPartyInfo::m_leader == ClntObjMgrGetActivePlayer()) {
+    if (CGPartyInfo::GetMember(0) && CGPartyInfo::GetLeader() == ClntObjMgrGetActivePlayer()) {
         CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
         if (player && static_cast<int32_t>(player->GetLevel()) >= 10) {
@@ -1405,7 +1405,7 @@ static int32_t Script_ConvertToRaid(lua_State* L) {
 // VERIFY: 2efa072d manual
 // OFFSET: 0x005740C0
 static int32_t Script_ConfirmReadyCheck(lua_State* L) {
-    if (CGRaidInfo::m_numMembers || CGPartyInfo::m_members[0]) {
+    if (CGRaidInfo::m_numMembers || CGPartyInfo::GetMember(0)) {
         uint32_t now = OsGetAsyncTimeMs();
         uint32_t remaining;
 
@@ -1449,7 +1449,7 @@ static int32_t Script_GetReadyCheckStatus(lua_State* L) {
     const char* status = nullptr;
 
     if (!CGRaidInfo::m_numMembers) {
-        if (!CGPartyInfo::m_members[0] || CGPartyInfo::m_leader != ClntObjMgrGetActivePlayer()) {
+        if (!CGPartyInfo::GetMember(0) || CGPartyInfo::GetLeader() != ClntObjMgrGetActivePlayer()) {
             lua_pushstring(L, status);
             return 1;
         }
@@ -1610,7 +1610,7 @@ static int32_t Script_GetRaidRosterInfo(lua_State* L) {
     }
 
     if (unit || (member->m_stats.m_flags & CGPartyMemberState::MEMBER_FLAG_CONNECTED)) {
-        int32_t zoneID = unit ? CGGameUI::m_areaID : member->m_stats.m_zoneID;
+        int32_t zoneID = unit ? CGGameUI::GetCurrentAreaID() : member->m_stats.m_zoneID;
         AreaTableRec* area = g_areaTableDB.GetRecord(zoneID);
 
         if (area) {
@@ -1647,7 +1647,7 @@ static int32_t Script_GetRaidRosterInfo(lua_State* L) {
         lua_pushnil(L);
     }
 
-    if (CGPartyInfo::m_lootMethod == LOOT_METHOD_MASTERLOOTER && CGPartyInfo::m_lootMaster == member->m_guid) {
+    if (CGPartyInfo::GetLootMethod() == LOOT_METHOD_MASTERLOOTER && CGPartyInfo::GetMasterLooter() == member->m_guid) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);

@@ -314,13 +314,13 @@ static const float ICON_FADE_ALPHA_PER_YARD = 55.25f; // (ICON_ALPHA_MAX - ICON_
 // VERIFY: 90af9757 manual
 // OFFSET: 0x007E52A0
 static uint8_t PlayerNameIconAlpha(const C3Vector& position) {
-    CGCamera* camera = CGWorldFrame::GetActive()->GetCamera();
+    CGCamera* camera = CGWorldFrame::GetActive()->Camera();
 
     if (!camera) {
         return ICON_ALPHA_MAX;
     }
 
-    float distance = C3Vector::Distance(position, camera->m_position);
+    float distance = C3Vector::Distance(position, camera->Position());
 
     if (distance >= ICON_FADE_FAR_DIST) {
         return ICON_ALPHA_MAX;
@@ -529,9 +529,9 @@ void PLAYERNAMEDESC::UpdateWorldText(uint32_t time) {
             continue;
         }
 
-        CGCamera* camera = CGWorldFrame::GetActive()->GetCamera();
+        CGCamera* camera = CGWorldFrame::GetActive()->Camera();
 
-        if ((this->m_guid == camera->m_targetGUID && camera->IsFirstPersonView()) || !WorldTextUpdate(this->m_worldText[i], time)) {
+        if ((this->m_guid == camera->GetTarget() && camera->IsFirstPersonView()) || !WorldTextUpdate(this->m_worldText[i], time)) {
             WorldTextDelete(this->m_worldText[i]);
             this->m_worldText[i] = nullptr;
         }
@@ -647,9 +647,9 @@ void PlayerNameCreateText(PLAYERNAMEDESC* desc, uint32_t type, const char* text,
         return;
     }
 
-    CGCamera* camera = CGWorldFrame::GetActive()->GetCamera();
+    CGCamera* camera = CGWorldFrame::GetActive()->Camera();
 
-    if ((desc->m_guid != camera->m_targetGUID || !camera->IsFirstPersonView()) && !ClntObjMgrGetPlayerType()) {
+    if ((desc->m_guid != camera->GetTarget() || !camera->IsFirstPersonView()) && !ClntObjMgrGetPlayerType()) {
         desc->CreateWorldText(type, text, color, pvpRank);
     }
 }

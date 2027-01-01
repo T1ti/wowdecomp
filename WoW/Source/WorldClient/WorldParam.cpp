@@ -807,7 +807,7 @@ void CWorldParam::Initialize() {
 
     CVar* videoOptionsVersion = CVar::Lookup("videoOptionsVersion");
 
-    if (!videoOptionsVersion || videoOptionsVersion->m_intValue < 2) {
+    if (!videoOptionsVersion || videoOptionsVersion->GetInt() < 2) {
         CWorldParam::SetDefaultParticleDensity();
         CWorldParam::SetDefaultProjectedTextures();
     }

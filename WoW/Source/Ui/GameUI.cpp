@@ -1418,7 +1418,7 @@ void CGGameUI::ShowBlockedActionFeedback(FrameScript_Object* object, BLOCKED_ACT
 // VERIFY: 3c6e7130 auto
 // OFFSET: 0x005138D0
 uint32_t CGGameUI::GetCurrentDungeonDifficulty() {
-    if (CGPartyInfo::m_members[0] && !CGRaidInfo::m_numMembers) {
+    if (CGPartyInfo::GetMember(0) && !CGRaidInfo::m_numMembers) {
         return CGPartyInfo::m_dungeonDifficulty;
     }
 
@@ -1767,7 +1767,7 @@ void CGGameUI::InitializeFrameXML() {
     input->UpdateMouseMode(1);
 
     FrameScript_Destroy();
-    FrameScript_Initialize(g_scriptProfileCVar->m_intValue);
+    FrameScript_Initialize(g_scriptProfileCVar->GetInt());
     LoadScriptFunctions();
     FrameScript_CreateEvents(g_scriptEvents, NUM_SCRIPT_EVENTS);
     CGGameUI::RegisterGameCVars();
@@ -1824,7 +1824,7 @@ void CGGameUI::InitializeFrameXML() {
     FrameXML_CreateFrames("Interface\\FrameXML\\FrameXML.toc", nullptr, &md5, &status);
 
     if (SFile::FileExistsEx("Interface\\FrameXML\\Bindings.xml", 1)) {
-        CGUIBindings::s_bindings->Load("Interface\\FrameXML\\Bindings.xml", &md5, &status);
+        CGUIBindings::GetActive()->Load("Interface\\FrameXML\\Bindings.xml", &md5, &status);
     }
 
     uint8_t digest[16];
@@ -2179,8 +2179,8 @@ void CGGameUI::UpdateActivePlayer() {
 // VERIFY: 874cc04c auto
 // OFFSET: 0x00512D20
 BOOL CGGameUI::IsKeyDown(KEY key) {
-    if (key <= KEY_RALT && CGUIBindings::s_bindings->m_keyStateOverride) {
-        return ((1 << key) & CGUIBindings::s_bindings->m_heldModifiers) != 0;
+    if (key <= KEY_RALT && CGUIBindings::GetActive()->m_keyStateOverride) {
+        return ((1 << key) & CGUIBindings::GetActive()->m_heldModifiers) != 0;
     }
 
     return EventIsKeyDown(key);
@@ -2271,8 +2271,8 @@ void CGGameUI::ScaleToScreenSize(int32_t width, int32_t height, BOOL force) {
 // VERIFY: 7d99c1aa auto
 // OFFSET: 0x005240E0
 void CGGameUI::HandleDisplaySizeChanged(const CSizeEvent& evt) {
-    if (g_useUiScaleCVar->m_intValue) {
-        float scale = g_uiScaleCVar->m_floatValue;
+    if (g_useUiScaleCVar->GetInt()) {
+        float scale = g_uiScaleCVar->GetFloat();
 
         if (3.0f * CGGameUI::m_aspect < 4.0f && CGGameUI::m_aspect * 0.75f <= scale) {
             scale = CGGameUI::m_aspect * 0.75f;
@@ -2406,7 +2406,7 @@ int32_t CGGameUI::HandleWorldClick(const CWorldClickEvent& evt) {
             return 1;
         }
 
-        if (noCursorItem && g_deselectOnClickCVar->m_intValue) {
+        if (noCursorItem && g_deselectOnClickCVar->GetInt()) {
             CGGameUI::ClearLockedTarget();
         }
     }
@@ -2604,7 +2604,7 @@ void CGGameUI::HandleObjectTrackChange(WOWGUID guid, WOWGUID prevGuid) {
         return;
     }
 
-    if (CGGameUI::m_visible || (g_unitHighlightsCVar && g_unitHighlightsCVar->m_intValue)) {
+    if (CGGameUI::m_visible || (g_unitHighlightsCVar && g_unitHighlightsCVar->GetInt())) {
         object->ShowHighlightType(HT_MOUSEOVER);
     }
 
@@ -2668,7 +2668,7 @@ void CGGameUI::UpdateCombatMode() {
         return;
     }
 
-    CGUIBindings* bindings = CGUIBindings::s_bindings;
+    CGUIBindings* bindings = CGUIBindings::GetActive();
 
     STORM_ASSERT_FATAL(bindings); // 3.0: "bindings"
 
@@ -2700,7 +2700,7 @@ void CGGameUI::ClearTarget(WOWGUID guid, BOOL sendSelection) {
         return;
     }
 
-    if (CGLootInfo::m_lootObj == CGGameUI::m_lockedTarget) {
+    if (CGLootInfo::GetObject() == CGGameUI::m_lockedTarget) {
         CGGameUI::CloseLoot(true, false, false);
     }
 
@@ -2828,7 +2828,7 @@ void CGGameUI::Target(WOWGUID guid) {
             return;
         }
 
-        if (CGGameUI::m_visible || (g_unitHighlightsCVar && g_unitHighlightsCVar->m_intValue)) {
+        if (CGGameUI::m_visible || (g_unitHighlightsCVar && g_unitHighlightsCVar->GetInt())) {
             object->ShowHighlightType(HT_OBJSELECTION);
         }
 
@@ -2881,7 +2881,7 @@ void CGGameUI::Target(WOWGUID guid) {
     CGSpellBook::UpdateUsable();
     FrameScript_SignalEvent(SCRIPT_EVENT_PLAYER_TARGET_CHANGED, nullptr);
 
-    if (g_stopAutoAttackOnTargetChangeCVar->m_intValue) {
+    if (g_stopAutoAttackOnTargetChangeCVar->GetInt()) {
         if (Spell_C_GetAutoRepeatingSpell()) {
             Spell_C_CancelAutoRepeat(true);
         }
@@ -2904,7 +2904,7 @@ int32_t CGGameUI::OnTerrainClick(const CTerrainClickEvent& evt) {
                 return 1;
             }
 
-            if (g_deselectOnClickCVar->m_intValue) {
+            if (g_deselectOnClickCVar->GetInt()) {
                 CGGameUI::ClearLockedTarget();
             }
 
@@ -2986,9 +2986,9 @@ int32_t CGGameUI::OnSpriteLeftClick(WOWGUID guid) {
                 CGGameUI::DisplayError(ERR_PLAYER_DEAD);
             } else if (!player->CanCooperate(static_cast<CGUnit_C*>(object))) {
                 CGGameUI::DisplayError(ERR_PLAYER_WRONG_FACTION);
-            } else if (!CGTradeInfo::m_tradingPlayer) {
+            } else if (!CGTradeInfo::GetTradePartner()) {
                 CGTradeInfo::InitiateTrade(guid, 1);
-            } else if (CGTradeInfo::m_tradingPlayer == guid) {
+            } else if (CGTradeInfo::GetTradePartner() == guid) {
                 CGTradeInfo::AddCursorItem(bound);
             } else {
                 CGGameUI::DisplayError(ERR_ALREADY_TRADING);
@@ -3245,7 +3245,7 @@ void CGGameUI::SetCursorPetAction(const PetAction* action) {
 
     const char* texture = nullptr;
 
-    switch ((action->m_action >> 24) & PetAction::PackingMasks::KIND_VALUE_MASK) {
+    switch (action->GetActionType()) {
         case PetAction::Kind::SPELL:
         case PetAction::Kind::UNKNOWN_8:
         case PetAction::Kind::UNKNOWN_9:
@@ -3259,7 +3259,7 @@ void CGGameUI::SetCursorPetAction(const PetAction* action) {
         case PetAction::Kind::UNKNOWN_17: {
             SpellRec spell;
 
-            if (g_spellDB.GetRecord(action->m_action & PetAction::PackingMasks::ID_MASK, &spell)) {
+            if (g_spellDB.GetRecord(action->GetActionID(), &spell)) {
                 SpellIconRec* icon = g_spellIconDB.GetRecord(spell.m_spellIconID);
 
                 if (icon) {
@@ -3272,14 +3272,14 @@ void CGGameUI::SetCursorPetAction(const PetAction* action) {
 
         case PetAction::Kind::MODE: {
             char token[64];
-            SStrPrintf(token, sizeof(token), "PET_%s_TEXTURE", CGPetInfo::GetModeToken(action->m_action & PetAction::PackingMasks::ID_MASK));
+            SStrPrintf(token, sizeof(token), "PET_%s_TEXTURE", CGPetInfo::GetModeToken(action->GetActionID()));
             texture = FrameScript_GetText(token, -1, GENDER_NOT_APPLICABLE);
             break;
         }
 
         case PetAction::Kind::ORDER: {
             char token[64];
-            SStrPrintf(token, sizeof(token), "PET_%s_TEXTURE", CGPetInfo::GetOrdersToken(action->m_action & PetAction::PackingMasks::ID_MASK));
+            SStrPrintf(token, sizeof(token), "PET_%s_TEXTURE", CGPetInfo::GetOrdersToken(action->GetActionID()));
             texture = FrameScript_GetText(token, -1, GENDER_NOT_APPLICABLE);
             break;
         }
@@ -3435,7 +3435,7 @@ void CGGameUI::UpdateThreatWarningEnabled(int32_t value) {
     } else if (value == 1) {
         MapRec* map = g_mapDB.GetRecord(CGGameUI::m_iCurrentMapID);
         CGGameUI::m_threatWarningEnabled = map && (map->m_instanceType == MAP_INSTANCE_TYPE::MAP_INSTANCE_TYPE_PARTY_DUNGEON || map->m_instanceType == MAP_INSTANCE_TYPE::MAP_INSTANCE_TYPE_RAID_DUNGEON);
-    } else if (value == 2 && !CGPartyInfo::m_members[0] && !CGRaidInfo::m_numMembers) {
+    } else if (value == 2 && !CGPartyInfo::GetMember(0) && !CGRaidInfo::m_numMembers) {
         CGGameUI::m_threatWarningEnabled = 0;
     } else {
         CGGameUI::m_threatWarningEnabled = 1;
@@ -3622,7 +3622,7 @@ void CGGameUI::CheckInstanceDifficultyMessages(uint32_t dungeonDifficulty, uint3
         CGGameUI::SendRaidDifficultyMessage();
     }
 
-    uint32_t dungeon = CGPartyInfo::m_members[0] && !CGRaidInfo::m_numMembers ? CGPartyInfo::m_dungeonDifficulty : CGGameUI::m_dungeonDifficulty;
+    uint32_t dungeon = CGPartyInfo::GetMember(0) && !CGRaidInfo::m_numMembers ? CGPartyInfo::m_dungeonDifficulty : CGGameUI::m_dungeonDifficulty;
 
     if (dungeonDifficulty != dungeon) {
         CGGameUI::ShowDungeonDifficultyChanged();
@@ -3810,7 +3810,7 @@ void CGGameUI::EnterWorld() {
     CGTutorial::TriggerTutorial(TUTORIAL::TUTORIAL_MOVEMENT);
     CGTutorial::TriggerTutorial(TUTORIAL::TUTORIAL_CAMERA);
     CGTutorial::TriggerTutorial(TUTORIAL::TUTORIAL_QUESTGIVERS);
-    CGGameUI::UpdateThreatWarningEnabled(g_threatWarningCVar->m_intValue);
+    CGGameUI::UpdateThreatWarningEnabled(g_threatWarningCVar->GetInt());
     CGChat::Resume();
 
     if (CGGameUI::m_inCinematic) {
@@ -3827,8 +3827,8 @@ void CGGameUI::EnterWorld() {
         player->HandleRepopRequest(true);
     }
 
-    int32_t voiceChat = s_cvarEnableVoiceChat ? s_cvarEnableVoiceChat->m_intValue : 0;
-    int32_t microphone = s_cvarEnableMicrophone ? s_cvarEnableMicrophone->m_intValue : 0;
+    int32_t voiceChat = s_cvarEnableVoiceChat ? s_cvarEnableVoiceChat->GetInt() : 0;
+    int32_t microphone = s_cvarEnableMicrophone ? s_cvarEnableMicrophone->GetInt() : 0;
 
     CDataStore msg;
     msg.Put(static_cast<uint32_t>(CMSG_VOICE_SESSION_ENABLE));
@@ -3985,7 +3985,7 @@ void CGGameUI::SetUIScale(float scale) {
 // VERIFY: 0591e3f7 manual
 // OFFSET: 0x00513CF0
 void CGGameUI::UpdateUnitHighlights() {
-    bool show = CGGameUI::m_visible || (g_unitHighlightsCVar && g_unitHighlightsCVar->m_intValue);
+    bool show = CGGameUI::m_visible || (g_unitHighlightsCVar && g_unitHighlightsCVar->GetInt());
 
     if (CGGameUI::m_currentObjectTrack) {
         CGObject_C* object = ClntObjMgrObjectPtr(CGGameUI::m_currentObjectTrack, TYPE_OBJECT, __FILE__, __LINE__);
@@ -4091,13 +4091,13 @@ void LoadSavedVariables(CStatus* status) {
 // VERIFY: 0408242c auto
 // OFFSET: 0x00513700
 BOOL CGGameUI::IsAutoLooting() {
-    if (!CGUIBindings::s_bindings) {
+    if (!CGUIBindings::GetActive()) {
         SErrDisplayAppFatalMessage("", "", 0);
     }
 
-    int32_t autoLoot = g_autoLootDefaultCVar->m_intValue;
+    int32_t autoLoot = g_autoLootDefaultCVar->GetInt();
 
-    if (CGUIBindings::s_bindings->IsModifiedClick("AUTOLOOTTOGGLE")) {
+    if (CGUIBindings::GetActive()->IsModifiedClick("AUTOLOOTTOGGLE")) {
         return autoLoot == 0;
     }
 
@@ -4260,7 +4260,7 @@ const char* MirrorTimerTypeToken(UNIT_MIRROR_TIMER type) {
 // VERIFY: 2f4927a7 auto
 // OFFSET: 0x005198A0
 void CGGameUI::TargetTradeItem() {
-    if (!CGTradeInfo::m_targetItemID[TRADE_SLOT_NONTRADED]) {
+    if (!CGTradeInfo::GetTargetTradeItem(TRADE_SLOT_NONTRADED)) {
         return;
     }
 
@@ -4333,27 +4333,27 @@ void CGGameUI::CloseInteraction() {
     CGGameUI::m_interactTarget = WOWGUID();
     WOWGUID none = { 0 };
 
-    if (CGTradeInfo::m_tradingPlayer == target) {
+    if (CGTradeInfo::GetTradePartner() == target) {
         CGTradeInfo::SetTradePartner(none, 0);
-    } else if (CGItemText::m_itemGUID == target) {
+    } else if (CGItemText::GetItem() == target) {
         CGItemText::SetItem(none, 0);
     } else if (CGGossipInfo::s_gossip == target) {
         CGGossipInfo::SetGossip(none);
-    } else if (CGQuestInfo::m_npc == target) {
+    } else if (CGQuestInfo::GetQuestGiver() == target) {
         CGQuestInfo::QuestGiverFinished(0, 0, 1);
-    } else if (CGMerchantInfo::m_merchant == target) {
+    } else if (CGMerchantInfo::GetMerchant() == target) {
         CGMerchantInfo::CloseMerchant();
-    } else if (CGTaxiMap::m_unit == target) {
+    } else if (CGTaxiMap::GetTaxiVendor() == target) {
         CGTaxiMap::CloseMap();
-    } else if (CGClassTrainer::m_trainer == target) {
+    } else if (CGClassTrainer::GetTrainer() == target) {
         CGClassTrainer::SetTrainer(none, TRAINER_TYPE_GENERAL);
-    } else if (CGBankInfo::m_banker == target) {
+    } else if (CGBankInfo::GetBanker() == target) {
         CGBankInfo::SetBanker(none);
     } else if (CGGuildBankInfo::m_banker == target) {
         CGGuildBankInfo::SetGuildBanker(none);
-    } else if (CGGuildRegistrar::m_registrar == target) {
+    } else if (CGGuildRegistrar::GetRegistrar() == target) {
         CGGuildRegistrar::CloseRegistrar();
-    } else if (CGTabardCreationFrame::m_vendor == target) {
+    } else if (CGTabardCreationFrame::GetVendor() == target) {
         CGTabardCreationFrame::Close();
     } else if (CGMailInfo::m_object == target) {
         CGMailInfo::CloseMail(false);
@@ -4552,7 +4552,7 @@ void CGGameUI::SetAreaSpiritHealer(WOWGUID guid) {
 
 // VERIFY: fe5eee3d auto
 // OFFSET: 0x00513DF0
-const char* CGGameUI::LastErrorMessage() {
+const char* CGGameUI::GetLastErrorString() {
     return CGGameUI::m_lastErrorMessage;
 }
 
@@ -5498,7 +5498,7 @@ void CGGameUI::DoPowerRegen() {
 
     CGGameUI::m_lastRegenTime = now;
 
-    if (!g_predictedPowerCVar->m_intValue) {
+    if (!g_predictedPowerCVar->GetInt()) {
         return;
     }
 
@@ -5555,7 +5555,7 @@ int32_t CGGameUI::StartCinematicCamera() {
     origin.x = record->m_origin[0];
     origin.y = record->m_origin[1];
     origin.z = record->m_origin[2];
-    C3Vector previous = camera->m_position;
+    C3Vector previous = camera->Position();
 
     if (!camera->SetModelCamera(record->m_model, &origin, record->m_originFacing, &CGGameUI::NextCinematic, 0)) {
         return 0;
@@ -5624,7 +5624,7 @@ void CGGameUI::NextCinematicInternal(void* param) {
 // OFFSET: 0x00523640
 void CGGameUI::CloseLoot(bool sendRelease, bool interrupted, bool showNoUIError) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
-    WOWGUID guid = CGLootInfo::m_lootObj;
+    WOWGUID guid = CGLootInfo::GetObject();
 
     if (!guid) {
         return;
@@ -5929,7 +5929,7 @@ void CGGameUI::AcceptLevelGrant() {
 // VERIFY: a2914da4 auto
 // OFFSET: 0x00521BE0
 void CGGameUI::UpdateThreatWarningFromCVar() {
-    CGGameUI::UpdateThreatWarningEnabled(g_threatWarningCVar->m_intValue);
+    CGGameUI::UpdateThreatWarningEnabled(g_threatWarningCVar->GetInt());
 }
 
 // VERIFY: 41a190dc manual
@@ -6065,7 +6065,7 @@ void CGGameUI::LoadTrackedState() {
     CVar* var = CVar::Lookup("minimapTrackedInfo");
 
     if (var) {
-        CGGameUI::LoadMinimapTrackingState(var->m_stringValue.GetString());
+        CGGameUI::LoadMinimapTrackingState(var->GetString());
     }
 
     CGAchievementInfo::LoadTrackedAchievements();
@@ -6837,11 +6837,11 @@ void CGGameUI::SetCorpseMapPosition(const C3Vector& position, const float& facin
 void CGGameUI::StopCinematicInternal(void* param) {
     CGCamera* camera = CGWorldFrame::GetActiveCamera();
     FrameScript_SignalEvent(SCRIPT_EVENT_CINEMATIC_STOP, nullptr);
-    CGObject_C* target = static_cast<CGObject_C*>(ClntObjMgrObjectPtr(camera->m_targetGUID, TYPE_OBJECT, __FILE__, __LINE__));
+    CGObject_C* target = static_cast<CGObject_C*>(ClntObjMgrObjectPtr(camera->GetTarget(), TYPE_OBJECT, __FILE__, __LINE__));
 
     if (target) {
         C3Vector position = target->GetPosition();
-        C3Vector delta = camera->m_position - position;
+        C3Vector delta = camera->Position() - position;
 
         if (delta.SquaredMag() > MAX_CAMERA_SHIFT_SQUARED) {
             World::Preload(target->GetPosition(), 0);
@@ -7287,7 +7287,7 @@ void CGGameUI::StartCinematic(int32_t cinematic) {
     CVar* music = CVar::Lookup("Sound_EnableMusic");
 
     if (CGGameUI::m_cinematic.m_sequence) {
-        if (!music || music->m_intValue) {
+        if (!music || music->GetInt()) {
             SI2::StopAllMusic();
             SE2SoundKitProperties properties;
             properties.ResetToDefaults();
@@ -7404,7 +7404,7 @@ void TaintEventCallback(lua_State* L, int32_t event, const char* name, const cha
         taint = "MACRO_TAINT";
     }
 
-    if (g_taintLogCVar->m_intValue == 1 && (event == LUA_TAINTEVENT_ACTION_BLOCKED || event == LUA_TAINTEVENT_ACTION_BLOCKED_COMBAT) && s_lastTaintEvent.m_type == LUA_TAINTEVENT_EXECUTION_TAINTED && s_lastTaintEvent.m_taint == taint) {
+    if (g_taintLogCVar->GetInt() == 1 && (event == LUA_TAINTEVENT_ACTION_BLOCKED || event == LUA_TAINTEVENT_ACTION_BLOCKED_COMBAT) && s_lastTaintEvent.m_type == LUA_TAINTEVENT_EXECUTION_TAINTED && s_lastTaintEvent.m_taint == taint) {
         TaintEvent* global = s_taintEvents.Ptr(s_lastTaintEvent.m_name);
 
         if (global) {
@@ -7461,7 +7461,7 @@ void TaintEventCallback(lua_State* L, int32_t event, const char* name, const cha
         } while (lua_getstack(L, level++, &ar));
     }
 
-    if (g_taintLogCVar->m_intValue != 1 || (event != LUA_TAINTEVENT_GLOBAL_TAINTED && event != LUA_TAINTEVENT_EXECUTION_TAINTED)) {
+    if (g_taintLogCVar->GetInt() != 1 || (event != LUA_TAINTEVENT_GLOBAL_TAINTED && event != LUA_TAINTEVENT_EXECUTION_TAINTED)) {
         PrintTaintEvent(record);
     }
 }
@@ -7905,11 +7905,11 @@ static int32_t FindMovieFileDataID(int32_t movieId) {
     int32_t best = -1;
     int32_t bestResolution = 0;
     CVar* cvar = CVar::Lookup("gxResolution");
-    STORM_ASSERT_FATAL(cvar && cvar->m_stringValue.GetString()); // 3.0: "cvar && cvar->GetString()"
+    STORM_ASSERT_FATAL(cvar && cvar->GetString()); // 3.0: "cvar && cvar->GetString()"
 
     int32_t width;
     int32_t height;
-    sscanf(cvar->m_stringValue.GetString(), "%dx%d", &width, &height);
+    sscanf(cvar->GetString(), "%dx%d", &width, &height);
 
     for (int32_t i = 0; i < g_movieVariationDB.GetNumRecords(); i++) {
         MovieVariationRec* variation = g_movieVariationDB.GetRecordByIndex(i);
@@ -8360,21 +8360,21 @@ static int32_t Script_SetWaterDetail(lua_State* L) {
 // VERIFY: 218d4185 auto
 // OFFSET: 0x00510200
 static int32_t Script_GetFarclip(lua_State* L) {
-    lua_pushnumber(L, CVar::Lookup("farclip")->m_floatValue);
+    lua_pushnumber(L, CVar::Lookup("farclip")->GetFloat());
     return 1;
 }
 
 // VERIFY: 7624bb8f auto
 // OFFSET: 0x005102B0
 static int32_t Script_GetTexLodBias(lua_State* L) {
-    lua_pushnumber(L, CVar::Lookup("texLodBias")->m_floatValue);
+    lua_pushnumber(L, CVar::Lookup("texLodBias")->GetFloat());
     return 1;
 }
 
 // VERIFY: 92892b19 auto
 // OFFSET: 0x00510360
 static int32_t Script_GetBaseMip(lua_State* L) {
-    lua_pushnumber(L, 1.0 - CVar::Lookup("baseMip")->m_floatValue);
+    lua_pushnumber(L, 1.0 - CVar::Lookup("baseMip")->GetFloat());
     return 1;
 }
 
@@ -9168,7 +9168,7 @@ static int32_t Script_SetBaseMip(lua_State* L) {
 static int32_t Script_GetDungeonDifficulty(lua_State* L) {
     uint32_t difficulty = CGPartyInfo::m_dungeonDifficulty;
 
-    if (!CGPartyInfo::m_members[0] || CGRaidInfo::m_numMembers) {
+    if (!CGPartyInfo::GetMember(0) || CGRaidInfo::m_numMembers) {
         difficulty = CGGameUI::m_dungeonDifficulty;
     }
 
@@ -9507,8 +9507,8 @@ static int32_t Script_GetCVarInfo(lua_State* L) {
         return 4;
     }
 
-    lua_pushstring(L, var->m_stringValue.GetString());
-    lua_pushstring(L, var->m_defaultValue.GetString());
+    lua_pushstring(L, var->GetString());
+    lua_pushstring(L, var->GetDefaultValue());
 
     if (var->m_flags & CVAR_ARCHIVE_SCOPE::CVAR_SCOPE_ACCOUNT) {
         lua_pushnumber(L, 1.0);
@@ -9642,7 +9642,7 @@ static int32_t Script_GetCVar(lua_State* L) {
         return 1;
     }
 
-    lua_pushstring(L, var->m_stringValue.GetString());
+    lua_pushstring(L, var->GetString());
     return 1;
 }
 
@@ -9656,7 +9656,7 @@ static int32_t Script_GetCVarBool(lua_State* L) {
 
     CVar* var = CVar::LookupRegistered(lua_tolstring(L, 1, nullptr));
 
-    if (var && !(var->m_flags & CVAR_FLAGS::CVAR_HIDDEN) && StringToBOOL(var->m_stringValue.GetString())) {
+    if (var && !(var->m_flags & CVAR_FLAGS::CVAR_HIDDEN) && StringToBOOL(var->GetString())) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
@@ -9680,7 +9680,7 @@ static int32_t Script_GetCVarDefault(lua_State* L) {
         return 0;
     }
 
-    lua_pushstring(L, var->m_defaultValue.GetString());
+    lua_pushstring(L, var->GetDefaultValue());
     return 1;
 }
 
@@ -9806,7 +9806,7 @@ static int32_t Script_GetCVarMin(lua_State* L) {
         return 0;
     }
 
-    const char* name = var->m_key.GetString();
+    const char* name = var->GetName();
 
     if (!SStrCmpI(name, "extShadowQuality", STORM_MAX_STR)) {
         lua_pushnumber(L, 0.0);
@@ -9834,7 +9834,7 @@ static int32_t Script_GetCVarMax(lua_State* L) {
         return 0;
     }
 
-    const char* name = var->m_key.GetString();
+    const char* name = var->GetName();
 
     if (!SStrCmpI(name, "extShadowQuality", STORM_MAX_STR)) {
         uint32_t mode = 0;
@@ -11347,7 +11347,7 @@ static int32_t Script_RegisterCVar(lua_State* L) {
 // VERIFY: b5349b75 auto
 // OFFSET: 0x00510410
 static int32_t Script_Stuck(lua_State* L) {
-    Spell_C::CastSpell(CGSpellBook::m_stuckSpell, nullptr, WOWGUID(), false);
+    Spell_C::CastSpell(CGSpellBook::GetStuckSpell(), nullptr, WOWGUID(), false);
     return 0;
 }
 
@@ -11887,7 +11887,7 @@ static int32_t Script_GetCVarAbsoluteMin(lua_State* L) {
         return 0;
     }
 
-    if (SStrCmpI(var->m_key.GetString(), "extShadowQuality", STORM_MAX_STR)) {
+    if (SStrCmpI(var->GetName(), "extShadowQuality", STORM_MAX_STR)) {
         lua_pushnil(L);
     } else {
         lua_pushnumber(L, 0.0);
@@ -11911,7 +11911,7 @@ static int32_t Script_GetCVarAbsoluteMax(lua_State* L) {
         return 0;
     }
 
-    if (SStrCmpI(var->m_key.GetString(), "extShadowQuality", STORM_MAX_STR)) {
+    if (SStrCmpI(var->GetName(), "extShadowQuality", STORM_MAX_STR)) {
         lua_pushnil(L);
     } else {
         lua_pushnumber(L, CShadowCache::GetMaxShadowMode());
@@ -12749,9 +12749,9 @@ static int32_t Script_DropItemOnUnit(lua_State* L) {
 
             player->AutoEquipCursorItem(0);
         } else if (player && player->CanCooperate(unit)) {
-            if (unit->GetGUID() == CGTradeInfo::m_tradingPlayer) {
+            if (unit->GetGUID() == CGTradeInfo::GetTradePartner()) {
                 CGTradeInfo::AddCursorItem(item->IsBound());
-            } else if (!CGTradeInfo::m_tradingPlayer) {
+            } else if (!CGTradeInfo::GetTradePartner()) {
                 CGTradeInfo::InitiateTrade(unit->GetGUID(), 1);
             }
         }
@@ -13903,7 +13903,7 @@ static int32_t Script_AssistUnit(lua_State* L) {
         if (target) {
             TargetIfValid(target);
 
-            if (g_assistAttackCVar->m_intValue) {
+            if (g_assistAttackCVar->GetInt()) {
                 CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
                 if (player) {
@@ -13938,7 +13938,7 @@ static int32_t Script_SetDungeonDifficulty(lua_State* L) {
         return 0;
     }
 
-    if ((CGPartyInfo::m_members[0] || CGRaidInfo::m_numMembers) && CGPartyInfo::m_leader != ClntObjMgrGetActivePlayer()) {
+    if ((CGPartyInfo::GetMember(0) || CGRaidInfo::m_numMembers) && CGPartyInfo::GetLeader() != ClntObjMgrGetActivePlayer()) {
         CGGameUI::DisplayError(ERR_NOT_LEADER);
         return 0;
     }
@@ -13973,7 +13973,7 @@ static int32_t Script_SetRaidDifficulty(lua_State* L) {
         return 0;
     }
 
-    if ((CGPartyInfo::m_members[0] || CGRaidInfo::m_numMembers) && CGPartyInfo::m_leader != ClntObjMgrGetActivePlayer()) {
+    if ((CGPartyInfo::GetMember(0) || CGRaidInfo::m_numMembers) && CGPartyInfo::GetLeader() != ClntObjMgrGetActivePlayer()) {
         CGGameUI::DisplayError(ERR_NOT_LEADER);
         return 0;
     }
@@ -15050,7 +15050,7 @@ bool CVarHandler_autoCompleteUseContext(CVar* var, const char* oldValue, const c
 // VERIFY: e7ca0f30 auto
 // OFFSET: 0x00518B60
 bool CVarHandler_uiScale(CVar* var, const char* oldValue, const char* value, void* arg) {
-    if (g_useUiScaleCVar && g_useUiScaleCVar->m_intValue) {
+    if (g_useUiScaleCVar && g_useUiScaleCVar->GetInt()) {
         float scale = SStrToFloat(value);
 
         if (CGGameUI::m_aspect * 3.0f < 4.0f && CGGameUI::m_aspect * 0.75f <= scale) {
@@ -15077,7 +15077,7 @@ bool CGGameUI::UnitHighlightsCVarCallback(CVar* var, const char* oldValue, const
 // OFFSET: 0x005237E0
 bool CVarHandler_useUiScale(CVar* var, const char* oldValue, const char* value, void* arg) {
     if (SStrToInt(value)) {
-        float scale = g_uiScaleCVar->m_floatValue;
+        float scale = g_uiScaleCVar->GetFloat();
 
         if (CGGameUI::m_aspect * 3.0f < 4.0f && CGGameUI::m_aspect * 0.75f <= scale) {
             scale = CGGameUI::m_aspect * 0.75f;

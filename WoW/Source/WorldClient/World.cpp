@@ -1353,7 +1353,7 @@ void World::PrepareAreaOfInterest(const C3Vector& position) {
         farZ = editorView->m_streamingFarClip;
     }
 #endif
-    GxuXformCreateProjection_Exact(fov * 0.6f, camera->m_aspect, nearZ, farZ, projection);
+    GxuXformCreateProjection_Exact(fov * 0.6f, camera->Aspect(), nearZ, farZ, projection);
 
     C44Matrix view;
     GxXformView(view);
@@ -1520,7 +1520,7 @@ float World::ValidateFarClip(float farClip, int32_t mapID) {
     float maxFarClip = 4750.0f / 3.0f;
 
     if (mapID < MAP_EXPANSION01 || mapID == MAP_UTGARDE_PINNACLE || mapID == MAP_HELLFIRE_RAMPART) {
-        if (!CWorldParam::cvar_farClipOverride || CWorldParam::cvar_farClipOverride->m_intValue < 1) {
+        if (!CWorldParam::cvar_farClipOverride || CWorldParam::cvar_farClipOverride->GetInt() < 1) {
             maxFarClip = 2375.0f / 3.0f;
         }
     } else if (OsGetPhysicalMemory() <= 0x40000000) {
@@ -1558,7 +1558,7 @@ void World::SetFarClip(float farClip) {
 void CWorld::LoadMap(const char* mapName, C3Vector* position, int32_t zoneID, int32_t unused4) {
     STORM_ASSERT(mapName);
 
-    World::farClip = World::ValidateFarClip(CWorldParam::cvar_farClip->m_floatValue, zoneID);
+    World::farClip = World::ValidateFarClip(CWorldParam::cvar_farClip->GetFloat(), zoneID);
     World::s_nearClip = 0.2f;
     World::s_prevFarClip = World::farClip;
 
@@ -1883,9 +1883,9 @@ void CWorld::Initialize() {
     }
 
     CWorld::m_M2PassMask |= 0x7;
-    CWorld::terrainAlphaBitDepth = CWorldParam::cvar_terrainAlphaBitDepth->m_intValue;
-    CWorld::shadowMipLevel = CWorldParam::cvar_shadowLevel->m_intValue;
-    CWorld::farFog = CWorldParam::cvar_farClip->m_floatValue;
+    CWorld::terrainAlphaBitDepth = CWorldParam::cvar_terrainAlphaBitDepth->GetInt();
+    CWorld::shadowMipLevel = CWorldParam::cvar_shadowLevel->GetInt();
+    CWorld::farFog = CWorldParam::cvar_farClip->GetFloat();
     CWorld::enableLayerCnt = 4;
     CWorld::status.m_chunksChanged = 0;
     CWorld::status.m_prepareAll = 0;
@@ -1906,7 +1906,7 @@ void CWorld::Initialize() {
     CWorld::detailDoodadAlphaRef = 128;
     CWorld::detailDoodadTest = 0;
     World::groundEffectDistValueSqr = CWorld::detailDoodadDist * CWorld::detailDoodadDist;
-    CWorld::shadowMipLevel = CWorldParam::cvar_shadowLevel->m_intValue;
+    CWorld::shadowMipLevel = CWorldParam::cvar_shadowLevel->GetInt();
 
     STORM_ASSERT(World::farClip != 0.0f); // 12213: "farClip != 0.0f"
     STORM_ASSERT(World::s_horizonFarClipScale > 0.99f); // 12213: "s_horizonFarClipScale > 0.99f"

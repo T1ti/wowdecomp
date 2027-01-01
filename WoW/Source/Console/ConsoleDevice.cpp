@@ -318,7 +318,7 @@ void ConsoleDeviceInitialize(const char* title, bool unused2, bool unused3) {
     ConsoleDetectDetectHardware(s_hardware, s_hwChanged);
     s_hardwareDetected = true;
 
-    if (CmdLineGetBool(static_cast<CMDOPT>(CMD_HW_DETECT)) || s_cvHwDetect->m_intValue) {
+    if (CmdLineGetBool(static_cast<CMDOPT>(CMD_HW_DETECT)) || s_cvHwDetect->GetInt()) {
         s_hwDetect = true;
         s_cvHwDetect->Set("0", true, false, false, true);
     } else {
@@ -369,7 +369,7 @@ void ConsoleDeviceInitialize(const char* title, bool unused2, bool unused3) {
         s_requestedFormat.size.y = 1200;
     }
 
-    if (s_cvFixedFunction->m_intValue) {
+    if (s_cvFixedFunction->GetInt()) {
         s_requestedFormat.fixedFunction[4] = 0;
         s_requestedFormat.fixedFunction[0] = 0;
     }
@@ -378,8 +378,8 @@ void ConsoleDeviceInitialize(const char* title, bool unused2, bool unused3) {
         ConsoleDetectSetDefaults(s_defaults, s_hardware);
         s_cvFixedFunction->Set("0", true, false, false, true);
         s_requestedFormat = *s_defaults.format;
-        s_requestedFormat.window = s_cvGxWindow->m_intValue != 0;
-        s_requestedFormat.maximize = s_cvGxMaximize->m_intValue != 0;
+        s_requestedFormat.window = s_cvGxWindow->GetInt() != 0;
+        s_requestedFormat.maximize = s_cvGxMaximize->GetInt() != 0;
         SetGxCVars(s_requestedFormat);
     }
 
@@ -387,7 +387,7 @@ void ConsoleDeviceInitialize(const char* title, bool unused2, bool unused3) {
     CVar* apiVar = CVar::Lookup("gxApi");
 
     if (apiVar) {
-        const char* apiName = apiVar->m_stringValue.GetString();
+        const char* apiName = apiVar->GetString();
 
         for (int32_t i = GxApi_OpenGl; i < GxApis_Last; i++) {
             if (GxApiSupported(static_cast<EGxApi>(i)) && !SStrCmpI(apiName, g_gxApiNames[i], STORM_MAX_STR)) {
@@ -409,10 +409,10 @@ void ConsoleDeviceInitialize(const char* title, bool unused2, bool unused3) {
         api = GxApi_D3d9Ex;
     }
 
-    s_requestedFormat.fixLag = s_cvGxFixLag->m_intValue != 0;
+    s_requestedFormat.fixLag = s_cvGxFixLag->GetInt() != 0;
     s_requestedFormat.hwTnL = !CmdLineGetBool(CMD_SW_TNL);
 
-    bool window = s_cvGxWindow->m_intValue != 0;
+    bool window = s_cvGxWindow->GetInt() != 0;
 
     if (CmdLineGetBool(CMD_FULL_SCREEN)) {
         window = false;
@@ -933,7 +933,7 @@ static bool CVGxResolutionCallback(CVar* var, const char* oldValue, const char* 
     TSGrowableArray<C2iVector> resolutions;
     C2iVector resolution;
 
-    if (s_cvWidescreen->m_intValue) {
+    if (s_cvWidescreen->GetInt()) {
         TSGrowableArray<CGxMonitorMode> modes;
         GxAdapterMonitorModes(modes);
 

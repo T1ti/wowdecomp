@@ -1822,7 +1822,7 @@ static char s_rewardItemTexture[260];
 // OFFSET: 0x00552E10
 static int32_t Script_GetLFGRoles(lua_State* L) {
     if (s_cvLfgSelectedRoles) {
-        int32_t roles = s_cvLfgSelectedRoles->m_intValue;
+        int32_t roles = s_cvLfgSelectedRoles->GetInt();
         lua_pushboolean(L, roles & ROLE_FLAGS::LEADER);
         lua_pushboolean(L, roles & ROLE_FLAGS::TANK);
         lua_pushboolean(L, roles & ROLE_FLAGS::HEALER);
@@ -2252,7 +2252,7 @@ static int32_t Script_GetLFGInfoServer(lua_State* L) {
     LFGInfo* info;
     BOOL inParty;
 
-    if (CGPartyInfo::m_members[0] || CGRaidInfo::m_numMembers) {
+    if (CGPartyInfo::GetMember(0) || CGRaidInfo::m_numMembers) {
         info = &CGLookingForGroup::m_partyInfo;
         inParty = 1;
     } else {
@@ -2278,7 +2278,7 @@ static int32_t Script_GetLFGInfoServer(lua_State* L) {
 // VERIFY: 1276fa18 manual
 // OFFSET: 0x00553F90
 static int32_t Script_GetLFGQueueStats(lua_State* L) {
-    LFGInfo* info = CGPartyInfo::m_members[0] || CGRaidInfo::m_numMembers ? &CGLookingForGroup::m_partyInfo : &CGLookingForGroup::m_playerInfo;
+    LFGInfo* info = CGPartyInfo::GetMember(0) || CGRaidInfo::m_numMembers ? &CGLookingForGroup::m_partyInfo : &CGLookingForGroup::m_playerInfo;
 
     if (!info->m_joined || !info->m_queued || !CGLookingForGroup::m_queueStatus.m_lfgID) {
         return 0;
@@ -2338,7 +2338,7 @@ static int32_t Script_GetLFGQueuedList(lua_State* L) {
         lua_createtable(L, 0, 0);
     }
 
-    LFGInfo* info = CGPartyInfo::m_members[0] || CGRaidInfo::m_numMembers ? &CGLookingForGroup::m_partyInfo : &CGLookingForGroup::m_playerInfo;
+    LFGInfo* info = CGPartyInfo::GetMember(0) || CGRaidInfo::m_numMembers ? &CGLookingForGroup::m_partyInfo : &CGLookingForGroup::m_playerInfo;
 
     for (LFGDungeonEntry* entry = info->m_dungeons.Head(); entry; entry = info->m_dungeons.Next(entry)) {
         lua_pushnumber(L, entry->m_slot & CGLookingForGroup::SLOT_PACKING::SLOT_DUNGEON_ID_MASK);
@@ -2480,7 +2480,7 @@ static int32_t Script_JoinLFG(lua_State* L) {
         return 0;
     }
 
-    if (!s_cvLfgSelectedRoles || !(s_cvLfgSelectedRoles->m_intValue & ~ROLE_FLAGS::LEADER)) {
+    if (!s_cvLfgSelectedRoles || !(s_cvLfgSelectedRoles->GetInt() & ~ROLE_FLAGS::LEADER)) {
         CGGameUI::DisplayError(ERR_LFG_NO_ROLES_SELECTED);
         return 0;
     }
@@ -2541,7 +2541,7 @@ static int32_t Script_GetLFDChoiceLockedState(lua_State* L) {
 // VERIFY: c82601c8 auto
 // OFFSET: 0x005586D0
 static int32_t Script_IsListedInLFR(lua_State* L) {
-    LFGInfo* info = CGPartyInfo::m_members[0] || CGRaidInfo::m_numMembers ? &CGLookingForGroup::m_partyInfo : &CGLookingForGroup::m_playerInfo;
+    LFGInfo* info = CGPartyInfo::GetMember(0) || CGRaidInfo::m_numMembers ? &CGLookingForGroup::m_partyInfo : &CGLookingForGroup::m_playerInfo;
     lua_pushboolean(L, CGLookingForGroup::HasRaidDungeon(info));
     return 1;
 }
@@ -3342,7 +3342,7 @@ static int32_t Script_CompleteLFGRoleCheck(lua_State* L) {
     ROLE_FLAGS roles = ROLE_FLAGS::NONE;
 
     if (StringToBOOL(L, 1, 0)) {
-        roles = FilterRolesByClass(static_cast<ROLE_FLAGS_8>(s_cvLfgSelectedRoles->m_intValue));
+        roles = FilterRolesByClass(static_cast<ROLE_FLAGS_8>(s_cvLfgSelectedRoles->GetInt()));
 
         if (!(roles & ROLE_FLAGS::COMBAT_ROLES)) {
             CGGameUI::DisplayError(ERR_LFG_NO_ROLES_SELECTED);
@@ -3730,7 +3730,7 @@ static int32_t Script_GetLastQueueStatusIndex(lua_State* L) {
 // VERIFY: bf1376c8 auto
 // OFFSET: 0x0055A0C0
 static int32_t Script_PartyLFGStartBackfill(lua_State* L) {
-    if (!s_cvLfgSelectedRoles || !(s_cvLfgSelectedRoles->m_intValue & ~ROLE_FLAGS::LEADER)) {
+    if (!s_cvLfgSelectedRoles || !(s_cvLfgSelectedRoles->GetInt() & ~ROLE_FLAGS::LEADER)) {
         CGGameUI::DisplayError(ERR_LFG_NO_ROLES_SELECTED);
         return 0;
     }
@@ -4061,7 +4061,7 @@ void CGLookingForGroup::JoinLFG() {
     }
 
     CDataStore msg;
-    ROLE_FLAGS roles = FilterRolesByClass(static_cast<ROLE_FLAGS_8>(s_cvLfgSelectedRoles->m_intValue));
+    ROLE_FLAGS roles = FilterRolesByClass(static_cast<ROLE_FLAGS_8>(s_cvLfgSelectedRoles->GetInt()));
 
     if (!(roles & ~ROLE_FLAGS::LEADER)) {
         return;
@@ -4112,7 +4112,7 @@ static uint32_t s_lastQueueSlot;
 // OFFSET: 0x00553AB0
 void CGLookingForGroup::LeaveLFG() {
     if (!CGLookingForGroup::m_localInfo.m_joined) {
-        LFGInfo* info = (CGPartyInfo::m_members[0] || CGRaidInfo::m_numMembers) ? &CGLookingForGroup::m_partyInfo : &CGLookingForGroup::m_playerInfo;
+        LFGInfo* info = (CGPartyInfo::GetMember(0) || CGRaidInfo::m_numMembers) ? &CGLookingForGroup::m_partyInfo : &CGLookingForGroup::m_playerInfo;
 
         if (!info->m_joined) {
             return;
@@ -4383,7 +4383,7 @@ void CGLookingForGroup::ClearLFGDungeon(uint32_t slot) {
 // VERIFY: 35836964 manual
 // OFFSET: 0x00559C40
 int32_t CGLookingForGroup::GetQueueStatusIndex() {
-    LFGInfo* info = (CGPartyInfo::m_members[0] || CGRaidInfo::m_numMembers) ? &CGLookingForGroup::m_partyInfo : &CGLookingForGroup::m_playerInfo;
+    LFGInfo* info = (CGPartyInfo::GetMember(0) || CGRaidInfo::m_numMembers) ? &CGLookingForGroup::m_partyInfo : &CGLookingForGroup::m_playerInfo;
     int32_t index = 0;
 
     for (LFGDungeonEntry* entry = info->m_dungeons.Head(); entry; entry = info->m_dungeons.Next(entry)) {

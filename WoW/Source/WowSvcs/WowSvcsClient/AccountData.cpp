@@ -367,13 +367,13 @@ static void ScheduleAccountDataSave(int32_t type) {
     AccountDataInfo& info = s_accountData[type];
     info.changed = true;
 
-    if (!s_cvSynchronizeSettings->m_intValue) {
+    if (!s_cvSynchronizeSettings->GetInt()) {
         return;
     }
 
     CVar* cvar = CVar::Lookup(info.cvarName);
 
-    if ((cvar && !cvar->m_intValue) || info.localOnly) {
+    if ((cvar && !cvar->GetInt()) || info.localOnly) {
         return;
     }
 
@@ -445,10 +445,10 @@ static int32_t Packet_SMSG_ACCOUNT_DATA_TIMES(void* param, NETMESSAGE msgId, uin
 
         info.downloading = false;
 
-        if (s_cvSynchronizeSettings->m_intValue) {
+        if (s_cvSynchronizeSettings->GetInt()) {
             CVar* var = CVar::Lookup(info.cvarName);
 
-            if ((!var || var->m_intValue) && !info.localOnly) {
+            if ((!var || var->GetInt()) && !info.localOnly) {
                 if (info.changed || info.time > info.serverTime) {
                     UploadAccountData(i);
                 } else if (info.time < info.serverTime) {

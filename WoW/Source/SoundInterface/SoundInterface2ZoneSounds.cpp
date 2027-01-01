@@ -154,7 +154,7 @@ int32_t SI2::GetDesiredAmbienceKitID(SI2::ZONE_SOUND_TYPE* type) {
     static CVar* s_enableAllSound = CVar::Lookup("Sound_EnableAllSound");
     static CVar* s_enableAmbience = CVar::Lookup("Sound_EnableAmbience");
 
-    if ((s_enableAllSound && !s_enableAllSound->m_intValue) || (s_enableAmbience && !s_enableAmbience->m_intValue) || CGGameUI::m_inMovie) {
+    if ((s_enableAllSound && !s_enableAllSound->GetInt()) || (s_enableAmbience && !s_enableAmbience->GetInt()) || CGGameUI::m_inMovie) {
         if (type) {
             *type = SI2::ZONE_SOUND_TYPE::SOURCE_DISABLED;
         }
@@ -186,7 +186,7 @@ int32_t SI2::ZoneMusicDelayElapsed(SI2::ZONE_SOUND_TYPE type) {
 
     static CVar* s_zoneMusicNoDelay = CVar::Lookup("Sound_ZoneMusicNoDelay");
 
-    return (s_zoneMusicNoDelay && s_zoneMusicNoDelay->m_intValue) || OsGetAsyncTimeMs() >= SI2::sm_nextZoneMusicTime;
+    return (s_zoneMusicNoDelay && s_zoneMusicNoDelay->GetInt()) || OsGetAsyncTimeMs() >= SI2::sm_nextZoneMusicTime;
 }
 
 // VERIFY: 97d2bfe2 auto
@@ -224,7 +224,7 @@ int32_t SI2::GetDesiredMusicKitID(SI2::ZONE_SOUND_TYPE* type, int32_t* silenceMi
     static CVar* s_enableAllSound = CVar::Lookup("Sound_EnableAllSound");
     static CVar* s_enableMusic = CVar::Lookup("Sound_EnableMusic");
 
-    if ((s_enableAllSound && !s_enableAllSound->m_intValue) || (s_enableMusic && !s_enableMusic->m_intValue) || CGGameUI::m_inMovie) {
+    if ((s_enableAllSound && !s_enableAllSound->GetInt()) || (s_enableMusic && !s_enableMusic->GetInt()) || CGGameUI::m_inMovie) {
         if (type) {
             *type = SI2::ZONE_SOUND_TYPE::SOURCE_DISABLED;
         }
@@ -465,14 +465,14 @@ void SI2::AIMusicFinished(SESound* sound, void* param) {
 SI2_RESULT SI2::PlaySoundFile(const char* filename, SI2_SOUND_GROUP group) {
     static CVar* s_enableAllSound = CVar::Lookup("Sound_EnableAllSound");
 
-    if (!s_enableAllSound || !s_enableAllSound->m_intValue || CGGameUI::m_inMovie) {
+    if (!s_enableAllSound || !s_enableAllSound->GetInt() || CGGameUI::m_inMovie) {
         return SI2_ERR_SOUND_DISABLED;
     }
 
     if (group == SI2_SOUND_GROUP_SCRIPT_MUSIC) {
         static CVar* s_enableMusic = CVar::Lookup("Sound_EnableMusic");
 
-        if (!s_enableMusic || !s_enableMusic->m_intValue) {
+        if (!s_enableMusic || !s_enableMusic->GetInt()) {
             return SI2_ERR_MUSIC_DISABLED;
         }
     }

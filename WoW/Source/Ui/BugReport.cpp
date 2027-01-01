@@ -132,7 +132,7 @@ static std::string Md5Hex(const void* data, uint32_t size) {
 
 static const char* CVarString(const char* name) {
     CVar* var = CVar::Lookup(name);
-    return var ? var->m_stringValue.GetString() : "(unset)";
+    return var ? var->GetString() : "(unset)";
 }
 
 static const char* CheckArchive(const std::string& relative, const char* locale, uint64_t size) {
@@ -456,7 +456,7 @@ static bool WriteBugReport(const char* arg) {
     fprintf(file, "\n");
 
     ReportUnit(file, "player", ClntObjMgrGetActivePlayer());
-    ReportUnit(file, "target", CGGameUI::m_lockedTarget);
+    ReportUnit(file, "target", CGGameUI::GetLockedTarget());
     ReportAddOns(file);
 
     fclose(file);

@@ -226,7 +226,7 @@ CGCamera::CGCamera() : CSimpleCamera(World::s_nearClip, World::farClip, HALF_PI)
     this->m_ignoreFacingRefs = 0;
     this->m_groundTiltRefs = 0;
 
-    this->m_viewIndex = s_cvCameraView->m_intValue;
+    this->m_viewIndex = s_cvCameraView->GetInt();
     this->m_distance = SStrToFloat(s_cameraViewDefaults[this->m_viewIndex].m_values[CAMERA_VIEW_DATA_DISTANCE]);
     this->m_yaw = 0.0f;
     this->m_pitch = SStrToFloat(s_cameraViewDefaults[this->m_viewIndex].m_values[CAMERA_VIEW_DATA_PITCH]) * DEG_TO_RAD;
@@ -369,7 +369,7 @@ CGCamera::CGCamera() : CSimpleCamera(World::s_nearClip, World::farClip, HALF_PI)
     this->m_preTelescopeDistance = 1.8315002f;
     this->m_telescopePitchOffset = 0.0f;
 
-    this->UpdateAutoInteractState(g_cvAutoInteract->m_intValue);
+    this->UpdateAutoInteractState(g_cvAutoInteract->GetInt());
 }
 
 // VERIFY: 847cb2d7 manual
@@ -408,7 +408,7 @@ void CGCamera::CalcTerrainTilt(CGObject_C* target, uint32_t time) {
         return;
     }
 
-    if (!target->IsA(TYPE_UNIT) || !s_cvCameraTerrainTilt->m_intValue) {
+    if (!target->IsA(TYPE_UNIT) || !s_cvCameraTerrainTilt->GetInt()) {
         this->m_terrainTilt = 0.0f;
         return;
     }
@@ -598,7 +598,7 @@ int32_t CGCamera::FinishLoadingTarget(CGObject_C* target) {
                 break;
         }
 
-        if (s_cvCameraHeightIgnoreStandState->m_intValue) {
+        if (s_cvCameraHeightIgnoreStandState->GetInt()) {
             sequence = ANIM_STAND;
         }
 
@@ -775,7 +775,7 @@ void CGCamera::IncIgnoreFacing() {
 void CGCamera::InitializeView() {
     for (uint32_t i = 0; i < MAX_CAMERA_VIEWS; i++) {
         for (uint32_t j = 0; j < NUM_CAMERA_VIEW_DATA; j++) {
-            float value = s_cvCameraViewData[i][j]->m_floatValue;
+            float value = s_cvCameraViewData[i][j]->GetFloat();
 
             if (s_cameraViewAngular[j]) {
                 value *= DEG_TO_RAD;
@@ -878,7 +878,7 @@ void CGCamera::PerformTerrainTilt(CGObject_C* target, uint32_t time, BOOL immedi
     }
 
     CGUnit_C* unit = static_cast<CGUnit_C*>(target);
-    int32_t style = s_cvCameraSmoothStyle->m_intValue;
+    int32_t style = s_cvCameraSmoothStyle->GetInt();
     int32_t state;
 
     if (unit->IsOnTaxi()) {
@@ -905,9 +905,9 @@ void CGCamera::PerformTerrainTilt(CGObject_C* target, uint32_t time, BOOL immedi
         }
     }
 
-    float delay = s_cvCameraTerrainTiltState[style][state][CAMERA_TERRAIN_TILT_PARAM_DELAY]->m_floatValue;
-    float scale = s_cvCameraTerrainTiltState[style][state][CAMERA_TERRAIN_TILT_PARAM_FACTOR]->m_floatValue;
-    float tilt = s_cvCameraTerrainTiltState[style][state][CAMERA_TERRAIN_TILT_PARAM_ABSORB]->m_floatValue * this->m_terrainTilt;
+    float delay = s_cvCameraTerrainTiltState[style][state][CAMERA_TERRAIN_TILT_PARAM_DELAY]->GetFloat();
+    float scale = s_cvCameraTerrainTiltState[style][state][CAMERA_TERRAIN_TILT_PARAM_FACTOR]->GetFloat();
+    float tilt = s_cvCameraTerrainTiltState[style][state][CAMERA_TERRAIN_TILT_PARAM_ABSORB]->GetFloat() * this->m_terrainTilt;
 
     if (scale < 0.0f) {
         tilt = this->m_groundTilt;
@@ -915,7 +915,7 @@ void CGCamera::PerformTerrainTilt(CGObject_C* target, uint32_t time, BOOL immedi
         this->m_groundTilt = tilt;
     } else {
         if (this->SetDesiredGroundOffset(tilt, delay, scale, time)) {
-            this->m_smoothGroundTilt.m_rate = fclamp(this->m_smoothGroundTilt.m_rate, scale * s_cvCameraTerrainTiltTimeMin->m_floatValue, s_cvCameraTerrainTiltTimeMax->m_floatValue * scale);
+            this->m_smoothGroundTilt.m_rate = fclamp(this->m_smoothGroundTilt.m_rate, scale * s_cvCameraTerrainTiltTimeMin->GetFloat(), s_cvCameraTerrainTiltTimeMax->GetFloat() * scale);
         }
 
         return;
@@ -975,7 +975,7 @@ int32_t CGCamera::SetDesiredFoVOffset(float offset, float delay, float scale, ui
     if (this->m_state & STATE_FLAGS::STATE_TELESCOPE_TRANSITION_MASK) {
         duration = 0.5f;
     } else {
-        duration = scale * (fabsf(offset - this->m_targetFov) / (s_cvCameraFoVSmoothSpeed->m_floatValue * DEG_TO_RAD));
+        duration = scale * (fabsf(offset - this->m_targetFov) / (s_cvCameraFoVSmoothSpeed->GetFloat() * DEG_TO_RAD));
     }
 
     return this->StartSmoothFoV(offset, duration, time - static_cast<int32_t>(delay * -TIME_MILLISECONDS_PER_SECOND_FLOAT));
@@ -997,7 +997,7 @@ int32_t CGCamera::SetDesiredGroundOffset(float offset, float delay, float scale,
     this->m_smoothGroundTilt.m_param4 = delay;
     this->m_smoothGroundTilt.m_param3 = scale;
 
-    float duration = scale * (fabsf(offset - this->m_groundTilt) / (s_cvCameraGroundSmoothSpeed->m_floatValue * DEG_TO_RAD));
+    float duration = scale * (fabsf(offset - this->m_groundTilt) / (s_cvCameraGroundSmoothSpeed->GetFloat() * DEG_TO_RAD));
 
     return this->StartSmoothGroundTilt(offset, duration, time - static_cast<int32_t>(delay * -TIME_MILLISECONDS_PER_SECOND_FLOAT));
 }
@@ -1208,7 +1208,7 @@ int32_t CGCamera::SmoothSetFlyingMountHeight(float height, float delay, float sc
     this->m_smoothFlyingHeight.m_param4 = delay;
     this->m_smoothFlyingHeight.m_param3 = scale;
 
-    float duration = fabsf(height - this->m_flyingMountHeight) / s_cvCameraFlyingMountHeightSmoothSpeed->m_floatValue * scale;
+    float duration = fabsf(height - this->m_flyingMountHeight) / s_cvCameraFlyingMountHeightSmoothSpeed->GetFloat() * scale;
 
     return this->StartSmoothFlyingMountHeight(height, duration, time - static_cast<int32_t>(delay * -TIME_MILLISECONDS_PER_SECOND_FLOAT));
 }
@@ -1227,7 +1227,7 @@ int32_t CGCamera::SmoothSetHeight(float height, float delay, float scale, uint32
     this->m_smoothHeight.m_param4 = delay;
     this->m_smoothHeight.m_param3 = scale;
 
-    float duration = fabsf(height - this->m_height) / s_cvCameraHeightSmoothSpeed->m_floatValue * scale;
+    float duration = fabsf(height - this->m_height) / s_cvCameraHeightSmoothSpeed->GetFloat() * scale;
 
     return this->StartSmoothHeight(height, duration, time - static_cast<int32_t>(delay * -TIME_MILLISECONDS_PER_SECOND_FLOAT));
 }
@@ -1235,7 +1235,7 @@ int32_t CGCamera::SmoothSetHeight(float height, float delay, float scale, uint32
 // VERIFY: 28d96c09 auto
 // OFFSET: 0x005FF5A0
 float CGCamera::SmoothTargetFacing(float facing, int32_t moved) {
-    if (!s_cameraSmooth->m_intValue || !moved) {
+    if (!s_cameraSmooth->GetInt() || !moved) {
         return facing;
     }
 
@@ -1478,7 +1478,7 @@ int32_t CGCamera::CCommand_PitchLimit(const char* command, const char* arguments
 // VERIFY: 4129fc26 auto
 // OFFSET: 0x005FEC50
 uint32_t CGCamera::GetCollisionQueryFlags() {
-    return s_cameraWaterCollision->m_intValue ? (WORLD_QUERY_COLLISION_MASK | WORLD_QUERY_WMO_RENDER | WORLD_QUERY_WMO_CAMERA | WORLD_QUERY_LIQUID) : (WORLD_QUERY_COLLISION_MASK | WORLD_QUERY_WMO_RENDER | WORLD_QUERY_WMO_CAMERA);
+    return s_cameraWaterCollision->GetInt() ? (WORLD_QUERY_COLLISION_MASK | WORLD_QUERY_WMO_RENDER | WORLD_QUERY_WMO_CAMERA | WORLD_QUERY_LIQUID) : (WORLD_QUERY_COLLISION_MASK | WORLD_QUERY_WMO_RENDER | WORLD_QUERY_WMO_CAMERA);
 }
 
 // VERIFY: cf6cb77a auto
@@ -1510,7 +1510,7 @@ void CGCamera::AddShake(const C3Vector& position, CGCameraShakeType type, CGCame
 void CGCamera::BeginBobbingSmooth() {
     STORM_ASSERT(IsBobbing());
     this->m_state &= ~STATE_FLAGS::STATE_BOBBING;
-    this->m_bobDuration = fabsf((&this->m_bobOffset.x)[this->m_bobOffset.MajorAxis()]) / s_cvCameraBobbingSmoothSpeed->m_floatValue;
+    this->m_bobDuration = fabsf((&this->m_bobOffset.x)[this->m_bobOffset.MajorAxis()]) / s_cvCameraBobbingSmoothSpeed->GetFloat();
     this->m_bobStart = this->m_bobOffset;
     this->m_bobTime = OsGetAsyncTimeMs();
 }
@@ -1535,7 +1535,7 @@ void CGCamera::CameraTeleported(float facing) {
 // VERIFY: fd583d08 manual
 // OFFSET: 0x005FFDE0
 uint32_t CGCamera::CanSmoothTargetFacing(CGObject_C* target) {
-    if (!target || !target->IsA(TYPE_UNIT) || !s_cvCameraPivot->m_intValue) {
+    if (!target || !target->IsA(TYPE_UNIT) || !s_cvCameraPivot->GetInt()) {
         return 0;
     }
 
@@ -1729,7 +1729,7 @@ uint32_t CGCamera::IsBobbingAllowed(CGObject_C* target) {
 
     uint32_t state = this->m_state;
 
-    if ((state & STATE_FLAGS::STATE_TELESCOPE) || !s_cvCameraBobbing->m_intValue) {
+    if ((state & STATE_FLAGS::STATE_TELESCOPE) || !s_cvCameraBobbing->GetInt()) {
         return 0;
     }
 
@@ -1750,7 +1750,7 @@ uint32_t CGCamera::IsBobbingAllowed(CGObject_C* target) {
 // VERIFY: a444f5b9 manual
 // OFFSET: 0x005FFF40
 BOOL CGCamera::IsCustomViewSmoothingActive() {
-    return !(this->m_state & STATE_FLAGS::STATE_FREE_LOOK_DISABLED) && (s_cvCameraCustomViewSmoothing->m_intValue || this->IsViewDefault(this->m_viewIndex)) && !(this->m_state & STATE_FLAGS::STATE_TELESCOPE_ENTERING);
+    return !(this->m_state & STATE_FLAGS::STATE_FREE_LOOK_DISABLED) && (s_cvCameraCustomViewSmoothing->GetInt() || this->IsViewDefault(this->m_viewIndex)) && !(this->m_state & STATE_FLAGS::STATE_TELESCOPE_ENTERING);
 }
 
 // VERIFY: 5125ed06 auto
@@ -1780,12 +1780,12 @@ BOOL CGCamera::IsViewDefault(uint32_t view) {
 // VERIFY: 91dbc19d auto
 // OFFSET: 0x005FF3E0
 void CGCamera::LoadCameraSettings() {
-    float distance = s_cvCameraSavedDistance->m_floatValue;
+    float distance = s_cvCameraSavedDistance->GetFloat();
     ClampInPlace(distance, MIN_CAMERA_DIST, MAX_CAMERA_DIST);
     this->m_distance = distance;
     this->m_smoothDistance.m_target = distance;
 
-    float pitch = s_cvCameraSavedPitch->m_floatValue * DEG_TO_RAD;
+    float pitch = s_cvCameraSavedPitch->GetFloat() * DEG_TO_RAD;
     this->m_pitch = pitch;
     this->m_smoothPitch.m_target = pitch;
 }
@@ -1878,7 +1878,7 @@ int32_t CGCamera::SetDesiredPitchAngle(float pitch, float delay, float scale, ui
     this->m_smoothPitch.m_param4 = delay;
     this->m_smoothPitch.m_param3 = scale;
 
-    float duration = scale * (fabsf(pitch - this->m_pitch) / (s_cvCameraPitchSmoothSpeed->m_floatValue * DEG_TO_RAD));
+    float duration = scale * (fabsf(pitch - this->m_pitch) / (s_cvCameraPitchSmoothSpeed->GetFloat() * DEG_TO_RAD));
 
     return this->StartSmoothPitch(pitch, duration, time - static_cast<int32_t>(delay * -TIME_MILLISECONDS_PER_SECOND_FLOAT));
 }
@@ -1899,7 +1899,7 @@ int32_t CGCamera::SetDesiredTargetOffset(float offset, float delay, float scale,
     this->m_smoothTargetOffset.m_param4 = delay;
     this->m_smoothTargetOffset.m_param3 = scale;
 
-    float duration = scale * (fabsf(offset - this->m_targetOffset) / (s_cvCameraTargetSmoothSpeed->m_floatValue * DEG_TO_RAD));
+    float duration = scale * (fabsf(offset - this->m_targetOffset) / (s_cvCameraTargetSmoothSpeed->GetFloat() * DEG_TO_RAD));
 
     return this->StartSmoothTargetOffset(offset, duration, time - static_cast<int32_t>(delay * -TIME_MILLISECONDS_PER_SECOND_FLOAT));
 }
@@ -1948,7 +1948,7 @@ int32_t CGCamera::SetDesiredYawAngle(float yaw, float delay, float scale, uint32
     this->m_smoothYaw.m_param4 = delay;
     this->m_smoothYaw.m_param3 = scale;
 
-    float duration = scale * (fabsf(yaw - this->m_yaw) / (s_cvCameraYawSmoothSpeed->m_floatValue * DEG_TO_RAD));
+    float duration = scale * (fabsf(yaw - this->m_yaw) / (s_cvCameraYawSmoothSpeed->GetFloat() * DEG_TO_RAD));
 
     return this->StartSmoothYaw(yaw, duration, time - static_cast<int32_t>(delay * -TIME_MILLISECONDS_PER_SECOND_FLOAT));
 }
@@ -2024,13 +2024,13 @@ void CGCamera::SetVehicleZoomEnabled(BOOL enabled, float duration, int32_t anima
     float distance;
 
     if (enabled) {
-        distance = s_cvCameraSavedVehicleDistance->m_floatValue;
+        distance = s_cvCameraSavedVehicleDistance->GetFloat();
 
         if (distance < 0.0f) {
             distance = MAX_CAMERA_DIST;
         }
     } else {
-        distance = s_cvCameraSavedDistance->m_floatValue;
+        distance = s_cvCameraSavedDistance->GetFloat();
         ClampInPlace(distance, MIN_CAMERA_DIST, MAX_CAMERA_DIST);
     }
 
@@ -2050,7 +2050,7 @@ void CGCamera::SetVehicleZoomEnabled(BOOL enabled, float duration, int32_t anima
 BOOL CGCamera::ShouldSmoothPitch(float minPitch, float maxPitch) {
     CGObject_C* target = ClntObjMgrObjectPtr(this->m_targetGUID, TYPE_UNIT, __FILE__, __LINE__);
 
-    return target && !(this->m_state & STATE_FLAGS::STATE_FREE_LOOK) && s_cvCameraSmoothPitch->m_intValue && !static_cast<CGUnit_C*>(target)->m_movement->IsSwimmingOrFlying() && (minPitch > this->m_pitch || maxPitch < this->m_pitch);
+    return target && !(this->m_state & STATE_FLAGS::STATE_FREE_LOOK) && s_cvCameraSmoothPitch->GetInt() && !static_cast<CGUnit_C*>(target)->m_movement->IsSwimmingOrFlying() && (minPitch > this->m_pitch || maxPitch < this->m_pitch);
 }
 
 // VERIFY: d2778348 manual
@@ -2067,7 +2067,7 @@ int32_t CGCamera::SmoothSetDistance(float distance, float delay, float scale, ui
     this->m_smoothDistance.m_param4 = delay;
     this->m_smoothDistance.m_param3 = scale;
 
-    float duration = fabsf(distance - this->m_distance) / s_cvCameraDistanceSmoothSpeed->m_floatValue * scale;
+    float duration = fabsf(distance - this->m_distance) / s_cvCameraDistanceSmoothSpeed->GetFloat() * scale;
 
     return this->StartSmoothDistance(distance, duration, time - static_cast<int32_t>(delay * -TIME_MILLISECONDS_PER_SECOND_FLOAT));
 }
@@ -2255,9 +2255,9 @@ void CGCamera::ZoomIn(float distance, uint32_t time, float duration) {
 
     if (duration > 0.0f) {
         motionTime = static_cast<uint32_t>(duration * TIME_MILLISECONDS_PER_SECOND_FLOAT);
-        speed = static_cast<float>(static_cast<uint32_t>(distance * 1000.0f)) / (1000.0f * (duration * s_cvCameraDistanceMoveSpeed->m_floatValue));
+        speed = static_cast<float>(static_cast<uint32_t>(distance * 1000.0f)) / (1000.0f * (duration * s_cvCameraDistanceMoveSpeed->GetFloat()));
     } else {
-        motionTime = static_cast<uint32_t>(distance / s_cvCameraDistanceMoveSpeed->m_floatValue * TIME_MILLISECONDS_PER_SECOND_FLOAT);
+        motionTime = static_cast<uint32_t>(distance / s_cvCameraDistanceMoveSpeed->GetFloat() * TIME_MILLISECONDS_PER_SECOND_FLOAT);
     }
 
     if (this->m_motionFlags & MOTION_FLAGS::FLAG_MOVE_OUT_ACTIVE) {
@@ -2284,9 +2284,9 @@ void CGCamera::ZoomOut(float distance, uint32_t time, float duration) {
 
     if (duration > 0.0f) {
         motionTime = static_cast<uint32_t>(duration * TIME_MILLISECONDS_PER_SECOND_FLOAT);
-        speed = static_cast<float>(static_cast<uint32_t>(distance * 1000.0f)) / (1000.0f * (duration * s_cvCameraDistanceMoveSpeed->m_floatValue));
+        speed = static_cast<float>(static_cast<uint32_t>(distance * 1000.0f)) / (1000.0f * (duration * s_cvCameraDistanceMoveSpeed->GetFloat()));
     } else {
-        motionTime = static_cast<uint32_t>(distance / s_cvCameraDistanceMoveSpeed->m_floatValue * TIME_MILLISECONDS_PER_SECOND_FLOAT);
+        motionTime = static_cast<uint32_t>(distance / s_cvCameraDistanceMoveSpeed->GetFloat() * TIME_MILLISECONDS_PER_SECOND_FLOAT);
     }
 
     if (this->m_motionFlags & MOTION_FLAGS::FLAG_MOVE_IN_ACTIVE) {
@@ -2435,9 +2435,9 @@ void CGCamera::CalcTargetCamera(CGObject_C* target, uint32_t time) {
         uint32_t state = this->m_state;
         uint32_t surfacing = state & STATE_FLAGS::STATE_LIQUID_SURFACED;
 
-        if ((surfacing || (state & STATE_FLAGS::STATE_LIQUID_SUBMERGED)) && s_cvCameraDive->m_intValue && fnotequal(unitPitch, 0.0f) && !autoTracking) {
-            float surfacePitch = s_cvCameraSurfacePitch->m_floatValue * DEG_TO_RAD;
-            float submergePitch = DEG_TO_RAD * s_cvCameraSubmergePitch->m_floatValue;
+        if ((surfacing || (state & STATE_FLAGS::STATE_LIQUID_SUBMERGED)) && s_cvCameraDive->GetInt() && fnotequal(unitPitch, 0.0f) && !autoTracking) {
+            float surfacePitch = s_cvCameraSurfacePitch->GetFloat() * DEG_TO_RAD;
+            float submergePitch = DEG_TO_RAD * s_cvCameraSubmergePitch->GetFloat();
             bool pitchPlayer = false;
             bool decided = false;
 
@@ -2460,15 +2460,15 @@ void CGCamera::CalcTargetCamera(CGObject_C* target, uint32_t time) {
         }
     }
 
-    if (s_cameraWaterCollision->m_intValue) {
+    if (s_cameraWaterCollision->GetInt()) {
         float finalPitch;
         bool haveFinalPitch = false;
 
         if (wasSubmerged && (this->m_state & STATE_FLAGS::STATE_LIQUID_SURFACED)) {
-            finalPitch = s_cvCameraSurfaceFinalPitch->m_floatValue;
+            finalPitch = s_cvCameraSurfaceFinalPitch->GetFloat();
             haveFinalPitch = true;
         } else if (wasSurfaced && (this->m_state & STATE_FLAGS::STATE_LIQUID_SUBMERGED)) {
-            finalPitch = s_cvCameraSubmergeFinalPitch->m_floatValue;
+            finalPitch = s_cvCameraSubmergeFinalPitch->GetFloat();
             haveFinalPitch = true;
         }
 
@@ -2518,7 +2518,7 @@ void CGCamera::CalcTargetCamera(CGObject_C* target, uint32_t time) {
     this->m_position = this->GetCameraPosition(cameraTarget, cameraDist, noOffset);
     this->m_position = this->BumpCameraPositionFromLiquid(cameraTarget, cameraDist, this->m_position);
 
-    if (!this->m_relativeTo && !s_cameraWaterCollision->m_intValue && 0.0f == this->m_vehicleYawOffset && (!unit || !unit->GetCanFly())) {
+    if (!this->m_relativeTo && !s_cameraWaterCollision->GetInt() && 0.0f == this->m_vehicleYawOffset && (!unit || !unit->GetCanFly())) {
         C3Vector forward = cameraTarget - this->m_position;
 
         if (forward.SquaredMag() > 0.1f) {
@@ -2722,16 +2722,16 @@ void CGCamera::UpdateFreeLookFacing(float x, float y, float* pitchOut) {
     }
 
     this->m_state |= STATE_FLAGS::STATE_VIEW_MODIFIED;
-    float pitchSpeed = s_cvCameraPitchMoveSpeed->m_floatValue;
-    float yawSpeed = s_cvCameraYawMoveSpeed->m_floatValue;
-    float pivotDXMax = s_cvCameraPivotDXMax->m_floatValue;
-    float pivotDYMin = s_cvCameraPivotDYMin->m_floatValue;
+    float pitchSpeed = s_cvCameraPitchMoveSpeed->GetFloat();
+    float yawSpeed = s_cvCameraYawMoveSpeed->GetFloat();
+    float pivotDXMax = s_cvCameraPivotDXMax->GetFloat();
+    float pivotDYMin = s_cvCameraPivotDYMin->GetFloat();
     DDCToNDC(x, y, &x, &y);
 
     float yawDelta = yawSpeed * DEG_TO_RAD * (x * 0.00125f);
     float pitchDelta = DEG_TO_RAD * pitchSpeed * (y * 0.0016666667f);
-    float pitchSign = s_cvMouseInvertPitch->m_intValue ? -1.0f : 1.0f;
-    float yawSign = s_cvMouseInvertYaw->m_intValue ? -1.0f : 1.0f;
+    float pitchSign = s_cvMouseInvertPitch->GetInt() ? -1.0f : 1.0f;
+    float yawSign = s_cvMouseInvertYaw->GetInt() ? -1.0f : 1.0f;
 
     if (pitchOut) {
         *pitchOut = pitchDelta * pitchSign;
@@ -2827,9 +2827,9 @@ void CGCamera::SyncFreeLookFacing() {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(this->m_targetGUID, TYPE_PLAYER, __FILE__, __LINE__));
     uint32_t state = this->m_state;
 
-    if (!(state & STATE_FLAGS::STATE_TRACKING) && ((state & STATE_FLAGS::STATE_LIQUID_SURFACED) || (state & STATE_FLAGS::STATE_LIQUID_SUBMERGED)) && s_cvCameraDive->m_intValue && (!player || player->GetDrunknessTurnValue() == 0.0f)) {
-        float surfacePitch = s_cvCameraSurfacePitch->m_floatValue * DEG_TO_RAD;
-        float submergePitch = DEG_TO_RAD * s_cvCameraSubmergePitch->m_floatValue;
+    if (!(state & STATE_FLAGS::STATE_TRACKING) && ((state & STATE_FLAGS::STATE_LIQUID_SURFACED) || (state & STATE_FLAGS::STATE_LIQUID_SUBMERGED)) && s_cvCameraDive->GetInt() && (!player || player->GetDrunknessTurnValue() == 0.0f)) {
+        float surfacePitch = s_cvCameraSurfacePitch->GetFloat() * DEG_TO_RAD;
+        float submergePitch = DEG_TO_RAD * s_cvCameraSubmergePitch->GetFloat();
 
         if ((state & STATE_FLAGS::STATE_LIQUID_SUBMERGED) && surfacePitch < 0.0f && pitch < 0.0f && pitch > surfacePitch) {
             pitch = 0.0f;
@@ -2869,7 +2869,7 @@ void CGCamera::UpdateMotion(uint32_t timestamp) {
     } else if (this->m_vehicleZoomEnabled) {
         maxDistance = MAX_CAMERA_DIST;
     } else {
-        maxDistance = s_cvCameraDistanceMaxFactor->m_floatValue * s_cvCameraDistanceMax->m_floatValue;
+        maxDistance = s_cvCameraDistanceMaxFactor->GetFloat() * s_cvCameraDistanceMax->GetFloat();
 
         ClampInPlace(maxDistance, MIN_CAMERA_DIST, MAX_CAMERA_DIST);
     }
@@ -2912,7 +2912,7 @@ void CGCamera::UpdateMotion(uint32_t timestamp) {
 
         switch (i) {
             case CAMERA_MOVE_IN:
-                this->m_smoothDistance.m_target = this->m_smoothDistance.m_target - s_cvCameraDistanceMoveSpeed->m_floatValue * this->m_motionSpeed[CAMERA_MOVE_IN] * static_cast<float>(elapsed) * 0.001f;
+                this->m_smoothDistance.m_target = this->m_smoothDistance.m_target - s_cvCameraDistanceMoveSpeed->GetFloat() * this->m_motionSpeed[CAMERA_MOVE_IN] * static_cast<float>(elapsed) * 0.001f;
 
                 if (this->m_smoothDistance.m_target < minDistance) {
                     this->m_smoothDistance.m_target = minDistance;
@@ -2925,7 +2925,7 @@ void CGCamera::UpdateMotion(uint32_t timestamp) {
                 break;
 
             case CAMERA_MOVE_OUT:
-                this->m_smoothDistance.m_target = s_cvCameraDistanceMoveSpeed->m_floatValue * this->m_motionSpeed[CAMERA_MOVE_OUT] * static_cast<float>(elapsed) * TIME_SECONDS_PER_MILLISECOND_FLOAT + this->m_smoothDistance.m_target;
+                this->m_smoothDistance.m_target = s_cvCameraDistanceMoveSpeed->GetFloat() * this->m_motionSpeed[CAMERA_MOVE_OUT] * static_cast<float>(elapsed) * TIME_SECONDS_PER_MILLISECOND_FLOAT + this->m_smoothDistance.m_target;
 
                 if (this->m_smoothDistance.m_target > maxDistance) {
                     this->m_smoothDistance.m_target = maxDistance;
@@ -2938,7 +2938,7 @@ void CGCamera::UpdateMotion(uint32_t timestamp) {
                 break;
 
             case CAMERA_MOVE_RIGHT:
-                this->m_smoothYaw.m_target = s_cvCameraYawMoveSpeed->m_floatValue * this->m_motionSpeed[CAMERA_MOVE_RIGHT] * static_cast<float>(elapsed) * TIME_SECONDS_PER_MILLISECOND_FLOAT * DEG_TO_RAD + this->m_smoothYaw.m_target;
+                this->m_smoothYaw.m_target = s_cvCameraYawMoveSpeed->GetFloat() * this->m_motionSpeed[CAMERA_MOVE_RIGHT] * static_cast<float>(elapsed) * TIME_SECONDS_PER_MILLISECOND_FLOAT * DEG_TO_RAD + this->m_smoothYaw.m_target;
 
                 if (this->m_smoothYaw.m_target > TWO_PI) {
                     do {
@@ -2953,7 +2953,7 @@ void CGCamera::UpdateMotion(uint32_t timestamp) {
                 break;
 
             case CAMERA_MOVE_LEFT:
-                this->m_smoothYaw.m_target = this->m_smoothYaw.m_target - s_cvCameraYawMoveSpeed->m_floatValue * this->m_motionSpeed[CAMERA_MOVE_LEFT] * static_cast<float>(elapsed) * 0.001f * DEG_TO_RAD;
+                this->m_smoothYaw.m_target = this->m_smoothYaw.m_target - s_cvCameraYawMoveSpeed->GetFloat() * this->m_motionSpeed[CAMERA_MOVE_LEFT] * static_cast<float>(elapsed) * 0.001f * DEG_TO_RAD;
 
                 if (this->m_smoothYaw.m_target < 0.0f) {
                     do {
@@ -2968,7 +2968,7 @@ void CGCamera::UpdateMotion(uint32_t timestamp) {
                 break;
 
             case CAMERA_MOVE_UP:
-                this->m_smoothPitch.m_target = s_cvCameraPitchMoveSpeed->m_floatValue * this->m_motionSpeed[CAMERA_MOVE_UP] * static_cast<float>(elapsed) * TIME_SECONDS_PER_MILLISECOND_FLOAT * DEG_TO_RAD + this->m_smoothPitch.m_target;
+                this->m_smoothPitch.m_target = s_cvCameraPitchMoveSpeed->GetFloat() * this->m_motionSpeed[CAMERA_MOVE_UP] * static_cast<float>(elapsed) * TIME_SECONDS_PER_MILLISECOND_FLOAT * DEG_TO_RAD + this->m_smoothPitch.m_target;
 
                 if (this->m_smoothPitch.m_target > MAX_PITCH_ANGLE) {
                     this->m_smoothPitch.m_target = MAX_PITCH_ANGLE;
@@ -2981,7 +2981,7 @@ void CGCamera::UpdateMotion(uint32_t timestamp) {
                 break;
 
             case CAMERA_MOVE_DOWN:
-                this->m_smoothPitch.m_target = this->m_smoothPitch.m_target - s_cvCameraPitchMoveSpeed->m_floatValue * this->m_motionSpeed[CAMERA_MOVE_DOWN] * static_cast<float>(elapsed) * 0.001f * DEG_TO_RAD;
+                this->m_smoothPitch.m_target = this->m_smoothPitch.m_target - s_cvCameraPitchMoveSpeed->GetFloat() * this->m_motionSpeed[CAMERA_MOVE_DOWN] * static_cast<float>(elapsed) * 0.001f * DEG_TO_RAD;
 
                 if (this->m_smoothPitch.m_target < MIN_PITCH_ANGLE) {
                     this->m_smoothPitch.m_target = MIN_PITCH_ANGLE;
@@ -3018,7 +3018,7 @@ void CGCamera::ResetView(int32_t view) {
     }
 
     if (view == this->m_viewIndex) {
-        this->SetView(this->m_viewIndex, s_cvCameraViewBlendStyle->m_intValue, VIEW_TRANSITION_NONE);
+        this->SetView(this->m_viewIndex, s_cvCameraViewBlendStyle->GetInt(), VIEW_TRANSITION_NONE);
     }
 }
 
@@ -3126,8 +3126,8 @@ void CGCamera::SetView(int32_t newView, int32_t blendStyle, int32_t transition) 
             rate = this->m_smoothTargetOffset.m_rate;
         }
 
-        float minTime = s_cvCameraSmoothTimeMin->m_floatValue;
-        float maxTime = s_cvCameraSmoothTimeMax->m_floatValue;
+        float minTime = s_cvCameraSmoothTimeMin->GetFloat();
+        float maxTime = s_cvCameraSmoothTimeMax->GetFloat();
 
         if (rate < minTime) {
             rate = minTime;
@@ -3221,7 +3221,7 @@ void CGCamera::UpdateTrackingState(int32_t tracking) {
     } else if (this->m_vehicleTrackingStyle == CGCamera::VEHICLE_TRACKING_STYLE::TRACKING_FOLLOW_FACING) {
         ignore = 0;
     } else {
-        int32_t style = s_cvCameraSmoothTrackingStyle->m_intValue;
+        int32_t style = s_cvCameraSmoothTrackingStyle->GetInt();
 
         if (style == CAMERA_SMOOTH_STYLE_NEVER) {
             ignore = 1;
@@ -3258,7 +3258,7 @@ BOOL CGCamera::CanSmoothTarget() {
             return 0;
         }
 
-        if (this->m_vehicleTrackingStyle != CGCamera::VEHICLE_TRACKING_STYLE::TRACKING_FOLLOW_FACING && (!s_cvCameraSmoothTrackingStyle->m_intValue || !CGUnit_C::GetTrackingType())) {
+        if (this->m_vehicleTrackingStyle != CGCamera::VEHICLE_TRACKING_STYLE::TRACKING_FOLLOW_FACING && (!s_cvCameraSmoothTrackingStyle->GetInt() || !CGUnit_C::GetTrackingType())) {
             return 0;
         }
     }
@@ -3271,7 +3271,7 @@ BOOL CGCamera::CanSmoothTarget() {
 BOOL CGCamera::CanSmoothYaw(float yawMin, float yawMax) {
     CGObject_C* target = ClntObjMgrObjectPtr(this->m_targetGUID, TYPE_OBJECT, __FILE__, __LINE__);
 
-    if (!target || (this->m_state & STATE_FLAGS::STATE_FREE_LOOK) || !s_cvCameraSmoothYaw->m_intValue) {
+    if (!target || (this->m_state & STATE_FLAGS::STATE_FREE_LOOK) || !s_cvCameraSmoothYaw->GetInt()) {
         return 0;
     }
 
@@ -3358,10 +3358,10 @@ void CGCamera::SmoothFreeLook(CGInputControl* input, int32_t idle) {
         } else if (this->m_vehicleTrackingStyle == CGCamera::VEHICLE_TRACKING_STYLE::TRACKING_FOLLOW_FACING) {
             style = CAMERA_SMOOTH_STYLE_SPLINE;
         } else {
-            style = s_cvCameraSmoothTrackingStyle->m_intValue;
+            style = s_cvCameraSmoothTrackingStyle->GetInt();
         }
     } else {
-        style = s_cvCameraSmoothStyle->m_intValue;
+        style = s_cvCameraSmoothStyle->GetInt();
     }
 
     float smoothState[NUM_CAMERA_SMOOTH_PARAMS];
@@ -3371,7 +3371,7 @@ void CGCamera::SmoothFreeLook(CGInputControl* input, int32_t idle) {
             continue;
         }
 
-        smoothState[CAMERA_SMOOTH_PARAM_DELAY] = s_cvCameraSmoothState[style][state][CAMERA_SMOOTH_PARAM_DELAY]->m_floatValue;
+        smoothState[CAMERA_SMOOTH_PARAM_DELAY] = s_cvCameraSmoothState[style][state][CAMERA_SMOOTH_PARAM_DELAY]->GetFloat();
 
         if (smoothState[CAMERA_SMOOTH_PARAM_DELAY] < 0.0f) {
             smoothState[CAMERA_SMOOTH_PARAM_DELAY] = 0.0f;
@@ -3379,7 +3379,7 @@ void CGCamera::SmoothFreeLook(CGInputControl* input, int32_t idle) {
             smoothState[CAMERA_SMOOTH_PARAM_DELAY] = 99.0f;
         }
 
-        smoothState[CAMERA_SMOOTH_PARAM_FACTOR] = s_cvCameraSmoothState[style][state][CAMERA_SMOOTH_PARAM_FACTOR]->m_floatValue;
+        smoothState[CAMERA_SMOOTH_PARAM_FACTOR] = s_cvCameraSmoothState[style][state][CAMERA_SMOOTH_PARAM_FACTOR]->GetFloat();
 
         if (smoothState[CAMERA_SMOOTH_PARAM_FACTOR] < 0.0f) {
             smoothState[CAMERA_SMOOTH_PARAM_FACTOR] = 0.0f;
@@ -3398,7 +3398,7 @@ void CGCamera::SmoothFreeLook(CGInputControl* input, int32_t idle) {
         }
 
         for (int32_t i = NUM_CAMERA_SMOOTH_PARAMS; i-- > 0;) {
-            viewData[view][i] = s_cvCameraSmoothViewData[style][view][i]->m_floatValue;
+            viewData[view][i] = s_cvCameraSmoothViewData[style][view][i]->GetFloat();
 
             switch (i) {
                 case CAMERA_SMOOTH_PARAM_DELAY:
@@ -3422,10 +3422,10 @@ void CGCamera::SmoothFreeLook(CGInputControl* input, int32_t idle) {
         }
     }
 
-    float pitchMin = s_cvCameraPitchSmoothMin->m_floatValue * DEG_TO_RAD;
-    float pitchMax = s_cvCameraPitchSmoothMax->m_floatValue * DEG_TO_RAD;
-    float yawMin = s_cvCameraYawSmoothMin->m_floatValue * DEG_TO_RAD;
-    float yawMax = DEG_TO_RAD * s_cvCameraYawSmoothMax->m_floatValue;
+    float pitchMin = s_cvCameraPitchSmoothMin->GetFloat() * DEG_TO_RAD;
+    float pitchMax = s_cvCameraPitchSmoothMax->GetFloat() * DEG_TO_RAD;
+    float yawMin = s_cvCameraYawSmoothMin->GetFloat() * DEG_TO_RAD;
+    float yawMax = DEG_TO_RAD * s_cvCameraYawSmoothMax->GetFloat();
 
     int32_t smoothPitch = this->ShouldSmoothPitch(pitchMin, pitchMax);
     int32_t smoothTarget = this->CanSmoothTarget();
@@ -3514,8 +3514,8 @@ void CGCamera::SmoothFreeLook(CGInputControl* input, int32_t idle) {
         }
     }
 
-    float minTime = s_cvCameraSmoothTimeMin->m_floatValue;
-    float maxTime = s_cvCameraSmoothTimeMax->m_floatValue;
+    float minTime = s_cvCameraSmoothTimeMin->GetFloat();
+    float maxTime = s_cvCameraSmoothTimeMax->GetFloat();
 
     if (rate >= minTime) {
         minTime = rate;
@@ -4218,14 +4218,14 @@ void CGCamera::CommentatorSetViewAndPosition(const C3Vector& position, float fac
 // VERIFY: fcc9622c auto
 // OFFSET: 0x005FF3E0
 void CGCamera::RestoreSavedDistancePitch() {
-    float distance = s_cvCameraSavedDistance->m_floatValue;
+    float distance = s_cvCameraSavedDistance->GetFloat();
 
     ClampInPlace(distance, MIN_CAMERA_DIST, MAX_CAMERA_DIST);
 
     this->m_distance = distance;
     this->m_smoothDistance.m_target = distance;
 
-    float pitch = s_cvCameraSavedPitch->m_floatValue * DEG_TO_RAD;
+    float pitch = s_cvCameraSavedPitch->GetFloat() * DEG_TO_RAD;
     this->m_pitch = pitch;
     this->m_smoothPitch.m_target = pitch;
 }
@@ -4433,7 +4433,7 @@ static int32_t Script_SetView(lua_State* L) {
     int32_t view = static_cast<int32_t>(lua_tonumber(L, 1));
 
     if (view >= CGCamera::VIEW_THIRD_PERSON_A && view <= CGCamera::VIEW_THIRD_PERSON_E) {
-        CGWorldFrame::GetActiveCamera()->SetView(view, s_cvCameraViewBlendStyle->m_intValue, CGCamera::VIEW_TRANSITION_NONE);
+        CGWorldFrame::GetActiveCamera()->SetView(view, s_cvCameraViewBlendStyle->GetInt(), CGCamera::VIEW_TRANSITION_NONE);
     }
 
     return 0;
@@ -4480,7 +4480,7 @@ static int32_t Script_NextView(lua_State* L) {
     int32_t view = camera->m_viewIndex;
 
     if (view < CGCamera::VIEW_THIRD_PERSON_E) {
-        camera->SetView(view + 1, s_cvCameraViewBlendStyle->m_intValue, CGCamera::VIEW_TRANSITION_NONE);
+        camera->SetView(view + 1, s_cvCameraViewBlendStyle->GetInt(), CGCamera::VIEW_TRANSITION_NONE);
     }
 
     return 0;
@@ -4493,7 +4493,7 @@ static int32_t Script_PrevView(lua_State* L) {
     int32_t view = camera->m_viewIndex;
 
     if (view > CGCamera::VIEW_THIRD_PERSON_A) {
-        camera->SetView(view - 1, s_cvCameraViewBlendStyle->m_intValue, CGCamera::VIEW_TRANSITION_NONE);
+        camera->SetView(view - 1, s_cvCameraViewBlendStyle->GetInt(), CGCamera::VIEW_TRANSITION_NONE);
     }
 
     return 0;

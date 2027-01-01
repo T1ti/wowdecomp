@@ -62,17 +62,17 @@ static int32_t TryCreateDirectory(const char* path) {
 static int32_t CvarListCommandHandler(const char* command, const char* arguments) {
     for (CVar* var = s_registeredCVars.m_fulllist.Head(); var; var = s_registeredCVars.m_fulllist.Next(var)) {
         char line[256];
-        SStrPrintf(line, sizeof(line), "  \"%s\" is \"%s\"", var->m_key.GetString(), var->m_stringValue.GetString());
+        SStrPrintf(line, sizeof(line), "  \"%s\" is \"%s\"", var->GetName(), var->GetString());
 
-        if (var->m_defaultValue.GetString() && SStrCmp(var->m_stringValue.GetString(), var->m_defaultValue.GetString(), STORM_MAX_STR)) {
+        if (var->GetDefaultValue() && SStrCmp(var->GetString(), var->GetDefaultValue(), STORM_MAX_STR)) {
             char value[256];
-            SStrPrintf(value, sizeof(value), " (default \"%s\")", var->m_defaultValue.GetString());
+            SStrPrintf(value, sizeof(value), " (default \"%s\")", var->GetDefaultValue());
             SStrPack(line, value, sizeof(line));
         }
 
-        if (var->m_resetValue.GetString() && SStrCmp(var->m_stringValue.GetString(), var->m_resetValue.GetString(), STORM_MAX_STR)) {
+        if (var->GetResetValue() && SStrCmp(var->GetString(), var->GetResetValue(), STORM_MAX_STR)) {
             char value[256];
-            SStrPrintf(value, sizeof(value), " (reset \"%s\")", var->m_resetValue.GetString());
+            SStrPrintf(value, sizeof(value), " (reset \"%s\")", var->GetResetValue());
             SStrPack(line, value, sizeof(line));
         }
 
@@ -94,21 +94,21 @@ static int32_t CvarCommandHandler(const char* command, const char* arguments) {
     }
 
     if (!*value) {
-        const char* current = cvar->m_stringValue.GetString();
+        const char* current = cvar->GetString();
 
         if (current) {
             ConsolePrintf("CVar \"%s\" is \"%s\"", command, current);
 
-            if (cvar->m_defaultValue.GetString() && SStrCmp(current, cvar->m_defaultValue.GetString(), STORM_MAX_STR)) {
-                ConsolePrintf("  default value \"%s\"", cvar->m_defaultValue.GetString());
+            if (cvar->GetDefaultValue() && SStrCmp(current, cvar->GetDefaultValue(), STORM_MAX_STR)) {
+                ConsolePrintf("  default value \"%s\"", cvar->GetDefaultValue());
             }
 
-            if (cvar->m_resetValue.GetString() && SStrCmp(current, cvar->m_resetValue.GetString(), STORM_MAX_STR)) {
-                ConsolePrintf("  reset value \"%s\"", cvar->m_resetValue.GetString());
+            if (cvar->GetResetValue() && SStrCmp(current, cvar->GetResetValue(), STORM_MAX_STR)) {
+                ConsolePrintf("  reset value \"%s\"", cvar->GetResetValue());
             }
 
-            if (cvar->m_latchedValue.GetString() && SStrCmp(current, cvar->m_latchedValue.GetString(), STORM_MAX_STR)) {
-                ConsolePrintf("  pending value \"%s\"", cvar->m_latchedValue.GetString());
+            if (cvar->GetLatchedValue() && SStrCmp(current, cvar->GetLatchedValue(), STORM_MAX_STR)) {
+                ConsolePrintf("  pending value \"%s\"", cvar->GetLatchedValue());
             }
         }
 
@@ -116,7 +116,7 @@ static int32_t CvarCommandHandler(const char* command, const char* arguments) {
     }
 
     if (cvar->m_flags & CVAR_FLAGS::CVAR_CONSOLE_READ_ONLY) {
-        ConsolePrintf("%s is read only.", cvar->m_key.GetString());
+        ConsolePrintf("%s is read only.", cvar->GetName());
         return 1;
     }
 
@@ -356,7 +356,7 @@ void CVar::InternalSet(const char* value, bool setValue, bool setReset, bool set
     }
 
     if (setValue) {
-        changed = !this->m_stringValue.GetString() || SStrCmpI(value, this->m_stringValue.GetString(), STORM_MAX_STR) != 0;
+        changed = !this->GetString() || SStrCmpI(value, this->GetString(), STORM_MAX_STR) != 0;
 
         if (changed) {
             this->m_stringValue.Copy(value);
@@ -365,12 +365,12 @@ void CVar::InternalSet(const char* value, bool setValue, bool setReset, bool set
         }
     }
 
-    if (setReset && !this->m_resetValue.GetString()) {
+    if (setReset && !this->GetResetValue()) {
         changed = true;
         this->m_resetValue.Copy(value);
     }
 
-    if (setDefault && !this->m_defaultValue.GetString()) {
+    if (setDefault && !this->GetDefaultValue()) {
         this->m_defaultValue.Copy(value);
     } else if (!changed) {
         return;
@@ -384,7 +384,7 @@ void CVar::InternalSet(const char* value, bool setValue, bool setReset, bool set
 // VERIFY: 910ad5c0 manual
 // OFFSET: 0x00766860
 bool CVarArrayWrapper::RawGetValue(uint32_t index) const {
-    const char* str = this->m_cvar->m_stringValue.GetString();
+    const char* str = this->m_cvar->GetString();
 
     return *str && index < 2 * (3 * strlen(str) - 3) && (str[index / 6 + 1] & (1 << (index % 6))) != 0;
 }
@@ -398,7 +398,7 @@ bool CVar::Set(const char* value, bool setValue, bool setReset, bool setDefault,
         if (this->m_callback) {
             OsValidateFunctionPointer(reinterpret_cast<const void*>(this->m_callback));
 
-            if (!this->m_callback(this, this->m_stringValue.GetString(), value, this->m_arg)) {
+            if (!this->m_callback(this, this->GetString(), value, this->m_arg)) {
                 return true;
             }
         }
@@ -430,10 +430,10 @@ bool CVar::Set(int32_t value, bool setValue, bool setReset, bool setDefault, boo
 // VERIFY: 8aea9d36 manual
 // OFFSET: 0x00766990
 void CVar::Reset() {
-    const char* value = this->m_resetValue.GetString();
+    const char* value = this->GetResetValue();
 
     if (!value) {
-        value = this->m_defaultValue.GetString();
+        value = this->GetDefaultValue();
     }
 
     if (!value) {
@@ -443,7 +443,7 @@ void CVar::Reset() {
     if (this->m_callback) {
         OsValidateFunctionPointer(reinterpret_cast<const void*>(this->m_callback));
 
-        if (!this->m_callback(this, this->m_stringValue.GetString(), value, this->m_arg)) {
+        if (!this->m_callback(this, this->GetString(), value, this->m_arg)) {
             return;
         }
     }
@@ -454,10 +454,10 @@ void CVar::Reset() {
 // VERIFY: 6f2e979e manual
 // OFFSET: 0x00766A20
 void CVar::Default() {
-    const char* value = this->m_defaultValue.GetString();
+    const char* value = this->GetDefaultValue();
 
     if (!value) {
-        value = this->m_resetValue.GetString();
+        value = this->GetResetValue();
     }
 
     if (!value) {
@@ -467,7 +467,7 @@ void CVar::Default() {
     if (this->m_callback) {
         OsValidateFunctionPointer(reinterpret_cast<const void*>(this->m_callback));
 
-        if (!this->m_callback(this, this->m_stringValue.GetString(), value, this->m_arg)) {
+        if (!this->m_callback(this, this->GetString(), value, this->m_arg)) {
             return;
         }
     }
@@ -478,11 +478,11 @@ void CVar::Default() {
 // VERIFY: 0165142c manual
 // OFFSET: 0x00766AB0
 bool CVar::Update() {
-    if (!(this->m_flags & CVAR_FLAGS::CVAR_LATCH) || !this->m_latchedValue.GetString()) {
+    if (!(this->m_flags & CVAR_FLAGS::CVAR_LATCH) || !this->GetLatchedValue()) {
         return false;
     }
 
-    this->InternalSet(this->m_latchedValue.GetString(), true, false, false, true);
+    this->InternalSet(this->GetLatchedValue(), true, false, false, true);
     this->m_latchedValue.Copy(nullptr);
 
     return true;
@@ -500,7 +500,7 @@ void CVarArrayWrapper::UpdateFromVersion(int32_t version) {
     uint32_t out = 1;
     int32_t bits = 0;
     int32_t used = 0;
-    const char* in = cvar->m_stringValue.GetString() + 1;
+    const char* in = cvar->GetString() + 1;
     buffer[0] = 2;
 
     while (*in) {
@@ -543,7 +543,7 @@ void CVarArrayWrapper::UpdateFromVersion(int32_t version) {
 // VERIFY: 69f5d46c manual
 // OFFSET: 0x00766CA0
 bool CVarArrayWrapper::RawSetValue(uint32_t index, bool value) {
-    const char* str = this->m_cvar->m_stringValue.GetString();
+    const char* str = this->m_cvar->GetString();
     size_t oldStringSize = strlen(str);
 
     char buf[256];
@@ -603,7 +603,7 @@ void CVarIntListWrapper::UpdateFromVersion(int32_t version) {
         return;
     }
 
-    const uint8_t* str = reinterpret_cast<const uint8_t*>(this->m_cvar->m_stringValue.GetString());
+    const uint8_t* str = reinterpret_cast<const uint8_t*>(this->m_cvar->GetString());
     int32_t weights[3] = { 220 * 220, 220, 1 };
     int8_t digit = 0;
     uint32_t val = 0;
@@ -632,8 +632,8 @@ uint32_t CVarIntListWrapper::GetNextValue() {
     if (this->m_listIndex == 2) {
         uint8_t version = 0;
 
-        if (this->m_cvar && this->m_cvar->m_stringValue.GetString()[0] == 'v') {
-            version = this->m_cvar->m_stringValue.GetString()[1];
+        if (this->m_cvar && this->m_cvar->GetString()[0] == 'v') {
+            version = this->m_cvar->GetString()[1];
         }
 
         if (version != 1) {
@@ -644,7 +644,7 @@ uint32_t CVarIntListWrapper::GetNextValue() {
         this->m_lastOp = CVAR_INT_LIST_OP_GET;
     }
 
-    const char* str = this->m_cvar->m_stringValue.GetString() + this->m_listIndex;
+    const char* str = this->m_cvar->GetString() + this->m_listIndex;
 
     if (!str[0] || !str[1] || !str[2]) {
         return 0;
@@ -663,21 +663,21 @@ int32_t CVar::IterateForArchive(uint32_t category, uint32_t excludeFlags, int32_
             continue;
         }
 
-        const char* value = var->m_latchedValue.GetString();
+        const char* value = var->GetLatchedValue();
 
         if (!value) {
-            value = var->m_stringValue.GetString();
+            value = var->GetString();
         }
 
         if (!value) {
-            value = var->m_defaultValue.GetString();
+            value = var->GetDefaultValue();
         }
 
         if (!value) {
             continue;
         }
 
-        if ((!var->m_defaultValue.GetString() || SStrCmpI(value, var->m_defaultValue.GetString(), STORM_MAX_STR)) && !callback(var->m_key.GetString(), value, arg)) {
+        if ((!var->GetDefaultValue() || SStrCmpI(value, var->GetDefaultValue(), STORM_MAX_STR)) && !callback(var->GetName(), value, arg)) {
             return 0;
         }
     }
@@ -801,15 +801,15 @@ CVar* CVar::Register(const char* name, const char* help, uint32_t flags, const c
     CVar* var = s_registeredCVars.Ptr(name);
 
     if (var) {
-        bool setReset = var->m_resetValue.GetString() == nullptr;
+        bool setReset = var->GetResetValue() == nullptr;
         var->m_flags = flags | (var->m_flags & ~CVAR_ARCHIVE_SCOPE::CVAR_SCOPE_MASK);
-        bool setDefault = var->m_defaultValue.GetString() == nullptr;
+        bool setDefault = var->GetDefaultValue() == nullptr;
         var->m_callback = callback;
         var->m_arg = arg;
 
         bool setValue = false;
 
-        if (callback && !callback(var, var->m_stringValue.GetString(), var->m_stringValue.GetString(), arg)) {
+        if (callback && !callback(var, var->GetString(), var->GetString(), arg)) {
             setValue = true;
         }
 
@@ -856,7 +856,7 @@ CVar* CVar::Register(const char* name, const char* help, uint32_t flags, const c
         var->m_flags |= CVAR_FLAGS::CVAR_UNKNOWN_80;
     }
 
-    ConsoleCommandRegister(var->m_key.GetString(), CvarCommandHandler, static_cast<CATEGORY>(category), help);
+    ConsoleCommandRegister(var->GetName(), CvarCommandHandler, static_cast<CATEGORY>(category), help);
 
     return var;
 }

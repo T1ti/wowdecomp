@@ -128,7 +128,7 @@ static void GetViewerPosition(C3Vector* position) {
         return;
     }
 
-    CGObject_C* object = ClntObjMgrObjectPtr(camera->m_targetGUID, TYPE_OBJECT, __FILE__, __LINE__);
+    CGObject_C* object = ClntObjMgrObjectPtr(camera->GetTarget(), TYPE_OBJECT, __FILE__, __LINE__);
 
     if (object) {
         *position = object->GetPosition();
@@ -241,7 +241,7 @@ void CShadowQuery::FrustumCallback(CFrustum& frustum, C44Matrix& matrix, const C
     CFrustum& cull = data.m_bandFrustums[band];
     cull = frustum;
 
-    if (data.m_queryFlags[band] == CShadowCacheQueryData::QUERY_STATIC || !g_shadowCull->m_intValue) {
+    if (data.m_queryFlags[band] == CShadowCacheQueryData::QUERY_STATIC || !g_shadowCull->GetInt()) {
         return;
     }
 
@@ -403,7 +403,7 @@ int32_t CShadowQuery::RenderCallback(CShadowCacheQueryData& data, int32_t band, 
     GxRenderTargetSet(GxBuffers_Color, target, 0);
     GxSceneClear(GxBufferBit_Color | GxBufferBit_Depth, CImVector(COLOR_WHITE_BGRA));
 
-    if (g_shadowScissor->m_intValue) {
+    if (g_shadowScissor->GetInt()) {
         GxRsSet(GxRs_ScissorTest, 1);
         CRect& rect = data.m_cullRects[band];
         CRect scissor;
@@ -424,7 +424,7 @@ int32_t CShadowQuery::RenderCallback(CShadowCacheQueryData& data, int32_t band, 
     }
 
     if (buffers.m_untextured.m_count || buffers.m_textured.m_count) {
-        if (g_shadowInstancing->m_intValue) {
+        if (g_shadowInstancing->GetInt()) {
             buffers.m_untextured.Optimize();
             buffers.m_textured.Optimize();
         }

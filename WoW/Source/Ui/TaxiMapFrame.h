@@ -57,6 +57,8 @@ class TaxiPathCost {
 
 class CGTaxiMap {
     public:
+    // INLINED
+    static WOWGUID GetTaxiVendor() { return CGTaxiMap::m_unit; }
     static void CloseMap();
     static void LeaveWorld();
     static HTEXTURE m_mapTexture;

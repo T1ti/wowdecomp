@@ -1282,8 +1282,8 @@ void MinimapInitialize(int32_t mapId) {
     s_closestPOIs[0] = -1;
     s_closestPOIs[1] = -1;
     s_closestPOIs[2] = -1;
-    s_currentZoom = g_minimapZoomCVar->m_intValue;
-    s_indoorZoom = g_minimapInsideZoomCVar->m_intValue;
+    s_currentZoom = g_minimapZoomCVar->GetInt();
+    s_indoorZoom = g_minimapInsideZoomCVar->GetInt();
     FrameScript_SignalEvent(SCRIPT_EVENT_MINIMAP_UPDATE_ZOOM, nullptr);
     LoadMD5Names();
 }

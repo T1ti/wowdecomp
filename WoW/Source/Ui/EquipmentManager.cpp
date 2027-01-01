@@ -79,7 +79,7 @@ BOOL CGEquipmentManager::CanUseEquipmentSets(bool updateActionBar) {
     if (!CGEquipmentManager::m_swapPending) {
         CVar* var = CVar::Lookup("equipmentManager");
 
-        if (var && var->m_intValue) {
+        if (var && var->GetInt()) {
             canUse = 1;
         }
     }
@@ -545,7 +545,7 @@ bool CGEquipmentManager::UseEquipmentSet(const EQUIPMENT_SET* set) {
     if (!CGEquipmentManager::CanUseEquipmentSets(true)) {
         CVar* var = CVar::Lookup("equipmentManager");
 
-        if (var && var->m_intValue) {
+        if (var && var->GetInt()) {
             return false;
         }
 
@@ -588,7 +588,7 @@ bool CGEquipmentManager::UseEquipmentSet(const EQUIPMENT_SET* set) {
 
                 if (bagSlot >= BUYBACK_FIRST && bagSlot <= BUYBACK_LAST) {
                     bagSlot = 0;
-                } else if (bagSlot >= BANKGENERIC_FIRST && bagSlot <= BANKGENERIC_LAST && !CGBankInfo::m_banker) {
+                } else if (bagSlot >= BANKGENERIC_FIRST && bagSlot <= BANKGENERIC_LAST && !CGBankInfo::GetBanker()) {
                     bagSlot = 0;
                 } else if (bagSlot != INVENTORY_SLOT_INVALID) {
                     bag = INVENTORY_BAG_PLAYER;
@@ -608,7 +608,7 @@ bool CGEquipmentManager::UseEquipmentSet(const EQUIPMENT_SET* set) {
                         }
                     }
 
-                    if (itemGuid.m_guid == EQUIPMENT_SET_IGNORED_ITEM && CGBankInfo::m_banker) {
+                    if (itemGuid.m_guid == EQUIPMENT_SET_IGNORED_ITEM && CGBankInfo::GetBanker()) {
                         for (uint32_t i = BANKBAG_FIRST; i <= BANKBAG_LAST; i++) {
                             WOWGUID container = GetBagAtIndex(i - BANKBAG_FIRST + NUM_BAG_SLOTS);
 
@@ -939,7 +939,7 @@ static int32_t Script_GetEquipmentSetLocations(lua_State* L) {
         return 1;
     }
 
-    if (CGBankInfo::m_banker) {
+    if (CGBankInfo::GetBanker()) {
         for (int32_t i = BANKGENERIC_FIRST; i <= BANKGENERIC_LAST; i++) {
             CGItem_C* item = inventory->GetItemPointer(i);
 

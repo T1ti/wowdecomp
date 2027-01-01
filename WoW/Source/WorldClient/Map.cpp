@@ -1638,7 +1638,7 @@ void CMap::RenderFootprints() {
     GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
     GxRsSet(GxRs_AlphaRef, static_cast<int32_t>(CGxDevice::s_alphaRef[2]));
     GxRsSet(GxRs_DepthWrite, 0);
-    GxRsSet(GxRs_PolygonOffset, CWorldParam::cvar_footstepBias->m_floatValue * 0.0039063096f);
+    GxRsSet(GxRs_PolygonOffset, CWorldParam::cvar_footstepBias->GetFloat() * 0.0039063096f);
 
     C44Matrix world;
     *world.Row3AsVec3() = -CWorldScene::s_activeWorldView;

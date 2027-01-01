@@ -143,7 +143,7 @@ void CGTutorial::TriggerTutorial(TUTORIAL tutorial) {
         return;
     }
 
-    if (CVar::Lookup("showTutorials")->m_intValue) {
+    if (CVar::Lookup("showTutorials")->GetInt()) {
         SI2::PlaySoundKit("TutorialPopup", nullptr, nullptr, nullptr);
         FrameScript_SignalEvent(SCRIPT_EVENT_TUTORIAL_TRIGGER, "%d", tutorial + 1);
         CGTutorial::m_tutorialShown.Set(tutorial);

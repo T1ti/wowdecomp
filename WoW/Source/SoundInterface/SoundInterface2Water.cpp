@@ -76,7 +76,7 @@ static int32_t _OkToQueryLiquidSounds() {
     // STATIC: 0x00B4AF44
     static CVar* s_enableAmbience = CVar::Lookup("Sound_EnableAmbience");
 
-    if (!s_enableAllSound || !s_enableAllSound->m_intValue || !s_enableAmbience || !s_enableAmbience->m_intValue) {
+    if (!s_enableAllSound || !s_enableAllSound->GetInt() || !s_enableAmbience || !s_enableAmbience->GetInt()) {
         return 0;
     }
 

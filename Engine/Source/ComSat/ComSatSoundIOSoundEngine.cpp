@@ -232,7 +232,7 @@ void ComSat::Sound::IOSoundEngine::InitCapture() {
     static CVar* s_enableMicrophone = CVar::Lookup("EnableMicrophone");
     // STATIC: 0x00D4399C
     static CVar* s_enableVoiceChat = CVar::Lookup("EnableVoiceChat");
-    if (s_enableVoiceChat && s_enableVoiceChat->m_intValue && s_enableMicrophone && s_enableMicrophone->m_intValue && !ComSatClient_IsComsatDisabledByClient()) {
+    if (s_enableVoiceChat && s_enableVoiceChat->GetInt() && s_enableMicrophone && s_enableMicrophone->GetInt() && !ComSatClient_IsComsatDisabledByClient()) {
         SI2::VoiceChat_StartCapture();
     }
     if (SI2::VoiceChat_IsVoiceChatInitialized()) {

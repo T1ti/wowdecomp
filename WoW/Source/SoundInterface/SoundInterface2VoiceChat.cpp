@@ -110,7 +110,7 @@ void SI2::VoiceChat_AmplifyMicrophoneInput(int16_t* data, uint32_t samples) {
         return;
     }
 
-    float volume = s_outboundChatVolume->m_floatValue;
+    float volume = s_outboundChatVolume->GetFloat();
 
     if (1.0f == volume) {
         return;
@@ -192,28 +192,28 @@ void SI2::VoiceChat_InitCapture(float sampleRate) {
     static CVar* s_outputDriverIndex = CVar::Lookup("Sound_VoiceChatOutputDriverIndex");
 
     if (s_outputDriverIndex) {
-        outputDriverIndex = s_outputDriverIndex->m_intValue;
+        outputDriverIndex = s_outputDriverIndex->GetInt();
     }
 
     const char* outputDriverName = "";
     static CVar* s_outputDriverName = CVar::Lookup("Sound_VoiceChatOutputDriverName");
 
     if (s_outputDriverName) {
-        outputDriverName = s_outputDriverName->m_stringValue.GetString();
+        outputDriverName = s_outputDriverName->GetString();
     }
 
     int32_t inputDriverIndex = 0;
     static CVar* s_inputDriverIndex = CVar::Lookup("Sound_VoiceChatInputDriverIndex");
 
     if (s_inputDriverIndex) {
-        inputDriverIndex = s_inputDriverIndex->m_intValue;
+        inputDriverIndex = s_inputDriverIndex->GetInt();
     }
 
     const char* inputDriverName = "";
     static CVar* s_inputDriverName = CVar::Lookup("Sound_VoiceChatInputDriverName");
 
     if (s_inputDriverName) {
-        inputDriverName = s_inputDriverName->m_stringValue.GetString();
+        inputDriverName = s_inputDriverName->GetString();
     }
 
     SE2::InitCapture(&outputDriverIndex, outputDriverName, &inputDriverIndex, inputDriverName, sampleRate);

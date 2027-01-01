@@ -750,7 +750,7 @@ void CVehicleCamera_C::UpdateFacing(CGUnit_C* target, uint32_t time, float progr
     CGInputControl* input = CGInputControl::GetActive();
     state = this->m_state;
 
-    if (!(this->m_flags & CAMERA_FLAGS::FLAG_POSITION_INTERPOLATION) || !(state == CVehicleCamera_C::CAMERA_STATE::STATE_ENTER_DELAY || state == CVehicleCamera_C::CAMERA_STATE::STATE_ENTERING || state == CVehicleCamera_C::CAMERA_STATE::STATE_ATTACHED) || !camera || camera->m_targetGUID != this->m_unit->GetGUID()) {
+    if (!(this->m_flags & CAMERA_FLAGS::FLAG_POSITION_INTERPOLATION) || !(state == CVehicleCamera_C::CAMERA_STATE::STATE_ENTER_DELAY || state == CVehicleCamera_C::CAMERA_STATE::STATE_ENTERING || state == CVehicleCamera_C::CAMERA_STATE::STATE_ATTACHED) || !camera || camera->GetTarget() != this->m_unit->GetGUID()) {
         this->m_flags &= ~CAMERA_FLAGS::FLAG_SYNC_FACING;
         return;
     }
@@ -788,7 +788,7 @@ void CVehicleCamera_C::UpdateWorldCameraState(uint32_t time, uint32_t duration) 
 
     CGCamera* camera = CGWorldFrame::GetActiveCamera();
 
-    if (!camera || (camera->m_targetGUID != this->m_unit->GetGUID() && camera->m_targetGUID != this->m_targetGuid)) {
+    if (!camera || (camera->GetTarget() != this->m_unit->GetGUID() && camera->GetTarget() != this->m_targetGuid)) {
         return;
     }
 

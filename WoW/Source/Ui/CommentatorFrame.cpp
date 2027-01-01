@@ -413,10 +413,10 @@ void CGCommentator::OnUpdate(float elapsed) {
 
             float roll;
             camera->CSimpleCamera::SetFacing(direction);
-            camera->m_facing.ToEulerAnglesZYX(this->m_facing, this->m_pitch, roll);
+            camera->Facing().ToEulerAnglesZYX(this->m_facing, this->m_pitch, roll);
             camera->CommentatorSetViewAndPosition(this->m_position, this->m_facing, this->m_pitch);
         } else {
-            camera->m_position = this->m_position;
+            camera->SetPosition(this->m_position);
 
             if (fnotequalz(this->m_yawVelocity, 0.0f, 0.001f)) {
                 this->m_facing += this->m_yawVelocity;
@@ -460,9 +460,9 @@ void CGCommentator::OnUpdate(float elapsed) {
 
     if (this->m_fov >= (120.0f * DEG_TO_RAD)) {
         this->m_fov = 120.0f * DEG_TO_RAD;
-        camera->m_fov = 120.0f * DEG_TO_RAD;
+        camera->SetFieldOfView(120.0f * DEG_TO_RAD);
     } else {
-        camera->m_fov = this->m_fov;
+        camera->SetFieldOfView(this->m_fov);
     }
 }
 
@@ -1414,7 +1414,7 @@ static int32_t Script_CommentatorSetCamera(lua_State* L) {
 
         CGCommentator::s_Commentator.m_fov = fov;
         CGCommentator::s_Commentator.SetFov(fov);
-        camera->m_fov = fov;
+        camera->SetFieldOfView(fov);
     }
 
     return 0;
@@ -1489,7 +1489,7 @@ static int32_t Script_CommentatorAddPlayer(lua_State* L) {
         return 0;
     }
 
-    if (!CGGameUI::m_lockedTarget) {
+    if (!CGGameUI::GetLockedTarget()) {
         luaL_error(L, "A player must be targeted.");
         return 0;
     }

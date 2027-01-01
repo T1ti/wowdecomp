@@ -9,6 +9,8 @@ struct lua_State;
 
 class CGBankInfo {
     public:
+    // INLINED
+    static WOWGUID GetBanker() { return CGBankInfo::m_banker; }
     static void SetBanker(const WOWGUID& banker);
     static void EnterWorld();
     static void LeaveWorld();

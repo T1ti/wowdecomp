@@ -245,11 +245,11 @@ void CCharacterSelection::UpdateCharacterName(WOWGUID guid, const char* name) {
 
     char oldPath[260];
     char newPath[260];
-    SStrPrintf(oldPath, sizeof(oldPath), "WTF\\Account\\%s\\%s\\%s", CGlueMgr::m_accountName, ClientServices::GetSelectedRealmName(), CCharacterSelection::s_characterList[index].m_characterInfo.name);
-    SStrPrintf(newPath, sizeof(newPath), "WTF\\Account\\%s\\%s\\%s", CGlueMgr::m_accountName, ClientServices::GetSelectedRealmName(), name);
+    SStrPrintf(oldPath, sizeof(oldPath), "WTF\\Account\\%s\\%s\\%s", CGlueMgr::GetCurrentAccount(), ClientServices::GetSelectedRealmName(), CCharacterSelection::s_characterList[index].m_characterInfo.name);
+    SStrPrintf(newPath, sizeof(newPath), "WTF\\Account\\%s\\%s\\%s", CGlueMgr::GetCurrentAccount(), ClientServices::GetSelectedRealmName(), name);
     OsMoveFile(oldPath, newPath);
-    SStrPrintf(oldPath, sizeof(oldPath), "WTF\\Account\\%s\\%s", CGlueMgr::m_accountName, CCharacterSelection::s_characterList[index].m_characterInfo.name);
-    SStrPrintf(newPath, sizeof(newPath), "WTF\\Account\\%s\\%s", CGlueMgr::m_accountName, name);
+    SStrPrintf(oldPath, sizeof(oldPath), "WTF\\Account\\%s\\%s", CGlueMgr::GetCurrentAccount(), CCharacterSelection::s_characterList[index].m_characterInfo.name);
+    SStrPrintf(newPath, sizeof(newPath), "WTF\\Account\\%s\\%s", CGlueMgr::GetCurrentAccount(), name);
     OsMoveFile(oldPath, newPath);
     ClearAddOnEnableState(CCharacterSelection::s_characterList[index].m_characterInfo.name);
     LoadAddOnEnableState(name);
@@ -277,11 +277,11 @@ void CCharacterSelection::UpdateCharacterInfo(WOWGUID guid, const char* name, ui
     if (SStrCmpI(name, CCharacterSelection::s_characterList[index].m_characterInfo.name, STORM_MAX_STR)) {
         char oldPath[260];
         char newPath[260];
-        SStrPrintf(oldPath, sizeof(oldPath), "WTF\\Account\\%s\\%s\\%s", CGlueMgr::m_accountName, ClientServices::GetSelectedRealmName(), CCharacterSelection::s_characterList[index].m_characterInfo.name);
-        SStrPrintf(newPath, sizeof(newPath), "WTF\\Account\\%s\\%s\\%s", CGlueMgr::m_accountName, ClientServices::GetSelectedRealmName(), name);
+        SStrPrintf(oldPath, sizeof(oldPath), "WTF\\Account\\%s\\%s\\%s", CGlueMgr::GetCurrentAccount(), ClientServices::GetSelectedRealmName(), CCharacterSelection::s_characterList[index].m_characterInfo.name);
+        SStrPrintf(newPath, sizeof(newPath), "WTF\\Account\\%s\\%s\\%s", CGlueMgr::GetCurrentAccount(), ClientServices::GetSelectedRealmName(), name);
         OsMoveFile(oldPath, newPath);
-        SStrPrintf(oldPath, sizeof(oldPath), "WTF\\Account\\%s\\%s", CGlueMgr::m_accountName, CCharacterSelection::s_characterList[index].m_characterInfo.name);
-        SStrPrintf(newPath, sizeof(newPath), "WTF\\Account\\%s\\%s", CGlueMgr::m_accountName, name);
+        SStrPrintf(oldPath, sizeof(oldPath), "WTF\\Account\\%s\\%s", CGlueMgr::GetCurrentAccount(), CCharacterSelection::s_characterList[index].m_characterInfo.name);
+        SStrPrintf(newPath, sizeof(newPath), "WTF\\Account\\%s\\%s", CGlueMgr::GetCurrentAccount(), name);
         OsMoveFile(oldPath, newPath);
         ClearAddOnEnableState(CCharacterSelection::s_characterList[index].m_characterInfo.name);
         LoadAddOnEnableState(name);
@@ -661,7 +661,7 @@ void CCharacterSelection::UpdateCharacterList() {
 
         CRealmList::m_preferredCategory = 0;
 
-        int32_t index = g_lastCharacterIndexVar->m_intValue < 0 ? 0 : g_lastCharacterIndexVar->m_intValue;
+        int32_t index = g_lastCharacterIndexVar->GetInt() < 0 ? 0 : g_lastCharacterIndexVar->GetInt();
 
         if (index >= static_cast<int32_t>(CCharacterSelection::s_characterList.Count())) {
             index = 0;

@@ -786,7 +786,7 @@ uint64_t CGAchievementInfo::BuildOutputString(char* buffer, int32_t size, uint64
         }
 
         if (criteriaFlags & ACHIEVEMENT_CRITERIA_FLAGS::ACHIEVEMENT_CRITERIA_FLAG_IS_MONEY) {
-            if (colorblindMode && colorblindMode->m_intValue) {
+            if (colorblindMode && colorblindMode->GetInt()) {
                 GetCurrencyShortText(static_cast<int32_t>(result), buffer, size, " ");
             } else {
                 GetCurrencyTextureString(static_cast<int32_t>(result), buffer, size, 0);
@@ -851,7 +851,7 @@ uint64_t CGAchievementInfo::BuildOutputString(char* buffer, int32_t size, uint64
             WowTime::WowDecodeTimeToDbDate(static_cast<uint32_t>(result), &date);
             SStrPrintf(buffer, size, "%02d/%02d/%d", date.m_month, date.m_day, static_cast<int16_t>(date.m_year));
         } else if (rec && (rec->m_flags & ACHIEVEMENT_CRITERIA_FLAGS::ACHIEVEMENT_CRITERIA_FLAG_IS_MONEY)) {
-            if (colorblindMode && colorblindMode->m_intValue) {
+            if (colorblindMode && colorblindMode->GetInt()) {
                 GetCurrencyShortText(static_cast<int32_t>(result), buffer, size, " ");
             } else {
                 GetCurrencyTextureString(static_cast<int32_t>(result), buffer, size, 0);
@@ -875,7 +875,7 @@ uint64_t CGAchievementInfo::BuildOutputString(char* buffer, int32_t size, uint64
                 SStrPrintf(buffer, size, "0");
             }
         } else if (criteriaFlags & ACHIEVEMENT_CRITERIA_FLAGS::ACHIEVEMENT_CRITERIA_FLAG_IS_MONEY) {
-            if (colorblindMode && colorblindMode->m_intValue) {
+            if (colorblindMode && colorblindMode->GetInt()) {
                 GetCurrencyShortText(static_cast<int32_t>(result), buffer, size, " ");
             } else {
                 GetCurrencyTextureString(static_cast<int32_t>(result), buffer, size, 0);
@@ -885,7 +885,7 @@ uint64_t CGAchievementInfo::BuildOutputString(char* buffer, int32_t size, uint64
         }
     } else {
         if ((criteriaFlags & ACHIEVEMENT_CRITERIA_FLAGS::ACHIEVEMENT_CRITERIA_FLAG_IS_MONEY) && (criteriaFlags & ACHIEVEMENT_CRITERIA_FLAGS::ACHIEVEMENT_CRITERIA_FLAG_PROGRESS_BAR)) {
-            if (colorblindMode && colorblindMode->m_intValue) {
+            if (colorblindMode && colorblindMode->GetInt()) {
                 GetCurrencyShortText(0, buffer, size, " ");
             } else {
                 GetCurrencyTextureString(0, buffer, size, 0);
@@ -903,7 +903,7 @@ uint64_t CGAchievementInfo::BuildOutputString(char* buffer, int32_t size, uint64
         char total[128];
 
         if (criteriaFlags & ACHIEVEMENT_CRITERIA_FLAGS::ACHIEVEMENT_CRITERIA_FLAG_IS_MONEY) {
-            if (colorblindMode && colorblindMode->m_intValue) {
+            if (colorblindMode && colorblindMode->GetInt()) {
                 GetCurrencyShortText(required ? required : criteriaRec->m_quantity, total, sizeof(total), " ");
             } else {
                 GetCurrencyTextureString(required ? required : criteriaRec->m_quantity, total, sizeof(total), 0);

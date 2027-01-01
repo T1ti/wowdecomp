@@ -176,7 +176,7 @@ size_t CGCalendar::GetDateTimeText(char* buf, uint32_t size, uint32_t time) {
         int32_t minute = date.m_minute;
 
         if (minute >= 0) {
-            if (CVar::Lookup("timeMgrUseMilitaryTime")->m_intValue) {
+            if (CVar::Lookup("timeMgrUseMilitaryTime")->GetInt()) {
                 SStrPrintf(timeText, sizeof(timeText), FrameScript_GetText("TIME_TWENTYFOURHOURS", -1, GENDER_NOT_APPLICABLE), hour, minute);
             } else {
                 const char* token = "TIME_TWELVEHOURAM";
@@ -1084,7 +1084,7 @@ void CGCalendar::UpdateDisplayList(bool signal) {
             for (uint32_t t = 0; t < NUM_CALENDAR_EVENT_TABLES; t++) {
                 CVar** filter = s_eventFilters[t];
 
-                if (filter && !(*filter && (*filter)->m_intValue)) {
+                if (filter && !(*filter && (*filter)->GetInt())) {
                     continue;
                 }
 
@@ -1151,7 +1151,7 @@ void CGCalendar::SetFilter(CVar* var, int32_t value) {
             for (uint32_t t = 0; t < NUM_CALENDAR_EVENT_TABLES; t++) {
                 CVar** filter = s_eventFilters[t];
 
-                if (filter && *filter && !(*filter == var ? value : (*filter)->m_intValue)) {
+                if (filter && *filter && !(*filter == var ? value : (*filter)->GetInt())) {
                     continue;
                 }
 
@@ -2058,7 +2058,7 @@ void CGCalendar::ProcessInviteNotesAlert(CDataStore* msg) {
 
 // INLINED (name inferred)
 static inline bool IsEventThrottled() {
-    if (g_calendarUnrestrictedCVar && g_calendarUnrestrictedCVar->m_intValue) {
+    if (g_calendarUnrestrictedCVar && g_calendarUnrestrictedCVar->GetInt()) {
         return false;
     }
 
@@ -2068,7 +2068,7 @@ static inline bool IsEventThrottled() {
 
 // INLINED (name inferred)
 static inline bool IsInviteThrottled() {
-    if (g_calendarUnrestrictedCVar && g_calendarUnrestrictedCVar->m_intValue) {
+    if (g_calendarUnrestrictedCVar && g_calendarUnrestrictedCVar->GetInt()) {
         return false;
     }
 
@@ -5077,7 +5077,7 @@ static int32_t Script_CalendarEventGetSelectedInvite(lua_State* L) {
 // VERIFY: a3403abe auto
 // OFFSET: 0x005BCC70
 static int32_t Script_CalendarAddEvent(lua_State* L) {
-    if ((g_calendarUnrestrictedCVar && g_calendarUnrestrictedCVar->m_intValue) || CGGameUI::CanPerformAction(UI_ACTION::UI_ACTION_CALENDAR_EVENT)) {
+    if ((g_calendarUnrestrictedCVar && g_calendarUnrestrictedCVar->GetInt()) || CGGameUI::CanPerformAction(UI_ACTION::UI_ACTION_CALENDAR_EVENT)) {
         CGCalendar::AddEvent();
     }
 
@@ -5135,7 +5135,7 @@ static int32_t Script_CalendarMassInviteArenaTeam(lua_State* L) {
 // VERIFY: a049e522 auto
 // OFFSET: 0x005BCED0
 static int32_t Script_CalendarUpdateEvent(lua_State* L) {
-    if ((g_calendarUnrestrictedCVar && g_calendarUnrestrictedCVar->m_intValue) || CGGameUI::CanPerformAction(UI_ACTION::UI_ACTION_CALENDAR_EVENT)) {
+    if ((g_calendarUnrestrictedCVar && g_calendarUnrestrictedCVar->GetInt()) || CGGameUI::CanPerformAction(UI_ACTION::UI_ACTION_CALENDAR_EVENT)) {
         CGCalendar::UpdateEvent();
     }
 

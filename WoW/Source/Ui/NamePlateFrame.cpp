@@ -237,7 +237,7 @@ void CGNamePlateFrame::OnLoseFocus() {
 // VERIFY: b1bdd517 manual
 // OFFSET: 0x0098E9F0
 void CGNamePlateFrame::OnLayerUpdate(float elapsedSec) {
-    if (this->m_guid == CGGameUI::m_lockedTarget) {
+    if (this->m_guid == CGGameUI::GetLockedTarget()) {
         this->SetFrameLevel(20, 1);
     } else {
         this->SetFrameLevel(10, 1);
@@ -259,7 +259,7 @@ void CGNamePlateFrame::OnLayerUpdate(float elapsedSec) {
 
     CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(this->m_guid, TYPE_UNIT, __FILE__, __LINE__));
 
-    if (unit && (!CGGameUI::m_lockedTarget || CGGameUI::m_lockedTarget == unit->GetGUID())) {
+    if (unit && (!CGGameUI::GetLockedTarget() || CGGameUI::GetLockedTarget() == unit->GetGUID())) {
         this->SetFrameAlpha(0xFF);
     } else {
         this->SetFrameAlpha(0x7F);
@@ -282,7 +282,7 @@ void CGNamePlateFrame::OnLayerUpdate(float elapsedSec) {
         this->m_targetingFrameFlash->Hide();
     }
 
-    if (!g_showVKeyCastbarCVar->m_intValue) {
+    if (!g_showVKeyCastbarCVar->GetInt()) {
         this->HideCastBar();
         return;
     }
@@ -356,7 +356,7 @@ void CGNamePlateFrame::OnLayerUpdate(float elapsedSec) {
 void CGNamePlateFrame::UpdateColorDisplay(CGUnit_C* unit) {
     CGUnit_C* player = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-    if (g_ShowClassColorInNameplateCVar->m_intValue && unit->IsA(TYPE_PLAYER) && unit->IsEnemy(player)) {
+    if (g_ShowClassColorInNameplateCVar->GetInt() && unit->IsA(TYPE_PLAYER) && unit->IsEnemy(player)) {
         this->m_healthBarColor = s_classColors[unit->GetClass()];
     } else if (unit->IsEnemy(player)) {
         this->m_healthBarColor = s_hostileColor;

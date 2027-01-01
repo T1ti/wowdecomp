@@ -853,7 +853,7 @@ void CGWorldMap::SetMapToCurrentZone(int32_t debug) {
     for (uint32_t i = 0; i < entry.zones.m_count; i++) {
         WorldMapAreaRec* area = g_worldMapAreaDB.GetRecord(entry.zones.m_data[i]);
 
-        if (!area || area->m_areaID != CGGameUI::m_areaID) {
+        if (!area || area->m_areaID != CGGameUI::GetCurrentAreaID()) {
             continue;
         }
 
@@ -957,7 +957,7 @@ void CGWorldMap::UpdateArrowFrames() {
         CenterArrowModel(CGWorldMap::m_playerMiniArrowEffectFrame);
     }
 
-    CGObject_C* target = ClntObjMgrObjectPtr(CGWorldFrame::GetActiveCamera()->m_targetGUID, TYPE_OBJECT, __FILE__, __LINE__);
+    CGObject_C* target = ClntObjMgrObjectPtr(CGWorldFrame::GetActiveCamera()->GetTarget(), TYPE_OBJECT, __FILE__, __LINE__);
 
     if (!target) {
         return;

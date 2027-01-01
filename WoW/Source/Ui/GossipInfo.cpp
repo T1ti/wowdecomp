@@ -75,7 +75,7 @@ void CGGossipInfo::SetGossip(const WOWGUID& guid) {
         return;
     }
 
-    if (!CGQuestInfo::m_npc) {
+    if (!CGQuestInfo::GetQuestGiver()) {
         CGGameUI::ClearInteractTarget(CGGossipInfo::s_gossip, 0);
     }
 

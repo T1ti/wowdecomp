@@ -502,8 +502,8 @@ void CGTradeInfo::SetTradePartner(WOWGUID partner, int32_t suppressMoneyEvent) {
     }
 
     if (Trade_C_UseCursorItem()) {
-        if (CGGameUI::m_cursorMoney) {
-            if (CGTradeInfo::AddMoney(CGGameUI::m_cursorMoney)) {
+        if (CGGameUI::GetCursorMoney()) {
+            if (CGTradeInfo::AddMoney(CGGameUI::GetCursorMoney())) {
                 CGGameUI::ClearCursor(1, 0);
                 CGTradeInfo::m_lastPlayerMoney = CGTradeInfo::GetPlayerTradeMoney();
                 FrameScript_SignalEvent(SCRIPT_EVENT_PLAYER_TRADE_MONEY, nullptr);
@@ -562,9 +562,9 @@ void CGTradeInfo::HandleTradeMessage(TRADE_STATUS status, int32_t bagResult, int
                     CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(Trade_C_GetTradeTarget(), TYPE_PLAYER, __FILE__, __LINE__));
 
                     if (unit) {
-                        if (unit->IsDeadOrGhost() || CGGameUI::m_inCinematic || !CGGameUI::m_hasControl || CGAuctionHouse::m_auctioneer) {
+                        if (unit->IsDeadOrGhost() || CGGameUI::m_inCinematic || !CGGameUI::HasPlayerControl() || CGAuctionHouse::m_auctioneer) {
                             Trade_C_PlayerBusy();
-                        } else if (CVar::Lookup("BlockTrades")->m_intValue) {
+                        } else if (CVar::Lookup("BlockTrades")->GetInt()) {
                             Trade_C_PlayerBusy();
                             CGGameUI::DisplayError(ERR_TRADE_BLOCKED_S, unit->GetUnitName(nullptr, 1));
                         } else {
@@ -868,8 +868,8 @@ static int32_t Script_ClickTargetTradeButton(lua_State* L) {
         return 0;
     }
 
-    if (CGGameUI::m_cursorMoney) {
-        if (CGTradeInfo::AddMoney(CGGameUI::m_cursorMoney)) {
+    if (CGGameUI::GetCursorMoney()) {
+        if (CGTradeInfo::AddMoney(CGGameUI::GetCursorMoney())) {
             CGGameUI::ClearCursor(1, 0);
         }
     } else if (static_cast<int32_t>(lua_tonumber(L, 1)) - 1 == TRADE_SLOT_NONTRADED) {
@@ -902,7 +902,7 @@ static int32_t Script_GetTradePlayerItemLink(lua_State* L) {
 // VERIFY: e1fe08df auto
 // OFFSET: 0x00586D90
 static int32_t Script_AddTradeMoney(lua_State* L) {
-    if (CGGameUI::m_cursorMoney && CGTradeInfo::AddMoney(CGGameUI::m_cursorMoney)) {
+    if (CGGameUI::GetCursorMoney() && CGTradeInfo::AddMoney(CGGameUI::GetCursorMoney())) {
         CGGameUI::ClearCursor(1, 0);
     }
 
@@ -961,8 +961,8 @@ static int32_t Script_ClickTradeButton(lua_State* L) {
         return 0;
     }
 
-    if (CGGameUI::m_cursorMoney) {
-        if (CGTradeInfo::AddMoney(CGGameUI::m_cursorMoney)) {
+    if (CGGameUI::GetCursorMoney()) {
+        if (CGTradeInfo::AddMoney(CGGameUI::GetCursorMoney())) {
             CGGameUI::ClearCursor(1, 0);
         }
 

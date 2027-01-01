@@ -293,7 +293,7 @@ int32_t CGWorldFrame::GetLineSegment(float mouseX, float mouseY, C3Vector* a, C3
 
     CameraGetLineSegment(x, y, a, b);
 
-    C3Vector cameraPos = this->m_camera->m_position;
+    C3Vector cameraPos = this->m_camera->Position();
     *a += cameraPos;
     *b += cameraPos;
 
@@ -306,7 +306,7 @@ void CGWorldFrame::GetCameraPosition(C3Vector* position) {
 #ifdef WOWDECOMP_TOOL_FEATURES
     // The world editor has no world frame: its own camera, for the shadows and the projected textures.
     if (const WorldEditView* editorView = WorldEditGetView()) {
-        *position = editorView->m_camera->m_position;
+        *position = editorView->m_camera->Position();
         return;
     }
 #endif
@@ -315,7 +315,7 @@ void CGWorldFrame::GetCameraPosition(C3Vector* position) {
     STORM_ASSERT(position);
     STORM_ASSERT(s_currentWorldFrame);
 
-    *position = CGWorldFrame::s_currentWorldFrame->m_camera->m_position;
+    *position = CGWorldFrame::s_currentWorldFrame->m_camera->Position();
 }
 
 // VERIFY: c8cc818e auto
@@ -406,7 +406,7 @@ void CGWorldFrame::GetCameraFacing(C3Vector* position) {
 // VERIFY: 1f9c430b manual
 // OFFSET: 0x004F6D20
 bool CGWorldFrame::GetScreenCoordinates(const C3Vector& world, C3Vector* screen, uint32_t* result) {
-    const C3Vector& camera = this->m_camera->m_position;
+    const C3Vector& camera = this->m_camera->Position();
 
     C4Vector relative;
     relative.x = world.x - camera.x;
@@ -652,7 +652,7 @@ uint32_t CGWorldFrame::GetHitTestFilterFlags(int32_t unknown1) const {
     uint32_t flags = 0;
     CGUnit_C* mover = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGUnit_C::s_activeMover, TYPE_UNIT, __FILE__, __LINE__));
 
-    if (mover && mover->CanAutoInteract() && !CGGameUI::m_cursorItemType) {
+    if (mover && mover->CanAutoInteract() && !CGGameUI::GetCursorType()) {
         uint32_t moveFlags = mover->m_movement->m_flags;
         flags = HIT_TEST_GROUND;
 
@@ -792,7 +792,7 @@ void __stdcall CGWorldFrame::CursorTrackUnit(CGUnit_C* unit) {
         }
     }
 
-    if (!player->CanAttackNow(unit) || (player->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_PACIFIED) || !CGGameUI::m_hasControl) {
+    if (!player->CanAttackNow(unit) || (player->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_PACIFIED) || !CGGameUI::HasPlayerControl()) {
         CursorResetMode();
         return;
     }
@@ -932,11 +932,11 @@ CGWorldFrameUnkObj::CGWorldFrameUnkObj() {
 // VERIFY: 9d07413d manual
 // OFFSET: 0x004F8660
 void CGWorldFrame::SetPlayerFadeCameraValue(uint8_t value) {
-    if (this->m_camera->m_targetGUID == ClntObjMgrGetActivePlayer()) {
+    if (this->m_camera->GetTarget() == ClntObjMgrGetActivePlayer()) {
         Player_C_SetPlayerRenderDisabled(value != 0);
     }
 
-    CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(this->m_camera->m_targetGUID, TYPE_UNIT, __FILE__, __LINE__));
+    CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(this->m_camera->GetTarget(), TYPE_UNIT, __FILE__, __LINE__));
 
     if (!unit) {
         return;
@@ -1003,7 +1003,7 @@ bool CGWorldFrame::HitTestModelList(const C3Vector& start, const C3Vector& end) 
     C44Matrix view;
     GxXformView(view);
 
-    C3Vector camera = this->m_camera->m_position;
+    C3Vector camera = this->m_camera->Position();
     C3Vector viewStart = (start - camera) * view;
     C3Vector viewEnd = (end - camera) * view;
 
@@ -1024,7 +1024,7 @@ uint64_t CGWorldFrame::FindClosestModel(const C3Vector& start, const C3Vector& e
     C44Matrix view;
     GxXformView(view);
 
-    C3Vector camera = this->m_camera->m_position;
+    C3Vector camera = this->m_camera->Position();
     C3Vector viewStart = (start - camera) * view;
     C3Vector viewEnd = (end - camera) * view;
 
@@ -1349,7 +1349,7 @@ void CGWorldFrame::SetScreenEffect(int32_t effect) {
         case SCREEN_EFFECT_NETHER_WORLD: {
             CImVector color;
 
-            if (FFX::s_cvarFFX->m_intValue) {
+            if (FFX::s_cvarFFX->GetInt()) {
                 color.b = 0xFF;
                 color.g = 0xFF;
                 color.r = 0xFF;
@@ -1591,12 +1591,12 @@ void CGWorldFrame::UpdateDayNight(float deltaSec) {
     info->farClip = this->m_camera->m_clipRange.h;
     info->deltaSec = deltaSec;
     info->timeSec = OsGetAsyncTimeMs() * TIME_SECONDS_PER_MILLISECOND_FLOAT;
-    info->cameraPos = this->m_camera->m_position;
+    info->cameraPos = this->m_camera->Position();
     info->cameraDir = this->m_camera->Forward();
 
     info->cameraDir.Normalize();
 
-    CGObject_C* target = ClntObjMgrObjectPtr(this->m_camera->m_targetGUID, TYPE_OBJECT, __FILE__, __LINE__);
+    CGObject_C* target = ClntObjMgrObjectPtr(this->m_camera->GetTarget(), TYPE_OBJECT, __FILE__, __LINE__);
 
     if (target) {
         info->lightRefPos = target->GetPosition();
@@ -1760,7 +1760,7 @@ void CGWorldFrame::OnWorldRender() {
     CM2Model::SetDebugWorldCollision((CWorld::enables & Enables::Enable_Collision) != 0, (CWorld::enables & Enables::Enable_AABoxes) != 0);
 #endif
 
-    CWorld::Render(this->m_camera->m_position, this->m_elapsedSec);
+    CWorld::Render(this->m_camera->Position(), this->m_elapsedSec);
     CMap::RenderFootprints();
     ClntObjMgrEnumVisibleObjects(UnitPostAnimateProc, this);
     CGUnit_C::NamePlateSetResortAll(false);
@@ -2022,15 +2022,15 @@ void CGWorldFrame::OnWorldUpdate() {
         }
     }
 
-    CGObject_C* target = ClntObjMgrObjectPtr(this->m_camera->m_targetGUID, TYPE_OBJECT, __FILE__, __LINE__);
+    CGObject_C* target = ClntObjMgrObjectPtr(this->m_camera->GetTarget(), TYPE_OBJECT, __FILE__, __LINE__);
 
     if (player && player->IsCommentatorUberOrInArena()) {
-        if (this->m_camera->m_targetGUID) {
+        if (this->m_camera->GetTarget()) {
             this->m_camera->SetTarget(nullptr, 0);
         }
 
         CGCommentator::s_Commentator.OnUpdate(this->m_elapsedSec);
-    } else if (!ClntObjMgrObjectPtr(this->m_camera->m_targetGUID, TYPE_OBJECT, __FILE__, __LINE__) && !ClntObjMgrObjectPtr(this->m_camera->m_guid0090, TYPE_OBJECT, __FILE__, __LINE__)) {
+    } else if (!ClntObjMgrObjectPtr(this->m_camera->GetTarget(), TYPE_OBJECT, __FILE__, __LINE__) && !ClntObjMgrObjectPtr(this->m_camera->m_guid0090, TYPE_OBJECT, __FILE__, __LINE__)) {
         CGPlayer_C* activePlayer = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
         if (activePlayer) {
@@ -2051,13 +2051,13 @@ void CGWorldFrame::OnWorldUpdate() {
     CGCamera::UpdateCallback(nullptr, this->m_camera);
 
     CGCamera* camera = this->m_camera;
-    C3Vector camPos = camera->m_position;
+    C3Vector camPos = camera->Position();
     C3Vector forward = camera->Forward();
-    C3Vector camTarget = camera->m_position + forward;
+    C3Vector camTarget = camera->Position() + forward;
     this->m_camera->SetupWorldProjection(this->m_viewportDDC);
     this->UpdateDayNight(elapsedSec);
 
-    if (!this->m_camera->HasModelCamera() && s_listenerAtCharacterVar && s_listenerAtCharacterVar->m_intValue) {
+    if (!this->m_camera->HasModelCamera() && s_listenerAtCharacterVar && s_listenerAtCharacterVar->GetInt()) {
         CGObject_C* focus = CGObject_C::GetFocusObject();
 
         if (focus) {
@@ -2075,11 +2075,11 @@ void CGWorldFrame::OnWorldUpdate() {
             float upDist = 4.0f;
 
             if (s_listenerBackDist) {
-                backDist = s_listenerBackDist->m_floatValue;
+                backDist = s_listenerBackDist->GetFloat();
             }
 
             if (s_listenerUpDist) {
-                upDist = s_listenerUpDist->m_floatValue;
+                upDist = s_listenerUpDist->GetFloat();
             }
 
             C3Vector offset = facing * backDist;
@@ -2417,7 +2417,7 @@ int32_t CGWorldFrame::OnLayerKeyDown(const CKeyEvent& evt) {
     }
 
     state.m_modifiers = evt.metaKeyState;
-    return CGUIBindings::s_bindings->ExecKey(state.m_modifiers, state.m_keyString, 1, 1, BINDING_MODE_ACTIVE);
+    return CGUIBindings::GetActive()->ExecKey(state.m_modifiers, state.m_keyString, 1, 1, BINDING_MODE_ACTIVE);
 }
 
 // VERIFY: e0914772 manual
@@ -2448,7 +2448,7 @@ int32_t CGWorldFrame::OnLayerKeyUp(const CKeyEvent& evt) {
 
     if (state.m_keyString[0]) {
         state.m_modifiers |= evt.metaKeyState;
-        result = CGUIBindings::s_bindings->ExecKey(state.m_modifiers, state.m_keyString, 0, 1, BINDING_MODE_ACTIVE);
+        result = CGUIBindings::GetActive()->ExecKey(state.m_modifiers, state.m_keyString, 0, 1, BINDING_MODE_ACTIVE);
         state.m_keyString[0] = 0;
     }
 
@@ -2469,7 +2469,7 @@ int32_t CGWorldFrame::OnLayerMouseDown(const CMouseEvent& evt, const char* btn) 
     }
 
     state.m_modifiers = evt.metaKeyState;
-    return CGUIBindings::s_bindings->ExecKey(state.m_modifiers, state.m_keyString, 1, 1, BINDING_MODE_ACTIVE);
+    return CGUIBindings::GetActive()->ExecKey(state.m_modifiers, state.m_keyString, 1, 1, BINDING_MODE_ACTIVE);
 }
 
 // VERIFY: 513360ba manual
@@ -2489,7 +2489,7 @@ int32_t CGWorldFrame::OnLayerMouseUp(const CMouseEvent& evt, const char* btn) {
 
     if (state.m_keyString[0]) {
         state.m_modifiers |= evt.metaKeyState;
-        result = CGUIBindings::s_bindings->ExecKey(state.m_modifiers, state.m_keyString, 0, 1, BINDING_MODE_ACTIVE);
+        result = CGUIBindings::GetActive()->ExecKey(state.m_modifiers, state.m_keyString, 0, 1, BINDING_MODE_ACTIVE);
         state.m_keyString[0] = 0;
     }
 
@@ -2517,8 +2517,8 @@ int32_t CGWorldFrame::OnLayerMouseWheel(const CMouseEvent& evt) {
         return 0;
     }
 
-    int32_t down = CGUIBindings::s_bindings->ExecKey(evt.metaKeyState, binding, 1, 1, BINDING_MODE_ACTIVE);
-    return CGUIBindings::s_bindings->ExecKey(evt.metaKeyState, binding, 0, 1, BINDING_MODE_ACTIVE) + down;
+    int32_t down = CGUIBindings::GetActive()->ExecKey(evt.metaKeyState, binding, 1, 1, BINDING_MODE_ACTIVE);
+    return CGUIBindings::GetActive()->ExecKey(evt.metaKeyState, binding, 0, 1, BINDING_MODE_ACTIVE) + down;
 }
 
 // VERIFY: 548e1cb9 manual

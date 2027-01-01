@@ -229,7 +229,7 @@ int32_t CGBarberShop::Packet_SMSG_ENABLE_BARBER_SHOP(void* param, NETMESSAGE msg
     CGCamera* camera = CGWorldFrame::GetActiveCamera();
 
     if (camera) {
-        CGBarberShop::m_prevView = camera->m_viewIndex;
+        CGBarberShop::m_prevView = camera->GetView();
         float distance;
 
         if (player->GetRace() == RACE_GNOME) {

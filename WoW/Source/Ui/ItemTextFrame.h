@@ -11,6 +11,8 @@ struct lua_State;
 
 class CGItemText {
     public:
+    // INLINED
+    static const WOWGUID& GetItem() { return CGItemText::m_itemGUID; }
     static void InitializeGame();
     static void ShutdownGame();
     static void EnterWorld();

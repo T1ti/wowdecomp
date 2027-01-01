@@ -42,7 +42,7 @@ SI2_RESULT SI2::PlayFoleySound(int32_t materialId, const C3Vector* position, int
 
     static CVar* s_listenerAtCharacter = CVar::Lookup("Sound_ListenerAtCharacter");
 
-    int32_t listenerAtCharacter = s_listenerAtCharacter->m_intValue;
+    int32_t listenerAtCharacter = s_listenerAtCharacter->GetInt();
 
     SE2SoundKitProperties properties;
     properties.ResetToDefaults();

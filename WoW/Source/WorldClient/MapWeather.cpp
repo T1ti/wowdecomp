@@ -1737,7 +1737,7 @@ Rain::Rain(float width, float height) : m_bbox(C3Vector(0.0f, 0.0f, 0.0f), C3Vec
         this->m_useWeatherShaders = 0;
     }
 
-    if (!s_useShaders->m_intValue) {
+    if (!s_useShaders->GetInt()) {
         this->m_useWeatherShaders = 0;
     }
 }
@@ -2251,7 +2251,7 @@ Snow::Snow(float width, float height) : m_bbox(C3Vector(0.0f, 0.0f, 0.0f), C3Vec
         this->m_useWeatherShaders = 0;
     }
 
-    if (!s_useShaders->m_intValue) {
+    if (!s_useShaders->GetInt()) {
         this->m_useWeatherShaders = 0;
     }
 }
@@ -2637,7 +2637,7 @@ Sand::Sand(float width, float height) : m_bbox(C3Vector(0.0f, 0.0f, 0.0f), C3Vec
         this->m_useWeatherShaders = 0;
     }
 
-    if (!s_useShaders->m_intValue) {
+    if (!s_useShaders->GetInt()) {
         this->m_useWeatherShaders = 0;
     }
 }

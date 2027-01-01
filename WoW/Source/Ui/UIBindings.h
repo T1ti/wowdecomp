@@ -68,6 +68,8 @@ class CGUIBindingsStatus : public CStatus {
 class CGUIBindings {
     friend struct MODIFIEDCLICK; // (inferred) uses AddMetaPrefix
     public:
+    // INLINED
+    static CGUIBindings* GetActive() { return CGUIBindings::s_bindings; }
     static CGUIBindings* s_bindings;
 
     static void AddModifiers(uint32_t& modifiers, const char*& binding);

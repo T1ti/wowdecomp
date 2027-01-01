@@ -58,6 +58,8 @@ class CGlueMgr {
     static int32_t m_disconnectPending;
     static GLUE_IDLE_STATE m_idleState;
     static uint32_t m_matrixChallengeCount;
+    // INLINED
+    static const char* GetCurrentAccount() { return CGlueMgr::m_accountName; }
     static char m_accountName[1280];
     static int32_t m_loginResult;
     static int32_t m_loginState;

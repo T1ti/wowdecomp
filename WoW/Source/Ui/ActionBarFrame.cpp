@@ -402,7 +402,7 @@ int32_t CGActionBar::UpdateUsableAction(uint32_t slot, int32_t& noMana) {
         return 1;
     }
 
-    if (!CGGameUI::m_hasControl) {
+    if (!CGGameUI::HasPlayerControl()) {
         return 0;
     }
 
@@ -630,7 +630,7 @@ BOOL CGActionBar::HasAction(uint32_t slot) {
         return 0;
     }
 
-    if (((petAction->m_action >> 24) & PetAction::PackingMasks::KIND_VALUE_MASK) - PetAction::Kind::MODE <= (PetAction::Kind::ORDER - PetAction::Kind::MODE)) { // Kinds 6 and 7: pet mode or command.
+    if (petAction->GetActionType() - PetAction::Kind::MODE <= (PetAction::Kind::ORDER - PetAction::Kind::MODE)) { // Kinds 6 and 7: pet mode or command.
         return 1;
     }
 
@@ -856,7 +856,7 @@ const char* CGActionBar::GetTexture(int32_t slot) {
         return nullptr;
     }
 
-    switch ((action->m_action >> 24) & PetAction::PackingMasks::KIND_VALUE_MASK) {
+    switch (action->GetActionType()) {
         case PetAction::Kind::SPELL:
         case PetAction::Kind::UNKNOWN_8:
         case PetAction::Kind::UNKNOWN_9:
@@ -870,7 +870,7 @@ const char* CGActionBar::GetTexture(int32_t slot) {
         case PetAction::Kind::UNKNOWN_17: {
             SpellRec spell;
 
-            if (g_spellDB.GetRecord(action->m_action & PetAction::PackingMasks::ID_MASK, &spell)) {
+            if (g_spellDB.GetRecord(action->GetActionID(), &spell)) {
                 CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGPetInfo::GetPet(0), TYPE_UNIT, __FILE__, __LINE__));
                 SpellIconRec* icon = g_spellIconDB.GetRecord(Spell_C_IsActiveSpell(&spell, unit) && spell.m_activeIconID ? spell.m_activeIconID : spell.m_spellIconID);
 
@@ -882,10 +882,10 @@ const char* CGActionBar::GetTexture(int32_t slot) {
             return nullptr;
         }
         case PetAction::Kind::MODE:
-            SStrPrintf(s_texture, sizeof(s_texture), "PET_%s_TEXTURE", CGPetInfo::GetModeToken(action->m_action & PetAction::PackingMasks::ID_MASK));
+            SStrPrintf(s_texture, sizeof(s_texture), "PET_%s_TEXTURE", CGPetInfo::GetModeToken(action->GetActionID()));
             return FrameScript_GetText(s_texture, -1, GENDER_NOT_APPLICABLE);
         case PetAction::Kind::ORDER:
-            SStrPrintf(s_texture, sizeof(s_texture), "PET_%s_TEXTURE", CGPetInfo::GetOrdersToken(action->m_action & PetAction::PackingMasks::ID_MASK));
+            SStrPrintf(s_texture, sizeof(s_texture), "PET_%s_TEXTURE", CGPetInfo::GetOrdersToken(action->GetActionID()));
             return FrameScript_GetText(s_texture, -1, GENDER_NOT_APPLICABLE);
     }
 
@@ -919,9 +919,9 @@ BOOL CGActionBar::IsCurrentAction(int32_t slot) {
             return 0;
         }
 
-        uint32_t id = action->m_action & PetAction::PackingMasks::ID_MASK;
+        uint32_t id = action->GetActionID();
 
-        switch ((action->m_action >> 24) & PetAction::PackingMasks::KIND_VALUE_MASK) {
+        switch (action->GetActionType()) {
             case PetAction::Kind::MODE:
                 return CGPetInfo::GetPetMode() == id;
             case PetAction::Kind::ORDER:
@@ -1079,7 +1079,7 @@ void CGActionBar::PutActionInSlot(int32_t slot) {
     }
 
     int32_t cursorSpell = CGGameUI::GetCursorSpell();
-    int32_t itemId = CGGameUI::m_cursorItemType == UICURSOR_ACTIONBAR ? CGGameUI::GetCursorVirtualItem() : 0;
+    int32_t itemId = CGGameUI::GetCursorType() == UICURSOR_ACTIONBAR ? CGGameUI::GetCursorVirtualItem() : 0;
     CGItem_C* item = nullptr;
     int32_t cursorMacro = CGGameUI::m_cursorMacro;
 
@@ -1274,7 +1274,7 @@ void CGActionBar::PutActionInSlot(int32_t slot) {
 // OFFSET: 0x005AB9D0
 void CGActionBar::UpdateMultiCastBar() {
     if (s_cvAutoFilledMultiCastSlots) {
-        int32_t filled = s_cvAutoFilledMultiCastSlots->m_intValue;
+        int32_t filled = s_cvAutoFilledMultiCastSlots->GetInt();
         int32_t newFilled = filled;
 
         for (uint32_t i = 0; i < sizeof(CGSpellBook::m_totemSpells) / sizeof(CGSpellBook::m_totemSpells[0]); i++) {
@@ -1313,7 +1313,7 @@ void CGActionBar::UseAction(int32_t slot, const WOWGUID& target, const char* but
         return;
     }
 
-    if (!CGUIBindings::s_bindings->m_keyStateOverride && (slot < CGActionBar::TEMP_ACTION_FIRST || slot >= CGActionBar::MULTICAST_ACTION_FIRST) && (CGGameUI::GetCursorSpell() || CGGameUI::GetCursorItem() || CGGameUI::m_cursorMacro || CGGameUI::GetCursorVirtualItemOfType(UICURSOR_ACTIONBAR) || CGGameUI::m_cursorEquipmentSet >= 0)) {
+    if (!CGUIBindings::GetActive()->m_keyStateOverride && (slot < CGActionBar::TEMP_ACTION_FIRST || slot >= CGActionBar::MULTICAST_ACTION_FIRST) && (CGGameUI::GetCursorSpell() || CGGameUI::GetCursorItem() || CGGameUI::m_cursorMacro || CGGameUI::GetCursorVirtualItemOfType(UICURSOR_ACTIONBAR) || CGGameUI::m_cursorEquipmentSet >= 0)) {
         CGActionBar::PutActionInSlot(slot);
         return;
     }
@@ -2693,7 +2693,7 @@ static int32_t Script_GetActionAutocast(lua_State* L) {
         lua_pushnil(L);
     }
 
-    if (action && (action->m_action & PetAction::AutocastFlags::AUTOCAST_ENABLED)) {
+    if (action && action->GetAutocastEnabled()) {
         lua_pushnumber(L, 1.0);
         return 2;
     }

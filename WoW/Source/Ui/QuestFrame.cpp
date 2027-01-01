@@ -294,7 +294,7 @@ void CGQuestInfo::SetState(WOWGUID npc, WOWGUID inform, QUEST_STATE state, const
     CGQuestInfo::m_currentQuest = questId;
     CGQuestInfo::m_startQuestCheat = startCheat;
 
-    if (!object->IsA(TYPE_GAMEOBJECT) || npc != CGGameUI::m_interactTarget) {
+    if (!object->IsA(TYPE_GAMEOBJECT) || npc != CGGameUI::GetInteractTarget()) {
         CGGameUI::SetInteractTarget(npc);
     }
 

@@ -72,6 +72,10 @@ constexpr int32_t WORLDMAP_LANDMARK_TEXTURE_GRAVEYARD = 6;
 
 class CGWorldMap {
     public:
+    // INLINED
+    static int32_t GetCurrentContinent() { return CGWorldMap::m_currentContinent; }
+    static int32_t GetCurrentZone() { return CGWorldMap::m_currentZone; }
+    static uint32_t GetNumLandmarks() { return CGWorldMap::m_numLandmarks; }
     static uint32_t m_numLandmarks;
     static uint32_t m_numOverlays;
     static int32_t m_currentContinent;

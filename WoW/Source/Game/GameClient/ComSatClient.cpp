@@ -350,21 +350,21 @@ static void ResetVoiceVolumeState() {
     s_ambienceVolumeDelta = 0.0f;
 
     if (s_cvarSoundSFXVolume) {
-        s_sfxVolumeBase = s_cvarSoundSFXVolume->m_floatValue;
+        s_sfxVolumeBase = s_cvarSoundSFXVolume->GetFloat();
         SI2::SetChannelGroupVolume(SI2_SOUND_GROUP_SFX, s_sfxVolumeBase);
     } else {
         s_sfxVolumeBase = 0.0f;
     }
 
     if (s_cvarSoundMusicVolume) {
-        s_musicVolumeBase = s_cvarSoundMusicVolume->m_floatValue;
+        s_musicVolumeBase = s_cvarSoundMusicVolume->GetFloat();
         SI2::SetChannelGroupVolume(SI2_SOUND_GROUP_MUSIC, s_musicVolumeBase);
     } else {
         s_musicVolumeBase = 0.0f;
     }
 
     if (s_cvarSoundAmbienceVolume) {
-        s_ambienceVolumeBase = s_cvarSoundAmbienceVolume->m_floatValue;
+        s_ambienceVolumeBase = s_cvarSoundAmbienceVolume->GetFloat();
         SI2::SetChannelGroupVolume(SI2_SOUND_GROUP_AMBIENCE, s_ambienceVolumeBase);
     } else {
         s_ambienceVolumeBase = 0.0f;
@@ -452,7 +452,7 @@ void UpdatePushToTalkKey() {
         return;
     }
 
-    const char* binding = s_cvarPushToTalkButton->m_stringValue.GetString();
+    const char* binding = s_cvarPushToTalkButton->GetString();
 
     if (!binding || !*binding) {
         return;
@@ -930,7 +930,7 @@ void ComSatClient_PopulateSessionDataWithoutJoin(uint64_t session, int32_t type,
             ComSatClient_SendEvent(SCRIPT_EVENT_VOICE_PLATE_START, player);
         }
 
-        if ((type == COMSATDATA::SESSION_TYPE::PARTY || type == COMSATDATA::SESSION_TYPE::RAID || type == COMSATDATA::SESSION_TYPE::BATTLEGROUND) && (CGPartyInfo::m_members[0] || CGRaidInfo::m_numMembers)) {
+        if ((type == COMSATDATA::SESSION_TYPE::PARTY || type == COMSATDATA::SESSION_TYPE::RAID || type == COMSATDATA::SESSION_TYPE::BATTLEGROUND) && (CGPartyInfo::GetMember(0) || CGRaidInfo::m_numMembers)) {
             CGChat::JoiningParty(type == COMSATDATA::SESSION_TYPE::RAID || type == COMSATDATA::SESSION_TYPE::BATTLEGROUND, type == COMSATDATA::SESSION_TYPE::BATTLEGROUND);
         }
     }
@@ -966,7 +966,7 @@ void VoiceSessionRosterUpdate(uint64_t session, uint16_t networkId, int32_t type
             ComSatClient_SendEvent(SCRIPT_EVENT_VOICE_PLATE_START, player);
         }
 
-        if ((type == COMSATDATA::SESSION_TYPE::PARTY || type == COMSATDATA::SESSION_TYPE::RAID || type == COMSATDATA::SESSION_TYPE::BATTLEGROUND) && (CGPartyInfo::m_members[0] || CGRaidInfo::m_numMembers)) {
+        if ((type == COMSATDATA::SESSION_TYPE::PARTY || type == COMSATDATA::SESSION_TYPE::RAID || type == COMSATDATA::SESSION_TYPE::BATTLEGROUND) && (CGPartyInfo::GetMember(0) || CGRaidInfo::m_numMembers)) {
             CGChat::JoiningParty(type == COMSATDATA::SESSION_TYPE::RAID || type == COMSATDATA::SESSION_TYPE::BATTLEGROUND, type == COMSATDATA::SESSION_TYPE::BATTLEGROUND);
         }
     }
@@ -1283,24 +1283,24 @@ static void InitSoundGroupFadeRates() {
     }
 
     s_voiceFadeActive = 1;
-    float delay = s_cvarStartTalkingDelay ? s_cvarStartTalkingDelay->m_floatValue : 0.0f;
+    float delay = s_cvarStartTalkingDelay ? s_cvarStartTalkingDelay->GetFloat() : 0.0f;
     s_voiceFadeDelayRate = 0.0f == delay ? 0.0f : 1.0f / delay;
-    float time = s_cvarStartTalkingTime ? s_cvarStartTalkingTime->m_floatValue : 0.2f;
+    float time = s_cvarStartTalkingTime ? s_cvarStartTalkingTime->GetFloat() : 0.2f;
     s_voiceFadeRate = 0.0f != time ? 1.0f / time : 0.0f;
     s_sfxVolumeBase = SI2::GetChannelGroupVolume(SI2_SOUND_GROUP_SFX);
     s_musicVolumeBase = SI2::GetChannelGroupVolume(SI2_SOUND_GROUP_MUSIC);
     s_ambienceVolumeBase = SI2::GetChannelGroupVolume(SI2_SOUND_GROUP_AMBIENCE);
 
     if (s_cvarSoundSFXVolume && s_cvarChatSoundVolume) {
-        s_sfxVolumeDelta = s_cvarChatSoundVolume->m_floatValue * s_cvarSoundSFXVolume->m_floatValue - s_sfxVolumeBase;
+        s_sfxVolumeDelta = s_cvarChatSoundVolume->GetFloat() * s_cvarSoundSFXVolume->GetFloat() - s_sfxVolumeBase;
     }
 
     if (s_cvarSoundMusicVolume && s_cvarChatMusicVolume) {
-        s_musicVolumeDelta = s_cvarChatMusicVolume->m_floatValue * s_cvarSoundMusicVolume->m_floatValue - s_musicVolumeBase;
+        s_musicVolumeDelta = s_cvarChatMusicVolume->GetFloat() * s_cvarSoundMusicVolume->GetFloat() - s_musicVolumeBase;
     }
 
     if (s_cvarSoundAmbienceVolume && s_cvarChatAmbienceVolume) {
-        s_ambienceVolumeDelta = s_cvarChatAmbienceVolume->m_floatValue * s_cvarSoundAmbienceVolume->m_floatValue - s_ambienceVolumeBase;
+        s_ambienceVolumeDelta = s_cvarChatAmbienceVolume->GetFloat() * s_cvarSoundAmbienceVolume->GetFloat() - s_ambienceVolumeBase;
     }
 }
 
@@ -1313,24 +1313,24 @@ static void UpdateSoundGroupFadeRates() {
 
     s_voiceFadeActive = 0;
     s_voiceFadeStartTime = static_cast<float>(OsGetAsyncTimeMs() * 0.001);
-    float delay = s_cvarStopTalkingDelay ? s_cvarStopTalkingDelay->m_floatValue : 3.0f;
+    float delay = s_cvarStopTalkingDelay ? s_cvarStopTalkingDelay->GetFloat() : 3.0f;
     s_voiceFadeDelayRate = 0.0f == delay ? 0.0f : 1.0f / delay;
-    float time = s_cvarStopTalkingTime ? s_cvarStopTalkingTime->m_floatValue : 3.0f;
+    float time = s_cvarStopTalkingTime ? s_cvarStopTalkingTime->GetFloat() : 3.0f;
     s_voiceFadeRate = 0.0f != time ? 1.0f / time : 0.0f;
     s_sfxVolumeBase = SI2::GetChannelGroupVolume(SI2_SOUND_GROUP_SFX);
     s_musicVolumeBase = SI2::GetChannelGroupVolume(SI2_SOUND_GROUP_MUSIC);
     s_ambienceVolumeBase = SI2::GetChannelGroupVolume(SI2_SOUND_GROUP_AMBIENCE);
 
     if (s_cvarSoundSFXVolume) {
-        s_sfxVolumeDelta = s_cvarSoundSFXVolume->m_floatValue - s_sfxVolumeBase;
+        s_sfxVolumeDelta = s_cvarSoundSFXVolume->GetFloat() - s_sfxVolumeBase;
     }
 
     if (s_cvarSoundMusicVolume) {
-        s_musicVolumeDelta = s_cvarSoundMusicVolume->m_floatValue - s_musicVolumeBase;
+        s_musicVolumeDelta = s_cvarSoundMusicVolume->GetFloat() - s_musicVolumeBase;
     }
 
     if (s_cvarSoundAmbienceVolume) {
-        s_ambienceVolumeDelta = s_cvarSoundAmbienceVolume->m_floatValue - s_ambienceVolumeBase;
+        s_ambienceVolumeDelta = s_cvarSoundAmbienceVolume->GetFloat() - s_ambienceVolumeBase;
     }
 }
 
@@ -1358,7 +1358,7 @@ static void UpdateConnectionState() {
     }
 
     if (s_cvarComSatSleepTime) {
-        s_comsatSleepTime = s_cvarComSatSleepTime->m_intValue;
+        s_comsatSleepTime = s_cvarComSatSleepTime->GetInt();
     } else {
         s_comsatSleepTime = 10;
     }
@@ -1467,26 +1467,26 @@ static void ApplySoundGroupFade(uint32_t time) {
         if (s_voiceFadeRate == 0.0f) {
             if (IsVoiceActive()) {
                 if (s_cvarSoundSFXVolume && s_cvarChatSoundVolume) {
-                    float volume = s_cvarChatSoundVolume->m_floatValue * s_cvarSoundSFXVolume->m_floatValue;
+                    float volume = s_cvarChatSoundVolume->GetFloat() * s_cvarSoundSFXVolume->GetFloat();
 
                     if (volume != SI2::GetChannelGroupVolume(SI2_SOUND_GROUP_SFX)) {
-                        SI2::SetChannelGroupVolume(SI2_SOUND_GROUP_SFX, s_cvarChatSoundVolume->m_floatValue * s_cvarSoundSFXVolume->m_floatValue);
+                        SI2::SetChannelGroupVolume(SI2_SOUND_GROUP_SFX, s_cvarChatSoundVolume->GetFloat() * s_cvarSoundSFXVolume->GetFloat());
                     }
                 }
 
                 if (s_cvarSoundMusicVolume && s_cvarChatMusicVolume) {
-                    float volume = s_cvarChatMusicVolume->m_floatValue * s_cvarSoundMusicVolume->m_floatValue;
+                    float volume = s_cvarChatMusicVolume->GetFloat() * s_cvarSoundMusicVolume->GetFloat();
 
                     if (volume != SI2::GetChannelGroupVolume(SI2_SOUND_GROUP_MUSIC)) {
-                        SI2::SetChannelGroupVolume(SI2_SOUND_GROUP_MUSIC, s_cvarChatMusicVolume->m_floatValue * s_cvarSoundMusicVolume->m_floatValue);
+                        SI2::SetChannelGroupVolume(SI2_SOUND_GROUP_MUSIC, s_cvarChatMusicVolume->GetFloat() * s_cvarSoundMusicVolume->GetFloat());
                     }
                 }
 
                 if (s_cvarSoundAmbienceVolume && s_cvarChatAmbienceVolume) {
-                    float volume = s_cvarChatAmbienceVolume->m_floatValue * s_cvarSoundAmbienceVolume->m_floatValue;
+                    float volume = s_cvarChatAmbienceVolume->GetFloat() * s_cvarSoundAmbienceVolume->GetFloat();
 
                     if (volume != SI2::GetChannelGroupVolume(SI2_SOUND_GROUP_AMBIENCE)) {
-                        SI2::SetChannelGroupVolume(SI2_SOUND_GROUP_AMBIENCE, s_cvarChatAmbienceVolume->m_floatValue * s_cvarSoundAmbienceVolume->m_floatValue);
+                        SI2::SetChannelGroupVolume(SI2_SOUND_GROUP_AMBIENCE, s_cvarChatAmbienceVolume->GetFloat() * s_cvarSoundAmbienceVolume->GetFloat());
                     }
                 }
             }
@@ -1688,7 +1688,7 @@ void ComSatThread::Init() {
 
     CVar* voiceChatMode = CVar::Lookup("VoiceChatMode");
 
-    if (voiceChatMode && voiceChatMode->m_intValue) {
+    if (voiceChatMode && voiceChatMode->GetInt()) {
         s_voiceActivation = 1;
     } else {
         s_voiceActivation = 0;
@@ -1750,33 +1750,33 @@ void ComSatClient_Init() {
     SE2::Log_Write(" ");
     SE2::Log_Write("=> Voice Chat User Setting Report:");
     SE2::Log_Write(" - ===========================");
-    SE2::Log_Write(" - Enable Voice Chat  [%d]", s_cvarEnableVoiceChat->m_intValue);
+    SE2::Log_Write(" - Enable Voice Chat  [%d]", s_cvarEnableVoiceChat->GetInt());
     SE2::Log_Write(" ");
     SE2::Log_Write(" - ========= TALKING =========");
-    SE2::Log_Write(" - Enable Microphone  [%d]", s_cvarEnableMicrophone->m_intValue);
-    SE2::Log_Write(" - Microphone Volume  [%.2f]", outboundVolume->m_floatValue);
-    SE2::Log_Write(" - Chat Mode          [%s]", voiceChatMode->m_intValue ? "VOICE ACTIVATED" : "PUSH TO TALK");
+    SE2::Log_Write(" - Enable Microphone  [%d]", s_cvarEnableMicrophone->GetInt());
+    SE2::Log_Write(" - Microphone Volume  [%.2f]", outboundVolume->GetFloat());
+    SE2::Log_Write(" - Chat Mode          [%s]", voiceChatMode->GetInt() ? "VOICE ACTIVATED" : "PUSH TO TALK");
 
-    if (voiceChatMode->m_intValue) {
-        SE2::Log_Write(" - Sensitivity        [%.2f]", 1.0f - sensitivity->m_floatValue);
+    if (voiceChatMode->GetInt()) {
+        SE2::Log_Write(" - Sensitivity        [%.2f]", 1.0f - sensitivity->GetFloat());
     } else {
-        SE2::Log_Write(" - Push To Talk Key   [%s]", s_cvarPushToTalkButton->m_stringValue.GetString());
+        SE2::Log_Write(" - Push To Talk Key   [%s]", s_cvarPushToTalkButton->GetString());
     }
 
     SE2::Log_Write(" ");
     SE2::Log_Write(" - ======== LISTENING ========");
-    SE2::Log_Write(" - Speaker Volume     [%.2f]", inboundVolume->m_floatValue);
-    SE2::Log_Write(" - Sound ducking      [%.2f]", s_cvarChatSoundVolume->m_floatValue);
-    SE2::Log_Write(" - Music ducking      [%.2f]", s_cvarChatMusicVolume->m_floatValue);
-    SE2::Log_Write(" - Ambience ducking   [%.2f]", s_cvarChatAmbienceVolume->m_floatValue);
+    SE2::Log_Write(" - Speaker Volume     [%.2f]", inboundVolume->GetFloat());
+    SE2::Log_Write(" - Sound ducking      [%.2f]", s_cvarChatSoundVolume->GetFloat());
+    SE2::Log_Write(" - Music ducking      [%.2f]", s_cvarChatMusicVolume->GetFloat());
+    SE2::Log_Write(" - Ambience ducking   [%.2f]", s_cvarChatAmbienceVolume->GetFloat());
     SE2::Log_Write("=> End of Voice Chat User Setting Report");
     SE2::Log_Write(" ");
 
     s_mutedPlayers.InternalClear(0);
     s_talkingPlayers.InternalClear(0);
 
-    int32_t voiceChatEnabled = s_cvarEnableVoiceChat->m_intValue;
-    int32_t microphoneEnabled = s_cvarEnableMicrophone->m_intValue;
+    int32_t voiceChatEnabled = s_cvarEnableVoiceChat->GetInt();
+    int32_t microphoneEnabled = s_cvarEnableMicrophone->GetInt();
     CDataStore msg;
     msg.Put(static_cast<uint32_t>(CMSG_VOICE_SESSION_ENABLE));
     msg.Put(static_cast<uint8_t>(voiceChatEnabled != 0));
@@ -2272,7 +2272,7 @@ bool EnableMicrophoneHandler(CVar* var, const char* oldValue, const char* value,
         return true;
     }
 
-    int32_t voiceChatEnabled = s_cvarEnableVoiceChat->m_intValue;
+    int32_t voiceChatEnabled = s_cvarEnableVoiceChat->GetInt();
     int32_t microphoneEnabled = SStrToInt(value);
 
     CDataStore msg;
@@ -2316,7 +2316,7 @@ bool VoiceChatModeHandler(CVar* var, const char* oldValue, const char* value, vo
 
         CVar* selfMute = CVar::Lookup("VoiceChatSelfMute");
 
-        if (selfMute && selfMute->m_intValue) {
+        if (selfMute && selfMute->GetInt()) {
             AddComSatEvent(ComSatEvent::COMMAND::ENABLE_LOCAL_TALKER, 0u, 0);
         } else {
             AddComSatEvent(ComSatEvent::COMMAND::ENABLE_LOCAL_TALKER, 1u, 0);
@@ -2325,7 +2325,7 @@ bool VoiceChatModeHandler(CVar* var, const char* oldValue, const char* value, vo
         CVar* sensitivity = CVar::Lookup("VoiceActivationSensitivity");
 
         if (sensitivity) {
-            float level = sensitivity->m_floatValue;
+            float level = sensitivity->GetFloat();
 
             level = level < 0.0f ? 0.0f : (level < 0.99f ? level : 0.99f);
 
@@ -2345,7 +2345,7 @@ bool VoiceChatModeHandler(CVar* var, const char* oldValue, const char* value, vo
 bool VoiceActivationSensitivityHandler(CVar* var, const char* oldValue, const char* value, void* arg) {
     CVar* voiceChatMode = CVar::Lookup("VoiceChatMode");
 
-    if (voiceChatMode && voiceChatMode->m_intValue == 1) {
+    if (voiceChatMode && voiceChatMode->GetInt() == 1) {
         float level = SStrToFloat(value);
 
         if (level < 0.0f) {
@@ -2387,7 +2387,7 @@ bool SelfMuteHandler(CVar* var, const char* oldValue, const char* value, void* a
 bool EnableVoiceChatHandler(CVar* var, const char* oldValue, const char* value, void* arg) {
     bool wasEnabled = oldValue && SStrToInt(oldValue);
     bool enabled = SStrToInt(value) != 0;
-    bool microphoneEnabled = s_cvarEnableMicrophone && s_cvarEnableMicrophone->m_intValue;
+    bool microphoneEnabled = s_cvarEnableMicrophone && s_cvarEnableMicrophone->GetInt();
 
     static CVar* s_voiceChatMode = CVar::Lookup("VoiceChatMode");
 
@@ -2396,8 +2396,8 @@ bool EnableVoiceChatHandler(CVar* var, const char* oldValue, const char* value, 
 
         if (s_voiceChatMode) {
             DebugLog("!!!!!!!!!! HACK\n");
-            s_voiceChatMode->Set(s_voiceChatMode->m_intValue ? "0" : "1", true, false, false, true);
-            s_voiceChatMode->Set(s_voiceChatMode->m_intValue ? "0" : "1", true, false, false, true);
+            s_voiceChatMode->Set(s_voiceChatMode->GetInt() ? "0" : "1", true, false, false, true);
+            s_voiceChatMode->Set(s_voiceChatMode->GetInt() ? "0" : "1", true, false, false, true);
         }
     }
 

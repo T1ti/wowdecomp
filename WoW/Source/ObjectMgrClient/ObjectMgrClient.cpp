@@ -1250,7 +1250,7 @@ ObjectMgr::ObjectMgr(PLAYER_TYPE type) {
 // OFFSET: 0x004D6290
 ObjectMgr::~ObjectMgr() {
     if (this->m_realmConnection) {
-        this->m_realmConnection->SetObjectManager(nullptr);
+        this->m_realmConnection->SetObjMgr(nullptr);
     }
 
     if (this == s_savMgr) {
@@ -1869,7 +1869,7 @@ void ClntObjMgrInitializeStd(uint32_t mapId) {
     STORM_ASSERT(s_curMgr == NULL);
 
     ObjectMgr* mgr = new (__FILE__, __LINE__) ObjectMgr(PLAYER_NORMAL);
-    g_clientConnection->SetObjectManager(reinterpret_cast<ClntObjMgr*>(mgr));
+    g_clientConnection->SetObjMgr(reinterpret_cast<ClntObjMgr*>(mgr));
     s_curMgr = mgr;
     STORM_ASSERT(s_curMgr);
     mgr->m_realmConnection = g_clientConnection;

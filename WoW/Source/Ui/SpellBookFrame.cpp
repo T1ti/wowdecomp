@@ -1576,7 +1576,7 @@ BOOL CGSpellBook::IsSelectedSlot(int32_t slot, int32_t petSpell) {
     if (player && spell.m_effect[0] == SPELL_EFFECT_TRADE_SKILL) {
         SkillLineAbilityRec* ability = player->LookupAbility(spell.m_ID);
 
-        if (ability && !CGTradeSkillInfo::m_linkData && CGTradeSkillInfo::m_skillLineID == ability->m_skillLine) {
+        if (ability && !CGTradeSkillInfo::m_linkData && CGTradeSkillInfo::GetSkillLine() == ability->m_skillLine) {
             return 1;
         }
     }
@@ -2939,13 +2939,13 @@ static int32_t Script_GetSpellAutocast(lua_State* L) {
     PetAction* action = nullptr;
     int32_t spellId = GetSpellIdBySlot(slot, petSpell);
 
-    if (petSpell && (action = CGPetInfo::GetPetSpellAction(spellId)) && (action->m_action & PetAction::AutocastFlags::AUTOCAST_ALLOWED)) {
+    if (petSpell && (action = CGPetInfo::GetPetSpellAction(spellId)) && action->GetAutocastAllowed()) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
     }
 
-    if (action && (action->m_action & PetAction::AutocastFlags::AUTOCAST_ENABLED)) {
+    if (action && action->GetAutocastEnabled()) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
@@ -3013,7 +3013,7 @@ static int32_t Script_CastSpell(lua_State* L) {
     int32_t petSpell;
 
     if (GetSlotFromLua(L, &slot, &petSpell, nullptr, 0)) {
-        WOWGUID target = CGGameUI::m_lockedTarget;
+        WOWGUID target = CGGameUI::GetLockedTarget();
 
         if (StringToBOOL(L, 3, 0)) {
             target = ClntObjMgrGetActivePlayer();

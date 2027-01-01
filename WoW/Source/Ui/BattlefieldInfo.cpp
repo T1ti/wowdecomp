@@ -1115,7 +1115,7 @@ int32_t Packet_SMSG_BATTLEFIELD_MGR_QUEUE_REQUEST_RESPONSE(void* param, NETMESSA
     BOOL inArea = 0;
     AreaTableRec* area;
 
-    if (CGGameUI::m_areaID == areaID || ((area = g_areaTableDB.GetRecord(CGGameUI::m_areaID)) != nullptr && area->m_parentAreaID == areaID)) {
+    if (CGGameUI::GetCurrentAreaID() == areaID || ((area = g_areaTableDB.GetRecord(CGGameUI::GetCurrentAreaID())) != nullptr && area->m_parentAreaID == areaID)) {
         inArea = 1;
     }
 

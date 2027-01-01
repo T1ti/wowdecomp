@@ -812,7 +812,7 @@ bool __stdcall FriendList::MatchesFilter(CGPlayer_C* player, const char* filter)
         return true;
     }
 
-    AreaTableRec* area = g_areaTableDB.GetRecord(CGGameUI::m_areaID);
+    AreaTableRec* area = g_areaTableDB.GetRecord(CGGameUI::GetCurrentAreaID());
 
     if (area && SStrStrUTF8I(area->m_AreaName_lang, filter)) {
         return true;
@@ -849,7 +849,7 @@ int32_t FriendList::DoLocalWho() {
     int32_t print = 0;
 
     if (!FriendList::s_whoToUI) {
-        int32_t limit = s_whoListLimit ? s_whoListLimit->m_intValue : 3;
+        int32_t limit = s_whoListLimit ? s_whoListLimit->GetInt() : 3;
 
         if (limit < 0 || limit >= static_cast<int32_t>(FriendList::s_totalWhoResults)) {
             print = 1;
@@ -944,14 +944,14 @@ int32_t FriendList::DoLocalWho() {
             entry.m_class = player->GetClass();
             entry.m_race = player->GetRace();
             entry.m_gender = player->GetDisplaySex();
-            entry.m_zone = CGGameUI::m_areaID;
+            entry.m_zone = CGGameUI::GetCurrentAreaID();
             FriendList::s_totalWhoResults++;
             added++;
             FriendList::s_numWhoResults++;
         }
 
         if (print) {
-            PrintWho(buffer, player->GetRace(), player->GetClass(), player->GetPlayerGuildNameText(), player->GetLevel(), CGGameUI::m_areaID, player->GetDisplaySex());
+            PrintWho(buffer, player->GetRace(), player->GetClass(), player->GetPlayerGuildNameText(), player->GetLevel(), CGGameUI::GetCurrentAreaID(), player->GetDisplaySex());
         }
     }
 
@@ -972,7 +972,7 @@ int32_t Packet_SMSG_WHO(void* param, NETMESSAGE msgId, uint32_t time, CDataStore
     int32_t print = 0;
 
     if (!FriendList::s_whoToUI) {
-        int32_t limit = s_whoListLimit ? s_whoListLimit->m_intValue : 3;
+        int32_t limit = s_whoListLimit ? s_whoListLimit->GetInt() : 3;
 
         if (limit < 0 || limit >= static_cast<int32_t>(count)) {
             print = 1;

@@ -76,6 +76,12 @@ struct TRADE_ITEM {
 
 class CGTradeInfo {
     public:
+    // INLINED
+    static WOWGUID GetTradePartner() { return CGTradeInfo::m_tradingPlayer; }
+    static int32_t GetTargetTradeItem(int32_t slot) { return CGTradeInfo::m_targetItemID[slot]; }
+    static int32_t GetTargetTradeItemCount(int32_t slot) { return CGTradeInfo::m_targetCount[slot]; }
+    static int32_t GetTargetTradeItemEnachantment(int32_t slot) { return CGTradeInfo::m_targetEnchant[slot]; }
+    static WOWGUID GetTargetTradeItemCreator(int32_t slot) { return CGTradeInfo::m_targetCreator[slot]; }
     static void SetTradePartner(WOWGUID partner, int32_t suppressMoneyEvent);
     static void SetEnchantingItem(CGItem_C* item);
     static bool IsItemBeingTraded(WOWGUID item);

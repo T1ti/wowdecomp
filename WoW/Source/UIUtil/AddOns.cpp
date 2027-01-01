@@ -878,7 +878,7 @@ bool IsAddOnLoadable(const char* name, bool demandLoad, UIADDON_LOADABLE_REASON&
     if (addon->m_interfaceVersion != CODE_INTERFACE_VERSION) {
         reason = UIADDON_INTERFACE_VERSION;
 
-        if (g_checkAddonVersionVar->m_intValue) {
+        if (g_checkAddonVersionVar->GetInt()) {
             return false;
         }
     }
@@ -1066,7 +1066,7 @@ bool LoadAddOn(const char* name, bool demandLoad, CStatus* status) {
         SStrPrintf(path, sizeof(path), "Interface\\AddOns\\%s\\Bindings.xml", addonName);
 
         if (SFile::FileExistsEx(path, 1)) {
-            CGUIBindings::s_bindings->Load(path, &md5, &addonStatus);
+            CGUIBindings::GetActive()->Load(path, &md5, &addonStatus);
         }
 
         SStrPrintf(path, sizeof(path), "WTF\\Account\\%s\\SavedVariables\\%s.lua", s_addOnAccountName, addonName);
@@ -1765,7 +1765,7 @@ void SaveAddOnEnableState() {
 // VERIFY: 631a1581 manual
 // OFFSET: 0x005F4CA0
 bool IsAddonVersionCheckEnabled() {
-    return g_checkAddonVersionVar->m_intValue != 0;
+    return g_checkAddonVersionVar->GetInt() != 0;
 }
 
 // VERIFY: e8b33bcf auto

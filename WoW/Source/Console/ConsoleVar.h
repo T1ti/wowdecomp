@@ -76,6 +76,15 @@ struct CVar : public TSHashObject<CVar, HASHKEY_STRI> {
     /* 006C */ void* m_arg;
 
     CVar();
+    // INLINED
+    const char* GetName() const { return this->m_key.m_str; }
+    const char* GetString() const { return this->m_stringValue.m_str; }
+    float GetFloat() const { return this->m_floatValue; }
+    int32_t GetInt() const { return this->m_intValue; }
+    const char* GetDefaultValue() const { return this->m_defaultValue.m_str; }
+    const char* GetResetValue() const { return this->m_resetValue.m_str; }
+    const char* GetLatchedValue() const { return this->m_latchedValue.m_str; }
+
     void Default();
     void Reset();
     bool Set(const char* value, bool setValue, bool setReset, bool setDefault, bool setNeedsSave);
@@ -140,7 +149,7 @@ class CVarIntListWrapper {
 inline CVarArrayWrapper::CVarArrayWrapper(CVar* cvar) {
     this->m_cvar = cvar;
     this->m_defaultValue = 0;
-    uint8_t version = static_cast<uint8_t>(cvar->m_stringValue.GetString()[0]);
+    uint8_t version = static_cast<uint8_t>(cvar->GetString()[0]);
 
     if (version != 2) {
         this->UpdateFromVersion(version);

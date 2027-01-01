@@ -152,7 +152,7 @@ class NetClient : public WowConnectionResponse {
     void EnableEncryption(WowConnection* connection, const uint8_t* seed, uint8_t seedLength);
     void GetNetStats(float& bandwidthIn, float& bandwidthOut, uint32_t& latency);
     uint8_t* GetSessionKey();
-    NETSTATE GetNetState() const { return this->m_netState; } // (inferred)
+    NETSTATE GetState() const { return this->m_netState; }
     void HandleAuthChallenge(WowConnection* connection, CDataStore* msg);
     void HandleIdle();
     void HandlePong(WowConnection* connection, CDataStore* msg);
@@ -166,7 +166,7 @@ class NetClient : public WowConnectionResponse {
     void Send(CDataStore* msg);
     void SetMessageHandler(NETMESSAGE msgId, MESSAGE_HANDLER handler, void* param);
     void SetLoginData(LoginData* loginData);
-    void SetObjectManager(ClntObjMgr* mgr) { this->m_objMgr = mgr; } // (inferred)
+    void SetObjMgr(ClntObjMgr* mgr) { this->m_objMgr = mgr; }
 
     private:
     static void PopObjMgr();

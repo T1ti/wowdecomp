@@ -166,7 +166,6 @@ enum END_REFUND_TYPE : int32_t {
 
 class CGGameUI {
     friend class CGWorldFrame; // (inferred) uses OnSpriteLeftClick
-    friend class CGMinimapFrame; // (inferred) uses m_gameTooltip
     public:
     static void SendRaidDifficultyMessage();
     static void CheckInstanceDifficultyMessages(uint32_t dungeonDifficulty, uint32_t raidDifficulty);
@@ -369,7 +368,20 @@ class CGGameUI {
     static BOOL IsDynamicDifficultyMap();
     static bool CanChangePlayerDifficulty();
     static void CastItemSpell(WOWGUID guid, int32_t confirmed);
-    static const char* LastErrorMessage();
+    // INLINED
+    static CGTooltip* GetGameTooltip() { return CGGameUI::m_gameTooltip; }
+    static const char* GetZoneText() { return CGGameUI::m_zoneText; }
+    static const char* GetSubZoneText() { return CGGameUI::m_subZoneText; }
+    static const WOWGUID& GetCurrentObjectTrack() { return CGGameUI::m_currentObjectTrack; }
+    static const WOWGUID& GetInteractTarget() { return CGGameUI::m_interactTarget; }
+    static const WOWGUID& GetLockedTarget() { return CGGameUI::m_lockedTarget; }
+    static const WOWGUID& GetLastEnemyTarget() { return CGGameUI::m_lastEnemyTarget; }
+    static int32_t GetCurrentAreaID() { return CGGameUI::m_areaID; }
+    static BOOL HasPlayerControl() { return CGGameUI::m_hasControl; }
+    static uint32_t GetCursorMoney() { return CGGameUI::m_cursorMoney; }
+    static UICURSORTYPE GetCursorType() { return CGGameUI::m_cursorItemType; }
+    static int32_t GetCursorStackSplit() { return CGGameUI::m_stackSplit; }
+    static const char* GetLastErrorString();
     static void SetLastEnchantSpellID(int32_t spellId);
     static void SetLastItemSpellTarget(WOWGUID guid);
     static int32_t m_lastEnchantSpellID;

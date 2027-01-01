@@ -41,6 +41,8 @@ struct LootSlot {
 
 class CGLootInfo {
     public:
+    // INLINED
+    static const WOWGUID& GetObject() { return CGLootInfo::m_lootObj; }
     static LOOT_ACQUIRE m_lootAcquire;
     static LootSlot m_slots[NUM_LOOT_SLOTS];
     static int32_t m_coins;

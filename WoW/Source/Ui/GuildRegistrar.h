@@ -20,6 +20,8 @@ struct GuildPetitionInfo {
 
 class CGGuildRegistrar {
     public:
+    // INLINED
+    static WOWGUID GetRegistrar() { return CGGuildRegistrar::m_registrar; }
     static WOWGUID m_registrar;
     static void CloseRegistrar();
     static void EnterWorld();

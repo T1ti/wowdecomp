@@ -179,9 +179,9 @@ static bool EnableAllSoundHandler(CVar* var, const char* oldValue, const char* v
         static CVar* s_enableMusic = CVar::Lookup("Sound_EnableMusic");
         static CVar* s_enableAmbience = CVar::Lookup("Sound_EnableAmbience");
 
-        SE2::MuteChannelGroup(SI2::s_channelGroupNames[SI2_SOUND_GROUP_SFX], s_enableSFX->m_intValue == 0);
-        SE2::MuteChannelGroup("MUSIC", s_enableMusic->m_intValue == 0);
-        SE2::MuteChannelGroup("AMBIENCE", s_enableAmbience->m_intValue == 0);
+        SE2::MuteChannelGroup(SI2::s_channelGroupNames[SI2_SOUND_GROUP_SFX], s_enableSFX->GetInt() == 0);
+        SE2::MuteChannelGroup("MUSIC", s_enableMusic->GetInt() == 0);
+        SE2::MuteChannelGroup("AMBIENCE", s_enableAmbience->GetInt() == 0);
         return true;
     }
 
@@ -197,7 +197,7 @@ static bool EnableSFXHandler(CVar* var, const char* oldValue, const char* value,
     CVar* enableAllSound = CVar::Lookup("Sound_EnableAllSound");
 
     if (enableAllSound) {
-        SE2::MuteChannelGroup(SI2::s_channelGroupNames[SI2_SOUND_GROUP_SFX], !SStrToInt(value) || !enableAllSound->m_intValue);
+        SE2::MuteChannelGroup(SI2::s_channelGroupNames[SI2_SOUND_GROUP_SFX], !SStrToInt(value) || !enableAllSound->GetInt());
     }
 
     return true;
@@ -209,7 +209,7 @@ static bool EnableAmbienceHandler(CVar* var, const char* oldValue, const char* v
     CVar* enableAllSound = CVar::Lookup("Sound_EnableAllSound");
 
     if (enableAllSound) {
-        bool mute = !SStrToInt(value) || !enableAllSound->m_intValue || CGGameUI::m_inMovie;
+        bool mute = !SStrToInt(value) || !enableAllSound->GetInt() || CGGameUI::m_inMovie;
         SE2::MuteChannelGroup("AMBIENCE", mute);
 
         if (mute) {
@@ -226,7 +226,7 @@ static bool EnableMusicHandler(CVar* var, const char* oldValue, const char* valu
     CVar* enableAllSound = CVar::Lookup("Sound_EnableAllSound");
 
     if (enableAllSound) {
-        bool mute = !SStrToInt(value) || !enableAllSound->m_intValue || CGGameUI::m_inMovie;
+        bool mute = !SStrToInt(value) || !enableAllSound->GetInt() || CGGameUI::m_inMovie;
         SE2::MuteChannelGroup("MUSIC", mute);
 
         if (mute) {
@@ -296,37 +296,37 @@ void SI2::RegisterCVars() {
 
     SE2::Log_Write("=> User Settings Report:");
     SE2::Log_Write(" - ========= PLAYBACK =========");
-    SE2::Log_Write(" - Enable All Sound         [%d]", s_enableAllSound->m_intValue);
-    SE2::Log_Write(" - Enable SFX               [%d]", s_enableSFX->m_intValue);
-    SE2::Log_Write(" --- Enable Error Speech    [%d]", s_enableErrorSpeech->m_intValue);
-    SE2::Log_Write(" --- Enable Emote Sounds    [%d]", s_enableEmoteSounds->m_intValue);
-    SE2::Log_Write(" - Enable Music             [%d]", s_enableMusic->m_intValue);
-    SE2::Log_Write(" --- Loop Music             [%d]", s_zoneMusicNoDelay->m_intValue);
-    SE2::Log_Write(" - Enable Ambient Sounds    [%d]", s_enableAmbience->m_intValue);
-    SE2::Log_Write(" - Sound at Character       [%d]", s_listenerAtCharacter->m_intValue);
-    SE2::Log_Write(" - Sound in Background      [%d]", s_enableSoundWhenGameIsInBG->m_intValue);
-    SE2::Log_Write(" - Enable Reverb            [%d]", s_enableReverb->m_intValue);
-    SE2::Log_Write(" - Enable Software HRTF     [%d]", s_enableSoftwareHRTF->m_intValue);
-    SE2::Log_Write(" - Sound Quality            [%d]", s_outputQuality->m_intValue);
+    SE2::Log_Write(" - Enable All Sound         [%d]", s_enableAllSound->GetInt());
+    SE2::Log_Write(" - Enable SFX               [%d]", s_enableSFX->GetInt());
+    SE2::Log_Write(" --- Enable Error Speech    [%d]", s_enableErrorSpeech->GetInt());
+    SE2::Log_Write(" --- Enable Emote Sounds    [%d]", s_enableEmoteSounds->GetInt());
+    SE2::Log_Write(" - Enable Music             [%d]", s_enableMusic->GetInt());
+    SE2::Log_Write(" --- Loop Music             [%d]", s_zoneMusicNoDelay->GetInt());
+    SE2::Log_Write(" - Enable Ambient Sounds    [%d]", s_enableAmbience->GetInt());
+    SE2::Log_Write(" - Sound at Character       [%d]", s_listenerAtCharacter->GetInt());
+    SE2::Log_Write(" - Sound in Background      [%d]", s_enableSoundWhenGameIsInBG->GetInt());
+    SE2::Log_Write(" - Enable Reverb            [%d]", s_enableReverb->GetInt());
+    SE2::Log_Write(" - Enable Software HRTF     [%d]", s_enableSoftwareHRTF->GetInt());
+    SE2::Log_Write(" - Sound Quality            [%d]", s_outputQuality->GetInt());
     SE2::Log_Write(" -");
     SE2::Log_Write(" - ========== VOLUME ==========");
-    SE2::Log_Write(" - Master Volume         [%.2f]", s_masterVolume->m_floatValue);
-    SE2::Log_Write(" - SFX Volume            [%.2f]", s_sfxVolume->m_floatValue);
-    SE2::Log_Write(" - Music Volume          [%.2f]", s_musicVolume->m_floatValue);
-    SE2::Log_Write(" - Ambience Volume       [%.2f]", s_ambienceVolume->m_floatValue);
+    SE2::Log_Write(" - Master Volume         [%.2f]", s_masterVolume->GetFloat());
+    SE2::Log_Write(" - SFX Volume            [%.2f]", s_sfxVolume->GetFloat());
+    SE2::Log_Write(" - Music Volume          [%.2f]", s_musicVolume->GetFloat());
+    SE2::Log_Write(" - Ambience Volume       [%.2f]", s_ambienceVolume->GetFloat());
     SE2::Log_Write(" -");
     SE2::Log_Write(" - =========== MISC ===========");
-    SE2::Log_Write(" - Sound Channels          [%d]", s_numChannels->m_intValue);
-    SE2::Log_Write(" - Use Hardware             [%d]", s_enableHardware->m_intValue);
-    SE2::Log_Write(" - Mix Mode 2               [%d]", s_enableMixMode2->m_intValue);
+    SE2::Log_Write(" - Sound Channels          [%d]", s_numChannels->GetInt());
+    SE2::Log_Write(" - Use Hardware             [%d]", s_enableHardware->GetInt());
+    SE2::Log_Write(" - Mix Mode 2               [%d]", s_enableMixMode2->GetInt());
 
-    if (s_dspBufferSize->m_intValue) {
-        SE2::Log_Write(" - DSP Buffer Size          [%d]", s_enableAmbience->m_intValue);
+    if (s_dspBufferSize->GetInt()) {
+        SE2::Log_Write(" - DSP Buffer Size          [%d]", s_enableAmbience->GetInt());
     } else {
         SE2::Log_Write(" - DSP Buffer Size       [AUTO]");
     }
 
-    SE2::Log_Write(" - Armor Foley SFX (Self)   [%d]", s_armorFoleySelf->m_intValue);
-    SE2::Log_Write(" - Armor Foley SFX (Others) [%d]", s_armorFoleyOthers->m_intValue);
+    SE2::Log_Write(" - Armor Foley SFX (Self)   [%d]", s_armorFoleySelf->GetInt());
+    SE2::Log_Write(" - Armor Foley SFX (Others) [%d]", s_armorFoleyOthers->GetInt());
     SE2::Log_Write("=> End of User Settings Report");
 }

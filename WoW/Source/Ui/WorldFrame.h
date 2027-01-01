@@ -166,11 +166,14 @@ class CGWorldFrame : public CSimpleFrame {
     static CGWorldFrame* GetActive() { return s_currentWorldFrame; }
     static CGCamera* GetActiveCamera();
 
-    // INLINED: asserted at WorldFrame.h:343 in 12213 (name inferred).
-    CGCamera* GetCamera() {
+    // INLINED: asserted at WorldFrame.h:343 in 12213.
+    CGCamera* Camera() {
         STORM_ASSERT(this->m_camera);
         return this->m_camera;
     }
+
+    // INLINED
+    float GetElapsedSec() { return this->m_elapsedSec; }
 
     static void GetCameraFacing(C3Vector* facing);
     static void GetCameraPosition(C3Vector* position);

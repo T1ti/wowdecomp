@@ -11,6 +11,8 @@ void TabardCreationUnregisterScriptFunctions();
 
 class CGTabardCreationFrame {
     public:
+    // INLINED
+    static WOWGUID GetVendor() { return CGTabardCreationFrame::m_vendor; }
     static void Close();
     static void Open(const WOWGUID& vendor);
     static void EnterWorld();

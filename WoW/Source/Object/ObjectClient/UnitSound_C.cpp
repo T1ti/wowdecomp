@@ -263,7 +263,7 @@ void CGUnit_C::HandleFootfallAnimEvent(const C3Vector& position) {
 
     const CreatureSoundDataRec* soundData = this->GetSoundData();
 
-    if (soundData && soundData->m_soundFootstepID && s_cvFootstepSounds && s_cvFootstepSounds->m_intValue) {
+    if (soundData && soundData->m_soundFootstepID && s_cvFootstepSounds && s_cvFootstepSounds->GetInt()) {
         SI2::PlayFootstepSound(soundData->m_soundFootstepID, &position, this->m_terrainTypeId, this->IsSplashing(position), this->GetUnitSize() >= 3, this);
     }
 }
@@ -300,7 +300,7 @@ void CGUnit_C::PlayUnitSound(UNITSOUNDTYPE soundType, BOOL force) {
     if (this->IsActiveMover() || this->IsActivePlayer()) {
         static CVar* s_listenerAtCharacter = CVar::Lookup("Sound_ListenerAtCharacter");
 
-        int32_t listenerAtCharacter = s_listenerAtCharacter->m_intValue;
+        int32_t listenerAtCharacter = s_listenerAtCharacter->GetInt();
         SE2SoundKitProperties properties;
         properties.ResetToDefaults();
         properties.m_group = this->GetUnitSoundKitIndex(soundType);
@@ -374,7 +374,7 @@ void CGUnit_C::PlaySplashSound(const C3Vector* position) {
         listenerAtCharacter = 0;
     } else {
         activeMover = 1;
-        listenerAtCharacter = s_listenerAtCharacter->m_intValue ? 1 : 0;
+        listenerAtCharacter = s_listenerAtCharacter->GetInt() ? 1 : 0;
     }
 
     SE2SoundKitProperties properties;
@@ -429,7 +429,7 @@ void CGUnit_C::PlayAISound(int32_t soundKitId) {
 
     static CVar* s_listenerAtCharacter = CVar::Lookup("Sound_ListenerAtCharacter");
 
-    if (this->IsActiveMover() && s_listenerAtCharacter->m_intValue) {
+    if (this->IsActiveMover() && s_listenerAtCharacter->GetInt()) {
         SE2SoundKitProperties properties;
         properties.ResetToDefaults();
         properties.m_volumeScale = 0.65f;
@@ -490,7 +490,7 @@ C3Vector CGUnit_C::GetAttachmentPosition(uint32_t attachId, const C3Vector* offs
 void CGUnit_C::PlayTextEmoteSound(uint32_t emote, uint32_t emoteNum) {
     CVar* cvar = CVar::Lookup("Sound_EnableEmoteSounds");
 
-    if (!cvar || !cvar->m_intValue) {
+    if (!cvar || !cvar->GetInt()) {
         return;
     }
 
@@ -562,7 +562,7 @@ void CGUnit_C::PlayFoleySound() {
 
     static CVar* s_enableArmorFoley = CVar::Lookup("Sound_EnableArmorFoleySoundForOthers");
 
-    if (s_enableArmorFoley && s_enableArmorFoley->m_intValue) {
+    if (s_enableArmorFoley && s_enableArmorFoley->GetInt()) {
         C3Vector position = this->GetPosition();
         SI2::PlayFoleySound(this->m_modelData->m_foleyMaterialID, &position, 0);
     }
@@ -621,19 +621,19 @@ void CGUnit_C::PlayEmoteSound(int32_t soundKitId, bool checkCVars, int32_t fileI
     if (checkCVars) {
         static CVar* s_enableEmoteSounds = CVar::Lookup("Sound_EnableEmoteSounds");
 
-        if (!s_enableEmoteSounds || !s_enableEmoteSounds->m_intValue) {
+        if (!s_enableEmoteSounds || !s_enableEmoteSounds->GetInt()) {
             return;
         }
 
         static CVar* s_enablePetSounds = CVar::Lookup("Sound_EnablePetSounds");
 
-        if (s_enablePetSounds && !s_enablePetSounds->m_intValue && this->m_unit->unitFieldPetnumber) {
+        if (s_enablePetSounds && !s_enablePetSounds->GetInt() && this->m_unit->unitFieldPetnumber) {
             return;
         }
     }
 
     static CVar* s_listenerAtCharacter = CVar::Lookup("Sound_ListenerAtCharacter");
-    int32_t listenerAtCharacter = s_listenerAtCharacter->m_intValue;
+    int32_t listenerAtCharacter = s_listenerAtCharacter->GetInt();
     int32_t local;
     int32_t atCharacter;
 
@@ -698,7 +698,7 @@ void CGUnit_C::PlayDismountSound() {
         listenerAtCharacter = 0;
     } else {
         activeMover = 1;
-        listenerAtCharacter = s_listenerAtCharacter->m_intValue ? 1 : 0;
+        listenerAtCharacter = s_listenerAtCharacter->GetInt() ? 1 : 0;
     }
 
     C3Vector position = this->GetPosition();
@@ -740,7 +740,7 @@ void CGUnit_C::OnAiReaction(int32_t reaction) {
 
     switch (this->m_reactionSoundPriority) {
     case AI_REACTION_SOUND_AGGRO:
-        if (s_enablePetSounds && !s_enablePetSounds->m_intValue && this->m_unit->unitFieldPetnumber) {
+        if (s_enablePetSounds && !s_enablePetSounds->GetInt() && this->m_unit->unitFieldPetnumber) {
             return;
         }
 
@@ -748,7 +748,7 @@ void CGUnit_C::OnAiReaction(int32_t reaction) {
         break;
 
     case AI_REACTION_SOUND_PET_ORDER:
-        if (s_enablePetSounds && !s_enablePetSounds->m_intValue && this->m_unit->unitFieldPetnumber) {
+        if (s_enablePetSounds && !s_enablePetSounds->GetInt() && this->m_unit->unitFieldPetnumber) {
             return;
         }
 
@@ -756,7 +756,7 @@ void CGUnit_C::OnAiReaction(int32_t reaction) {
         break;
 
     case AI_REACTION_SOUND_PET_ATTACK:
-        if (s_enablePetSounds && !s_enablePetSounds->m_intValue && this->m_unit->unitFieldPetnumber) {
+        if (s_enablePetSounds && !s_enablePetSounds->GetInt() && this->m_unit->unitFieldPetnumber) {
             return;
         }
 
@@ -778,7 +778,7 @@ void CGUnit_C::OnAiReaction(int32_t reaction) {
 
     if (this->IsActiveMover()) {
         activeMover = 1;
-        listenerAtCharacter = s_listenerAtCharacter->m_intValue ? 1 : 0;
+        listenerAtCharacter = s_listenerAtCharacter->GetInt() ? 1 : 0;
     } else {
         activeMover = 0;
         listenerAtCharacter = 0;

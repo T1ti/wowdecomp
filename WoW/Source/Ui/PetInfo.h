@@ -61,6 +61,13 @@ class PetAction {
 
     /* 0000 */ uint32_t m_action; // 0.5.3 name
 
+    // INLINED
+    uint32_t GetActionTypeAndID() const { return this->m_action & PetAction::PackingMasks::IDENTITY_MASK; }
+    uint32_t GetActionType() const { return (this->m_action >> 24) & PetAction::PackingMasks::KIND_VALUE_MASK; }
+    uint32_t GetActionID() const { return this->m_action & PetAction::PackingMasks::ID_MASK; }
+    uint8_t GetAutocastAllowed() const { return (this->m_action & PetAction::AutocastFlags::AUTOCAST_ALLOWED) != 0; }
+    uint8_t GetAutocastEnabled() const { return (this->m_action & PetAction::AutocastFlags::AUTOCAST_ENABLED) != 0; }
+
     void SetAutocast(bool enable);
     void SetSpell(uint32_t id);
 };

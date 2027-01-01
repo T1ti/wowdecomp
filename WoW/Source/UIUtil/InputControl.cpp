@@ -72,7 +72,7 @@ CGInputControl* CGInputControl::GetActive() {
 // VERIFY: b2b6f3af auto
 // OFFSET: 0x005F9670
 void CGInputControl::UpdateJoystickMouseMode() {
-    int32_t enable = s_joystickMouseEnabled && !s_cvCinematicJoystick->m_intValue && (this->m_joystickMouseFlags & CGInputControl::JOYSTICK_MOUSE_FLAGS::JOYSTICK_MOUSE_ALLOWED) && (this->m_mouseModeFlags & INPUT_MOUSE_MODE_FLAGS::INPUT_MOUSE_MODE_CURSOR_ON);
+    int32_t enable = s_joystickMouseEnabled && !s_cvCinematicJoystick->GetInt() && (this->m_joystickMouseFlags & CGInputControl::JOYSTICK_MOUSE_FLAGS::JOYSTICK_MOUSE_ALLOWED) && (this->m_mouseModeFlags & INPUT_MOUSE_MODE_FLAGS::INPUT_MOUSE_MODE_CURSOR_ON);
 
     if (enable == (this->m_joystickMouseFlags & CGInputControl::JOYSTICK_MOUSE_FLAGS::JOYSTICK_MOUSE_ACTIVE)) {
         return;
@@ -126,7 +126,7 @@ void CGInputControl::UpdateMouseMode(BOOL force) {
         cursorOn = 1;
     } else if (flags & INPUT_MOUSE_MODE_FLAGS::INPUT_MOUSE_MODE_FORCE_CURSOR_OFF) {
         cursorOn = 0;
-    } else if (s_cvCinematicJoystick->m_intValue || (flags & INPUT_MOUSE_MODE_FLAGS::INPUT_MOUSE_MODE_SPELL_TARGETING) || this->m_forceCursorOn) {
+    } else if (s_cvCinematicJoystick->GetInt() || (flags & INPUT_MOUSE_MODE_FLAGS::INPUT_MOUSE_MODE_SPELL_TARGETING) || this->m_forceCursorOn) {
         cursorOn = 1;
     } else {
         cursorOn = flags & INPUT_MOUSE_MODE_FLAGS::INPUT_MOUSE_MODE_CURSOR_REQUEST_MASK;
@@ -220,7 +220,7 @@ float CGInputControl::GetUIVehiclePower() {
 // VERIFY: c8871d3b auto
 // OFFSET: 0x005F9750
 int32_t CGInputControl::WowMouseEnabled() {
-    return s_cvEnableWowMouse && s_cvEnableWowMouse->m_intValue;
+    return s_cvEnableWowMouse && s_cvEnableWowMouse->GetInt();
 }
 
 // VERIFY: 21c02d86 auto
@@ -384,12 +384,12 @@ int32_t CGInputControl::CameraCanTurnPlayer() const {
             return 0;
         }
 
-        if ((camera->m_targetGUID) != mover->GetGUID()) {
+        if ((camera->GetTarget()) != mover->GetGUID()) {
             return 0;
         }
     }
 
-    if (!(camera->m_state & CGCamera::STATE_FLAGS::STATE_FREE_LOOK)) {
+    if (!camera->InFreeLookMode()) {
         return 0;
     }
 
@@ -545,7 +545,7 @@ int32_t CGInputControl::CameraCanPitchPlayer() {
         }
     }
 
-    if ((camera->m_targetGUID) != mover->GetGUID()) {
+    if ((camera->GetTarget()) != mover->GetGUID()) {
         return 0;
     }
 
@@ -1390,7 +1390,7 @@ void CGInputControl::OnFocusChange(const CFocusEvent& event) {
 // VERIFY: 0826014e manual
 // OFFSET: 0x005FCB20
 void CGInputControl::SetMouselookOverrideBindings() {
-    CGUIBindings* bindings = CGUIBindings::s_bindings;
+    CGUIBindings* bindings = CGUIBindings::GetActive();
     STORM_ASSERT(bindings);
 
     for (MOUSELOOKBINDING* entry = this->m_mouseLookBindings.m_fulllist.Head(); entry; entry = this->m_mouseLookBindings.Next(entry)) {
@@ -1820,7 +1820,7 @@ static int32_t Script_MouselookStop(lua_State* L) {
         control->UpdatePlayer(time, 1);
     }
 
-    CGUIBindings* bindings = CGUIBindings::s_bindings;
+    CGUIBindings* bindings = CGUIBindings::GetActive();
     STORM_ASSERT(bindings);
     bindings->ClearOverrideBindings(control, false);
     return 0;

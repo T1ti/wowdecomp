@@ -61,6 +61,9 @@ class ClientConnection : public RealmConnection {
     void HandleLogoutResponse(int32_t result, BOOL instant) override;
     void HandleLogoutAbortAck() override;
 
+    // INLINED
+    int32_t IsConnected() const { return this->m_connected; }
+    int32_t IsInGame() const { return this->m_inGame; }
     ClientConnection(RealmResponse* realmResponse);
     void AccountLogin(const char* name, const char* password, int32_t region, WOW_LOCALE locale);
     void Cancel(int32_t errorCode);

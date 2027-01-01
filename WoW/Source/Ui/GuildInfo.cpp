@@ -682,7 +682,7 @@ static int32_t Script_GetNumGuildEvents(lua_State* L) {
 // VERIFY: ca7226df auto
 // OFFSET: 0x005CA1E0
 static int32_t Script_GetGuildRosterShowOffline(lua_State* L) {
-    if (g_guildShowOfflineCVar->m_intValue) {
+    if (g_guildShowOfflineCVar->GetInt()) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);

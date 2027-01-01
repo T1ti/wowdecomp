@@ -368,12 +368,12 @@ int32_t SI2::OnFocusChanged(const void* data, void* param) {
         SE2::MuteAllSound(false);
         SE2::MuteChannelGroup("CINEMATIC", false);
 
-        if (CGGameUI::m_initialized && enableVoiceChat && enableVoiceChat->m_intValue && s_savedVoiceSession) {
+        if (CGGameUI::m_initialized && enableVoiceChat && enableVoiceChat->GetInt() && s_savedVoiceSession) {
             CGChat::SetActiveVoiceSession(s_savedVoiceSession, s_savedVoiceSessionType, -1);
             s_savedVoiceSession = nullptr;
             s_savedVoiceSessionType = COMSATDATA::SESSION_TYPE::NONE;
         }
-    } else if (s_enableSoundWhenGameIsInBG->m_intValue) {
+    } else if (s_enableSoundWhenGameIsInBG->GetInt()) {
         SE2::MuteAllSound(false);
         SE2::MuteChannelGroup("CINEMATIC", false);
     } else {
@@ -428,7 +428,7 @@ void SI2::ValidateVoiceChatOutputDriver() {
 
     static CVar* s_outputDriverIndex = CVar::Lookup("Sound_VoiceChatOutputDriverIndex");
 
-    if (!missing && !s_outputDriverIndex->m_intValue) {
+    if (!missing && !s_outputDriverIndex->GetInt()) {
         SE2::GetOutputDriverName_Cached(1, name, sizeof(name), 1);
         missing = strcmp(SE2::GetCurrentChatOutputDeviceName(), name) != 0;
     }
@@ -459,7 +459,7 @@ void SI2::ValidateVoiceChatInputDriver() {
 
     static CVar* s_inputDriverIndex = CVar::Lookup("Sound_VoiceChatInputDriverIndex");
 
-    if (!missing && !s_inputDriverIndex->m_intValue) {
+    if (!missing && !s_inputDriverIndex->GetInt()) {
         SE2::GetInputDriverName_Cached(1, name, sizeof(name), 1);
         missing = strcmp(SE2::GetCurrentChatInputDeviceName(), name) != 0;
     }
@@ -658,7 +658,7 @@ void SI2::ValidateOutputDriver() {
 
     static CVar* s_outputDriverIndex = CVar::Lookup("Sound_OutputDriverIndex");
 
-    if (!missing && !s_outputDriverIndex->m_intValue) {
+    if (!missing && !s_outputDriverIndex->GetInt()) {
         SE2::GetOutputDriverName_Cached(1, name, sizeof(name), 0);
         missing = strcmp(SE2::GetCurrentGameOutputDeviceName(), name) != 0;
     }
@@ -700,7 +700,7 @@ SI2_RESULT SI2::PlaySoundKit(int32_t soundKitId, const C3Vector* position, SI2So
 
     static CVar* s_enableAllSound = CVar::Lookup("Sound_EnableAllSound");
 
-    if (!s_enableAllSound || !s_enableAllSound->m_intValue || CGGameUI::m_inMovie) {
+    if (!s_enableAllSound || !s_enableAllSound->GetInt() || CGGameUI::m_inMovie) {
         return SI2_ERR_SOUND_DISABLED;
     }
 
@@ -718,7 +718,7 @@ SI2_RESULT SI2::PlaySoundKit(int32_t soundKitId, const C3Vector* position, SI2So
     if (!strcmp(SI2::s_channelGroupNames[properties->m_group], "SFX")) {
         static CVar* s_enableSFX = CVar::Lookup("Sound_EnableSFX");
 
-        if (!s_enableSFX || !s_enableSFX->m_intValue) {
+        if (!s_enableSFX || !s_enableSFX->GetInt()) {
             return SI2_ERR_SFX_DISABLED;
         }
     }
@@ -726,7 +726,7 @@ SI2_RESULT SI2::PlaySoundKit(int32_t soundKitId, const C3Vector* position, SI2So
     if (!strcmp(SI2::s_channelGroupNames[properties->m_group], "MUSIC") || !strcmp(SI2::s_channelGroupNames[properties->m_group], "SCRIPTMUSIC")) {
         static CVar* s_enableMusic = CVar::Lookup("Sound_EnableMusic");
 
-        if (!s_enableMusic || !s_enableMusic->m_intValue) {
+        if (!s_enableMusic || !s_enableMusic->GetInt()) {
             return SI2_ERR_MUSIC_DISABLED;
         }
     }
@@ -734,7 +734,7 @@ SI2_RESULT SI2::PlaySoundKit(int32_t soundKitId, const C3Vector* position, SI2So
     if (properties->m_group == SI2_SOUND_GROUP_AMBIENCE) {
         static CVar* s_enableAmbience = CVar::Lookup("Sound_EnableAmbience");
 
-        if (!s_enableAmbience || !s_enableAmbience->m_intValue) {
+        if (!s_enableAmbience || !s_enableAmbience->GetInt()) {
             return SI2_ERR_AMBIENCE_DISABLED;
         }
     }
@@ -1033,7 +1033,7 @@ int32_t SI2::ChaosModeUpdate(const void* data, void* param) {
     int32_t mode = CHAOS_MODE::MODE_IDLE;
 
     if (s_chaosMode) {
-        mode = s_chaosMode->m_intValue;
+        mode = s_chaosMode->GetInt();
     }
 
     static uint32_t s_maxSoundKitId = g_soundEntriesDB.GetMaxID();
@@ -1325,19 +1325,19 @@ SI2_RESULT SI2::Init(int32_t restart) {
     static CVar* s_enableReverb = CVar::Lookup("Sound_EnableReverb");
 
     if (s_enableReverb) {
-        enableReverb = s_enableReverb->m_intValue;
+        enableReverb = s_enableReverb->GetInt();
     }
 
     static CVar* s_enableSoftwareHRTF = CVar::Lookup("Sound_EnableSoftwareHRTF");
 
     if (s_enableSoftwareHRTF) {
-        enableSoftwareHRTF = s_enableSoftwareHRTF->m_intValue;
+        enableSoftwareHRTF = s_enableSoftwareHRTF->GetInt();
     }
 
     static CVar* s_numChannels = CVar::Lookup("Sound_NumChannels");
 
     if (s_numChannels) {
-        numChannels = s_numChannels->m_intValue;
+        numChannels = s_numChannels->GetInt();
     }
 
     int32_t outputDriverIndex = 0;
@@ -1346,13 +1346,13 @@ SI2_RESULT SI2::Init(int32_t restart) {
     static CVar* s_outputDriverIndex = CVar::Lookup("Sound_OutputDriverIndex");
 
     if (s_outputDriverIndex) {
-        outputDriverIndex = s_outputDriverIndex->m_intValue;
+        outputDriverIndex = s_outputDriverIndex->GetInt();
     }
 
     static CVar* s_outputDriverName = CVar::Lookup("Sound_OutputDriverName");
 
     if (s_outputDriverName) {
-        outputDriverName = s_outputDriverName->m_stringValue.GetString();
+        outputDriverName = s_outputDriverName->GetString();
     }
 
     SE2::Init(512, SI2::GetObjectPosition, enableReverb, enableSoftwareHRTF, &numChannels, &outputDriverIndex, outputDriverName, SI2::GetSoundVolume, restart);
@@ -1367,7 +1367,7 @@ SI2_RESULT SI2::Init(int32_t restart) {
     static CVar* s_masterVolume = CVar::Lookup("Sound_MasterVolume");
 
     if (s_masterVolume) {
-        SE2::SetMasterVolume(s_masterVolume->m_floatValue);
+        SE2::SetMasterVolume(s_masterVolume->GetFloat());
     }
 
     EventRegister(EVENT_ID_POLL, SI2::UpdateAdvancedSounds);
@@ -1390,7 +1390,7 @@ SI2_RESULT SI2::Init(int32_t restart) {
 
     static CVar* s_enableDSPEffects = CVar::Lookup("Sound_EnableDSPEffects");
 
-    if (s_enableDSPEffects->m_intValue) {
+    if (s_enableDSPEffects->GetInt()) {
         SI2::DSP_Init();
     }
 

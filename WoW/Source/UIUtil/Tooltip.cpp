@@ -1930,7 +1930,7 @@ int32_t CGTooltip::SetUnit(const WOWGUID& guid, BOOL showHealth, const WOWGUID& 
     CGPlayer_C* player = nullptr;
     const char* subName = nullptr;
 
-    if (colorblind && colorblind->m_intValue && (player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__))) != nullptr) {
+    if (colorblind && colorblind->GetInt() && (player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__))) != nullptr) {
         if (unit) {
             line[0] = 0;
             FRAMESCRIPT_GENDER gender = player->GetSex() == UNITSEX_FEMALE ? GENDER_FEMALE : GENDER_MALE;
@@ -2140,7 +2140,7 @@ int32_t CGTooltip::SetUnit(const WOWGUID& guid, BOOL showHealth, const WOWGUID& 
 
     CVar* questTracking = CVar::Lookup("showQuestTrackingTooltips");
 
-    if (creature && questTracking && questTracking->m_intValue) {
+    if (creature && questTracking && questTracking->GetInt()) {
         if (!unit || !unit->GetSummonedBy().IsPlayer()) {
             uint32_t entry = unit ? unit->GetEntryID() : static_cast<uint32_t>(guid.GetEntry());
             QuestLogLeaderBoardParams params;
@@ -3441,7 +3441,7 @@ void CGTooltip::AddMoney(int32_t money, int32_t maxMoney) {
 static const char* GetColorblindSuffix(int32_t index) {
     CVar* colorblindMode = CVar::Lookup("colorblindMode");
 
-    if (colorblindMode && colorblindMode->m_intValue) {
+    if (colorblindMode && colorblindMode->GetInt()) {
         return s_colorblindSuffixes[index];
     }
 
@@ -3465,7 +3465,7 @@ static const CImVector* GetSkillColor(int32_t required, int32_t current, const c
 
     CVar* colorblindMode = CVar::Lookup("colorblindMode");
 
-    if (colorblindMode && colorblindMode->m_intValue) {
+    if (colorblindMode && colorblindMode->GetInt()) {
         *suffix = s_colorblindSuffixes[index];
     } else {
         *suffix = "";
@@ -3916,7 +3916,7 @@ int32_t CGTooltip::GetDisplayedScalingItemLevel(const ItemStats_C* stats, const 
 
     if (minimumLevel) {
         level = 1;
-    } else if ((!link || !(level = link->m_level)) && target != CGMerchantInfo::m_merchant) {
+    } else if ((!link || !(level = link->m_level)) && target != CGMerchantInfo::GetMerchant()) {
         CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(target, TYPE_UNIT, __FILE__, __LINE__));
 
         if (unit) {
@@ -4231,7 +4231,7 @@ static void AddItemNameLines(CGTooltip* tooltip, const ItemStats_C* stats, int32
     tooltip->AddLine(name, nullptr, *nameColor, *nameColor, 0);
     CVar* colorblindMode = CVar::Lookup("colorblindMode");
 
-    if (colorblindMode && colorblindMode->m_intValue) {
+    if (colorblindMode && colorblindMode->GetInt()) {
         if (stats->m_flags[0] & ITEM_STATIC_FLAGS::ITEM_FLAG_HEROIC_TOOLTIP) {
             tooltip->AddLine(FrameScript_GetText("ITEM_HEROIC_EPIC", -1, GENDER_NOT_APPLICABLE), nullptr, textColor, textColor, 0);
         } else {
@@ -4412,7 +4412,7 @@ static const LockRec* AddItemBindLines(CGTooltip* tooltip, const ItemStats_C* st
         }
     }
 
-    if (stats->m_bonding != ITEM_BINDING::ITEM_BINDING_NONE && !text[0] && (stats->m_class != ITEM_CLASS::ITEM_CLASS_MONEY || *requester == CGLootInfo::m_lootObj)) {
+    if (stats->m_bonding != ITEM_BINDING::ITEM_BINDING_NONE && !text[0] && (stats->m_class != ITEM_CLASS::ITEM_CLASS_MONEY || *requester == CGLootInfo::GetObject())) {
         if (stats->m_flags[0] & ITEM_STATIC_FLAGS::ITEM_FLAG_IS_BOUND_TO_ACCOUNT) {
             FormatString("ITEM_BIND_TO_ACCOUNT", -1, GENDER_NOT_APPLICABLE, text, sizeof(text));
         } else {
@@ -5524,7 +5524,7 @@ static void AddItemLevelLines(CGTooltip* tooltip, const ItemStats_C* stats, CGPl
 
     CVar* showItemLevel = CVar::Lookup("showItemLevel");
 
-    if (showItemLevel && showItemLevel->m_intValue) {
+    if (showItemLevel && showItemLevel->GetInt()) {
         uint32_t itemClass = stats->m_class;
 
         if (itemClass == ITEM_CLASS::ITEM_CLASS_WEAPON || itemClass == ITEM_CLASS::ITEM_CLASS_ARMOR || itemClass == ITEM_CLASS::ITEM_CLASS_REAGENT || itemClass == ITEM_CLASS::ITEM_CLASS_PROJECTILE) {
@@ -5613,7 +5613,7 @@ static void AddItemRequirementLines(CGTooltip* tooltip, const ItemStats_C* stats
         tooltip->AddLine(text, nullptr, color, color, 0);
     }
 
-    if (*requester == CGMerchantInfo::m_merchant) {
+    if (*requester == CGMerchantInfo::GetMerchant()) {
         MerchantItem* merchantItem = CGMerchantInfo::FindItemById(itemId);
 
         if (merchantItem) {
@@ -6425,7 +6425,7 @@ static void AddItemSellPrice(CGTooltip* tooltip, const ItemStats_C* stats, CGIte
     int32_t maxPrice = -1;
 
     if (!price) {
-        if (!CGMerchantInfo::m_merchant || !item) {
+        if (!CGMerchantInfo::GetMerchant() || !item) {
             return;
         }
 
@@ -6733,7 +6733,7 @@ int32_t CGTooltip::SetItem(int32_t itemId, const WOWGUID* requester, const WOWGU
             CVar* equipmentManager = CVar::Lookup("equipmentManager");
             CVar* dontShowEquipmentSets = CVar::Lookup("dontShowEquipmentSetsOnItems");
 
-            if (equipmentManager && equipmentManager->m_intValue && (!dontShowEquipmentSets || !dontShowEquipmentSets->m_intValue)) {
+            if (equipmentManager && equipmentManager->GetInt() && (!dontShowEquipmentSets || !dontShowEquipmentSets->GetInt())) {
                 const char* token = FrameScript_GetText("EQUIPMENT_SETS", -1, GENDER_NOT_APPLICABLE);
                 char sets[1024];
 
@@ -7107,7 +7107,7 @@ int32_t CGTooltip::SetMacro(uint32_t macroId) {
             int32_t brief = 1;
             CVar* uber = CVar::Lookup("UberTooltips");
 
-            if (uber && uber->m_intValue) {
+            if (uber && uber->GetInt()) {
                 brief = 0;
             }
 
@@ -7261,9 +7261,9 @@ int32_t SetCompareItem(CGTooltip* tooltip, uint32_t itemId, int32_t offset, int3
 #endif
 
     if (offset == 2) {
-        if (stats->m_scalingStatValue && CGMerchantInfo::m_merchant && !shift) {
+        if (stats->m_scalingStatValue && CGMerchantInfo::GetMerchant() && !shift) {
             WOWGUID itemGuid = WOWGUID();
-            WOWGUID merchant = CGMerchantInfo::m_merchant;
+            WOWGUID merchant = CGMerchantInfo::GetMerchant();
             tooltip->SetItem(itemId, &merchant, &itemGuid, 0, 0, 0, 0, WOWGUID{ 0 }, 0, nullptr, 0, nullptr, 1, 0, 0);
             return 1;
         }
@@ -7693,7 +7693,7 @@ int32_t CGTooltip::SetEquipmentSet(uint32_t setId) {
     int32_t inInventory = 0;
     int32_t numMissing = 0;
     int32_t ignored = 0;
-    uint32_t flags = CGBankInfo::m_banker.m_guid ? 14 : 6;
+    uint32_t flags = CGBankInfo::GetBanker().m_guid ? 14 : 6;
     int32_t missing[19];
 
     for (int32_t slot = 0; slot <= EQUIPPED_LAST; slot++) {
@@ -8017,7 +8017,7 @@ void CGTooltip::SetObject(const WOWGUID& guid) {
     }
     CVar* questTracking = CVar::Lookup("showQuestTrackingTooltips");
 
-    if (questTracking && questTracking->m_intValue) {
+    if (questTracking && questTracking->GetInt()) {
         QuestLogLeaderBoardParams params;
         params.m_questCallback = TooltipObjectCallback;
         params.m_objectCallback = TooltipObjectCallback;
@@ -8617,7 +8617,7 @@ static int32_t Script_SetShapeshift(lua_State* L) {
         int32_t brief = 1;
         CVar* uberTooltips = CVar::Lookup("UberTooltips");
 
-        if (uberTooltips && uberTooltips->m_intValue) {
+        if (uberTooltips && uberTooltips->GetInt()) {
             brief = 0;
         }
 
@@ -9212,7 +9212,7 @@ static int32_t Script_SetAction(lua_State* L) {
         int32_t brief = 1;
         CVar* uber = CVar::Lookup("UberTooltips");
 
-        if (uber && uber->m_intValue) {
+        if (uber && uber->GetInt()) {
             brief = 0;
         }
 
@@ -9263,9 +9263,9 @@ static int32_t Script_SetAction(lua_State* L) {
                 Spell_C_GetSpellCooldown(value & PetAction::PackingMasks::ID_MASK, 1, &petDuration, &petStart, &petEnable);
 
                 if (petEnable && petStart && petDuration) {
-                    result = tooltip->SetSpell(petAction->m_action & PetAction::PackingMasks::ID_MASK, 0, petStart + petDuration - OsGetAsyncTimeMs(), 1, 1, 0, 0, nullptr, nullptr, 0, 0, -1, -1, 0, 0);
+                    result = tooltip->SetSpell(petAction->GetActionID(), 0, petStart + petDuration - OsGetAsyncTimeMs(), 1, 1, 0, 0, nullptr, nullptr, 0, 0, -1, -1, 0, 0);
                 } else {
-                    result = tooltip->SetSpell(petAction->m_action & PetAction::PackingMasks::ID_MASK, 0, 0, 1, 1, 0, 0, nullptr, nullptr, 0, 0, -1, -1, 0, 0);
+                    result = tooltip->SetSpell(petAction->GetActionID(), 0, 0, 1, 1, 0, 0, nullptr, nullptr, 0, 0, -1, -1, 0, 0);
                 }
 
                 goto done;
@@ -9794,7 +9794,7 @@ static int32_t Script_SetPetAction(lua_State* L) {
         return 1;
     }
 
-    uint32_t kind = (action->m_action >> 24) & PetAction::PackingMasks::KIND_VALUE_MASK;
+    uint32_t kind = action->GetActionType();
     uint32_t start = 0;
     uint32_t duration = 0;
     uint32_t enable = 0;
@@ -9803,15 +9803,15 @@ static int32_t Script_SetPetAction(lua_State* L) {
     bool onCooldown = false;
 
     if (kind == PetAction::Kind::SPELL || kind - PetAction::Kind::UNKNOWN_8 <= (PetAction::Kind::UNKNOWN_17 - PetAction::Kind::UNKNOWN_8)) {
-        Spell_C_GetSpellCooldown(action->m_action & PetAction::PackingMasks::ID_MASK, 1, &duration, &start, &enable);
+        Spell_C_GetSpellCooldown(action->GetActionID(), 1, &duration, &start, &enable);
         onCooldown = enable && start && duration;
     }
 
     if (onCooldown) {
-        int32_t spellId = action->m_action & PetAction::PackingMasks::ID_MASK;
+        int32_t spellId = action->GetActionID();
         result = tooltip->SetSpell(spellId, 0, start + duration - OsGetAsyncTimeMs(), 1, 1, 0, 0, nullptr, nullptr, 0, 0, -1, -1, 0, 0);
     } else {
-        result = tooltip->SetSpell(action->m_action & PetAction::PackingMasks::ID_MASK, 0, 0, 1, 1, 0, 0, nullptr, nullptr, 0, 0, -1, -1, 0, 0);
+        result = tooltip->SetSpell(action->GetActionID(), 0, 0, 1, 1, 0, 0, nullptr, nullptr, 0, 0, -1, -1, 0, 0);
     }
 
     if (result) {
@@ -9840,7 +9840,7 @@ static int32_t Script_SetPossession(lua_State* L) {
         int32_t brief = 1;
         CVar* uberTooltips = CVar::Lookup("UberTooltips");
 
-        if (uberTooltips && uberTooltips->m_intValue) {
+        if (uberTooltips && uberTooltips->GetInt()) {
             brief = 0;
         }
 
@@ -10133,11 +10133,11 @@ static int32_t Script_SetMerchantItem(lua_State* L) {
     int32_t index = static_cast<int32_t>(lua_tonumber(L, 2) - 1.0);
     MerchantItem* item;
 
-    if (index < 0 || index >= CGMerchantInfo::m_numMerchantItems || !CGMerchantInfo::m_merchant || (item = &CGMerchantInfo::m_items[index]) == nullptr || !item->m_itemID) {
+    if (index < 0 || index >= CGMerchantInfo::GetNumItems() || !CGMerchantInfo::GetMerchant() || (item = &CGMerchantInfo::m_items[index]) == nullptr || !item->m_itemID) {
         return 0;
     }
 
-    WOWGUID requester = CGMerchantInfo::m_merchant;
+    WOWGUID requester = CGMerchantInfo::GetMerchant();
     WOWGUID itemGuid = WOWGUID();
     tooltip->SetItem(item->m_itemID, &requester, &itemGuid, 0, 0, 0, 0, WOWGUID(), 0, nullptr, 0, nullptr, 0, 0, 1);
     return 0;
@@ -10156,7 +10156,7 @@ static int32_t Script_SetMerchantCostItem(lua_State* L) {
     int32_t index = static_cast<int32_t>(lua_tonumber(L, 2) - 1.0);
     int32_t costIndex = static_cast<int32_t>(lua_tonumber(L, 3) - 1.0);
 
-    if (index < 0 || index >= CGMerchantInfo::m_numMerchantItems || !CGMerchantInfo::m_merchant) {
+    if (index < 0 || index >= CGMerchantInfo::GetNumItems() || !CGMerchantInfo::GetMerchant()) {
         return 0;
     }
 
@@ -10184,7 +10184,7 @@ static int32_t Script_SetMerchantCostItem(lua_State* L) {
             continue;
         }
 
-        WOWGUID requester = CGMerchantInfo::m_merchant;
+        WOWGUID requester = CGMerchantInfo::GetMerchant();
         WOWGUID itemGuid = WOWGUID();
         tooltip->SetItem(cost->m_itemID[i], &requester, &itemGuid, 0, 0, 0, 0, WOWGUID(), 0, nullptr, 0, nullptr, 0, 0, 1);
         return 0;
@@ -10257,7 +10257,7 @@ static int32_t Script_SetTradeTargetItem(lua_State* L) {
         return 0;
     }
 
-    int32_t itemId = CGTradeInfo::m_targetItemID[slot];
+    int32_t itemId = CGTradeInfo::GetTargetTradeItem(slot);
 
     if (itemId <= 0) {
         return 0;
@@ -10268,7 +10268,7 @@ static int32_t Script_SetTradeTargetItem(lua_State* L) {
     memset(link.m_enchants, 0, sizeof(link.m_enchants));
     memset(link.m_enchantDurations, 0, sizeof(link.m_enchantDurations));
     memset(link.m_enchantCharges, 0, sizeof(link.m_enchantCharges));
-    link.m_enchants[CGItemData::ENCHANTMENT_SLOT::PERMANENT] = CGTradeInfo::m_targetEnchant[slot];
+    link.m_enchants[CGItemData::ENCHANTMENT_SLOT::PERMANENT] = CGTradeInfo::GetTargetTradeItemEnachantment(slot);
     link.m_enchants[CGItemData::ENCHANTMENT_SLOT::SOCKET_1] = CGTradeInfo::m_targetSocketEnchants[slot][0];
     link.m_enchantDurations[CGItemData::ENCHANTMENT_SLOT::SOCKET_1] = 0;
     link.m_enchantCharges[CGItemData::ENCHANTMENT_SLOT::SOCKET_1] = 0;
@@ -10280,7 +10280,7 @@ static int32_t Script_SetTradeTargetItem(lua_State* L) {
     link.m_enchantCharges[CGItemData::ENCHANTMENT_SLOT::SOCKET_3] = 0;
     link.m_cooldown = 0;
     link.m_proposedEnchant = 0;
-    link.m_creator = CGTradeInfo::m_targetCreator[slot];
+    link.m_creator = CGTradeInfo::GetTargetTradeItemCreator(slot);
     link.m_wrapped = CGTradeInfo::m_targetWrapped[slot];
     link.m_lockId = CGTradeInfo::m_targetLockID[slot];
     link.m_giftCreator = CGTradeInfo::m_targetGiftCreator[slot];
@@ -10290,8 +10290,8 @@ static int32_t Script_SetTradeTargetItem(lua_State* L) {
     link.m_proposedEnchant = slot == TRADE_SLOT_NONTRADED ? Trade_C_GetEnchantSpell(0) : 0;
     link.m_maxDurability = CGTradeInfo::m_targetMaxDurability[slot];
     link.m_durability = CGTradeInfo::m_targetDurability[slot];
-    link.m_stackCount = CGTradeInfo::m_targetCount[slot];
-    WOWGUID requester = CGTradeInfo::m_tradingPlayer;
+    link.m_stackCount = CGTradeInfo::GetTargetTradeItemCount(slot);
+    WOWGUID requester = CGTradeInfo::GetTradePartner();
     WOWGUID itemGuid = WOWGUID();
     tooltip->SetItem(itemId, &requester, &itemGuid, 0, 0, 1, 0, WOWGUID(), 0, nullptr, 0, nullptr, 0, 0, 0);
     return 0;

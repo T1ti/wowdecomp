@@ -368,7 +368,7 @@ void FFX::SetupIB(int32_t cols, int32_t rows) {
 // VERIFY: c85eddce auto
 // OFFSET: 0x008C1010
 void FFX::Finish() {
-    if (!FFX::s_cvarFFX->m_intValue || !FFX::s_effect || !FFX::s_effect->Valid()) {
+    if (!FFX::s_cvarFFX->GetInt() || !FFX::s_effect || !FFX::s_effect->Valid()) {
         return;
     }
 
@@ -385,7 +385,7 @@ void FFX::Finish() {
 // VERIFY: 4aebbae1 auto
 // OFFSET: 0x008C10B0
 EGxTexTarget FFX::GetTexTarget() {
-    if (!FFX::s_cvarFFXRectangle->m_intValue || GxCaps().m_texNonPow2) {
+    if (!FFX::s_cvarFFXRectangle->GetInt() || GxCaps().m_texNonPow2) {
         return GxTex_2d;
     }
 
@@ -467,7 +467,7 @@ bool FFX::Effect::Valid() {
     }
 
     if (this->m_cvar) {
-        return valid && this->m_cvar->m_intValue;
+        return valid && this->m_cvar->GetInt();
     }
 
     return valid;
@@ -566,7 +566,7 @@ void FFX::AllocTex() {
 // VERIFY: 7a420d16 auto
 // OFFSET: 0x008C1770
 void FFX::Start() {
-    if (!FFX::s_cvarFFX->m_intValue || !FFX::s_effect || !FFX::s_effect->Valid()) {
+    if (!FFX::s_cvarFFX->GetInt() || !FFX::s_effect || !FFX::s_effect->Valid()) {
         return;
     }
 

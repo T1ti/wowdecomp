@@ -12,8 +12,8 @@ float Screen::GetAspectRatio() {
     int32_t height = 3;
     char separator;
 
-    if (widescreen && widescreen->m_intValue && resolution) {
-        sscanf(resolution->m_stringValue.GetString(), "%d%c%d", &width, &separator, &height);
+    if (widescreen && widescreen->GetInt() && resolution) {
+        sscanf(resolution->GetString(), "%d%c%d", &width, &separator, &height);
     }
 
     return static_cast<float>(width) / height;

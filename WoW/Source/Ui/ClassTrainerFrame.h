@@ -62,6 +62,8 @@ struct TrainerSkillLineInfo {
 
 class CGClassTrainer {
     public:
+    // INLINED
+    static WOWGUID GetTrainer() { return CGClassTrainer::m_trainer; }
     static void ShutdownGame();
     static TrainerServiceInfo* GetService(uint32_t index);
     static WOWGUID m_trainer;

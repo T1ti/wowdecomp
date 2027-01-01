@@ -388,7 +388,7 @@ void CEffect::EffectEvent(CM2Model* model, uint32_t boneId, uint32_t eventId, ui
 
             static CVar* s_listenerAtCharacter = CVar::Lookup("Sound_ListenerAtCharacter");
 
-            int32_t listenerAtCharacter = s_listenerAtCharacter->m_intValue;
+            int32_t listenerAtCharacter = s_listenerAtCharacter->GetInt();
 
             if (listenerAtCharacter) {
                 properties.m_volumeScale = 0.65f;
@@ -1342,7 +1342,7 @@ void CEffect::PostInitialize() {
     static CVar* s_listenerAtCharacter = CVar::Lookup("Sound_ListenerAtCharacter");
     int32_t listenerAtCharacter = 0;
 
-    if (focus && s_listenerAtCharacter->m_intValue && !(this->m_flags & EFFECT_FLAGS::EFFECT_DETACHED_SOUND)) {
+    if (focus && s_listenerAtCharacter->GetInt() && !(this->m_flags & EFFECT_FLAGS::EFFECT_DETACHED_SOUND)) {
         listenerAtCharacter = 1;
     }
 

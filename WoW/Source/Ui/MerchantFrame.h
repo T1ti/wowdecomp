@@ -32,6 +32,9 @@ struct BuybackEntry {
 
 class CGMerchantInfo {
     public:
+    // INLINED
+    static WOWGUID GetMerchant() { return CGMerchantInfo::m_merchant; }
+    static int32_t GetNumItems() { return CGMerchantInfo::m_numMerchantItems; }
     static uint32_t m_buybackSlots[NUM_BUYBACK_SLOTS];
     static MerchantItem* GetItem(int32_t index);
     static ItemStats_C* GetItemStats(int32_t itemId);

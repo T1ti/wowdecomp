@@ -73,7 +73,7 @@ void SI2::PlayFootstepSound(int32_t footstepId, const C3Vector* position, int32_
 
     SE2SoundKitProperties properties;
 
-    if (unit->IsA(TYPE_PLAYER) && unit->IsActivePlayer() && s_listenerAtCharacter->m_intValue) {
+    if (unit->IsA(TYPE_PLAYER) && unit->IsActivePlayer() && s_listenerAtCharacter->GetInt()) {
         properties.ResetToDefaults();
         properties.m_maxDistance = loud ? 50.0f : MaximumFoostepDistance;
         properties.m_volumeScale = 0.65f;

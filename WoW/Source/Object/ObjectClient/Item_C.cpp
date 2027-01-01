@@ -1673,7 +1673,7 @@ int32_t CGItem_C::UseItem(WOWGUID* target, int32_t confirmed) {
         return 0;
     }
 
-    if (!CGGameUI::m_hasControl) {
+    if (!CGGameUI::HasPlayerControl()) {
         int32_t allowed = 0;
 
         if (!hasSpell) {
@@ -2035,7 +2035,7 @@ void CGItem_C::UpdateSockets(uint32_t gem1, uint32_t gem2, uint32_t gem3, uint32
 void CGItem_C::Disable() {
     CGObject_C::Disable();
 
-    if (CGLootInfo::m_lootObj == this->m_obj->m_guid) {
+    if (CGLootInfo::GetObject() == this->m_obj->m_guid) {
         CGGameUI::CloseLoot(true, false, false);
     }
 
@@ -2046,7 +2046,7 @@ void CGItem_C::Disable() {
         CGGameUI::ClearCursor(1, 1);
     }
 
-    if (this->m_obj->m_guid == CGItemText::m_itemGUID) {
+    if (this->m_obj->m_guid == CGItemText::GetItem()) {
         CGItemText::SetItem(WOWGUID(), 0);
     }
 

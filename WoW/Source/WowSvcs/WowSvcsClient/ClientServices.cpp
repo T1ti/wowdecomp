@@ -518,7 +518,7 @@ const char* ClientServices::GetSelectedRealmName() {
         ClientServices::s_realmNameVar = CVar::Register("realmName", "Last realm connected to", CVAR_FLAGS::CVAR_NONE, "", nullptr, CATEGORY_NET, false, nullptr, false);
     }
 
-    return ClientServices::s_realmNameVar->m_stringValue.GetString();
+    return ClientServices::s_realmNameVar->GetString();
 }
 
 // VERIFY: efa85be0 auto
@@ -526,7 +526,7 @@ const char* ClientServices::GetSelectedRealmName() {
 const char* ClientServices::GetServerAlertURL() {
     STORM_ASSERT_FATAL(ClientServices::s_ServerAlertVar); // 3.0: "s_ServerAlertVar"
 
-    return ClientServices::s_ServerAlertVar->m_stringValue.GetString();
+    return ClientServices::s_ServerAlertVar->GetString();
 }
 
 // VERIFY: 1607691e auto
@@ -611,7 +611,7 @@ void ClientServices::Destroy() {
     ConsoleCommandUnregister("logout");
 
     if (g_clientConnection) {
-        if (g_clientConnection->m_connected) {
+        if (g_clientConnection->IsConnected()) {
             g_clientConnection->Disconnect();
         }
 
@@ -720,7 +720,7 @@ int32_t SendBugOpcode(uint32_t suggestion, const char* text) {
         SStrPrintf(line, sizeof(line), "Account:\t%s\n", account);
         SStrPack(info, line, sizeof(info));
 
-        if (ClientServices::Connection() && ClientServices::Connection()->m_inGame) {
+        if (ClientServices::Connection() && ClientServices::Connection()->IsInGame()) {
             CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
             if (player) {
@@ -742,12 +742,12 @@ int32_t SendBugOpcode(uint32_t suggestion, const char* text) {
 
                 SStrPack(info, line, sizeof(info));
 
-                if (CGGameUI::m_zoneText && *CGGameUI::m_zoneText) {
-                    SStrPrintf(line, sizeof(line), "Zone:\t\t%s", CGGameUI::m_zoneText);
+                if (CGGameUI::GetZoneText() && *CGGameUI::GetZoneText()) {
+                    SStrPrintf(line, sizeof(line), "Zone:\t\t%s", CGGameUI::GetZoneText());
                     SStrPack(info, line, sizeof(info));
 
-                    if (CGGameUI::m_subZoneText && *CGGameUI::m_subZoneText) {
-                        SStrPrintf(line, sizeof(line), " - %s", CGGameUI::m_subZoneText);
+                    if (CGGameUI::GetSubZoneText() && *CGGameUI::GetSubZoneText()) {
+                        SStrPrintf(line, sizeof(line), " - %s", CGGameUI::GetSubZoneText());
                         SStrPack(info, line, sizeof(info));
                     }
 
@@ -758,8 +758,8 @@ int32_t SendBugOpcode(uint32_t suggestion, const char* text) {
                 SStrPrintf(line, sizeof(line), "Position:\t%f %f %f, %f\n", position.x, position.y, position.z, player->GetFacing());
                 SStrPack(info, line, sizeof(info));
 
-                if (CGGameUI::m_lockedTarget) {
-                    CGUnit_C* target = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGGameUI::m_lockedTarget, TYPE_UNIT, __FILE__, __LINE__));
+                if (CGGameUI::GetLockedTarget()) {
+                    CGUnit_C* target = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGGameUI::GetLockedTarget(), TYPE_UNIT, __FILE__, __LINE__));
 
                     if (target) {
                         SStrPrintf(line, sizeof(line), "Target:\t%s\n", target->GetUnitName(nullptr, 1));
@@ -833,7 +833,7 @@ void ClientServices::Logon(const char* username, const char* password) {
 
     char accountName[1280];
 
-    if (ClientServices::s_decorateAccountName->m_intValue) {
+    if (ClientServices::s_decorateAccountName->GetInt()) {
         switch (s_locale) {
             case LOCALE_en_US:
             case LOCALE_es_MX:
@@ -865,8 +865,8 @@ void ClientServices::Logon(const char* username, const char* password) {
 
     ClientServices::s_loginObj->SetLogonCreds(accountName, password);
 
-    const char* portal = ClientServices::s_loginObj->GetLoginServerType() == LOGIN_SERVER_TYPE_BATTLENET ? ClientServices::s_portalVar->m_stringValue.GetString() : "";
-    const char* realmList = ClientServices::s_loginObj->GetLoginServerType() == LOGIN_SERVER_TYPE_BATTLENET ? ClientServices::s_realmListBNVar->m_stringValue.GetString() : ClientServices::s_realmListVar->m_stringValue.GetString();
+    const char* portal = ClientServices::s_loginObj->GetLoginServerType() == LOGIN_SERVER_TYPE_BATTLENET ? ClientServices::s_portalVar->GetString() : "";
+    const char* realmList = ClientServices::s_loginObj->GetLoginServerType() == LOGIN_SERVER_TYPE_BATTLENET ? ClientServices::s_realmListBNVar->GetString() : ClientServices::s_realmListVar->GetString();
     ClientServices::s_loginObj->Logon(realmList, portal);
 }
 
@@ -1162,7 +1162,7 @@ void ClientServices::ConnectToSelectedServer() {
         return;
     }
 
-    if (ClientServices::Connection()->GetNetState() != NS_INITIALIZED) {
+    if (ClientServices::Connection()->GetState() != NS_INITIALIZED) {
         ClientServices::Connection()->Complete(0, REALM_LIST_REALM_NOT_FOUND);
         return;
     }
@@ -1469,10 +1469,10 @@ void ClientConnection::HandleLogoutAbortAck() {
 // OFFSET: 0x006B0F00
 const char* ClientServices::GetLoginServer() {
     if (ClientServices::s_loginObj->GetLoginServerType() == LOGIN_SERVER_TYPE_BATTLENET) {
-        return ClientServices::s_realmListBNVar->m_stringValue.GetString();
+        return ClientServices::s_realmListBNVar->GetString();
     }
 
-    return ClientServices::s_realmListVar->m_stringValue.GetString();
+    return ClientServices::s_realmListVar->GetString();
 }
 
 // VERIFY: 3cff0526 manual
@@ -1785,7 +1785,7 @@ void ClientServices::InitLoginServerCVars(int32_t overwrite, const char* locale)
 int32_t ConsoleCommand_Logout(const char* command, const char* arguments) {
     STORM_ASSERT_FATAL(ClientServices::s_currentConnection); // 3.0: "s_currentConnection"
 
-    if (ClientServices::s_currentConnection->m_inGame) {
+    if (ClientServices::s_currentConnection->IsInGame()) {
         ClientServices::s_currentConnection->CharacterLogout(false, true);
     }
 

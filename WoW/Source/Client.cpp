@@ -530,7 +530,7 @@ static void SetDefaults(OPTION_PAGE page) {
         CVar* var = CVar::Lookup("windowResizeLock");
 
         if (var) {
-            var->Set(var->m_defaultValue.GetString(), true, false, false, true);
+            var->Set(var->GetDefaultValue(), true, false, false, true);
         }
     } else if (page == OPTION_PAGE_1) {
         if (s_cvTextureFilteringMode) {
@@ -540,19 +540,19 @@ static void SetDefaults(OPTION_PAGE page) {
         CVar* var = CVar::Lookup("gxStereoEnabled");
 
         if (var) {
-            var->Set(var->m_defaultValue.GetString(), true, false, false, true);
+            var->Set(var->GetDefaultValue(), true, false, false, true);
         }
 
         var = CVar::Lookup("gxStereoConvergence");
 
         if (var) {
-            var->Set(var->m_defaultValue.GetString(), true, false, false, true);
+            var->Set(var->GetDefaultValue(), true, false, false, true);
         }
 
         var = CVar::Lookup("gxStereoSeparation");
 
         if (var) {
-            var->Set(var->m_defaultValue.GetString(), true, false, false, true);
+            var->Set(var->GetDefaultValue(), true, false, false, true);
         }
     }
 }
@@ -950,7 +950,7 @@ void StartupReport(bool firstRun) {
 
     Blizzard::Streaming::FileManifest::SetSpeedTest(speedTest);
     StartupReportSetSpeedTest(speedTest);
-    Tracker::SetLocale(CVar::Lookup("locale")->m_stringValue.GetString());
+    Tracker::SetLocale(CVar::Lookup("locale")->GetString());
     Tracker::SetBuildnum(GAME_BUILD);
     StartupReportSendTelemetry(true, firstRun);
     World::SetFrameCntCallback(StartupReportFrameCallback);
@@ -995,7 +995,7 @@ static int32_t LoadNewWorld(const void* data, void* param) {
     World::SetLoadProgressCallback(nullptr, nullptr);
 
     CGCamera* camera = CGWorldFrame::GetActiveCamera();
-    camera->m_position = s_spawnPosition;
+    camera->SetPosition(s_spawnPosition);
     camera->SetFacing(s_spawnRotation, 0.0f, 0.0f);
     camera->SetTarget(nullptr, 0);
 
@@ -1098,7 +1098,7 @@ static void InitializeClient() {
 
     CVar* voiceChat = CVar::Lookup("EnableVoiceChat");
 
-    if (voiceChat && voiceChat->m_intValue) {
+    if (voiceChat && voiceChat->GetInt()) {
         ComSatClient_Init();
     }
 
@@ -1123,14 +1123,14 @@ static void InitializeClient() {
     }
 
     if (s_expansionLevel == EXPANSION_BURNING_CRUSADE) {
-        if (s_cvExpansionMovie->m_intValue == 1) {
+        if (s_cvExpansionMovie->GetInt() == 1) {
             s_cvExpansionMovie->Set("0", true, false, false, true);
             s_cvMovie->Set("0", true, false, false, true);
             CGlueMgr::SetScreen("movie");
         } else {
             CGlueMgr::SetScreen("login");
         }
-    } else if (s_cvMovie->m_intValue == 1) {
+    } else if (s_cvMovie->GetInt() == 1) {
         s_cvMovie->Set("0", true, false, false, true);
         CGlueMgr::SetScreen("movie");
     } else {
@@ -1164,7 +1164,7 @@ static int32_t InitializeEngineCallback(const void* data, void* param) {
     s_cvTextureFilteringMode = CVar::Register("textureFilteringMode", "Texture filtering mode", CVAR_FLAGS::CVAR_ARCHIVE, "1", CWorldParam::TextureFilteringCallback, CATEGORY_GRAPHICS, false, nullptr, false);
     s_cvarUIFaster = CVar::Register("UIFaster", "UI acceleration option", CVAR_FLAGS::CVAR_NONE, "3", UIFasterCallback, CATEGORY_GRAPHICS, false, nullptr, false);
     s_cvTextureCacheSize = CVar::Register("textureCacheSize", "Texture cache size in bytes", CVAR_FLAGS::CVAR_ARCHIVE, "32", TextureCacheSizeCallback, CATEGORY_GRAPHICS, false, nullptr, false);
-    TextureSetCacheSize(s_cvTextureCacheSize->m_intValue << 20);
+    TextureSetCacheSize(s_cvTextureCacheSize->GetInt() << 20);
 
     uint32_t m2Flags = GetM2CvarFlags();
     AddConsoleDeviceDefaultCallback(SetDefaults);
@@ -1177,7 +1177,7 @@ static int32_t InitializeEngineCallback(const void* data, void* param) {
 
     M2Initialize(m2Flags, 0);
 
-    int32_t mode = s_cvTextureFilteringMode->m_intValue;
+    int32_t mode = s_cvTextureFilteringMode->GetInt();
     TextureSetFilterMode(s_textureFilterModes[mode]);
     TextureSetMaxAnisotropy(s_textureMaxAnisotropy[mode]);
 
@@ -1267,25 +1267,25 @@ int32_t STORMAPI WowLogHeader(char* buffer, uint32_t bufferchars) {
                 LogObjectInfo(object, "Attacking Target", buffer, bufferchars);
             }
 
-            object = ClntObjMgrObjectPtr(CGGameUI::m_currentObjectTrack, TYPE_OBJECT, __FILE__, __LINE__);
+            object = ClntObjMgrObjectPtr(CGGameUI::GetCurrentObjectTrack(), TYPE_OBJECT, __FILE__, __LINE__);
 
             if (object) {
                 LogObjectInfo(object, "Current Object Track", buffer, bufferchars);
             }
 
-            object = ClntObjMgrObjectPtr(CGGameUI::m_interactTarget, TYPE_OBJECT, __FILE__, __LINE__);
+            object = ClntObjMgrObjectPtr(CGGameUI::GetInteractTarget(), TYPE_OBJECT, __FILE__, __LINE__);
 
             if (object) {
                 LogObjectInfo(object, "Interact Target", buffer, bufferchars);
             }
 
-            object = ClntObjMgrObjectPtr(CGGameUI::m_lockedTarget, TYPE_OBJECT, __FILE__, __LINE__);
+            object = ClntObjMgrObjectPtr(CGGameUI::GetLockedTarget(), TYPE_OBJECT, __FILE__, __LINE__);
 
             if (object) {
                 LogObjectInfo(object, "Locked Target", buffer, bufferchars);
             }
 
-            object = ClntObjMgrObjectPtr(CGGameUI::m_lastEnemyTarget, TYPE_OBJECT, __FILE__, __LINE__);
+            object = ClntObjMgrObjectPtr(CGGameUI::GetLastEnemyTarget(), TYPE_OBJECT, __FILE__, __LINE__);
 
             if (object) {
                 LogObjectInfo(object, "Last Enemy Target", buffer, bufferchars);
@@ -1373,7 +1373,7 @@ void ClientInitializeGame(uint32_t mapId, C3Vector position) {
     SI2::InitZoneIntros();
     LootInitialize();
     CGGameUI::InitializeGame();
-    CGWorldFrame::GetActiveCamera()->m_position = position;
+    CGWorldFrame::GetActiveCamera()->SetPosition(position);
     WorldTextInitialize();
     PlayerNameInitialize();
     WeaponTrailsInitialize();
@@ -1443,7 +1443,7 @@ static void OpenArchives() {
         s_archives[i].m_opened = false;
     }
 
-    const char* locale = (availability & 2) ? CVar::Lookup("locale")->m_stringValue.GetString() : "----";
+    const char* locale = (availability & 2) ? CVar::Lookup("locale")->GetString() : "----";
 
     PatchFiles patches(locale, false);
 
@@ -1792,7 +1792,7 @@ bool InitializeGlobal() {
     CVar::Register("dbCompress", "Database compression", CVAR_FLAGS::CVAR_NONE, "-1", nullptr, CATEGORY_DEFAULT, false, nullptr, false);
     CVar* locale = CVar::Register("locale", "Set the game locale", CVAR_FLAGS::CVAR_NONE, "****", LocaleCallback, CATEGORY_DEFAULT, false, nullptr, false);
 
-    if (!SStrCmp(locale->m_stringValue.GetString(), "****", STORM_MAX_STR)) {
+    if (!SStrCmp(locale->GetString(), "****", STORM_MAX_STR)) {
         locale->Set("enUS", true, false, false, true);
     }
 
@@ -1803,12 +1803,12 @@ bool InitializeGlobal() {
     }
 
     char localeName[5];
-    SStrCopy(localeName, locale->m_stringValue.GetString(), sizeof(localeName));
+    SStrCopy(localeName, locale->GetString(), sizeof(localeName));
     CheckAvailableLocales(localeName);
     locale->Set(localeName, true, false, false, true);
 
     char dataPath[260];
-    SStrPrintf(dataPath, sizeof(dataPath), "%s%s", s_dataDirectories[0], locale->m_stringValue.GetString());
+    SStrPrintf(dataPath, sizeof(dataPath), "%s%s", s_dataDirectories[0], locale->GetString());
     SFile::SetDataPathAlternate(dataPath);
     SFile::RebuildHash();
     OpenArchives();
@@ -1820,14 +1820,14 @@ bool InitializeGlobal() {
     CVar* affinity = CVar::Register("processAffinityMask", "Sets which core(s) WoW may execute on - changes require restart to take effect", CVAR_FLAGS::CVAR_LATCH, "0", ProcessAffinityMaskCallback, CATEGORY_DEBUG, false, nullptr, false);
     CVar* videoOptionsVersion = CVar::Lookup("videoOptionsVersion");
 
-    if (!videoOptionsVersion || videoOptionsVersion->m_intValue < 3) {
+    if (!videoOptionsVersion || videoOptionsVersion->GetInt() < 3) {
         char value[8];
         SStrPrintf(value, sizeof(value), "%u", 0);
         affinity->Set(value, true, false, false, true);
         affinity->Update();
     }
 
-    uint32_t mask = affinity->m_intValue;
+    uint32_t mask = affinity->GetInt();
 
     if (mask) {
         SSetCurrentProcessAffinityMask(mask);
@@ -1838,12 +1838,12 @@ bool InitializeGlobal() {
 
     CVar* timingTestError = CVar::Register("timingTestError", "Error reported by the timing validation system", CVAR_FLAGS::CVAR_LATCH_READ_ONLY, "0", nullptr, CATEGORY_DEFAULT, false, nullptr, false);
     CVar* timingMethod = CVar::Register("timingMethod", "Desired method for game timing", CVAR_FLAGS::CVAR_LATCH, "0", TimingMethodCallback, CATEGORY_DEFAULT, false, timingTestError, false);
-    OsTimeStartup(static_cast<OsTimeManager::TimingMethod>(timingMethod->m_intValue));
+    OsTimeStartup(static_cast<OsTimeManager::TimingMethod>(timingMethod->GetInt()));
     ConsoleCommandRegister("timingInfo", CCommand_TimingInfo, CATEGORY_DEBUG, nullptr);
 
     s_timeTestError = OsTimeGetTestError();
 
-    if (s_timeTestError != static_cast<uint32_t>(timingTestError->m_intValue)) {
+    if (s_timeTestError != static_cast<uint32_t>(timingTestError->GetInt())) {
         char buffer[16];
         sprintf(buffer, "%d", s_timeTestError);
         timingTestError->SetReadOnly(false);
@@ -2644,7 +2644,7 @@ static bool GammaCallback(CVar* var, const char* oldValue, const char* value, vo
         gamma = 1.0f;
     }
 
-    if (!s_desktopGammaCvar || s_desktopGammaCvar->m_intValue) {
+    if (!s_desktopGammaCvar || s_desktopGammaCvar->GetInt()) {
         return true;
     }
 
@@ -2659,7 +2659,7 @@ static bool DesktopGammaCallback(CVar* var, const char* oldValue, const char* va
     // WoWFix335 windowed-mode-gamma-fix: desktopGamma ignored, original applies the desktop ramp when set
     SStrToInt(value);
 
-    float gamma = s_gammaCvar ? s_gammaCvar->m_floatValue : 1.0f;
+    float gamma = s_gammaCvar ? s_gammaCvar->GetFloat() : 1.0f;
 
     if (gamma < 0.001f) {
         gamma = 1.0f;
@@ -2733,7 +2733,7 @@ static bool M2FasterChanged(CVar* var, const char* oldValue, const char* value, 
     int32_t faster = SStrToInt(value);
 
     if (s_M2FasterDebugVar) {
-        M2SetGlobalOptFlags(GetM2FasterModifierMask(faster, s_M2FasterDebugVar->m_intValue));
+        M2SetGlobalOptFlags(GetM2FasterModifierMask(faster, s_M2FasterDebugVar->GetInt()));
     } else {
         M2SetGlobalOptFlags(GetM2FasterModifierMask(faster, 0));
     }
@@ -2744,7 +2744,7 @@ static bool M2FasterChanged(CVar* var, const char* oldValue, const char* value, 
 // VERIFY: 7763bcf0 auto
 // OFFSET: 0x00402210
 static bool M2DebugFasterChanged(CVar* var, const char* oldValue, const char* value, void* arg) {
-    int32_t faster = s_M2FasterVar ? s_M2FasterVar->m_intValue : 0;
+    int32_t faster = s_M2FasterVar ? s_M2FasterVar->GetInt() : 0;
     M2SetGlobalOptFlags(GetM2FasterModifierMask(faster, SStrToInt(value)));
     return true;
 }
@@ -2902,7 +2902,7 @@ bool TimingMethodCallback(CVar* var, const char* oldValue, const char* value, vo
     if (oldValue && method != static_cast<uint32_t>(atol(oldValue))) {
         CVar* testError = static_cast<CVar*>(userArg);
 
-        if (testError->m_intValue) {
+        if (testError->GetInt()) {
             testError->SetReadOnly(false);
             testError->Set("0", true, false, false, true);
             testError->SetReadOnly(true);
@@ -2962,13 +2962,13 @@ void ClientRegisterConsoleCommands() {
 
     CVar* showToolsUI = CVar::Register("showToolsUI", "Display the launcher when starting the game", CVAR_FLAGS::CVAR_NONE, "-1", nullptr, CATEGORY_GAME, false, nullptr, false);
 
-    if (showToolsUI->m_intValue < 0 || showToolsUI->m_intValue > 1) {
+    if (showToolsUI->GetInt() < 0 || showToolsUI->GetInt() > 1) {
         showToolsUI->Set("1", true, false, false, true);
     }
 
     if (SFile::IsTrial()) {
         CVar* converted = CVar::Register("converted", "Trial to Retail", CVAR_FLAGS::CVAR_NONE, "0", nullptr, CATEGORY_GAME, false, nullptr, false);
-        StreamingSetEnabled(converted->m_intValue != 0);
+        StreamingSetEnabled(converted->GetInt() != 0);
     }
 
     CVar::Register("accounttype", "Account Type", CVAR_FLAGS::CVAR_NONE, "", nullptr, CATEGORY_GAME, false, nullptr, false);
@@ -2979,7 +2979,7 @@ void ClientRegisterConsoleCommands() {
 void AsyncFileReadRegisterCVars() {
     s_cvAsyncThreadSleep = CVar::Register("asyncThreadSleep", "Engine option: Async read thread sleep", CVAR_FLAGS::CVAR_ARCHIVE, "0", AsyncFileReadThreadSleepCallback, CATEGORY_DEBUG, false, nullptr, false);
     s_cvAsyncHandlerTimeout = CVar::Register("asyncHandlerTimeout", "Engine option: Async read main thread timeout", CVAR_FLAGS::CVAR_ARCHIVE, "100", AsyncFileReadHandlerTimeoutCallback, CATEGORY_DEBUG, false, nullptr, false);
-    AsyncFileReadInitialize(s_cvAsyncThreadSleep->m_intValue, s_cvAsyncHandlerTimeout->m_intValue);
+    AsyncFileReadInitialize(s_cvAsyncThreadSleep->GetInt(), s_cvAsyncHandlerTimeout->GetInt());
 }
 
 // VERIFY: 8ac33977 auto
@@ -2994,25 +2994,25 @@ uint32_t GetM2CvarFlags() {
     s_M2FasterVar = CVar::Register("M2Faster", "end user control of scene optimization mode - (0-3)", CVAR_FLAGS::CVAR_NONE, "1", M2FasterChanged, CATEGORY_GRAPHICS, false, nullptr, false);
     s_M2FasterDebugVar = CVar::Register("M2FasterDebug", "programmer control of scene optimization mode", CVAR_FLAGS::CVAR_NONE, "0", M2DebugFasterChanged, CATEGORY_GRAPHICS, false, nullptr, false);
 
-    uint32_t flags = s_M2UseZFillVar->m_intValue != 0;
+    uint32_t flags = s_M2UseZFillVar->GetInt() != 0;
 
-    if (s_M2UseClipPlanesVar->m_intValue) {
+    if (s_M2UseClipPlanesVar->GetInt()) {
         flags |= CM2Cache::CACHE_FLAGS::CACHE_CLIP_PLANES;
     }
 
-    if (s_M2UseThreadsVar->m_intValue) {
+    if (s_M2UseThreadsVar->GetInt()) {
         flags |= CM2Cache::CACHE_FLAGS::CACHE_ANIMATION_THREADS;
     }
 
-    if (s_M2BatchDoodadsVar->m_intValue) {
+    if (s_M2BatchDoodadsVar->GetInt()) {
         flags |= CM2Cache::CACHE_FLAGS::CACHE_BATCH_DOODADS;
     }
 
-    if (s_M2BatchParticlesVar->m_intValue) {
+    if (s_M2BatchParticlesVar->GetInt()) {
         flags |= CM2Cache::CACHE_FLAGS::CACHE_BATCH_PARTICLES;
     }
 
-    if (s_M2ForceAdditiveParticleSortVar->m_intValue) {
+    if (s_M2ForceAdditiveParticleSortVar->GetInt()) {
         flags |= CM2Cache::CACHE_FLAGS::CACHE_FORCE_ADDITIVE_PARTICLE_SORT;
     }
 
@@ -3036,9 +3036,9 @@ int32_t CCommand_Perf(const char* command, const char* arguments) {
 // VERIFY: c68202b2 auto
 // OFFSET: 0x004032A0
 int32_t CCommand_TimingInfo(const char* command, const char* arguments) {
-    int32_t desired = CVar::LookupRegistered("timingMethod")->m_intValue;
+    int32_t desired = CVar::LookupRegistered("timingMethod")->GetInt();
     OsTimeManager::TimingMethod selected = OsTimeGetTimingMethod();
-    int32_t testError = CVar::LookupRegistered("timingTestError")->m_intValue;
+    int32_t testError = CVar::LookupRegistered("timingTestError")->GetInt();
 
     ConsolePrintf("Timing method desired: %d - %s", desired, GetTimingMethodName(static_cast<OsTimeManager::TimingMethod>(desired)));
     ConsolePrintf("Timing method selected: %d - %s", selected, GetTimingMethodName(selected));

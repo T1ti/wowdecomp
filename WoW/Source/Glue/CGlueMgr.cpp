@@ -320,7 +320,7 @@ void CGlueMgr::DownloadFeed(const uint8_t* data, uint32_t size) {
 static int32_t CheckTrialAccountConversion() {
     CVar* converted = CVar::Lookup("converted");
 
-    if (ClientServices::LoginConnection()->IsTrialAccount() || converted->m_intValue) {
+    if (ClientServices::LoginConnection()->IsTrialAccount() || converted->GetInt()) {
         return 0;
     }
 
@@ -1038,7 +1038,7 @@ void ProcessAgreement(SFileImpl* file, const char* name, CVar* cvar, bool locali
     SMemFree(data, __FILE__, __LINE__, 0);
     OsCloseFile(output);
 
-    if (cvar->m_intValue >= 1) {
+    if (cvar->GetInt() >= 1) {
         cvar->Set("-1", true, false, false, true);
     } else {
         cvar->Set("-2", true, false, false, true);
@@ -1050,35 +1050,35 @@ void ProcessAgreement(SFileImpl* file, const char* name, CVar* cvar, bool locali
 void CGlueMgr::Initialize() {
     CGlueMgr::m_initialized = 1;
 
-    int32_t readTOS = g_readTOSVar->m_intValue;
+    int32_t readTOS = g_readTOSVar->GetInt();
     CGlueMgr::m_acceptedTOS = readTOS == 1;
 
     if (readTOS < 0) {
         CGlueMgr::m_rereadTOS = 1;
     }
 
-    int32_t readEULA = g_readEULAVar->m_intValue;
+    int32_t readEULA = g_readEULAVar->GetInt();
     CGlueMgr::m_acceptedEULA = readEULA == 1;
 
     if (readEULA < 0) {
         CGlueMgr::m_rereadEULA = 1;
     }
 
-    int32_t readTerminationWithoutNotice = g_readTerminationWithoutNoticeVar->m_intValue;
+    int32_t readTerminationWithoutNotice = g_readTerminationWithoutNoticeVar->GetInt();
     CGlueMgr::m_acceptedTerminationWithoutNotice = readTerminationWithoutNotice == 1;
 
     if (readTerminationWithoutNotice < 0) {
         CGlueMgr::m_rereadTerminationWithoutNotice = 1;
     }
 
-    int32_t readScanning = g_readScanningVar->m_intValue;
+    int32_t readScanning = g_readScanningVar->GetInt();
     CGlueMgr::m_acceptedScanning = readScanning == 1;
 
     if (readScanning < 0) {
         CGlueMgr::m_rereadScanning = 1;
     }
 
-    int32_t readContest = g_readContestVar->m_intValue;
+    int32_t readContest = g_readContestVar->GetInt();
     CGlueMgr::m_acceptedContest = readContest == 1;
 
     if (readContest < 0) {
@@ -1667,7 +1667,7 @@ void CGlueMgr::ChangeRealm(const REALM_INFO* realm) {
 
     ClientServices::SelectRealm(realm->realmName);
 
-    if (ClientServices::Connection()->m_connected) {
+    if (ClientServices::Connection()->IsConnected()) {
         CGlueMgr::m_disconnectPending = 1;
         CGlueMgr::m_reconnect = 1;
         ClientServices::Connection()->Disconnect();
@@ -1761,7 +1761,7 @@ void CGlueMgr::Shutdown() {
 // VERIFY: 5beb532c auto
 // OFFSET: 0x004D7E40
 void CGlueMgr::AcceptTOS() {
-    int32_t value = g_readTOSVar->m_intValue;
+    int32_t value = g_readTOSVar->GetInt();
     CGlueMgr::m_acceptedTOS = 1;
     CGlueMgr::m_rereadTOS = 0;
     if (value == -2) {
@@ -1774,7 +1774,7 @@ void CGlueMgr::AcceptTOS() {
 // VERIFY: 2a47844a auto
 // OFFSET: 0x004D7E80
 void CGlueMgr::AcceptEULA() {
-    int32_t value = g_readEULAVar->m_intValue;
+    int32_t value = g_readEULAVar->GetInt();
     CGlueMgr::m_acceptedEULA = 1;
     CGlueMgr::m_rereadEULA = 0;
     if (value == -2) {
@@ -1787,7 +1787,7 @@ void CGlueMgr::AcceptEULA() {
 // VERIFY: 22ea06ff auto
 // OFFSET: 0x004D7EC0
 void CGlueMgr::AcceptTerminationWithoutNotice() {
-    int32_t value = g_readTerminationWithoutNoticeVar->m_intValue;
+    int32_t value = g_readTerminationWithoutNoticeVar->GetInt();
     CGlueMgr::m_acceptedTerminationWithoutNotice = 1;
     CGlueMgr::m_rereadTerminationWithoutNotice = 0;
     if (value == -2) {
@@ -2018,7 +2018,7 @@ void CGlueMgr::EnterWorld() {
 
     CGlueMgr::s_displayedCharacterIndex = CCharacterSelection::s_selectionIndex;
 
-    if (!ClientServices::Connection()->m_connected) {
+    if (!ClientServices::Connection()->IsConnected()) {
         return;
     }
 
@@ -2067,8 +2067,8 @@ void CGlueMgr::EnterWorld() {
         s_showGameTips = CVar::Register("showGameTips", nullptr, CVAR_FLAGS::CVAR_NONE, "1", nullptr, CATEGORY_DEFAULT, false, nullptr, false);
     }
 
-    if (!CGlueMgr::m_characterInfo->firstLogin && s_showGameTips->m_intValue) {
-        int32_t tip = s_curGameTip->m_intValue;
+    if (!CGlueMgr::m_characterInfo->firstLogin && s_showGameTips->GetInt()) {
+        int32_t tip = s_curGameTip->GetInt();
 
         if (tip < 0 || tip >= g_gameTipsDB.GetNumRecords()) {
             tip = 0;

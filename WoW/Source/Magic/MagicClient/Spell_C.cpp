@@ -603,7 +603,7 @@ bool Spell_C_IsUsableAction(CGUnit_C* unit, const SpellRec* spell, const WOWGUID
         }
     }
 
-    if (!CGGameUI::m_hasControl && !ignoreControl) {
+    if (!CGGameUI::HasPlayerControl() && !ignoreControl) {
         int32_t allowed = 0;
 
         if (unit->IsFleeing() && ((spell->m_attributesExE & SPELL_ATTR5::SPELL_ATTR5_ALLOW_WHILE_FLEEING) || Spell_C_CancelsAuraEffect(unit, spell, SPELL_AURA_MOD_FEAR, nullptr))) {
@@ -678,12 +678,12 @@ bool Spell_C_IsUsableAction(CGUnit_C* unit, const SpellRec* spell, const WOWGUID
         WOWGUID guid = target;
 
         if (!guid) {
-            guid = CGGameUI::m_lockedTarget;
+            guid = CGGameUI::GetLockedTarget();
         }
 
         CGUnit_C* targetUnit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(guid, TYPE_UNIT, __FILE__, __LINE__));
 
-        if (g_autoSelfCastCVar->m_intValue) {
+        if (g_autoSelfCastCVar->GetInt()) {
             SPELL_IMPLICIT_TARGET implicit = spell->m_implicitTargetA[0];
 
             if (!targetUnit || ((implicit == SPELL_IMPLICIT_TARGET::TARGET_UNIT_TARGET_ALLY || implicit == SPELL_IMPLICIT_TARGET::TARGET_UNIT_TARGET_PARTY || implicit == SPELL_IMPLICIT_TARGET::TARGET_UNIT_TARGET_RAID || implicit == SPELL_IMPLICIT_TARGET::TARGET_UNIT_TARGET_AREA_RAID_CLASS) && !unit->CanAssist(targetUnit, false))) {
@@ -1150,7 +1150,7 @@ void PendingSpellCast::OnSpellStartPacket(CDataStore* msg) {
         if ((spell.m_attributes & SPELL_ATTR0::SPELL_ATTR0_TRACK_TARGET_IN_CAST_PLAYER_ONLY) && (this->m_data.m_targetFlags & SPELL_TARGET_TYPE::TARGET_FLAG_UNIT) && this->m_data.m_objectTarget.m_guid) {
             target = this->m_data.m_objectTarget;
         } else {
-            target = CGGameUI::m_lockedTarget;
+            target = CGGameUI::GetLockedTarget();
         }
 
         if (spell.m_attributes & SPELL_ATTR0::SPELL_ATTR0_TRACK_TARGET_IN_CAST_PLAYER_ONLY) {
@@ -2319,7 +2319,7 @@ void PendingSpellCast::OnSpellGo(CDataStore* msg) {
 
             if (effect == SPELL_EFFECT_PICKPOCKET || effect == SPELL_EFFECT_SKINNING || effect == SPELL_EFFECT_SKIN_PLAYER_CORPSE || ((effect == SPELL_EFFECT_DISENCHANT || effect == SPELL_EFFECT_PROSPECTING || effect == SPELL_EFFECT_MILLING) && CGGameUI::IsAutoLooting())) {
                 if (!player->m_autoLoot) {
-                    player->SetAutoLoot(g_autoLootDefaultCVar->m_intValue);
+                    player->SetAutoLoot(g_autoLootDefaultCVar->GetInt());
                 }
 
                 break;
@@ -5528,7 +5528,7 @@ bool Spell_C_IsCurrentSpell(int32_t spellId) {
         if (player) {
             SkillLineAbilityRec* ability = player->LookupAbility(spell.m_ID);
 
-            if (ability && !CGTradeSkillInfo::m_linkData && CGTradeSkillInfo::m_skillLineID == ability->m_skillLine) {
+            if (ability && !CGTradeSkillInfo::m_linkData && CGTradeSkillInfo::GetSkillLine() == ability->m_skillLine) {
                 return true;
             }
         }
@@ -6681,7 +6681,7 @@ void Spell_C_SpellFailed(PendingSpellCast* cast, const SpellRec* spell, int32_t 
             }
 
             CGGameUI::DisplayError(error, limit->m_quantity, limit->m_name);
-            UnitCombatLogSpellFail(ClntObjMgrGetActivePlayer(), spellId, CGGameUI::LastErrorMessage());
+            UnitCombatLogSpellFail(ClntObjMgrGetActivePlayer(), spellId, CGGameUI::GetLastErrorString());
             suppress = true;
             break;
         }
@@ -6746,7 +6746,7 @@ void Spell_C_SpellFailed(PendingSpellCast* cast, const SpellRec* spell, int32_t 
         if (*message) {
             UnitCombatLogSpellFail(ClntObjMgrGetActivePlayer(), spellId, message);
         } else {
-            UnitCombatLogSpellFail(ClntObjMgrGetActivePlayer(), spellId, CGGameUI::LastErrorMessage());
+            UnitCombatLogSpellFail(ClntObjMgrGetActivePlayer(), spellId, CGGameUI::GetLastErrorString());
         }
     }
 
@@ -6827,7 +6827,7 @@ void Spell_C_PendingItemCooldownCallback(int32_t id, const WOWGUID& guid, void* 
 // VERIFY: 588a8016 auto
 // OFFSET: 0x00809100
 int32_t Spell_C_WasSpellRecentlyUsed(int32_t spellId, int32_t pet) {
-    if (!g_secureAbilityToggleCVar->m_intValue) {
+    if (!g_secureAbilityToggleCVar->GetInt()) {
         return 0;
     }
 
@@ -7095,7 +7095,7 @@ bool Spell_C_HaveEquippedSpellItems(CGUnit_C* unit, const SpellRec* spell, bool 
 // OFFSET: 0x00809610
 bool Spell_C_RangeCheckSelected(CGUnit_C* caster, const SpellRec* spell, WOWGUID target, uint8_t* inRange, bool report, PendingSpellCast* cast) {
     if (!target) {
-        target = CGGameUI::m_lockedTarget;
+        target = CGGameUI::GetLockedTarget();
     }
 
     CGObject_C* object = ClntObjMgrObjectPtr(target, TYPE_OBJECT, __FILE__, __LINE__);
@@ -8193,7 +8193,7 @@ static bool Spell_C_BeginCast(CGUnit_C* caster, const SpellRec* spell, WOWGUID t
             target.m_guid = player->m_bag.m_numSlots > INVSLOT_MAINHAND ? player->m_bag.m_slots[INVSLOT_MAINHAND].m_guid : 0;
         }
     } else if (!target) {
-        target = CGGameUI::m_lockedTarget;
+        target = CGGameUI::GetLockedTarget();
     }
 
     CGObject_C* object = ClntObjMgrObjectPtr(target, TYPE_OBJECT, __FILE__, __LINE__);
@@ -8214,7 +8214,7 @@ static bool Spell_C_BeginCast(CGUnit_C* caster, const SpellRec* spell, WOWGUID t
         return true;
     }
 
-    if (!g_autoSelfCastCVar->m_intValue) {
+    if (!g_autoSelfCastCVar->GetInt()) {
         return false;
     }
 
@@ -8422,7 +8422,7 @@ bool Spell_C_CastSpell(CGUnit_C* caster, int32_t spellId, const CGItem_C* item, 
 
     if (Spell_C_IsSpellPending(casterGuid, spellId, cast)) {
         if (Spell_C_GetSpellCooldown(spellId, !unit->IsActivePlayer(), nullptr, nullptr, nullptr) || (spell.m_attributes & (SPELL_ATTR0::SPELL_ATTR0_ON_NEXT_SWING_NO_DAMAGE | SPELL_ATTR0::SPELL_ATTR0_ON_NEXT_SWING))) {
-            if (s_enableErrorSpeechCVar && s_enableErrorSpeechCVar->m_intValue) {
+            if (s_enableErrorSpeechCVar && s_enableErrorSpeechCVar->GetInt()) {
                 SE2SoundKitProperties properties;
                 properties.ResetToDefaults();
                 properties.m_suppressorMode = SE2_SUPPRESSOR_MODE_HONOR;
@@ -8534,7 +8534,7 @@ bool Spell_C_CastSpell(CGUnit_C* caster, int32_t spellId, const CGItem_C* item, 
         }
 
         if ((s_needTargets & SPELL_TARGET_TYPE::TARGET_FLAG_UNIT_ENEMY) && target.m_guid != WOWGUID_NONE_TOKEN && (!(spell.m_attributesExE & SPELL_ATTR5::SPELL_ATTR5_IMPLIED_TARGETING) || !(s_needTargets & SPELL_TARGET_TYPE::TARGET_FLAG_FRIENDLY_UNIT_MASK))) {
-            Spell_C_SpellFailed(cast, &spell, CGGameUI::m_lockedTarget ? SPELL_FAILED_BAD_TARGETS : SPELL_FAILED_BAD_IMPLICIT_TARGETS, -1, -1, false);
+            Spell_C_SpellFailed(cast, &spell, CGGameUI::GetLockedTarget() ? SPELL_FAILED_BAD_TARGETS : SPELL_FAILED_BAD_IMPLICIT_TARGETS, -1, -1, false);
             return false;
         }
 
@@ -8909,7 +8909,7 @@ int32_t Spell_C_TargetTradeItem() {
     PendingSpellCast* targetingSpell = s_targetingSpell;
     STORM_ASSERT(targetingSpell);
 
-    if (!(s_needTargets & SPELL_TARGET_TYPE::TARGET_FLAG_ITEM_SELECTION_MASK) || !CGTradeInfo::m_targetItemID[TRADE_SLOT_NONTRADED]) {
+    if (!(s_needTargets & SPELL_TARGET_TYPE::TARGET_FLAG_ITEM_SELECTION_MASK) || !CGTradeInfo::GetTargetTradeItem(TRADE_SLOT_NONTRADED)) {
         return 0;
     }
 
@@ -8941,7 +8941,7 @@ void Spell_C_ClickSpell(int32_t spellId, const CGItem_C* item, WOWGUID target) {
     }
 
     if (Spell_C_IsActiveSpell(&spell, player)) {
-        if (!g_secureAbilityToggleCVar->m_intValue || !s_spellHistory[SPELL_HISTORY_PLAYER].RecentlyCast(spellId, 0)) {
+        if (!g_secureAbilityToggleCVar->GetInt() || !s_spellHistory[SPELL_HISTORY_PLAYER].RecentlyCast(spellId, 0)) {
             Spell_C_CancelAura(&spell, player, -1);
         }
 

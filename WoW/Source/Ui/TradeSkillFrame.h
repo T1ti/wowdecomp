@@ -73,6 +73,8 @@ class CGTradeSkillInfo {
     static int32_t m_filteredSkills;
     static int32_t m_spellID;
     static void* m_linkData;
+    // INLINED
+    static int32_t GetSkillLine() { return CGTradeSkillInfo::m_skillLineID; }
     static int32_t m_skillLineID;
     static char* m_itemNameFilter;
     static int32_t m_itemMinLevelFilter;

@@ -242,7 +242,7 @@ static int32_t Script_VoiceChat_StartCapture(lua_State* L) {
     static CVar* s_enableMicrophone = CVar::Lookup("EnableMicrophone");
     static CVar* s_enableVoiceChat = CVar::Lookup("EnableVoiceChat");
 
-    if (s_enableVoiceChat && s_enableVoiceChat->m_intValue && s_enableMicrophone && s_enableMicrophone->m_intValue && CGChat::IsVoiceChatAllowed()) {
+    if (s_enableVoiceChat && s_enableVoiceChat->GetInt() && s_enableMicrophone && s_enableMicrophone->GetInt() && CGChat::IsVoiceChatAllowed()) {
         SI2::VoiceChat_StartCapture();
     }
 

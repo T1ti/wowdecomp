@@ -292,7 +292,7 @@ VALIDATE_NAME_RESULT ValidateName(uint32_t language, const uint16_t* allowed, co
     if (charsetMask == -1) {
         CVar* forceEnglish;
 
-        if (english && (forceEnglish = CVar::Lookup("forceEnglishNames")) && forceEnglish->m_intValue) {
+        if (english && (forceEnglish = CVar::Lookup("forceEnglishNames")) && forceEnglish->GetInt()) {
             charsetMask = 2;
         } else {
             charsetMask = s_cachedCharsetMask;

@@ -886,8 +886,8 @@ static int32_t QSortQuestLogEntries(const void* a, const void* b) {
     }
 
     sortB = i < MAX_QUESTLOG_SORT_TYPES ? i : 0;
-    int32_t hiddenA = !headerA && sortA < MAX_QUESTLOG_SORT_TYPES && !((1 << sortA) & s_cvQuestLogCollapseFilter->m_intValue);
-    int32_t hiddenB = !headerB && sortB < MAX_QUESTLOG_SORT_TYPES && !((1 << sortB) & s_cvQuestLogCollapseFilter->m_intValue);
+    int32_t hiddenA = !headerA && sortA < MAX_QUESTLOG_SORT_TYPES && !((1 << sortA) & s_cvQuestLogCollapseFilter->GetInt());
+    int32_t hiddenB = !headerB && sortB < MAX_QUESTLOG_SORT_TYPES && !((1 << sortB) & s_cvQuestLogCollapseFilter->GetInt());
 
     if (hiddenA) {
         if (hiddenB) {
@@ -947,7 +947,7 @@ void CGQuestLog::FilterAndSortQuests() {
 
         uint32_t sortId = GetQuestSortId(i);
 
-        if (sortId < MAX_QUESTLOG_SORT_TYPES && !((1 << sortId) & s_cvQuestLogCollapseFilter->m_intValue)) {
+        if (sortId < MAX_QUESTLOG_SORT_TYPES && !((1 << sortId) & s_cvQuestLogCollapseFilter->GetInt())) {
             CGQuestLog::m_numShownQuests--;
         }
     }
@@ -969,7 +969,7 @@ void CGQuestLog::CollapseHeader(uint32_t index, int32_t collapse) {
             return;
         }
 
-        int32_t filter = s_cvQuestLogCollapseFilter->m_intValue;
+        int32_t filter = s_cvQuestLogCollapseFilter->GetInt();
         int32_t bit = 1 << i;
         s_cvQuestLogCollapseFilter->Set(collapse ? filter & ~bit : filter | bit, true, false, false, true);
     } else {
@@ -1079,7 +1079,7 @@ void CGQuestLog::Update(BOOL rebuild) {
         return;
     }
 
-    int32_t filter = s_cvQuestLogCollapseFilter->m_intValue;
+    int32_t filter = s_cvQuestLogCollapseFilter->GetInt();
     uint32_t numOldSortTypes = CGQuestLog::m_numSortTypes;
     int32_t* oldSortTypes = static_cast<int32_t*>(alloca(numOldSortTypes * sizeof(int32_t)));
 
@@ -2055,7 +2055,7 @@ int32_t CGQuestLog::GetQuestPOILeaderBoardByID(int32_t questId, QuestLogLeaderBo
 // VERIFY: 246aa072 manual
 // OFFSET: 0x005E5A50
 int32_t CGQuestLog::UpdateAllQuestPOI() {
-    if (!g_questPOICVar->m_intValue) {
+    if (!g_questPOICVar->GetInt()) {
         return 0;
     }
 
@@ -2247,7 +2247,7 @@ static int32_t s_poiOverlapIterations = 20;
 // VERIFY: 0b11702f manual
 // OFFSET: 0x005E2EB0
 void CGQuestLog::UpdatePOIIcons() {
-    if (!g_questPOICVar->m_intValue) {
+    if (!g_questPOICVar->GetInt()) {
         return;
     }
 
@@ -2360,11 +2360,11 @@ void CGQuestLog::UpdatePOIIcons() {
 
     int32_t zoneId;
 
-    if (CGWorldMap::m_currentContinent < 0) {
+    if (CGWorldMap::GetCurrentContinent() < 0) {
         zoneId = CGWorldMap::m_currentOrphanZone;
     } else {
-        WorldMapContinentInfo* continent = &CGWorldMap::m_continents.m_data[CGWorldMap::m_currentContinent];
-        zoneId = CGWorldMap::m_currentZone < 0 ? continent->areaID : continent->zones.m_data[CGWorldMap::m_currentZone];
+        WorldMapContinentInfo* continent = &CGWorldMap::m_continents.m_data[CGWorldMap::GetCurrentContinent()];
+        zoneId = CGWorldMap::GetCurrentZone() < 0 ? continent->areaID : continent->zones.m_data[CGWorldMap::GetCurrentZone()];
     }
 
     if (zoneId == -1) {
@@ -2460,12 +2460,12 @@ void CGQuestLog::UpdatePOIIcons() {
         }
     }
 
-    if (s_cvPOIShiftComplete && s_cvPOIShiftComplete->m_floatValue > 0.001f) {
+    if (s_cvPOIShiftComplete && s_cvPOIShiftComplete->GetFloat() > 0.001f) {
         for (int32_t c = 0; c < numComplete - 1; c++) {
             int32_t indexC = completeList[c + 1];
             int32_t cx = CGQuestLog::m_questPOIs[indexC].m_iconX;
             int32_t cy = CGQuestLog::m_questPOIs[indexC].m_iconY;
-            float threshold = s_cvPOIShiftComplete->m_floatValue * 100.0f;
+            float threshold = s_cvPOIShiftComplete->GetFloat() * 100.0f;
 
             for (int32_t d = c; d >= 0; d--) {
                 QuestPOIInfo* other = &CGQuestLog::m_questPOIs[completeList[d]];
@@ -2485,7 +2485,7 @@ void CGQuestLog::UpdatePOIIcons() {
             int32_t index = completeList[k];
 
             if (chain[index]) {
-                float shift = s_cvPOIShiftComplete->m_floatValue;
+                float shift = s_cvPOIShiftComplete->GetFloat();
                 int32_t ox = offsets[offset][0];
                 int32_t oy = offsets[offset][1];
                 offset = (offset + 1) & 3;
@@ -2792,7 +2792,7 @@ static int QSortQuestWatches(const void* a, const void* b) {
     const QuestWatch* watchB = static_cast<const QuestWatch*>(b);
     int32_t questA = watchA->m_questId;
     int32_t questB = watchB->m_questId;
-    CGQuestLog::TRACKER_SORT_MODE sort = static_cast<CGQuestLog::TRACKER_SORT_MODE>(g_trackerSortingCVar->m_intValue);
+    CGQuestLog::TRACKER_SORT_MODE sort = static_cast<CGQuestLog::TRACKER_SORT_MODE>(g_trackerSortingCVar->GetInt());
 
     if (sort == CGQuestLog::TRACKER_SORT_MODE::DISTANCE) {
         return watchB->m_distance >= watchA->m_distance ? -1 : 1;
@@ -2872,7 +2872,7 @@ static float GetQuestPOIDistance(int32_t questId) {
 // VERIFY: b3c23830 manual
 // OFFSET: 0x005E5C10
 bool CGQuestLog::SortQuestWatches() {
-    CGQuestLog::TRACKER_SORT_MODE sort = static_cast<CGQuestLog::TRACKER_SORT_MODE>(g_trackerSortingCVar->m_intValue);
+    CGQuestLog::TRACKER_SORT_MODE sort = static_cast<CGQuestLog::TRACKER_SORT_MODE>(g_trackerSortingCVar->GetInt());
 
     if (!sort || CGQuestLog::m_numQuestWatches <= 1) {
         return false;
@@ -4224,7 +4224,7 @@ static int32_t Script_QuestLogPushQuest(lua_State* L) {
     WOWGUID none = { 0 };
     QuestCache* quest = g_questDBCache.GetRecord(questId, none, nullptr, nullptr, false);
 
-    if (player && quest && (quest->m_flags & QUEST_TEMPLATE_FLAGS::QUEST_FLAG_SHARABLE) && (CGPartyInfo::m_members[0] || CGRaidInfo::m_numMembers)) {
+    if (player && quest && (quest->m_flags & QUEST_TEMPLATE_FLAGS::QUEST_FLAG_SHARABLE) && (CGPartyInfo::GetMember(0) || CGRaidInfo::m_numMembers)) {
         CGPlayer_C::PushQuestToParty(questId);
     }
 
@@ -4372,7 +4372,7 @@ static int32_t Script_GetQuestLogTitle(lua_State* L) {
         lua_pushnumber(L, 1.0);
         uint32_t sortId = GetQuestSortId(index);
 
-        if (sortId >= MAX_QUESTLOG_SORT_TYPES || ((1 << sortId) & s_cvQuestLogCollapseFilter->m_intValue)) {
+        if (sortId >= MAX_QUESTLOG_SORT_TYPES || ((1 << sortId) & s_cvQuestLogCollapseFilter->GetInt())) {
             lua_pushnil(L);
         } else {
             lua_pushnumber(L, 1.0);
@@ -4423,7 +4423,7 @@ static int32_t Script_GetQuestLogTitle(lua_State* L) {
     lua_pushnumber(L, questId);
     CVar* displayQuestId = CVar::Lookup("displayQuestID");
 
-    if (!displayQuestId || !displayQuestId->m_intValue) {
+    if (!displayQuestId || !displayQuestId->GetInt()) {
         return 9;
     }
 
@@ -4488,12 +4488,12 @@ static int32_t Script_GetQuestLogLeaderBoard(lua_State* L) {
 static int32_t Script_QuestMapUpdateAllQuests(lua_State* L) {
     int32_t areaId;
 
-    if (CGWorldMap::m_currentContinent < 0) {
+    if (CGWorldMap::GetCurrentContinent() < 0) {
         areaId = CGWorldMap::m_currentOrphanZone;
-    } else if (CGWorldMap::m_currentZone < 0) {
-        areaId = CGWorldMap::m_continents.m_data[CGWorldMap::m_currentContinent].areaID;
+    } else if (CGWorldMap::GetCurrentZone() < 0) {
+        areaId = CGWorldMap::m_continents.m_data[CGWorldMap::GetCurrentContinent()].areaID;
     } else {
-        areaId = CGWorldMap::m_continents.m_data[CGWorldMap::m_currentContinent].zones.m_data[CGWorldMap::m_currentZone];
+        areaId = CGWorldMap::m_continents.m_data[CGWorldMap::GetCurrentContinent()].zones.m_data[CGWorldMap::GetCurrentZone()];
     }
 
     WorldMapAreaRec* area = g_worldMapAreaDB.GetRecord(areaId);
@@ -4501,7 +4501,7 @@ static int32_t Script_QuestMapUpdateAllQuests(lua_State* L) {
     DungeonMapRec* dungeonMap = g_dungeonMapDB.GetRecord(dungeonMapId);
     int32_t updated = 0;
 
-    if ((area && (CGWorldMap::m_currentZone != WORLDMAP_ZONE_NONE || CGWorldMap::m_currentContinent == WORLDMAP_CONTINENT_COSMIC)) || dungeonMap) {
+    if ((area && (CGWorldMap::GetCurrentZone() != WORLDMAP_ZONE_NONE || CGWorldMap::GetCurrentContinent() == WORLDMAP_CONTINENT_COSMIC)) || dungeonMap) {
         updated = CGQuestLog::UpdateAllQuestPOI();
     }
 

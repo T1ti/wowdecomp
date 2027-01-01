@@ -142,7 +142,7 @@ void CGContainerInfo::UpdateCooldowns() {
 // VERIFY: 1e625228 manual
 // OFFSET: 0x005D6F20
 WOWGUID GetBagAtIndex(uint32_t index) {
-    if (index <= TOTAL_BAG_SLOTS - 1 && (index < NUM_BAG_SLOTS || CGBankInfo::m_banker)) {
+    if (index <= TOTAL_BAG_SLOTS - 1 && (index < NUM_BAG_SLOTS || CGBankInfo::GetBanker())) {
         return CGContainerInfo::m_containers[index];
     }
 
@@ -522,7 +522,7 @@ static int32_t Script_GetContainerNumFreeSlots(lua_State* L) {
 
     double index = lua_tonumber(L, 1);
 
-    if (index == BACKPACK_CONTAINER || (index == BANK_CONTAINER && CGBankInfo::m_banker)) {
+    if (index == BACKPACK_CONTAINER || (index == BANK_CONTAINER && CGBankInfo::GetBanker())) {
         uint32_t first = index == BACKPACK_CONTAINER ? BACKPACK_FIRST : BANKGENERIC_FIRST;
         uint32_t last = index == BACKPACK_CONTAINER ? BACKPACK_LAST : BANKGENERIC_LAST;
         int32_t free = 0;
@@ -763,7 +763,7 @@ static int32_t Script_UseContainerItem(lua_State* L) {
             SI2::PlaySoundKit("ITEM_REPAIR", nullptr, nullptr, nullptr);
             CDataStore msg;
             msg.Put(static_cast<uint32_t>(CMSG_REPAIR_ITEM));
-            msg.Put(CGMerchantInfo::m_merchant.m_guid);
+            msg.Put(CGMerchantInfo::GetMerchant().m_guid);
             msg.Put(guid.m_guid);
             msg.Put(static_cast<uint8_t>(0));
             msg.Finalize();
@@ -782,15 +782,15 @@ static int32_t Script_UseContainerItem(lua_State* L) {
         return 0;
     }
 
-    if (CGBankInfo::m_banker) {
+    if (CGBankInfo::GetBanker()) {
         player->AutoBankItem(bag->m_guid, slot);
         CGGameUI::SetPendingItemSound(guid, itemId);
         CGGameUI::LockItem(guid);
         return 0;
     }
 
-    if (CGMerchantInfo::m_merchant) {
-        player->SellItem(CGMerchantInfo::m_merchant, guid, 0);
+    if (CGMerchantInfo::GetMerchant()) {
+        player->SellItem(CGMerchantInfo::GetMerchant(), guid, 0);
         CGGameUI::LockItem(guid);
         return 0;
     }
@@ -820,7 +820,7 @@ static int32_t Script_UseContainerItem(lua_State* L) {
         return 0;
     }
 
-    if (CGTradeInfo::m_tradingPlayer) {
+    if (CGTradeInfo::GetTradePartner()) {
         int32_t enchant = item->GetEnchantmentSpell(SPELL_EFFECT_ENCHANT_ITEM) || item->GetEnchantmentSpell(SPELL_EFFECT_ENCHANT_ITEM_TEMPORARY) || item->GetEnchantmentSpell(SPELL_EFFECT_ENCHANT_ITEM_PRISMATIC) || item->GetEnchantmentSpell(SPELL_EFFECT_OPEN_LOCK);
 
         if (CGTradeInfo::m_enchantingItem && enchant) {
@@ -841,7 +841,7 @@ static int32_t Script_UseContainerItem(lua_State* L) {
     ItemStats_C* stats = item->GetStats();
 
     if (item->GetInventoryType() && (!stats || !stats->m_startQuest)) {
-        if (CGGameUI::m_hasControl || player->IsOnTaxi()) {
+        if (CGGameUI::HasPlayerControl() || player->IsOnTaxi()) {
             player->AutoEquipItem(bag->m_guid, slot, 0);
         }
 
@@ -869,11 +869,11 @@ static int32_t Script_PickupContainerItem(lua_State* L) {
     int32_t slot;
     int32_t bank;
 
-    if (!player || (!CGGameUI::m_hasControl && !player->IsOnTaxi()) || !CGContainerInfo::GetLuaBagAndSlot(L, &bag, &slot, &bank)) {
+    if (!player || (!CGGameUI::HasPlayerControl() && !player->IsOnTaxi()) || !CGContainerInfo::GetLuaBagAndSlot(L, &bag, &slot, &bank)) {
         return 0;
     }
 
-    if (bag->m_hasBank && ((slot >= BANKGENERIC_FIRST && slot <= BANKGENERIC_LAST) || (slot >= BANKBAG_FIRST && slot <= BANKBAG_LAST)) && !CGBankInfo::m_banker) {
+    if (bag->m_hasBank && ((slot >= BANKGENERIC_FIRST && slot <= BANKGENERIC_LAST) || (slot >= BANKBAG_FIRST && slot <= BANKBAG_LAST)) && !CGBankInfo::GetBanker()) {
         return 0;
     }
 
@@ -893,8 +893,8 @@ static int32_t Script_PickupContainerItem(lua_State* L) {
             return 0;
         }
 
-        if (CGGameUI::m_stackSplit) {
-            player->SplitItem(cursorItem, cursorContainer, cursorSlot, bag->m_guid, slot, CGGameUI::m_stackSplit);
+        if (CGGameUI::GetCursorStackSplit()) {
+            player->SplitItem(cursorItem, cursorContainer, cursorSlot, bag->m_guid, slot, CGGameUI::GetCursorStackSplit());
             CGGameUI::ClearCursor(0, 1);
         } else if ((!itemGuid || cursorContainer) && (!item || !(item->m_itemFlags & CGItem_C::ITEM_CLIENT_FLAGS::ITEM_CLIENT_LOCKED))) {
             CGGameUI::LockItem(itemGuid);
@@ -905,15 +905,15 @@ static int32_t Script_PickupContainerItem(lua_State* L) {
     }
 
     if (virtualId) {
-        switch (CGGameUI::m_cursorItemType) {
+        switch (CGGameUI::GetCursorType()) {
             case UICURSOR_LOOT:
                 player->PutLootInSlot(bag->m_guid, slot, virtualSlot);
                 CGGameUI::ClearCursor(1, 1);
                 return 0;
 
             case UICURSOR_MERCHANT:
-                if (CGMerchantInfo::m_merchant) {
-                    CGPlayer_C::BuyItemInSlot(CGMerchantInfo::m_merchant, CGMerchantInfo::GetItem(virtualSlot), 1, bag->m_guid, slot);
+                if (CGMerchantInfo::GetMerchant()) {
+                    CGPlayer_C::BuyItemInSlot(CGMerchantInfo::GetMerchant(), CGMerchantInfo::GetItem(virtualSlot), 1, bag->m_guid, slot);
                     CGGameUI::ClearCursor(1, 1);
                 }
 
@@ -942,12 +942,12 @@ static int32_t Script_PickupContainerItem(lua_State* L) {
                     int32_t maxStack = stats->m_stackable;
 
                     if (!itemId) {
-                        count = CGGameUI::m_stackSplit;
+                        count = CGGameUI::GetCursorStackSplit();
                     } else if (bankItemId == itemId) {
                         int32_t room = maxStack - item->GetStackCount();
 
-                        if (CGGameUI::m_stackSplit) {
-                            count = CGGameUI::m_stackSplit < room ? CGGameUI::m_stackSplit : room;
+                        if (CGGameUI::GetCursorStackSplit()) {
+                            count = CGGameUI::GetCursorStackSplit() < room ? CGGameUI::GetCursorStackSplit() : room;
                         } else {
                             int32_t available = CGGameUI::GetVirtualItemCount(bankItemId, bankSlot, 0);
                             count = available < room ? available : room;
@@ -990,7 +990,7 @@ static int32_t Script_PickupContainerItem(lua_State* L) {
             SI2::PlaySoundKit("ITEM_REPAIR", nullptr, nullptr, nullptr);
             CDataStore msg;
             msg.Put(static_cast<uint32_t>(CMSG_REPAIR_ITEM));
-            msg.Put(CGMerchantInfo::m_merchant.m_guid);
+            msg.Put(CGMerchantInfo::GetMerchant().m_guid);
             msg.Put(itemGuid.m_guid);
             msg.Put(static_cast<uint8_t>(0));
             msg.Finalize();
@@ -1167,7 +1167,7 @@ static int32_t Script_GetContainerItemPurchaseInfo(lua_State* L) {
         item = bag->GetItemPointer(slot);
     }
 
-    if (!item || CGLootInfo::m_lootObj == item->GetGUID()) {
+    if (!item || CGLootInfo::GetObject() == item->GetGUID()) {
         return 0;
     }
 
@@ -1238,7 +1238,7 @@ static int32_t Script_SplitContainerItem(lua_State* L) {
     int32_t slot;
     int32_t bank;
 
-    if (!player || (!CGGameUI::m_hasControl && !player->IsOnTaxi()) || !CGContainerInfo::GetLuaBagAndSlot(L, &bag, &slot, &bank)) {
+    if (!player || (!CGGameUI::HasPlayerControl() && !player->IsOnTaxi()) || !CGContainerInfo::GetLuaBagAndSlot(L, &bag, &slot, &bank)) {
         return 0;
     }
 
@@ -1351,7 +1351,7 @@ static int32_t Script_GetContainerFreeSlots(lua_State* L) {
     }
 
     if (index == BANK_CONTAINER) {
-        if (!CGBankInfo::m_banker) {
+        if (!CGBankInfo::GetBanker()) {
             return 0;
         }
 
@@ -1494,7 +1494,7 @@ static int32_t Script_GetContainerItemPurchaseItem(lua_State* L) {
         item = bag->GetItemPointer(slot);
     }
 
-    if (!item || CGLootInfo::m_lootObj == item->GetGUID()) {
+    if (!item || CGLootInfo::GetObject() == item->GetGUID()) {
         return 0;
     }
 
@@ -1578,7 +1578,7 @@ static int32_t Script_ContainerRefundItemPurchase(lua_State* L) {
         item = bag->GetItemPointer(slot);
     }
 
-    if (item && item->m_itemPurchaseData && CGMerchantInfo::m_merchant) {
+    if (item && item->m_itemPurchaseData && CGMerchantInfo::GetMerchant()) {
         WDataStore msg;
         msg.Put(static_cast<uint32_t>(CMSG_ITEM_PURCHASE_REFUND));
         msg.Put(item->GetGUID().m_guid);

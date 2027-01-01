@@ -11,7 +11,7 @@
 // VERIFY: 4c7e5407 auto
 // OFFSET: 0x008BFD30
 bool EffectGlow::Valid() {
-    bool valid = this->m_cvar->m_intValue != 0;
+    bool valid = this->m_cvar->GetInt() != 0;
 
     if (this->m_mode) {
         for (uint32_t i = 0; i < this->m_altPasses.Count(); i++) {

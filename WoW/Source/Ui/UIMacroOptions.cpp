@@ -266,7 +266,7 @@ int32_t EvaluateCursor(const WOWGUID* unit, const TSGrowableArray<MacroSubstring
 
     const char* type;
 
-    switch (CGGameUI::m_cursorItemType) {
+    switch (CGGameUI::GetCursorType()) {
         case UICURSOR_ITEM:
         case UICURSOR_ACTIONBAR:
         case UICURSOR_AMMO:
@@ -896,7 +896,7 @@ int32_t EvaluateStance(const WOWGUID* unit, const TSGrowableArray<MacroSubstring
 // VERIFY: aa9e3f6d manual
 // OFFSET: 0x005EF040
 int32_t EvaluateModifier(const WOWGUID* unit, const TSGrowableArray<MacroSubstring>* args) {
-    CGUIBindings* bindings = CGUIBindings::s_bindings;
+    CGUIBindings* bindings = CGUIBindings::GetActive();
     STORM_ASSERT(bindings);
 
     if (!args->m_count) {

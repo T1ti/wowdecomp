@@ -1237,7 +1237,7 @@ void CVehiclePassenger_C::SetState(TRANSITION_STATE state, CGUnit_C* vehicle, ui
 
     CGCamera* camera = CGWorldFrame::GetActiveCamera();
 
-    if (camera && ClntObjMgrGetActivePlayer() == guid && (camera->m_targetGUID == guid || camera->m_targetGUID == this->m_vehicleGuid)) {
+    if (camera && ClntObjMgrGetActivePlayer() == guid && (camera->GetTarget() == guid || camera->GetTarget() == this->m_vehicleGuid)) {
         uint32_t current = this->m_state;
 
         if ((current == TRANSITION_STATE::STATE_ENTER_DELAY || current == TRANSITION_STATE::STATE_ENTERING || current == TRANSITION_STATE::STATE_RIDING) && vehicle && seatRec && (seatRec->m_flags & VEHICLE_SEAT_FLAGS::VEHICLE_SEAT_FLAG_CAN_CONTROL)) {

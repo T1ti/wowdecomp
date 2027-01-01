@@ -354,7 +354,7 @@ void CGMinimapFrame::UpdateRotation(float facing) {
     CGMinimapFrame::s_facing = facing;
 
     if (this->m_playerTexture) {
-        if (g_rotateMinimapCVar->m_intValue) {
+        if (g_rotateMinimapCVar->GetInt()) {
             facing = 0.0f;
         }
 
@@ -411,7 +411,7 @@ void CGMinimapFrame::OnLayerUpdate(float elapsedSec) {
     CSimpleFrame::OnLayerUpdate(elapsedSec);
 
     CGCamera* camera = CGWorldFrame::GetActiveCamera();
-    CGObject_C* target = ClntObjMgrObjectPtr(camera->m_targetGUID, TYPE_OBJECT, __FILE__, __LINE__);
+    CGObject_C* target = ClntObjMgrObjectPtr(camera->GetTarget(), TYPE_OBJECT, __FILE__, __LINE__);
 
     if (target) {
         this->UpdateRotation(target->GetFacing());
@@ -423,7 +423,7 @@ void CGMinimapFrame::OnLayerUpdate(float elapsedSec) {
 // VERIFY: 44ce878d auto
 // OFFSET: 0x0057D580
 void CGMinimapFrame::OnLayerCursorExit(int32_t motion, BOOL releaseMouse) {
-    CGGameUI::m_gameTooltip->Hide();
+    CGGameUI::GetGameTooltip()->Hide();
     CSimpleFrame::OnLayerCursorExit(motion, releaseMouse);
 }
 
@@ -432,7 +432,7 @@ void CGMinimapFrame::OnLayerCursorExit(int32_t motion, BOOL releaseMouse) {
 CGMinimapFrame::CGMinimapFrame(CSimpleFrame* parent) : CSimpleFrame(parent) {
     this->m_facing = -10000.0f;
     this->m_lastUpdateTime = 0;
-    CGMinimapFrame::s_rotateMinimap = g_rotateMinimapCVar->m_intValue;
+    CGMinimapFrame::s_rotateMinimap = g_rotateMinimapCVar->GetInt();
     this->m_playerTexture = nullptr;
 
     if (!CGMinimapFrame::s_minimapFrame) {
@@ -832,8 +832,8 @@ void CGMinimapFrame::Render() {
     }
 
     CGCamera* camera = CGWorldFrame::GetActiveCamera();
-    CGObject_C* target = ClntObjMgrObjectPtr(camera->m_targetGUID, TYPE_OBJECT, __FILE__, __LINE__);
-    C3Vector position = target ? target->GetPosition() : camera->m_position;
+    CGObject_C* target = ClntObjMgrObjectPtr(camera->GetTarget(), TYPE_OBJECT, __FILE__, __LINE__);
+    C3Vector position = target ? target->GetPosition() : camera->Position();
     CMapEntity* worldObject;
 
     if (target) {
@@ -882,7 +882,7 @@ void CGMinimapFrame::Render() {
     C3Vector translation = *view.Row3AsVec3();
     C44Matrix rotatedView;
 
-    if (g_rotateMinimapCVar->m_intValue) {
+    if (g_rotateMinimapCVar->GetInt()) {
         this->SetCompassRotation(-this->m_facing);
         rotatedView.Translate(translation);
         C3Vector axis(0.0f, 0.0f, 1.0f);
@@ -970,7 +970,7 @@ void CGMinimapFrame::Render() {
         }
     }
 
-    if (g_rotateMinimapCVar->m_intValue) {
+    if (g_rotateMinimapCVar->GetInt()) {
         GxXformSetView(view);
     }
 
@@ -1005,7 +1005,7 @@ void CGMinimapFrame::Render() {
     float viewRadius = MinimapGetViewRadius();
     C44Matrix rotation;
 
-    if (g_rotateMinimapCVar->m_intValue) {
+    if (g_rotateMinimapCVar->GetInt()) {
         rotation.Translate(translation);
         C3Vector axis(0.0f, 0.0f, 1.0f);
         rotation *= C44Matrix::Rotation(-this->m_facing, axis, true);
@@ -1030,7 +1030,7 @@ void CGMinimapFrame::Render() {
         point.y = (poiX - origin.x) * half * inv + half;
         point.z = 0.0f;
 
-        if (g_rotateMinimapCVar->m_intValue) {
+        if (g_rotateMinimapCVar->GetInt()) {
             point *= rotation;
         }
 
@@ -1081,7 +1081,7 @@ void CGMinimapFrame::Render() {
     uint32_t lastUpdate = this->m_lastUpdateTime;
     bool expired = OsGetAsyncTimeMs() - lastUpdate >= 1000;
 
-    if (updated || s_rotateMinimap != g_rotateMinimapCVar->m_intValue || !lastUpdate || expired) {
+    if (updated || s_rotateMinimap != g_rotateMinimapCVar->GetInt() || !lastUpdate || expired) {
         uint32_t now = OsGetAsyncTimeMs();
         this->m_lastUpdateTime = now;
 
@@ -1252,7 +1252,7 @@ void CGMinimapFrame::Render() {
     GxXformSetView(savedView);
     GxXformSetViewport(viewportMinX, viewportMaxX, viewportMinY, viewportMaxY, viewportMinZ, viewportMaxZ);
     CShaderEffect::UpdateProjMatrix();
-    s_rotateMinimap = g_rotateMinimapCVar->m_intValue;
+    s_rotateMinimap = g_rotateMinimapCVar->GetInt();
 }
 
 // VERIFY: cabffc62 auto
@@ -1310,7 +1310,7 @@ void CGMinimapFrame::SetPingPosition(const WOWGUID& guid, const C2Vector& positi
     offset.x = position.x - playerPosition.x;
     offset.y = position.y - playerPosition.y;
 
-    if (g_rotateMinimapCVar->m_intValue) {
+    if (g_rotateMinimapCVar->GetInt()) {
         C44Matrix rotation = C44Matrix::Rotation(-CGMinimapFrame::s_facing, C3Vector(0.0f, 0.0f, 1.0f), true);
         C2Vector rotated;
         rotated.x = rotation.c0 * 0.0f + rotation.a0 * offset.x + rotation.b0 * offset.y;
@@ -1519,7 +1519,7 @@ void CGMinimapFrame::RenderOverlay(const C44Matrix& rotation) {
         point.y = height * this->m_layoutScale * 0.5f + CGMinimapFrame::s_blipSize4 * cosine * 0.8f * this->m_layoutScale;
         point.z = 0.0f;
 
-        if (g_rotateMinimapCVar->m_intValue) {
+        if (g_rotateMinimapCVar->GetInt()) {
             facing = facing - this->m_facing;
             point *= rotation;
         }
@@ -1595,7 +1595,7 @@ void CGMinimapFrame::RenderGroupBlips(const C44Matrix& rotation) {
 
             C3Vector point(info->position.x, info->position.y, 0.0f);
 
-            if (g_rotateMinimapCVar->m_intValue) {
+            if (g_rotateMinimapCVar->GetInt()) {
                 point = C3Vector(info->rotated.x, info->rotated.y, 0.0f);
                 point *= rotation;
                 info->position.x = point.x;
@@ -1670,7 +1670,7 @@ void CGMinimapFrame::RenderObjectBlips(const C44Matrix& rotation, bool otherFloo
 
             C3Vector point(info->position.x, info->position.y, 0.0f);
 
-            if (g_rotateMinimapCVar->m_intValue) {
+            if (g_rotateMinimapCVar->GetInt()) {
                 point = C3Vector(info->rotated.x, info->rotated.y, 0.0f);
                 point *= rotation;
                 info->position.x = point.x;
@@ -1741,7 +1741,7 @@ void CGMinimapFrame::RenderVehicleBlips(const C44Matrix& rotation) {
 
             C3Vector point(info->position.x, info->position.y, 0.0f);
 
-            if (g_rotateMinimapCVar->m_intValue) {
+            if (g_rotateMinimapCVar->GetInt()) {
                 point = C3Vector(info->rotated.x, info->rotated.y, 0.0f);
                 point *= rotation;
                 info->position.x = point.x;
@@ -1829,7 +1829,7 @@ void CGMinimapFrame::RenderPartyBlips(const C44Matrix& rotation) {
         point.y = this->GetWidth() * this->m_layoutScale * 0.5f + this->m_layoutScale * CGMinimapFrame::s_blipSize4 * cosine * 0.8f;
         point.z = 0.0f;
 
-        if (g_rotateMinimapCVar->m_intValue) {
+        if (g_rotateMinimapCVar->GetInt()) {
             facing = facing - this->m_facing;
             point *= rotation;
         }
@@ -1911,7 +1911,7 @@ void CGMinimapFrame::RenderRaidArrows(const C44Matrix& rotation) {
         point.y = this->GetHeight() * this->m_layoutScale * 0.5f + CGMinimapFrame::s_blipSize4 * cosine * this->m_layoutScale * 0.8f;
         point.z = 0.0f;
 
-        if (g_rotateMinimapCVar->m_intValue) {
+        if (g_rotateMinimapCVar->GetInt()) {
             facing = facing - this->m_facing;
             point *= rotation;
         }
@@ -2126,7 +2126,7 @@ void CGMinimapFrame::RenderInside(float scale, const C2Vector* center, const CIm
     texMatrix.Translate(C3Vector(center->x, center->y, 0.0f));
     texMatrix.Scale(0.33333334f);
 
-    if (g_rotateMinimapCVar->m_intValue) {
+    if (g_rotateMinimapCVar->GetInt()) {
         texMatrix.RotateAroundZ(this->m_facing);
     }
 
@@ -2210,7 +2210,7 @@ int32_t CGMinimapFrame::OnLayerTrackUpdate(const CMouseEvent& evt) {
             s_hoverPOIDirections = 0;
             s_hoverParty = 0;
             s_hoverRaid = 0;
-            CGGameUI::m_gameTooltip->Hide();
+            CGGameUI::GetGameTooltip()->Hide();
         }
 
         return 0;
@@ -2317,11 +2317,11 @@ int32_t CGMinimapFrame::OnLayerTrackUpdate(const CMouseEvent& evt) {
     int32_t colorblind = 0;
     CVar* colorblindVar = CVar::Lookup("colorblindMode");
 
-    if (colorblindVar && colorblindVar->m_intValue) {
+    if (colorblindVar && colorblindVar->GetInt()) {
         colorblind = 1;
     }
 
-    CGTooltip* tooltip = CGGameUI::m_gameTooltip;
+    CGTooltip* tooltip = CGGameUI::GetGameTooltip();
 
     if (!tooltip) {
         return 1;
@@ -2723,7 +2723,7 @@ static int32_t Script_PingLocation(lua_State* L) {
         x = x / minimap->GetWidth() * diameter;
         y = y / minimap->GetHeight() * diameter;
 
-        if (g_rotateMinimapCVar->m_intValue) {
+        if (g_rotateMinimapCVar->GetInt()) {
             C44Matrix matrix;
             matrix *= C44Matrix::Rotation(CGMinimapFrame::s_facing, C3Vector(0.0f, 0.0f, 1.0f), true);
             C3Vector rotated = TransformDirection(C3Vector(x, y, 0.0f), matrix);
@@ -2735,7 +2735,7 @@ static int32_t Script_PingLocation(lua_State* L) {
     x = player->GetPosition().x + x;
     y = player->GetPosition().y + y;
 
-    if (CGPartyInfo::m_members[0] || CGRaidInfo::m_numMembers) {
+    if (CGPartyInfo::GetMember(0) || CGRaidInfo::m_numMembers) {
         CDataStore msg;
         msg.Put(static_cast<uint32_t>(MSG_MINIMAP_PING));
         msg.Put(x);
@@ -2769,7 +2769,7 @@ static int32_t Script_GetPingPosition(lua_State* L) {
     float x = CGMinimapFrame::s_pingPosition.x - position.x;
     float y = CGMinimapFrame::s_pingPosition.y - position.y;
 
-    if (g_rotateMinimapCVar->m_intValue) {
+    if (g_rotateMinimapCVar->GetInt()) {
         C44Matrix matrix;
         matrix *= C44Matrix::Rotation(-CGMinimapFrame::s_facing, C3Vector(0.0f, 0.0f, 1.0f), true);
         C3Vector rotated = C3Vector(x, y, 0.0f) * matrix;

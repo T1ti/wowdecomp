@@ -370,7 +370,7 @@ static int32_t Script_GetPetitionNameInfo(lua_State* L) {
 static int32_t Script_OfferPetition(lua_State* L) {
     WOWGUID petitionGuid = CGPetitionInfo::m_petitionGUID;
 
-    if (!petitionGuid || !CGGameUI::m_lockedTarget) {
+    if (!petitionGuid || !CGGameUI::GetLockedTarget()) {
         return 0;
     }
 
@@ -386,7 +386,7 @@ static int32_t Script_OfferPetition(lua_State* L) {
         return 0;
     }
 
-    CGUnit_C* target = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGGameUI::m_lockedTarget, TYPE_UNIT, __FILE__, __LINE__));
+    CGUnit_C* target = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGGameUI::GetLockedTarget(), TYPE_UNIT, __FILE__, __LINE__));
 
     if (!target) {
         CGGameUI::DisplayError(ERR_OUT_OF_RANGE);

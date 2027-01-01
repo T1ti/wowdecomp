@@ -131,7 +131,7 @@ static uint32_t GetBankSlotCost(int32_t slot) {
 static int32_t Script_PurchaseSlot(lua_State* L) {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if (!player || !CGGameUI::m_hasControl || !CGBankInfo::m_banker || player->GetNumBankSlots() >= NUM_BANKBAG_SLOTS) {
+    if (!player || !CGGameUI::HasPlayerControl() || !CGBankInfo::m_banker || player->GetNumBankSlots() >= NUM_BANKBAG_SLOTS) {
         return 0;
     }
 
@@ -144,7 +144,7 @@ static int32_t Script_PurchaseSlot(lua_State* L) {
 
     CDataStore msg;
     msg.Put(static_cast<uint32_t>(CMSG_BUY_BANK_SLOT));
-    msg.Put(CGGameUI::m_interactTarget.m_guid);
+    msg.Put(CGGameUI::GetInteractTarget().m_guid);
     msg.Finalize();
     ClientServices::Send2(&msg);
     return 0;

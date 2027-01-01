@@ -153,7 +153,7 @@ void SI2::DSP_CreateDsp(const char* pszDspChainName, SI2_DSP_TYPE type, const fl
 
     static const CVar* const s_enableDSPEffects = CVar::Lookup("Sound_EnableDSPEffects");
 
-    if (!s_enableDSPEffects->m_intValue) {
+    if (!s_enableDSPEffects->GetInt()) {
         return;
     }
 

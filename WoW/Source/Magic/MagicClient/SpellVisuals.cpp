@@ -338,7 +338,7 @@ int32_t SpellVisualsIsMountTransitionFinished(const MountTransitionObject* trans
 // VERIFY: bea8214c auto
 // OFFSET: 0x007F9EC0
 void SpellVisualsRender() {
-    s_lightningManager->Render(CGWorldFrame::GetActiveCamera()->m_position);
+    s_lightningManager->Render(CGWorldFrame::GetActiveCamera()->Position());
 }
 
 // VERIFY: 6a5e8212 auto
@@ -885,7 +885,7 @@ void BlizzardObject::Init(const C3Vector* position, const char* modelName, float
     this->radius = radius;
 
     if (s_spellEffectLevelVar) {
-        this->shardRate = (s_spellEffectLevelVar->m_intValue * 0.11111111f * 0.9f + 0.1f) * rate;
+        this->shardRate = (s_spellEffectLevelVar->GetInt() * 0.11111111f * 0.9f + 0.1f) * rate;
     } else {
         this->shardRate = rate;
     }

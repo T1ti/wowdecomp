@@ -1197,7 +1197,7 @@ void ClientDBInitialize() {
     CVar* cvar = CVar::Lookup("dbCompress");
 
     if (cvar) {
-        switch (cvar->m_intValue) {
+        switch (cvar->GetInt()) {
             case -1:
             case 1:
                 g_clientDbPerformCompress = 1;

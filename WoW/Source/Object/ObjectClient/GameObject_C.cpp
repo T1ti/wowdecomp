@@ -2950,7 +2950,7 @@ bool CGGameObject_C::IsTracked() const {
 // VERIFY: a1c0c530 auto
 // OFFSET: 0x0070F880
 void CGGameObject_C::AddWorldDamageText(int32_t amount) {
-    if (amount && g_combatDamageCVar->m_intValue && this->m_gameObject->m_typeID == TYPE_DESTRUCTIBLE_BUILDING) {
+    if (amount && g_combatDamageCVar->GetInt() && this->m_gameObject->m_typeID == TYPE_DESTRUCTIBLE_BUILDING) {
         char text[32];
         SStrPrintf(text, sizeof(text), "%d", amount);
         PlayerNameCreateText(this->m_nameDesc, WT_BUILDING_DAMAGE, text, reinterpret_cast<const CImVector*>(&s_buildingDamageColor), nullptr);
@@ -2960,7 +2960,7 @@ void CGGameObject_C::AddWorldDamageText(int32_t amount) {
 // VERIFY: 879b3c82 auto
 // OFFSET: 0x0070F8E0
 void CGGameObject_C::AddWorldHealingText(int32_t amount, const SpellRec* spell) {
-    if (amount && g_combatHealingCVar->m_intValue && this->m_gameObject->m_typeID == TYPE_DESTRUCTIBLE_BUILDING) {
+    if (amount && g_combatHealingCVar->GetInt() && this->m_gameObject->m_typeID == TYPE_DESTRUCTIBLE_BUILDING) {
         char text[32];
         SStrPrintf(text, sizeof(text), "+%d", amount);
         PlayerNameCreateText(this->m_nameDesc, WT_BUILDING_HEAL, text, nullptr, nullptr);
@@ -3283,7 +3283,7 @@ void CGGameObject_C_Type_TransportBase::Disable() {
     for (CPassenger* passenger = this->m_passengers.Head(); passenger; ) {
         CPassenger* next = this->m_passengers.Next(passenger);
 
-        if (camera->m_targetGUID == *passenger->m_ownerGuid) {
+        if (camera->GetTarget() == *passenger->m_ownerGuid) {
             camera->MakeRelativeTo(WOWGUID());
         }
 
@@ -3573,7 +3573,7 @@ void CGGameObject_C_Type_MapObjTransport::UpdateMovement(uint32_t time, uint32_t
         return;
     }
 
-    CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGWorldFrame::GetActiveCamera()->m_targetGUID, TYPE_UNIT, __FILE__, __LINE__));
+    CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGWorldFrame::GetActiveCamera()->GetTarget(), TYPE_UNIT, __FILE__, __LINE__));
     STORM_ASSERT(unit);
     AsyncFileReadSetProgressCallback(LoadingScreenAsyncCallback, nullptr);
     World::SetLoadProgressCallback(LoadingScreenWorldCallback, nullptr);
@@ -3604,7 +3604,7 @@ void CGGameObject_C_Type_TransportBase::MovePassengers(int32_t* foundCameraTarge
         isWMO = World::ObjectIsWMO(this->m_objectId);
     }
 
-    WOWGUID cameraTarget = CGWorldFrame::GetActiveCamera()->m_targetGUID;
+    WOWGUID cameraTarget = CGWorldFrame::GetActiveCamera()->GetTarget();
     CGUnit_C* mover = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGUnit_C::s_activeMover, TYPE_UNIT, __FILE__, __LINE__));
 
     for (CPassenger* passenger = this->m_passengers.Head(); passenger; passenger = this->m_passengers.Next(passenger)) {
@@ -4099,7 +4099,7 @@ bool CGGameObject_C_TypeBase::CanUseNow(UIErrors* error, float* distance, const 
         return false;
     }
 
-    if (!CGGameUI::m_hasControl) {
+    if (!CGGameUI::HasPlayerControl()) {
         if (error) {
             *error = ERR_CLIENT_LOCKED_OUT;
         }
@@ -4334,12 +4334,12 @@ bool CGGameObject_C_Type_MeetingStone::Use() {
         return false;
     }
 
-    if (!CGPartyInfo::m_members[0] && !CGRaidInfo::m_numMembers) {
+    if (!CGPartyInfo::GetMember(0) && !CGRaidInfo::m_numMembers) {
         CGGameUI::DisplayError(ERR_MEETING_STONE_NEED_PARTY);
         return false;
     }
 
-    if (!CGGameUI::m_lockedTarget) {
+    if (!CGGameUI::GetLockedTarget()) {
         CGGameUI::DisplayError(ERR_GENERIC_NO_TARGET);
         return false;
     }
@@ -4349,18 +4349,18 @@ bool CGGameObject_C_Type_MeetingStone::Use() {
         return false;
     }
 
-    if (!CGPartyInfo::IsMember(CGGameUI::m_lockedTarget) && !IsGuidInMyRaid(CGGameUI::m_lockedTarget)) {
+    if (!CGPartyInfo::IsMember(CGGameUI::GetLockedTarget()) && !IsGuidInMyRaid(CGGameUI::GetLockedTarget())) {
         CGGameUI::DisplayError(ERR_MEETING_STONE_TARGET_NOT_IN_PARTY);
         return false;
     }
 
     uint32_t level;
-    CGUnit_C* target = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGGameUI::m_lockedTarget, TYPE_UNIT, __FILE__, __LINE__));
+    CGUnit_C* target = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGGameUI::GetLockedTarget(), TYPE_UNIT, __FILE__, __LINE__));
 
     if (target) {
         level = target->GetLevel();
     } else {
-        WOWGUID guid = CGGameUI::m_lockedTarget;
+        WOWGUID guid = CGGameUI::GetLockedTarget();
         CGPartyMemberState* stats = CGPartyInfo::GetRemoteStats(guid);
 
         if (!stats) {
@@ -5009,7 +5009,7 @@ bool CGGameObject_C_Type_Text::Use() {
 void CGGameObject_C_Type_Text::PostInitWithStats() {
     STORM_ASSERT(m_owner);
 
-    if (CGItemText::m_itemGUID == this->m_owner->GetGUID()) {
+    if (CGItemText::GetItem() == this->m_owner->GetGUID()) {
         WOWGUID guid = this->m_owner->GetGUID();
         CGItemText::SetItem(guid, 1);
     }
@@ -5568,7 +5568,7 @@ void CGGameObject_C_Type_TrapDoor::UpdateState(int32_t oldState, int32_t newStat
         next = this->m_passengers.Next(passenger);
         CMovement_C* movement = static_cast<CMovement_C*>(passenger);
 
-        if (camera->m_targetGUID == *passenger->m_ownerGuid) {
+        if (camera->GetTarget() == *passenger->m_ownerGuid) {
             camera->MakeRelativeTo(WOWGUID());
         }
 

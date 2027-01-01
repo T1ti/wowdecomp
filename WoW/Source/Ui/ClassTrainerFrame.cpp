@@ -323,7 +323,7 @@ static int32_t QSortServices_Tradeskill(const void* a, const void* b) {
 // OFFSET: 0x00594BA0
 void CGClassTrainer::FilterAndSortServices() {
     CGClassTrainer::m_filteredServices = CGClassTrainer::m_numServices;
-    int32_t filter = g_serviceTypeFilterCVar->m_intValue;
+    int32_t filter = g_serviceTypeFilterCVar->GetInt();
 
     for (uint32_t i = 0; i < static_cast<uint32_t>(CGClassTrainer::m_numSkillLines); i++) {
         BOOL visible = 0;
@@ -1183,7 +1183,7 @@ static int32_t Script_GetTrainerServiceTypeFilter(lua_State* L) {
         return 0;
     }
 
-    if ((1 << type) & g_serviceTypeFilterCVar->m_intValue) {
+    if ((1 << type) & g_serviceTypeFilterCVar->GetInt()) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
@@ -1604,7 +1604,7 @@ static int32_t Script_SetTrainerServiceTypeFilter(lua_State* L) {
         return 0;
     }
 
-    int32_t filter = g_serviceTypeFilterCVar->m_intValue;
+    int32_t filter = g_serviceTypeFilterCVar->GetInt();
 
     if (!static_cast<int32_t>(lua_tonumber(L, 2))) {
         CGClassTrainer::SetServiceTypeFilter(filter & ~(1 << serviceType));

@@ -59,6 +59,10 @@ enum COMPANION_TYPE : int32_t {
 class CGSpellBook {
     friend class CGPlayer_C; // (inferred) uses m_languageSpells
     public:
+    // INLINED
+    static int32_t GetDuelSpell() { return CGSpellBook::m_duelSpell; }
+    static int32_t GetStuckSpell() { return CGSpellBook::m_stuckSpell; }
+    static int32_t GetLanguageSpell(uint32_t index) { return CGSpellBook::m_languageSpells[index]; }
     static void GetAppropriateSpellRank(uint32_t* spellId, CGUnit_C* caster, CGUnit_C* target);
     static const char* GetSpellTexture(int32_t slot, int32_t petSpell);
     static BOOL IsSelectedSlot(int32_t slot, int32_t petSpell);

@@ -652,7 +652,7 @@ void CGQuestPOIFrame::AddQuest(QuestPOIInfo* info) {
 // VERIFY: 89d46308 manual
 // OFFSET: 0x005901C0
 void CGQuestPOIFrame::Render() {
-    if (!g_questPOICVar->m_intValue || !this->m_fillTexture || !this->m_borderTexture) {
+    if (!g_questPOICVar->GetInt() || !this->m_fillTexture || !this->m_borderTexture) {
         return;
     }
 

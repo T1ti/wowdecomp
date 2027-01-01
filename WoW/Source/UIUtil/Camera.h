@@ -181,6 +181,11 @@ class CGCamera : public CSimpleCamera {
         // The reviewed runtime uses only the low eight bits.
     };
 
+    // INLINED
+    const WOWGUID& GetTarget() const { return this->m_targetGUID; }
+    int32_t InFreeLookMode() const { return (this->m_state & STATE_FLAGS::STATE_FREE_LOOK) != 0; }
+    uint32_t GetView() const { return this->m_viewIndex; }
+
     void ResetView(int32_t view);
     void SetView(int32_t newView, int32_t blendStyle, int32_t transition);
     C3Vector BumpCameraPositionFromLiquid(const C3Vector& target, float distance, const C3Vector& position);

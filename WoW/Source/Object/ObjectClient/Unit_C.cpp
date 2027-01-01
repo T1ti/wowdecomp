@@ -440,7 +440,7 @@ static uint32_t s_petMeleeDamageColor = 0xFFFF8400;
 // VERIFY: b3615d25 auto
 // OFFSET: 0x00716810
 int32_t AuraStateUpdateHandler(WOWGUID guid, uint32_t fieldOffset, uint32_t fieldSize, const void* oldValue, void* param) {
-    if (guid == ClntObjMgrGetActivePlayer() || guid == CGGameUI::m_lockedTarget) {
+    if (guid == ClntObjMgrGetActivePlayer() || guid == CGGameUI::GetLockedTarget()) {
         CGSpellBook::UpdateUsable();
         FrameScript_SignalEvent(SCRIPT_EVENT_PET_BAR_UPDATE_USABLE, nullptr);
     }
@@ -487,7 +487,7 @@ int32_t UnitPowerUpdateHandler(WOWGUID guid, uint32_t fieldOffset, uint32_t fiel
     STORM_ASSERT(unitPtr);
     POWER_TYPE powerType = static_cast<POWER_TYPE>((fieldOffset - offsetof(CGUnitData, unitFieldPower)) / sizeof(uint32_t));
 
-    if (g_predictedPowerCVar->m_intValue && (guid == ClntObjMgrGetActivePlayer() || guid == CGPetInfo::GetPet(0))) {
+    if (g_predictedPowerCVar->GetInt() && (guid == ClntObjMgrGetActivePlayer() || guid == CGPetInfo::GetPet(0))) {
         int32_t power = powerType == POWER_TYPE_HEALTH ? unitPtr->GetHealth() : unitPtr->GetPower(powerType);
         int32_t predicted = unitPtr->GetPredictedPower(powerType);
 
@@ -1224,7 +1224,7 @@ void CGUnit_C::UpdateDisplayInfo(BOOL force) {
     this->m_footprintParticleScale = modelData->m_footprintParticleScale;
     this->CheckLoopSound();
 
-    if (this->m_obj->m_guid == CGWorldFrame::GetActiveCamera()->m_targetGUID) {
+    if (this->m_obj->m_guid == CGWorldFrame::GetActiveCamera()->GetTarget()) {
         CGGameUI::ResetCamera(this->m_obj->m_guid);
     }
 
@@ -1510,7 +1510,7 @@ void CGUnit_C::PreAnimate(CGWorldFrame* worldFrame) {
         this->UpdateBreathState(time);
     }
 
-    if (CGGameUI::m_lockedTarget == this->m_obj->m_guid) {
+    if (CGGameUI::GetLockedTarget() == this->m_obj->m_guid) {
         CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
         if (player && ((player->m_combatModeFlags & CGPlayer_C::COMBAT_MODE_FLAGS::COMBAT_MODE_AUTO_COMBAT) || player->m_combat.m_attacking.m_guid) && player->CanAttack(this)) {
@@ -1614,7 +1614,7 @@ void CGUnit_C::PreAnimate(CGWorldFrame* worldFrame) {
         this->SmoothFacingAngle(CMath::normalizeAnglePi(CMath::normalizeAnglePi(offset + (this->m_smoothTarget.m_value - this->m_renderFacing)) + this->m_renderFacing));
     } else if (moveFlags & (MOVEMENTFLAG_MOVE_MASK | MOVEMENTFLAG_FALLING)) {
         if (0.0f < this->m_facingBlend) {
-            this->m_facingBlend = this->m_facingBlend - CGWorldFrame::GetActive()->m_elapsedSec * 2.5f;
+            this->m_facingBlend = this->m_facingBlend - CGWorldFrame::GetActive()->GetElapsedSec() * 2.5f;
 
             if (1.0f < this->m_facingBlend) {
                 this->m_facingBlend = 1.0f;
@@ -1626,7 +1626,7 @@ void CGUnit_C::PreAnimate(CGWorldFrame* worldFrame) {
             this->m_facingVelocity = 0.0f;
         }
     } else if (this->m_facingBlend < 1.0f) {
-        this->m_facingBlend = CGWorldFrame::GetActive()->m_elapsedSec * 2.5f + this->m_facingBlend;
+        this->m_facingBlend = CGWorldFrame::GetActive()->GetElapsedSec() * 2.5f + this->m_facingBlend;
     }
 
     float delta = CMath::normalizeAnglePi(this->m_smoothTarget.m_value - this->m_renderFacing);
@@ -1979,7 +1979,7 @@ void CGUnit_C::SmoothFacingAngle(float facing) {
         facing = facing - TWO_PI;
     }
 
-    float elapsed = CGWorldFrame::GetActive()->m_elapsedSec;
+    float elapsed = CGWorldFrame::GetActive()->GetElapsedSec();
     float k = elapsed * 20.0f;
     float damping = 1.0f / (k + (k * k * k * 0.235f + k * k * 0.48f) + 1.0f);
     float offset = this->m_renderFacing - facing;
@@ -2891,7 +2891,7 @@ void CGUnit_C::UpdateBaseAnimation(uint32_t playbackFlags, int32_t flags) {
     }
 
     if (this->m_animFlags & UNIT_ANIM_FLAGS::UNIT_ANIM_FLAG_UPDATE_BASE) {
-        if (this->GetCurrentTorsoAnimId() == ANIM_FLY && this->m_obj->m_guid == CGWorldFrame::GetActiveCamera()->m_targetGUID) {
+        if (this->GetCurrentTorsoAnimId() == ANIM_FLY && this->m_obj->m_guid == CGWorldFrame::GetActiveCamera()->GetTarget()) {
             CGGameUI::ResetCamera(this->m_obj->m_guid);
         }
 
@@ -2902,7 +2902,7 @@ void CGUnit_C::UpdateBaseAnimation(uint32_t playbackFlags, int32_t flags) {
 // VERIFY: be6affca manual
 // OFFSET: 0x0071EE70
 void CGUnit_C::ClearLockedTarget() {
-    if (this->m_obj->m_guid != CGGameUI::m_lockedTarget) {
+    if (this->m_obj->m_guid != CGGameUI::GetLockedTarget()) {
         return;
     }
 
@@ -3005,7 +3005,7 @@ void CGUnit_C::UpdateClientStandState(UNITSTANDSTATE standState) {
         this->m_animStandState = this->GetClientStandState();
     }
 
-    if (this->m_obj->m_guid == CGWorldFrame::GetActiveCamera()->m_targetGUID) {
+    if (this->m_obj->m_guid == CGWorldFrame::GetActiveCamera()->GetTarget()) {
         CGGameUI::ResetCamera(this->m_obj->m_guid);
     }
 }
@@ -3560,7 +3560,7 @@ void CGUnit_C::UpdateSmoothFacing(float* facingOffset) {
                     bool haveTarget = true;
 
                     if (!target.m_guid) {
-                        if (CGGameUI::m_interactTarget != this->m_obj->m_guid) {
+                        if (CGGameUI::GetInteractTarget() != this->m_obj->m_guid) {
                             haveTarget = false;
                         } else {
                             target = ClntObjMgrGetActivePlayer();
@@ -3608,7 +3608,7 @@ void CGUnit_C::UpdateSmoothFacing(float* facingOffset) {
             facing = facing - TWO_PI;
         }
 
-        this->m_smoothTarget.Chase(&facing, movementInfo->m_smoothFacingChaseRate, CGWorldFrame::GetActive()->m_elapsedSec);
+        this->m_smoothTarget.Chase(&facing, movementInfo->m_smoothFacingChaseRate, CGWorldFrame::GetActive()->GetElapsedSec());
         this->m_smoothTarget.m_value = CMath::normalizeangle0to2pi_(this->m_smoothTarget.m_value);
     } else if (this->IsPlayerControlled() && !this->IsA(TYPE_PLAYER)) {
         if (facing + PI < this->m_smoothTarget.m_value) {
@@ -3617,7 +3617,7 @@ void CGUnit_C::UpdateSmoothFacing(float* facingOffset) {
             facing = facing - TWO_PI;
         }
 
-        this->m_smoothTarget.Chase(&facing, this->IsInCombat() ? 30.0f : 20.0f, CGWorldFrame::GetActive()->m_elapsedSec);
+        this->m_smoothTarget.Chase(&facing, this->IsInCombat() ? 30.0f : 20.0f, CGWorldFrame::GetActive()->GetElapsedSec());
         this->m_smoothTarget.m_value = CMath::normalizeangle0to2pi_(this->m_smoothTarget.m_value);
     } else {
         float diff = facing - this->m_smoothTarget.m_value;
@@ -4842,7 +4842,7 @@ BOOL CGUnit_C::ShouldRenderObjectName(uint32_t flags) const {
         return (flags & OBJECT_NAME_OWN) != 0;
     }
 
-    if (this->m_obj->m_guid == CGGameUI::m_lockedTarget) {
+    if (this->m_obj->m_guid == CGGameUI::GetLockedTarget()) {
         return TRUE;
     }
 
@@ -4904,13 +4904,13 @@ BOOL CGUnit_C::ShouldRenderObjectName(uint32_t flags) const {
 // VERIFY: 9e068ef2 manual
 // OFFSET: 0x0071B090
 bool CGUnit_C::CanAutoStand() const {
-    return this->IsActivePlayer() && g_autoStandCVar->m_intValue;
+    return this->IsActivePlayer() && g_autoStandCVar->GetInt();
 }
 
 // VERIFY: dde625d3 auto
 // OFFSET: 0x00721F50
 bool CGUnit_C::CanAutoInteract() const {
-    return this->m_unit->unitFieldHealth > 0 && this->IsActiveMover() && g_cvAutoInteract->m_intValue;
+    return this->m_unit->unitFieldHealth > 0 && this->IsActiveMover() && g_cvAutoInteract->GetInt();
 }
 
 // VERIFY: 6c68fd90 manual
@@ -4969,11 +4969,11 @@ bool CGUnit_C::CanAutoUnshift() const {
         return false;
     }
 
-    if (!this->IsActivePlayer() || !g_autoUnshiftCVar->m_intValue) {
+    if (!this->IsActivePlayer() || !g_autoUnshiftCVar->GetInt()) {
         return false;
     }
 
-    if ((this->m_movement->m_flags & MOVEMENTFLAG_FLYING) && !g_autoDismountFlyingCVar->m_intValue) {
+    if ((this->m_movement->m_flags & MOVEMENTFLAG_FLYING) && !g_autoDismountFlyingCVar->GetInt()) {
         return false;
     }
 
@@ -6953,7 +6953,7 @@ BOOL CGUnit_C::ChooseEmoteAnim(uint32_t selectionMask, uint32_t* anim) const {
 
     EmotesRec* emote = g_emotesDB.GetRecord(emoteState);
 
-    if (!emote || (CGGameUI::m_interactTarget == this->m_obj->m_guid && (emote->m_EmoteFlags & EMOTE_FLAGS::EMOTE_FLAG_SUPPRESS_STATE_ON_INTERACTION))) {
+    if (!emote || (CGGameUI::GetInteractTarget() == this->m_obj->m_guid && (emote->m_EmoteFlags & EMOTE_FLAGS::EMOTE_FLAG_SUPPRESS_STATE_ON_INTERACTION))) {
         return (selectionMask & ANIM_SELECTION_FLAGS::EMOTE) == 0;
     }
 
@@ -10536,7 +10536,7 @@ void CGUnit_C::Disable() {
 
     CGCamera* camera = CGWorldFrame::GetActiveCamera();
 
-    if (camera->m_targetGUID == this->m_obj->m_guid) {
+    if (camera->GetTarget() == this->m_obj->m_guid) {
         camera->MakeRelativeTo(WOWGUID());
     }
 
@@ -11501,7 +11501,7 @@ int32_t CGUnit_C::ProcessLocalMoveEvent(uint32_t eventTime, uint32_t msgId, bool
                     this->ClearTrackingTarget(false, true);
                 }
 
-                if (this->m_obj->m_guid == CGWorldFrame::GetActiveCamera()->m_targetGUID) {
+                if (this->m_obj->m_guid == CGWorldFrame::GetActiveCamera()->GetTarget()) {
                     CGGameUI::ResetCamera(this->m_obj->m_guid);
                 }
 
@@ -11598,11 +11598,11 @@ bool CGUnit_C::CanAutoDismount() const {
         return false;
     }
 
-    if (!this->IsActivePlayer() || !g_autoDismountCVar->m_intValue) {
+    if (!this->IsActivePlayer() || !g_autoDismountCVar->GetInt()) {
         return false;
     }
 
-    return !(this->m_movement->m_flags & MOVEMENTFLAG_FLYING) || g_autoDismountFlyingCVar->m_intValue;
+    return !(this->m_movement->m_flags & MOVEMENTFLAG_FLYING) || g_autoDismountFlyingCVar->GetInt();
 }
 
 // VERIFY: 2732ecd1 manual
@@ -11610,7 +11610,7 @@ bool CGUnit_C::CanAutoDismount() const {
 void CGUnit_C::UpdateSpellCastBars(uint32_t time) {
     CGNamePlateFrame* namePlate = this->m_namePlateFrame;
 
-    if (!namePlate || this->m_obj->m_guid != CGGameUI::m_lockedTarget) {
+    if (!namePlate || this->m_obj->m_guid != CGGameUI::GetLockedTarget()) {
         return;
     }
 
@@ -11917,7 +11917,7 @@ bool CGUnit_C::IsOutdoors() const {
 // VERIFY: b89ed3c2 auto
 // OFFSET: 0x0071C2C0
 int32_t CGUnit_C::GetPredictedHealth() const {
-    if (g_predictedHealthCVar->m_intValue) {
+    if (g_predictedHealthCVar->GetInt()) {
         return this->m_predictedHealth;
     }
 
@@ -11927,7 +11927,7 @@ int32_t CGUnit_C::GetPredictedHealth() const {
 // VERIFY: cbdca188 auto
 // OFFSET: 0x0071C2E0
 int32_t CGUnit_C::GetPredictedPower(POWER_TYPE powerType) const {
-    if (g_predictedPowerCVar->m_intValue) {
+    if (g_predictedPowerCVar->GetInt()) {
         return this->m_predictedPower[powerType];
     }
 
@@ -12968,7 +12968,7 @@ void CGUnit_C::OnMonsterMove(CDataStore* msg, NETMESSAGE msgId, uint64_t transpo
             float squaredDist = (start - position).SquaredMag();
             MONSTER_MOVE_CHECK_FLOATS(&squaredDist, 1, "OnMonsterMove_squaredDist");
 
-            if (CGUnit_C::s_cvPathingDistTolerance->m_floatValue * CGUnit_C::s_cvPathingDistTolerance->m_floatValue > squaredDist) {
+            if (CGUnit_C::s_cvPathingDistTolerance->GetFloat() * CGUnit_C::s_cvPathingDistTolerance->GetFloat() > squaredDist) {
                 this->m_movementData.OnSplineSnap(splineId, start, 0, 1);
                 this->UpdateBaseAnimation(ANIM_PLAY_FLAGS::PLAY_NONE, ANIM_SELECTION_FLAGS::ALL);
                 return;
@@ -13365,7 +13365,7 @@ void CGUnit_C::OnTeleportAck(uint32_t time, uint32_t ackCounter, CDataStore* msg
 // VERIFY: e5352685 auto
 // OFFSET: 0x00755020
 void TargetAttacker(const WOWGUID& attacker) {
-    if (!CGGameUI::m_lockedTarget.m_guid) {
+    if (!CGGameUI::GetLockedTarget().m_guid) {
         CGGameUI::Target(attacker);
     }
 }
@@ -13678,10 +13678,10 @@ void CGUnit_C::OnAuraUpdate(CDataStore* msg, bool updateAll) {
     int32_t arenaIndex;
     int32_t arenaOpponent = CGBattlefieldInfo::GetArenaOpponentIndex(guid, &arenaIndex);
 
-    if ((changed && (guid == ClntObjMgrGetActivePlayer() || this->GetCharmedBy() == ClntObjMgrGetActivePlayer() || *this->GetOwnerGUID() == ClntObjMgrGetActivePlayer() || this->m_obj->m_guid == CGGameUI::m_lockedTarget || this->m_obj->m_guid == CGGameUI::m_focusTarget)) || arenaOpponent) {
+    if ((changed && (guid == ClntObjMgrGetActivePlayer() || this->GetCharmedBy() == ClntObjMgrGetActivePlayer() || *this->GetOwnerGUID() == ClntObjMgrGetActivePlayer() || this->m_obj->m_guid == CGGameUI::GetLockedTarget() || this->m_obj->m_guid == CGGameUI::m_focusTarget)) || arenaOpponent) {
         CGSpellBook::UpdateUsable();
 
-        if (this->m_obj->m_guid == CGGameUI::m_lockedTarget || this->m_obj->m_guid == CGGameUI::m_focusTarget || arenaOpponent) {
+        if (this->m_obj->m_guid == CGGameUI::GetLockedTarget() || this->m_obj->m_guid == CGGameUI::m_focusTarget || arenaOpponent) {
             SpellRec spell;
 
             if ((this->m_castingSpellId && g_spellDB.GetRecord(this->m_castingSpellId, &spell)) || (this->m_channelSpellId && g_spellDB.GetRecord(this->m_channelSpellId, &spell))) {
@@ -14071,7 +14071,7 @@ BOOL CGUnit_C::ShowRangedWeapon(bool sheathed, bool* rightHand) {
     if (this->GetCastingSpell() && (this->m_animFlags & UNIT_ANIM_FLAGS::UNIT_ANIM_FLAG_CASTING)) {
         SpellRec spell;
 
-        if (g_spellDB.GetRecord(this->GetCastingSpell(), &spell) && (spell.m_attributes & SPELL_ATTR0::SPELL_ATTR0_TRACK_TARGET_IN_CAST_PLAYER_ONLY) && (!(spell.m_facingCasterFlags & SPELL_FACING_FLAG_IN_FRONT) || this->IsInFrontOfTargetWithGuid(CGGameUI::m_lockedTarget))) {
+        if (g_spellDB.GetRecord(this->GetCastingSpell(), &spell) && (spell.m_attributes & SPELL_ATTR0::SPELL_ATTR0_TRACK_TARGET_IN_CAST_PLAYER_ONLY) && (!(spell.m_facingCasterFlags & SPELL_FACING_FLAG_IN_FRONT) || this->IsInFrontOfTargetWithGuid(CGGameUI::GetLockedTarget()))) {
             track = true;
         }
     } else if (this->m_unit->unitChannelSpell) {
@@ -14083,7 +14083,7 @@ BOOL CGUnit_C::ShowRangedWeapon(bool sheathed, bool* rightHand) {
     }
 
     if (this->IsActivePlayer() && track) {
-        this->SetTrackingTarget(CGGameUI::m_lockedTarget, TRACKTYPE_SPELLPRECAST);
+        this->SetTrackingTarget(CGGameUI::GetLockedTarget(), TRACKTYPE_SPELLPRECAST);
     }
 
     if (sheathed) {
@@ -14998,7 +14998,7 @@ static int32_t UpdateAllSmoothFacingCallback(WOWGUID guid, void* param) {
     CGCamera* camera = static_cast<CGCamera*>(param);
     CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(guid, TYPE_OBJECT, __FILE__, __LINE__));
 
-    if (unit && unit->IsA(TYPE_UNIT) && unit->GetGUID() != camera->m_targetGUID && !unit->HasVehicleTransport()) {
+    if (unit && unit->IsA(TYPE_UNIT) && unit->GetGUID() != camera->GetTarget() && !unit->HasVehicleTransport()) {
         unit->UpdateSmoothFacing(nullptr);
     }
 
@@ -15045,7 +15045,7 @@ void CGUnit_C::AddWorldText(const WOWGUID& source, MISS_REASON reason, const Spe
     bool melee = !spell || (spell->m_attributesExC & SPELL_ATTR3::SPELL_ATTR3_NORMAL_RANGED_ATTACK);
     bool isPlayer;
 
-    if (this->IsActiveMover() || !IsOwnedByActivePlayer(source, &isPlayer) || !g_combatDamageCVar->m_intValue || (periodic && !s_cvCombatLogPeriodicSpells->m_intValue)) {
+    if (this->IsActiveMover() || !IsOwnedByActivePlayer(source, &isPlayer) || !g_combatDamageCVar->GetInt() || (periodic && !s_cvCombatLogPeriodicSpells->GetInt())) {
         return;
     }
 
@@ -15055,14 +15055,14 @@ void CGUnit_C::AddWorldText(const WOWGUID& source, MISS_REASON reason, const Spe
         if (isPlayer) {
             color = nullptr;
         } else {
-            if (!g_petMeleeDamageCVar->m_intValue) {
+            if (!g_petMeleeDamageCVar->GetInt()) {
                 return;
             }
 
             color = reinterpret_cast<const CImVector*>(&s_petMeleeDamageColor);
         }
     } else {
-        if (!isPlayer && !g_petSpellDamageCVar->m_intValue) {
+        if (!isPlayer && !g_petSpellDamageCVar->GetInt()) {
             return;
         }
 
@@ -15084,7 +15084,7 @@ void CGUnit_C::AddWorldDamageText(const WOWGUID& source, int32_t amount, const S
     bool melee = !spellColor && (!spell || (spell->m_attributesExC & SPELL_ATTR3::SPELL_ATTR3_NORMAL_RANGED_ATTACK));
     bool isPlayer;
 
-    if (!amount || this->IsActiveMover() || !IsOwnedByActivePlayer(source, &isPlayer) || !g_combatDamageCVar->m_intValue || (periodic && !s_cvCombatLogPeriodicSpells->m_intValue)) {
+    if (!amount || this->IsActiveMover() || !IsOwnedByActivePlayer(source, &isPlayer) || !g_combatDamageCVar->GetInt() || (periodic && !s_cvCombatLogPeriodicSpells->GetInt())) {
         return;
     }
 
@@ -15096,14 +15096,14 @@ void CGUnit_C::AddWorldDamageText(const WOWGUID& source, int32_t amount, const S
         if (isPlayer) {
             color = nullptr;
         } else {
-            if (!g_petMeleeDamageCVar->m_intValue) {
+            if (!g_petMeleeDamageCVar->GetInt()) {
                 return;
             }
 
             color = reinterpret_cast<const CImVector*>(&s_petMeleeDamageColor);
         }
     } else {
-        if (!isPlayer && !g_petSpellDamageCVar->m_intValue) {
+        if (!isPlayer && !g_petSpellDamageCVar->GetInt()) {
             return;
         }
 
@@ -15301,7 +15301,7 @@ bool CGUnit_C::IsInMyParty(const CGUnit_C* unit) const {
 void CGUnit_C::ExecuteClientControlUpdate(WOWGUID guid, uint8_t state) {
     this->SetLocalClientControl(state != 0);
     CGCamera* camera = CGWorldFrame::GetActiveCamera();
-    WOWGUID target = camera->m_targetGUID;
+    WOWGUID target = camera->GetTarget();
 
     if (target == guid) {
         if (this->IsLocalClientControlled()) {
@@ -15651,7 +15651,7 @@ void CGUnit_C::SetUICastingDirect(int32_t spellId, const WOWGUID& target, uint32
     this->m_castStartTime = start;
     this->m_castEndTime = end;
 
-    if (this->m_obj->m_guid == CGGameUI::m_lockedTarget || this->m_obj->m_guid == CGGameUI::m_focusTarget) {
+    if (this->m_obj->m_guid == CGGameUI::GetLockedTarget() || this->m_obj->m_guid == CGGameUI::m_focusTarget) {
         SpellRec spell;
 
         if (g_spellDB.GetRecord(spellId, &spell)) {
@@ -15669,7 +15669,7 @@ void CGUnit_C::SetUIChannelDirect(int32_t spellId, uint32_t start, uint32_t end)
     this->m_channelStartTime = start;
     this->m_channelEndTime = end;
 
-    if (this->m_obj->m_guid == CGGameUI::m_lockedTarget || this->m_obj->m_guid == CGGameUI::m_focusTarget) {
+    if (this->m_obj->m_guid == CGGameUI::GetLockedTarget() || this->m_obj->m_guid == CGGameUI::m_focusTarget) {
         SpellRec spell;
 
         if (g_spellDB.GetRecord(spellId, &spell)) {
@@ -16787,7 +16787,7 @@ void CGUnit_C::SetUICastingSpell(int32_t spellId, const WOWGUID& target, int32_t
 
     int32_t arenaIndex;
 
-    if (this->m_obj->m_guid == CGGameUI::m_lockedTarget || this->m_obj->m_guid == CGGameUI::m_focusTarget || CGBattlefieldInfo::GetArenaOpponentIndex(this->m_obj->m_guid, &arenaIndex)) {
+    if (this->m_obj->m_guid == CGGameUI::GetLockedTarget() || this->m_obj->m_guid == CGGameUI::m_focusTarget || CGBattlefieldInfo::GetArenaOpponentIndex(this->m_obj->m_guid, &arenaIndex)) {
         SpellRec spell;
 
         if (g_spellDB.GetRecord(spellId, &spell)) {
@@ -16807,7 +16807,7 @@ void CGUnit_C::SetUIChannelSpell(int32_t spellId, int32_t duration) {
 
     int32_t arenaIndex;
 
-    if (this->m_obj->m_guid == CGGameUI::m_lockedTarget || this->m_obj->m_guid == CGGameUI::m_focusTarget || CGBattlefieldInfo::GetArenaOpponentIndex(this->m_obj->m_guid, &arenaIndex)) {
+    if (this->m_obj->m_guid == CGGameUI::GetLockedTarget() || this->m_obj->m_guid == CGGameUI::m_focusTarget || CGBattlefieldInfo::GetArenaOpponentIndex(this->m_obj->m_guid, &arenaIndex)) {
         SpellRec spell;
 
         if (g_spellDB.GetRecord(spellId, &spell)) {
@@ -17259,7 +17259,7 @@ int32_t CGUnit_C::VerifyAttackIconPressed(WOWGUID* target, BOOL useGiven, int32_
         bool targeted = false;
 
         if (!*target) {
-            *target = CGGameUI::m_lockedTarget;
+            *target = CGGameUI::GetLockedTarget();
             haveTarget = static_cast<bool>(*target);
         }
 
@@ -17270,7 +17270,7 @@ int32_t CGUnit_C::VerifyAttackIconPressed(WOWGUID* target, BOOL useGiven, int32_
                 *target = WOWGUID();
             } else if (*target) {
                 CGGameUI::Target(*target);
-                *target = CGGameUI::m_lockedTarget;
+                *target = CGGameUI::GetLockedTarget();
                 targeted = true;
             }
         }
@@ -17280,7 +17280,7 @@ int32_t CGUnit_C::VerifyAttackIconPressed(WOWGUID* target, BOOL useGiven, int32_
                 TargetNearestEnemy(0, UNIT_TARGET_ENEMY);
             }
 
-            *target = CGGameUI::m_lockedTarget;
+            *target = CGGameUI::GetLockedTarget();
         }
     }
 
@@ -17336,7 +17336,7 @@ int32_t CGUnit_C::VerifyAttackIconPressed(WOWGUID* target, BOOL useGiven, int32_
 // VERIFY: 34778608 manual
 // OFFSET: 0x0072C2B0
 int32_t CGUnit_C::OnAttackIconPressed(WOWGUID target, BOOL useGiven) {
-    WOWGUID previousTarget = CGGameUI::m_lockedTarget;
+    WOWGUID previousTarget = CGGameUI::GetLockedTarget();
     int32_t targetChanged = 0;
 
     if (!this->VerifyAttackIconPressed(&target, useGiven, 1, 1, 1)) {
@@ -17362,7 +17362,7 @@ int32_t CGUnit_C::OnAttackIconPressed(WOWGUID target, BOOL useGiven) {
     BOOL petAttack = (CGPetInfo::GetPet(0) == this->m_obj->m_guid) || controlsPet;
 
     if (isPlayer) {
-        if (((player->m_combatModeFlags & CGPlayer_C::COMBAT_MODE_FLAGS::COMBAT_MODE_AUTO_COMBAT) || player->m_combat.m_attacking) && CGGameUI::m_hasControl) {
+        if (((player->m_combatModeFlags & CGPlayer_C::COMBAT_MODE_FLAGS::COMBAT_MODE_AUTO_COMBAT) || player->m_combat.m_attacking) && CGGameUI::HasPlayerControl()) {
             player->SetCombatMode();
         } else {
             player->CombatModeEnter(target, targetChanged, 0);
@@ -17563,7 +17563,7 @@ void CGUnit_C::ClearThreatList() {
 // VERIFY: 09b44ad3 auto
 // OFFSET: 0x00719220
 void CGUnit_C::AddWorldThreatUpdateText(int32_t oldStatus, int32_t newStatus) {
-    if (!CGGameUI::m_threatWarningEnabled || !g_threatWorldTextCVar->m_intValue) {
+    if (!CGGameUI::m_threatWarningEnabled || !g_threatWorldTextCVar->GetInt()) {
         return;
     }
 
@@ -17628,7 +17628,7 @@ bool CGUnit_C::UpdateThreatEntry(UnitThreat* entry, int32_t highestThreat, bool 
 
     if (status != entry->m_status) {
         if (activePlayer) {
-            if (s_cvThreatPlaySounds->m_intValue && status == UnitThreat::THREAT_STATUS_HIGH && entry->m_status == UnitThreat::THREAT_STATUS_LOW) {
+            if (s_cvThreatPlaySounds->GetInt() && status == UnitThreat::THREAT_STATUS_HIGH && entry->m_status == UnitThreat::THREAT_STATUS_LOW) {
                 SI2::PlayUISound(SOUND_ENTRY_ID_AGGRO_ENTER_WARNING_STATE);
             }
 
@@ -17671,7 +17671,7 @@ void CGUnit_C::UpdateThreatStatus() {
         if (this->m_highestThreatGuid == ClntObjMgrGetActivePlayer() && !(this->m_clientFlags & UNIT_CLIENT_FLAGS::UNIT_CLIENT_FLAG_NEW_ACTIVE_PLAYER_THREAT_ENTRY)) {
             this->AddWorldThreatUpdateText(highest->m_status, status);
 
-            if (s_cvThreatPlaySounds->m_intValue) {
+            if (s_cvThreatPlaySounds->GetInt()) {
                 SI2::PlayUISound(SOUND_ENTRY_ID_AGGRO_PULLED_AGGRO);
             }
         }
@@ -19505,7 +19505,7 @@ void CGUnit_C::ChatBubbleShow(int32_t type, const char* text) {
         case CHAT_MSG_PARTY_LEADER: {
             CVar* cvar = (type == CHAT_MSG_PARTY || type == CHAT_MSG_PARTY_LEADER) ? g_chatBubblesPartyCVar : g_chatBubblesCVar;
 
-            if (!cvar->m_intValue) {
+            if (!cvar->GetInt()) {
                 return;
             }
 
@@ -20090,7 +20090,7 @@ void CGUnit_C::UnitNameplatesReposition(CGWorldFrame* worldFrame) {
     while (frame) {
         CGNamePlateFrame* next = s_namePlates.Next(frame);
 
-        if (s_cvNameplateAllowOverlap && s_cvNameplateAllowOverlap->m_intValue) {
+        if (s_cvNameplateAllowOverlap && s_cvNameplateAllowOverlap->GetInt()) {
             C3Vector position = frame->m_position;
             frame->SetPoint(FRAMEPOINT_TOP, worldFrame, FRAMEPOINT_BOTTOMLEFT, position.x, position.y, 1);
             frame->SetFrameDepth(position.z - worldFrame->m_layoutDepth, true);
@@ -20213,7 +20213,7 @@ void CGUnit_C::SetNamePlateFocus(const C2Vector& position) {
     CGNamePlateFrame* focus = nullptr;
 
     for (CGNamePlateFrame* frame = s_namePlates.Head(); frame; frame = s_namePlates.Next(frame)) {
-        if (frame->m_guid == CGGameUI::m_lockedTarget) {
+        if (frame->m_guid == CGGameUI::GetLockedTarget()) {
             continue;
         }
 
@@ -20266,7 +20266,7 @@ BOOL CGUnit_C::ShouldShowNamePlate(CGWorldFrame* worldFrame, C3Vector* position)
         return FALSE;
     }
 
-    CGUnit_C* target = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(camera->m_targetGUID, TYPE_UNIT, __FILE__, __LINE__));
+    CGUnit_C* target = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(camera->GetTarget(), TYPE_UNIT, __FILE__, __LINE__));
 
     if (!target || target == this) {
         return FALSE;
@@ -20294,11 +20294,11 @@ BOOL CGUnit_C::ShouldShowNamePlate(CGWorldFrame* worldFrame, C3Vector* position)
         return FALSE;
     }
 
-    if (!g_nameplateShowEnemiesCVar->m_intValue && !friendly) {
+    if (!g_nameplateShowEnemiesCVar->GetInt() && !friendly) {
         return FALSE;
     }
 
-    if (!g_nameplateShowFriendsCVar->m_intValue && friendly) {
+    if (!g_nameplateShowFriendsCVar->GetInt() && friendly) {
         return FALSE;
     }
 
@@ -20326,14 +20326,14 @@ BOOL CGUnit_C::ShouldShowNamePlate(CGWorldFrame* worldFrame, C3Vector* position)
         }
 
         if (this->GetCreatureType() == CREATURE_TYPE_TOTEM) {
-            if (friendly ? !g_nameplateShowFriendlyTotemsCVar->m_intValue : !g_nameplateShowEnemyTotemsCVar->m_intValue) {
+            if (friendly ? !g_nameplateShowFriendlyTotemsCVar->GetInt() : !g_nameplateShowEnemyTotemsCVar->GetInt()) {
                 return FALSE;
             }
         } else if (this->GetCreatorGuid()) {
-            if (friendly ? !g_nameplateShowFriendlyGuardiansCVar->m_intValue : !g_nameplateShowEnemyGuardiansCVar->m_intValue) {
+            if (friendly ? !g_nameplateShowFriendlyGuardiansCVar->GetInt() : !g_nameplateShowEnemyGuardiansCVar->GetInt()) {
                 return FALSE;
             }
-        } else if (friendly ? !g_nameplateShowFriendlyPetsCVar->m_intValue : !g_nameplateShowEnemyPetsCVar->m_intValue) {
+        } else if (friendly ? !g_nameplateShowFriendlyPetsCVar->GetInt() : !g_nameplateShowEnemyPetsCVar->GetInt()) {
             return FALSE;
         }
     }
@@ -20389,7 +20389,7 @@ void CGUnit_C::AddWorldHonorGainText(int32_t honor, int32_t pvpRank, const char*
 void CGUnit_C::AddWorldHealingText(const WOWGUID& source, int32_t amount, const SpellRec* spell, bool crit, int32_t unused6) {
     bool isPlayer;
 
-    if (!amount || this->IsActiveMover() || !IsOwnedByActivePlayer(source, &isPlayer) || !g_combatHealingCVar->m_intValue) {
+    if (!amount || this->IsActiveMover() || !IsOwnedByActivePlayer(source, &isPlayer) || !g_combatHealingCVar->GetInt()) {
         return;
     }
 
@@ -20560,7 +20560,7 @@ void CGUnit_C::UpdateFlightStatus(uint32_t time) {
                         // STATIC: 0x00CA12B0
                         static CVar* s_listenerAtCharacter = CVar::Lookup("Sound_ListenerAtCharacter");
 
-                        int32_t atCharacter = s_listenerAtCharacter->m_intValue;
+                        int32_t atCharacter = s_listenerAtCharacter->GetInt();
                         SE2SoundKitProperties properties;
                         properties.ResetToDefaults();
                         properties.m_volumeScale = atCharacter ? 0.65f : 1.0f;
@@ -20756,7 +20756,7 @@ void CGUnit_C::UpdateScriptRegistration() {
         flags |= SCRIPT_REGISTRATION_RAID_PET;
     }
 
-    if (CGGameUI::m_lockedTarget == this->m_obj->m_guid) {
+    if (CGGameUI::GetLockedTarget() == this->m_obj->m_guid) {
         flags |= SCRIPT_REGISTRATION_TARGET;
     }
 
@@ -21163,7 +21163,7 @@ bool CGUnit_C::IsPlayingWeaponAnim() const {
 // VERIFY: 0401280d manual
 // OFFSET: 0x0071EE70
 void CGUnit_C::DropTargetOnDeath() {
-    if (this->m_obj->m_guid != CGGameUI::m_lockedTarget) {
+    if (this->m_obj->m_guid != CGGameUI::GetLockedTarget()) {
         return;
     }
 
@@ -21262,7 +21262,7 @@ void CGUnit_C::DestroyUnitMount(int32_t doNotUpdateAnim) {
     this->UpdateEffectAttachments();
     this->m_soundDataOverride = nullptr;
 
-    if (this->m_obj->m_guid == CGWorldFrame::GetActiveCamera()->m_targetGUID) {
+    if (this->m_obj->m_guid == CGWorldFrame::GetActiveCamera()->GetTarget()) {
         CGGameUI::ResetCamera(this->m_obj->m_guid);
     }
 
@@ -21352,7 +21352,7 @@ void CGUnit_C::CreateUnitMount(BOOL force, int32_t updateCollisionBox) {
     this->m_animFlags |= UNIT_ANIM_FLAGS::UNIT_ANIM_FLAG_UPDATE_MOUNT;
     this->UpdateBaseAnimation(ANIM_PLAY_FLAGS::PLAY_NONE, ANIM_SELECTION_FLAGS::ALL);
 
-    if (this->m_obj->m_guid == CGWorldFrame::GetActiveCamera()->m_targetGUID) {
+    if (this->m_obj->m_guid == CGWorldFrame::GetActiveCamera()->GetTarget()) {
         CGGameUI::ResetCamera(this->m_obj->m_guid);
     }
 
@@ -21441,7 +21441,7 @@ void CGUnit_C::FootstepAnimEventHit(const C3Vector* position, int32_t left) {
         return;
     }
 
-    const C3Vector& cameraPos = CGWorldFrame::GetActiveCamera()->m_position;
+    const C3Vector& cameraPos = CGWorldFrame::GetActiveCamera()->Position();
     C3Vector delta = *position - cameraPos;
     float distanceSquared = delta.SquaredMag();
 
@@ -21472,7 +21472,7 @@ void CGUnit_C::FootstepAnimEventHit(const C3Vector* position, int32_t left) {
     }
 #endif
 
-    if (distanceSquared > FOOTSTEP_PARTICLE_MAX_DIST_SQ || (this->m_movement->m_flags & MOVEMENTFLAG_BACKWARD) || (this->m_modelData->m_flags & CreatureModelDataRec::MODEL_FLAGS::NO_FOOTPRINT_PARTICLES) || !CGUnit_C::s_showFootPrintParticles->m_intValue) {
+    if (distanceSquared > FOOTSTEP_PARTICLE_MAX_DIST_SQ || (this->m_movement->m_flags & MOVEMENTFLAG_BACKWARD) || (this->m_modelData->m_flags & CreatureModelDataRec::MODEL_FLAGS::NO_FOOTPRINT_PARTICLES) || !CGUnit_C::s_showFootPrintParticles->GetInt()) {
         return;
     }
 
@@ -22054,7 +22054,7 @@ void CGUnit_C::NPCFlagChanged(uint32_t oldNPCFlags) {
     if (changedNpcFlags & UNIT_NPC_FLAGS::UNIT_NPC_FLAG_QUEST_GIVER) {
         this->RefreshInteractIcon();
 
-        if (!(npcFlags & UNIT_NPC_FLAGS::UNIT_NPC_FLAG_QUEST_GIVER) && CGQuestInfo::m_npc == this->m_obj->m_guid) {
+        if (!(npcFlags & UNIT_NPC_FLAGS::UNIT_NPC_FLAG_QUEST_GIVER) && CGQuestInfo::GetQuestGiver() == this->m_obj->m_guid) {
             CGQuestInfo::QuestGiverFinished(0, 0, 0);
         }
     }
@@ -22062,16 +22062,16 @@ void CGUnit_C::NPCFlagChanged(uint32_t oldNPCFlags) {
     if (changedNpcFlags & UNIT_NPC_FLAGS::UNIT_NPC_FLAG_FLIGHT_MASTER) {
         this->RefreshInteractIcon();
 
-        if (!(npcFlags & UNIT_NPC_FLAGS::UNIT_NPC_FLAG_FLIGHT_MASTER) && CGTaxiMap::m_unit == this->m_obj->m_guid) {
+        if (!(npcFlags & UNIT_NPC_FLAGS::UNIT_NPC_FLAG_FLIGHT_MASTER) && CGTaxiMap::GetTaxiVendor() == this->m_obj->m_guid) {
             CGTaxiMap::CloseMap();
         }
     }
 
-    if ((changedNpcFlags & UNIT_NPC_FLAGS::UNIT_NPC_FLAG_TRAINER) && !(npcFlags & UNIT_NPC_FLAGS::UNIT_NPC_FLAG_TRAINER) && CGClassTrainer::m_trainer == this->m_obj->m_guid) {
+    if ((changedNpcFlags & UNIT_NPC_FLAGS::UNIT_NPC_FLAG_TRAINER) && !(npcFlags & UNIT_NPC_FLAGS::UNIT_NPC_FLAG_TRAINER) && CGClassTrainer::GetTrainer() == this->m_obj->m_guid) {
         CGClassTrainer::SetTrainer(WOWGUID(), TRAINER_TYPE_GENERAL);
     }
 
-    if ((changedNpcFlags & UNIT_NPC_FLAGS::UNIT_NPC_FLAG_BANKER) && !(npcFlags & UNIT_NPC_FLAGS::UNIT_NPC_FLAG_BANKER) && CGBankInfo::m_banker == this->m_obj->m_guid) {
+    if ((changedNpcFlags & UNIT_NPC_FLAGS::UNIT_NPC_FLAG_BANKER) && !(npcFlags & UNIT_NPC_FLAGS::UNIT_NPC_FLAG_BANKER) && CGBankInfo::GetBanker() == this->m_obj->m_guid) {
         CGBankInfo::SetBanker(WOWGUID());
     }
 
@@ -22689,7 +22689,7 @@ bool CGPlayer_C::CTMAttackUnit(CGUnit_C* unit) {
         return this->CTMFace(CalculateFacingTo(&current, &target));
     }
 
-    if (this->m_unit->unitFieldHealth <= 0 || !this->IsActiveMover() || !g_cvAutoInteract->m_intValue) {
+    if (this->m_unit->unitFieldHealth <= 0 || !this->IsActiveMover() || !g_cvAutoInteract->GetInt()) {
         return false;
     }
 

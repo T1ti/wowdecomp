@@ -62,6 +62,10 @@ struct QuestGiverQuest {
 
 class CGQuestInfo {
     public:
+    // INLINED
+    static const WOWGUID& GetQuestGiver() { return CGQuestInfo::m_npc; }
+    static int32_t GetLastChosenItem() { return CGQuestInfo::m_lastChosenItem; }
+    static void ClearLastChosenItem() { CGQuestInfo::m_lastChosenItem = 0; }
     static int32_t m_rewardFactionList[MAX_QUEST_REWARD_FACTIONS];
     static int32_t m_rewardFactionAmounts[MAX_QUEST_REWARD_FACTIONS];
     static BOOL IsLowLevel(int32_t level);

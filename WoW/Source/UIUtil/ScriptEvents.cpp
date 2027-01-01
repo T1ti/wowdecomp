@@ -120,7 +120,7 @@ static bool ParseTrailingTokens(const char* token, WOWGUID& guid, CGPlayer_C* pl
             token += 6;
 
             if (guid == ClntObjMgrGetActivePlayer()) {
-                guid = CGGameUI::m_lockedTarget;
+                guid = CGGameUI::GetLockedTarget();
             } else {
                 CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(guid, TYPE_UNIT, __FILE__, __LINE__));
                 guid = unit ? unit->GetTarget() : WOWGUID();
@@ -153,7 +153,7 @@ bool Script_GetGUIDFromToken(const char* token, WOWGUID& guid, bool defaultToTar
             return false;
         }
 
-        guid = CGGameUI::m_lockedTarget;
+        guid = CGGameUI::GetLockedTarget();
         return true;
     }
 
@@ -176,7 +176,7 @@ bool Script_GetGUIDFromToken(const char* token, WOWGUID& guid, bool defaultToTar
         }
     } else if (!SStrCmpI(token, "target", 6)) {
         token += 6;
-        guid = CGGameUI::m_lockedTarget;
+        guid = CGGameUI::GetLockedTarget();
     } else if (!SStrCmpI(token, "partypet", 8)) {
         token += 8;
         guid = CGGameUI::GetPartyMemberPet(SStrToUnsigned(&token) - 1);
@@ -203,7 +203,7 @@ bool Script_GetGUIDFromToken(const char* token, WOWGUID& guid, bool defaultToTar
         guid.m_guid = CGCommentator::s_Commentator.GetArenaMember(SStrToUnsigned(&token) - 1);
     } else if (!SStrCmpI(token, "mouseover", 9)) {
         token += 9;
-        guid = CGGameUI::m_currentObjectTrack;
+        guid = CGGameUI::GetCurrentObjectTrack();
 
         if (!ClntObjMgrObjectPtr(guid, TYPE_UNIT, __FILE__, __LINE__) && !CGGameUI::IsRaidMemberOrPet(guid)) {
             guid = WOWGUID();
@@ -213,7 +213,7 @@ bool Script_GetGUIDFromToken(const char* token, WOWGUID& guid, bool defaultToTar
         guid = CGGameUI::m_focusTarget;
     } else if (!SStrCmpI(token, "npc", STORM_MAX_STR)) {
         token += 3;
-        guid = CGGameUI::m_interactTarget;
+        guid = CGGameUI::GetInteractTarget();
     } else if (!SStrCmpI(token, "questnpc", STORM_MAX_STR)) {
         token += 8;
         guid = *GetCurrentQuestGiverGUID();
@@ -345,16 +345,16 @@ void Script_SendUniqueSignalToAllUnits(int32_t signal) {
         }
     }
 
-    if (CGGameUI::m_lockedTarget) {
-        Script_SendUniqueSignal(CGGameUI::m_lockedTarget, signal);
+    if (CGGameUI::GetLockedTarget()) {
+        Script_SendUniqueSignal(CGGameUI::GetLockedTarget(), signal);
     }
 
     if (CGGameUI::m_focusTarget) {
         Script_SendUniqueSignal(CGGameUI::m_focusTarget, signal);
     }
 
-    if (CGGameUI::m_interactTarget) {
-        Script_SendUniqueSignal(CGGameUI::m_interactTarget, signal);
+    if (CGGameUI::GetInteractTarget()) {
+        Script_SendUniqueSignal(CGGameUI::GetInteractTarget(), signal);
     }
 }
 
@@ -704,7 +704,7 @@ const char* Script_GetTokenFromGUID(const WOWGUID* guid) {
         }
     }
 
-    if (*guid == CGGameUI::m_lockedTarget) {
+    if (*guid == CGGameUI::GetLockedTarget()) {
         return "target";
     }
 
@@ -712,11 +712,11 @@ const char* Script_GetTokenFromGUID(const WOWGUID* guid) {
         return "focus";
     }
 
-    if (*guid == CGGameUI::m_interactTarget) {
+    if (*guid == CGGameUI::GetInteractTarget()) {
         return "npc";
     }
 
-    if (*guid == CGGameUI::m_currentObjectTrack) {
+    if (*guid == CGGameUI::GetCurrentObjectTrack()) {
         return "mouseover";
     }
 
@@ -784,7 +784,7 @@ const char* Script_GetAuraTokenFromGUID(const WOWGUID* guid) {
         }
     }
 
-    if (*guid == CGGameUI::m_lockedTarget) {
+    if (*guid == CGGameUI::GetLockedTarget()) {
         return "target";
     }
 
@@ -792,11 +792,11 @@ const char* Script_GetAuraTokenFromGUID(const WOWGUID* guid) {
         return "focus";
     }
 
-    if (*guid == CGGameUI::m_interactTarget) {
+    if (*guid == CGGameUI::GetInteractTarget()) {
         return "npc";
     }
 
-    if (*guid == CGGameUI::m_currentObjectTrack) {
+    if (*guid == CGGameUI::GetCurrentObjectTrack()) {
         return "mouseover";
     }
 
@@ -889,7 +889,7 @@ const char* Script_GetAuraTokenFromGUID(const WOWGUID* guid) {
         }
     }
 
-    if ((owner && owner == CGGameUI::m_lockedTarget) || (charm && charm == CGGameUI::m_lockedTarget)) {
+    if ((owner && owner == CGGameUI::GetLockedTarget()) || (charm && charm == CGGameUI::GetLockedTarget())) {
         return "target";
     }
 
@@ -897,11 +897,11 @@ const char* Script_GetAuraTokenFromGUID(const WOWGUID* guid) {
         return "focus";
     }
 
-    if ((owner && owner == CGGameUI::m_interactTarget) || (charm && charm == CGGameUI::m_interactTarget)) {
+    if ((owner && owner == CGGameUI::GetInteractTarget()) || (charm && charm == CGGameUI::GetInteractTarget())) {
         return "npc";
     }
 
-    if ((owner && owner == CGGameUI::m_currentObjectTrack) || (charm && charm == CGGameUI::m_currentObjectTrack)) {
+    if ((owner && owner == CGGameUI::GetCurrentObjectTrack()) || (charm && charm == CGGameUI::GetCurrentObjectTrack())) {
         return "mouseover";
     }
 
@@ -978,7 +978,7 @@ char** Script_GetTokenIDsFromGUID(const WOWGUID& guid, int32_t* numtokens) {
         }
     }
 
-    if (guid == CGGameUI::m_lockedTarget) {
+    if (guid == CGGameUI::GetLockedTarget()) {
         SStrCopy(s_unitTokens[(*numtokens)++], "target", sizeof(s_tokenBuffers[0]));
     }
 
@@ -986,7 +986,7 @@ char** Script_GetTokenIDsFromGUID(const WOWGUID& guid, int32_t* numtokens) {
         SStrCopy(s_unitTokens[(*numtokens)++], "focus", sizeof(s_tokenBuffers[0]));
     }
 
-    if (guid == CGGameUI::m_interactTarget) {
+    if (guid == CGGameUI::GetInteractTarget()) {
         SStrCopy(s_unitTokens[(*numtokens)++], "npc", sizeof(s_tokenBuffers[0]));
     }
 
@@ -2541,7 +2541,7 @@ static int32_t Script_GetSpellPenetration(lua_State* L) {
 static int32_t Script_HasFullControl(lua_State* L) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-    if (player && !(player->m_combatModeFlags & CGPlayer_C::COMBAT_MODE_FLAGS::COMBAT_MODE_FAR_SIGHT) && player->GetHealth() > 0 && CGGameUI::m_hasControl) {
+    if (player && !(player->m_combatModeFlags & CGPlayer_C::COMBAT_MODE_FLAGS::COMBAT_MODE_FAR_SIGHT) && player->GetHealth() > 0 && CGGameUI::HasPlayerControl()) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
@@ -2771,7 +2771,7 @@ static int32_t Script_UnitIsPartyLeader(lua_State* L) {
     Script_GetGUIDFromToken(token, guid, false);
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(guid, TYPE_PLAYER, __FILE__, __LINE__));
 
-    if ((player && (player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_GROUP_LEADER)) || CGPartyInfo::m_leader == guid) {
+    if ((player && (player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_GROUP_LEADER)) || CGPartyInfo::GetLeader() == guid) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
@@ -4719,7 +4719,7 @@ static int32_t Script_GetPlayerFacing(lua_State* L) {
         return 1;
     }
 
-    CGObject_C* target = ClntObjMgrObjectPtr(camera->m_targetGUID, TYPE_OBJECT, __FILE__, __LINE__);
+    CGObject_C* target = ClntObjMgrObjectPtr(camera->GetTarget(), TYPE_OBJECT, __FILE__, __LINE__);
     float facing;
 
     if (target) {

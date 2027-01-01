@@ -805,7 +805,7 @@ void BattlenetUI::FriendInviteListInitializedCB(void* param, int32_t argc, const
     BattlenetUI::SortFriendInviteList();
     BattlenetUI::SendScriptEvent(SCRIPT_EVENT_BN_FRIEND_INVITE_LIST_INITIALIZED, "%d", BattlenetUI::m_friendInvites->m_data.m_list.m_count);
 
-    if (s_cvShowToastFriendRequest && s_cvShowToastFriendRequest->m_intValue) {
+    if (s_cvShowToastFriendRequest && s_cvShowToastFriendRequest->GetInt()) {
         CGChat::AddChatMessage("FRIEND_PENDING", CHAT_MSG_BN_INLINE_TOAST_ALERT, nullptr, 0, nullptr, nullptr, nullptr, WOWGUID(), 0, WOWGUID(), 0, false, nullptr);
     }
 
@@ -840,7 +840,7 @@ void BattlenetUI::FriendInviteAddedCB(void* param, int32_t argc, const GeneralFu
 
     BattlenetUI::SendScriptEvent(SCRIPT_EVENT_BN_FRIEND_INVITE_ADDED, "%u", presenceId);
 
-    if (s_cvShowToastFriendRequest && s_cvShowToastFriendRequest->m_intValue) {
+    if (s_cvShowToastFriendRequest && s_cvShowToastFriendRequest->GetInt()) {
         CGChat::AddChatMessage("FRIEND_REQUEST", CHAT_MSG_BN_INLINE_TOAST_ALERT, nullptr, 0, nullptr, nullptr, nullptr, WOWGUID(), 0, WOWGUID(), 0, false, nullptr);
     }
 
@@ -1008,7 +1008,7 @@ void BattlenetUI::OnlineTimeChangedCB(void* param, int32_t argc, const GeneralFu
         if (ridFriend) {
             BattlenetUI::SendScriptEvent(SCRIPT_EVENT_BN_FRIEND_ACCOUNT_ONLINE, "%u", update.m_data.m_id);
 
-            if (s_cvShowToastOnline && s_cvShowToastOnline->m_intValue) {
+            if (s_cvShowToastOnline && s_cvShowToastOnline->GetInt()) {
                 ChatConversation conversation;
                 conversation.m_presenceID = update.m_data.m_id;
                 conversation.m_inactive = 1;
@@ -1087,7 +1087,7 @@ void BattlenetUI::CustomMessageChangedCB(void* param, int32_t argc, const Genera
 
             BattlenetUI::SendScriptEvent(SCRIPT_EVENT_BN_CUSTOM_MESSAGE_CHANGED, "%u", update.m_data.m_id);
 
-            if (s_cvShowToastBroadcast && s_cvShowToastBroadcast->m_intValue) {
+            if (s_cvShowToastBroadcast && s_cvShowToastBroadcast->GetInt()) {
                 FilterChatLinks(message, text, 509);
 
                 ChatConversation conversation;
@@ -1214,7 +1214,7 @@ void BattlenetUI::ChatChannelJoinedCB(void* param, int32_t argc, const GeneralFu
         CGChat::AddChatMessage("YOU_JOINED_CONVERSATION", CHAT_MSG_BN_CONVERSATION_NOTICE, BattlenetUI::GetNameForPresenceIdHelper(BattlenetAPI::GetPresenceIDForCurrentAccount()), 0, nullptr, nullptr, nullptr, WOWGUID(), 0, WOWGUID(), 0, false, &conversation);
         BattlenetUI::SendScriptEvent(SCRIPT_EVENT_BN_CHAT_CHANNEL_JOINED, "%d", channel + 1);
 
-        if (s_cvShowToastConversation && s_cvShowToastConversation->m_intValue) {
+        if (s_cvShowToastConversation && s_cvShowToastConversation->GetInt()) {
             uint32_t accountId = BattlenetAPI::GetPresenceIDForCurrentAccount();
             uint32_t toonId = BattlenetAPI::GetPresenceIDForCurrentToon();
             const char* delimiter = FrameScript_GetText("PLAYER_LIST_DELIMITER", -1, GENDER_NOT_APPLICABLE);
@@ -1702,7 +1702,7 @@ void BattlenetUI::OnlinePresenceChangedCB(void* param, int32_t argc, const Gener
     if (ridFriend) {
         BattlenetUI::SendScriptEvent(SCRIPT_EVENT_BN_FRIEND_ACCOUNT_OFFLINE, "%u", update.m_data.m_id);
 
-        if (s_cvShowToastOffline && s_cvShowToastOffline->m_intValue) {
+        if (s_cvShowToastOffline && s_cvShowToastOffline->GetInt()) {
             ChatConversation conversation;
             conversation.m_presenceID = update.m_data.m_id;
             conversation.m_inactive = 1;

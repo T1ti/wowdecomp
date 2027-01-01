@@ -184,10 +184,10 @@ void CGCurrencyTypes::BuildDisplayList() {
     uint64_t knownCurrencies = static_cast<CGPlayerLocalData*>(player->m_player)->m_playerFieldKnownCurrencies.m_guid;
     uint32_t known1 = static_cast<uint32_t>(knownCurrencies);
     uint32_t known2 = static_cast<uint32_t>(knownCurrencies >> 32);
-    uint32_t unused1 = g_currencyTokensUnused1CVar->m_intValue;
-    uint32_t unused2 = g_currencyTokensUnused2CVar->m_intValue;
-    uint32_t backpack1 = g_currencyTokensBackpack1CVar->m_intValue;
-    uint32_t backpack2 = g_currencyTokensBackpack2CVar->m_intValue;
+    uint32_t unused1 = g_currencyTokensUnused1CVar->GetInt();
+    uint32_t unused2 = g_currencyTokensUnused2CVar->GetInt();
+    uint32_t backpack1 = g_currencyTokensBackpack1CVar->GetInt();
+    uint32_t backpack2 = g_currencyTokensBackpack2CVar->GetInt();
     auto callback = reinterpret_cast<void (*)(int32_t, const WOWGUID&, void*, bool)>(&CGCurrencyTypes::EnterWorld);
 
     for (int32_t category = 0; category < CGCurrencyTypes::m_numCategories; category++) {
@@ -307,11 +307,11 @@ CurrencyTypesRec* CGCurrencyTypes::GetBackpackCurrencyInfo(int32_t index) {
 
         if (rec->m_bitIndex > 32) {
             known = known2;
-            shown = g_currencyTokensBackpack2CVar->m_intValue;
+            shown = g_currencyTokensBackpack2CVar->GetInt();
             bit = 1 << (rec->m_bitIndex - 33);
         } else if (rec->m_bitIndex > 0) {
             known = known1;
-            shown = g_currencyTokensBackpack1CVar->m_intValue;
+            shown = g_currencyTokensBackpack1CVar->GetInt();
             bit = 1 << (rec->m_bitIndex - 1);
         }
 
@@ -375,17 +375,17 @@ void CGCurrencyTypes::SetUnused(int32_t index, int32_t unused) {
         int32_t mask = 1 << (bit - 1);
 
         if (unused) {
-            g_currencyTokensUnused1CVar->Set(mask | g_currencyTokensUnused1CVar->m_intValue, true, false, false, true);
+            g_currencyTokensUnused1CVar->Set(mask | g_currencyTokensUnused1CVar->GetInt(), true, false, false, true);
         } else {
-            g_currencyTokensUnused1CVar->Set(~mask & g_currencyTokensUnused1CVar->m_intValue, true, false, false, true);
+            g_currencyTokensUnused1CVar->Set(~mask & g_currencyTokensUnused1CVar->GetInt(), true, false, false, true);
         }
     } else {
         int32_t mask = 1 << (bit - 33);
 
         if (unused) {
-            g_currencyTokensUnused2CVar->Set(mask | g_currencyTokensUnused2CVar->m_intValue, true, false, false, true);
+            g_currencyTokensUnused2CVar->Set(mask | g_currencyTokensUnused2CVar->GetInt(), true, false, false, true);
         } else {
-            g_currencyTokensUnused2CVar->Set(~mask & g_currencyTokensUnused2CVar->m_intValue, true, false, false, true);
+            g_currencyTokensUnused2CVar->Set(~mask & g_currencyTokensUnused2CVar->GetInt(), true, false, false, true);
         }
     }
 }
@@ -410,10 +410,10 @@ BOOL CGCurrencyTypes::IsCurrencyShown(int32_t index) {
     int32_t bit = rec->m_bitIndex;
 
     if (bit > 32) {
-        return (g_currencyTokensUnused2CVar->m_intValue & (1 << (bit - 33))) != 0;
+        return (g_currencyTokensUnused2CVar->GetInt() & (1 << (bit - 33))) != 0;
     }
 
-    return bit > 0 && (g_currencyTokensUnused1CVar->m_intValue & (1 << (bit - 1))) != 0;
+    return bit > 0 && (g_currencyTokensUnused1CVar->GetInt() & (1 << (bit - 1))) != 0;
 }
 
 // VERIFY: 6b745ff7 manual
@@ -439,17 +439,17 @@ void CGCurrencyTypes::SetBackpack(int32_t index, int32_t backpack) {
         int32_t mask = 1 << (bit - 1);
 
         if (backpack) {
-            g_currencyTokensBackpack1CVar->Set(mask | g_currencyTokensBackpack1CVar->m_intValue, true, false, false, true);
+            g_currencyTokensBackpack1CVar->Set(mask | g_currencyTokensBackpack1CVar->GetInt(), true, false, false, true);
         } else {
-            g_currencyTokensBackpack1CVar->Set(~mask & g_currencyTokensBackpack1CVar->m_intValue, true, false, false, true);
+            g_currencyTokensBackpack1CVar->Set(~mask & g_currencyTokensBackpack1CVar->GetInt(), true, false, false, true);
         }
     } else {
         int32_t mask = 1 << (bit - 33);
 
         if (backpack) {
-            g_currencyTokensBackpack2CVar->Set(mask | g_currencyTokensBackpack2CVar->m_intValue, true, false, false, true);
+            g_currencyTokensBackpack2CVar->Set(mask | g_currencyTokensBackpack2CVar->GetInt(), true, false, false, true);
         } else {
-            g_currencyTokensBackpack2CVar->Set(~mask & g_currencyTokensBackpack2CVar->m_intValue, true, false, false, true);
+            g_currencyTokensBackpack2CVar->Set(~mask & g_currencyTokensBackpack2CVar->GetInt(), true, false, false, true);
         }
     }
 }

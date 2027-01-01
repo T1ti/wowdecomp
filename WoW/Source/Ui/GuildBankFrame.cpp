@@ -742,7 +742,7 @@ int32_t Packet_SMSG_GUILD_BANK_LIST(void* param, NETMESSAGE msgId, uint32_t time
     int32_t cursorId = 0;
     int32_t cursorSlot = 0;
 
-    if (CGGameUI::m_cursorItemType == UICURSOR_GUILDBANK_ITEM) {
+    if (CGGameUI::GetCursorType() == UICURSOR_GUILDBANK_ITEM) {
         CGGameUI::GetCursorVirtualItem(cursorId, cursorSlot);
     }
 
@@ -1083,7 +1083,7 @@ static int32_t Script_QueryGuildBankTab(lua_State* L) {
 static int32_t Script_BuyGuildBankTab(lua_State* L) {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if (!player || !CGGameUI::m_hasControl || !CGGuildBankInfo::m_banker) {
+    if (!player || !CGGameUI::HasPlayerControl() || !CGGuildBankInfo::m_banker) {
         return 0;
     }
 
@@ -1201,17 +1201,17 @@ static int32_t Script_PickupGuildBankItem(lua_State* L) {
     uint32_t containerSlot;
     CGGameUI::GetCursorItem(item, container, containerSlot);
 
-    if (CGGameUI::m_cursorItemType == UICURSOR_GUILDBANK_ITEM) {
+    if (CGGameUI::GetCursorType() == UICURSOR_GUILDBANK_ITEM) {
         CGGameUI::GetCursorVirtualItem(virtualId, virtualSlot);
     }
 
     if (item) {
-        CGGuildBankInfo::SwapItems(tab, slot, item, container, containerSlot, CGGameUI::m_stackSplit);
+        CGGuildBankInfo::SwapItems(tab, slot, item, container, containerSlot, CGGameUI::GetCursorStackSplit());
         return 0;
     }
 
     if (virtualId) {
-        CGGuildBankInfo::SwapBankItems(tab, slot, virtualId, virtualSlot, CGGameUI::m_stackSplit);
+        CGGuildBankInfo::SwapBankItems(tab, slot, virtualId, virtualSlot, CGGameUI::GetCursorStackSplit());
         return 0;
     }
 
@@ -1312,7 +1312,7 @@ static int32_t Script_SplitGuildBankItem(lua_State* L) {
 
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if (!player || (!CGGameUI::m_hasControl && !player->IsOnTaxi())) {
+    if (!player || (!CGGameUI::HasPlayerControl() && !player->IsOnTaxi())) {
         return 0;
     }
 
@@ -1327,7 +1327,7 @@ static int32_t Script_SplitGuildBankItem(lua_State* L) {
     int32_t virtualSlot = 0;
     uint32_t bankSlot = slot + MAX_GUILDBANK_SLOTS_PER_TAB * tab;
 
-    if (CGGameUI::m_cursorItemType == UICURSOR_GUILDBANK_ITEM) {
+    if (CGGameUI::GetCursorType() == UICURSOR_GUILDBANK_ITEM) {
         CGGameUI::GetCursorVirtualItem(virtualId, virtualSlot);
     }
 

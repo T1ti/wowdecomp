@@ -264,7 +264,7 @@ float DayNight::DNGlare::GetOcclusionFade() {
         return 0.0f;
     }
 
-    if (this->m_occlusionQuery && CWorldParam::cvar_occlusion->m_intValue) {
+    if (this->m_occlusionQuery && CWorldParam::cvar_occlusion->GetInt()) {
         return this->GetQueryOcclusion();
     }
 

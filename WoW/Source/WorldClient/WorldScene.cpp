@@ -603,11 +603,11 @@ void CWorldScene::BuildHorizonProjection(C44Matrix* projection) {
     float fov = camera->FOV();
 #ifdef WOWDECOMP_TOOL_FEATURES
     if (const WorldEditView* editorView = WorldEditGetView(); editorView && editorView->OverridesGame()) {
-        GxuXformCreateProjection_Exact(fov * 0.6f, camera->m_aspect, editorView->m_horizonNearClip, editorView->m_horizonFarClip, *projection);
+        GxuXformCreateProjection_Exact(fov * 0.6f, camera->Aspect(), editorView->m_horizonNearClip, editorView->m_horizonFarClip, *projection);
         return;
     }
 #endif
-    GxuXformCreateProjection_Exact(fov * 0.6f, camera->m_aspect, farZ - 50.0f, World::s_horizonFarClipScale * World::farClip, *projection);
+    GxuXformCreateProjection_Exact(fov * 0.6f, camera->Aspect(), farZ - 50.0f, World::s_horizonFarClipScale * World::farClip, *projection);
 }
 
 // VERIFY: 0fc0d93c manual
@@ -3553,7 +3553,7 @@ void CWorldScene::Render(const C3Vector& cameraPos, float time) {
                 // The sky meshes are camera-relative and only a few yards across.
                 GxXformProjection(worldProjection);
                 C44Matrix skyProjection;
-                GxuXformCreateProjection_Exact(camera->FOV() * 0.6f, camera->m_aspect, World::s_nearClip,
+                GxuXformCreateProjection_Exact(camera->FOV() * 0.6f, camera->Aspect(), World::s_nearClip,
                                                camera->m_clipRange.h, skyProjection);
                 GxXformSetProjection(skyProjection);
                 CShaderEffect::UpdateProjMatrix();

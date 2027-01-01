@@ -397,7 +397,7 @@ void CGObject_C::UpdateEffectAttachments() {
 // VERIFY: 8c88711b auto
 // OFFSET: 0x00743EC0
 void CGObject_C::PreAnimate(CGWorldFrame* worldFrame) {
-    if (CGGameUI::m_lockedTarget == this->m_obj->m_guid && ClntObjMgrGetActivePlayer() != this->m_obj->m_guid && CGObject_C::s_cvObjectSelectionCircle->m_intValue) {
+    if (CGGameUI::GetLockedTarget() == this->m_obj->m_guid && ClntObjMgrGetActivePlayer() != this->m_obj->m_guid && CGObject_C::s_cvObjectSelectionCircle->GetInt()) {
         worldFrame->m_trackedEffectGuidA = this->m_obj->m_guid;
     }
 
@@ -1357,7 +1357,7 @@ void CGObject_C::HandleScaleUpdate(float scale) {
     WOWGUID guid = this->m_obj->m_guid;
     CGCamera* camera = CGWorldFrame::GetActiveCamera();
 
-    if (guid == (camera->m_targetGUID)) {
+    if (guid == (camera->GetTarget())) {
         CGGameUI::ResetCamera(this->m_obj->m_guid);
     }
 }

@@ -337,11 +337,11 @@ static void BuyItemInBag(WOWGUID merchant, const MerchantItem* item, uint32_t co
 void CGCharacterInfo::PickupInventoryItem(int32_t slot) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-    if (!player || (!CGGameUI::m_hasControl && !player->IsOnTaxi())) {
+    if (!player || (!CGGameUI::HasPlayerControl() && !player->IsOnTaxi())) {
         return;
     }
 
-    if (((slot >= BANKGENERIC_FIRST && slot <= BANKGENERIC_LAST) || (slot >= BANKBAG_FIRST && slot <= BANKBAG_LAST)) && !CGBankInfo::m_banker) {
+    if (((slot >= BANKGENERIC_FIRST && slot <= BANKGENERIC_LAST) || (slot >= BANKBAG_FIRST && slot <= BANKBAG_LAST)) && !CGBankInfo::GetBanker()) {
         return;
     }
 
@@ -372,7 +372,7 @@ void CGCharacterInfo::PickupInventoryItem(int32_t slot) {
             return;
         }
 
-        if (virtualId && CGGameUI::m_cursorItemType == UICURSOR_AMMO) {
+        if (virtualId && CGGameUI::GetCursorType() == UICURSOR_AMMO) {
             CDataStore msg;
             msg.Put(static_cast<uint32_t>(CMSG_SET_AMMO));
             msg.Put(static_cast<uint32_t>(virtualId));
@@ -435,11 +435,11 @@ void CGCharacterInfo::PickupInventoryItem(int32_t slot) {
     }
 
     if (virtualId) {
-        if (CGGameUI::m_cursorItemType == UICURSOR_MERCHANT && CGMerchantInfo::m_merchant) {
+        if (CGGameUI::GetCursorType() == UICURSOR_MERCHANT && CGMerchantInfo::GetMerchant()) {
             MerchantItem* merchantItem = CGMerchantInfo::GetItem(virtualSlot);
 
             if (merchantItem) {
-                CGPlayer_C::BuyItemInSlot(CGMerchantInfo::m_merchant, merchantItem, 1, player->GetGUID(), slot);
+                CGPlayer_C::BuyItemInSlot(CGMerchantInfo::GetMerchant(), merchantItem, 1, player->GetGUID(), slot);
                 CGGameUI::ClearCursor(1, 1);
             }
         }
@@ -473,7 +473,7 @@ void CGCharacterInfo::PickupInventoryItem(int32_t slot) {
         SI2::PlaySoundKit("ITEM_REPAIR", nullptr, nullptr, nullptr);
         CDataStore msg;
         msg.Put(static_cast<uint32_t>(CMSG_REPAIR_ITEM));
-        msg.Put(CGMerchantInfo::m_merchant.m_guid);
+        msg.Put(CGMerchantInfo::GetMerchant().m_guid);
         msg.Put(itemGuid.m_guid);
         msg.Put(static_cast<uint8_t>(0));
         msg.Finalize();
@@ -514,7 +514,7 @@ void CGCharacterInfo::UseItem(int32_t slot, WOWGUID* target) {
             SI2::PlaySoundKit("ITEM_REPAIR", nullptr, nullptr, nullptr);
             WDataStore msg;
             msg.Put(static_cast<uint32_t>(CMSG_REPAIR_ITEM));
-            msg.Put(CGMerchantInfo::m_merchant.m_guid);
+            msg.Put(CGMerchantInfo::GetMerchant().m_guid);
             msg.Put(item->GetGUID().m_guid);
             msg.Put(static_cast<uint8_t>(0));
             msg.Finalize();
@@ -550,7 +550,7 @@ void CGCharacterInfo::PickupBag(uint32_t slot) {
 
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if (!player || !CGGameUI::m_hasControl || (slot - BANKBAG_FIRST <= BANKBAG_LAST - BANKBAG_FIRST && !CGBankInfo::m_banker)) {
+    if (!player || !CGGameUI::HasPlayerControl() || (slot - BANKBAG_FIRST <= BANKBAG_LAST - BANKBAG_FIRST && !CGBankInfo::GetBanker())) {
         return;
     }
 
@@ -723,11 +723,11 @@ int32_t CGCharacterInfo::PutItemInBag(uint32_t slot) {
 
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-    if (!player || !CGGameUI::m_hasControl) {
+    if (!player || !CGGameUI::HasPlayerControl()) {
         return 0;
     }
 
-    if (slot - BANKBAG_FIRST <= BANKBAG_LAST - BANKBAG_FIRST && !CGBankInfo::m_banker) {
+    if (slot - BANKBAG_FIRST <= BANKBAG_LAST - BANKBAG_FIRST && !CGBankInfo::GetBanker()) {
         return 0;
     }
 
@@ -774,8 +774,8 @@ int32_t CGCharacterInfo::PutItemInBag(uint32_t slot) {
     }
 
     if (!cursorItem) {
-        if (CGGameUI::m_cursorItemType == UICURSOR_MERCHANT && CGMerchantInfo::m_merchant) {
-            BuyItemInBag(CGMerchantInfo::m_merchant, CGMerchantInfo::GetItem(virtualSlot), 1, bag);
+        if (CGGameUI::GetCursorType() == UICURSOR_MERCHANT && CGMerchantInfo::GetMerchant()) {
+            BuyItemInBag(CGMerchantInfo::GetMerchant(), CGMerchantInfo::GetItem(virtualSlot), 1, bag);
         }
 
         CGGameUI::ClearCursor(1, 1);
@@ -792,8 +792,8 @@ int32_t CGCharacterInfo::PutItemInBag(uint32_t slot) {
         }
     }
 
-    if (CGGameUI::m_stackSplit) {
-        player->SplitItem(cursorItem, cursorContainer, cursorSlot, bag, 0xFF, CGGameUI::m_stackSplit);
+    if (CGGameUI::GetCursorStackSplit()) {
+        player->SplitItem(cursorItem, cursorContainer, cursorSlot, bag, 0xFF, CGGameUI::GetCursorStackSplit());
     } else {
         player->AutoStoreItemInBag(cursorItem, cursorContainer, cursorSlot, bag, 0);
     }
@@ -1248,7 +1248,7 @@ static int32_t Script_CursorCanGoInSlot(lua_State* L) {
 
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-    if ((player && player->ValidateSlot(slot, CGGameUI::GetCursorItem())) || (slot == INVSLOT_AMMO && CGGameUI::m_cursorItemType == UICURSOR_AMMO)) {
+    if ((player && player->ValidateSlot(slot, CGGameUI::GetCursorItem())) || (slot == INVSLOT_AMMO && CGGameUI::GetCursorType() == UICURSOR_AMMO)) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
@@ -1529,7 +1529,7 @@ static int32_t Script_GetInventoryItemsForSlot(lua_State* L) {
         }
     }
 
-    if (!CGBankInfo::m_banker) {
+    if (!CGBankInfo::GetBanker()) {
         return 1;
     }
 

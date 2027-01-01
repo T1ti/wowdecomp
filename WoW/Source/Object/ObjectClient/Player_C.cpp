@@ -493,7 +493,7 @@ static int32_t OnUpdateInebriation(WOWGUID guid, uint32_t fieldOffset, uint32_t 
         float drunkness = player->GetDrunknessTurnValue();
 
         if (player->IsActivePlayer()) {
-            CGUnit_C* target = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGGameUI::m_lockedTarget, TYPE_UNIT, __FILE__, __LINE__));
+            CGUnit_C* target = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGGameUI::GetLockedTarget(), TYPE_UNIT, __FILE__, __LINE__));
 
             if (target && player->CanAttack(target)) {
                 FrameScript_SignalEvent(SCRIPT_EVENT_UNIT_LEVEL, "%s", "target");
@@ -705,7 +705,7 @@ static int32_t GuildIDUpdateHandler(WOWGUID guid, uint32_t fieldOffset, uint32_t
             CGChat::UpdateGuildStatus();
             CGGuildInfo::QueryPermissions();
 
-            if (CGMerchantInfo::m_merchant) {
+            if (CGMerchantInfo::GetMerchant()) {
                 FrameScript_SignalEvent(SCRIPT_EVENT_MERCHANT_UPDATE, nullptr);
             }
 
@@ -2769,7 +2769,7 @@ void CGPlayer_C::UpdateAttackPosition(const CGUnit_C* target) {
 // VERIFY: f794ab61 manual
 // OFFSET: 0x006D52D0
 void __stdcall CGPlayer_C::ClearAFK(BOOL force) {
-    if (!CGChat::m_afk || (!force && !g_autoClearAFKCVar->m_intValue)) {
+    if (!CGChat::m_afk || (!force && !g_autoClearAFKCVar->GetInt())) {
         return;
     }
 
@@ -4631,7 +4631,7 @@ void CGPlayer_C::CombatModeEnter(const WOWGUID& target, int32_t queueRanged, BOO
         return;
     }
 
-    if (!this->IsActivePlayer() || (this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_PACIFIED) || !CGGameUI::m_hasControl) {
+    if (!this->IsActivePlayer() || (this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_PACIFIED) || !CGGameUI::HasPlayerControl()) {
         return;
     }
 
@@ -4670,7 +4670,7 @@ int32_t CGPlayer_C::GetLanguageSkill(uint32_t language, uint32_t& skill) {
         return 0;
     }
 
-    int32_t languageSpell = CGSpellBook::m_languageSpells.m_data[language];
+    int32_t languageSpell = CGSpellBook::GetLanguageSpell(language);
 
     if (!languageSpell) {
         if (!(this->m_unit->unitFieldFlags2 & UNIT_FLAGS2::UNIT_FLAG2_COMPREHEND_LANGUAGES)) {
@@ -4824,7 +4824,7 @@ void CGPlayer_C::AddKnownSpell(int32_t spellID, int32_t slot, BOOL learned, int3
 // VERIFY: f0445597 auto
 // OFFSET: 0x006D71E0
 int32_t GetModalNextSpell() {
-    return s_cvAutoRangedCombat->m_intValue ? CGSpellBook::m_autoRangedSpell : 0;
+    return s_cvAutoRangedCombat->GetInt() ? CGSpellBook::m_autoRangedSpell : 0;
 }
 
 // VERIFY: 3f2316b1 manual
@@ -6105,7 +6105,7 @@ void __stdcall CGPlayer_C::TalkToGuildBanker(const WOWGUID& guid) {
 // VERIFY: 7ea073a1 manual
 // OFFSET: 0x006D2500
 void CGPlayer_C::TalkToTabardVendor(const WOWGUID& guid) {
-    if (CGTabardCreationFrame::m_vendor == guid) {
+    if (CGTabardCreationFrame::GetVendor() == guid) {
         return;
     }
 
@@ -6489,7 +6489,7 @@ void CGPlayer_C::HandleOnRightClick(CGUnit_C* unit, bool autoInteract) {
         return;
     }
 
-    if (unit->GetGUID() == CGGameUI::m_interactTarget) {
+    if (unit->GetGUID() == CGGameUI::GetInteractTarget()) {
         return;
     }
 
@@ -6816,7 +6816,7 @@ int32_t __stdcall CGPlayer_C::OnQuestGiverQuestDetails(CDataStore* msg) {
             unit->PlayEmotes(emotes);
         }
 
-        if (unit->IsA(TYPE_PLAYER) && CGQuestInfo::m_npc) {
+        if (unit->IsA(TYPE_PLAYER) && CGQuestInfo::GetQuestGiver()) {
             CDataStore response;
             response.Put(static_cast<uint32_t>(MSG_QUEST_PUSH_RESULT));
             response.Put(inform ? inform.m_guid : npc.m_guid);
@@ -7657,7 +7657,7 @@ int32_t __stdcall CGPlayer_C::OnQuestGiverQuestFailed(CDataStore* msg) {
     msg->Get(questId);
     msg->Get(s_questFailedReason);
 
-    QuestCache* quest = g_questDBCache.GetRecord(questId, CGQuestInfo::m_npc, QuestFailedCallback, nullptr, false);
+    QuestCache* quest = g_questDBCache.GetRecord(questId, CGQuestInfo::GetQuestGiver(), QuestFailedCallback, nullptr, false);
 
     if (quest) {
         switch (s_questFailedReason) {
@@ -7762,7 +7762,7 @@ static void QuestCompleteCallback(int32_t id, const WOWGUID& guid, void* param, 
         }
     }
 
-    int32_t chosen = CGQuestInfo::m_lastChosenItem;
+    int32_t chosen = CGQuestInfo::GetLastChosenItem();
 
     if (chosen) {
         if (g_itemDBCache.GetRecord(chosen, player, QuestRewardItemCallback, nullptr, false)) {
@@ -7774,7 +7774,7 @@ static void QuestCompleteCallback(int32_t id, const WOWGUID& guid, void* param, 
             }
         }
 
-        CGQuestInfo::m_lastChosenItem = 0;
+        CGQuestInfo::ClearLastChosenItem();
     }
 
     CGQuestInfo::QuestGiverFinished(quest->m_nextQuestId != 0, id, 0);
@@ -8237,7 +8237,7 @@ void CGPlayer_C::MeleeModeEnter(const WOWGUID& target) {
         return;
     }
 
-    if (!CGGameUI::m_hasControl || (this->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_DISABLE_ATTACKS)) {
+    if (!CGGameUI::HasPlayerControl() || (this->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_DISABLE_ATTACKS)) {
         return;
     }
 
@@ -8312,13 +8312,13 @@ int32_t CGPlayer_C::AutoCombatModeEventHandler(const void* data, void* param) {
         return 1;
     }
 
-    CGUnit_C* target = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGGameUI::m_lockedTarget, TYPE_UNIT, __FILE__, __LINE__));
+    CGUnit_C* target = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGGameUI::GetLockedTarget(), TYPE_UNIT, __FILE__, __LINE__));
 
     if (!target) {
         return 1;
     }
 
-    if (!s_cvAutoRangedCombat->m_intValue || !CGSpellBook::m_autoRangedSpell) {
+    if (!s_cvAutoRangedCombat->GetInt() || !CGSpellBook::m_autoRangedSpell) {
         Spell_C_SetAutoRangedCombatSpell(0);
         return 1;
     }
@@ -8987,7 +8987,7 @@ int32_t Packet_Group_9(void* param, NETMESSAGE msgId, uint32_t time, CDataStore*
             uint32_t cinematic;
             msg->Get(cinematic);
 
-            if (ClientServices::Connection()->m_inGame) {
+            if (ClientServices::Connection()->IsInGame()) {
                 CGGameUI::StartCinematic(cinematic);
             } else {
                 s_pendingMovie = cinematic;
@@ -9082,7 +9082,7 @@ int32_t Packet_Group_9(void* param, NETMESSAGE msgId, uint32_t time, CDataStore*
                 CGGameUI::UnlockItem(item2);
             }
 
-            if (CGLootInfo::m_lootObj && player && player->m_autoLoot) {
+            if (CGLootInfo::GetObject() && player && player->m_autoLoot) {
                 FrameScript_SignalEvent(SCRIPT_EVENT_LOOT_OPENED, "%d", 1);
             }
 
@@ -9680,14 +9680,14 @@ int32_t Packet_Group_9(void* param, NETMESSAGE msgId, uint32_t time, CDataStore*
             const char* text;
 
             if (result == PVP_REPORT_AFK_SYSTEM_ENABLED) {
-                if (g_enablePVPNotifyAFKCVar->m_intValue) {
+                if (g_enablePVPNotifyAFKCVar->GetInt()) {
                     return 1;
                 }
 
                 g_enablePVPNotifyAFKCVar->Set(1, true, false, false, true);
                 text = FrameScript_GetText("PVP_REPORT_AFK_SYSTEM_ENABLED", -1, GENDER_NOT_APPLICABLE);
             } else {
-                if (result != PVP_REPORT_AFK_SYSTEM_DISABLED || !g_enablePVPNotifyAFKCVar->m_intValue) {
+                if (result != PVP_REPORT_AFK_SYSTEM_DISABLED || !g_enablePVPNotifyAFKCVar->GetInt()) {
                     return 1;
                 }
 
@@ -10105,7 +10105,7 @@ void CGPlayer_C::AutoEquipCursorItem(BOOL ignoreBind) {
         return;
     }
 
-    if (CGGameUI::m_cursorItemType == UICURSOR_AMMO) {
+    if (CGGameUI::GetCursorType() == UICURSOR_AMMO) {
         int32_t ammo = CGGameUI::GetCursorVirtualItem();
 
         if (ammo) {
@@ -11497,7 +11497,7 @@ int32_t Packet_SMSG_GROUP_LIST(void* param, NETMESSAGE msgId, uint32_t time, CDa
     uint32_t raidDifficulty = CGGameUI::GetCurrentRaidDifficulty();
     uint8_t oldRoles = CGPartyInfo::m_playerRole;
     uint32_t oldCount = 0;
-    WOWGUID oldLeader = CGPartyInfo::m_leader;
+    WOWGUID oldLeader = CGPartyInfo::GetLeader();
     CGPartyMemberState oldStates[CGPartyInfo::MAX_PARTY_MEMBERS];
     PartyReadyCheckInfo oldReadyChecks[CGPartyInfo::MAX_PARTY_MEMBERS];
 
@@ -11889,7 +11889,7 @@ int32_t Packet_SMSG_GUILD_EVENT(void* param, NETMESSAGE msgId, uint32_t time, CD
             msg->Get(guid.m_guid);
             CGAutoCompleteName::AddFlags(guid, AUTOCOMPLETE_FLAG_ONLINE, 0, strings[0]);
 
-            if (!g_guildMemberNotifyCVar->m_intValue || !SStrCmp(ClientServices::GetCharacterName(), strings[0], STORM_MAX_STR) || FriendList::s_friendList->IsFriend(guid)) {
+            if (!g_guildMemberNotifyCVar->GetInt() || !SStrCmp(ClientServices::GetCharacterName(), strings[0], STORM_MAX_STR) || FriendList::s_friendList->IsFriend(guid)) {
                 return 1;
             }
 
@@ -11900,7 +11900,7 @@ int32_t Packet_SMSG_GUILD_EVENT(void* param, NETMESSAGE msgId, uint32_t time, CD
             msg->Get(guid.m_guid);
             CGAutoCompleteName::RemoveFlags(guid, AUTOCOMPLETE_FLAG_ONLINE);
 
-            if (!g_guildMemberNotifyCVar->m_intValue || !SStrCmp(ClientServices::GetCharacterName(), strings[0], STORM_MAX_STR) || FriendList::s_friendList->IsFriend(guid)) {
+            if (!g_guildMemberNotifyCVar->GetInt() || !SStrCmp(ClientServices::GetCharacterName(), strings[0], STORM_MAX_STR) || FriendList::s_friendList->IsFriend(guid)) {
                 return 1;
             }
 
@@ -12001,7 +12001,7 @@ int32_t OnUpdateShapeshiftForm(WOWGUID guid, uint32_t offset, uint32_t count, co
             SpellShapeshiftFormRec* form = g_spellShapeshiftFormDB.GetRecord(unit->GetShapeshiftForm());
 
             if (form && !(form->m_flags & SPELL_SHAPESHIFT_FORM_FLAG_CAN_INTERACT)) {
-                CGGameUI::ClearInteractTarget(CGGameUI::m_interactTarget, 0);
+                CGGameUI::ClearInteractTarget(CGGameUI::GetInteractTarget(), 0);
             }
 
             if (!CGMinimapFrame::s_trackingSpell && !CGMinimapFrame::s_trackingInfo) {
@@ -12025,7 +12025,7 @@ int32_t OnUpdateShapeshiftForm(WOWGUID guid, uint32_t offset, uint32_t count, co
 
                 if (unit->IsActiveMover() || unit->IsActivePlayer()) {
                     static CVar* s_listenerAtCharacter = CVar::Lookup("Sound_ListenerAtCharacter");
-                    int32_t listenerAtCharacter = s_listenerAtCharacter->m_intValue;
+                    int32_t listenerAtCharacter = s_listenerAtCharacter->GetInt();
                     SE2SoundKitProperties properties;
                     properties.ResetToDefaults();
                     properties.m_volumeScale = listenerAtCharacter ? 0.65f : 1.0f;
@@ -12551,7 +12551,7 @@ void CGPlayer_C::OnDeath() {
 
     this->UpdateRepopTimer();
     CGGameUI::Target(WOWGUID());
-    CGGameUI::ClearInteractTarget(CGGameUI::m_interactTarget, 0);
+    CGGameUI::ClearInteractTarget(CGGameUI::GetInteractTarget(), 0);
     CGGameUI::CloseLoot(true, false, false);
     Spell_C_CancelPlayerSpells();
 
@@ -13811,7 +13811,7 @@ void __stdcall CGPlayer_C::ReadItemResult(NETMESSAGE msgId, CDataStore* msg) {
         uint32_t delay;
         msg->Get(delay);
         FrameScript_SignalEvent(SCRIPT_EVENT_ITEM_TEXT_TRANSLATION, "%f", delay * 0.001);
-    } else if (guid == CGItemText::m_itemGUID) {
+    } else if (guid == CGItemText::GetItem()) {
         FrameScript_SignalEvent(SCRIPT_EVENT_ITEM_TEXT_CLOSED, nullptr);
     }
 }
@@ -14257,7 +14257,7 @@ void CGPlayer_C::FillPartyMemberState(CGPartyMemberState* state) {
     if (this->GetTransportGUID()) {
         state->m_zoneID = 0;
     } else {
-        state->m_zoneID = CGGameUI::m_areaID;
+        state->m_zoneID = CGGameUI::GetCurrentAreaID();
         C3Vector position = this->GetPosition();
         state->m_posX = static_cast<int16_t>(position.x);
         state->m_posY = static_cast<int16_t>(position.y);
@@ -14580,8 +14580,8 @@ int32_t Packet_SMSG_VOICE_PARENTAL_CONTROLS(void* param, NETMESSAGE msgId, uint3
         return 1;
     }
 
-    int32_t oldVoiceChat = s_cvarEnableVoiceChat->m_intValue;
-    int32_t oldMicrophone = s_cvarEnableMicrophone->m_intValue;
+    int32_t oldVoiceChat = s_cvarEnableVoiceChat->GetInt();
+    int32_t oldMicrophone = s_cvarEnableMicrophone->GetInt();
     char text[10];
     SStrPrintf(text, sizeof(text), "%i", voiceChat);
     s_cvarEnableVoiceChat->Set(text, true, false, false, true);

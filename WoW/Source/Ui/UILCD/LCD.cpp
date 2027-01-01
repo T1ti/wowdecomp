@@ -724,7 +724,7 @@ void CGLCD::UpdateMapPositions() {
     }
 
     CGBattlefieldInfo::RequestPlayerPositions();
-    uint32_t numLandmarks = CGWorldMap::m_numLandmarks;
+    uint32_t numLandmarks = CGWorldMap::GetNumLandmarks();
 
     for (POIIcon* icon = CGLCD::m_POIIcons.Head(); icon; icon = CGLCD::m_POIIcons.Next(icon)) {
         uint8_t visible = 0;
@@ -732,13 +732,13 @@ void CGLCD::UpdateMapPositions() {
         for (uint32_t i = 0; i < numLandmarks; i++) {
             WorldMapLandmarkInfo* landmark = &CGWorldMap::m_landmarks.m_data[i];
 
-            if (i >= CGWorldMap::m_numLandmarks || !landmark || landmark->id != icon->m_id) {
+            if (i >= CGWorldMap::GetNumLandmarks() || !landmark || landmark->id != icon->m_id) {
                 continue;
             }
 
             AreaPOIRec* rec = g_areaPOIDB.GetRecord(landmark->id);
 
-            if ((landmark->isGossip || CGWorldMap::m_currentZone == WORLDMAP_ZONE_NONE) && rec->m_flags < 0) {
+            if ((landmark->isGossip || CGWorldMap::GetCurrentZone() == WORLDMAP_ZONE_NONE) && rec->m_flags < 0) {
                 uint32_t iconIndex = 0;
 
                 if (rec->m_worldStateID) {

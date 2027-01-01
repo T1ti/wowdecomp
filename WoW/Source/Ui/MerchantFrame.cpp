@@ -93,7 +93,7 @@ void CGMerchantInfo::CloseMerchant() {
     CGMerchantInfo::m_numMerchantItems = 0;
     FrameScript_SignalEvent(SCRIPT_EVENT_MERCHANT_CLOSED, nullptr);
 
-    if (CGGameUI::m_cursorItemType == UICURSOR_MERCHANT && CGGameUI::GetCursorVirtualItem()) {
+    if (CGGameUI::GetCursorType() == UICURSOR_MERCHANT && CGGameUI::GetCursorVirtualItem()) {
         CGGameUI::ClearCursor(1, 1);
     }
 
@@ -669,8 +669,8 @@ static int32_t Script_PickupMerchantItem(lua_State* L) {
     if (cursorItem) {
         CGItem_C* item = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(cursorItem, TYPE_ITEM, __FILE__, __LINE__));
 
-        if (!item || !CGGameUI::m_stackSplit || item->GetStackCount() == CGGameUI::m_stackSplit) {
-            CGPlayer_C::SellItem(CGMerchantInfo::m_merchant, cursorItem, CGGameUI::m_stackSplit);
+        if (!item || !CGGameUI::GetCursorStackSplit() || item->GetStackCount() == CGGameUI::GetCursorStackSplit()) {
+            CGPlayer_C::SellItem(CGMerchantInfo::m_merchant, cursorItem, CGGameUI::GetCursorStackSplit());
             CGGameUI::ClearCursor(0, 1);
         }
 

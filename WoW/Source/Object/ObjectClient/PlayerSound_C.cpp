@@ -68,7 +68,7 @@ void CGPlayer_C::PlayUnitSound(UNITSOUNDTYPE soundType, BOOL force) {
     C3Vector position = this->GetPosition();
     position.z += 2.0f;
     static CVar* s_listenerAtCharacter = CVar::Lookup("Sound_ListenerAtCharacter");
-    int32_t listenerAtCharacter = s_listenerAtCharacter->m_intValue;
+    int32_t listenerAtCharacter = s_listenerAtCharacter->GetInt();
     SE2SoundKitProperties properties;
     const C3Vector* soundPosition;
 
@@ -111,7 +111,7 @@ void CGPlayer_C::PlayFoleySound() {
     static CVar* s_enableForSelf = CVar::Lookup("Sound_EnableArmorFoleySoundForSelf");
     static CVar* s_enableForOthers = CVar::Lookup("Sound_EnableArmorFoleySoundForOthers");
 
-    if ((this->IsActivePlayer() && s_enableForSelf && s_enableForSelf->m_intValue) || (!this->IsActivePlayer() && s_enableForOthers && s_enableForOthers->m_intValue)) {
+    if ((this->IsActivePlayer() && s_enableForSelf && s_enableForSelf->GetInt()) || (!this->IsActivePlayer() && s_enableForOthers && s_enableForOthers->GetInt())) {
         VisibleItem_C* chest = const_cast<VisibleItem_C*>(this->GetVisibleItem(4));
 
         if (chest) {

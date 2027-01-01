@@ -932,7 +932,7 @@ void CGChat::ProcessThrottledChat() {
 // VERIFY: 5c701e3f manual
 // OFFSET: 0x00509A50
 bool ProfanityFilter(char* text, bool cache, bool force) {
-    if (!force && !g_profanityFilterCVar->m_intValue) {
+    if (!force && !g_profanityFilterCVar->GetInt()) {
         return false;
     }
 
@@ -1295,7 +1295,7 @@ void CGChat::AddChatMessage(const char* text, int32_t type, const char* senderNa
 
     bool filterProfanity = false;
 
-    if (g_profanityFilterCVar->m_intValue) {
+    if (g_profanityFilterCVar->GetInt()) {
         for (uint32_t i = 0; i < sizeof(s_profanityFilterTypes) / sizeof(s_profanityFilterTypes[0]); i++) {
             if (type == s_profanityFilterTypes[i]) {
                 filterProfanity = true;
@@ -1304,7 +1304,7 @@ void CGChat::AddChatMessage(const char* text, int32_t type, const char* senderNa
         }
     }
 
-    if (type != CHAT_MSG_FILTERED && (!flags || (SStrCmp(flags, "GM", STORM_MAX_STR) && SStrCmp(flags, "DEV", STORM_MAX_STR))) && (!player || !(player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_GM)) && g_spamFilterCVar->m_intValue && type && SpamFilter(translated, false)) {
+    if (type != CHAT_MSG_FILTERED && (!flags || (SStrCmp(flags, "GM", STORM_MAX_STR) && SStrCmp(flags, "DEV", STORM_MAX_STR))) && (!player || !(player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_GM)) && g_spamFilterCVar->GetInt() && type && SpamFilter(translated, false)) {
         if (type == CHAT_MSG_WHISPER && senderGuid) {
             CDataStore msg;
             msg.Put(static_cast<uint32_t>(CMSG_CHAT_REPORT_FILTERED));
@@ -1777,7 +1777,7 @@ bool ChatParserParseText(const char* text, char* buffer, uint32_t size) {
                 case 'T':
                 case 'n':
                 case 't': {
-                    WOWGUID target = CGGameUI::m_lockedTarget;
+                    WOWGUID target = CGGameUI::GetLockedTarget();
                     const char* name = nullptr;
 
                     if (target) {
@@ -2281,7 +2281,7 @@ int32_t CGChat::OnZoneUnderAttack(void* param, NETMESSAGE msgId, uint32_t time, 
 
         ChatChannelsRec* rec = g_chatChannelsDB.GetRecord(channel->zoneChannelID);
 
-        if (rec && (rec->m_flags & CHAT_CHANNEL_FLAG_ZONE_ATTACK_ALERTS) && (!(rec->m_flags & CHAT_CHANNEL_FLAG_ZONE_BASED) || areaId == CGGameUI::m_areaID)) {
+        if (rec && (rec->m_flags & CHAT_CHANNEL_FLAG_ZONE_ATTACK_ALERTS) && (!(rec->m_flags & CHAT_CHANNEL_FLAG_ZONE_BASED) || areaId == CGGameUI::GetCurrentAreaID())) {
             CGChat::AddChatMessage(text, CHAT_MSG_CHANNEL, nullptr, 0, channel->name, nullptr, nullptr, WOWGUID(), 0, WOWGUID(), 0, false, nullptr);
         }
     }
@@ -2323,7 +2323,7 @@ int32_t CGChat::OnDefenseMessage(void* param, NETMESSAGE msgId, uint32_t time, C
 
         ChatChannelsRec* rec = g_chatChannelsDB.GetRecord(channel->zoneChannelID);
 
-        if (rec && (rec->m_flags & CHAT_CHANNEL_FLAG_ZONE_ATTACK_ALERTS) && (!(rec->m_flags & CHAT_CHANNEL_FLAG_ZONE_BASED) || areaId == CGGameUI::m_areaID)) {
+        if (rec && (rec->m_flags & CHAT_CHANNEL_FLAG_ZONE_ATTACK_ALERTS) && (!(rec->m_flags & CHAT_CHANNEL_FLAG_ZONE_BASED) || areaId == CGGameUI::GetCurrentAreaID())) {
             CGChat::AddChatMessage(text, CHAT_MSG_CHANNEL, nullptr, 0, channel->name, nullptr, nullptr, WOWGUID(), 0, WOWGUID(), 0, false, nullptr);
         }
     }
@@ -3646,14 +3646,14 @@ uint32_t BuildPartyDisplayList() {
 
     s_pendingUsers.Clear();
 
-    if (!CGPartyInfo::m_members[0]) {
+    if (!CGPartyInfo::GetMember(0)) {
         return 0;
     }
 
     s_pendingUsers.SetCount(CGPartyInfo::GetNumPartyMembers() + 1);
     PENDINGUSERLIST* self = s_pendingUsers.m_data;
     WOWGUID guid = player->GetGUID();
-    UpdateVoiceMemberFlags(self, guid == CGPartyInfo::m_leader ? CGChat::CHANNEL_MEMBER_FLAGS::OWNER | CGChat::CHANNEL_MEMBER_FLAGS::VOICE : CGChat::CHANNEL_MEMBER_FLAGS::VOICE, guid, 2, "");
+    UpdateVoiceMemberFlags(self, guid == CGPartyInfo::GetLeader() ? CGChat::CHANNEL_MEMBER_FLAGS::OWNER | CGChat::CHANNEL_MEMBER_FLAGS::VOICE : CGChat::CHANNEL_MEMBER_FLAGS::VOICE, guid, 2, "");
     s_activeDisplayChannelFlags = self->flags;
     uint32_t count = 1;
 
@@ -3662,7 +3662,7 @@ uint32_t BuildPartyDisplayList() {
             continue;
         }
 
-        uint8_t flags = GetPartyMemberGUID(i) == CGPartyInfo::m_leader ? 5 : 4;
+        uint8_t flags = GetPartyMemberGUID(i) == CGPartyInfo::GetLeader() ? 5 : 4;
         UpdateVoiceMemberFlags(&s_pendingUsers.m_data[count], flags, GetPartyMemberGUID(i), 2, "");
         count++;
     }
@@ -3730,11 +3730,11 @@ void RebuildDisplayChannelList(int32_t signal) {
 
     if (CGRaidInfo::m_numMembers && CGRaidInfo::IsPVPRaid()) {
         battleground = 1;
-        party = ComSatClient_HasSession(COMSATDATA::SESSION_TYPE::PARTY, "") || CGPartyInfo::m_members[0];
+        party = ComSatClient_HasSession(COMSATDATA::SESSION_TYPE::PARTY, "") || CGPartyInfo::GetMember(0);
         raid = ComSatClient_HasSession(COMSATDATA::SESSION_TYPE::RAID, "");
     } else {
         battleground = 0;
-        party = CGPartyInfo::m_members[0].m_guid != 0;
+        party = CGPartyInfo::GetMember(0).m_guid != 0;
         raid = CGRaidInfo::m_numMembers != 0;
     }
 
@@ -4325,8 +4325,8 @@ bool InternalJoinChannel(const char* channelName, const char* password, uint32_t
 
     char name[256];
     SStrCopy(name, channelName, sizeof(name));
-    const char* zoneText = CGGameUI::m_zoneText;
-    AreaTableRec* area = g_areaTableDB.GetRecord(CGGameUI::m_areaID);
+    const char* zoneText = CGGameUI::GetZoneText();
+    AreaTableRec* area = g_areaTableDB.GetRecord(CGGameUI::GetCurrentAreaID());
 
     for (int32_t i = 0; i < g_chatChannelsDB.GetNumRecords(); i++) {
         ChatChannelsRec* rec = g_chatChannelsDB.GetRecordByIndex(i);
@@ -4414,11 +4414,11 @@ void CGChat::ZoneUpdate() {
         return;
     }
 
-    if (CGGameUI::m_zoneText && *CGGameUI::m_zoneText) {
-        CGChat::m_areaID = CGGameUI::m_areaID;
+    if (CGGameUI::GetZoneText() && *CGGameUI::GetZoneText()) {
+        CGChat::m_areaID = CGGameUI::GetCurrentAreaID();
 
         if (!CGChat::m_registered) {
-            if (!g_areaTableDB.GetRecord(CGGameUI::m_areaID)) {
+            if (!g_areaTableDB.GetRecord(CGGameUI::GetCurrentAreaID())) {
                 return;
             }
 
@@ -4917,9 +4917,9 @@ int32_t InternalLeaveChannel(const char* channelName, bool clearRecruitment, boo
     const char* zoneChannelName = nullptr;
     char name[256];
     SStrCopy(name, channelString, sizeof(name));
-    const char* zoneText = CGGameUI::m_zoneText;
+    const char* zoneText = CGGameUI::GetZoneText();
     int32_t zoneChannelID = 0;
-    AreaTableRec* area = g_areaTableDB.GetRecord(CGGameUI::m_areaID);
+    AreaTableRec* area = g_areaTableDB.GetRecord(CGGameUI::GetCurrentAreaID());
 
     for (int32_t i = 0; i < g_chatChannelsDB.GetNumRecords(); i++) {
         ChatChannelsRec* rec = g_chatChannelsDB.GetRecordByIndex(i);
@@ -5133,7 +5133,7 @@ void ChatWindowInfo::Reset() {
 // VERIFY: 69e7a8fd manual
 // OFFSET: 0x00505F50
 void CGChat::JoiningParty(bool raid, int32_t pvp) {
-    bool voiceEnabled = s_cvarEnableVoiceChat && s_cvarEnableVoiceChat->m_intValue;
+    bool voiceEnabled = s_cvarEnableVoiceChat && s_cvarEnableVoiceChat->GetInt();
     int32_t disabled = ComSatClient_IsComsatDisabledByClient();
 
     if (!CGChat::m_voiceChatSystemStatus || !voiceEnabled || disabled) {
@@ -5141,11 +5141,11 @@ void CGChat::JoiningParty(bool raid, int32_t pvp) {
     }
 
     if (pvp) {
-        if (g_autojoinBGVoiceCVar->m_intValue && ComSatClient_GetCurrentSessionType() == COMSATDATA::SESSION_TYPE::NONE) {
+        if (g_autojoinBGVoiceCVar->GetInt() && ComSatClient_GetCurrentSessionType() == COMSATDATA::SESSION_TYPE::NONE) {
             CGChat::SetActiveVoiceSession("", COMSATDATA::SESSION_TYPE::BATTLEGROUND, -1);
             RebuildDisplayChannelList(0);
         }
-    } else if (g_autojoinPartyVoiceCVar->m_intValue && ComSatClient_GetCurrentSessionType() == COMSATDATA::SESSION_TYPE::NONE) {
+    } else if (g_autojoinPartyVoiceCVar->GetInt() && ComSatClient_GetCurrentSessionType() == COMSATDATA::SESSION_TYPE::NONE) {
         CGChat::SetActiveVoiceSession("", raid ? COMSATDATA::SESSION_TYPE::RAID : COMSATDATA::SESSION_TYPE::PARTY, -1);
         RebuildDisplayChannelList(0);
     }
@@ -5721,7 +5721,7 @@ static void LogTradeSkillCreateCallback(int32_t id, const WOWGUID& guid, void* p
 // VERIFY: 16533f83 auto
 // OFFSET: 0x004FBAB0
 BOOL CGChat::IsVoiceChatEnabled() {
-    BOOL enabled = s_cvarEnableVoiceChat && s_cvarEnableVoiceChat->m_intValue;
+    BOOL enabled = s_cvarEnableVoiceChat && s_cvarEnableVoiceChat->GetInt();
     int32_t disabled = ComSatClient_IsComsatDisabledByClient();
     return CGChat::m_voiceChatSystemStatus && enabled && !disabled;
 }
@@ -5844,7 +5844,7 @@ int32_t CGChat::OnVoiceStatusChanged(void* param, NETMESSAGE msgId, uint32_t tim
         static CVar* s_enableMicrophone = CVar::Lookup("EnableMicrophone");
         static CVar* s_enableVoiceChat = CVar::Lookup("EnableVoiceChat");
 
-        if (s_enableVoiceChat && s_enableVoiceChat->m_intValue && s_enableMicrophone && s_enableMicrophone->m_intValue && !ComSatClient_IsComsatDisabledByClient()) {
+        if (s_enableVoiceChat && s_enableVoiceChat->GetInt() && s_enableMicrophone && s_enableMicrophone->GetInt() && !ComSatClient_IsComsatDisabledByClient()) {
             SI2::VoiceChat_StartCapture();
         }
 
@@ -5871,7 +5871,7 @@ int32_t CGChat::OnVoiceStatusChanged(void* param, NETMESSAGE msgId, uint32_t tim
 // VERIFY: 8a5c30c2 manual
 // OFFSET: 0x00500D80
 void CGChat::SilencePartyMember(bool silence, const char* name) {
-    if (!CGRaidInfo::m_numMembers && !CGPartyInfo::m_members[0]) {
+    if (!CGRaidInfo::m_numMembers && !CGPartyInfo::GetMember(0)) {
         return;
     }
 
@@ -5894,7 +5894,7 @@ void CGChat::SilencePartyMember(bool silence, const char* name) {
         if (!CGRaidInfo::IsPlayerRaidOfficer(self)) {
             return;
         }
-    } else if (CGPartyInfo::m_leader != player->GetGUID()) {
+    } else if (CGPartyInfo::GetLeader() != player->GetGUID()) {
         return;
     }
 
@@ -6417,7 +6417,7 @@ static int32_t Script_SendChatMessage(lua_State* L) {
             return 0;
         }
 
-        if (CGPartyInfo::m_leader.m_guid == player->GetGUID().m_guid) {
+        if (CGPartyInfo::GetLeader().m_guid == player->GetGUID().m_guid) {
             type = CHAT_MSG_PARTY_LEADER;
         }
     } else if (type == CHAT_MSG_RAID_WARNING) {
@@ -6441,10 +6441,10 @@ static int32_t Script_SendChatMessage(lua_State* L) {
         }
 
         if (type == CHAT_MSG_RAID) {
-            if (CGPartyInfo::m_leader.m_guid == player->GetGUID().m_guid) {
+            if (CGPartyInfo::GetLeader().m_guid == player->GetGUID().m_guid) {
                 type = CHAT_MSG_RAID_LEADER;
             }
-        } else if (CGPartyInfo::m_leader.m_guid == player->GetGUID().m_guid) {
+        } else if (CGPartyInfo::GetLeader().m_guid == player->GetGUID().m_guid) {
             type = CHAT_MSG_BATTLEGROUND_LEADER;
         }
     } else if (type == CHAT_MSG_CHANNEL) {
@@ -7206,7 +7206,7 @@ static int32_t Script_SendAddonMessage(lua_State* L) {
         }
     }
 
-    if (type == CHAT_MSG_PARTY && !CGPartyInfo::m_members[0]) {
+    if (type == CHAT_MSG_PARTY && !CGPartyInfo::GetMember(0)) {
         return 0;
     }
 
@@ -7407,7 +7407,7 @@ static int32_t Script_IsVoiceChatAllowed(lua_State* L) {
 // VERIFY: b67ad7f0 auto
 // OFFSET: 0x004FCBF0
 static int32_t Script_IsVoiceChatEnabled(lua_State* L) {
-    BOOL enabled = s_cvarEnableVoiceChat && s_cvarEnableVoiceChat->m_intValue;
+    BOOL enabled = s_cvarEnableVoiceChat && s_cvarEnableVoiceChat->GetInt();
     int32_t disabledByClient = ComSatClient_IsComsatDisabledByClient();
 
     if (CGChat::m_voiceChatSystemStatus && enabled && !disabledByClient) {
@@ -8065,7 +8065,7 @@ static int32_t Script_RemoveChatWindowChannel(lua_State* L) {
         return 0;
     }
 
-    const char* zoneText = CGGameUI::m_zoneText;
+    const char* zoneText = CGGameUI::GetZoneText();
 
     for (int32_t i = 0; i < g_chatChannelsDB.GetNumRecords(); i++) {
         ChatChannelsRec* rec = g_chatChannelsDB.GetRecordByIndex(i);
@@ -8095,7 +8095,7 @@ static int32_t Script_RemoveChatWindowChannel(lua_State* L) {
 static int32_t Script_EnumerateServerChannels(lua_State* L) {
     int32_t count = g_chatChannelsDB.GetNumRecords();
     lua_checkstack(L, count);
-    AreaTableRec* area = g_areaTableDB.GetRecord(CGGameUI::m_areaID);
+    AreaTableRec* area = g_areaTableDB.GetRecord(CGGameUI::GetCurrentAreaID());
 
     if (!area) {
         return 0;
@@ -8271,7 +8271,7 @@ static int32_t Script_DoEmote(lua_State* L) {
         }
     }
 
-    WOWGUID target = CGGameUI::m_lockedTarget;
+    WOWGUID target = CGGameUI::GetLockedTarget();
     const char* token = lua_tolstring(L, 2, nullptr);
 
     if (token && *token && *token != '%') {
@@ -8438,7 +8438,7 @@ static int32_t Script_AddChatWindowChannel(lua_State* L) {
     const char* channel = lua_tolstring(L, 2, nullptr);
     const char* zoneChannel = nullptr;
     int32_t channelId = 0;
-    const char* zoneText = CGGameUI::m_zoneText;
+    const char* zoneText = CGGameUI::GetZoneText();
 
     for (int32_t i = 0; i < g_chatChannelsDB.GetNumRecords(); i++) {
         ChatChannelsRec* rec = g_chatChannelsDB.GetRecordByIndex(i);

@@ -205,9 +205,9 @@ bool CCharacterComponent::Initialize() {
     CCharacterComponent::g_componentThreadVar = CVar::Register("componentThread", "Multi thread character component processing", CVAR_FLAGS::CVAR_ARCHIVE, "1", &ComponentVarHandler, 0, false, nullptr, false);
     CCharacterComponent::g_componentCompressVar = CVar::Register("componentCompress", "Character component texture compression", CVAR_FLAGS::CVAR_ARCHIVE, "1", &ComponentVarHandler, 0, false, nullptr, false);
 
-    uint32_t mipLevels = CCharacterComponent::g_componentTextureLevelVar->m_intValue;
-    int32_t useThread = CCharacterComponent::g_componentThreadVar->m_intValue;
-    int32_t useCompression = CCharacterComponent::g_componentCompressVar->m_intValue;
+    uint32_t mipLevels = CCharacterComponent::g_componentTextureLevelVar->GetInt();
+    int32_t useThread = CCharacterComponent::g_componentThreadVar->GetInt();
+    int32_t useCompression = CCharacterComponent::g_componentCompressVar->GetInt();
 
     if (OsGetNumberOfProcessors() < 2) {
         useThread = 0;

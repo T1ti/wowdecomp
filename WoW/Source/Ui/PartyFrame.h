@@ -150,6 +150,11 @@ struct PartyReadyCheckInfo {
 
 class CGPartyInfo {
     public:
+    // INLINED
+    static const WOWGUID& GetLeader() { return CGPartyInfo::m_leader; }
+    static WOWGUID GetMember(uint32_t index) { return CGPartyInfo::m_members[index]; }
+    static LOOT_METHOD GetLootMethod() { return CGPartyInfo::m_lootMethod; }
+    static WOWGUID GetMasterLooter() { return CGPartyInfo::m_lootMaster; }
     // Party member slots, excluding the active player (FrameXML MAX_PARTY_MEMBERS).
     static const int32_t MAX_PARTY_MEMBERS = 4;
 

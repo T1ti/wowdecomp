@@ -127,7 +127,7 @@ void SoundCache::Initialize() {
     CVar* cvar = CVar::Register("SoundMemoryCache", "sound cache memory size (MB)", CVAR_FLAGS::CVAR_LATCH, "4", nullptr, 7, false, nullptr, false);
 
     if (cvar) {
-        this->m_maxBytes = cvar->m_intValue << 20;
+        this->m_maxBytes = cvar->GetInt() << 20;
     }
 }
 

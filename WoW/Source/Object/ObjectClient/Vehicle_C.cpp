@@ -777,7 +777,7 @@ void CVehicle_C::RemoveAllPassengersLocally() {
     while (passenger) {
         CPassenger* next = this->m_passengers.Next(passenger);
 
-        if (camera->m_targetGUID == *passenger->m_ownerGuid) {
+        if (camera->GetTarget() == *passenger->m_ownerGuid) {
             camera->MakeRelativeTo(WOWGUID{ 0 });
         }
 
