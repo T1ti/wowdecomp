@@ -33,7 +33,7 @@ GameFiles::~GameFiles() {
 }
 
 bool GameFiles::OpenArchives(const std::filesystem::path& gameData, const std::string& locale, const std::string& patchName) {
-    // The numbered patches of both directories, by path, last first; then the two others (PatchFiles.cpp)
+    // The numbered patches of both directories, by path, last first; then the two others (PatchFiles.h)
     std::vector<std::string> numbered;
     std::error_code error;
     std::string prefixes[2] = { "patch-", locale + "\\patch-" + locale + "-" };

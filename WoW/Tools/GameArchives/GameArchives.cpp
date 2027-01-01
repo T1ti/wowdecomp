@@ -71,7 +71,7 @@ static int32_t ComparePathsDescending(const void* a, const void* b, void* contex
     return -SStrCmpI(*static_cast<char* const*>(a), *static_cast<char* const*>(b), STORM_MAX_STR);
 }
 
-// As PatchFiles (WoW/Source/WowServices/PatchFiles.cpp) for an installation without a retail install path: the
+// As PatchFiles (WoW/Source/WowServices/PatchFiles.h) for an installation without a retail install path: the
 // numbered patches sorted by name, then the unnumbered ones. The first one is the highest.
 static void FindPatchArchives(const char* locale, TSGrowableArray<char*>& paths) {
     char data[260];

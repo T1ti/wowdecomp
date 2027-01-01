@@ -4,7 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <windows.h>
-#include "WoW/Source/Net/NetClient/NetClient.h"
+#include "WoW/Source/Net/NetClient.h"
 #include "WoW/Source/Object/WGUID.h"
 #include "WoW/Source/WowServices/LoginResponse.h"
 #include "WoW/Source/WowServices/RealmConnection.h"

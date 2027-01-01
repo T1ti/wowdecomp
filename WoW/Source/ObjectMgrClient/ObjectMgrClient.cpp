@@ -11,7 +11,7 @@
 #include "WoW/Source/Console/IConsole.h"
 #include "Engine/Source/Os/TimeManager.h"
 #include "Engine/Source/Storm/H/storm.h"
-#include "WoW/Source/Net/NetClient/NetClient.h"
+#include "WoW/Source/Net/NetClient.h"
 #include "WoW/Source/Object/Container.h"
 #include "WoW/Source/Object/Corpse.h"
 #include "WoW/Source/Object/DynamicObject.h"

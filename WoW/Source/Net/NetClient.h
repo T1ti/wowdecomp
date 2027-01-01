@@ -1,5 +1,5 @@
-#ifndef WOW_SOURCE_NET_NETCLIENT_NETCLIENT_H
-#define WOW_SOURCE_NET_NETCLIENT_NETCLIENT_H
+#ifndef WOW_SOURCE_NET_NETCLIENT_H
+#define WOW_SOURCE_NET_NETCLIENT_H
 
 #include <cstddef>
 #include <cstdint>

@@ -2,7 +2,7 @@
 #define WOW_TOOLS_GAMEARCHIVES_GAMEARCHIVES_H
 
 // The archives of the game's Data directory, opened with the client's names, order and priorities (s_archives in
-// WoW/Source/Client.cpp, WoW/Source/WowServices/PatchFiles.cpp), but for the alternate and streaming ones.
+// WoW/Source/Client.cpp, WoW/Source/WowServices/PatchFiles.h), but for the alternate and streaming ones.
 //
 // SFile::SetBasePath comes first: the archives are in Data under it.
 

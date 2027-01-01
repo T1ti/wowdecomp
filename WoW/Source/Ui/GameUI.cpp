@@ -190,7 +190,7 @@
 #include "WoW/Source/DB/Rec/ItemClassRec.h"
 #include "WoW/Source/DB/Rec/MapDifficultyRec.h"
 #include "WoW/Source/DB/Rec/SpellRec.h"
-#include "WoW/Source/Net/NetClient/NetClient.h"
+#include "WoW/Source/Net/NetClient.h"
 #include "WoW/Source/Object/Movement.h"
 #include "WoW/Source/Object/ObjectClient/Object_C.h"
 #include "WoW/Source/Object/Player.h"

@@ -5,7 +5,7 @@
 #include "Engine/Source/Os/TimeManager.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Storm/Source/SLock.h"
-#include "WoW/Source/Net/NetClient/NetClient.h"
+#include "WoW/Source/Net/NetClient.h"
 #include "WoW/Source/WowSvcs/WowSvcsClient/ClientServices.h"
 #include "Engine/Source/Base/CDataStore.h"
 #include "WoW/Source/DB/DBClient/DBCacheInstances.h"

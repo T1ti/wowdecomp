@@ -42,7 +42,7 @@
 #include "WoW/Source/Object/ObjectClient/Missile_C.h"
 #include "WoW/Source/Object/Movement.h"
 #include "WoW/Source/Net/Types.h"
-#include "WoW/Source/Net/NetClient/NetClient.h"
+#include "WoW/Source/Net/NetClient.h"
 #include "WoW/Source/WowSvcs/WowSvcsClient/ClientServices.h"
 #include "WoW/Source/Ui/PetInfo.h"
 #include "Engine/Source/ShaderEffect/Types.h"

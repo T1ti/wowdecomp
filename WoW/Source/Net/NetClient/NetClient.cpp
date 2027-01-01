@@ -1,4 +1,4 @@
-#include "NetClient.h"
+#include "WoW/Source/Net/NetClient.h"
 #include <cstdlib>
 #include <cstring>
 #include <new>

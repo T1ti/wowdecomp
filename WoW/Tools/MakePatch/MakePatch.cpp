@@ -133,7 +133,7 @@ static bool FindLocale(OPTIONS& options) {
     return true;
 }
 
-// PatchFiles.cpp looks for patch-?.MPQ and patch-<locale>-?.MPQ, and for the two without a number.
+// PatchFiles.h looks for patch-?.MPQ and patch-<locale>-?.MPQ, and for the two without a number.
 static void CheckArchiveName(const OPTIONS& options) {
     std::string name = options.archive.filename().string();
     std::string locale = "patch-" + options.locale;

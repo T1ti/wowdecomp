@@ -1,6 +1,6 @@
 #include "GruntLogin.h"
 #include "Engine/Source/Os/OsSecureRandom.h"
-#include "WoW/Source/Net/NetClient/NetClient.h"
+#include "WoW/Source/Net/NetClient.h"
 #include <cstring>
 #include <malloc.h>
 #include "Engine/Source/BlizzardCore/SFile2-Core.h"
