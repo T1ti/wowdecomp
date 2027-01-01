@@ -21,7 +21,7 @@ static_assert(sizeof(CAaBspNode) == 0x10, "MOBN");
 
 static const uint32_t MAX_LIQUID_TILES = 1024; // a side; far more than any has
 // Floors of a model join when they agree in all of these.
-static const uint8_t MODEL_JOIN_MASK = PATHSURFACE_0x01 | PATHSURFACE_EXTERIOR | PATHSURFACE_UNDER_LIQUID;
+static const uint8_t MODEL_JOIN_MASK = PATHSURFACE_OUTDOORS | PATHSURFACE_EXTERIOR | PATHSURFACE_UNDER_LIQUID;
 
 static char s_project[PATHDATA_MAX_NAME];
 static float s_walkableZ = PATH_WALKABLE_Z;
@@ -445,7 +445,7 @@ void CPathMapObj::AddFaces(const CPathMapObjGroup& group, CPathFloorList& floors
     }
 
     if (group.m_flags & CMapObjGroup::F_UNKNOWN_0x8000) {
-        flags |= PATHSURFACE_0x01;
+        flags |= PATHSURFACE_OUTDOORS;
     }
 
     CPathPolygon polygon;

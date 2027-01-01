@@ -151,10 +151,10 @@ static int32_t FloorLayer(uint8_t flags) {
         return WOWEDITPATHINGLAYER_M2;
     }
 
-    return WOWEDITPATHINGLAYER_WMO + (flags & (PATHSURFACE_0x01 | PATHSURFACE_EXTERIOR | PATHSURFACE_UNDER_LIQUID));
+    return WOWEDITPATHINGLAYER_WMO + (flags & (PATHSURFACE_OUTDOORS | PATHSURFACE_EXTERIOR | PATHSURFACE_UNDER_LIQUID));
 }
 
-static_assert(WOWEDITPATHINGLAYER_WMO + (PATHSURFACE_0x01 | PATHSURFACE_EXTERIOR | PATHSURFACE_UNDER_LIQUID) == WOWEDITPATHINGLAYER_WMO_LIQUID_EXTERIOR_0x01,
+static_assert(WOWEDITPATHINGLAYER_WMO + (PATHSURFACE_OUTDOORS | PATHSURFACE_EXTERIOR | PATHSURFACE_UNDER_LIQUID) == WOWEDITPATHINGLAYER_WMO_LIQUID_EXTERIOR_0x01,
     "FloorLayer: the WMO layers are in the order of the flags");
 
 static int32_t LinkLayer(uint8_t flags) {
@@ -574,7 +574,7 @@ static void AddContacts(PathingTile& tile, const Pm4File& file, const TSGrowable
     for (uint32_t i = 0; i < file.mprl.count; i++) {
         const SMPathContact& contact = file.mprl[i];
 
-        if (contact.surface < hidden.m_count && hidden.m_data[contact.surface]) {
+        if (contact.target.index < hidden.m_count && hidden.m_data[contact.target.index]) {
             continue;
         }
 
@@ -591,11 +591,11 @@ static void AddContacts(PathingTile& tile, const Pm4File& file, const TSGrowable
 
         tile.layerCounts[s_buildLayer]++;
 
-        if (contact.surface < file.msur.count && contact.surface < file.mscn.count) {
+        if (contact.target.index < file.msur.count && contact.target.index < file.mscn.count) {
             s_buildLayer = WOWEDITPATHINGLAYER_CONTACT_LINES;
 
             if (!s_classic) {
-                AddLine(tile, point, ReadVertex(file.mscn, contact.surface, tile.origin), LayerColor(s_buildLayer, LINE_ALPHA));
+                AddLine(tile, point, ReadVertex(file.mscn, contact.target.index, tile.origin), LayerColor(s_buildLayer, LINE_ALPHA));
             }
 
             tile.layerCounts[s_buildLayer]++;
@@ -655,7 +655,7 @@ static void BuildTile(PathingTile& tile, const Pm4File& file, uint32_t tileX, ui
     }
 
     for (uint32_t i = 0; i < links; i++) {
-        if ((file.mslk[i].tile & 0xFFFF) != PathTileId(tileX, tileY) && owner.m_data[i] < surfaces) {
+        if (file.mslk[i].target.tile != PathTileId(tileX, tileY) && owner.m_data[i] < surfaces) {
             linked.m_data[owner.m_data[i]] = 1;
         }
     }

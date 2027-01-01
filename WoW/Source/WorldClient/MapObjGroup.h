@@ -214,7 +214,7 @@ class CMapObjGroup {
         F_HAS_DOODAD_REFS = 0x800,
         F_HAS_LIQUID = 0x1000,
         F_UNKNOWN_0x2000 = 0x2000, // Only read to skip groups in CMap::QueryLiquidStatus.
-        F_UNKNOWN_0x8000 = 0x8000, // Not read by the client; the server's pathing surfaces keep it (PATHSURFACE_0x01).
+        F_UNKNOWN_0x8000 = 0x8000, // Not read by the client; the server's pathing surfaces keep it. Most likely "counts as outdoors", what WMO_AREA_FLAG_FORCE_OUTDOORS says now (PATHSURFACE_OUTDOORS).
         F_ALWAYS_DRAW = 0x10000, // Uses the direct exterior callback path; this build's Create() does not clear F_EXTERIOR.
         F_HAS_MORI_MORB = 0x20000,
         F_USE_SKYBOX = 0x40000,

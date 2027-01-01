@@ -83,9 +83,9 @@ bool CPathFile::SetSurfaces(CPathFloorList& floors, const CAaBox& box) {
             link->edge = from.edge;
             link->firstPortalIndex = from.portal.Count() ? this->m_portalIndices.Count() : PATHLINK_NO_PORTAL;
             link->portalVertexCount = from.portal.Count();
-            link->tile = from.target->m_tile;
-            link->surface = static_cast<uint16_t>(from.target->m_surface);
-            link->unknown_0012 = 0x8000;
+            link->target.tile = from.target->m_tile;
+            link->target.index = from.target->m_surface;
+            link->target.type = PATHREF_SURFACE;
 
             for (uint32_t j = 0; j < from.portal.Count(); j++) {
                 *TSNewElement(this->m_portalIndices) = portals.Add(from.portal[j]);

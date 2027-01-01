@@ -4,7 +4,7 @@
 #include "PathingRules.h"
 #include "PathSight.h"
 
-// Floors join over objects, and whatever PATHSURFACE_0x01 is.
+// Floors join over objects, and whatever PATHSURFACE_OUTDOORS is.
 static const uint8_t TILE_JOIN_MASK = PATHSURFACE_EXTERIOR | PATHSURFACE_UNDER_LIQUID;
 
 CPathTile::~CPathTile() {
@@ -195,7 +195,7 @@ bool CPathTile::ClipToTile(CPathPolygon& polygon) const {
 // Takes the floor.
 void CPathTile::AddFloor(CPathFloor* floor) {
     if (floor->IsWalkable() && this->ClipToTile(floor->m_polygon)) {
-        floor->m_tile = 0xFFFF0000 | PathTileId(this->m_x, this->m_y);
+        floor->m_tile = PathTileId(this->m_x, this->m_y);
         this->m_floors->Add(floor);
     } else {
         delete floor;
@@ -339,13 +339,12 @@ bool CPathTile::SetGround(const CPathTile* const (&neighbors)[3][3], CPathFile& 
 
         leaf.contactCount++;
         SMPathContact* entry = TSNewElement(file.m_contacts);
-        entry->tile = PathTileId(this->m_x, this->m_y);
-        entry->unknown_0002 = -1;
-        entry->surface = static_cast<uint16_t>(contact.floor->m_surface);
-        entry->unknown_0006 = 0x8000;
+        entry->target.tile = PathTileId(this->m_x, this->m_y);
+        entry->target.index = contact.floor->m_surface;
+        entry->target.type = PATHREF_SURFACE;
         entry->position = C3Vector(contact.position.y, contact.position.z, contact.position.x);
-        entry->edge = static_cast<int16_t>(contact.edge);
-        entry->unknown_0016 = contact.edge < 0 ? 0x3FFF : 0;
+        entry->edge = contact.edge;
+        entry->unused_0014 = 0;
     }
 
     file.m_cells.Add(tree.nodes.Count(), tree.nodes.Ptr());

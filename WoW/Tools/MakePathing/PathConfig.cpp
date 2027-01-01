@@ -111,7 +111,7 @@ void PathConfigPrint(uint32_t threads) {
     PrintSection("Limits of the files");
     PRINT(PATHSURFACE_MAX_VERTICES, "", "Vertices of a floor (a byte)");
     PRINT(PATHSURFACE_MAX_LINKS, "", "Links of a floor (a byte)");
-    PRINT(PATHSURFACE_MAX_SURFACES, "", "Floors of a tile (a word)");
+    PRINT(PATHSURFACE_MAX_SURFACES, "", "Floors of a tile (30 bits)");
     PRINT(PATHCELL_MAX_CONTACTS, "", "Contacts of a tile (a word)");
     PRINT(PATHCELL_MAX_LEAF_CONTACTS, "", "Contacts of a leaf (a byte)");
     PRINT(NUM_DESTRUCTIBLE_STATES, "", "States of a destructible building");

@@ -43,12 +43,14 @@ enum PATHINGVERSION : uint32_t {
 // What a surface is. Not the bits of a cell (PATHCELL_FLAGS), though both have 0x01 to 0x10: an indoor floor is walkable
 // without 0x02, and 0x04 is on level floors too.
 enum PATHSURFACE_FLAGS : uint8_t {
-    PATHSURFACE_0x01 = 0x01, // the WMO group's MOGP flag 0x8000; every M2 and the terrain have it
+    // The WMO group's MOGP flag 0x8000: it counts as outdoors, where one can mount, even when it is indoors (inferred,
+    // docs/PM4.md "outdoors"). Every M2 has it.
+    PATHSURFACE_OUTDOORS = 0x01,
     PATHSURFACE_EXTERIOR = 0x02, // of an exterior group, an M2 or the walkable ground
     PATHSURFACE_UNDER_LIQUID = 0x04, // a floor under its WMO's liquid, where one swims
     PATHSURFACE_WMO = 0x10,
 
-    PATHSURFACE_M2 = PATHSURFACE_0x01 | PATHSURFACE_EXTERIOR,
+    PATHSURFACE_M2 = PATHSURFACE_OUTDOORS | PATHSURFACE_EXTERIOR,
 };
 
 // A cell's type, SMPathCell::type, is made of these.
@@ -91,20 +93,34 @@ static const float OO_COORD_TO_PATHCELL = 0.96f; // of the map's, as OO_COORD_TO
 // SMPathSurface::vertexCount and linkCount are a byte.
 static const uint32_t PATHSURFACE_MAX_VERTICES = 0xFF;
 static const uint32_t PATHSURFACE_MAX_LINKS = 0xFF;
-// SMPathLink::surface and SMPathContact::surface are a word.
-static const uint32_t PATHSURFACE_MAX_SURFACES = 0xFFFF;
+// SMPathRef::index
+static const uint32_t PATHSURFACE_MAX_SURFACES = 0x3FFFFFFF;
 // SMPathCell::Leaf::firstContact is a word, contactCount a byte.
 static const uint32_t PATHCELL_MAX_CONTACTS = 0xFFFF;
 static const uint32_t PATHCELL_MAX_LEAF_CONTACTS = 0xFF;
 
-// A link's target tile in a PD4, which has none
-static const uint32_t PATHLINK_NO_TILE = 0xFFFFFFFF;
 static const uint32_t PATHLINK_NO_PORTAL = 0xFFFFFF;
 
-// Tile ids (MSLK, MPRL), as the file's name has its x and y
-inline uint16_t PathTileId(int32_t x, int32_t y) {
-    return static_cast<uint16_t>(y << 8 | x);
+// SMPathRef::tile of a PD4, which has none
+static const uint32_t PATHREF_NO_TILE = 0xFFFFFFFF;
+
+// SMPathRef::type
+enum PATHREF_TYPE : uint32_t {
+    PATHREF_SURFACE = 2, // the only one in the files: index is a MSUR
+};
+
+// As the file's name has its x and y, the other bytes as in PATHREF_NO_TILE
+inline uint32_t PathTileId(int32_t x, int32_t y) {
+    return 0xFFFF0000 | y << 8 | x;
 }
+
+// What links and contacts lead to: eight bytes that both have alike. That index has 30 bits and the rest is a type is
+// inferred: SMPathContact::edge has its -1 in 30 bits too.
+struct SMPathRef {
+    /* 0000 */ uint32_t tile; // PathTileId
+    /* 0004 */ uint32_t index : 30;
+    uint32_t type : 2; // PATHREF_TYPE
+};
 
 // MSHD
 struct SMPathHeader {
@@ -133,20 +149,15 @@ struct SMPathLink {
     /* 0004 */ uint32_t connection; // its point is MSCN[number of surfaces + connection]
     /* 0008 */ uint32_t firstPortalIndex : 24; // MSPI, or PATHLINK_NO_PORTAL
     uint32_t portalVertexCount : 8;
-    /* 000C */ uint32_t tile; // PathTileId, the high word 0xFFFF
-    /* 0010 */ uint16_t surface; // the target, in that tile's file
-    /* 0012 */ uint16_t unknown_0012; // 0x8000
+    /* 000C */ SMPathRef target;
 };
 
 // MPRL: where a cell of the ground meets a surface
 struct SMPathContact {
-    /* 0000 */ uint16_t tile; // PathTileId
-    /* 0002 */ int16_t unknown_0002; // -1
-    /* 0004 */ uint16_t surface;
-    /* 0006 */ uint16_t unknown_0006; // 0x8000
+    /* 0000 */ SMPathRef target; // of the same tile
     /* 0008 */ C3Vector position;
-    /* 0014 */ int16_t edge; // -1 inside the surface
-    /* 0016 */ uint16_t unknown_0016; // 0x3FFF inside, else 0
+    /* 0014 */ int32_t edge : 30; // -1 inside the surface
+    int32_t unused_0014 : 2; // 0
 };
 
 // MPRR: a node of the terrain's quadtree. The first 256 are the tile's chunks, row by row.
@@ -188,6 +199,7 @@ struct SMPathBuildingSurface {
 
 static_assert(sizeof(SMPathHeader) == 0x20, "MSHD");
 static_assert(sizeof(SMPathSurface) == 0x20, "MSUR");
+static_assert(sizeof(SMPathRef) == 0x8, "MSLK, MPRL");
 static_assert(sizeof(SMPathLink) == 0x14, "MSLK");
 static_assert(sizeof(SMPathContact) == 0x18, "MPRL");
 static_assert(sizeof(SMPathCell) == 0x10, "MPRR");

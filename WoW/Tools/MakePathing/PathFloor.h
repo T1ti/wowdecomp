@@ -37,7 +37,7 @@ class CPathFloor : public TSLinkedNode<CPathFloor> {
     float m_height = 0.0f; // SMPathSurface::height
     uint32_t m_number = 0; // counts up as floors are made (CPathFloorTree)
     uint32_t m_checked = 0; // CPathFloorList::Cut: no floor before this number cuts it
-    uint32_t m_tile = PATHLINK_NO_TILE; // SMPathLink::tile
+    uint32_t m_tile = PATHREF_NO_TILE; // SMPathRef::tile
     uint32_t m_surface = 0; // index in the file (CPathFloorList::MakeSurfaces)
     TSGrowableArray<PATHFLOORLINK> m_links;
 

@@ -153,8 +153,15 @@ Class bits (`PATHSURFACE_FLAGS`; not those of the [terrain's cells](#cell-flags)
   | collinear links found, too many | 397, 0 → 441 / 441, 6 | 1952 / 1953, 3 → 1994 / 1997, 7 | 8011, 4 → **8021 / 8026**, 4 |
 
   The two polygons 49_51 still misses are M2 floors 0.02 yd off (DRAGONBLIGHT_SHARD). Open: three pairs of 49_51 we link and the file does not, 297-29, 295-294 and 335-334, whose flat portal lies on the slope at the waterline. The other tiles with the bit cannot be generated: 14_37, 15_36 and 15_37 have no root ADT here, and those of 34_24 and 34_25 hold no objects today.
-- `0x01`: the WMO group's MOGP flag 0x8000. Terrain cells and M2 surfaces always carry it. The generator's class byte (0x10, + 0x02 exterior, + 0x01 for MOGP 0x8000) is right on all 185,776 WMO polygons of the corpus that it reproduces, in 779 groups; no other
+- `0x01`: the WMO group's MOGP flag 0x8000, [counts as outdoors](#outdoors). M2 surfaces always carry it. The generator's class byte (0x10, + 0x02 exterior, + 0x01 for MOGP 0x8000) is right on all 185,776 WMO polygons of the corpus that it reproduces, in 779 groups; no other
   MOGP flag tells the bit.
+
+<a id="outdoors"></a>**MOGP 0x8000 most likely says "counts as outdoors", where one can mount (inferred, 2027-01-01).** The client does not read it. Of 3.3.5's 9346 WMO groups 1040 have it:
+
+- **Indoor groups with it are the ones that the client takes for outdoors.** `WMOAreaTable.dbc` has FORCE_OUTDOORS (0x4) for 201 of the 221 (neither MOGP 0x8 nor 0x40), against 345 of the 5651 without it.
+- They are ways through: the tunnels of Booty Bay, Blade's Edge and the caves of CaveTunnels, Ironforge's entrance halls, Shattrath's, Thunder Bluff's longhouses, Dire Maul's entrance. Of the outdoor ones many are bridges, roads, canals, walls and docks.
+- **The table had no such flags before 3.0:** its column is 0 in every row of 0.10 to 3.0.1, so the group's own flag would have been all there was. A server needs it where a unit stands, and the surface tells it.
+- Against it: two thirds of the outdoor groups lack it, so for those MOGP 0x8 has to be enough.
 
 Walkable means normal z ≥ cos 53° = 0.601815, for objects and terrain alike (lowest polygon normal z 0.60182).
 
@@ -206,8 +213,13 @@ The order is a check that needs no ring score: before the [tree](#yard-tree) the
 | 0x08 | i24 | first MSPI index; −1 = no portal | Verified |
 | 0x0B | u8 | MSPI count: 4, sometimes 5–6 | Verified |
 | 0x0C | u32 | target tile: `0xFFFF0000 \| y << 8 \| x` | Verified |
-| 0x10 | u16 | target MSUR index, in the target tile's file | Verified: 7211/7211 cross-tile flag-1 links share the full edge in the neighbour file; 1114 point to missing tiles |
-| 0x12 | u16 | 0x8000 | Verified |
+| 0x10 | u30 | target MSUR index, in the target tile's file | Verified: 7211/7211 cross-tile flag-1 links share the full edge in the neighbour file; 1114 point to missing tiles |
+| 0x13 | u2 | 2 ([a reference](#refs)) | Verified: all 1,273,335 |
+
+<a id="refs"></a>**A link's 0x0C to 0x13 and a [contact](#ground-contacts-mprl)'s 0x00 to 0x07 are the same eight bytes (2027-01-01; `SMPathRef`, inferred):** tile id with 0xFFFF above it, MSUR index, 0x8000 in the last word, in all 1,273,335 links and 178,588 contacts. So "0x8000" is the top of a 32-bit index. A contact's last dword tells how wide it is: inside a
+polygon the edge is 0x3FFFFFFF, −1 in 30 bits, with 0 in the two above. Read alike, a reference is a 30-bit index and a 2-bit type, always 2, a surface; MSLK 0x08 packs 24 + 8 bits the same way. In a PD4 the tile is 0xFFFFFFFF, the rest the same (25,668 links). What the types 0, 1 and 3 were (a terrain cell?) no file tells.
+
+**The link flags are bits (2027-01-01).** 0x01, 0x02 and 0x04 exclude each other, 0x08 comes with 0x02 or 0x04 only, 0x10 with any. None goes by the flags of the two surfaces, but 0x10: all 9458 links within a tile with both ends in MDSF have it, none of the other 1,248,104.
 
 Same-tile links are reciprocal. Links cross objects that touch, and every state of a destructible building links to
 its other states.
@@ -470,13 +482,11 @@ one routine and tests an M2's placed triangles with another.
 
 | Off | Type | Meaning | Status |
 |---|---|---|---|
-| 0x00 | u16 | tile id `y << 8 \| x` | Verified |
-| 0x02 | i16 | −1 | Verified |
-| 0x04 | u16 | the MSUR polygon touched | Verified |
-| 0x06 | u16 | 0x8000 | Verified |
+| 0x00 | u32 | tile: `0xFFFF0000 \| y << 8 \| x` | Verified |
+| 0x04 | u30 + u2 | the MSUR polygon touched, 2: [a reference](#refs) like a link's | Verified |
 | 0x08 | f32[3] | position, placement frame | Verified |
-| 0x14 | i16 | the polygon's edge the point lies on; −1 inside | Verified: 97.8% within 0.05 yd of that edge |
-| 0x16 | u16 | 0x3FFF when 0x14 = −1, else 0 | Verified |
+| 0x14 | i30 | the polygon's edge the point lies on; −1 inside | Verified: 97.8% within 0.05 yd of that edge |
+| 0x17 | u2 | 0 | Verified |
 
 Each record is a **terrain leaf → object polygon connection**, at most one per (polygon, leaf), listed in its leaf's
 range.
