@@ -393,6 +393,7 @@ void CSimpleModel::UpdateModel() {
         this->RunScript(this->m_onUpdateModel, 0, nullptr);
     }
 
+    STORM_ASSERT(m_model);
     float height = NDCToDDCHeight(1.0f) * 1.6666666f;
     float layoutScale = this->m_layoutScale;
 

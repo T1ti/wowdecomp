@@ -1388,6 +1388,8 @@ void CSimpleFrame::SetBackdrop(CBackdropGenerator* backdrop) {
 // VERIFY: 8faa6b6f manual
 // OFFSET: 0x00490600
 void CSimpleFrame::EnableDrawLayer(uint32_t drawlayer) {
+    STORM_ASSERT(drawlayer < NUM_SIMPLEFRAME_DRAWLAYERS);
+
     this->m_drawLayerEnabled[drawlayer] = 1;
     this->NotifyDrawLayerChanged(drawlayer);
 }

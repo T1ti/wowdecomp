@@ -1336,6 +1336,7 @@ void CLayoutFrame::LoadXML(XMLNode* node, CStatus* status) {
     }
 
     CLayoutFrame* parent = this->GetLayoutParent();
+    STORM_ASSERT(parent);
     int32_t setAllPoints = 0;
 
     const char* setAllPointsAttr = node->GetAttributeByName("setAllPoints");

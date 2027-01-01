@@ -571,6 +571,8 @@ void CSimpleMessageScrollFrame::ScrollMessages(int32_t scroll) {
 // VERIFY: 04724996 manual
 // OFFSET: 0x0096A2F0
 CSimpleMessageScrollFrame::CSimpleMessageScrollFrame(CSimpleFrame* parent, int32_t maxLines) : CSimpleHyperlinkedFrame(parent) {
+    STORM_ASSERT(maxLines > 0);
+
     this->m_messageFrameArea.minY = 0.0f;
     this->m_messageFrameArea.minX = 0.0f;
     this->m_messageFrameArea.maxY = 0.0f;

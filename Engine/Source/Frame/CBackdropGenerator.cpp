@@ -212,6 +212,8 @@ void CBackdropGenerator::Generate(const CRect* rect) {
     STORM_ASSERT(this->m_pieces == BACKDROPPIECES::BACKDROPONLY || (this->m_border.m_str && this->m_border.m_str[0])); // 12213: "m_pieces == BACKDROPONLY || m_border[0]"
 
     if (this->m_background.m_str && *this->m_background.m_str && this->m_tileBackground) {
+        CSimpleTexture* texture = this->m_backgroundTexture;
+        STORM_ASSERT(texture);
         float u = width / (this->m_backgroundSize != 0.0f ? this->m_backgroundSize : this->m_cornerSize);
         float v = height / (this->m_backgroundSize != 0.0f ? this->m_backgroundSize : this->m_cornerSize);
 
@@ -223,10 +225,12 @@ void CBackdropGenerator::Generate(const CRect* rect) {
         texCoords[2].y = 0.0f;
         texCoords[3].x = u;
         texCoords[3].y = v;
-        this->m_backgroundTexture->SetTexCoord(texCoords);
+        texture->SetTexCoord(texCoords);
     }
 
     if (this->m_pieces & BACKDROPPIECES::LEFTSIDE) {
+        CSimpleTexture* texture = this->m_leftTexture;
+        STORM_ASSERT(texture);
         texCoords[0].x = 0.0078125f;
         texCoords[0].y = 0.0625f;
         texCoords[1].x = 0.0078125f;
@@ -235,10 +239,12 @@ void CBackdropGenerator::Generate(const CRect* rect) {
         texCoords[2].y = 0.0625f;
         texCoords[3].x = 0.1171875f;
         texCoords[3].y = tilesY - 0.0625f;
-        this->m_leftTexture->SetTexCoord(texCoords);
+        texture->SetTexCoord(texCoords);
     }
 
     if (this->m_pieces & BACKDROPPIECES::RIGHTSIDE) {
+        CSimpleTexture* texture = this->m_rightTexture;
+        STORM_ASSERT(texture);
         texCoords[0].x = 0.1328125f;
         texCoords[0].y = 0.0625f;
         texCoords[1].x = 0.1328125f;
@@ -247,10 +253,12 @@ void CBackdropGenerator::Generate(const CRect* rect) {
         texCoords[2].y = 0.0625f;
         texCoords[3].x = 0.2421875f;
         texCoords[3].y = tilesY - 0.0625f;
-        this->m_rightTexture->SetTexCoord(texCoords);
+        texture->SetTexCoord(texCoords);
     }
 
     if (this->m_pieces & BACKDROPPIECES::TOPSIDE) {
+        CSimpleTexture* texture = this->m_topTexture;
+        STORM_ASSERT(texture);
         texCoords[0].x = 0.2578125f;
         texCoords[0].y = tilesX - 0.0625f;
         texCoords[1].x = 0.3671875f;
@@ -259,10 +267,12 @@ void CBackdropGenerator::Generate(const CRect* rect) {
         texCoords[2].y = 0.0625f;
         texCoords[3].x = 0.3671875f;
         texCoords[3].y = 0.0625f;
-        this->m_topTexture->SetTexCoord(texCoords);
+        texture->SetTexCoord(texCoords);
     }
 
     if (this->m_pieces & BACKDROPPIECES::BOTTOMSIDE) {
+        CSimpleTexture* texture = this->m_bottomTexture;
+        STORM_ASSERT(texture);
         texCoords[0].x = 0.3828125f;
         texCoords[0].y = tilesX - 0.0625f;
         texCoords[1].x = 0.4921875f;
@@ -271,7 +281,7 @@ void CBackdropGenerator::Generate(const CRect* rect) {
         texCoords[2].y = 0.0625f;
         texCoords[3].x = 0.4921875f;
         texCoords[3].y = 0.0625f;
-        this->m_bottomTexture->SetTexCoord(texCoords);
+        texture->SetTexCoord(texCoords);
     }
 
     this->SetVertexColor(this->m_color);

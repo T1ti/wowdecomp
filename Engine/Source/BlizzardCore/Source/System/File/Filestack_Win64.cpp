@@ -716,24 +716,23 @@ bool System_File::Copy(Blizzard::File::Filesystem* fs, System_File::Stacked::Fil
             int32_t count = size - offset >= 0xA00000 ? 0xA00000 : static_cast<int32_t>(size - offset);
 
             if (!Blizzard::File::Read(input, buffer, offset, &count)) {
+                result = false;
                 break;
             }
 
             if (!Blizzard::File::Write(output, buffer, offset, &count)) {
+                result = false;
                 break;
             }
 
             offset += count;
 
             if (offset >= size) {
-                goto done;
+                break;
             }
         }
-
-        result = false;
     }
 
-done:
     Blizzard::Memory::Free(buffer);
     Blizzard::File::Close(input);
     Blizzard::File::Close(output);

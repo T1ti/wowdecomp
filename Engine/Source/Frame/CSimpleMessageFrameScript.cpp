@@ -192,6 +192,7 @@ static int32_t Script_GetInsertMode(lua_State* L) {
             return 1;
     }
 
+    STORM_ASSERT(mode);
     lua_pushstring(L, mode);
     return 1;
 }

@@ -193,6 +193,8 @@ uint32_t CSimpleSortedArray<T>::Insert(T element) {
 // OFFSET: 0x00495710
 template <class T>
 void CSimpleSortedArray<T>::Remove(uint32_t index) {
+    STORM_ASSERT(index < m_count);
+
     for (uint32_t i = index; i < this->m_count - 1; i++) {
         this->m_array[i] = this->m_array[i + 1];
     }

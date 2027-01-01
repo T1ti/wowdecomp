@@ -102,6 +102,7 @@ static void PaintScreen(void* param, const RECTF* rect, const RECTF* visible, fl
 // VERIFY: 3a1b6d83 auto
 // OFFSET: 0x004883B0
 CSimpleTop* CSimpleTop::GetInstance() {
+    STORM_ASSERT(s_instance);
     return CSimpleTop::s_instance;
 }
 

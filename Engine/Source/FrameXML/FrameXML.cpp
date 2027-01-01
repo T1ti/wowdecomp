@@ -382,6 +382,8 @@ CSimpleFrame* FrameXML_CreateFrame(XMLNode* node, CSimpleFrame* parent, CStatus*
 // VERIFY: 50a4650d manual
 // OFFSET: 0x00813BE0
 void FrameXML_StoreHashNode(XMLNode* node, const char* name, const char* taint, CStatus* status) {
+    STORM_ASSERT(name);
+
     HashedNode* hashed = s_virtualNodes.Ptr(name);
 
     if (hashed) {

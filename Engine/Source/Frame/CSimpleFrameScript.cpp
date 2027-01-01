@@ -1271,6 +1271,7 @@ static int32_t Script_StartMoving(lua_State* L) {
     }
 
     CSimpleTop* top = frame->m_simpleTop;
+    STORM_ASSERT(top);
 
     if (!top->m_moveResizeFrame) {
         C2Vector position = frame->m_mousePosition;
@@ -1302,6 +1303,7 @@ static int32_t Script_StartSizing(lua_State* L) {
     }
 
     CSimpleTop* top = frame->m_simpleTop;
+    STORM_ASSERT(top);
 
     if (!top->m_moveResizeFrame) {
         C2Vector position = frame->m_mousePosition;
@@ -1321,6 +1323,7 @@ static int32_t Script_StartSizing(lua_State* L) {
 static int32_t Script_StopMovingOrSizing(lua_State* L) {
     CSimpleFrame* frame = static_cast<CSimpleFrame*>(FrameScript_GetObjectThis(L, CSimpleFrame::GetObjectType()));
     CSimpleTop* top = frame->m_simpleTop;
+    STORM_ASSERT(top);
 
     if (top->m_moveResizeFrame == frame) {
         top->StopMoveOrResizeFrame();
