@@ -767,8 +767,8 @@ void CMapObj::CreateRefs(CMapObj* mapObj, CMapObjGroup* mapObjGroup, CMapObjDef*
     STORM_ASSERT(mapObjDef);
     STORM_ASSERT(mapObjDefGroup);
 
-    for (uint32_t i = 0; i < static_cast<uint32_t>(mapObjGroup->doodadRefListCount); i++) {
-        uint16_t doodadRef = mapObjGroup->doodadRefList[i];
+    for (uint32_t i = 0; i < mapObjGroup->GetDoodadRefCount(); i++) {
+        uint16_t doodadRef = mapObjGroup->GetDoodadRef(i);
         int32_t doodadSet = mapObj->GetDoodadSet(doodadRef);
         int32_t overrideSet = 0;
 

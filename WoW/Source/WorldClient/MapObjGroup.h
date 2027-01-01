@@ -14,6 +14,7 @@
 #include "WoW/Common/AaBsp.h"
 #include "WoW/Common/Types.h"
 #include "Engine/Source/Tempest/C2iVector.h"
+#include "WoW/Source/WorldClient/Types.h"
 
 class CFrustum;
 class CWFrustum;
@@ -236,13 +237,43 @@ class CMapObjGroup {
         RUNTIME_STATE_MASK = 0xF,
     };
 
-    bool IsLoaded() const { // (inferred)
+    bool IsLoaded() const {
         const bool loaded = (this->runtimeFlags & RUNTIME_FLAGS::LOADED) != 0;
         if (loaded) {
             STORM_ASSERT(rawData);
         }
 
         return loaded;
+    }
+
+    // INLINED
+    uint32_t GetDoodadRefCount() {
+        return this->doodadRefListCount;
+    }
+
+    // INLINED
+    uint32_t GetDoodadRef(uint32_t index) {
+        return this->doodadRefList[index];
+    }
+
+    // INLINED
+    uint32_t GetLightRefCount() {
+        return this->lightRefListCount;
+    }
+
+    // INLINED
+    uint32_t GetLightRef(uint32_t index) {
+        return this->lightRefList[index];
+    }
+
+    // INLINED
+    SMOPoly* GetPoly(uint16_t index) {
+        return &this->polyList[index];
+    }
+
+    // INLINED
+    uint8_t GetFogId(uint32_t index) {
+        return this->fogs[index];
     }
 
     bool QueryLighting(const C3Vector& point, uint16_t face, CImVector* color, uint8_t* flag);
@@ -422,6 +453,21 @@ struct SMOLTile {
     };
 
     /* 0000 */ uint8_t flags;
+
+    // INLINED
+    uint32_t GetLiquid() const {
+        return this->flags & LIQUID_TYPE_MASK;
+    }
+
+    // INLINED
+    int32_t GetShared() const {
+        return this->flags & SHARED_MASK;
+    }
+
+    // INLINED
+    int32_t IsLiquid() const {
+        return this->GetLiquid() != LIQUID_TYPE_NONE;
+    }
 };
 
 struct SMOMVert {

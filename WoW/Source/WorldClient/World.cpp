@@ -1276,7 +1276,7 @@ bool CMap::QueryAreaId(CMapEntity* entity, uint32_t& areaId) {
         CMapObjDefGroup* mapObjDefGroup = static_cast<CMapObjDefGroup*>(parentLink->ref);
         STORM_ASSERT(mapObjDefGroup);
         CMapObjGroup* group = mapObjDef->mapObj->GetGroup(mapObjDefGroup->groupNum, 0);
-        WMOAreaTableRec* rec = GetWMOAreaRec(mapObjDef->mapObj->header->wmoID, mapObjDef->nameSet, group->wmoGroupId);
+        WMOAreaTableRec* rec = GetWMOAreaRec(mapObjDef->mapObj->GetWmoID(), mapObjDef->nameSet, group->wmoGroupId);
 
         if (rec && rec->m_areaTableID) {
             areaId = rec->m_areaTableID;
@@ -2390,7 +2390,7 @@ int32_t World::QueryAreaIdAtPosition(const C3Vector* position, int32_t* areaId) 
 
     if ((!hitTerrain || (hitObject && objectDistance <= terrainDistance)) && hitObject) {
         CMapObjGroup* group = mapObjDef->mapObj->GetGroup(mapObjDefGroup->groupNum, 0);
-        WMOAreaTableRec* rec = GetWMOAreaRec(mapObjDef->mapObj->header->wmoID, mapObjDef->nameSet, group->wmoGroupId);
+        WMOAreaTableRec* rec = GetWMOAreaRec(mapObjDef->mapObj->GetWmoID(), mapObjDef->nameSet, group->wmoGroupId);
 
         if (rec && rec->m_areaTableID) {
             *areaId = rec->m_areaTableID;
@@ -2783,7 +2783,7 @@ int32_t World::QueryOutdoors(CMapEntity* entity) {
 
     if (entity->GetMapObjAndGroup(mapObjDef, mapObj, mapObjDefGroup, mapObjGroup, 0)) {
         int32_t outdoors = (mapObjGroup->flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR) != 0;
-        WMOAreaTableRec* rec = GetWMOAreaRec(mapObj->header->wmoID, mapObjDef->nameSet, mapObjGroup->wmoGroupId);
+        WMOAreaTableRec* rec = GetWMOAreaRec(mapObj->GetWmoID(), mapObjDef->nameSet, mapObjGroup->wmoGroupId);
 
         if (!rec) {
             return outdoors;

@@ -295,7 +295,7 @@ int32_t CMapObjDef::GetGroundType(uint32_t groupNum, uint16_t faceIndex) {
     CMapObjGroup* group = this->mapObj->GetGroup(groupNum, 0);
 
     if (group && faceIndex < group->polyListSize) {
-        SMOPoly* poly = &group->polyList[faceIndex];
+        SMOPoly* poly = group->GetPoly(faceIndex);
 
         if (poly) {
             return this->mapObj->GetMaterial(poly->materialId)->groundType;

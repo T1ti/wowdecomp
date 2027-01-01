@@ -102,7 +102,7 @@ bool Liquid::CChunkGeomFactory::SetTransform(C44Matrix* transform) {
 // OFFSET: 0x007D43F0
 void Liquid::CMeshGeomFactory::GetBuffers(EGxVertexBufferFormat vtxFormat, CGxBuf** vtxBuffer, CGxBuf** idxBuffer, CGxBatch* batch) {
     if (static_cast<uint16_t>(this->m_mapObjGroup->liquidMaterialId) >= static_cast<uint32_t>(this->m_mapObj->materialCount)) {
-        SErrDisplayAppFatal("Water in chunk \"%s\" of object \"%s\" has no materialId.", this->m_mapObjGroup->groupName, this->m_mapObj->wmoName);
+        SErrDisplayAppFatal("Water in chunk \"%s\" of object \"%s\" has no materialId.", this->m_mapObjGroup->groupName, this->m_mapObj->GetFileName());
     }
 
     uint32_t sharedCols = this->m_sharedVerts[0].m_count;

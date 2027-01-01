@@ -713,7 +713,7 @@ void CMap::PrepareMapObjDef(CMapObjDef* mapObjDef, CMapObj* mapObj) {
     mapObj->GetBounds(&aaBox);
     CWorldMath::TransformAABox(mapObjDef->mat, aaBox, mapObjDef->bbox);
     mapObjDef->argbColor = *reinterpret_cast<uint32_t*>(&mapObj->argbColor);
-    mapObjDef->lightsArray.SetCount(mapObj->ligtsCount);
+    mapObjDef->lightsArray.SetCount(mapObj->GetLightCount());
 
     for (uint32_t i = 0; i < mapObjDef->lightsArray.Count(); i++) {
         mapObjDef->lightsArray[i] = nullptr;
@@ -936,12 +936,12 @@ void CMapObjDef::UpdateMoved(CMapObjDef* mapObjDef) {
         CMapObjGroup* group = mapObj->GetGroup(mapObjDefGroup->groupNum, 0);
 
         if (group) {
-            for (int32_t i = 0; i < group->lightRefListCount; i++) {
-                uint16_t lightIndex = group->lightRefList[i];
+            for (uint32_t i = 0; i < group->GetLightRefCount(); i++) {
+                uint16_t lightIndex = group->GetLightRef(i);
                 CMapLight* light = mapObjDef->lightsArray.m_data[lightIndex];
 
                 if (light) {
-                    light->light.SetPosition(mapObj->lightList[lightIndex].position * mapObjDef->mat);
+                    light->light.SetPosition(mapObj->GetLight(lightIndex)->position * mapObjDef->mat);
 
                     if (!(mapObjDefGroup->flags & MAPOBJ_FLAG_INTERIOR)) {
                         CMap::UpdateLight(light);

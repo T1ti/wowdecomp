@@ -206,7 +206,7 @@ static void EditorComputeTerrainBudget() {
     entries.clear();
 
     const C3Vector& eye = CWorldScene::s_activeWorldView;
-    CWFrustum& frustum = CWorldScene::frustumStack[CWorldScene::frustumIndex];
+    CWFrustum& frustum = CWorldScene::FrustumGet();
 
     for (uint32_t i = 0; i < CSortTable::BUCKET_COUNT; i++) {
         CSortEntry& entry = CWorldScene::sortTable.table[i];
@@ -387,13 +387,13 @@ void CWorldScene::GetFrustumCorners(C3Vector* corners) {
 // VERIFY: 9d92b389 auto
 // OFFSET: 0x0078FB00
 void CWorldScene::FrustumXform(const C44Matrix& mat) {
-    CWorldScene::frustumStack[CWorldScene::frustumIndex].Transform(mat);
+    CWorldScene::FrustumGet().Transform(mat);
 }
 
 // VERIFY: ad5c1827 auto
 // OFFSET: 0x0078FB20
 int32_t CWorldScene::FrustumCull(CAaBox* box) {
-    return CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(*box) == WorldCull_outside;
+    return CWorldScene::FrustumGet().Cull(*box) == WorldCull_outside;
 }
 
 // VERIFY: 7ebc59b0 auto
@@ -548,7 +548,7 @@ void CWorldScene::FrustumSet(CRect* rect) {
     CMath::checkfloats(&corners[0].x, 24, "CWorldScene::FrustumSet (newCorners)", -1.0e25f, 1.0e25f);
 #endif
 
-    CWorldScene::frustumStack[CWorldScene::frustumIndex].CalcPlanesFromCorners(corners);
+    CWorldScene::FrustumGet().CalcPlanesFromCorners(corners);
 }
 
 // VERIFY: 65468f88 manual
@@ -572,13 +572,13 @@ void __fastcall CWorldScene::FrustumSet(const C3Vector* corners, const CRect& re
         out[2] = right0 + (right - right0) * rect.maxY;
     }
 
-    CWorldScene::frustumStack[CWorldScene::frustumIndex].CalcPlanesFromCorners(frustumCorners);
+    CWorldScene::FrustumGet().CalcPlanesFromCorners(frustumCorners);
 }
 
 // VERIFY: d9802889 auto
 // OFFSET: 0x00791100
 void CWorldScene::FrustumSet(CFrustum* frustum) {
-    static_cast<CFrustum&>(CWorldScene::frustumStack[CWorldScene::frustumIndex]) = *frustum;
+    static_cast<CFrustum&>(CWorldScene::FrustumGet()) = *frustum;
 }
 
 // VERIFY: 939d636d auto
@@ -588,7 +588,7 @@ int32_t CWorldScene::FrustumCull(const C3Vector& center, float radius) {
     sphere.c = center;
     sphere.r = radius;
 
-    return CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(sphere) == WorldCull_outside;
+    return CWorldScene::FrustumGet().Cull(sphere) == WorldCull_outside;
 }
 
 // VERIFY: e94a022f auto
@@ -614,7 +614,7 @@ void CWorldScene::BuildHorizonProjection(C44Matrix* projection) {
 // OFFSET: 0x007911D0
 void CWorldScene::CullModelRecursive(CM2Model* model) {
     CAaBox box = model->GetCurrentBoundingBox();
-    model->m_runtimeFlags = (model->m_runtimeFlags & ~M2_FLAGS::M2_CULLED) | ((CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(box) == WorldCull_outside) << M2_BITS::M2_BIT_CULLED);
+    model->m_runtimeFlags = (model->m_runtimeFlags & ~M2_FLAGS::M2_CULLED) | ((CWorldScene::FrustumGet().Cull(box) == WorldCull_outside) << M2_BITS::M2_BIT_CULLED);
 
     for (CM2Model* attached = model->m_attachList; attached; attached = attached->m_attachNext) {
         CWorldScene::CullModelRecursive(attached);
@@ -628,7 +628,7 @@ void CWorldScene::CullModelSplitBody(CM2Model* model, uint32_t boneId, int32_t s
         model->m_runtimeFlags &= ~M2_FLAGS::M2_CULLED;
     } else {
         CAaBox box = model->GetSplitBodyBoundingBox(boneId);
-        uint32_t culled = CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(box) == WorldCull_outside;
+        uint32_t culled = CWorldScene::FrustumGet().Cull(box) == WorldCull_outside;
         model->m_runtimeFlags ^= (model->m_runtimeFlags ^ (culled << M2_BITS::M2_BIT_CULLED)) & M2_FLAGS::M2_CULLED;
     }
 
@@ -786,7 +786,7 @@ bool World::NDCXform(CFrustum* frustum, C44Matrix* out, bool includeTranslation)
 void CWorldScene::FrustumPush() {
     STORM_ASSERT(frustumIndex < (32 - 1));
     CWorldScene::frustumIndex++;
-    static_cast<CFrustum&>(CWorldScene::frustumStack[CWorldScene::frustumIndex]) = CWorldScene::frustumStack[CWorldScene::frustumIndex - 1];
+    static_cast<CFrustum&>(CWorldScene::FrustumGet()) = CWorldScene::frustumStack[CWorldScene::frustumIndex - 1];
 }
 
 // VERIFY: 11ca4f8e manual
@@ -815,7 +815,7 @@ void CWorldScene::CullHorizon(CRect* rect) {
     STORM_ASSERT(frustumIndex < (32 - 1));
 
     CWorldScene::frustumIndex++;
-    CWorldScene::frustumStack[CWorldScene::frustumIndex] = CWorldScene::frustumStack[CWorldScene::frustumIndex - 1];
+    CWorldScene::FrustumGet() = CWorldScene::frustumStack[CWorldScene::frustumIndex - 1];
     CWorldScene::FrustumSet(corners, *rect);
     CMap::s_lowDetail.CullHorizonAreas(&CWorldScene::s_activeWorldView);
     CWorldScene::FrustumPop();
@@ -1267,7 +1267,7 @@ void CWorldScene::CullEntitys(CSortEntry* sortEntry) {
 
         CAaSphere sphere = entity->sphere;
 
-        if (!CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(sphere) || CWorldOcclusion::QueryVolumes(&entity->sphere) || CWorldOcclusion::QueryBuffer(entity->sphere.c, entity->sphere.r, CWorldOcclusion::QUERY_FLAG_NONE)) {
+        if (!CWorldScene::FrustumGet().Cull(sphere) || CWorldOcclusion::QueryVolumes(&entity->sphere) || CWorldOcclusion::QueryBuffer(entity->sphere.c, entity->sphere.r, CWorldOcclusion::QUERY_FLAG_NONE)) {
             CWorldScene::sortTable.nonVisEntityList.LinkToTail(entity);
             entity = next;
             continue;
@@ -1426,7 +1426,7 @@ void CWorldScene::CullLiquid(CSortEntry* entry) {
             }
 #endif
 
-            if (CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(box) && !CWorldOcclusion::QueryBuffer(&box, CWorldOcclusion::QUERY_FLAG_NONE) && !CWorldOcclusion::QueryVolumes(liquid->GetSphere())) {
+            if (CWorldScene::FrustumGet().Cull(box) && !CWorldOcclusion::QueryBuffer(&box, CWorldOcclusion::QUERY_FLAG_NONE) && !CWorldOcclusion::QueryVolumes(liquid->GetSphere())) {
                 liquid->RenderPrep();
 
                 if (CWorldScene::s_liquidRenderer && liquid->GetInstance()) {
@@ -1897,7 +1897,7 @@ void CWorldScene::LocateViewer3() {
 
     if (mapObjDef[0]) {
         CMapObj* mapObj = mapObjDef[0]->mapObj;
-        const char* wmoName = mapObj->wmoName;
+        const char* wmoName = mapObj->GetFileName();
         const char* groupName = mapObj->GetGroupName(groups[0]);
 
         if (wmoName) {
@@ -2026,7 +2026,7 @@ void CWorldScene::RenderMapObjDefGroups() {
     GxRsPush();
     STORM_ASSERT(frustumIndex < (32 - 1));
     CWorldScene::frustumIndex++;
-    CWorldScene::frustumStack[CWorldScene::frustumIndex] = CWorldScene::frustumStack[CWorldScene::frustumIndex - 1];
+    CWorldScene::FrustumGet() = CWorldScene::frustumStack[CWorldScene::frustumIndex - 1];
     CShadowCache::SetShadowMapGenericGlobal();
 
     CMapObjDefGroup* group = CWorldScene::sortTable.visMapObjDefGroupList.Head();
@@ -2669,7 +2669,7 @@ void CWorldScene::CullDoodads(CSortEntry* sortEntry, uint16_t fadeLevel) {
         doodadDef->cullPassStamp = CWorldScene::s_cullPassStamp;
         doodadDef->culled = CMapStaticEntity::CULL_CULLED;
 
-        bool visible = CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(doodadDef->sphere) && !CWorldOcclusion::QueryVolumes(&doodadDef->sphere);
+        bool visible = CWorldScene::FrustumGet().Cull(doodadDef->sphere) && !CWorldOcclusion::QueryVolumes(&doodadDef->sphere);
 
         if (visible) {
             doodadDef->culled = CMapStaticEntity::CULL_VISIBLE;
@@ -2892,7 +2892,7 @@ void CWorldScene::AddMapObjDefGroupToSortTable(uint32_t groupNum, void* param) {
     }
 
     CWFrustum* frustum = CWorldScene::AllocFrustum();
-    *static_cast<CFrustum*>(frustum) = CWorldScene::frustumStack[CWorldScene::frustumIndex];
+    *static_cast<CFrustum*>(frustum) = CWorldScene::FrustumGet();
     mapObjDefGroup->frustumList.LinkToTail(frustum);
 }
 
@@ -3131,7 +3131,7 @@ void CWorldScene::CullChunks(CSortEntry* sortEntry, uint32_t index) {
         CMapChunk* next = sortEntry->chunkList.Next(chunk);
         chunk->sortListLink.Unlink();
 
-        if (CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(chunk->bbox) && !CWorldOcclusion::QueryVolumes(&chunk->sphere) && !CWorldOcclusion::QueryBuffer(&chunk->bbox, CWorldOcclusion::QUERY_FLAG_NONE)) {
+        if (CWorldScene::FrustumGet().Cull(chunk->bbox) && !CWorldOcclusion::QueryVolumes(&chunk->sphere) && !CWorldOcclusion::QueryBuffer(&chunk->bbox, CWorldOcclusion::QUERY_FLAG_NONE)) {
 #ifdef WOWDECOMP_TOOL_FEATURES
             // Tool features: the editor's texture limit (EditorComputeTerrainBudget): the chunk and its doodads.
             const bool tileLeftOut = EditorTileLeftOut(chunk);
@@ -3142,7 +3142,7 @@ void CWorldScene::CullChunks(CSortEntry* sortEntry, uint32_t index) {
 #endif
             CWorldScene::CullDoodadsExterior(&chunk->doodadDefLinkList, CWorldView::GetFadeLevelForDistance(chunk->distToCamera));
 
-            if (CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(chunk->bbox2) && !CWorldOcclusion::QueryBuffer(&chunk->bbox2, CWorldOcclusion::QUERY_FLAG_NONE)) {
+            if (CWorldScene::FrustumGet().Cull(chunk->bbox2) && !CWorldOcclusion::QueryBuffer(&chunk->bbox2, CWorldOcclusion::QUERY_FLAG_NONE)) {
 #ifdef WOWDECOMP_TOOL_FEATURES
                 if (chunk->header->holes != 0xFFFF && tileLeftOut) {
                     g_worldEditTerrainStats.chunksInTilesLeftOut++;
@@ -3210,7 +3210,7 @@ void CWorldScene::CullChunks(CSortEntry* sortEntry, uint32_t index) {
 void CWorldScene::CullThroughPortal(CRect* rect) {
     STORM_ASSERT(frustumIndex < (32 - 1));
     CWorldScene::frustumIndex++;
-    CWorldScene::frustumStack[CWorldScene::frustumIndex] = CWorldScene::frustumStack[CWorldScene::frustumIndex - 1];
+    CWorldScene::FrustumGet() = CWorldScene::frustumStack[CWorldScene::frustumIndex - 1];
     CWorldScene::FrustumSet(rect);
 
     CMapObjDefGroup* group = CWorldScene::sortTable.moveableMapObjDefGroupList.Head();
@@ -3232,7 +3232,7 @@ void CWorldScene::CullThroughPortal(CRect* rect) {
             }
         }
 
-        if ((overlaps || CWorldScene::frustumPortalView.m_maxViewDepth >= 0.0f) && CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(group->aaBox)) {
+        if ((overlaps || CWorldScene::frustumPortalView.m_maxViewDepth >= 0.0f) && CWorldScene::FrustumGet().Cull(group->aaBox)) {
             def->CullMapObjDefGroupFromExterior(group, rect, 1);
 
             uint16_t fadeLevel = CWorldView::GetFadeLevelForDistance(group->distanceToCamera);
@@ -3273,7 +3273,7 @@ void CWorldScene::CullMapObjDefGroups(CSortEntry* sortEntry, CRect* rect, uint32
         // here too. Neither occlusion hides them (a dungeon under the terrain is what it shows), and their doodads are
         // culled to the group's frustums as the game culls an interior group's (CullMapObjDefGroup).
         if (CWorld::NoPortalCulling() && !(mapObjDef->mapObj->GetGroupFlags(group->groupNum) & (CMapObjGroup::MOGP_FLAGS::F_ALWAYS_DRAW | CMapObjGroup::MOGP_FLAGS::F_EXTERIOR))) {
-            if (CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(group->aaBox)) {
+            if (CWorldScene::FrustumGet().Cull(group->aaBox)) {
                 mapObjDef->CullMapObjDefGroupFromExterior(group, rect, 1);
             }
 
@@ -3282,7 +3282,7 @@ void CWorldScene::CullMapObjDefGroups(CSortEntry* sortEntry, CRect* rect, uint32
         }
 #endif
 
-        if (CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(group->aaBox) && !CWorldOcclusion::QueryVolumes(&group->sphere) && !CWorldOcclusion::QueryBuffer(&group->aaBox, CWorldOcclusion::QUERY_FLAG_NONE)) {
+        if (CWorldScene::FrustumGet().Cull(group->aaBox) && !CWorldOcclusion::QueryVolumes(&group->sphere) && !CWorldOcclusion::QueryBuffer(&group->aaBox, CWorldOcclusion::QUERY_FLAG_NONE)) {
             mapObjDef->CullMapObjDefGroupFromExterior(group, rect, 0);
             CWorldScene::AddDoodadDefs(&group->doodadDefLinkList, index);
         }
@@ -3346,7 +3346,7 @@ void CWorldScene::CullSortTable(CRect* rect) {
 #endif
     STORM_ASSERT(frustumIndex < (32 - 1));
     CWorldScene::frustumIndex++;
-    CWorldScene::frustumStack[CWorldScene::frustumIndex] = CWorldScene::frustumStack[CWorldScene::frustumIndex - 1];
+    CWorldScene::FrustumGet() = CWorldScene::frustumStack[CWorldScene::frustumIndex - 1];
     CWorldScene::FrustumSet(rect);
 
 #ifdef WOWDECOMP_TOOL_FEATURES
@@ -3389,7 +3389,7 @@ void CWorldScene::Render(const C3Vector& cameraPos, float time) {
     CWorldScene::s_chunksRendered = 0;
     CWorldScene::nDoodadsRendered = 0;
     CWorldScene::s_unused_CD8624 = 0;
-    CWorldScene::frustumStack[CWorldScene::frustumIndex].CalcPlanesFromCorners(CWorldScene::s_frustumCorners);
+    CWorldScene::FrustumGet().CalcPlanesFromCorners(CWorldScene::s_frustumCorners);
     CWorldScene::s_occlusionFarDepth = World::farClip - MD_CHUNK_POLY_SIZE;
     CWorldScene::s_hasPendingExteriorGroups = !CWorldScene::sortTable.moveableMapObjDefGroupList.IsEmpty();
 

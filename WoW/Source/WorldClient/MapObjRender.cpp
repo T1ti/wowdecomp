@@ -436,8 +436,8 @@ void CMapObj::BuildLiquidIndices(CMapObjGroup* group, const TSGrowableArray<uint
             uint32_t sharedCol = 0;
 
             for (int32_t x = 0; x < group->liquidTiles.x; x++) {
-                uint8_t flags = group->liquidTileList[group->liquidTiles.x * y + x].flags;
-                BOOL visible = (flags & SMOLTile::LIQUID_TYPE_MASK) != SMOLTile::LIQUID_TYPE_NONE && !(flags & SMOLTile::SHARED_MASK) ? 1 : 0;
+                SMOLTile liquidTile = group->liquidTileList[group->liquidTiles.x * y + x];
+                BOOL visible = liquidTile.IsLiquid() && !liquidTile.GetShared() ? 1 : 0;
                 int32_t duplicateCol = 0;
 
                 if (sharedCol < sharedVerts[0].m_count && sharedVerts[0].m_data[sharedCol] == x) {
@@ -631,7 +631,7 @@ uint16_t CMapObj::ClipGroupGeometry(CMapObjGroup* group, const C44Matrix& matrix
 
     for (int32_t y = 0; y < group->liquidTiles.y; y++) {
         for (int32_t x = 0; x < group->liquidTiles.x; x++, tile++) {
-            if ((tile->flags & SMOLTile::LIQUID_TYPE_MASK) == SMOLTile::LIQUID_TYPE_NONE || !(tile->flags & SMOLTile::SHARED_MASK)) {
+            if (!tile->IsLiquid() || !tile->GetShared()) {
                 continue;
             }
 
@@ -894,7 +894,7 @@ void CMapObjGroup::SetLighting(CMapObjGroup* group, uint32_t mode) {
             break;
 
         case CMapObj::LIGHTING_MODE::PARENT_COLOR: {
-            CImVector& color = group->parent->argbColor;
+            CImVector color = group->parent->GetAmbientColor();
             ambient = C3Vector(color.r * ONE_OVER_255, color.g * ONE_OVER_255, ONE_OVER_255 * color.b);
             break;
         }

@@ -509,7 +509,7 @@ void CMap::SetHitTestDebug(World::HitTestDebug* hitInfo, CMapBaseObj* hitObject)
         CMapObjGroup* group = mapObj->GetGroup(defGroup->groupNum, 0);
         World::HitTestDebug::Model* entry = &hitInfo->m_models[hitInfo->m_numModels++];
         hitInfo->m_type = World::HitTestDebug::TYPE_MAP_OBJ_GROUP;
-        entry->m_name = PathFileName(mapObj->wmoName);
+        entry->m_name = PathFileName(mapObj->GetFileName());
         entry->m_depth = 0;
         entry->m_bbox = defGroup->aaBox;
         entry->m_sphere = defGroup->sphere;
@@ -560,7 +560,7 @@ void CMap::SetHitTestDebug(World::HitTestDebug* hitInfo, CMapBaseObj* hitObject)
 
             if (hitInfo->m_numParents < 8) {
                 World::HitTestDebug::Parent* entry = &hitInfo->m_parents[hitInfo->m_numParents++];
-                entry->m_name = PathFileName(mapObj->wmoName);
+                entry->m_name = PathFileName(mapObj->GetFileName());
                 entry->m_groupName = group->groupName;
                 entry->m_chunkOffset.x = 0;
                 entry->m_chunkOffset.y = 0;

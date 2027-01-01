@@ -712,7 +712,7 @@ int32_t CMapObjGroup::FindLiquidType() const {
     int32_t count = this->liquidTiles.x * this->liquidTiles.y;
 
     for (int32_t i = 0; i < count; i++) {
-        uint8_t type = this->liquidTileList[i].flags & SMOLTile::LIQUID_TYPE_MASK;
+        uint8_t type = this->liquidTileList[i].GetLiquid();
 
         if (type != SMOLTile::LIQUID_TYPE_NONE) {
             return type + 1;
@@ -1009,7 +1009,7 @@ bool CMapObjGroup::QueryLiquid(const C3Vector& pos, int32_t* liquidType, float* 
         return false;
     }
 
-    if ((this->liquidTileList[tile.y * this->liquidTiles.x + tile.x].flags & SMOLTile::LIQUID_TYPE_MASK) == SMOLTile::LIQUID_TYPE_NONE) {
+    if (!this->liquidTileList[tile.y * this->liquidTiles.x + tile.x].IsLiquid()) {
         return false;
     }
 
@@ -1054,7 +1054,7 @@ uint32_t CMapObjGroup::GetNumSharedTiles() {
 
     for (int32_t y = 0; y < this->liquidTiles.y; y++) {
         for (int32_t x = 0; x < this->liquidTiles.x; x++) {
-            if ((tile->flags & SMOLTile::LIQUID_TYPE_MASK) != SMOLTile::LIQUID_TYPE_NONE && (tile->flags & SMOLTile::SHARED_MASK)) {
+            if (tile->IsLiquid() && tile->GetShared()) {
                 count++;
             }
 
@@ -1580,7 +1580,7 @@ bool CMapObjGroup::VectorIntersectLiquidTiles(const C3Segment& seg, float* t, ui
 
         STORM_ASSERT(tileX>=0 && tileX<liquidTiles.x && tileY>=0 && tileY<liquidTiles.y);
 
-        if ((this->liquidTileList[tileY * this->liquidTiles.x + tileX].flags & SMOLTile::LIQUID_TYPE_MASK) != SMOLTile::LIQUID_TYPE_NONE) {
+        if (this->liquidTileList[tileY * this->liquidTiles.x + tileX].IsLiquid()) {
             uint32_t base = tileX + tileY * this->liquidVerts.x;
 
             for (uint32_t j = 0; j < 2; j++) {
@@ -1813,7 +1813,7 @@ bool CMapObjGroup::GetLiquidTris(const CAaBox& box, uint32_t flags, World::TriDa
 
     for (int32_t y = rect.minY; y <= rect.maxY; y++) {
         for (int32_t x = rect.minX; x <= rect.maxX; x++) {
-            if ((tile->flags & SMOLTile::LIQUID_TYPE_MASK) != SMOLTile::LIQUID_TYPE_NONE) {
+            if (tile->IsLiquid()) {
                 for (uint32_t j = 0; j < 2; j++) {
                     if (cullTile[cullTris[j][0]] & cullTile[cullTris[j][2]] & cullTile[cullTris[j][1]]) {
                         continue;
@@ -1950,7 +1950,7 @@ bool CMapObjGroup::GetLiquidTris(const CFrustum& frustum, uint32_t flags, World:
 
     for (int32_t y = rect.minY; y <= rect.maxY; y++) {
         for (int32_t x = rect.minX; x <= rect.maxX; x++) {
-            if ((tile->flags & SMOLTile::LIQUID_TYPE_MASK) != SMOLTile::LIQUID_TYPE_NONE) {
+            if (tile->IsLiquid()) {
                 for (uint32_t j = 0; j < 2; j++) {
                     if (cullTile[cullTris[j][0]] & cullTile[cullTris[j][2]] & cullTile[cullTris[j][1]]) {
                         continue;
@@ -2208,7 +2208,7 @@ bool CMapObjGroup::GetFacesForLinking(C3Segment& seg, float* t0, int32_t* face0,
 // OFFSET: 0x007C7FE0
 bool CMapObjGroup::QueryLighting(const C3Vector& point, uint16_t face, CImVector* color, uint8_t* flag) {
     if (face >= static_cast<uint32_t>(this->polyListSize)) {
-        *color = this->parent->argbColor;
+        *color = this->parent->GetAmbientColor();
         *flag = 0;
         return true;
     }

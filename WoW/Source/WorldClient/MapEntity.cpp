@@ -219,7 +219,7 @@ int32_t CMapEntity::QueryCameraFog(SMOFog* fog, CMapObjDef** mapObjDef, uint8_t*
 
     if (group) {
         for (uint32_t i = 0; i < 4; i++) {
-            uint8_t fogIndex = group->fogs[i];
+            uint8_t fogIndex = group->GetFogId(i);
 
             if (!fogIndex) {
                 continue;
@@ -652,7 +652,7 @@ int32_t CMapEntity::QueryMapObjZoneName(const char** zoneName) {
     }
 
     *zoneName = "";
-    WMOAreaTableRec* rec = GetWMOAreaRec(mapObjDef->mapObj->header->wmoID, mapObjDef->nameSet, -1);
+    WMOAreaTableRec* rec = GetWMOAreaRec(mapObjDef->mapObj->GetWmoID(), mapObjDef->nameSet, -1);
 
     if (rec) {
         const char* name = rec->m_AreaName_lang;
@@ -696,7 +696,7 @@ int32_t CMapEntity::QueryMapObjSubzoneName(const char** subzoneName, int32_t* ar
     }
 
     if (!mapObjDefGroup->subzoneName) {
-        WMOAreaTableRec* rec = GetWMOAreaRec(mapObj->header->wmoID, mapObjDef->nameSet, mapObjGroup->wmoGroupId);
+        WMOAreaTableRec* rec = GetWMOAreaRec(mapObj->GetWmoID(), mapObjDef->nameSet, mapObjGroup->wmoGroupId);
         mapObjDefGroup->subzoneName = rec ? rec->m_AreaName_lang : "";
     }
 
@@ -728,8 +728,8 @@ bool CMapEntity::QueryMapObjAreaTable(WMOAreaTableRec** groupRec, WMOAreaTableRe
 
         if (group && (!(group->flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR) || !(mapObjDef->flags & MAPOBJ_FLAG_NO_DEPTH_SORT))) {
             *wmoGroupId = group->wmoGroupId;
-            *groupRec = GetWMOAreaRec(mapObj->header->wmoID, mapObjDef->nameSet, group->wmoGroupId);
-            WMOAreaTableRec* rec = GetWMOAreaRec(mapObj->header->wmoID, mapObjDef->nameSet, -1);
+            *groupRec = GetWMOAreaRec(mapObj->GetWmoID(), mapObjDef->nameSet, group->wmoGroupId);
+            WMOAreaTableRec* rec = GetWMOAreaRec(mapObj->GetWmoID(), mapObjDef->nameSet, -1);
             *rootRec = rec;
             return *groupRec && rec;
         }
@@ -756,7 +756,7 @@ bool CMapEntity::QueryMapObjIDs(int32_t* wmoId, int32_t* wmoHash, int32_t* group
         uint8_t groupFlags = static_cast<uint8_t>(mapObj->GetGroupFlags(mapObjDefGroup->groupNum));
 
         if (!(mapObjDef->flags & MAPOBJ_FLAG_NO_DEPTH_SORT) || !(groupFlags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR)) {
-            *wmoId = mapObj->header->wmoID;
+            *wmoId = mapObj->GetWmoID();
             *wmoHash = mapObjDef->mapObj->m_hashval;
             *groupNum = mapObjDefGroup->groupNum;
             return true;
@@ -816,7 +816,7 @@ int32_t CMapEntity::QueryMapObjFileName(const char** fileName) {
         CMapObjGroup* group = mapObj->GetGroup(mapObjDefGroup->groupNum, 0);
 
         if (group && (!(group->flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR) || !(mapObjDef->flags & MAPOBJ_FLAG_NO_DEPTH_SORT))) {
-            *fileName = mapObj->wmoName;
+            *fileName = mapObj->GetFileName();
             return 1;
         }
     }

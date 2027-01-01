@@ -235,8 +235,14 @@ class CMapObj : public CMapObjIndex, public TSHashObject<CMapObj, HASHKEY_NONE> 
     BOOL IsGroupLoaded(int32_t index) const;
     char* GetGroupName(int32_t index);
     CMapObjGroup* GetGroup(int32_t index, BOOL force);
-    SMOMaterial* GetMaterial(uint32_t mtlId) const; // (inferred)
-    const SMOFog& GetFog(uint32_t index) const; // (inferred)
+    SMOMaterial* GetMaterial(uint32_t mtlId) const;
+    const SMOFog& GetFog(uint32_t index) const;
+
+    uint32_t GetWmoID();
+    const char* GetFileName();
+    CImVector GetAmbientColor();
+    uint32_t GetLightCount();
+    SMOLight* GetLight(uint32_t index);
     BOOL IsGroupLoading(int32_t index) const;
     void RenderGroup(int32_t groupIndex, C44Matrix& matrix, TSExplicitList<CWFrustum, offsetof(CWFrustum, link)>* frustumList);
     bool TestBounds(const CAaBox& box);
@@ -428,6 +434,31 @@ inline SMOMaterial* CMapObj::GetMaterial(uint32_t mtlId) const {
 inline const SMOFog& CMapObj::GetFog(uint32_t index) const {
     STORM_ASSERT(index < fogCount);
     return this->fogList[index];
+}
+
+// INLINED
+inline uint32_t CMapObj::GetWmoID() {
+    return this->header->wmoID;
+}
+
+// INLINED
+inline const char* CMapObj::GetFileName() {
+    return this->wmoName;
+}
+
+// INLINED
+inline CImVector CMapObj::GetAmbientColor() {
+    return this->argbColor;
+}
+
+// INLINED
+inline uint32_t CMapObj::GetLightCount() {
+    return this->ligtsCount;
+}
+
+// INLINED
+inline SMOLight* CMapObj::GetLight(uint32_t index) {
+    return &this->lightList[index];
 }
 
 inline HTEXTURE* SMOMaterial::Textures() {

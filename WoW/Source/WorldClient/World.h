@@ -227,6 +227,12 @@ class CWorldScene {
 
     static void GetFrustumCorners(C3Vector* corners);
     static CWFrustum frustumStack[32];
+
+    // INLINED: the top of the frustum stack.
+    static CWFrustum& FrustumGet() {
+        return frustumStack[frustumIndex];
+    }
+
     static GxuScene s_unk_B2EB68;
     static HTEXTURE s_defaultBlendTexture;
     static HTEXTURE s_defaultTexture;
