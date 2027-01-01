@@ -358,33 +358,34 @@ bool CMap::GetDoodadDefFacets(TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBase
     }
 
     for (CMapBaseObjLink* link = linkList->Head(); link; link = linkList->Next(link)) {
-        CMapDoodadDef* def = static_cast<CMapDoodadDef*>(link->owner);
+        CMapDoodadDef* doodadDef = static_cast<CMapDoodadDef*>(link->owner);
+        STORM_ASSERT(doodadDef);
 
-        if ((def->flags & MAPOBJ_FLAG_NO_HITTEST) || def->queryTag == CMap::s_queryTag || !def->model) {
+        if ((doodadDef->flags & MAPOBJ_FLAG_NO_HITTEST) || doodadDef->queryTag == CMap::s_queryTag || !doodadDef->model) {
             continue;
         }
 
-        if (def->collisionGuid.m_guid ? !(flags & WORLD_QUERY_OBJECT_MASK) : !(flags & WORLD_QUERY_M2_MASK)) {
+        if (doodadDef->collisionGuid.m_guid ? !(flags & WORLD_QUERY_OBJECT_MASK) : !(flags & WORLD_QUERY_M2_MASK)) {
             continue;
         }
 
-        CAaBox bbox = def->collideExt;
+        CAaBox bbox = doodadDef->collideExt;
 
-        if (!(def->flags & MAPOBJ_FLAG_PREPARED)) {
-            def->staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_STREAMING_LOAD_PENDING;
-            CAaBox modelBox = def->model->m_shared->m_boundingBox;
-            CWorldMath::TransformAABox(def->mat, modelBox, bbox);
+        if (!(doodadDef->flags & MAPOBJ_FLAG_PREPARED)) {
+            doodadDef->staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_STREAMING_LOAD_PENDING;
+            CAaBox modelBox = doodadDef->model->m_shared->m_boundingBox;
+            CWorldMath::TransformAABox(doodadDef->mat, modelBox, bbox);
         }
 
         if (box->Intersects(bbox)) {
-            if (def->flags & MAPOBJ_FLAG_PREPARED) {
-                CMap::AppendMapObjFacets(def, box, facets);
+            if (doodadDef->flags & MAPOBJ_FLAG_PREPARED) {
+                CMap::AppendMapObjFacets(doodadDef, box, facets);
             } else {
                 World::AddAaBoxFacets(&bbox, facets);
             }
         }
 
-        def->queryTag = CMap::s_queryTag;
+        doodadDef->queryTag = CMap::s_queryTag;
     }
 
     return true;

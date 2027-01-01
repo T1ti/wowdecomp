@@ -73,7 +73,12 @@ CImVector InterpolateIntBand(const LightIntBandRec& rec, int32_t time) {
 // VERIFY: d2967a23 manual
 // OFFSET: 0x007EAF60
 static void TransformMapCoord(LightRec* rec, bool transform) {
-    if ((rec->m_gameCoords[0] != 0.0f || rec->m_gameCoords[1] != 0.0f || rec->m_gameCoords[2] != 0.0f) && transform) {
+    if (rec->m_gameCoords[0] != 0.0f || rec->m_gameCoords[1] != 0.0f || rec->m_gameCoords[2] != 0.0f) {
+        if (!transform) {
+            STORM_ASSERT(0);
+            return;
+        }
+
         rec->m_gameCoords[0] *= 1.0f / 36.0f;
         rec->m_gameCoords[1] *= 1.0f / 36.0f;
         rec->m_gameCoords[2] *= 1.0f / 36.0f;

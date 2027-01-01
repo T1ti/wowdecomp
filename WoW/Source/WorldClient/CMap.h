@@ -405,6 +405,7 @@ class CMap {
     static bool QueryHeight(const C3Vector& position, float range, float* height);
     static bool LinkStaticEntityGetChunk(C3Vector& pos, float* outHeight, CMapChunk** outChunk);
     static void ClassifyStaticEntityLink(CMapStaticEntity* entity, CMapObjDef* mapObjDef, CMapObjDefGroup* mapObjDefGroup, uint32_t faceInfo, C3Vector* pos);
+    static void LinkObjectToMapChunk(CMapStaticEntity* object, CMapChunk* chunk);
     static bool LinkObjectToMapExterior(CMapStaticEntity* object);
     static bool QueryGroundTypeTerrain(C3Vector* pos, uint32_t* groundType);
     static int32_t QueryAreaIdTerrain(const C3Vector* pos);

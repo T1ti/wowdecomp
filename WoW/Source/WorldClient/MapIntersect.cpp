@@ -305,6 +305,7 @@ static void AddHitDebugModel(World::HitTestDebug* hitInfo, int32_t depth, CM2Mod
 void CMap::VectorIntersectDoodadDefs(TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBaseObjLink> >* list, uint32_t flags) {
     for (CMapBaseObjLink* link = list->Head(); link; link = list->Next(link)) {
         CMapDoodadDef* doodadDef = static_cast<CMapDoodadDef*>(link->owner);
+        STORM_ASSERT(doodadDef);
 
         if ((flags & WORLD_QUERY_VISIBLE_OPAQUE) && doodadDef->culled != CMapStaticEntity::CULL_VISIBLE) {
             continue;
@@ -402,6 +403,7 @@ uint32_t CMap::QueryIntersectingModels(CM2Model** doodads, uint32_t maxDoodadsTo
         }
 
         CMapObj* mapObj = mapObjDef->mapObj;
+        STORM_ASSERT(mapObj);
 
         for (CMapBaseObjLink* link = mapObjDef->groupLinkList.Head(); link; link = mapObjDef->groupLinkList.Next(link)) {
             CMapObjDefGroup* defGroup = static_cast<CMapObjDefGroup*>(link->owner);
@@ -412,6 +414,7 @@ uint32_t CMap::QueryIntersectingModels(CM2Model** doodads, uint32_t maxDoodadsTo
 
             for (CMapBaseObjLink* doodadLink = defGroup->doodadDefLinkList.Head(); doodadLink; doodadLink = defGroup->doodadDefLinkList.Next(doodadLink)) {
                 CMapStaticEntity* doodadDef = static_cast<CMapStaticEntity*>(doodadLink->owner);
+                STORM_ASSERT(doodadDef);
                 CM2Model* model = doodadDef->model;
 
                 if (!model) {

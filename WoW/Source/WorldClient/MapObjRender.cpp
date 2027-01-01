@@ -129,10 +129,58 @@ static uint16_t s_portalIndices[65536];
 
 
 
+// INLINED (name inferred): the material's self-illumination added to the emissive ambient, each channel
+// saturating, then halved.
+static void SetSidnEmissiveColor(SMOMaterial& material) {
+    uint32_t sidn = (material.flags & SMOMaterial::F_SIDN) ? *reinterpret_cast<uint32_t*>(&material.frameSidnColor) : 0;
+    uint32_t sum = s_emissiveAmbient + sidn;
+    uint32_t carry = (sum ^ s_emissiveAmbient ^ sidn) & 0x1010100;
+    uint32_t saturated = (carry - (carry >> 8)) | (sum - carry);
+    CImVector emissive = *reinterpret_cast<CImVector*>(&saturated);
+    emissive.g >>= 1;
+    emissive.b >>= 1;
+    emissive.r >>= 1;
+    CMapObj::SetEmissiveColor(emissive);
+}
+
+// INLINED (name inferred)
+static void PrepareGroupForRender(CMapObjGroup* group) {
+    group->timer = 0.0f;
+    group->AllocVB();
+    group->SetIndexVB();
+    group->SetVertexVB();
+}
+
+// INLINED (name inferred)
+static void ResetRenderStateCache() {
+    s_fogMode = CMapObj::SHADER_FOG_MODE::CACHE_RESET;
+    CMapObj::s_lightingMode = CMapObj::LIGHTING_MODE::CACHE_INVALID;
+    s_lastSidnColor = 0xFFFFFFFF;
+    s_shadowInterior = CMapObj::SHADOW_CONTEXT::INVALID;
+}
+
+// INLINED (name inferred)
+static void SetShadowContext(CMapObj::SHADOW_CONTEXT context) {
+    if (s_shadowInterior == context) {
+        return;
+    }
+
+    s_shadowInterior = context;
+    CShadowCache::SetShadowMapGenericInterior(context);
+    uint32_t shadow = CShadowCache::GetShadowValue();
+
+    if (shadow && context) {
+        shadow = 1;
+    }
+
+    CShaderEffect::s_shadowValue = shadow;
+}
+
 // VERIFY: 6114c894 auto
 // OFFSET: 0x007A6D70
 SMOMaterial* CMapObj::GetLiquidMaterial(int32_t groupIndex) {
     CMapObjGroup* group = this->GetGroup(groupIndex, 0);
+    STORM_ASSERT(group);
 
     if (!group) {
         return nullptr;
@@ -1049,16 +1097,12 @@ void CMapObj::AddInteriorPortalView(SMOPortal* portal, SMOPortalRef* ref, SPorta
 // VERIFY: 8052ccf3 manual
 // OFFSET: 0x007A9380
 void CMapObj::UnifiedRender(CMapObjGroup* group, uint32_t index) {
-    group->timer = 0.0f;
-    group->AllocVB();
-    group->SetIndexVB();
-    group->SetVertexVB();
+    STORM_ASSERT(group);
+
+    PrepareGroupForRender(group);
     GxRsPush();
 
-    s_fogMode = CMapObj::SHADER_FOG_MODE::CACHE_RESET;
-    CMapObj::s_lightingMode = CMapObj::LIGHTING_MODE::CACHE_INVALID;
-    s_lastSidnColor = 0xFFFFFFFF;
-    s_shadowInterior = CMapObj::SHADOW_CONTEXT::INVALID;
+    ResetRenderStateCache();
 
     if (!CShaderEffect::s_enableShaders) {
         GxRsSet(GxRs_ColorMaterial, static_cast<int32_t>(2));
@@ -1117,15 +1161,7 @@ void CMapObj::UnifiedRender(CMapObjGroup* group, uint32_t index) {
 
         GxRsSet(GxRs_Culling, static_cast<int32_t>((material.flags & SMOMaterial::F_UNCULLED) == 0));
 
-        uint32_t sidn = (material.flags & SMOMaterial::F_SIDN) ? *reinterpret_cast<uint32_t*>(&material.frameSidnColor) : 0;
-        uint32_t sum = s_emissiveAmbient + sidn;
-        uint32_t carry = (sum ^ s_emissiveAmbient ^ sidn) & 0x1010100;
-        uint32_t saturated = (carry - (carry >> 8)) | (sum - carry);
-        CImVector emissive = *reinterpret_cast<CImVector*>(&saturated);
-        emissive.g >>= 1;
-        emissive.b >>= 1;
-        emissive.r >>= 1;
-        CMapObj::SetEmissiveColor(emissive);
+        SetSidnEmissiveColor(material);
 
         GxTexSetWrap(gxTex0, static_cast<EGxTexWrapMode>((material.flags & SMOMaterial::F_CLAMP_S) == 0), static_cast<EGxTexWrapMode>((material.flags & SMOMaterial::F_CLAMP_T) == 0));
         CShaderEffect* effect = CMapObj::s_unifiedShaders[shader];
@@ -1136,11 +1172,7 @@ void CMapObj::UnifiedRender(CMapObjGroup* group, uint32_t index) {
         if (i >= group->transBatchCount) {
             if (group->flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR_CLASSIFICATION_MASK) {
                 CMapObjGroup::SetLighting(group, (material.flags & SMOMaterial::F_UNLIT) == 0);
-                if (s_shadowInterior) {
-                    s_shadowInterior = CMapObj::SHADOW_CONTEXT::EXTERIOR;
-                    CShadowCache::SetShadowMapGenericInterior(CMapObj::SHADOW_CONTEXT::EXTERIOR);
-                    CShaderEffect::s_shadowValue = CShadowCache::GetShadowValue();
-                }
+                SetShadowContext(CMapObj::SHADOW_CONTEXT::EXTERIOR);
 
                 SetShaderFogFromDayNight(CMapObj::SHADER_FOG_MODE::EXTERIOR_COLOR);
             } else {
@@ -1150,11 +1182,7 @@ void CMapObj::UnifiedRender(CMapObjGroup* group, uint32_t index) {
                     CMapObjGroup::SetLighting(group, CMapObj::LIGHTING_MODE::PARENT_COLOR);
                 }
 
-                if (s_shadowInterior != CMapObj::SHADOW_CONTEXT::INTERIOR) {
-                    s_shadowInterior = CMapObj::SHADOW_CONTEXT::INTERIOR;
-                    CShadowCache::SetShadowMapGenericInterior(CMapObj::SHADOW_CONTEXT::INTERIOR);
-                    CShaderEffect::s_shadowValue = CShadowCache::GetShadowValue() != 0;
-                }
+                SetShadowContext(CMapObj::SHADOW_CONTEXT::INTERIOR);
 
                 SetShaderFogFromDayNight(fogMode);
             }
@@ -1173,11 +1201,7 @@ void CMapObj::UnifiedRender(CMapObjGroup* group, uint32_t index) {
         }
 
         SetShaderFogFromDayNight((material.flags & SMOMaterial::F_UNFOGGED) == 0 ? fogMode : CMapObj::SHADER_FOG_MODE::DISABLED);
-        if (s_shadowInterior) {
-            s_shadowInterior = CMapObj::SHADOW_CONTEXT::EXTERIOR;
-            CShadowCache::SetShadowMapGenericInterior(CMapObj::SHADOW_CONTEXT::EXTERIOR);
-            CShaderEffect::s_shadowValue = CShadowCache::GetShadowValue();
-        }
+        SetShadowContext(CMapObj::SHADOW_CONTEXT::EXTERIOR);
 
         if (CShaderEffect::s_enableShaders) {
             CMapObjGroup::SetLighting(group, (material.flags & SMOMaterial::F_UNLIT) ? CMapObj::LIGHTING_MODE::UNLIT : ((material.flags & SMOMaterial::F_WINDOW) != 0) + 1);
@@ -1195,11 +1219,7 @@ void CMapObj::UnifiedRender(CMapObjGroup* group, uint32_t index) {
 
             CMapObjGroup::SetLighting(group, CMapObj::LIGHTING_MODE::PARENT_COLOR);
             SetShaderFogFromDayNight((material.flags & SMOMaterial::F_UNFOGGED) == 0 ? fogMode : CMapObj::SHADER_FOG_MODE::DISABLED);
-            if (s_shadowInterior != CMapObj::SHADOW_CONTEXT::INTERIOR) {
-                s_shadowInterior = CMapObj::SHADOW_CONTEXT::INTERIOR;
-                CShadowCache::SetShadowMapGenericInterior(CMapObj::SHADOW_CONTEXT::INTERIOR);
-                CShaderEffect::s_shadowValue = CShadowCache::GetShadowValue() != 0;
-            }
+            SetShadowContext(CMapObj::SHADOW_CONTEXT::INTERIOR);
 
             GxRsSet(GxRs_BlendingMode, GxBlend_InvSrcAlphaAdd);
             CShaderEffect::SetAlphaRefDefault();
@@ -1262,6 +1282,8 @@ void CMapObj::UnifiedRender(CMapObjGroup* group, uint32_t index) {
 // VERIFY: 6ec9487c manual
 // OFFSET: 0x007A9BF0
 void CMapObj::RenderGroupLightmapTex(CMapObjGroup* group, uint32_t frustumCount) {
+    STORM_ASSERT(group);
+
     GxRsPush();
     GxRsSet(GxRs_Lighting, 0);
     GxPrimVertexPtr(group->vertexListCount, group->vertexList, 12, nullptr, 0, group->cvertexList, 4, nullptr, 0, nullptr, 0);
@@ -1299,6 +1321,8 @@ void CMapObj::RenderGroupLightmapTex(CMapObjGroup* group, uint32_t frustumCount)
 // VERIFY: addd8d14 manual
 // OFFSET: 0x007A9D30
 void CMapObj::RenderGroupColorTex(CMapObjGroup* group, uint32_t frustumCount) {
+    STORM_ASSERT(group);
+
     GxRsPush();
     GxRsSet(GxRs_Lighting, 0);
     GxPrimVertexPtr(group->vertexListCount, group->vertexList, 12, nullptr, 0, nullptr, 0, group->textureVertexList, 8, nullptr, 0);
@@ -1817,6 +1841,7 @@ void CMapObj::RenderMapObjGroupsShadowMap(CMapObjGroup** groups, uint32_t count,
         C44Matrix* matrix = matrices[i];
         CMapObjGroup* group = groupList[i];
         CMapObj* mapObj = group->parent;
+        STORM_ASSERT(mapObj);
         C44Matrix world = *matrix * translation;
         GxXformSet(GxXform_World, world);
         CWorldMath::TransformAABox(*matrix, group->bbox, box);
@@ -1825,10 +1850,7 @@ void CMapObj::RenderMapObjGroupsShadowMap(CMapObjGroup** groups, uint32_t count,
             continue;
         }
 
-        group->timer = 0.0f;
-        group->AllocVB();
-        group->SetIndexVB();
-        group->SetVertexVB();
+        PrepareGroupForRender(group);
         CShaderEffect::UpdateWorldViewMatrix();
 
         if (group->runtimeFlags & CMapObjGroup::RUNTIME_FLAGS::ALL_BATCHES_OPAQUE) {
@@ -1893,6 +1915,7 @@ void CMapObj::RenderMapObjGroupsColor(CMapObjGroup** groups, uint32_t count, C44
     for (uint32_t i = 0; i < count; i++) {
         CMapObjGroup* group = groups[i];
         CMapObj* mapObj = group->parent;
+        STORM_ASSERT(mapObj);
         C44Matrix transform = *matrices[i] * *world;
         GxXformSet(GxXform_World, transform);
 
@@ -1955,6 +1978,7 @@ void CMapObj::RenderMapObjGroupsColor(CMapObjGroup** groups, uint32_t count, C44
 // OFFSET: 0x007ABF50
 void CMapObj::RenderGroup(int32_t groupIndex, C44Matrix& matrix, TSExplicitList<CWFrustum, offsetof(CWFrustum, link)>* frustumList) {
     CMapObjGroup* group = this->GetGroup(groupIndex, 0);
+    STORM_ASSERT(group);
     DebugLog("%s %s", this->wmoName, group->groupName);
 
     if (!(group->runtimeFlags & CMapObjGroup::RUNTIME_FLAGS::TRANS_VERTEX_ATTENUATION_HANDLED)) {
@@ -2185,16 +2209,10 @@ void CMapObj::ExteriorRender(CMapObjGroup* group, uint32_t index) {
     STORM_ASSERT(group->transBatchCount == 0);
     STORM_ASSERT(group->intBatchCount == 0);
 
-    group->timer = 0.0f;
-    group->AllocVB();
-    group->SetIndexVB();
-    group->SetVertexVB();
+    PrepareGroupForRender(group);
     GxRsPush();
 
-    s_fogMode = CMapObj::SHADER_FOG_MODE::CACHE_RESET;
-    CMapObj::s_lightingMode = CMapObj::LIGHTING_MODE::CACHE_INVALID;
-    s_lastSidnColor = 0xFFFFFFFF;
-    s_shadowInterior = CMapObj::SHADOW_CONTEXT::INVALID;
+    ResetRenderStateCache();
 
     CGxTex* defaultTex = nullptr;
 
@@ -2250,30 +2268,14 @@ void CMapObj::ExteriorRender(CMapObjGroup* group, uint32_t index) {
         CMapObjGroup::SetLighting(group, (material.flags & SMOMaterial::F_UNLIT) == 0);
 
         if (group->flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR_CLASSIFICATION_MASK) {
-            if (s_shadowInterior) {
-                s_shadowInterior = CMapObj::SHADOW_CONTEXT::EXTERIOR;
-                CShadowCache::SetShadowMapGenericInterior(CMapObj::SHADOW_CONTEXT::EXTERIOR);
-                CShaderEffect::s_shadowValue = CShadowCache::GetShadowValue();
-            }
+            SetShadowContext(CMapObj::SHADOW_CONTEXT::EXTERIOR);
         } else {
-            if (s_shadowInterior != CMapObj::SHADOW_CONTEXT::INTERIOR) {
-                s_shadowInterior = CMapObj::SHADOW_CONTEXT::INTERIOR;
-                CShadowCache::SetShadowMapGenericInterior(CMapObj::SHADOW_CONTEXT::INTERIOR);
-                CShaderEffect::s_shadowValue = CShadowCache::GetShadowValue() != 0;
-            }
+            SetShadowContext(CMapObj::SHADOW_CONTEXT::INTERIOR);
         }
 
         GxRsSet(GxRs_Culling, static_cast<int32_t>((material.flags & SMOMaterial::F_UNCULLED) == 0));
 
-        uint32_t sidn = (material.flags & SMOMaterial::F_SIDN) ? *reinterpret_cast<uint32_t*>(&material.frameSidnColor) : 0;
-        uint32_t sum = s_emissiveAmbient + sidn;
-        uint32_t carry = (sum ^ s_emissiveAmbient ^ sidn) & 0x1010100;
-        uint32_t saturated = (carry - (carry >> 8)) | (sum - carry);
-        CImVector emissive = *reinterpret_cast<CImVector*>(&saturated);
-        emissive.g >>= 1;
-        emissive.b >>= 1;
-        emissive.r >>= 1;
-        CMapObj::SetEmissiveColor(emissive);
+        SetSidnEmissiveColor(material);
 
         GxRsSet(GxRs_BlendingMode, static_cast<int32_t>(material.blendMode));
         CShaderEffect::SetAlphaRefDefault();
@@ -2303,16 +2305,10 @@ void CMapObj::InteriorRender(CMapObjGroup* group, uint32_t index) {
         return;
     }
 
-    group->timer = 0.0f;
-    group->AllocVB();
-    group->SetIndexVB();
-    group->SetVertexVB();
+    PrepareGroupForRender(group);
     GxRsPush();
 
-    s_fogMode = CMapObj::SHADER_FOG_MODE::CACHE_RESET;
-    CMapObj::s_lightingMode = CMapObj::LIGHTING_MODE::CACHE_INVALID;
-    s_lastSidnColor = 0xFFFFFFFF;
-    s_shadowInterior = CMapObj::SHADOW_CONTEXT::INVALID;
+    ResetRenderStateCache();
 
     CMapObj::SHADER_FOG_MODE fogMode = s_curGroupIsInterior != 0 ? CMapObj::SHADER_FOG_MODE::INTERIOR_COLOR : CMapObj::SHADER_FOG_MODE::EXTERIOR_COLOR;
     CGxTex* defaultTex = nullptr;
@@ -2367,15 +2363,7 @@ void CMapObj::InteriorRender(CMapObjGroup* group, uint32_t index) {
 
         GxRsSet(GxRs_Culling, static_cast<int32_t>((material.flags & SMOMaterial::F_UNCULLED) == 0));
 
-        uint32_t sidn = (material.flags & SMOMaterial::F_SIDN) ? *reinterpret_cast<uint32_t*>(&material.frameSidnColor) : 0;
-        uint32_t sum = s_emissiveAmbient + sidn;
-        uint32_t carry = (sum ^ s_emissiveAmbient ^ sidn) & 0x1010100;
-        uint32_t saturated = (carry - (carry >> 8)) | (sum - carry);
-        CImVector emissive = *reinterpret_cast<CImVector*>(&saturated);
-        emissive.g >>= 1;
-        emissive.b >>= 1;
-        emissive.r >>= 1;
-        CMapObj::SetEmissiveColor(emissive);
+        SetSidnEmissiveColor(material);
 
         GxTexSetWrap(gxTex0, static_cast<EGxTexWrapMode>((material.flags & SMOMaterial::F_CLAMP_S) == 0), static_cast<EGxTexWrapMode>((material.flags & SMOMaterial::F_CLAMP_T) == 0));
         CShaderEffect* effect = CMapObj::s_classicShaders[shader];
@@ -2393,11 +2381,7 @@ void CMapObj::InteriorRender(CMapObjGroup* group, uint32_t index) {
                 CMapObjGroup::SetLighting(group, ((material.flags & SMOMaterial::F_WINDOW) != 0) + 1);
             }
 
-            if (s_shadowInterior != CMapObj::SHADOW_CONTEXT::INTERIOR) {
-                s_shadowInterior = CMapObj::SHADOW_CONTEXT::INTERIOR;
-                CShadowCache::SetShadowMapGenericInterior(CMapObj::SHADOW_CONTEXT::INTERIOR);
-                CShaderEffect::s_shadowValue = CShadowCache::GetShadowValue() != 0;
-            }
+            SetShadowContext(CMapObj::SHADOW_CONTEXT::INTERIOR);
 
             GxRsSet(GxRs_BlendingMode, static_cast<int32_t>(material.blendMode));
             CShaderEffect::SetAlphaRefDefault();
@@ -2412,11 +2396,7 @@ void CMapObj::InteriorRender(CMapObjGroup* group, uint32_t index) {
             continue;
         }
 
-        if (s_shadowInterior) {
-            s_shadowInterior = CMapObj::SHADOW_CONTEXT::EXTERIOR;
-            CShadowCache::SetShadowMapGenericInterior(CMapObj::SHADOW_CONTEXT::EXTERIOR);
-            CShaderEffect::s_shadowValue = CShadowCache::GetShadowValue();
-        }
+        SetShadowContext(CMapObj::SHADOW_CONTEXT::EXTERIOR);
 
         CMapObjGroup::SetLighting(group, ((material.flags & SMOMaterial::F_WINDOW) != 0) + 1);
         SetShaderFogFromDayNight(~material.flags & SMOMaterial::F_UNFOGGED);
@@ -2433,11 +2413,7 @@ void CMapObj::InteriorRender(CMapObjGroup* group, uint32_t index) {
 
         CMapObjGroup::SetLighting(group, CMapObj::LIGHTING_MODE::UNLIT);
         SetShaderFogFromDayNight((material.flags & SMOMaterial::F_UNFOGGED) == 0 ? fogMode : CMapObj::SHADER_FOG_MODE::DISABLED);
-        if (s_shadowInterior != CMapObj::SHADOW_CONTEXT::INTERIOR) {
-            s_shadowInterior = CMapObj::SHADOW_CONTEXT::INTERIOR;
-            CShadowCache::SetShadowMapGenericInterior(CMapObj::SHADOW_CONTEXT::INTERIOR);
-            CShaderEffect::s_shadowValue = CShadowCache::GetShadowValue() != 0;
-        }
+        SetShadowContext(CMapObj::SHADOW_CONTEXT::INTERIOR);
 
         GxRsSet(GxRs_BlendingMode, GxBlend_InvSrcAlphaAdd);
         CShaderEffect::SetAlphaRefDefault();
@@ -2607,13 +2583,14 @@ void CMapObj::RenderInterior(C44Matrix& mat, C44Matrix& invMat, C3Vector& worldP
     box.t = C3Vector(0.0f, 0.0f, 0.0f);
 
     for (uint32_t i = 0; i < static_cast<uint32_t>(this->groupInfoCount); i++) {
-        SMOGroupInfo& info = this->groupInfo[i];
+        SMOGroupInfo* info = &this->groupInfo[i];
+        STORM_ASSERT(info);
 
-        if (!(info.flags & CMapObjGroup::MOGP_FLAGS::F_ALWAYS_DRAW)) {
+        if (!(info->flags & CMapObjGroup::MOGP_FLAGS::F_ALWAYS_DRAW)) {
             continue;
         }
 
-        CWorldMath::TransformAABox(mat, info.boundingBox, box);
+        CWorldMath::TransformAABox(mat, info->boundingBox, box);
 
         if (CWorldScene::FrustumCull(&box)) {
             continue;

@@ -1274,12 +1274,34 @@ void CMap::LinkObjectToMapObjDefGroup(CMapStaticEntity* object, CMapObjDefGroup*
 
         mapObjDefGroup->entityLinkList.LinkToTail(link);
     } else if (object->GetType() & CMapBaseObj::Type_DoodadDef) {
-        // 12213: "entity->flagExternal" (MapDoodadDef.cpp:705, in the link helper it inlines here).
+        // 12213: "entity->flagExternal"
         STORM_ASSERT(object->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_EXTERNAL);
         mapObjDefGroup->doodadDefLinkList.LinkToTail(link);
     } else {
         STORM_ASSERT(0);
     }
+}
+
+// INLINED (name inferred)
+void CMap::LinkObjectToMapChunk(CMapStaticEntity* object, CMapChunk* chunk) {
+    CMapBaseObjLink* link = CMap::AllocBaseObjLink(object);
+    link->ref = chunk;
+
+    if (object->GetType() & CMapBaseObj::Type_Entity) {
+        if (object->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_COLLIDABLE) {
+            chunk->entityLinkList.LinkToHead(link);
+        } else {
+            chunk->entityLinkList.LinkToTail(link);
+        }
+    } else if (object->GetType() & CMapBaseObj::Type_DoodadDef) {
+        // 12213: "entity->flagExternal"
+        STORM_ASSERT(object->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_EXTERNAL);
+        chunk->doodadDefLinkList.LinkToTail(link);
+    } else {
+        STORM_ASSERT(0);
+    }
+
+    object->flags = static_cast<MapObjFlag>(object->flags | MAPOBJ_FLAG_EXTERIOR);
 }
 
 // VERIFY: d4db675a auto
@@ -1314,24 +1336,7 @@ bool CMap::LinkObjectToMapExterior(CMapStaticEntity* object) {
                 continue;
             }
 
-            CMapBaseObjLink* link = CMap::AllocBaseObjLink(object);
-            link->ref = chunk;
-
-            if (object->GetType() & CMapBaseObj::Type_Entity) {
-                if (object->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_COLLIDABLE) {
-                    chunk->entityLinkList.LinkToHead(link);
-                } else {
-                    chunk->entityLinkList.LinkToTail(link);
-                }
-            } else if (object->GetType() & CMapBaseObj::Type_DoodadDef) {
-                // 12213: "entity->flagExternal" (MapDoodadDef.cpp:705, in the link helper it inlines here).
-                STORM_ASSERT(object->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_EXTERNAL);
-                chunk->doodadDefLinkList.LinkToTail(link);
-            } else {
-                STORM_ASSERT(0);
-            }
-
-            object->flags = static_cast<MapObjFlag>(object->flags | MAPOBJ_FLAG_EXTERIOR);
+            CMap::LinkObjectToMapChunk(object, chunk);
             linked = true;
         }
     }
@@ -1381,6 +1386,7 @@ bool CMap::LinkIntersectMapObjDefs(C3Vector& start, C3Vector& end, C3Vector& mid
     if (chunk) {
         for (CMapBaseObjLink* link = chunk->mapObjDefLinkList.Head(); link; link = chunk->mapObjDefLinkList.Next(link)) {
             CMapObjDef* mapObjDef = static_cast<CMapObjDef*>(link->owner);
+            STORM_ASSERT(mapObjDef);
 
             if (!(mapObjDef->flags & MAPOBJ_FLAG_DISABLED) && mapObjDef->TestAABox(start, end)) {
                 CMap::LinkIntersectMapObjDef(mapObjDef, start, end, mid, interiorHit, groundHit);
@@ -1523,6 +1529,7 @@ void CMap::LinkStaticEntity(CMapStaticEntity* entity) {
 
 // INLINED
 void CMap::RemoveAreaFromTable(const CMapArea* area) {
+    STORM_ASSERT(area);
     int32_t index = CMap::GetAreaIndex(area->index.x, area->index.y);
     STORM_ASSERT(CMap::m_areaTable[index] == area);
     CMap::m_areaTable[index] = nullptr;

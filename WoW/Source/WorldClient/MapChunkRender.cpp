@@ -457,6 +457,7 @@ void CMapRenderChunk::RenderMultiPassAdditive(CMapRenderChunk* renderChunk) {
     for (int32_t i = 0; i < renderChunk->m_nLayers; i++) {
         CMapRenderChunkLayer* layer = &renderChunk->m_layers[i];
         CGxTex* gxTex = TextureGetGxTex(layer->diffuseTexture, 0, nullptr);
+        STORM_ASSERT(gxTex);
         GxRsSet(GxRs_Texture0, gxTex);
         GxTexSetWrap(gxTex, GxTex_Wrap, GxTex_Wrap);
 
@@ -535,6 +536,7 @@ void CMapRenderChunk::RenderMultiPassAlpha(CMapRenderChunk* renderChunk) {
     for (int32_t i = 0; i < renderChunk->m_nLayers; i++) {
         CMapRenderChunkLayer* layer = &renderChunk->m_layers[i];
         CGxTex* gxTex = TextureGetGxTex(layer->diffuseTexture, 0, nullptr);
+        STORM_ASSERT(gxTex);
         GxRsSet(GxRs_Texture0, gxTex);
         GxTexSetWrap(gxTex, GxTex_Wrap, GxTex_Wrap);
 
@@ -616,6 +618,7 @@ void CMapRenderChunk::RenderMultiPassPixelShaderBigAlpha(CMapRenderChunk* render
     for (int32_t i = 0; i < renderChunk->m_nLayers; i++) {
         CMapRenderChunkLayer* layer = &renderChunk->m_layers[i];
         CGxTex* gxTex = TextureGetGxTex(layer->diffuseTexture, 0, nullptr);
+        STORM_ASSERT(gxTex);
         GxRsSet(GxRs_Texture0, gxTex);
         GxTexSetWrap(gxTex, GxTex_Wrap, GxTex_Wrap);
 
@@ -711,6 +714,7 @@ void CMapRenderChunk::RenderMultiPassPixelShader(CMapRenderChunk* renderChunk) {
     for (int32_t i = 0; i < renderChunk->m_nLayers; i++) {
         CMapRenderChunkLayer* layer = &renderChunk->m_layers[i];
         CGxTex* gxTex = TextureGetGxTex(layer->diffuseTexture, 0, nullptr);
+        STORM_ASSERT(gxTex);
         GxRsSet(GxRs_Texture0, gxTex);
         GxTexSetWrap(gxTex, GxTex_Wrap, GxTex_Wrap);
 
@@ -784,6 +788,7 @@ void CMapRenderChunk::RenderMultiPassVertexPixelShaderBigAlpha(CMapRenderChunk* 
     for (int32_t i = 0; i < renderChunk->m_nLayers; i++) {
         CMapRenderChunkLayer* layer = &renderChunk->m_layers[i];
         CGxTex* gxTex = TextureGetGxTex(layer->diffuseTexture, 0, nullptr);
+        STORM_ASSERT(gxTex);
         GxRsSet(GxRs_Texture0, gxTex);
         GxTexSetWrap(gxTex, GxTex_Wrap, GxTex_Wrap);
 
@@ -876,6 +881,7 @@ void CMapRenderChunk::RenderMultiPassVertexPixelShader(CMapRenderChunk* renderCh
     for (int32_t i = 0; i < renderChunk->m_nLayers; i++) {
         CMapRenderChunkLayer* layer = &renderChunk->m_layers[i];
         CGxTex* gxTex = TextureGetGxTex(layer->diffuseTexture, 0, nullptr);
+        STORM_ASSERT(gxTex);
         GxRsSet(GxRs_Texture0, gxTex);
         GxTexSetWrap(gxTex, GxTex_Wrap, GxTex_Wrap);
 
@@ -950,6 +956,7 @@ void CMapRenderChunk::RenderSinglePassPixelShader() {
     for (; i < this->m_nLayers; i++) {
         CMapRenderChunkLayer* layer = &this->m_layers[i];
         CGxTex* gxTex = TextureGetGxTex(layer->diffuseTexture, 0, nullptr);
+        STORM_ASSERT(gxTex);
         GxRsSet(static_cast<EGxRenderState>(GxRs_Texture0 + i), gxTex);
         GxTexSetWrap(gxTex, GxTex_Wrap, GxTex_Wrap);
 
@@ -1006,6 +1013,7 @@ void CMapRenderChunk::RenderSinglePassVertexPixelShader() {
     for (; i < this->m_nLayers; i++) {
         CMapRenderChunkLayer* layer = &this->m_layers[i];
         CGxTex* gxTex = TextureGetGxTex(layer->diffuseTexture, 0, nullptr);
+        STORM_ASSERT(gxTex);
         GxRsSet(static_cast<EGxRenderState>(GxRs_Texture0 + i), gxTex);
         GxTexSetWrap(gxTex, GxTex_Wrap, GxTex_Wrap);
 
@@ -1097,6 +1105,8 @@ void CMapChunk::CreateDetailDoodads() {
     seed.SetSeed(this->cOffset.x | (this->cOffset.y << 16));
 
     this->detailDoodadInst = CDetailDoodad::AllocInst();
+    // 12213: "inst"
+    STORM_ASSERT(this->detailDoodadInst);
     this->detailDoodadInst->chunk = this;
     CDetailDoodadInst* inst = this->detailDoodadInst;
 

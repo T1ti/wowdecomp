@@ -535,6 +535,8 @@ void CChunkLiquid::Batch() {
 // VERIFY: 0f8f770e manual
 // OFFSET: 0x007CF790
 void CMapChunkLiquidBuf::Free(CMapChunkLiquidBuf* buf) {
+    STORM_ASSERT(buf);
+
     CMapChunkLiquid* list;
 
     for (list = CMapChunkLiquidBuf::s_bufEntryList.Head(); list; list = CMapChunkLiquidBuf::s_bufEntryList.Next(list)) {

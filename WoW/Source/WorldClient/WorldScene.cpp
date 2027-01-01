@@ -318,10 +318,10 @@ float CWorldScene::s_fadeDistMin[5] = { 25.0f, 90.0f, 185.0f, 730.0f, 1200.0f };
 float CWorldScene::s_fadeDistMinSqr[5] = { 625.0f, 8100.0f, 34225.0f, 532900.0f, 1440000.0f };
 
 // STATIC: 0x00CDD200
-static CWFrustum unk_CDD200;
+static CWFrustum s_debugFrustum; // name inferred
 
 // STATIC: 0x00CD8F40
-static int32_t unk_CD8F40;
+static int32_t s_showDebugFrustum; // name inferred
 
 // STATIC: 0x00CD8628
 static char s_debugMapName[260];
@@ -2168,6 +2168,7 @@ void CWorldScene::RenderMapObjDefGroups() {
         while (frustum) {
             CWFrustum* nextFrustum = group->frustumList.Next(frustum);
             frustum->link.Unlink();
+            STORM_ASSERT(frustum);
             CWorldScene::frustumFreeList.LinkToTail(frustum);
             frustum = nextFrustum;
         }
@@ -2501,7 +2502,7 @@ void CWorldScene::RenderOccluders() {
 // VERIFY: 5a09ddbc manual
 // OFFSET: 0x007976A0
 void CWorldScene::RenderDebugFrustum() {
-    if (!unk_CD8F40) {
+    if (!s_showDebugFrustum) {
         return;
     }
 
@@ -2553,7 +2554,7 @@ void CWorldScene::RenderDebugFrustum() {
     GxRsSet(GxRs_Lighting, 0);
     GxRsSet(GxRs_Fog, 0);
 
-    const C3Vector* corners = unk_CDD200.corners;
+    const C3Vector* corners = s_debugFrustum.corners;
 
     CGxBuf* faceBuf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPC), 24);
     CGxVertexPC* faceVertex = reinterpret_cast<CGxVertexPC*>(GxBufLock(faceBuf));
@@ -2601,7 +2602,7 @@ void CWorldScene::RenderDebugFrustum() {
         const C3Vector& b = corners[s_faces[i][1]];
         const C3Vector& c = corners[s_faces[i][2]];
         const C3Vector& d = corners[s_faces[i][3]];
-        const C3Vector& normal = unk_CDD200.planes[i].n;
+        const C3Vector& normal = s_debugFrustum.planes[i].n;
 
         C3Vector center((a.x + b.x + c.x + d.x) * 0.25f, (a.y + b.y + c.y + d.y) * 0.25f, (a.z + b.z + c.z + d.z) * 0.25f);
 

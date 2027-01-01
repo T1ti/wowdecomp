@@ -1981,6 +1981,8 @@ void DayNight::DoAreaLights(CurrentLight* light, int32_t underwater) {
         } else if (override->m_state == AreaLightOverride::FADE_OUT) {
             float fade = override->m_fade - static_cast<float>(elapsed) / static_cast<float>(override->m_duration);
             override->m_fade = fade < 0.0f ? 0.0f : fade;
+        } else {
+            STORM_ASSERT(0);
         }
 
         const LightRec* overrideLight = override->m_light;

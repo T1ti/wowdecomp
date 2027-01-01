@@ -34,6 +34,8 @@
 // VERIFY: 5d30506f manual
 // OFFSET: 0x007C3020
 void CMapDoodadDef::Purge(CMapDoodadDef* doodadDef) {
+    STORM_ASSERT(doodadDef);
+
     if (doodadDef->m_refCount) {
         return;
     }
@@ -93,6 +95,8 @@ void CMap::PurgeMapObjDefGroup(CMapObjDefGroup* mapObjDefGroup) {
 // VERIFY: e0cd9ea4 manual
 // OFFSET: 0x007C3250
 void CMap::PurgeMapObjDef(CMapObjDef* mapObjDef) {
+    STORM_ASSERT(mapObjDef);
+
     if (mapObjDef->m_refCount) {
         return;
     }

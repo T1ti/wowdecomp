@@ -325,7 +325,9 @@ void CMapObjDefGroup::SetSequenceFinishedCallback(M2SequenceCallback callback, u
 // OFFSET: 0x007B4640
 void CMapObjDef::SetSequenceFinishedCallback(M2SequenceCallback callback, uint64_t param, uint16_t doodadSet) {
     for (CMapBaseObjLink* link = this->groupLinkList.Head(); link; link = this->groupLinkList.Next(link)) {
-        static_cast<CMapObjDefGroup*>(link->owner)->SetSequenceFinishedCallback(callback, param, doodadSet);
+        CMapObjDefGroup* mapObjDefGroup = static_cast<CMapObjDefGroup*>(link->owner);
+        STORM_ASSERT(mapObjDefGroup);
+        mapObjDefGroup->SetSequenceFinishedCallback(callback, param, doodadSet);
     }
 }
 
@@ -371,7 +373,9 @@ bool CMapObjDefGroup::IsAllLoaded() {
 // OFFSET: 0x007B46A0
 void CMapObjDef::SetEventCallback(M2EventCallback callback, uint64_t param, uint16_t doodadSet) {
     for (CMapBaseObjLink* link = this->groupLinkList.Head(); link; link = this->groupLinkList.Next(link)) {
-        static_cast<CMapObjDefGroup*>(link->owner)->SetEventCallback(callback, param, doodadSet);
+        CMapObjDefGroup* mapObjDefGroup = static_cast<CMapObjDefGroup*>(link->owner);
+        STORM_ASSERT(mapObjDefGroup);
+        mapObjDefGroup->SetEventCallback(callback, param, doodadSet);
     }
 }
 
@@ -384,7 +388,10 @@ bool CMapObjDef::IsAllLoaded() {
 
     if (!(this->flags & MAPOBJ_FLAG_ALL_LOADED)) {
         for (CMapBaseObjLink* link = this->groupLinkList.Head(); link; link = this->groupLinkList.Next(link)) {
-            if (!static_cast<CMapObjDefGroup*>(link->owner)->IsAllLoaded()) {
+            CMapObjDefGroup* mapObjDefGroup = static_cast<CMapObjDefGroup*>(link->owner);
+            STORM_ASSERT(mapObjDefGroup);
+
+            if (!mapObjDefGroup->IsAllLoaded()) {
                 return false;
             }
         }
@@ -429,7 +436,9 @@ void CMapObjDefGroup::SetSequence(uint32_t sequence, int32_t unknown3, uint16_t 
 // OFFSET: 0x007B45F0
 void CMapObjDef::SetSequence(uint32_t sequence, int32_t unknown3, uint16_t doodadSet) {
     for (CMapBaseObjLink* link = this->groupLinkList.Head(); link; link = this->groupLinkList.Next(link)) {
-        static_cast<CMapObjDefGroup*>(link->owner)->SetSequence(sequence, unknown3, doodadSet);
+        CMapObjDefGroup* mapObjDefGroup = static_cast<CMapObjDefGroup*>(link->owner);
+        STORM_ASSERT(mapObjDefGroup);
+        mapObjDefGroup->SetSequence(sequence, unknown3, doodadSet);
     }
 }
 
@@ -449,12 +458,17 @@ CMapObjDefGroup::~CMapObjDefGroup() {
 // VERIFY: d684d55b manual
 // OFFSET: 0x007B4700
 bool CMapObjDef::IsAllDrawable() {
+    STORM_ASSERT(mapObj);
+
     if (!this->mapObj->IsAllDrawable()) {
         return false;
     }
 
     for (CMapBaseObjLink* link = this->groupLinkList.Head(); link; link = this->groupLinkList.Next(link)) {
-        if (!static_cast<CMapObjDefGroup*>(link->owner)->IsAllLoaded()) {
+        CMapObjDefGroup* mapObjDefGroup = static_cast<CMapObjDefGroup*>(link->owner);
+        STORM_ASSERT(mapObjDefGroup);
+
+        if (!mapObjDefGroup->IsAllLoaded()) {
             return false;
         }
     }

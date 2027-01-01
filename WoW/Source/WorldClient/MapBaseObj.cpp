@@ -17,9 +17,15 @@ CMapBaseObj::CMapBaseObj() {
 // VERIFY: a8266a2d auto
 // OFFSET: 0x00632050
 void CMapBaseObj::SelectLights(CM2Lighting* lighting) {
+#if defined(WOWDECOMP_ASSERTIONS)
+    SErrDisplayError(STORM_ERROR_ASSERTION, __FILE__, __LINE__, "1", 0, 1, 0x11111111); // 12213: "1"
+#endif
 }
 
 // VERIFY: e2a6c90a auto
 // OFFSET: 0x00632050
 void CMapBaseObj::SelectUnderwater(CM2Lighting* lighting) {
+#if defined(WOWDECOMP_ASSERTIONS)
+    SErrDisplayError(STORM_ERROR_ASSERTION, __FILE__, __LINE__, "1", 0, 1, 0x11111111); // 12213: "1"
+#endif
 }

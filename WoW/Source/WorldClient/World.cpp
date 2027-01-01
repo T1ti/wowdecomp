@@ -697,6 +697,9 @@ int32_t World::QueryLiquidStatus(C3Vector* pos, int32_t* liquidType, float* heig
 // VERIFY: 46023465 auto
 // OFFSET: 0x0077F390
 int32_t World::QueryLiquidSounds(CMapEntity* entity, float radius, TSGrowableArray<World::LiquidQueryResult>& results) {
+    STORM_ASSERT(entity);
+    STORM_ASSERT(entity->GetType() & CMapBaseObj::Type_Entity);
+
     if (entity->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_INSIDE) {
         uint32_t distance = MAX_SOUND_EXT_LEVEL;
         entity->QueryLiquidSounds(results, &distance);
@@ -864,7 +867,9 @@ int32_t World::ObjectIsLoaded(CMapBaseObj* baseObj) {
             return 0;
         }
 
-        return mapObjDef->mapObj->IsAllLoaded();
+        CMapObj* mapObj = mapObjDef->mapObj;
+        STORM_ASSERT(mapObj);
+        return mapObj->IsAllLoaded();
     }
 
     if (!(baseObj->GetType() & CMapBaseObj::Type_DoodadDef)) {
@@ -915,7 +920,17 @@ void World::ObjectSetAlwaysExterior(CMapBaseObj* baseObj, BOOL enable) {
 // VERIFY: 4870d850 manual
 // OFFSET: 0x0077FE40
 int32_t World::ObjectMoveDoodads(CMapBaseObj* source, uint16_t doodadSet, CMapBaseObj* target, uint16_t targetDoodadSet) {
-    if (!(source->GetType() & CMapBaseObj::Type_MapObjDef) || !(source->flags & MAPOBJ_FLAG_PREPARED) || !(target->GetType() & CMapBaseObj::Type_MapObjDef) || !(target->flags & MAPOBJ_FLAG_PREPARED)) {
+    // 12213: "baseObj"
+    STORM_ASSERT(source);
+
+    if (!(source->GetType() & CMapBaseObj::Type_MapObjDef) || !(source->flags & MAPOBJ_FLAG_PREPARED)) {
+        return 0;
+    }
+
+    // 12213: "baseObj"
+    STORM_ASSERT(target);
+
+    if (!(target->GetType() & CMapBaseObj::Type_MapObjDef) || !(target->flags & MAPOBJ_FLAG_PREPARED)) {
         return 0;
     }
 
@@ -924,17 +939,21 @@ int32_t World::ObjectMoveDoodads(CMapBaseObj* source, uint16_t doodadSet, CMapBa
 
 // VERIFY: dcda60dd auto
 // OFFSET: 0x0077FE80
-void World::ObjectSetDoodadEmittersIgnoresDistance(CMapBaseObj* object, BOOL ignore, uint16_t doodadSet) {
-    if (object->GetType() & CMapBaseObj::Type_MapObjDef) {
-        CMapObjDef::SetDoodadEmittersIgnoresDistance(static_cast<CMapObjDef*>(object), ignore, doodadSet);
+void World::ObjectSetDoodadEmittersIgnoresDistance(CMapBaseObj* baseObj, BOOL ignore, uint16_t doodadSet) {
+    STORM_ASSERT(baseObj);
+
+    if (baseObj->GetType() & CMapBaseObj::Type_MapObjDef) {
+        CMapObjDef::SetDoodadEmittersIgnoresDistance(static_cast<CMapObjDef*>(baseObj), ignore, doodadSet);
     }
 }
 
 // VERIFY: 35100e77 auto
 // OFFSET: 0x0077FEA0
-void World::ObjectSetDoodadsEnabled(CMapBaseObj* object, BOOL enable, uint16_t doodadSet) {
-    if (object->GetType() & CMapBaseObj::Type_MapObjDef) {
-        CMapObjDef::SetDoodadsEnabled(static_cast<CMapObjDef*>(object), enable, doodadSet);
+void World::ObjectSetDoodadsEnabled(CMapBaseObj* baseObj, BOOL enable, uint16_t doodadSet) {
+    STORM_ASSERT(baseObj);
+
+    if (baseObj->GetType() & CMapBaseObj::Type_MapObjDef) {
+        CMapObjDef::SetDoodadsEnabled(static_cast<CMapObjDef*>(baseObj), enable, doodadSet);
     }
 }
 
@@ -1184,6 +1203,9 @@ CMapEntity* CMap::ObjectCreate(CM2Model* model, MAP_OBJECT_FUNC func, void* func
 // VERIFY: 6292bfdd auto
 // OFFSET: 0x00782350
 void World::ObjectSetModel(CMapEntity* entity, CM2Model* model) {
+    STORM_ASSERT(entity);
+    STORM_ASSERT(entity->GetType() & CMapBaseObj::Type_Entity);
+
     if (entity->model) {
         entity->model->m_lightingCallback = nullptr;
         entity->model->m_lightingArg = nullptr;
@@ -1271,28 +1293,7 @@ bool CMap::QueryAreaId(CMapEntity* entity, uint32_t& areaId) {
 
 // VERIFY: f8350d49 manual
 // OFFSET: 0x00782680
-void CWorld::ObjectDestroy(CMapBaseObj* object) {
-    CMapBaseObjLink* link = object->m_parentLinkList.Head();
-
-    while (link) {
-        CMapBaseObjLink* next = object->m_parentLinkList.Next(link);
-        CMap::FreeBaseObjLink(link);
-        link = next;
-    }
-
-    uint16_t type = object->GetType();
-    object->ReleaseRef();
-
-    if (type & CMapBaseObj::Type_MapObjDef) {
-        CMap::PurgeMapObjDef(static_cast<CMapObjDef*>(object));
-    } else if (type & CMapBaseObj::Type_DoodadDef) {
-        CMapDoodadDef::Purge(static_cast<CMapDoodadDef*>(object));
-    }
-}
-
-// VERIFY: cc711ea7 manual
-// OFFSET: 0x007826E0
-void World::ObjectDestroy(CMapEntity* baseObj) {
+void CWorld::ObjectDestroy(CMapBaseObj* baseObj) {
     STORM_ASSERT(baseObj);
 
     CMapBaseObjLink* link = baseObj->m_parentLinkList.Head();
@@ -1303,11 +1304,35 @@ void World::ObjectDestroy(CMapEntity* baseObj) {
         link = next;
     }
 
-    if (baseObj->model && baseObj->model->m_attachParent) {
-        baseObj->model->DetachFromParent();
+    uint16_t type = baseObj->GetType();
+    baseObj->ReleaseRef();
+
+    if (type & CMapBaseObj::Type_MapObjDef) {
+        CMap::PurgeMapObjDef(static_cast<CMapObjDef*>(baseObj));
+    } else if (type & CMapBaseObj::Type_DoodadDef) {
+        CMapDoodadDef::Purge(static_cast<CMapDoodadDef*>(baseObj));
+    }
+}
+
+// VERIFY: cc711ea7 manual
+// OFFSET: 0x007826E0
+void World::ObjectDestroy(CMapEntity* entity) {
+    STORM_ASSERT(entity);
+    STORM_ASSERT(entity->GetType() & CMapBaseObj::Type_Entity);
+
+    CMapBaseObjLink* link = entity->m_parentLinkList.Head();
+
+    while (link) {
+        CMapBaseObjLink* next = entity->m_parentLinkList.Next(link);
+        CMap::FreeBaseObjLink(link);
+        link = next;
     }
 
-    CMap::FreeEntity(baseObj);
+    if (entity->model && entity->model->m_attachParent) {
+        entity->model->DetachFromParent();
+    }
+
+    CMap::FreeEntity(entity);
 }
 
 // VERIFY: a4bfc150 manual
@@ -1953,14 +1978,14 @@ bool World::IsValidPosition(const C3Vector& position, float margin) {
 // OFFSET: 0x00406DE0
 bool World::IsValidPosition(float x, float y, float z, float margin) {
     if (_finite(x) && _finite(y) && _finite(z)) {
-        float v4 = -(y - HALF_WORLD_SIZE);
-        float v5 = -(x - HALF_WORLD_SIZE);
+        float mx = -(y - HALF_WORLD_SIZE);
+        float my = -(x - HALF_WORLD_SIZE);
 
-        if (margin > v4) {
+        if (margin > mx) {
             return 0;
         }
 
-        if (WORLD_SIZE - margin > v4 && margin <= v5 && v5 < WORLD_SIZE - margin) {
+        if (WORLD_SIZE - margin > mx && margin <= my && my < WORLD_SIZE - margin) {
             return 1;
         }
     }
@@ -2145,12 +2170,18 @@ int32_t World::QueryObjectVisible(CMapEntity* entity) {
 // VERIFY: 839ab621 auto
 // OFFSET: 0x0077F2E0
 void World::TickObject(CMapEntity* entity) {
+    STORM_ASSERT(entity);
+    STORM_ASSERT(entity->GetType() & CMapBaseObj::Type_Entity);
+
     entity->Tick();
 }
 
 // VERIFY: 8b1b26ac manual
 // OFFSET: 0x0077F2F0
 void World::ObjectSetHidden(CMapEntity* entity, BOOL hidden) {
+    STORM_ASSERT(entity);
+    STORM_ASSERT(entity->GetType() & CMapBaseObj::Type_Entity);
+
     entity->staticFlags = (entity->staticFlags & ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_HIDDEN) | ((hidden & 1) ? MAP_STATIC_FLAGS::MAP_STATIC_FLAG_HIDDEN : 0u);
 }
 
@@ -2165,6 +2196,11 @@ int32_t World::Intersect(const C3Vector& start, const C3Vector& end, C3Vector* h
 // VERIFY: a1012270 manual
 // OFFSET: 0x00780500
 void CWorldScene::SetCameraTarget(CMapEntity* entity, WOWGUID transportGuid) {
+#ifndef WOWDECOMP_TOOL_FEATURES // WoWEdit has no camera target and passes none.
+    STORM_ASSERT(entity);
+    STORM_ASSERT(entity->GetType() & CMapBaseObj::Type_Entity);
+#endif
+
     CWorldScene::camTargetEntity = entity;
 
     if (transportGuid) {
@@ -2404,6 +2440,9 @@ double World::GetFramerate() {
 // VERIFY: fa93aad1 auto
 // OFFSET: 0x0077F2C0
 void World::ObjectSetUpdateCallback(CMapEntity* entity, int32_t (*func)(void*, uint32_t, uint64_t, uintptr_t), void* param) {
+    STORM_ASSERT(entity);
+    STORM_ASSERT(entity->GetType() & CMapBaseObj::Type_Entity);
+
     entity->m_func = func;
     entity->funcParam = param;
 }
@@ -2414,6 +2453,8 @@ CMapEntity* CMap::ObjectCreateStatic(CM2Model* model, const C44Matrix& matrix, M
     STORM_ASSERT(CMap::bActive);
 
     CMapEntity* entity = CMap::AllocEntity(0);
+    // 12213: "effect"
+    STORM_ASSERT(param32);
     entity->AddType(CMapBaseObj::Type_UserCreated);
     entity->staticFlags = (entity->staticFlags & ~MAP_STATIC_FLAGS::MAP_STATIC_FLAG_STATIC_CREATE_CLEAR_MASK) | MAP_STATIC_FLAGS::MAP_STATIC_FLAG_ALWAYS_ANIMATE;
     entity->flags = MAPOBJ_FLAG_UNPLACED;
@@ -2869,27 +2910,30 @@ void World::ObjectSetSequenceFinishedCallback(CMapEntity* baseObj, void (*callba
 
 // VERIFY: f7bce300 auto
 // OFFSET: 0x0077FD60
-void World::ObjectUpdate(CMapBaseObj* object, const C3Vector* position, float facing, float pitch, float roll, BOOL snap) {
+void World::ObjectUpdate(CMapBaseObj* baseObj, const C3Vector* position, float facing, float pitch, float roll, BOOL snap) {
+    STORM_ASSERT(baseObj);
+
     if (snap) {
-        CMap::SnapBaseObjToSubChunk(object, position, facing);
+        CMap::SnapBaseObjToSubChunk(baseObj, position, facing);
     }
 
-    if (object->GetType() & CMapBaseObj::Type_MapObjDef) {
-        CMapObjDef::UpdatePos(static_cast<CMapObjDef*>(object), position, facing, pitch, roll);
-    } else if (object->GetType() & CMapBaseObj::Type_DoodadDef) {
-        CMap::UpdateDoodadDef(static_cast<CMapDoodadDef*>(object), position, facing);
+    if (baseObj->GetType() & CMapBaseObj::Type_MapObjDef) {
+        CMapObjDef::UpdatePos(static_cast<CMapObjDef*>(baseObj), position, facing, pitch, roll);
+    } else if (baseObj->GetType() & CMapBaseObj::Type_DoodadDef) {
+        CMap::UpdateDoodadDef(static_cast<CMapDoodadDef*>(baseObj), position, facing);
     }
 }
 
 // VERIFY: b0e04ce8 auto
 // OFFSET: 0x0077FDD0
 void World::ObjectUpdate(CMapEntity* entity, const C44Matrix& matrix) {
-    CMapBaseObj* object = entity;
+    CMapBaseObj* baseObj = entity;
+    STORM_ASSERT(baseObj);
 
-    if (object->GetType() & CMapBaseObj::Type_MapObjDef) {
-        CMapObjDef::UpdateMatrix(reinterpret_cast<CMapObjDef*>(object), matrix);
-    } else if (object->GetType() & CMapBaseObj::Type_DoodadDef) {
-        CMap::UpdateDoodadDefTransform(reinterpret_cast<CMapDoodadDef*>(object), matrix);
+    if (baseObj->GetType() & CMapBaseObj::Type_MapObjDef) {
+        CMapObjDef::UpdateMatrix(reinterpret_cast<CMapObjDef*>(baseObj), matrix);
+    } else if (baseObj->GetType() & CMapBaseObj::Type_DoodadDef) {
+        CMap::UpdateDoodadDefTransform(reinterpret_cast<CMapDoodadDef*>(baseObj), matrix);
     }
 }
 

@@ -260,6 +260,7 @@ CMapRenderChunk* CMap::AllocRenderChunk() {
 
     if (!renderChunk) {
         renderChunk = CMap::s_mapRenderChunkFreeList.NewNode(TSLIST_LINK_BEFORE, 0, 0);
+        STORM_ASSERT(renderChunk);
         renderChunk->m_renderChunkLink.Unlink();
         return renderChunk;
     }

@@ -190,6 +190,7 @@ int32_t CMap::GetFlightBounds(const C3Vector& pos, float* height, int32_t which)
 void CMap::QueryDoodadDefHitTests(TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBaseObjLink> >* list, const C3Vector& start, const C3Vector& end) {
     for (CMapBaseObjLink* link = list->Head(); link; link = list->Next(link)) {
         CMapDoodadDef* doodadDef = static_cast<CMapDoodadDef*>(link->owner);
+        STORM_ASSERT(doodadDef);
 
         if (doodadDef->queryTag == CMap::s_queryTag || doodadDef->collisionGuid) {
             continue;

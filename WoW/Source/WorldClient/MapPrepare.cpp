@@ -40,6 +40,7 @@ CMapArea* CMap::PrepareArea(int32_t areaIndexX, int32_t areaIndexY) {
     STORM_ASSERT(CMap::m_areaInfo[areaIndexY * 64 + areaIndexX].flags & SMAreaInfo::FLAG_EXISTS); // 12213: "areaInfo[index].flags & SMAreaInfo::FLAG_EXISTS"
 
     CMapArea* area = CMap::AllocArea();
+    STORM_ASSERT(area);
     CMapBaseObjLink* areaLink = CMap::AllocBaseObjLink(area);
     CMap::areaLinkList.LinkToTail(areaLink);
 

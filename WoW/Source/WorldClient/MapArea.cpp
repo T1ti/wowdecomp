@@ -360,6 +360,7 @@ void CMapArea::ProcessIffChunks() {
 // OFFSET: 0x007D7020
 void CMapArea::AsyncCallback(void* param) {
     CMapArea* area = static_cast<CMapArea*>(param);
+    STORM_ASSERT(area);
 
     area->ProcessIffChunks();
     AsyncFileReadDestroyObject(area->asyncObject);

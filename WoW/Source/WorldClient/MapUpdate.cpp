@@ -575,6 +575,8 @@ void CMap::UpdateDoodadDefBounds(CMapDoodadDef* doodadDef) {
 // VERIFY: 05946402 manual
 // OFFSET: 0x007B5870
 void CMap::UpdateDoodadDefTransform(CMapDoodadDef* doodadDef, const C44Matrix& matrix) {
+    STORM_ASSERT(doodadDef);
+
     doodadDef->position.x = matrix.d0;
     doodadDef->position.y = matrix.d1;
     doodadDef->position.z = matrix.d2;
@@ -586,6 +588,8 @@ void CMap::UpdateDoodadDefTransform(CMapDoodadDef* doodadDef, const C44Matrix& m
 // VERIFY: 153db93c manual
 // OFFSET: 0x007B58C0
 void CMap::UpdateDoodadDef(CMapDoodadDef* doodadDef, const C3Vector* position, float facing) {
+    STORM_ASSERT(doodadDef);
+
     doodadDef->position = *position;
     doodadDef->scale = 1.0f;
     doodadDef->mat = C44Matrix();
@@ -622,6 +626,7 @@ void CMap::PreUpdateAreas(bool addToScene) {
 
     while (link) {
         CMapArea* area = static_cast<CMapArea*>(link->owner);
+        STORM_ASSERT(area);
         CMapBaseObjLink* next = CMap::areaLinkList.Next(link);
 
         if (area->index.x >= minX && area->index.x <= maxX && area->index.y >= minY && area->index.y <= maxY) {
@@ -655,6 +660,7 @@ void CMap::PreUpdateAreas(bool addToScene) {
 
     for (int32_t i = 0; i < sortCount; i++) {
         CMapArea* area = entries[i].m_area;
+        STORM_ASSERT(area);
 
         if (!area->rawAreaData) {
             CMap::LoadArea(area);
@@ -708,6 +714,9 @@ void CMap::PreUpdateAreas(bool addToScene) {
 // VERIFY: 11c34df4 manual
 // OFFSET: 0x007B5D00
 void CMap::PrepareMapObjDef(CMapObjDef* mapObjDef, CMapObj* mapObj) {
+    STORM_ASSERT(mapObjDef);
+    STORM_ASSERT(mapObj);
+
     CAaBox aaBox;
     mapObjDef->flags = static_cast<MapObjFlag>(mapObjDef->flags | MAPOBJ_FLAG_PREPARED);
     mapObj->GetBounds(mapObjDef->sphere);
@@ -819,6 +828,7 @@ void CMap::PrepareMapObjDefs(bool addToScene) {
 
     while (mapObjDef) {
         CMapObj* mapObj = mapObjDef->mapObj;
+        STORM_ASSERT(mapObj);
         CAaBox& defBox = mapObjDef->bbox;
 
         if (CWorld::s_objectAreaOfInterest.b.x <= defBox.t.x && CWorld::s_objectAreaOfInterest.b.y <= defBox.t.y && CWorld::s_objectAreaOfInterest.b.z <= defBox.t.z && CWorld::s_objectAreaOfInterest.t.x >= defBox.b.x && CWorld::s_objectAreaOfInterest.t.y >= defBox.b.y && CWorld::s_objectAreaOfInterest.t.z >= defBox.b.z) {
@@ -838,30 +848,31 @@ void CMap::PrepareMapObjDefs(bool addToScene) {
         }
 
         for (CMapBaseObjLink* link = mapObjDef->groupLinkList.Head(); link; link = mapObjDef->groupLinkList.Next(link)) {
-            CMapObjDefGroup* defGroup = static_cast<CMapObjDefGroup*>(link->owner);
-            CMapObjGroup* group = mapObj->GetGroup(defGroup->groupNum, 1);
-            CAaBox& box = defGroup->aaBox;
+            CMapObjDefGroup* mapObjDefGroup = static_cast<CMapObjDefGroup*>(link->owner);
+            STORM_ASSERT(mapObjDefGroup);
+            CMapObjGroup* group = mapObj->GetGroup(mapObjDefGroup->groupNum, 1);
+            CAaBox& box = mapObjDefGroup->aaBox;
 
             if (CWorld::s_objectAreaOfInterest.b.x <= box.t.x && CWorld::s_objectAreaOfInterest.b.y <= box.t.y && CWorld::s_objectAreaOfInterest.b.z <= box.t.z && CWorld::s_objectAreaOfInterest.t.x >= box.b.x && CWorld::s_objectAreaOfInterest.t.y >= box.b.y && CWorld::s_objectAreaOfInterest.t.z >= box.b.z) {
                 if (!(group->IsLoaded())) {
                     if (!group->asyncObject) {
-                        mapObj->ReadGroup(defGroup->groupNum);
+                        mapObj->ReadGroup(mapObjDefGroup->groupNum);
                     }
 
                     if (waitLoad && CWorld::s_groupAreaOfInterest.b.x <= box.t.x && CWorld::s_groupAreaOfInterest.b.y <= box.t.y && CWorld::s_groupAreaOfInterest.b.z <= box.t.z && CWorld::s_groupAreaOfInterest.t.x >= box.b.x && CWorld::s_groupAreaOfInterest.t.y >= box.b.y && CWorld::s_groupAreaOfInterest.t.z >= box.b.z) {
-                        mapObj->WaitLoadGroup(defGroup->groupNum);
+                        mapObj->WaitLoadGroup(mapObjDefGroup->groupNum);
                     }
                 }
 
                 group->unused_0190 = 0.0f;
 
                 if (group->IsLoaded()) {
-                    if (!(defGroup->flags & MAPOBJ_FLAG_GROUP_INIT)) {
-                        CMapObj::InitDefGroup(mapObj, group, mapObjDef, defGroup);
+                    if (!(mapObjDefGroup->flags & MAPOBJ_FLAG_GROUP_INIT)) {
+                        CMapObj::InitDefGroup(mapObj, group, mapObjDef, mapObjDefGroup);
                     }
 
-                    if (!(defGroup->flags & MAPOBJ_FLAG_REFS_CREATED)) {
-                        CMapObj::CreateRefs(mapObj, group, mapObjDef, defGroup);
+                    if (!(mapObjDefGroup->flags & MAPOBJ_FLAG_REFS_CREATED)) {
+                        CMapObj::CreateRefs(mapObj, group, mapObjDef, mapObjDefGroup);
                         CMap::FreeBaseObjLinksInBounds(&box);
                     }
                 }
@@ -878,7 +889,7 @@ void CMap::PrepareMapObjDefs(bool addToScene) {
             }
 
             if (!(group->IsLoaded())) {
-                CWorldScene::s_barrier.AddBarrierMapObjDefGroup(defGroup, 50.0f);
+                CWorldScene::s_barrier.AddBarrierMapObjDefGroup(mapObjDefGroup, 50.0f);
                 continue;
             }
 
@@ -887,7 +898,7 @@ void CMap::PrepareMapObjDefs(bool addToScene) {
             }
 
             if (CWorldScene::boundingBox.Intersects(box)) {
-                CWorldScene::AddMapObjDefGroup(mapObjDef, defGroup);
+                CWorldScene::AddMapObjDefGroup(mapObjDef, mapObjDefGroup);
             }
 
             for (CMapObjOccluder* occluder = group->m_occluderList.Head(); occluder; occluder = group->m_occluderList.Next(occluder)) {
@@ -908,10 +919,13 @@ void CMap::PrepareMapObjDefs(bool addToScene) {
 // VERIFY: c20df2dc manual
 // OFFSET: 0x007B64F0
 void CMapObjDef::UpdateMoved(CMapObjDef* mapObjDef) {
-    mapObjDef->flags = static_cast<MapObjFlag>(mapObjDef->flags | MAPOBJ_FLAG_NO_DEPTH_SORT);
-    CMapObj* owner = mapObjDef->mapObj;
+    STORM_ASSERT(mapObjDef);
 
-    if (!owner->isGroupLoaded) {
+    mapObjDef->flags = static_cast<MapObjFlag>(mapObjDef->flags | MAPOBJ_FLAG_NO_DEPTH_SORT);
+    CMapObj* mapObj = mapObjDef->mapObj;
+    STORM_ASSERT(mapObj);
+
+    if (!mapObj->isGroupLoaded) {
         mapObjDef->sphere.r = 0.0f;
         mapObjDef->sphere.c = mapObjDef->position;
         mapObjDef->bbox.t = mapObjDef->position;
@@ -922,14 +936,15 @@ void CMapObjDef::UpdateMoved(CMapObjDef* mapObjDef) {
     CAaBox box;
     box.b = C3Vector(0.0f, 0.0f, 0.0f);
     box.t = C3Vector(0.0f, 0.0f, 0.0f);
-    owner->GetBounds(mapObjDef->sphere);
+    mapObj->GetBounds(mapObjDef->sphere);
     mapObjDef->sphere.c *= mapObjDef->mat;
-    owner->GetBounds(&box);
+    mapObj->GetBounds(&box);
     CWorldMath::TransformAABox(mapObjDef->mat, box, mapObjDef->bbox);
 
     for (CMapBaseObjLink* link = mapObjDef->groupLinkList.Head(); link; link = mapObjDef->groupLinkList.Next(link)) {
-        CMapObjDefGroup* defGroup = static_cast<CMapObjDefGroup*>(link->owner);
-        CMapObjGroup* group = owner->GetGroup(defGroup->groupNum, 0);
+        CMapObjDefGroup* mapObjDefGroup = static_cast<CMapObjDefGroup*>(link->owner);
+        STORM_ASSERT(mapObjDefGroup);
+        CMapObjGroup* group = mapObj->GetGroup(mapObjDefGroup->groupNum, 0);
 
         if (group) {
             for (int32_t i = 0; i < group->lightRefListCount; i++) {
@@ -937,9 +952,9 @@ void CMapObjDef::UpdateMoved(CMapObjDef* mapObjDef) {
                 CMapLight* light = mapObjDef->lightsArray.m_data[lightIndex];
 
                 if (light) {
-                    light->light.SetPosition(owner->lightList[lightIndex].position * mapObjDef->mat);
+                    light->light.SetPosition(mapObj->lightList[lightIndex].position * mapObjDef->mat);
 
-                    if (!(defGroup->flags & MAPOBJ_FLAG_INTERIOR)) {
+                    if (!(mapObjDefGroup->flags & MAPOBJ_FLAG_INTERIOR)) {
                         CMap::UpdateLight(light);
                     }
                 }
@@ -949,17 +964,19 @@ void CMapObjDef::UpdateMoved(CMapObjDef* mapObjDef) {
         CAaBox groupBox;
         groupBox.b = C3Vector(0.0f, 0.0f, 0.0f);
         groupBox.t = C3Vector(0.0f, 0.0f, 0.0f);
-        owner->GetGroupBounds(&defGroup->sphere, defGroup->groupNum);
-        defGroup->sphere.c *= mapObjDef->mat;
-        owner->GetGroupBounds(&groupBox, defGroup->groupNum);
-        CWorldMath::TransformAABox(mapObjDef->mat, groupBox, defGroup->aaBox);
-        defGroup->Update(mapObjDef->mat);
+        mapObj->GetGroupBounds(&mapObjDefGroup->sphere, mapObjDefGroup->groupNum);
+        mapObjDefGroup->sphere.c *= mapObjDef->mat;
+        mapObj->GetGroupBounds(&groupBox, mapObjDefGroup->groupNum);
+        CWorldMath::TransformAABox(mapObjDef->mat, groupBox, mapObjDefGroup->aaBox);
+        mapObjDefGroup->Update(mapObjDef->mat);
     }
 }
 
 // VERIFY: 14be0e9a manual
 // OFFSET: 0x007B66E0
 void CMapObjDef::UpdatePos(CMapObjDef* mapObjDef, const C3Vector* position, float facing, float pitch, float roll) {
+    STORM_ASSERT(mapObjDef);
+
     mapObjDef->position = *position;
     mapObjDef->mat = C44Matrix();
     mapObjDef->mat.d0 = position->x;
@@ -975,6 +992,8 @@ void CMapObjDef::UpdatePos(CMapObjDef* mapObjDef, const C3Vector* position, floa
 // VERIFY: a5601f23 manual
 // OFFSET: 0x007B67B0
 void CMapObjDef::UpdateMatrix(CMapObjDef* mapObjDef, const C44Matrix& matrix) {
+    STORM_ASSERT(mapObjDef);
+
     mapObjDef->position.x = matrix.d0;
     mapObjDef->position.y = matrix.d1;
     mapObjDef->position.z = matrix.d2;

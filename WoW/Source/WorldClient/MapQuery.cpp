@@ -192,6 +192,7 @@ bool CMap::QueryLiquidStatusMapObjsExt(C3Vector* pos, int32_t* liquidType, float
 
         C3Vector local = *pos * mapObjDef->invMat;
         CMapObj* mapObj = mapObjDef->mapObj;
+        STORM_ASSERT(mapObj);
 
         if (mapObj->ContainsPointInBounds(local) && mapObj->QueryLiquidStatus(CMapObjGroup::MOGP_FLAGS::F_UNKNOWN_0x2000, local, liquidType, height)) {
             C3Vector level(local.x, local.y, *height);

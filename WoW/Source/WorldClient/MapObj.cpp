@@ -205,6 +205,7 @@ void CMapObj::ReadGroup(uint32_t index) {
 // OFFSET: 0x007AE1C0
 void CMapObj::WaitLoad() {
     while (this->asyncObject) {
+        STORM_ASSERT(asyncObject);
         AsyncFileReadWait(this->asyncObject);
     }
 }
@@ -363,7 +364,9 @@ void CMapObj::GetGroupBounds(CAaBox* box, int32_t index) {
 // OFFSET: 0x007AE7B0
 uint32_t CMapObj::GetGroupFlags(int32_t index) {
     if (this->isGroupLoaded) {
-        return this->groupInfo[index].flags;
+        SMOGroupInfo* info = &this->groupInfo[index];
+        STORM_ASSERT(info);
+        return info->flags;
     }
 
     return 0;
@@ -417,6 +420,7 @@ CMapObjGroup* CMapObj::GetGroup(int32_t index, BOOL force) {
     }
 
     CMapObjGroup* group = this->groupPtrList[index];
+    STORM_ASSERT(group);
 
     if (!(group->IsLoaded()) && !force) {
         return nullptr;
@@ -443,6 +447,7 @@ void CMapObj::WaitLoadGroup(uint32_t index) {
 char* CMapObj::GetGroupName(int32_t index) {
     if (this->isGroupLoaded) {
         CMapObjGroup* group = this->groupPtrList[index];
+        STORM_ASSERT(group);
 
         if (group->IsLoaded()) {
             return group->groupName;

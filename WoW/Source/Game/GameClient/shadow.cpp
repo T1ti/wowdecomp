@@ -589,6 +589,7 @@ void ProjectTex2dDrawShaderEffect(const CAaBox& box, const CImVector& color, uin
     if (doodads) {
         for (uint32_t i = 0; i < s_doodadModelCount; i++) {
             CM2Model* model = s_doodadModelBuffer[i];
+            STORM_ASSERT(model);
             C44Matrix world = model->m_worldTransform;
             GxXformSet(GxXform_World, world * view);
             CShaderEffect::UpdateWorldViewMatrix();
@@ -698,6 +699,7 @@ static void ProjectTexRender2d(const CAaBox& box, const CImVector& color, uint32
     if (doodads) {
         for (uint32_t i = 0; i < s_doodadModelCount; i++) {
             CM2Model* model = s_doodadModelBuffer[i];
+            STORM_ASSERT(model);
             C44Matrix world = model->m_worldTransform;
             GxXformSet(GxXform_World, world * view);
             GxRsSet(GxRs_MatDiffuse, *reinterpret_cast<const int32_t*>(&color));
