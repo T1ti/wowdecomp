@@ -4,6 +4,9 @@
 #include <cstddef>
 #include <cstdint>
 #include "Engine/Source/Tempest/C3Vector.h"
+#include "Engine/Source/Tempest/C2Vector.h"
+#include "Engine/Source/Tempest/CAaBox.h"
+#include "Engine/Source/Tempest/cmath.h"
 
 class C2Vector;
 class C3Ray;
@@ -39,5 +42,35 @@ namespace NTempest {
 void HSVtoRGB(const C3Vector& hsv, C3Vector& rgb);
 float PerlinNoise2D(float x, float y, int32_t octaves);
 void RGBtoHSV(const C3Vector& rgb, C3Vector& hsv);
+
+// VERIFY: c57f24fc manual
+// OFFSET: 0x0078F3E0
+inline float NTempest::Distance(const CAaBox& box, const C3Vector& point) {
+    float x = box.b.x <= point.x ? (box.t.x >= point.x ? point.x : box.t.x) : box.b.x;
+    float y = box.b.y <= point.y ? (box.t.y >= point.y ? point.y : box.t.y) : box.b.y;
+    float z = box.b.z <= point.z ? (box.t.z >= point.z ? point.z : box.t.z) : box.b.z;
+    float dy = y - point.y;
+    return CMath::sqrt_(dy * dy + (x - point.x) * (x - point.x) + (z - point.z) * (z - point.z));
+}
+
+// VERIFY: 0b6b7f8b manual
+// OFFSET: 0x007B4830
+inline float NTempest::DistanceSquared(const CAaBox& box, const C2Vector& point) {
+    float x = box.b.x <= point.x ? (box.t.x >= point.x ? point.x : box.t.x) : box.b.x;
+    float y = box.b.y <= point.y ? (box.t.y >= point.y ? point.y : box.t.y) : box.b.y;
+    float dy = y - point.y;
+    return (x - point.x) * (x - point.x) + dy * dy;
+}
+
+// VERIFY: d96a0cf4 manual
+// OFFSET: 0x007B48C0
+inline float NTempest::DistanceSquared(const CAaBox& box, const C3Vector& point) {
+    float x = box.b.x <= point.x ? (box.t.x >= point.x ? point.x : box.t.x) : box.b.x;
+    float y = box.b.y <= point.y ? (box.t.y >= point.y ? point.y : box.t.y) : box.b.y;
+    float z = box.b.z <= point.z ? (box.t.z >= point.z ? point.z : box.t.z) : box.b.z;
+    float dy = y - point.y;
+    float dz = z - point.z;
+    return dy * dy + (x - point.x) * (x - point.x) + dz * dz;
+}
 
 #endif

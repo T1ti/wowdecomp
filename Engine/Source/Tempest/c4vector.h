@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include "Engine/Source/Storm/H/storm.h"
+#include "Engine/Source/Tempest/cmath.h"
 
 class CImVector;
 
@@ -27,5 +28,19 @@ class C4Vector {
         return (&x)[sub];
     }
 };
+
+// VERIFY: 42d2cfec manual
+// OFFSET: 0x00979110
+inline void C4Vector::NormalizeSafe() {
+    float length = this->w * this->w + this->z * this->z + this->y * this->y + this->x * this->x;
+
+    if (length > FEQUAL_EPSILON) {
+        float scale = 1.0f / CMath::sqrt_(length);
+        this->x = this->x * scale;
+        this->y = this->y * scale;
+        this->z = scale * this->z;
+        this->w = scale * this->w;
+    }
+}
 
 #endif

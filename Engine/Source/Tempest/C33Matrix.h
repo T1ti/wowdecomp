@@ -88,4 +88,39 @@ inline C3Vector C33Matrix::Row2() const {
     return C3Vector(this->c0, this->c1, this->c2);
 }
 
+// VERIFY: 954b78ec auto
+// OFFSET: 0x004C1D40
+inline C33Matrix::C33Matrix(float a0, float a1, float a2, float b0, float b1, float b2, float c0, float c1, float c2) {
+    this->a0 = a0;
+    this->a1 = a1;
+    this->a2 = a2;
+    this->b0 = b0;
+    this->b1 = b1;
+    this->b2 = b2;
+    this->c0 = c0;
+    this->c1 = c1;
+    this->c2 = c2;
+}
+
+// VERIFY: 50c0b42d auto
+// OFFSET: 0x0050F520
+inline C3Vector operator*=(C3Vector& v, const C33Matrix& m) {
+    float y = m.c1 * v.z + m.b1 * v.y + m.a1 * v.x;
+    float z = m.c2 * v.z + m.b2 * v.y + m.a2 * v.x;
+    v.x = m.c0 * v.z + m.b0 * v.y + v.x * m.a0;
+    v.y = y;
+    v.z = z;
+    return v;
+}
+
+// VERIFY: 447150a9 auto
+// OFFSET: 0x005FED20
+inline C3Vector operator*(const C3Vector& v, const C33Matrix& m) {
+    C3Vector result;
+    result.x = m.b0 * v.y + m.c0 * v.z + v.x * m.a0;
+    result.y = m.b1 * v.y + m.a1 * v.x + m.c1 * v.z;
+    result.z = m.b2 * v.y + m.a2 * v.x + m.c2 * v.z;
+    return result;
+}
+
 #endif

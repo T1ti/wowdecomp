@@ -4,25 +4,6 @@
 #include "Engine/Source/Tempest/CAaSphere.h"
 #include "Engine/Source/Tempest/cmath.h"
 
-// VERIFY: 0e73d0a5 manual
-// OFFSET: 0x006FC1E0
-CAaSphere::CAaSphere() {
-    this->r = 0.0f;
-}
-
-// VERIFY: 96f5035c manual
-// OFFSET: 0x007FA140
-CAaBox CAaSphere::Box() const {
-    CAaBox result;
-    result.b.x = this->c.x - this->r;
-    result.b.y = this->c.y - this->r;
-    result.b.z = this->c.z - this->r;
-    result.t.x = this->c.x + this->r;
-    result.t.y = this->c.y + this->r;
-    result.t.z = this->c.z + this->r;
-    return result;
-}
-
 // VERIFY: 34fc52e7 manual
 // OFFSET: 0x009855F0
 CAaBox CAaSphere::FindExtrema(const CAaSphere* spheres, uint32_t count) {

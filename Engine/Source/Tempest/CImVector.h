@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include "Engine/Source/Tempest/C3Vector.h"
+#include "Engine/Source/Tempest/cmath.h"
 
 class CImVector {
     public:
@@ -46,6 +47,43 @@ inline void CImVector::SetPinned(const C3Vector& color) {
     this->g = static_cast<uint8_t>(static_cast<int32_t>(color.y > 0.0f ? (color.y < 1.0f ? color.y * 255.0f + 0.5f : 255.0f) : 0.0f));
     this->r = static_cast<uint8_t>(static_cast<int32_t>(color.x > 0.0f ? (color.x < 1.0f ? color.x * 255.0f + 0.5f : 255.0f) : 0.0f));
     this->a = 0xFF;
+}
+
+// VERIFY: 29546a0f manual
+// OFFSET: 0x0048BD20
+inline void CImVector::Set(float a, float r, float g, float b) {
+    this->a = static_cast<uint8_t>(static_cast<int32_t>(a * 255.0f + 0.5f));
+    this->r = static_cast<uint8_t>(static_cast<int32_t>(r * 255.0f + 0.5f));
+    this->g = static_cast<uint8_t>(static_cast<int32_t>(g * 255.0f + 0.5f));
+    this->b = static_cast<uint8_t>(static_cast<int32_t>(b * 255.0f + 0.5f));
+}
+
+// VERIFY: 6899672e manual
+// OFFSET: 0x0057E480
+inline void CImVector::BlendRGB_(uint32_t t, const CImVector* src) {
+    uint8_t r = this->r + ((t * (src->r - this->r)) >> 8);
+    uint8_t g = this->g + ((t * (src->g - this->g)) >> 8);
+    uint8_t b = this->b + ((t * (src->b - this->b)) >> 8);
+    this->r = r;
+    this->g = g;
+    this->b = b;
+}
+
+// VERIFY: abf2e53e auto
+// OFFSET: 0x006ACC50
+inline void CImVector::BlendRGB255_(int32_t t, const CImVector* src) {
+    uint32_t& value = *reinterpret_cast<uint32_t*>(this);
+
+    if (t == 255) {
+        value = (value & 0xFF000000) | (*reinterpret_cast<const uint32_t*>(src) & 0x00FFFFFF);
+        return;
+    }
+
+    uint8_t r = this->r + ((static_cast<uint32_t>(src->r - this->r) * t) >> 8);
+    uint8_t g = this->g + ((static_cast<uint32_t>(src->g - this->g) * t) >> 8);
+    uint8_t b = this->b + ((static_cast<uint32_t>(src->b - this->b) * t) >> 8);
+
+    value = (value & 0xFF000000) | (r << 16) | (g << 8) | b;
 }
 
 #endif

@@ -2677,7 +2677,7 @@ static int32_t Script_GetShieldBlock(lua_State* L) {
 static int32_t Script_GetSpellCritChance(lua_State* L) {
     uint32_t school = static_cast<uint32_t>(lua_tonumber(L, 1)) - 1;
 
-    if (school > SPELL_SCHOOL::NUM_SPELL_SCHOOLS - 1) {
+    if (school >= SPELL_SCHOOL::NUM_SPELL_SCHOOLS) {
         luaL_error(L, "Usage: GetSpellCritChance(school)");
         return 0;
     }
@@ -3511,7 +3511,7 @@ static int32_t Script_UnitResistance(lua_State* L) {
     CGUnit_C* unit = GetUnitFromName(lua_tolstring(L, 1, nullptr));
     uint32_t school = static_cast<uint32_t>(lua_tonumber(L, 2));
 
-    if (school > SPELL_SCHOOL::NUM_SPELL_SCHOOLS - 1) {
+    if (school >= SPELL_SCHOOL::NUM_SPELL_SCHOOLS) {
         luaL_error(L, "Invalid resistance index in UnitResistance");
         return 0;
     }
@@ -4209,7 +4209,7 @@ static int32_t Script_GetSpellCritChanceFromIntellect(lua_State* L) {
 static int32_t Script_GetSpellBonusDamage(lua_State* L) {
     uint32_t school = static_cast<uint32_t>(lua_tonumber(L, 1)) - 1;
 
-    if (school > SPELL_SCHOOL::NUM_SPELL_SCHOOLS - 1) {
+    if (school >= SPELL_SCHOOL::NUM_SPELL_SCHOOLS) {
         luaL_error(L, "Usage: GetSpellBonusDamage(school)");
         return 0;
     }

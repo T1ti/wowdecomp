@@ -146,8 +146,8 @@ inline int32_t Clamp(int32_t value, int32_t min, int32_t max) {
     return value;
 }
 
-// INLINED: the comparisons below, for the callers 3.3.5a inlines them into; the free functions are the copies it
-// calls. The not-equal ones are true for a NaN.
+// INLINED: the comparisons below, for the callers 3.3.5a inlines them into; the free functions below are the
+// copies it calls. The not-equal ones are true for a NaN.
 inline bool CMath::fequal_(float a, float b) {
     return fabsf(a - b) < FEQUAL_EPSILON;
 }
@@ -253,5 +253,168 @@ inline float CMath::sqrtinv_(float x) {
 }
 
 float OrganicSmooth(float from, float to, float progress);
+
+// VERIFY: dd4c8f48 manual
+// OFFSET: 0x00407930
+inline int32_t FloatToInt64(float value) {
+    if (value > 0.0f) {
+        return static_cast<int32_t>(static_cast<int64_t>(value));
+    }
+
+    return static_cast<int32_t>(value);
+}
+
+// VERIFY: 2ff13d8c auto
+// OFFSET: 0x00482870
+inline int32_t fequalz(float a, float b, float z) {
+    return fabsf(a - b) < z;
+}
+
+// VERIFY: 20bdea3e auto
+// OFFSET: 0x00482890
+inline bool fequal(float a, float b) {
+    return fabsf(a - b) < FEQUAL_EPSILON;
+}
+
+// VERIFY: 1cf74ffc manual
+// OFFSET: 0x004828C0
+inline int32_t fnotequalz(float a, float b, float z) {
+    return !(fabsf(a - b) < z);
+}
+
+// VERIFY: 334b4c2a manual
+// OFFSET: 0x00482900
+inline bool fnotequal(float a, float b) {
+    return !(fabsf(a - b) < FEQUAL_EPSILON);
+}
+
+// VERIFY: 4074c5e8 auto
+// OFFSET: 0x00482940
+inline float fclamp(float value, float min, float max) {
+    if (value < min) {
+        return min;
+    }
+
+    if (max <= value) {
+        return max;
+    }
+
+    return value;
+}
+
+// VERIFY: c85c4f7f manual
+// OFFSET: 0x00493B60
+inline uint32_t CeilToInt64(float r) {
+    STORM_ASSERT(r >= 0.0f); // 12213: "r >= .0f", cmath.h:260
+    return static_cast<uint32_t>(static_cast<int64_t>(r + 0.99995f));
+}
+
+// VERIFY: f84f50e9 manual
+// OFFSET: 0x00493B90
+inline uint32_t CMath::fuint_pi(float f) {
+    if (f > 0.0f) {
+        return static_cast<uint32_t>(f + 0.99995f);
+    }
+
+    return static_cast<int32_t>(f);
+}
+
+// VERIFY: 0a474f8f manual
+// OFFSET: 0x00497A90
+inline void ClampInPlace(float& value, float min, float max) {
+    value = min > value ? min : (max <= value ? max : value);
+}
+
+// VERIFY: 6b3260e6 auto
+// OFFSET: 0x004C1CF0
+inline bool fequal8(float a, float b) {
+    return fabsf(a - b) < FEQUAL8_EPSILON;
+}
+
+// VERIFY: 1209983f manual
+// OFFSET: 0x00577370
+inline int32_t CMath::ftrunc(float f) {
+    return static_cast<int32_t>(f);
+}
+
+// VERIFY: 5b628ede manual
+// OFFSET: 0x005773B0
+inline int32_t CMath::fint_n(float f) {
+    if (f > 0.0f) {
+        return static_cast<uint32_t>(f + 0.5f);
+    }
+
+    return static_cast<int32_t>(f - 0.5f);
+}
+
+// VERIFY: 82e25c68 manual
+// OFFSET: 0x005FE800
+inline void CMath::split_(float x, float* frac, int32_t* whole) {
+    if (x > 0.0f) {
+        *whole = static_cast<int32_t>(static_cast<int64_t>(x));
+    } else {
+        *whole = static_cast<int32_t>(x) - 1;
+    }
+
+    *frac = x - *whole;
+}
+
+// VERIFY: 5575931b manual
+// OFFSET: 0x006E9320
+inline bool fnotequal8(float a, float b) {
+    return !(fabsf(a - b) < FEQUAL8_EPSILON);
+}
+
+// VERIFY: a3991bed auto
+// OFFSET: 0x006E9360
+inline int32_t IsNaN(double value) {
+    return _isnan(value);
+}
+
+// VERIFY: f348e946 auto
+// OFFSET: 0x006F7A10
+inline float CMath::sin_(float x) {
+    float frac;
+    int32_t whole;
+    CMath::split_(x * ONE_OVER_PI - 0.5f, &frac, &whole);
+
+    float result = 1.0f - frac * ((6.0f - 4.0f * frac) * frac);
+
+    return (whole & 1) ? -result : result;
+}
+
+// VERIFY: 0fa97e20 auto
+// OFFSET: 0x006F7A60
+inline void CMath::sincos_(float x, float* s, float* c) {
+    float turns = x * ONE_OVER_PI;
+    float frac;
+    int32_t whole;
+    CMath::split_(turns - 0.5f, &frac, &whole);
+    float value = 1.0f - frac * ((6.0f - 4.0f * frac) * frac);
+    *s = (whole & 1) ? -value : value;
+    CMath::split_(turns, &frac, &whole);
+    value = 1.0f - frac * ((6.0f - 4.0f * frac) * frac);
+    *c = (whole & 1) ? -value : value;
+}
+
+// VERIFY: cc462220 auto
+// OFFSET: 0x007156C0
+inline float CMath::normalizeAnglePi(float angle) {
+    if (angle > PI) {
+        return static_cast<float>(fmod(static_cast<double>(angle + PI), static_cast<double>(TWO_PI)) - PI);
+    }
+
+    if (angle < -PI) {
+        return static_cast<float>(fmod(static_cast<double>(angle - PI), static_cast<double>(TWO_PI)) + PI);
+    }
+
+    return angle;
+}
+
+// VERIFY: 680421f4 auto
+// OFFSET: 0x00783B10
+inline double CMath::exp_(float x) {
+    return CMath::exp2_(x * 1.442695f);
+}
 
 #endif
