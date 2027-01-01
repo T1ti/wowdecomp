@@ -36,7 +36,8 @@
 //   Quality          the client's graphics quality (Video Options, FrameXML GraphicsQualityLevels), 1 Low to 5
 //                    Ultra: its ground clutter density and radius, particle density, weather density, projected
 //                    textures and the dynamic shadows' quality (the Shadows toggle's). The view and doodad distances
-//                    stay the editor's, which go past the client's ranges; game view takes the quality's whole
+//                    stay the editor's, which go past the client's ranges, but the fog ends at the quality's view
+//                    distance as in the game (WowEditWorldView.cpp); game view takes the quality's whole
 //                    (WowEditViewToggles.h). The settings the client applies only after a restart or a logout
 //                    (terrain and texture detail, anisotropic filtering, specular) are not part of it. Default 5.
 //   WholeTiles       1: the terrain is whole ADT tiles around the camera's tile, each drawn whole or not at all,
@@ -94,7 +95,7 @@ enum WOWEDITQUALITY : int32_t {
 
 struct WowEditQualityLevel {
     const char* name; // VIDEO_QUALITY_LABELn
-    const char* farClip; // farclip (game view only)
+    const char* farClip; // farclip (game view), and where the editor's fog ends
     const char* environmentDetail; // environmentDetail (game view only)
     const char* groundEffectDensity;
     float groundEffectDist;

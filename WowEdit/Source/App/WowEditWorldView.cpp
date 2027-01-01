@@ -4,6 +4,7 @@
 
 #include <cfloat>
 #include <cmath>
+#include <cstdlib>
 #include <cstring>
 #include "Engine/Source/Base/Coordinate.h"
 #include "Engine/Source/BlizzardCore/SFile2-Core.h"
@@ -112,10 +113,11 @@ static CWowEditAreaEdits* s_areaEdits;
 static CWowEditTerrainEdits* s_terrainEdits;
 static CWowEditChunkEdits* s_chunkEdits;
 static int32_t s_timeOfDay = 12 * 60;
-// How far the fog reaches (DayNight's farClip, which DayNight::UpdateFog ends the fog at): the view distance, or the
-// terrain tiles' nearest edge when it is nearer. Not the camera's far clip, which the editor extends past the tiles'
-// farthest corner and down to the ground: the fog would thin out with it and leave the terrain's edge bare before
-// the horizon.
+// How far the fog reaches (DayNight's farClip, which DayNight::UpdateFog ends the fog at): with the fog on, the game's
+// view distance at the editor's quality (GameFarClip) when it is nearer than the editor's; the editor's view distance
+// without; or the terrain tiles' nearest edge when that is nearer. Not the camera's far clip, which the editor extends
+// past the tiles' farthest corner and down to the ground: the fog would thin out with it and leave the terrain's edge
+// bare before the horizon.
 static float s_fogReach;
 // Drop the camera onto the ground once the terrain under it has loaded (a map opened without a position).
 static bool s_dropToGround;
@@ -323,6 +325,23 @@ static bool GetTerrainTiles(const C3Vector& position, TerrainTiles& tiles) {
     return true;
 }
 
+// The view distance the game has at the editor's quality on this map: what game view sets farclip to.
+static float GameFarClip() {
+    const float farClip = static_cast<float>(atof(WowEditGetQualityLevel(WowEditGetQuality()).farClip));
+    const MapRec* map = s_map.GetMap();
+
+    if (!map) {
+        return farClip;
+    }
+
+    // World::ValidateFarClip takes the editor's range unless the view is in game view.
+    const bool gameView = s_view.m_gameView;
+    s_view.m_gameView = true;
+    const float validated = World::ValidateFarClip(farClip, map->m_ID);
+    s_view.m_gameView = gameView;
+    return validated;
+}
+
 static void UpdateViewInputs(const C3Vector& forward) {
     CSimpleCamera& camera = *Camera();
     const C3Vector& position = camera.m_position;
@@ -336,6 +355,14 @@ static void UpdateViewInputs(const C3Vector& forward) {
     s_view.m_objectMinZ = position.z - World::farClip;
     s_view.m_objectMaxZ = position.z + World::farClip;
     s_fogReach = wholeTiles ? fminf(World::farClip, tiles.nearestInside) : World::farClip;
+
+    // On the expansions' maps the fog ends at this distance, not at the zone's (DayNight::CalcColors). At the
+    // editor's longer view distance it is thinner than the game's, and what it darkens is too bright: the additive
+    // glow of Crystalsong Forest's trees.
+    if (!gameView && GxMasterEnable(GxMasterEnable_Fog)) {
+        s_fogReach = fminf(s_fogReach, GameFarClip());
+    }
+
     s_view.m_horizonFarClip = World::s_horizonFarClipScale * World::farClip + fmaxf(farZ - World::farClip, 0.0f);
 
     if (wholeTiles) {
