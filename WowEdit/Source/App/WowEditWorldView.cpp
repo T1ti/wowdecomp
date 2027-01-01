@@ -232,7 +232,22 @@ static bool PickCursorTerrain(const C3Vector& viewOrigin, C3Vector& hit, bool th
     return chunk && s_view.IncludesTerrain(chunk->bbox2);
 }
 
+// The cameras' fields of view: the projection's vertical angle is 0.6 of it (CSimpleCamera::SetGxProjectionAndView).
+// WoWEdit's is 60 degrees, measured on its screenshots: 1.9.0 (Scholomance, 2004) and 4.0.0 (Telaar, 2010, on a wide
+// screen). The game's is 54 (CGCamera), which game view takes.
+static const float EDITOR_FOV = 60.0f * DEG_TO_RAD / 0.6f;
+static const float GAME_FOV = HALF_PI;
+static float s_fovBeforeGameView = EDITOR_FOV;
+
 void WowEditWorldSetGameView(bool on) {
+    if (on != s_view.m_gameView && s_view.m_camera) {
+        if (on) {
+            s_fovBeforeGameView = s_view.m_camera->m_fov;
+        }
+
+        s_view.m_camera->m_fov = on ? GAME_FOV : s_fovBeforeGameView;
+    }
+
     s_view.m_gameView = on;
 }
 
@@ -885,7 +900,7 @@ void WowEditWorldInitialize(CWowEditAreaEdits& areaEdits, CWowEditTerrainEdits& 
     s_chunkEdits = &chunkEdits;
 
     // A free camera, as the game's (CGCamera) without a target: the world's clip range and a 90 degree field of view.
-    s_view.m_camera = new (__FILE__, __LINE__) CSimpleCamera(World::s_nearClip, World::farClip, HALF_PI);
+    s_view.m_camera = new (__FILE__, __LINE__) CSimpleCamera(World::s_nearClip, World::farClip, EDITOR_FOV);
     const WowEditDistanceInfo& viewDistance = WowEditGetDistanceInfo(WOWEDITDISTANCE_VIEW);
     s_view.m_minFarClip = viewDistance.min;
     s_view.m_maxFarClip = viewDistance.max;

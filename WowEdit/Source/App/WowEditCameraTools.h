@@ -8,6 +8,8 @@
 //                                   and writes the same to WowEditCamera.txt next to WowEdit64.exe
 //   camGoto x y z [yaw [pitch]]     moves the camera to a world position, optionally facing yaw/pitch (degrees)
 //   camFace yaw pitch               turns the camera: yaw counterclockwise from +X (north), pitch up from the horizon
+//   camFov [degrees]                sets the vertical field of view until the editor closes: 60 is the default,
+//                                   WoWEdit's (measured on a 1.9.0 and a 4.0.0 screenshot), 54 the game's and game view's
 //   camTile x y [above [pitch]]     moves above the middle of ADT tile x_y (file naming: x along world -Y), dropped onto
 //                                   the ground once it loads and lifted by "above" yards (default 150), looking down
 //                                   at "pitch" degrees (default -60), facing north

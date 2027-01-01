@@ -130,6 +130,7 @@ The tool build makes `WowEdit64.exe`, an MFC application (`Tools/WowEditApp`, MF
   | `camPos` | Prints the camera (map, position, yaw/pitch in degrees, ADT tile and chunk, PM4 grid cell) and writes it to `WowEditCamera.txt` next to the exe. |
   | `camGoto x y z [yaw [pitch]]` | Moves the camera; yaw counterclockwise from +X (north), pitch up from the horizon, degrees. |
   | `camFace yaw pitch` | Turns the camera. |
+  | `camFov [degrees]` | Sets the vertical field of view until the editor closes: 60 is the default, WoWEdit's (measured on a 1.9.0 and a 4.0.0 screenshot); 54 is the game's, which Game View uses. |
   | `camTile x y [above [pitch]]` | Moves over the middle of ADT tile x_y, drops onto the ground once it loads, lifted by `above` yards (default 150), facing north at `pitch` (default -60). |
   | `camGround [above]` | Drops the camera onto the ground below (default 2 yards above). |
   | `camSpeed yards` | Sets the movement speed. |

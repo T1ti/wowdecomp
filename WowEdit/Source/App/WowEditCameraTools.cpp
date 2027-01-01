@@ -148,6 +148,23 @@ static int32_t CommandCamFace(const char* command, const char* arguments) {
     return CommandCamPos(command, "");
 }
 
+static int32_t CommandCamFov(const char* command, const char* arguments) {
+    // The projection's vertical angle is 0.6 of the camera's (CSimpleCamera::SetGxProjectionAndView).
+    static const float VERTICAL = 0.6f;
+    float degrees;
+
+    if (!s_camera) {
+        return 1;
+    }
+
+    if (Numbers(arguments, &degrees, 1) == 1 && degrees >= 1.0f && degrees <= 120.0f) {
+        s_camera->m_fov = degrees / RAD_TO_DEG / VERTICAL;
+    }
+
+    ConsolePrintf("camFov %.1f (vertical, degrees; the game's is 54, WoWEdit's 60)", s_camera->m_fov * VERTICAL * RAD_TO_DEG);
+    return 1;
+}
+
 static int32_t CommandCamTile(const char* command, const char* arguments) {
     float v[4];
     const int32_t count = Numbers(arguments, v, 4);
@@ -247,6 +264,7 @@ void WowEditCameraToolsInitialize(CSimpleCamera& camera) {
     ConsoleCommandRegister("camPos", CommandCamPos, CATEGORY_DEBUG, "WowEdit: print the camera state (and write WowEditCamera.txt)");
     ConsoleCommandRegister("camGoto", CommandCamGoto, CATEGORY_DEBUG, "WowEdit: camGoto x y z [yaw [pitch]]");
     ConsoleCommandRegister("camFace", CommandCamFace, CATEGORY_DEBUG, "WowEdit: camFace yaw pitch (degrees)");
+    ConsoleCommandRegister("camFov", CommandCamFov, CATEGORY_DEBUG, "WowEdit: camFov [degrees]: the vertical field of view");
     ConsoleCommandRegister("camTile", CommandCamTile, CATEGORY_DEBUG, "WowEdit: camTile x y [above [pitch]]");
     ConsoleCommandRegister("camGround", CommandCamGround, CATEGORY_DEBUG, "WowEdit: camGround [above]");
     ConsoleCommandRegister("camSpeed", CommandCamSpeed, CATEGORY_DEBUG, "WowEdit: camSpeed yards");
