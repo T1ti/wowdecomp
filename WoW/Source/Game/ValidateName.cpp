@@ -720,9 +720,9 @@ void CaseAccentInsensitiveParse(char* string, uint32_t size, int32_t locale) {
 
     switch (locale) {
         case LOCALE_en_US: {
-            SUniConvertUTF8to16(wide, 512, string, size, nullptr, nullptr);
+            SUniConvertUTF8to16(wide, ARRSIZE(wide), string, size, nullptr, nullptr);
 
-            for (uint32_t i = 0; i < 512; i++) {
+            for (uint32_t i = 0; i < ARRSIZE(wide); i++) {
                 folded[i] = ToLower(wide[i]);
             }
 
@@ -730,10 +730,10 @@ void CaseAccentInsensitiveParse(char* string, uint32_t size, int32_t locale) {
         }
 
         case LOCALE_fr_FR: {
-            SUniConvertUTF8to16(wide, 512, string, size, nullptr, nullptr);
+            SUniConvertUTF8to16(wide, ARRSIZE(wide), string, size, nullptr, nullptr);
             uint16_t* src = wide;
 
-            for (uint32_t i = 0; i < 512; i++, src++) {
+            for (uint32_t i = 0; i < ARRSIZE(wide); i++, src++) {
                 uint16_t c = ToLower(*src);
                 *src = c;
 
@@ -764,10 +764,10 @@ void CaseAccentInsensitiveParse(char* string, uint32_t size, int32_t locale) {
         }
 
         case LOCALE_de_DE: {
-            SUniConvertUTF8to16(wide, 512, string, size, nullptr, nullptr);
+            SUniConvertUTF8to16(wide, ARRSIZE(wide), string, size, nullptr, nullptr);
             uint16_t* src = wide;
 
-            for (uint32_t i = 0; i < 512; i++, src++) {
+            for (uint32_t i = 0; i < ARRSIZE(wide); i++, src++) {
                 uint16_t c = ToLower(*src);
                 *src = c;
 
@@ -784,9 +784,9 @@ void CaseAccentInsensitiveParse(char* string, uint32_t size, int32_t locale) {
 
         case LOCALE_es_ES:
         case LOCALE_es_MX: {
-            SUniConvertUTF8to16(wide, 512, string, size, nullptr, nullptr);
+            SUniConvertUTF8to16(wide, ARRSIZE(wide), string, size, nullptr, nullptr);
 
-            for (uint32_t i = 0; i < 512; i++) {
+            for (uint32_t i = 0; i < ARRSIZE(wide); i++) {
                 uint16_t c = ToLower(wide[i]);
                 wide[i] = c;
 
@@ -820,9 +820,9 @@ void CaseAccentInsensitiveParse(char* string, uint32_t size, int32_t locale) {
         }
 
         case LOCALE_ru_RU: {
-            SUniConvertUTF8to16(wide, 512, string, size, nullptr, nullptr);
+            SUniConvertUTF8to16(wide, ARRSIZE(wide), string, size, nullptr, nullptr);
 
-            for (uint32_t i = 0; i < 512; i++) {
+            for (uint32_t i = 0; i < ARRSIZE(wide); i++) {
                 uint16_t c = ToLower(wide[i]);
                 wide[i] = c;
                 folded[i] = c == 0x451 ? 0x435 : c;

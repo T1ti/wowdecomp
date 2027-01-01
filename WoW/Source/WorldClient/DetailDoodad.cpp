@@ -139,7 +139,7 @@ static void AcquireBuffers(uint32_t vertexCount, CGxBuf** vtxBufOut, uint32_t in
 // VERIFY: c83ff776 auto
 // OFFSET: 0x007B0D40
 BOOL CDetailDoodadInst::HasBatches() {
-    for (uint32_t i = 0; i < 4; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(this->batches); i++) {
         if (this->batches[i].m_vertexBuf) {
             return 1;
         }
@@ -661,7 +661,7 @@ int32_t CDetailDoodadData::Load() {
 // VERIFY: 50911cf6 manual
 // OFFSET: 0x007B30D0
 void CDetailDoodadInst::FreeBuffers() {
-    for (uint32_t i = 0; i < 4; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(this->batches); i++) {
         this->batches[i].FreeBuffers();
     }
 }
@@ -682,7 +682,7 @@ void CDetailDoodadInst::AddDoodad(uint32_t id, const C3Vector& position, float r
 
     uint32_t i;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < ARRSIZE(this->batches); i++) {
         CDetailDoodadInstBatch& batch = this->batches[i];
 
         if (!HandleCompare(reinterpret_cast<HOBJECT>(batch.m_texture), reinterpret_cast<HOBJECT>(doodadData->texture)) && vertexCount + batch.m_vertexCount < CDetailDoodad::s_vtxBufItems && indexCount + batch.m_indexCount < CDetailDoodad::s_idxBufItems) {
@@ -690,14 +690,14 @@ void CDetailDoodadInst::AddDoodad(uint32_t id, const C3Vector& position, float r
         }
     }
 
-    if (i == 4) {
-        for (i = 0; i < 4; i++) {
+    if (i == ARRSIZE(this->batches)) {
+        for (i = 0; i < ARRSIZE(this->batches); i++) {
             if (!this->batches[i].m_texture) {
                 break;
             }
         }
 
-        if (i == 4) {
+        if (i == ARRSIZE(this->batches)) {
             return;
         }
 
@@ -813,7 +813,7 @@ void CDetailDoodadInst::Free() {
         this->chunk = nullptr;
     }
 
-    for (uint32_t i = 0; i < 4; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(this->batches); i++) {
         this->batches[i].Free();
     }
 }
@@ -821,7 +821,7 @@ void CDetailDoodadInst::Free() {
 // VERIFY: 104e29d5 auto
 // OFFSET: 0x007B36B0
 void CDetailDoodadInst::DrawBatches() {
-    for (uint32_t i = 0; i < 4; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(this->batches); i++) {
         if (this->batches[i].m_texture) {
             this->batches[i].Draw();
         }

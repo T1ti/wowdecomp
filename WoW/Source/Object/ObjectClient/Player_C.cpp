@@ -5827,16 +5827,16 @@ bool CGPlayer_C::CanSaveTabardNow() {
 const CGItem_C* CGPlayer_C::EquippedItemMeetSpellRequirements(const SpellRec* spell, uint32_t slotMask) {
     if ((this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_DISARMED) || (this->m_unit->unitFieldFlags2 & UNIT_FLAGS2::UNIT_FLAG2_DISARM_OFFHAND)) {
         if (this->IsDisarmed(COMBAT_MAINHAND)) {
-            slotMask &= ~0x8000;
+            slotMask &= ~(1 << INVSLOT_MAINHAND);
         }
 
         if (this->IsDisarmed(COMBAT_OFFHAND)) {
-            slotMask &= ~0x10000;
+            slotMask &= ~(1 << INVSLOT_OFFHAND);
         }
     }
 
     if (this->m_unit->unitFieldFlags2 & UNIT_FLAGS2::UNIT_FLAG2_DISARM_RANGED) {
-        slotMask &= ~0x20000;
+        slotMask &= ~(1 << INVSLOT_RANGED);
     }
 
     for (int32_t slot = 0; slot < NUM_INVENTORY_SLOTS; slot++) {
@@ -12376,7 +12376,7 @@ static int32_t OnQuestItemLoot(QuestCache* quest, int32_t itemId, int32_t count,
     uint32_t index = 0;
 
     while (quest->m_collectItemId[index] != static_cast<uint32_t>(itemId)) {
-        if (++index >= 6) {
+        if (++index >= QUEST_COLLECT_ITEMS) {
             return 0;
         }
     }
@@ -12563,7 +12563,7 @@ void CGPlayer_C::OnDeath() {
 // VERIFY: 28bd17c5 auto
 // OFFSET: 0x006CEE90
 void __stdcall CGPlayer_C::HandleActivateTaxiReply(uint32_t code) {
-    if (code >= 13) {
+    if (code >= ARRSIZE(s_taxiReplyErrors)) {
         return;
     }
 

@@ -11,8 +11,10 @@
 class Mists {
     public:
     struct Mist {
+        static const int32_t MAX_HEIGHTS = 64; // (name inferred)
+
         /* 0000 */ uint32_t m_maxHeights;
-        /* 0004 */ float m_heights[64];
+        /* 0004 */ float m_heights[MAX_HEIGHTS];
         /* 0104 */ int32_t m_heightCount;
         /* 0108 */ C3Vector m_position;
         /* 0114 */ C3Vector m_velocity;

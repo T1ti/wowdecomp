@@ -52,6 +52,8 @@ static const int TERRAIN_CHUNK_VERTEX_COUNT = TERRAIN_VERTICES_PER_CHUNK_AXIS * 
 static const int TERRAIN_RENDER_BATCH_VERTEX_COUNT = TERRAIN_CHUNK_VERTEX_COUNT * MAP_CHUNKS_PER_RENDER_BATCH;
 // 8 x 8 terrain cells = 64 tiles per chunk.
 static const int TERRAIN_TILE_COUNT_PER_CHUNK = TERRAIN_TILES_PER_CHUNK_AXIS * TERRAIN_TILES_PER_CHUNK_AXIS;
+// Texels per axis of a chunk's alpha and shadow maps, shifted down by the area's mampValue (name inferred).
+static const int TERRAIN_ALPHA_MAP_SIZE = 64;
 // 3.3.5 CMapChunk::CreateIndices emits twelve indices for each non-hole tile.
 static const int TERRAIN_INDICES_PER_TILE = 12;
 // SMChunk::holes has a bit for each 2 x 2 terrain tiles, 4 x 4 of them per chunk (CMap::s_holeMask).

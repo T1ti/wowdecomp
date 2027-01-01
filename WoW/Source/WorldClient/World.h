@@ -259,8 +259,9 @@ class CWorldScene {
     static C3Vector camVec;
     static C44Matrix projMatrix;
     static C44Matrix s_clipBufferMatrix;
-    static float s_clipBuffer[384];
-    static uint8_t s_clipBufferMask[384];
+    static const int32_t CLIP_BUFFER_WIDTH = 384; // Screen columns of the occlusion clip buffer (name inferred).
+    static float s_clipBuffer[CLIP_BUFFER_WIDTH];
+    static uint8_t s_clipBufferMask[CLIP_BUFFER_WIDTH];
     static uint32_t s_chunksRendered;
     static float s_occlusionNearDepth;
     static float s_occlusionFarDepth;

@@ -234,7 +234,7 @@ void MinimapSetZoom(uint32_t zoom) {
     uint8_t indoors = s_isIndoors;
     int32_t* current = indoors ? &s_indoorZoom : &s_currentZoom;
     int32_t previous = *current;
-    *current = zoom >= 5 ? 5 : zoom;
+    *current = zoom >= NUM_ZOOMS - 1 ? NUM_ZOOMS - 1 : zoom;
 
     if (previous != *current) {
         s_updateFlags |= MINIMAP_UPDATE_RELOAD;
@@ -931,7 +931,7 @@ static int32_t MinimapUpdatePosition(int32_t mapId, const C3Vector* pos, C2Vecto
     int32_t endX = endTile[0];
 
     if (upperLeftArea[0] == endX) {
-        if (endX + 1 >= 64) {
+        if (endX + 1 >= MAP_AREAS_PER_AXIS) {
             STORM_ASSERT(upperLeftArea[0]); // 12213: "upperLeftArea.x"
             upperLeftArea[0]--;
         } else {
@@ -942,7 +942,7 @@ static int32_t MinimapUpdatePosition(int32_t mapId, const C3Vector* pos, C2Vecto
     int32_t endY = endTile[1];
 
     if (upperLeftArea[1] == endY) {
-        if (endY + 1 >= 64) {
+        if (endY + 1 >= MAP_AREAS_PER_AXIS) {
             STORM_ASSERT(upperLeftArea[1]); // 12213: "upperLeftArea.y"
             upperLeftArea[1]--;
         } else {

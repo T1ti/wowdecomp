@@ -266,6 +266,10 @@ static uint32_t s_nextFootprint;
 // STATIC: 0x00ADFD04
 static World::FacetData s_footprintFacets;
 
+// The ring of footprints: its first slots are the active player's, the rest everyone else's (constant names inferred).
+static const uint32_t NUM_PLAYER_FOOTPRINTS = 64;
+static const uint32_t NUM_FOOTPRINTS = 576;
+
 // STATIC: 0x00CF4960
 static CMapFootprint s_footprints[144][4];
 
@@ -785,8 +789,8 @@ CMapFootprintTexture::CMapFootprintTexture() {
 // VERIFY: fa585208 manual
 // OFFSET: 0x0079F860
 void CMap::FootprintDestroy() {
-    for (uint32_t i = 0; i < 144; i++) {
-        for (uint32_t j = 0; j < 4; j++) {
+    for (uint32_t i = 0; i < ARRSIZE(s_footprints); i++) {
+        for (uint32_t j = 0; j < ARRSIZE(s_footprints[i]); j++) {
             s_footprints[i][j].m_link.Unlink();
         }
     }
@@ -801,8 +805,8 @@ void CMap::FootprintDestroy() {
 // VERIFY: 3f19b093 manual
 // OFFSET: 0x0079FA10
 void CMap::ClearAllFootprints() {
-    for (uint32_t i = 0; i < 144; i++) {
-        for (uint32_t j = 0; j < 4; j++) {
+    for (uint32_t i = 0; i < ARRSIZE(s_footprints); i++) {
+        for (uint32_t j = 0; j < ARRSIZE(s_footprints[i]); j++) {
             s_footprints[i][j].m_vertices.SetCount(0);
             s_footprints[i][j].m_link.Unlink();
         }
@@ -814,7 +818,7 @@ void CMap::ClearAllFootprints() {
 void CMap::FootprintInitialize() {
     CStatus status;
 
-    s_nextFootprint = 64;
+    s_nextFootprint = NUM_PLAYER_FOOTPRINTS;
     s_nextPlayerFootprint = 0;
     s_footprintTextures.SetCount(g_footprintTexturesDB.GetMaxID() + 1);
 
@@ -1605,7 +1609,7 @@ void CMap::RenderFootprints() {
     uint32_t index = 0;
     CMapFootprint* footprints = &s_footprints[0][0];
 
-    for (uint32_t n = 576; n; n--) {
+    for (uint32_t n = NUM_FOOTPRINTS; n; n--) {
         CMapFootprint* footprint = &footprints[index];
 
         if (footprint->m_vertices.Count()) {
@@ -1624,7 +1628,7 @@ void CMap::RenderFootprints() {
             }
         }
 
-        if (++index >= 576) {
+        if (++index >= NUM_FOOTPRINTS) {
             index = 0;
         }
     }
@@ -1751,14 +1755,14 @@ void CMap::NewFootprint(int32_t textureId, const float* size, const C3Vector* po
     if (activePlayer) {
         footprint = &s_footprints[0][0] + s_nextPlayerFootprint++;
 
-        if (s_nextPlayerFootprint >= 64) {
+        if (s_nextPlayerFootprint >= NUM_PLAYER_FOOTPRINTS) {
             s_nextPlayerFootprint = 0;
         }
     } else {
         footprint = &s_footprints[0][0] + s_nextFootprint++;
 
-        if (s_nextFootprint >= 576) {
-            s_nextFootprint = 64;
+        if (s_nextFootprint >= NUM_FOOTPRINTS) {
+            s_nextFootprint = NUM_PLAYER_FOOTPRINTS;
         }
     }
 

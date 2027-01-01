@@ -101,11 +101,11 @@ float WeatherGridCell::GetHeight(const C3Vector* position) {
     float scaledX = x * 0.96f;
     int32_t cellX = CMath::fint_(scaledX - 0.5f);
 
-    if (cellX < 0 || cellY < 0 || cellX >= 32 || cellY >= 32) {
+    if (cellX < 0 || cellY < 0 || cellX >= WeatherGridCell::HEIGHTS_PER_AXIS || cellY >= WeatherGridCell::HEIGHTS_PER_AXIS) {
         return FLT_MAX;
     }
 
-    float* height = &this->m_heights[cellY * 32 + cellX];
+    float* height = &this->m_heights[cellY * HEIGHTS_PER_AXIS + cellX];
 
     if (*height == FLT_MAX) {
         *height = GetHeightOrDefault(position);
@@ -118,7 +118,7 @@ float WeatherGridCell::GetHeight(const C3Vector* position) {
 // OFFSET: 0x00783CE0
 float WeatherGrid::GetSubCellHeight(const C2iVector* cell, float z) {
     WeatherGridCell* gridCell = this->m_cells[cell->y >> 5][cell->x >> 5];
-    float* height = &gridCell->m_heights[(cell->y & 0x1F) * 32 + (cell->x & 0x1F)];
+    float* height = &gridCell->m_heights[(cell->y & (WeatherGridCell::HEIGHTS_PER_AXIS - 1)) * WeatherGridCell::HEIGHTS_PER_AXIS + (cell->x & (WeatherGridCell::HEIGHTS_PER_AXIS - 1))];
     C3Vector position(cell->x * 1.0416666f + this->m_minCell.x * 33.333332f + 0.52083331f, cell->y * 1.0416666f + this->m_minCell.y * 33.333332f + 0.52083331f, z);
 
     if (*height != FLT_MAX) {
@@ -144,8 +144,8 @@ CiRect* WeatherGrid::GetCellBounds(CiRect* bounds) {
     bounds->minX = 0xFFFF;
     bounds->maxX = -0xFFFF;
 
-    for (uint32_t y = 0; y < 5; y++) {
-        for (uint32_t x = 0; x < 5; x++) {
+    for (uint32_t y = 0; y < CELLS_PER_AXIS; y++) {
+        for (uint32_t x = 0; x < CELLS_PER_AXIS; x++) {
             WeatherGridCell* cell = this->m_cells[y][x];
 
             if (!cell) {
@@ -191,8 +191,8 @@ WeatherGrid::WeatherGrid() {
     this->m_minSample.x = 0;
     this->m_minSample.y = 0;
 
-    for (uint32_t y = 0; y < 5; y++) {
-        for (uint32_t x = 0; x < 5; x++) {
+    for (uint32_t y = 0; y < CELLS_PER_AXIS; y++) {
+        for (uint32_t x = 0; x < CELLS_PER_AXIS; x++) {
             this->m_cells[y][x] = new (SMemAlloc(sizeof(WeatherGridCell), __FILE__, __LINE__, 0)) WeatherGridCell();
         }
     }
@@ -201,8 +201,8 @@ WeatherGrid::WeatherGrid() {
 // VERIFY: 6499eaa9 auto
 // OFFSET: [0x00784B80, 0x00786850]
 WeatherGrid::~WeatherGrid() {
-    for (uint32_t y = 0; y < 5; y++) {
-        for (uint32_t x = 0; x < 5; x++) {
+    for (uint32_t y = 0; y < CELLS_PER_AXIS; y++) {
+        for (uint32_t x = 0; x < CELLS_PER_AXIS; x++) {
             if (this->m_cells[y][x]) {
                 SMemFree(this->m_cells[y][x], "delete", SLOG_FUNCTION, 0);
             }
@@ -337,20 +337,20 @@ void WeatherGrid::UpdateOriginCell(const C3Vector* position) {
     this->m_minCell.y = y - 2;
     this->m_minCell.x = x - 2;
     this->m_originCell.x = x;
-    this->m_minSample.x = 32 * this->m_minCell.x;
-    this->m_minSample.y = 32 * this->m_minCell.y;
-    WeatherGridCell* cells[25];
+    this->m_minSample.x = WeatherGridCell::HEIGHTS_PER_AXIS * this->m_minCell.x;
+    this->m_minSample.y = WeatherGridCell::HEIGHTS_PER_AXIS * this->m_minCell.y;
+    WeatherGridCell* cells[CELLS_PER_AXIS * CELLS_PER_AXIS];
 
-    for (uint32_t row = 0; row < 5; row++) {
-        for (uint32_t col = 0; col < 5; col++) {
-            cells[row * 5 + col] = this->m_cells[row][col];
+    for (uint32_t row = 0; row < CELLS_PER_AXIS; row++) {
+        for (uint32_t col = 0; col < CELLS_PER_AXIS; col++) {
+            cells[row * CELLS_PER_AXIS + col] = this->m_cells[row][col];
             this->m_cells[row][col] = nullptr;
         }
     }
 
-    for (int32_t row = 0; row < 5; row++) {
-        for (int32_t col = 0; col < 5; col++) {
-            for (uint32_t i = 0; i < 25; i++) {
+    for (int32_t row = 0; row < CELLS_PER_AXIS; row++) {
+        for (int32_t col = 0; col < CELLS_PER_AXIS; col++) {
+            for (uint32_t i = 0; i < ARRSIZE(cells); i++) {
                 if (cells[i] && cells[i]->m_cellIndex.x == col + this->m_minCell.x && cells[i]->m_cellIndex.y == row + this->m_minCell.y) {
                     this->m_cells[row][col] = cells[i];
                     cells[i] = nullptr;
@@ -360,13 +360,13 @@ void WeatherGrid::UpdateOriginCell(const C3Vector* position) {
         }
     }
 
-    for (int32_t row = 0; row < 5; row++) {
-        for (int32_t col = 0; col < 5; col++) {
+    for (int32_t row = 0; row < CELLS_PER_AXIS; row++) {
+        for (int32_t col = 0; col < CELLS_PER_AXIS; col++) {
             if (this->m_cells[row][col]) {
                 continue;
             }
 
-            for (uint32_t i = 0; i < 25; i++) {
+            for (uint32_t i = 0; i < ARRSIZE(cells); i++) {
                 if (!cells[i]) {
                     continue;
                 }
@@ -1185,7 +1185,7 @@ void Rain::InitDrop(RainDropParticle* drop, float time) {
 // OFFSET: 0x00785640
 void Rain::UpdatePacket(Packet<RainParticleBuffer>* packet, Packet<RainPatterParticleBuffer>* patter, float count) {
     float tickSec = FrameTime::s_tickTimeSec;
-    float available = static_cast<float>(6144 - packet->m_currParticle);
+    float available = static_cast<float>(WEATHER_PACKET_PARTICLES - packet->m_currParticle);
 
     if (count <= available) {
         available = count;
@@ -1318,7 +1318,7 @@ void Rain::UpdatePackets() {
 
     if (!this->m_rainDropPacketPtr) {
         this->m_rainDropPacketPtr = this->m_rainDropPacketList.Alloc();
-        float buildTicks = 6144.0f / this->m_particlesPerFrame * 1024.0f;
+        float buildTicks = WEATHER_PACKET_PARTICLES / this->m_particlesPerFrame * 1024.0f;
         this->m_rainDropPacketPtr->m_packetStartTick = now + CMath::fint_(buildTicks - 0.5f);
         this->m_rainPatterPacketPtr = this->m_rainPatterPacketList.Alloc();
         this->m_rainPatterPacketPtr->m_packetStartTick = this->m_rainDropPacketPtr->m_packetStartTick;
@@ -1327,7 +1327,7 @@ void Rain::UpdatePackets() {
     this->UpdatePacket(this->m_rainDropPacketPtr, this->m_rainPatterPacketPtr, count);
     Packet<RainParticleBuffer>* current = this->m_rainDropPacketPtr;
 
-    if (current->m_currParticle >= 6144 || this->m_maxBuildTime <= current->m_packetBuildTime || now > current->m_packetStartTick) {
+    if (current->m_currParticle >= WEATHER_PACKET_PARTICLES || this->m_maxBuildTime <= current->m_packetBuildTime || now > current->m_packetStartTick) {
         Rain::RealizePacket(this->m_rainDropPacketPtr);
         Packet<RainPatterParticleBuffer>* splash = this->m_rainPatterPacketPtr;
         this->m_rainDropPacketPtr = nullptr;
@@ -1763,14 +1763,14 @@ Rain::Rain(float width, float height) : m_bbox(C3Vector(0.0f, 0.0f, 0.0f), C3Vec
 // VERIFY: 68a2d07d manual
 // OFFSET: 0x007850C0
 RainParticleBuffer::RainParticleBuffer()
-    : m_particleCount(6144) {
+    : m_particleCount(WEATHER_PACKET_PARTICLES) {
 }
 
 // INLINED
 RainPatterParticleBuffer::RainPatterParticleBuffer() {
-    this->m_particleCount = 6144;
+    this->m_particleCount = WEATHER_PACKET_PARTICLES;
 
-    for (uint32_t i = 0; i < 6144; i++) {
+    for (uint32_t i = 0; i < WEATHER_PACKET_PARTICLES; i++) {
         this->m_particles[i].m_position.x = 0.0f;
         this->m_particles[i].m_position.y = 0.0f;
         this->m_particles[i].m_position.z = 0.0f;
@@ -1792,7 +1792,7 @@ C3Vector* Weather::GetPosition(C3Vector* position) {
 // VERIFY: 735159a8 manual
 // OFFSET: 0x00785100
 SnowFlakeParticleBuffer::SnowFlakeParticleBuffer()
-    : m_particleCount(6144) {
+    : m_particleCount(WEATHER_PACKET_PARTICLES) {
 }
 
 // VERIFY: d04403c6 manual
@@ -1870,7 +1870,7 @@ void Snow::InitFlake(SnowFlakeParticle* flake, float time, const C3Vector* origi
 // OFFSET: 0x00785D60
 void Snow::UpdatePacket(Packet<SnowFlakeParticleBuffer>* packet, float count, const C3Vector* origin, const C3Vector* wind) {
     float tickSec = FrameTime::s_tickTimeSec;
-    float available = static_cast<float>(6144 - packet->m_currParticle);
+    float available = static_cast<float>(WEATHER_PACKET_PARTICLES - packet->m_currParticle);
 
     if (count <= available) {
         available = count;
@@ -2041,7 +2041,7 @@ void Snow::UpdatePackets() {
 
     if (!this->m_snowFlakePacketPtr) {
         this->m_snowFlakePacketPtr = this->m_snowFlakePacketList.Alloc();
-        float buildTicks = 6144.0f / this->m_particlesPerFrame * 1024.0f;
+        float buildTicks = WEATHER_PACKET_PARTICLES / this->m_particlesPerFrame * 1024.0f;
         this->m_snowFlakePacketPtr->m_packetStartTick = now + CMath::fint_(buildTicks - 0.5f);
         this->m_snowFlakePacketPtr->m_origin = origin;
     }
@@ -2049,7 +2049,7 @@ void Snow::UpdatePackets() {
     this->UpdatePacket(this->m_snowFlakePacketPtr, count, &origin, &wind);
     Packet<SnowFlakeParticleBuffer>* current = this->m_snowFlakePacketPtr;
 
-    if (current->m_currParticle >= 6144 || this->m_maxBuildTime <= current->m_packetBuildTime || now > current->m_packetStartTick) {
+    if (current->m_currParticle >= WEATHER_PACKET_PARTICLES || this->m_maxBuildTime <= current->m_packetBuildTime || now > current->m_packetStartTick) {
         RealizeParticlePacket(this->m_snowFlakePacketPtr);
         this->m_snowFlakePacketPtr = nullptr;
     }
@@ -2336,7 +2336,7 @@ void Sand::SetStormIntensity(float intensity) {
 
 // INLINED
 SandGrainParticleBuffer::SandGrainParticleBuffer()
-    : m_particleCount(6144) {
+    : m_particleCount(WEATHER_PACKET_PARTICLES) {
 }
 
 // VERIFY: 903fb1ef manual
@@ -2386,7 +2386,7 @@ void Sand::InitGrain(SandGrainParticle* grain, float time) {
 // OFFSET: 0x00786210
 void Sand::UpdatePacket(Packet<SandGrainParticleBuffer>* packet, float count) {
     float tickSec = FrameTime::s_tickTimeSec;
-    float available = static_cast<float>(6144 - packet->m_currParticle);
+    float available = static_cast<float>(WEATHER_PACKET_PARTICLES - packet->m_currParticle);
 
     if (count <= available) {
         available = count;
@@ -2487,14 +2487,14 @@ void Sand::UpdatePackets() {
 
     if (!this->m_sandGrainPacketPtr) {
         this->m_sandGrainPacketPtr = this->m_sandGrainPacketList.Alloc();
-        float buildTicks = 6144.0f / this->m_particlesPerFrame * 1024.0f;
+        float buildTicks = WEATHER_PACKET_PARTICLES / this->m_particlesPerFrame * 1024.0f;
         this->m_sandGrainPacketPtr->m_packetStartTick = now + CMath::fint_(buildTicks - 0.5f);
     }
 
     this->UpdatePacket(this->m_sandGrainPacketPtr, count);
     Packet<SandGrainParticleBuffer>* current = this->m_sandGrainPacketPtr;
 
-    if (current->m_currParticle >= 6144 || this->m_maxBuildTime <= current->m_packetBuildTime || now > current->m_packetStartTick) {
+    if (current->m_currParticle >= WEATHER_PACKET_PARTICLES || this->m_maxBuildTime <= current->m_packetBuildTime || now > current->m_packetStartTick) {
         RealizeParticlePacket(this->m_sandGrainPacketPtr);
         this->m_sandGrainPacketPtr = nullptr;
     }
@@ -2689,7 +2689,7 @@ Sand::Sand(float width, float height) : m_bbox(C3Vector(0.0f, 0.0f, 0.0f), C3Vec
 
 // INLINED
 Mists::Mist::Mist() {
-    this->m_maxHeights = 64;
+    this->m_maxHeights = MAX_HEIGHTS;
     this->m_position.x = 0.0f;
     this->m_position.y = 0.0f;
     this->m_position.z = 0.0f;
@@ -2717,8 +2717,8 @@ void Mists::CreateMist(Mist* mist, uint32_t startTick) {
     int32_t count = static_cast<int32_t>(static_cast<int64_t>(speed * life / CMath::sqrt_(stepY * stepY + stepX * stepX)));
     mist->m_heightCount = count;
 
-    if (count >= 64) {
-        count = 64;
+    if (count >= Mists::Mist::MAX_HEIGHTS) {
+        count = Mists::Mist::MAX_HEIGHTS;
     }
 
     mist->m_heightCount = count;

@@ -234,7 +234,7 @@ void WorldTextShutdown() {
     s_freeStrings.Clear(typeid(WORLDTEXTSTRING).raw_name(), SLOG_OBJECT, 1);
     GxuFontDestroyBatch(s_worldTextBatch);
 
-    for (uint32_t i = 0; i < 15; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(s_pvpRankTextures); i++) {
         if (s_pvpRankTextures[i]) {
             HandleClose(reinterpret_cast<HOBJECT>(s_pvpRankTextures[i]));
             s_pvpRankTextures[i] = nullptr;
@@ -444,7 +444,7 @@ void WORLDTEXTSTRING::AddIcon() {
 
     uint32_t rank = this->pvpRank - 5;
 
-    if (rank >= 15) {
+    if (rank >= ARRSIZE(s_pvpRankTextures)) {
         return;
     }
 
@@ -582,7 +582,7 @@ void WorldTextInitialize() {
 
     CStatus status;
 
-    for (uint32_t i = 0; i < 15; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(s_pvpRankTextures); i++) {
         s_pvpRankTextures[i] = TextureCreate(s_pvpRankTextureNames[i], CGxTexFlags(GxTex_Linear, 0, 0, 0, 0, 0, 1, 0, 0, 0), &status, 0);
     }
 }

@@ -30,7 +30,7 @@ struct SnowFlakeParticleBuffer {
     static const uint32_t s_verticesPerParticle = 1;
 
     /* 0000 */ uint32_t m_particleCount;
-    /* 0004 */ SnowFlakeParticle m_particles [6144];
+    /* 0004 */ SnowFlakeParticle m_particles [WEATHER_PACKET_PARTICLES];
 
     SnowFlakeParticleBuffer();
 };
@@ -63,7 +63,9 @@ class Snow {
 };
 
 struct WeatherGridCell {
-    /* 0000 */ float m_heights[1024];
+    static const int32_t HEIGHTS_PER_AXIS = 32; // (name inferred)
+
+    /* 0000 */ float m_heights[HEIGHTS_PER_AXIS * HEIGHTS_PER_AXIS];
     /* 1000 */ C2iVector m_cellIndex; // Absolute indices of this 32x32-sample weather cell.
 
     WeatherGridCell();
@@ -82,13 +84,15 @@ class WeatherGridBase {
 
 class WeatherGrid : public WeatherGridBase {
     public:
+    static const int32_t CELLS_PER_AXIS = 5; // (name inferred)
+
     /* 0004 */ float unused_0004;
     /* 0008 */ float unused_0008;
     /* 000C */ float unused_000C;
     /* 0010 */ C2iVector m_originCell; // Center coarse cell of the 5x5 cache.
     /* 0018 */ C2iVector m_minCell; // Lowest coarse-cell indices: origin minus two on each axis.
     /* 0020 */ C2iVector m_minSample; // Lowest global height-sample indices: 32 times m_minCell.
-    /* 0028 */ WeatherGridCell* m_cells[5][5];
+    /* 0028 */ WeatherGridCell* m_cells[CELLS_PER_AXIS][CELLS_PER_AXIS];
 
     CiRect* GetCellBounds(CiRect* bounds) override;
     void UpdateOriginCell(const C3Vector* position) override;

@@ -63,13 +63,13 @@ static const uint8_t s_shadowAlpha[2] = { 0xFF, 0x00 };
 static uint16_t s_shadowTexel[2] = { 0x0000, 0xFFFF };
 
 // STATIC: 0x00D1CED8
-static uint8_t s_alphaRowBuf[4][64];
+static uint8_t s_alphaRowBuf[4][TERRAIN_ALPHA_MAP_SIZE];
 
 // STATIC: 0x00D1CFD8
-static uint8_t s_defaultShadowRow[64];
+static uint8_t s_defaultShadowRow[TERRAIN_ALPHA_MAP_SIZE];
 
 // STATIC: 0x00D1D018
-static uint8_t s_defaultAlphaRow[64];
+static uint8_t s_defaultAlphaRow[TERRAIN_ALPHA_MAP_SIZE];
 
 // STATIC: 0x00AEEC70
 TSExplicitList<CMapChunkBufBlock, offsetof(CMapChunkBufBlock, m_link)> CMapRenderChunk::s_chunkBufBlockFreeList;
@@ -1450,7 +1450,7 @@ void CMapRenderChunk::CreateChunkLayerTex(CMapRenderChunkLayer* layer) {
     layerAlpha.m_alpha = alphaData;
 
     CMapArea* area = chunk->GetArea();
-    this->UnpackAlphaBits(CMapRenderChunk::s_defaultTex, 64 >> area->header->mampValue, &layerAlpha, shadowMap, genFormat, chunkFlags & SMChunk::FLAGS::DO_NOT_FIX_ALPHA_MAP);
+    this->UnpackAlphaBits(CMapRenderChunk::s_defaultTex, TERRAIN_ALPHA_MAP_SIZE >> area->header->mampValue, &layerAlpha, shadowMap, genFormat, chunkFlags & SMChunk::FLAGS::DO_NOT_FIX_ALPHA_MAP);
 }
 
 // INLINED
@@ -1476,7 +1476,7 @@ void CMapRenderChunk::CreateShadowTex() {
     }
 
     CMapArea* area = chunk->GetArea();
-    uint32_t size = 64 >> area->header->mampValue;
+    uint32_t size = TERRAIN_ALPHA_MAP_SIZE >> area->header->mampValue;
 
     UnpackShadowBits(this, reinterpret_cast<uint16_t*>(CMapRenderChunk::s_defaultTex), size, shadowMap);
 }
@@ -1516,7 +1516,7 @@ void CMapRenderChunk::CreateShaderTexture() {
     }
 
     CMapArea* area = chunk->GetArea();
-    int32_t size = 64 >> area->header->mampValue;
+    int32_t size = TERRAIN_ALPHA_MAP_SIZE >> area->header->mampValue;
     int32_t pitch = size;
 
     if (this->m_batchFlags & BATCH_FLAGS::BATCH_PAIR_HORIZONTAL) {
@@ -1672,8 +1672,8 @@ void CMapRenderChunk::AllocLayerTexture(CMapRenderChunkLayer* layer) {
     }
 
     CMapChunk* chunk = this->m_chunks[0];
-    int32_t width = 64 >> chunk->GetArea()->header->mampValue;
-    int32_t height = 64 >> chunk->GetArea()->header->mampValue;
+    int32_t width = TERRAIN_ALPHA_MAP_SIZE >> chunk->GetArea()->header->mampValue;
+    int32_t height = TERRAIN_ALPHA_MAP_SIZE >> chunk->GetArea()->header->mampValue;
 
     if (this->m_layerFlags & RENDER_FLAGS::FLAG_BLEND_MIP1) {
         width /= 2;
@@ -1713,7 +1713,7 @@ void CMapRenderChunk::AllocShadowTexture() {
         return;
     }
 
-    int32_t width = 64 >> chunk->GetArea()->header->mampValue;
+    int32_t width = TERRAIN_ALPHA_MAP_SIZE >> chunk->GetArea()->header->mampValue;
     int32_t height = width;
 
     if (this->m_layerFlags & RENDER_FLAGS::FLAG_BLEND_MIP1) {
@@ -1735,7 +1735,7 @@ void CMapRenderChunk::AllocShaderTexture() {
 
     this->m_shaderTexture = nullptr;
 
-    int32_t width = 64 >> this->m_chunks[0]->GetArea()->header->mampValue;
+    int32_t width = TERRAIN_ALPHA_MAP_SIZE >> this->m_chunks[0]->GetArea()->header->mampValue;
     int32_t height = width;
 
     if (this->m_layerFlags & RENDER_FLAGS::FLAG_BLEND_MIP1) {

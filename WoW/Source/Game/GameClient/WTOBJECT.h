@@ -12,7 +12,10 @@ struct CGxVertexPC;
 struct SWING {
     /* 0000 */ int32_t m_head;
     /* 0004 */ int32_t m_tail;
-    /* 0008 */ C3Vector m_points [128];
+    // Ring of trail edge points, indexed by head and tail modulo its size (constant name inferred).
+    static const int32_t MAX_POINTS = 128;
+
+    /* 0008 */ C3Vector m_points [MAX_POINTS];
     /* 0608 */ CImVector m_color;
     /* 060C */ uint32_t m_duration;
     /* 0610 */ uint32_t m_startTime;

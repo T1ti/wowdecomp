@@ -72,7 +72,7 @@ void WeaponTrailClose(WTOBJECT* trail) {
 // OFFSET: 0x007E4B70
 void SWING::FillVertices(CImVector color, uint8_t fade, CGxVertexPC* vertices) {
     for (int32_t i = this->m_tail; i < this->m_head; i++, vertices++) {
-        vertices->p = this->m_points[i & 0x7F];
+        vertices->p = this->m_points[i & (MAX_POINTS - 1)];
 
         if (!(i & 0x1)) {
             color.a -= fade;
@@ -98,18 +98,18 @@ bool SWING::BuildVertexBuffer(uint32_t time, const C3Vector& top, const C3Vector
     if (elapsed < this->m_duration) {
         int32_t index = this->m_head++;
 
-        if (this->m_tail < this->m_head - 128) {
-            this->m_tail = this->m_head - 128;
+        if (this->m_tail < this->m_head - MAX_POINTS) {
+            this->m_tail = this->m_head - MAX_POINTS;
         }
 
-        this->m_points[index & 0x7F] = bottom;
+        this->m_points[index & (MAX_POINTS - 1)] = bottom;
         index = this->m_head++;
 
-        if (this->m_tail < this->m_head - 128) {
-            this->m_tail = this->m_head - 128;
+        if (this->m_tail < this->m_head - MAX_POINTS) {
+            this->m_tail = this->m_head - MAX_POINTS;
         }
 
-        this->m_points[index & 0x7F] = top;
+        this->m_points[index & (MAX_POINTS - 1)] = top;
     }
 
     uint8_t alpha = this->m_color.a;

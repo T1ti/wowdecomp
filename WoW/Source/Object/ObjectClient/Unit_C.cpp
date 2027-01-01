@@ -1713,11 +1713,11 @@ void CGUnit_C::PreAnimate(CGWorldFrame* worldFrame) {
         uint32_t wanted = sequence;
 
         if ((flags & MOVEMENTFLAG_TURN_LEFT) || (this->m_animFlags & UNIT_ANIM_FLAGS::UNIT_ANIM_FLAG_TURNING_LEFT)) {
-            wanted = 11;
+            wanted = ANIM_SHUFFLE_LEFT;
         } else if ((flags & MOVEMENTFLAG_TURN_RIGHT) || (this->m_animFlags & UNIT_ANIM_FLAGS::UNIT_ANIM_FLAG_TURNING_RIGHT)) {
-            wanted = 12;
-        } else if (sequence == 11 || sequence == 12) {
-            wanted = 0;
+            wanted = ANIM_SHUFFLE_RIGHT;
+        } else if (sequence == ANIM_SHUFFLE_LEFT || sequence == ANIM_SHUFFLE_RIGHT) {
+            wanted = ANIM_STAND;
         }
 
         // WoWFix335 npc-turn-attack-anim: original calls UpdateBaseAnimation(0, -1) when CanPlayTurnAnim() is nonzero
@@ -1927,13 +1927,13 @@ void CGUnit_C::ProcessEmoteQueue() {
 
     uint32_t index;
 
-    for (index = 0; index < 4; index++) {
+    for (index = 0; index < ARRSIZE(this->m_emoteQueue); index++) {
         if (this->m_emoteQueue[index].emoteID) {
             break;
         }
     }
 
-    if (index == 4) {
+    if (index == ARRSIZE(this->m_emoteQueue)) {
         this->m_animFlags |= UNIT_ANIM_FLAGS::UNIT_ANIM_FLAG_RESTORE_SHEATHE_ON_ANIM_END;
         this->m_emoteQueue[0].emoteID = -1;
         return;
@@ -8223,7 +8223,7 @@ uint32_t CGUnit_C::GetHappinessIndex() const {
     uint32_t index = 1;
 
     while (this->m_unit->unitFieldPower[POWER_TYPE_HAPPINESS] >= static_cast<uint32_t>(personality->m_happinessThreshold[index])) {
-        if (++index >= 3) {
+        if (++index >= ARRSIZE(personality->m_happinessThreshold)) {
             break;
         }
     }
@@ -13187,7 +13187,7 @@ void CGUnit_C::OnMonsterMove(CDataStore* msg, NETMESSAGE msgId, uint64_t transpo
                     if (splineFlags & SPLINEFLAG_PARABOLIC) {
                         this->m_movementData.SetSplineParabolic(verticalAcceleration, parabolicStart);
                     } else if (splineFlags & SPLINEFLAG_ANIMATION) {
-                        if ((this->m_animTier == ANIM_TIER_FLY && (animType == 0 || animType == 2)) || (this->m_animTier == ANIM_TIER_HOVER && animType == 0)) {
+                        if ((this->m_animTier == ANIM_TIER_FLY && (animType == ANIM_TIER_GROUND || animType == ANIM_TIER_HOVER)) || (this->m_animTier == ANIM_TIER_HOVER && animType == ANIM_TIER_GROUND)) {
                             M2SequenceInfo info;
                             info.Clear();
                             this->GetObjectModel()->GetSequenceInfo(ANIM_FLY_TO_GROUND, 0, info);
@@ -19939,7 +19939,7 @@ const char* GetObjectNameFromGuid(const WOWGUID& guid) {
             record->FullName(s_objectNameBuffers[s_objectNameIndex], sizeof(s_objectNameBuffers[0]));
             name = s_objectNameBuffers[s_objectNameIndex++];
 
-            if (s_objectNameIndex >= 2) {
+            if (s_objectNameIndex >= ARRSIZE(s_objectNameBuffers)) {
                 s_objectNameIndex = 0;
             }
         }

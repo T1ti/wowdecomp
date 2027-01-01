@@ -2026,7 +2026,7 @@ void CCharacterComponent::ComponentUtilAddItemVisual(CM2Model* model, int32_t it
         return;
     }
 
-    for (uint32_t i = 0; i < 5; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(visualRec->m_Slot); i++) {
         ItemVisualEffectsRec* effectRec = g_itemVisualEffectsDB.GetRecord(visualRec->m_Slot[i]);
 
         if (effectRec && *effectRec->m_Model) {
@@ -2051,7 +2051,7 @@ static void ReplaceParticleColor(int32_t particleColorID, CM2Model* model) {
     ParticleColorRec* colorRec = g_particleColorDB.GetRecord(particleColorID);
 
     if (colorRec) {
-        for (uint32_t i = 0; i < 3; i++) {
+        for (uint32_t i = 0; i < ARRSIZE(colorRec->m_start); i++) {
             model->ReplaceParticleColor(i + 11, *reinterpret_cast<CImVector*>(&colorRec->m_start[i]), *reinterpret_cast<CImVector*>(&colorRec->m_mid[i]), *reinterpret_cast<CImVector*>(&colorRec->m_end[i]));
         }
     } else {
@@ -3811,7 +3811,7 @@ void CCharacterComponent::RemoveItem(ITEM_SLOT itemSlot) {
 
     this->m_itemDisplayID[itemSlot] = 0;
 
-    for (int32_t section = 0; section < 8; section++) {
+    for (int32_t section = 0; section < ARRSIZE(displayRec->m_texture); section++) {
         (this->*CCharacterComponent::m_itemFunc[section])(itemSlot, displayRec, false);
     }
 }
@@ -5692,7 +5692,7 @@ void CCharacterComponent::AddItem(ITEM_SLOT itemSlot, const ItemDisplayInfoRec* 
                 break;
             }
 
-            for (int32_t section = 0; section < 8; section++) {
+            for (int32_t section = 0; section < ARRSIZE(rec->m_texture); section++) {
                 if (*rec->m_texture[section] && s_itemPriority[itemSlot][section] != -1) {
                     (this->*CCharacterComponent::m_itemFunc[section])(itemSlot, rec, true);
                 }

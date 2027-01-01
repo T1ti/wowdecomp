@@ -407,7 +407,7 @@ void DayNight::SetFogMode(int32_t mode) {
 // VERIFY: f887589a auto
 // OFFSET: 0x007ECCB0
 void DayNight::DNInfo::ClearZoneLights() {
-    for (int32_t i = 0; i < 5; i++) {
+    for (int32_t i = 0; i < ARRSIZE(this->nearLight); i++) {
         this->nearLightBlend[i] = 0.0f;
         this->nearLight[i] = nullptr;
     }
@@ -560,7 +560,7 @@ bool operator>=(const LightQE& a, const LightQE& b) {
 // VERIFY: 464db582 auto
 // OFFSET: 0x007ED150
 void DayNight::DNInfo::AddZoneLight(int32_t lightId, float blend) {
-    if (this->nearLightCount >= 5) {
+    if (this->nearLightCount >= ARRSIZE(this->nearLight)) {
         return;
     }
 
@@ -770,7 +770,7 @@ CImVector DayNight::DarkenColor(CImVector color, float scale) {
 void DayNight::ClearOverrideFog() {
     if (s_fogOverride) {
         DayNight::g_dnInfo.bands.FogEnd = s_savedFogEnd;
-        DayNight::g_dnInfo.bands.skyColors[5] = s_savedSkyFog;
+        DayNight::g_dnInfo.bands.skyColors[DayNight::CurrentLight::SKY_COLOR_FOG] = s_savedSkyFog;
         DayNight::g_dnInfo.bands.fogStartMul = s_savedFogStartMul;
         DayNight::g_dnInfo.showSky = s_savedShowSky;
         s_fogOverride = 0;
@@ -783,7 +783,7 @@ void DayNight::ClearOverrideFog() {
 void DayNight::SetOverrideFog(float startScalar, float end, CImVector color, BOOL showSky) {
     if (!s_fogOverride) {
         s_savedFogEnd = DayNight::g_dnInfo.bands.FogEnd;
-        s_savedSkyFog = DayNight::g_dnInfo.bands.skyColors[5];
+        s_savedSkyFog = DayNight::g_dnInfo.bands.skyColors[DayNight::CurrentLight::SKY_COLOR_FOG];
         s_savedFogStartMul = DayNight::g_dnInfo.bands.fogStartMul;
         s_savedShowSky = DayNight::g_dnInfo.showSky;
         s_savedFogRate = DayNight::g_dnInfo.bands.fogRate;
@@ -877,7 +877,7 @@ void DayNight::DNPlanet::GenGeometry(C3Vector* verts, C2Vector* texCoords, CImVe
     static C3Vector s_verts[6] = { C3Vector(0.0f, -0.5f, 0.5f), C3Vector(0.0f, 0.5f, 0.5f), C3Vector(0.0f, -0.5f, -0.5f), C3Vector(0.0f, 0.5f, -0.5f), C3Vector(0.0f, -0.5f, 99.0f), C3Vector(0.0f, 0.5f, 99.0f) };
     static C2Vector s_texCoords[6] = { C2Vector(0.0f, 0.0f), C2Vector(1.0f, 0.0f), C2Vector(0.0f, 1.0f), C2Vector(1.0f, 1.0f), C2Vector(0.0f, 99.0f), C2Vector(1.0f, 99.0f) };
 
-    for (uint32_t i = 0; i < 6; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(s_verts); i++) {
         float scale = this->m_scale;
         verts[i] = C3Vector(s_verts[i].x * scale, s_verts[i].y * scale, scale * s_verts[i].z);
         texCoords[i] = s_texCoords[i];
@@ -1703,7 +1703,7 @@ void DayNight::DNSky::SetColors() {
         }
     }
 
-    CImVector fog = info.bands.skyColors[5];
+    CImVector fog = info.bands.skyColors[CurrentLight::SKY_COLOR_FOG];
 
     if (info.flashBlend) {
         CImVector flash = info.flashColor;
@@ -1714,7 +1714,7 @@ void DayNight::DNSky::SetColors() {
         *colors++ = fog;
     }
 
-    fog = info.bands.skyColors[5];
+    fog = info.bands.skyColors[CurrentLight::SKY_COLOR_FOG];
 
     if (info.flashBlend) {
         CImVector flash = info.flashColor;
@@ -2019,7 +2019,7 @@ void DayNight::UpdateFog() {
         }
 
         info.fog.end = end;
-        info.fog.color = info.bands.skyColors[5];
+        info.fog.color = info.bands.skyColors[CurrentLight::SKY_COLOR_FOG];
         info.fog.start = end * info.bands.fogStartMul;
         info.fog.density = info.bands.fogRate;
     }

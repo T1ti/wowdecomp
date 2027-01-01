@@ -18,8 +18,10 @@ static const uint32_t ZONE_DEBUG_RENDER_LIST = 5;
 
 class CSortTable {
     public:
-    /* 0000 */ CSortEntry table [64];
-    /* 1B00 */ C4Vector bucketPlanes [64];
+    static const int32_t BUCKET_COUNT = 64; // Distance buckets of the scene sort (name inferred).
+
+    /* 0000 */ CSortEntry table [BUCKET_COUNT];
+    /* 1B00 */ C4Vector bucketPlanes [BUCKET_COUNT];
     /* 1F00 */ TSList<CMapObjDefGroup, TSGetExplicitLink<CMapObjDefGroup> > moveableMapObjDefGroupList;
     /* 1F0C */ TSList<CDetailDoodadInst, TSGetExplicitLink<CDetailDoodadInst> > visDetailDoodadList;
     /* 1F18 */ TSExplicitList<CMapRenderChunk, offsetof(CMapRenderChunk, m_renderChunkLink)> visRenderChunkList [6][4];

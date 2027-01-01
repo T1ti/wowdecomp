@@ -24,7 +24,7 @@ struct SandGrainParticleBuffer {
     static const uint32_t s_verticesPerParticle = 1;
 
     /* 0000 */ uint32_t m_particleCount;
-    /* 0004 */ SandGrainParticle m_particles [6144];
+    /* 0004 */ SandGrainParticle m_particles [WEATHER_PACKET_PARTICLES];
 
     SandGrainParticleBuffer();
 };

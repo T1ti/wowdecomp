@@ -317,7 +317,7 @@ Liquid::CMaterialSettings::~CMaterialSettings() {
 // VERIFY: 0f1ff559 manual
 // OFFSET: 0x008A1D00
 void Liquid::CMaterialSettings::Destroy() {
-    for (uint32_t i = 0; i < 6; i++) {
+    for (uint32_t i = 0; i < TEXTURE_CNT; i++) {
         for (uint32_t j = 0; j < this->m_textures[i].Count(); j++) {
             HandleClose(reinterpret_cast<HOBJECT>(this->m_textures[i].m_data[j]));
         }
@@ -408,7 +408,7 @@ Liquid::CMaterialSettings::CMaterialSettings() {
 // VERIFY: d19ea806 manual
 // OFFSET: 0x008A2450
 void Liquid::CMaterialSettings::InitTexture() {
-    for (uint32_t i = 0; i < 6; i++) {
+    for (uint32_t i = 0; i < TEXTURE_CNT; i++) {
         this->m_texturesReady[i] = 0;
 
         const char* name = this->m_textureNames[i];
@@ -586,7 +586,7 @@ void Liquid::CRenderer::Draw(Liquid::CInstance* instance) {
 void Liquid::CRenderer::Flush(const C3Vector& cameraPos, uint32_t pass) {
     CGxLight lights[4];
 
-    for (uint32_t i = 0; i < 4; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(lights); i++) {
         GxLight(i, lights[i]);
     }
 
@@ -603,7 +603,7 @@ void Liquid::CRenderer::Flush(const C3Vector& cameraPos, uint32_t pass) {
 
     instances.Clear();
 
-    for (uint32_t i = 0; i < 4; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(lights); i++) {
         if (lights[i].m_flags & CGxLight::FLAGS::F_ENABLED) {
             GxLightSet(i, lights[i], C3Vector(0.0f, 0.0f, 0.0f), 1);
         }
@@ -674,7 +674,7 @@ bool Liquid::CSettingsBank::UpdateRecord(Liquid::CMaterialSettings* settings, ui
         return false;
     }
 
-    for (uint32_t i = 0; i < 6; i++) {
+    for (uint32_t i = 0; i < CMaterialSettings::TEXTURE_CNT; i++) {
         STORM_ASSERT(SStrLen(rec->m_texture[i]) < CMaterialSettings::MAX_TEXNAME_LEN); // 12213: "SStrLen(rec->m_texture[i])<MAX_TEXNAME_LEN"
         const char* src = rec->m_texture[i];
         char* dst = settings->m_textureNames[i];
@@ -690,7 +690,7 @@ bool Liquid::CSettingsBank::UpdateRecord(Liquid::CMaterialSettings* settings, ui
     settings->m_ints[2] = rec->m_int[2];
     settings->m_ints[3] = rec->m_int[3];
 
-    for (uint32_t i = 0; i < 18; i++) {
+    for (uint32_t i = 0; i < CMaterialSettings::FLOAT_CNT; i++) {
         settings->m_floats[i] = rec->m_float[i];
     }
 

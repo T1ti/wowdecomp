@@ -22,6 +22,9 @@ class CGxShader;
 struct CGxPool;
 struct CGxBuf;
 
+// Particles one weather packet buffer holds, for every precipitation type (name inferred).
+static const uint32_t WEATHER_PACKET_PARTICLES = 6144;
+
 struct RainDropParticle {
     /* 0000 */ C3Vector m_position;
     /* 000C */ C3Vector m_velocity;
@@ -36,7 +39,7 @@ struct RainParticleBuffer {
     static const uint32_t s_verticesPerParticle = 3;
 
     /* 0000 */ uint32_t m_particleCount;
-    /* 0004 */ RainDropParticle m_particles [6144];
+    /* 0004 */ RainDropParticle m_particles [WEATHER_PACKET_PARTICLES];
 
     RainParticleBuffer();
 };
@@ -54,7 +57,7 @@ struct RainPatterParticleBuffer {
     static const uint32_t s_verticesPerParticle = 3;
 
     /* 0000 */ uint32_t m_particleCount;
-    /* 0004 */ RainPatterParticle m_particles [6144];
+    /* 0004 */ RainPatterParticle m_particles [WEATHER_PACKET_PARTICLES];
 
     RainPatterParticleBuffer();
 };
@@ -99,8 +102,8 @@ Packet<T>::Packet() {
     this->m_origin.x = 0.0f;
     this->m_origin.y = 0.0f;
     this->m_origin.z = 0.0f;
-    this->m_gxPool = GxPoolCreate(GxPoolTarget_Vertex, GxPoolUsage_Dynamic, T::s_vertexSize * 6144 * T::s_verticesPerParticle, GxPoolHintBit_Unk2, "WeatherPacket_vtx");
-    this->m_vertexBufHandle = GxBufCreate(this->m_gxPool, T::s_vertexSize, 6144 * T::s_verticesPerParticle, 0);
+    this->m_gxPool = GxPoolCreate(GxPoolTarget_Vertex, GxPoolUsage_Dynamic, T::s_vertexSize * WEATHER_PACKET_PARTICLES * T::s_verticesPerParticle, GxPoolHintBit_Unk2, "WeatherPacket_vtx");
+    this->m_vertexBufHandle = GxBufCreate(this->m_gxPool, T::s_vertexSize, WEATHER_PACKET_PARTICLES * T::s_verticesPerParticle, 0);
 }
 
 // VERIFY: f5042ffb auto

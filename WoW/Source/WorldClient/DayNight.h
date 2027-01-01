@@ -57,6 +57,7 @@ struct CurrentLight {
     static const uint32_t NUM_SKY_COLORS = 6;
     static const uint32_t NUM_SUN_CLOUD_COLORS = 5;
     static const uint32_t NUM_WATER_COLORS = 4;
+    static const uint32_t SKY_COLOR_FOG = 5; // skyColors slot of the fog color (name inferred).
 
     struct SkyboxBlend {
         /* 0000 */ uint32_t m_id;

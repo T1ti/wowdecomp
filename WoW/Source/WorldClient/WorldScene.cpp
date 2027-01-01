@@ -208,7 +208,7 @@ static void EditorComputeTerrainBudget() {
     const C3Vector& eye = CWorldScene::s_activeWorldView;
     CWFrustum& frustum = CWorldScene::frustumStack[CWorldScene::frustumIndex];
 
-    for (uint32_t i = 0; i < 64; i++) {
+    for (uint32_t i = 0; i < CSortTable::BUCKET_COUNT; i++) {
         CSortEntry& entry = CWorldScene::sortTable.table[i];
 
         for (CMapChunk* chunk = entry.chunkList.Head(); chunk; chunk = entry.chunkList.Next(chunk)) {
@@ -430,7 +430,7 @@ void CWorldScene::GetNearestCornerToCamera(CAaBox* box, C3Vector* outCorner) {
 void CSortTable::BuildPlanes(const C3Vector& dir, const C3Vector& origin) {
     float dist = 0.0f;
 
-    for (uint32_t i = 0; i < 64; i++) {
+    for (uint32_t i = 0; i < CSortTable::BUCKET_COUNT; i++) {
         C3Vector point(dir.x * dist + origin.x, dist * dir.y + origin.y, dist * dir.z + origin.z);
         this->bucketPlanes[i].x = dir.x;
         this->bucketPlanes[i].y = dir.y;
@@ -1049,7 +1049,7 @@ void CWorldView::AddOccluder(const C3Vector& a, const C3Vector& b) {
     int32_t bucketA = CMath::fint_(distA * CBDIVISOR - 0.5f);
     int32_t bucketB = CMath::fint_(distB * CBDIVISOR - 0.5f);
 
-    if (bucketA >= 64 && bucketB >= 64) {
+    if (bucketA >= CSortTable::BUCKET_COUNT && bucketB >= CSortTable::BUCKET_COUNT) {
         return;
     }
 
@@ -1080,8 +1080,8 @@ void CWorldView::AddOccluder(const C3Vector& a, const C3Vector& b) {
             first = 0;
         }
 
-        if (last >= 64) {
-            last = 63;
+        if (last >= CSortTable::BUCKET_COUNT) {
+            last = CSortTable::BUCKET_COUNT - 1;
         }
 
         if (first < last) {
@@ -1158,7 +1158,7 @@ void CWorldScene::AddMapObjDefGroup(CMapObjDef* mapObjDef, CMapObjDefGroup* mapO
     if (dist > 0.0f) {
         bucket = CMath::fint_(dist * CBDIVISOR - 0.5f);
 
-        if (bucket >= 64) {
+        if (bucket >= CSortTable::BUCKET_COUNT) {
             return;
         }
     }
@@ -1186,7 +1186,7 @@ void CWorldScene::ComputeExteriorSortDistances() {
         if (dist > 0.0f) {
             bucket = CMath::fint_(dist * CBDIVISOR - 0.5f);
 
-            if (bucket >= 64) {
+            if (bucket >= CSortTable::BUCKET_COUNT) {
                 return;
             }
         }
@@ -1204,7 +1204,7 @@ void CWorldScene::AddMapChunkToRenderList(CMapChunk* chunk, C3Vector* pos) {
     int32_t bucket = 0;
     float distance = CWorldScene::DistanceToCamPlaneXY(pos);
 
-    if (distance <= 0.0f || (bucket = CMath::fint_(distance * CBDIVISOR - 0.5f)) < 64) {
+    if (distance <= 0.0f || (bucket = CMath::fint_(distance * CBDIVISOR - 0.5f)) < CSortTable::BUCKET_COUNT) {
         CWorldScene::sortTable.table[bucket].chunkList.LinkToTail(chunk);
     }
 }
@@ -1221,7 +1221,7 @@ void CWorldScene::AddToDistanceBucket(CChunkLiquid* liquid, const C3Vector& pos)
         float scaled = distance * CBDIVISOR;
         bucket = CMath::fint_(scaled - 0.5f);
 
-        if (bucket >= 64) {
+        if (bucket >= CSortTable::BUCKET_COUNT) {
             return;
         }
     }
@@ -1255,7 +1255,7 @@ void CWorldScene::AddEntityToSortTable(CMapEntity* entity) {
     if (distance > 0.0f) {
         bucket = static_cast<int32_t>(distance * CBDIVISOR);
 
-        if (bucket >= 64) {
+        if (bucket >= CSortTable::BUCKET_COUNT) {
             return;
         }
     }
@@ -1771,7 +1771,7 @@ void CWorldScene::PrepareLiquidInstances() {
 // VERIFY: 065faca9 manual
 // OFFSET: 0x00794250
 void CSortTable::Clear() {
-    for (uint32_t i = 0; i < 64; i++) {
+    for (uint32_t i = 0; i < CSortTable::BUCKET_COUNT; i++) {
         CSortEntry& sortEntry = this->table[i];
         sortEntry.chunkList.UnlinkAll();
 
@@ -3087,7 +3087,7 @@ void CWorldScene::AddDoodadDefs(TSList<CMapBaseObjLink, TSGetExplicitLink<CMapBa
         if (dist > 0.0f) {
             bucket = CMath::fint_(dist * CBDIVISOR - 0.5f);
 
-            if (bucket >= 64) {
+            if (bucket >= CSortTable::BUCKET_COUNT) {
                 continue;
             }
 
@@ -3283,7 +3283,7 @@ void CWorldScene::CullChunks(CSortEntry* sortEntry, uint32_t index) {
                         int32_t bucket = 0;
                         float distance = CWorldScene::DistanceToCamPlaneXY(&corner);
 
-                        if (distance <= 0.0f || (bucket = CMath::fint_(distance * CBDIVISOR - 0.5f)) < 64) {
+                        if (distance <= 0.0f || (bucket = CMath::fint_(distance * CBDIVISOR - 0.5f)) < CSortTable::BUCKET_COUNT) {
                             CWorldScene::sortTable.table[bucket].chunkOcclusionList.LinkToTail(chunk);
                         }
                     }
@@ -3407,7 +3407,7 @@ void CWorldScene::CullMapObjDefGroup() {
 // VERIFY: ce664a92 manual
 // OFFSET: 0x0079A320
 CSortTable::CSortTable() {
-    for (uint32_t i = 0; i < 64; i++) {
+    for (uint32_t i = 0; i < CSortTable::BUCKET_COUNT; i++) {
         this->bucketPlanes[i].x = 0.0f;
         this->bucketPlanes[i].w = 0.0f;
         this->bucketPlanes[i].y = 0.0f;
@@ -3445,7 +3445,7 @@ void CWorldScene::CullSortTable(CRect* rect) {
 
     CSortEntry* entry = CWorldScene::sortTable.table;
 
-    for (uint32_t i = 0; i < 64; i++) {
+    for (uint32_t i = 0; i < CSortTable::BUCKET_COUNT; i++) {
         CWorldScene::CullChunks(entry, i);
         CWorldScene::CullMapObjDefGroups(entry, rect, i);
         CWorldScene::CullLiquid(entry);
@@ -3554,7 +3554,7 @@ void CWorldScene::Render(const C3Vector& cameraPos, float time) {
     CWorldScene::UpdateSortedModels();
 
 #if defined(WOWDECOMP_ASSERTIONS)
-    for (uint32_t i = 0; i < 64; i++) {
+    for (uint32_t i = 0; i < CSortTable::BUCKET_COUNT; i++) {
         CSortEntry& sortEntry = CWorldScene::sortTable.table[i];
         STORM_ASSERT(sortEntry.chunkList.Head() == NULL);
         STORM_ASSERT(sortEntry.liquidList.Head() == NULL);

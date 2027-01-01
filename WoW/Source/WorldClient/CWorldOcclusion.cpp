@@ -366,8 +366,8 @@ void CWorldOcclusion::UpdateBufferChunk(const C3Vector* verts, const float* heig
                 x0 = 0;
             }
 
-            if (x1 >= 384) {
-                x1 = 383;
+            if (x1 >= CWorldScene::CLIP_BUFFER_WIDTH) {
+                x1 = CWorldScene::CLIP_BUFFER_WIDTH - 1;
             }
 
             for (; x0 <= x1; x0++) {
@@ -402,8 +402,8 @@ void CWorldOcclusion::UpdateBufferChunk(const C3Vector* verts, const float* heig
             x0 = 0;
         }
 
-        if (x1 >= 384) {
-            x1 = 383;
+        if (x1 >= CWorldScene::CLIP_BUFFER_WIDTH) {
+            x1 = CWorldScene::CLIP_BUFFER_WIDTH - 1;
         }
 
         for (; x0 <= x1; x0++) {
@@ -459,8 +459,8 @@ void CWorldOcclusion::UpdateBuffer(const C3Vector* points, int32_t count, uint32
             x0 = 0;
         }
 
-        if (x1 >= 384) {
-            x1 = 383;
+        if (x1 >= CWorldScene::CLIP_BUFFER_WIDTH) {
+            x1 = CWorldScene::CLIP_BUFFER_WIDTH - 1;
         }
 
         if (flags & UPDATE_FLAG_MARK_MASK) {
@@ -506,7 +506,7 @@ uint32_t CWorldOcclusion::QueryBuffer(const C3Vector& center, float radius, uint
     int32_t first = CMath::fint_((view.x - extent.y) * CBSCALE - 0.5f) + 192;
     int32_t last = CMath::fint_((extent.y + view.x) * CBSCALE - 0.5f) + 193;
 
-    if (first >= 384 || last < 0) {
+    if (first >= CWorldScene::CLIP_BUFFER_WIDTH || last < 0) {
         return 0;
     }
 
@@ -514,8 +514,8 @@ uint32_t CWorldOcclusion::QueryBuffer(const C3Vector& center, float radius, uint
         first = 0;
     }
 
-    if (last >= 384) {
-        last = 383;
+    if (last >= CWorldScene::CLIP_BUFFER_WIDTH) {
+        last = CWorldScene::CLIP_BUFFER_WIDTH - 1;
     }
 
     for (int32_t i = first; i <= last; i++) {
@@ -567,7 +567,7 @@ uint32_t CWorldOcclusion::QueryBuffer(CAaBox* box, uint8_t flags) {
     int32_t first = CMath::fint_(minX * CBSCALE - 0.5f) + 192;
     int32_t last = CMath::fint_(maxX * CBSCALE - 0.5f) + 193;
 
-    if (first >= 384 || last < 0) {
+    if (first >= CWorldScene::CLIP_BUFFER_WIDTH || last < 0) {
         return 0;
     }
 
@@ -575,8 +575,8 @@ uint32_t CWorldOcclusion::QueryBuffer(CAaBox* box, uint8_t flags) {
         first = 0;
     }
 
-    if (last >= 384) {
-        last = 383;
+    if (last >= CWorldScene::CLIP_BUFFER_WIDTH) {
+        last = CWorldScene::CLIP_BUFFER_WIDTH - 1;
     }
 
     for (int32_t i = first; i <= last; i++) {
@@ -678,7 +678,7 @@ static void InitOcclusionVolumes() {
         return;
     }
 
-    for (uint32_t i = 0; i < 62; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(s_occlusionVolumes); i++) {
         OcclusionVolumeData& data = s_occlusionVolumes[i].m_data;
         const C3Vector* pos = data.m_positions;
 
@@ -861,7 +861,7 @@ void CWorldScene::CreateOcclusionVolumes(const C3Vector* eye, const C3Vector* co
     CFrustum frustum;
     frustum.CalcPlanesFromCorners(corners);
 
-    for (uint32_t i = 0; i < 62; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(s_occlusionVolumes); i++) {
         OcclusionVolume& volume = s_occlusionVolumes[i];
 
         if (s_mapId != volume.m_mapID || (onlyFlagged && !(volume.m_flags & OcclusionVolume::FLAGS::UNKNOWN_2))) {
@@ -894,7 +894,7 @@ void CWorldScene::RenderClipVolumes() {
     int32_t vertexCount = 0;
     int32_t indexCount = 0;
 
-    for (uint32_t i = 0; i < 62; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(s_occlusionVolumes); i++) {
         if (s_occlusionVolumes[i].m_mapID == s_mapId) {
             int32_t count = s_occlusionVolumes[i].m_data.m_positionCount;
             vertexCount += count;
@@ -930,7 +930,7 @@ void CWorldScene::RenderClipVolumes() {
     CGxBuf* vertexBuf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPN), vertexCount);
     CGxVertexPN* vertex = reinterpret_cast<CGxVertexPN*>(GxBufLock(vertexBuf));
 
-    for (uint32_t i = 0; i < 62; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(s_occlusionVolumes); i++) {
         OcclusionVolumeData& data = s_occlusionVolumes[i].m_data;
 
         if (s_occlusionVolumes[i].m_mapID != s_mapId) {
@@ -956,7 +956,7 @@ void CWorldScene::RenderClipVolumes() {
     uint16_t* indices = reinterpret_cast<uint16_t*>(GxBufLock(indexBuf));
     int32_t base = 0;
 
-    for (uint32_t i = 0; i < 62; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(s_occlusionVolumes); i++) {
         OcclusionVolume& volume = s_occlusionVolumes[i];
 
         if (volume.m_mapID != s_mapId) {

@@ -416,7 +416,7 @@ C44Matrix CWorldScene::projMatrix;
 uint32_t CWorldScene::nDoodadsRendered;
 
 // STATIC: 0x00CD8938
-float CWorldScene::s_clipBuffer[384];
+float CWorldScene::s_clipBuffer[CLIP_BUFFER_WIDTH];
 
 // STATIC: 0x00CD8F74
 C3Vector CWorldScene::camVec;
@@ -482,7 +482,7 @@ float CWorldScene::s_occlusionNearDepth;
 float CWorldScene::s_occlusionFarDepth;
 
 // STATIC: 0x00CD87B8
-uint8_t CWorldScene::s_clipBufferMask[384];
+uint8_t CWorldScene::s_clipBufferMask[CLIP_BUFFER_WIDTH];
 
 // STATIC: 0x00CD87A0
 CMapObjDef* CWorldScene::s_viewerMovedMapObjDef;
