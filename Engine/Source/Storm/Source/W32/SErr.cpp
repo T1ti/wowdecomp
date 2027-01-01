@@ -944,6 +944,13 @@ void STORMAPI SErrReportNamedResourceLeak(const char* handlename, const char* re
     }
 }
 
+#if defined(WOWDECOMP_DEBUG_FEATURES)
+// Debug feature. 0.5.3 reference: SErrReportResourceLeak (0x00638490).
+void STORMAPI SErrReportResourceLeak(const char* handlename) {
+    SErrReportNamedResourceLeak(handlename, nullptr);
+}
+#endif
+
 // VERIFY: 7c346b74 manual
 // OFFSET: 0x00772760
 static LONG WINAPI ExceptionFilterWin32(EXCEPTION_POINTERS* exceptionpointers) {
@@ -1058,5 +1065,7 @@ void SErrDisplayAppFatalMessage(const char* message, const char* filename, int32
     SErrPrepareAppFatal(filename, linenumber);
     SErrDisplayAppFatal("%s", message);
 }
+
+#include "Engine/Source/Storm/Source/SErrWatchdog.inl"
 
 #endif

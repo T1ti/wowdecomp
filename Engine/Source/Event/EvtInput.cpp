@@ -171,6 +171,13 @@ void IEvtInputSetMouseMode(EvtContext* context, MOUSEMODE mode, uint32_t holdBut
         return;
     }
 
+#if defined(WOWDECOMP_ASSERTIONS)
+    if (mode != MOUSE_MODE_NORMAL && mode != MOUSE_MODE_RELATIVE) {
+        SErrPrepareAppFatal(__FILE__, __LINE__);
+        SErrDisplayAppFatal("Invalid case: %s=%u", "mode", mode);
+    }
+#endif
+
     Input::s_mouseHoldButton = holdButton;
 
     if (mode != Input::s_mouseMode) {
@@ -494,6 +501,8 @@ int32_t IEvtInputProcess(EvtContext* context, int32_t* shutdown) {
         SErrSetLastError(STORM_ERROR_INVALID_PARAMETER);
         return 0;
     }
+
+    SErrPingWatchdog();
 
     int32_t result = 0;
     OSINPUT id;

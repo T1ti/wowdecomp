@@ -144,6 +144,11 @@ uint64_t OsTimeManager::Snapshot() {
         }
 
         default:
+#if defined(WOWDECOMP_ASSERTIONS)
+            // 3.0.2 report (TimeManager.cpp).
+            SErrPrepareAppFatal(__FILE__, __LINE__);
+            SErrDisplayAppFatal("OsTimeManager timing method not set");
+#endif
             break;
     }
 

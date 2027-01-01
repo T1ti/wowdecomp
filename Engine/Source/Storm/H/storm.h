@@ -196,6 +196,10 @@ int32_t STORMAPI SCompDecompress(void* dest, uint32_t* destsize, const void* sou
 int32_t STORMAPI SCompDestroy();
 
 void STORMAPI SErrCatchUnhandledExceptions();
+// Freeze watchdog (SErrWatchdog.inl): empty unless built with WOWDECOMP_DEBUG_FEATURES.
+void STORMAPI SErrStartWatchdog(uint32_t freezeSeconds, int32_t checkKeyboard);
+void STORMAPI SErrStopWatchdog();
+void STORMAPI SErrPingWatchdog();
 int32_t STORMAPI SErrDestroy();
 void SErrDisplayAppFatal(const char* format, ...);
 [[noreturn]] void SErrDisplayAppFatalMessage(const char* message, const char* filename, int32_t linenumber);
@@ -262,6 +266,9 @@ int32_t STORMAPI SErrIsDisplayingError();
 void STORMAPI SErrPrepareAppFatal(const char* filename, int32_t linenumber);
 void STORMAPI SErrRegisterHandler(int32_t (STORMAPI* handler)(uint32_t, const char*, const char*, int32_t, const char*));
 void STORMAPI SErrReportNamedResourceLeak(const char* handlename, const char* resourcename);
+#if defined(WOWDECOMP_DEBUG_FEATURES)
+void STORMAPI SErrReportResourceLeak(const char* handlename);
+#endif
 void STORMAPI SErrSetLastError(uint32_t errorcode);
 void STORMAPI SErrSetLogCallback(int32_t (STORMAPI* callback)(char*, uint32_t));
 void STORMAPI SErrSetLogTitleString(const char* title);
@@ -458,7 +465,8 @@ int32_t STORMAPI StormSetOption(int32_t optname, void* optval, uint32_t optlen);
 int32_t STORMAPI StormGetOption(int32_t optname, void* optval, uint32_t* optlen);
 #endif
 
-#ifdef NDEBUG
+// WOWDECOMP_DEBUG_FEATURES keeps the bodies in every configuration (DebugLog.cpp).
+#if defined(NDEBUG) && !defined(WOWDECOMP_DEBUG_FEATURES)
 inline void DebugLog(const char* format, ...) {
 }
 
@@ -471,6 +479,10 @@ inline void DebugValidate(const char* expression) {
 void DebugLog(const char* format, ...);
 void DebugLog(int32_t target, const char* format, ...);
 void DebugValidate(const char* expression);
+#if defined(WOWDECOMP_DEBUG_FEATURES)
+// Port: the calls that pass a buffer they have formatted themselves, which may hold a '%'.
+void DebugLog(char* text);
+#endif
 #endif
 
 // INLINED

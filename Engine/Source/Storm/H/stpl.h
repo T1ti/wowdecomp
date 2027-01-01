@@ -590,6 +590,12 @@ void TSList<T, TGetLink>::LinkNode(T* ptr, uint32_t linktype, T* existingptr) {
         existinglink->NextLink(this->m_linkoffset)->m_prevLink = link;
         existinglink->m_next = ptr;
     } else {
+#if defined(WOWDECOMP_ASSERTIONS)
+        if (linktype != TSLIST_LINK_BEFORE) {
+            SErrPrepareAppFatal(__FILE__, __LINE__);
+            SErrDisplayAppFatal("Invalid case: %s=%u", "linktype", linktype);
+        }
+#endif
         link->m_prevLink = existinglink->m_prevLink;
         link->m_next = existinglink->m_prevLink->m_next;
         existinglink->m_prevLink->m_next = ptr;

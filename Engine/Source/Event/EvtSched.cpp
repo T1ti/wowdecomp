@@ -180,6 +180,10 @@ void EventForceIdleProcessing() {
     // STATIC: 0x00B417C0
     static int32_t s_watchdogStarted;
 
+    if (s_watchdogStarted) {
+        SErrPingWatchdog();
+    }
+
     EvtContext* context = Event::s_currentEvtContext;
 
     if (!context) {
@@ -193,6 +197,7 @@ void EventForceIdleProcessing() {
     uint32_t currTime = OsGetAsyncTimeMs();
 
     if (SynthesizeInitialize(context) && context->m_startWatchdog) {
+        SErrStartWatchdog(20, 1);
         s_watchdogStarted = 1;
     }
 
@@ -594,6 +599,10 @@ int32_t SchedulerThreadProcProcess(uint32_t hThread, int32_t* watchdogStarted) {
         SSetCurrentThreadPriority(Event::s_originalThreadPriority);
     }
 
+    if (*watchdogStarted) {
+        SErrPingWatchdog();
+    }
+
     if (!Event::s_shutdownEvent.Wait(0)) {
         return 1;
     }
@@ -636,6 +645,7 @@ int32_t SchedulerThreadProcProcess(uint32_t hThread, int32_t* watchdogStarted) {
 
     if (result == 258) {
         if (SynthesizeInitialize(context) && context->m_startWatchdog) {
+            SErrStartWatchdog(20, 1);
             *watchdogStarted = 1;
         }
 
@@ -725,6 +735,10 @@ uint32_t STORMAPI SchedulerThreadProc(void* mainThread) {
     OsCallInitialize(name);
 
     while (!SchedulerThreadProcProcess(hThread, &watchdogStarted)) {
+    }
+
+    if (watchdogStarted) {
+        SErrStopWatchdog();
     }
 
     DestroySchedulerThread(hThread);

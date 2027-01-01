@@ -436,6 +436,13 @@ bool System_SFile::ARCHIVEREC::RemoveInternalArchiveRef() {
         return true;
     }
 
+#if defined(WOWDECOMP_ASSERTIONS)
+    if (this->externalRefs.m_value) {
+        Blizzard::String::QuickFormat<1024> message("Archive \"%s\" has an inconsistent refcount! (No internal references, %d external references.)", this->name, this->externalRefs.m_value);
+        System_Debug::s_AssertCallback("0", message.m_buffer, __FILE__, __LINE__);
+    }
+#endif
+
     this->internalRefs.m_value = 1;
 
     if (this->m_closeCallback && !this->m_closeCallback(this)) {
