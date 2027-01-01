@@ -248,9 +248,9 @@ void CCharacterCreation::CycleCharCustomization(CHAR_CUSTOMIZATION_TYPE type, in
     switch (type) {
         case CHAR_CUSTOMIZATION_SKIN: {
             if (delta > 0) {
-                CCharacterCreation::m_character->SetNextSkin(COMPONENT_CONTEXT_0);
+                CCharacterCreation::m_character->SetNextSkin(COMPONENT_CONTEXT_CHARACTER_CREATE);
             } else {
-                CCharacterCreation::m_character->SetPrevSkin(COMPONENT_CONTEXT_0);
+                CCharacterCreation::m_character->SetPrevSkin(COMPONENT_CONTEXT_CHARACTER_CREATE);
             }
 
             CCharacterCreation::m_prevSkinIndex = CCharacterCreation::m_character->m_data.preferences.m_skinID;
@@ -260,9 +260,9 @@ void CCharacterCreation::CycleCharCustomization(CHAR_CUSTOMIZATION_TYPE type, in
 
         case CHAR_CUSTOMIZATION_FACE: {
             if (delta > 0) {
-                CCharacterCreation::m_character->SetNextFace(COMPONENT_CONTEXT_0, CCharacterCreation::m_prevSkinIndex);
+                CCharacterCreation::m_character->SetNextFace(COMPONENT_CONTEXT_CHARACTER_CREATE, CCharacterCreation::m_prevSkinIndex);
             } else {
-                CCharacterCreation::m_character->SetPrevFace(COMPONENT_CONTEXT_0, CCharacterCreation::m_prevSkinIndex);
+                CCharacterCreation::m_character->SetPrevFace(COMPONENT_CONTEXT_CHARACTER_CREATE, CCharacterCreation::m_prevSkinIndex);
             }
 
             break;
@@ -270,9 +270,9 @@ void CCharacterCreation::CycleCharCustomization(CHAR_CUSTOMIZATION_TYPE type, in
 
         case CHAR_CUSTOMIZATION_HAIR_STYLE: {
             if (delta > 0) {
-                CCharacterCreation::m_character->SetNextHairStyle(COMPONENT_CONTEXT_0);
+                CCharacterCreation::m_character->SetNextHairStyle(COMPONENT_CONTEXT_CHARACTER_CREATE);
             } else {
-                CCharacterCreation::m_character->SetPrevHairStyle(COMPONENT_CONTEXT_0);
+                CCharacterCreation::m_character->SetPrevHairStyle(COMPONENT_CONTEXT_CHARACTER_CREATE);
             }
 
             break;
@@ -280,9 +280,9 @@ void CCharacterCreation::CycleCharCustomization(CHAR_CUSTOMIZATION_TYPE type, in
 
         case CHAR_CUSTOMIZATION_HAIR_COLOR: {
             if (delta > 0) {
-                CCharacterCreation::m_character->SetNextHairColor(COMPONENT_CONTEXT_0);
+                CCharacterCreation::m_character->SetNextHairColor(COMPONENT_CONTEXT_CHARACTER_CREATE);
             } else {
-                CCharacterCreation::m_character->SetPrevHairColor(COMPONENT_CONTEXT_0);
+                CCharacterCreation::m_character->SetPrevHairColor(COMPONENT_CONTEXT_CHARACTER_CREATE);
             }
 
             break;
@@ -290,9 +290,9 @@ void CCharacterCreation::CycleCharCustomization(CHAR_CUSTOMIZATION_TYPE type, in
 
         case CHAR_CUSTOMIZATION_FACIAL_FEATURE: {
             if (delta > 0) {
-                CCharacterCreation::m_character->SetNextFacialFeature(COMPONENT_CONTEXT_0);
+                CCharacterCreation::m_character->SetNextFacialFeature(COMPONENT_CONTEXT_CHARACTER_CREATE);
             } else {
-                CCharacterCreation::m_character->SetPrevFacialFeature(COMPONENT_CONTEXT_0);
+                CCharacterCreation::m_character->SetPrevFacialFeature(COMPONENT_CONTEXT_CHARACTER_CREATE);
             }
 
             break;
@@ -595,11 +595,11 @@ void CCharacterCreation::InitCharacterComponents(ComponentData* data, bool rando
     CCharacterCreation::m_character->Init(data, nullptr);
 
     if (randomize) {
-        CCharacterCreation::m_character->SetRandomSkin(COMPONENT_CONTEXT_0);
-        CCharacterCreation::m_character->SetRandomHairColor(COMPONENT_CONTEXT_0);
-        CCharacterCreation::m_character->SetRandomHairStyle(COMPONENT_CONTEXT_0);
-        CCharacterCreation::m_character->SetRandomFace(COMPONENT_CONTEXT_0);
-        CCharacterCreation::m_character->SetRandomFacialFeature(COMPONENT_CONTEXT_0);
+        CCharacterCreation::m_character->SetRandomSkin(COMPONENT_CONTEXT_CHARACTER_CREATE);
+        CCharacterCreation::m_character->SetRandomHairColor(COMPONENT_CONTEXT_CHARACTER_CREATE);
+        CCharacterCreation::m_character->SetRandomHairStyle(COMPONENT_CONTEXT_CHARACTER_CREATE);
+        CCharacterCreation::m_character->SetRandomFace(COMPONENT_CONTEXT_CHARACTER_CREATE);
+        CCharacterCreation::m_character->SetRandomFacialFeature(COMPONENT_CONTEXT_CHARACTER_CREATE);
     }
 
     CCharacterCreation::m_prevSkinIndex = CCharacterCreation::m_character->m_data.preferences.m_skinID;
@@ -666,7 +666,7 @@ void CCharacterCreation::SetSelectedSex(uint32_t sexID) {
     if (saved) {
         data.SetPreferences(saved);
         data.preferences.m_classId = classID;
-        CCharacterComponent::ValidateComponentData(&data, COMPONENT_CONTEXT_0);
+        CCharacterComponent::ValidateComponentData(&data, COMPONENT_CONTEXT_CHARACTER_CREATE);
         CCharacterCreation::InitCharacterComponents(&data, false);
     } else {
         data.preferences.m_raceID = CCharacterCreation::m_character->m_data.preferences.m_raceID;
@@ -697,7 +697,7 @@ void CCharacterCreation::SetSelectedClass(int32_t classID) {
     data.preferences.m_hairColorId = CCharacterCreation::m_character->m_data.preferences.m_hairColorId;
     data.preferences.m_facialHairId = CCharacterCreation::m_character->m_data.preferences.m_facialHairId;
     data.preferences.m_faceId = CCharacterCreation::m_character->m_data.preferences.m_faceId;
-    CCharacterComponent::ValidateComponentData(&data, COMPONENT_CONTEXT_0);
+    CCharacterComponent::ValidateComponentData(&data, COMPONENT_CONTEXT_CHARACTER_CREATE);
     CCharacterCreation::InitCharacterComponents(&data, false);
     CCharacterCreation::Dress();
     CGlueLoading::StartLoad(CCharacterCreation::m_character, 1);
@@ -706,11 +706,11 @@ void CCharacterCreation::SetSelectedClass(int32_t classID) {
 // VERIFY: ca66e480 auto
 // OFFSET: 0x004E17F0
 void CCharacterCreation::RandomizeCharCustomization() {
-    CCharacterCreation::m_character->SetRandomSkin(COMPONENT_CONTEXT_0);
-    CCharacterCreation::m_character->SetRandomFace(COMPONENT_CONTEXT_0);
-    CCharacterCreation::m_character->SetRandomHairColor(COMPONENT_CONTEXT_0);
-    CCharacterCreation::m_character->SetRandomHairStyle(COMPONENT_CONTEXT_0);
-    CCharacterCreation::m_character->SetRandomFacialFeature(COMPONENT_CONTEXT_0);
+    CCharacterCreation::m_character->SetRandomSkin(COMPONENT_CONTEXT_CHARACTER_CREATE);
+    CCharacterCreation::m_character->SetRandomFace(COMPONENT_CONTEXT_CHARACTER_CREATE);
+    CCharacterCreation::m_character->SetRandomHairColor(COMPONENT_CONTEXT_CHARACTER_CREATE);
+    CCharacterCreation::m_character->SetRandomHairStyle(COMPONENT_CONTEXT_CHARACTER_CREATE);
+    CCharacterCreation::m_character->SetRandomFacialFeature(COMPONENT_CONTEXT_CHARACTER_CREATE);
 
     CCharacterCreation::m_prevSkinIndex = CCharacterCreation::m_character->m_data.preferences.m_skinID;
     CCharacterCreation::m_prevFaceIndex = CCharacterCreation::m_character->m_data.preferences.m_faceId;
@@ -831,7 +831,7 @@ void CCharacterCreation::SetSelectedRace(uint32_t raceIndex) {
             }
 
             data.preferences.m_classId = classID;
-            CCharacterComponent::ValidateComponentData(&data, COMPONENT_CONTEXT_0);
+            CCharacterComponent::ValidateComponentData(&data, COMPONENT_CONTEXT_CHARACTER_CREATE);
             CCharacterCreation::InitCharacterComponents(&data, false);
         } else {
             data.preferences.m_sexID = CCharacterCreation::m_character->m_data.preferences.m_sexID;

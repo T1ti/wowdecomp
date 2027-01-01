@@ -2609,8 +2609,8 @@ void CGGameUI::HandleObjectTrackChange(WOWGUID guid, WOWGUID prevGuid) {
     }
 
     switch (static_cast<uint32_t>(object->m_obj->m_type)) {
-        case HEIR_TYPE_UNIT:
-        case HEIR_TYPE_PLAYER: {
+        case HIER_TYPE_UNIT:
+        case HIER_TYPE_PLAYER: {
             if (CSimpleTop::GetInstance()->m_mouseFocus == CGWorldFrame::GetActive()) {
                 CGGameUI::m_gameTooltip->SetDefaultAnchor();
                 WOWGUID none = { 0 };
@@ -2631,7 +2631,7 @@ void CGGameUI::HandleObjectTrackChange(WOWGUID guid, WOWGUID prevGuid) {
             break;
         }
 
-        case HEIR_TYPE_GAMEOBJECT:
+        case HIER_TYPE_GAMEOBJECT:
             if (CSimpleTop::GetInstance()->m_mouseFocus == CGWorldFrame::GetActive()) {
                 if (object->FloatingTooltip()) {
                     CGGameUI::m_gameTooltip->SetOwner(CGGameUI::m_UISimpleParent, ANCHOR_CURSOR, 0.0f, 0.0f);
@@ -2645,7 +2645,7 @@ void CGGameUI::HandleObjectTrackChange(WOWGUID guid, WOWGUID prevGuid) {
             SI2::PlaySoundKit("GAMEHIGHLIGHTNEUTRALUNIT", nullptr, nullptr, nullptr);
             break;
 
-        case HEIR_TYPE_CORPSE:
+        case HIER_TYPE_CORPSE:
             if (CSimpleTop::GetInstance()->m_mouseFocus == CGWorldFrame::GetActive()) {
                 CGGameUI::m_gameTooltip->SetDefaultAnchor();
                 CGGameUI::m_gameTooltip->SetCorpse(guid);

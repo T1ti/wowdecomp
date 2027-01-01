@@ -8758,7 +8758,7 @@ static int32_t InteractUpdateProc(WOWGUID guid, void* param) {
 
     uint32_t type = object->m_obj->m_type;
 
-    if (type != (TYPE_UNIT | TYPE_OBJECT) && type != (TYPE_GAMEOBJECT | TYPE_OBJECT)) {
+    if (type != HIER_TYPE_UNIT && type != HIER_TYPE_GAMEOBJECT) {
         return 1;
     }
 

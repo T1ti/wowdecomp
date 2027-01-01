@@ -530,7 +530,7 @@ void CGDressUpModelFrame::SetModel(CM2Model* model) {
         data.preferences.m_facialHairId = player->m_player->facialHairStyleID;
         data.model2 = model;
         data.flags ^= (data.flags ^ (static_cast<uint32_t>(player->IsActivePlayer()) << ComponentData::DATA_BITS::HIGH_RESOLUTION_BIT_INDEX)) & ComponentData::DATA_FLAGS::HIGH_RESOLUTION;
-        CCharacterComponent::ValidateComponentData(&data, COMPONENT_CONTEXT_2);
+        CCharacterComponent::ValidateComponentData(&data, COMPONENT_CONTEXT_ALL);
         this->m_component->Init(&data, nullptr);
         s_mainHandItemId = 0;
         s_offHandItemId = 0;

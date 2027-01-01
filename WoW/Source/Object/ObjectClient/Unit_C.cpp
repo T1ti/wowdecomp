@@ -380,7 +380,7 @@ static ClickToMoveActionInfo s_clickToMoveActions[TRACKTYPE_NUMTRACKTYPES] = {
 };
 
 // STATIC: 0x00ADAA20
-static const uint32_t s_effectAttachmentIds[16] = { MODEL_ATTACHMENT_ID::ATTACH_UNITEFFECT_HEAD, MODEL_ATTACHMENT_ID::ATTACH_TORSOSPELL, MODEL_ATTACHMENT_ID::ATTACH_UNITEFFECT_BASE, MODEL_ATTACHMENT_ID::ATTACH_UNITEFFECT_SPELLLEFTHAND, MODEL_ATTACHMENT_ID::ATTACH_UNITEFFECT_SPELLRIGHTHAND, MODEL_ATTACHMENT_ID::ATTACH_BREATH, MODEL_ATTACHMENT_ID::ATTACH_UNITEFFECT_SPECIAL1, MODEL_ATTACHMENT_ID::ATTACH_UNITEFFECT_SPECIAL2, MODEL_ATTACHMENT_ID::ATTACH_UNITEFFECT_SPECIAL3, MODEL_ATTACHMENT_ID::ATTACH_TORSOBLOODFRONT, MODEL_ATTACHMENT_ID::ATTACH_TORSOBLOODBACK, MODEL_ATTACHMENT_ID::ATTACH_SPELLHANDOMNI, MODEL_ATTACHMENT_ID::ATTACH_SPELLHANDDIRECTED, MODEL_ATTACHMENT_ID::ATTACH_UNITEFFECT_SPELLRIGHTHAND, MODEL_ATTACHMENT_ID::ATTACH_LEFTFOOT, MODEL_ATTACHMENT_ID::ATTACH_RIGHTFOOT };
+static const uint32_t s_effectAttachmentIds[NUM_SPELL_VISUAL_ATTACH] = { MODEL_ATTACHMENT_ID::ATTACH_UNITEFFECT_HEAD, MODEL_ATTACHMENT_ID::ATTACH_TORSOSPELL, MODEL_ATTACHMENT_ID::ATTACH_UNITEFFECT_BASE, MODEL_ATTACHMENT_ID::ATTACH_UNITEFFECT_SPELLLEFTHAND, MODEL_ATTACHMENT_ID::ATTACH_UNITEFFECT_SPELLRIGHTHAND, MODEL_ATTACHMENT_ID::ATTACH_BREATH, MODEL_ATTACHMENT_ID::ATTACH_UNITEFFECT_SPECIAL1, MODEL_ATTACHMENT_ID::ATTACH_UNITEFFECT_SPECIAL2, MODEL_ATTACHMENT_ID::ATTACH_UNITEFFECT_SPECIAL3, MODEL_ATTACHMENT_ID::ATTACH_TORSOBLOODFRONT, MODEL_ATTACHMENT_ID::ATTACH_TORSOBLOODBACK, MODEL_ATTACHMENT_ID::ATTACH_SPELLHANDOMNI, MODEL_ATTACHMENT_ID::ATTACH_SPELLHANDDIRECTED, MODEL_ATTACHMENT_ID::ATTACH_UNITEFFECT_SPELLRIGHTHAND, MODEL_ATTACHMENT_ID::ATTACH_LEFTFOOT, MODEL_ATTACHMENT_ID::ATTACH_RIGHTFOOT };
 
 // STATIC: 0x00CA1190
 static int32_t s_lastNPCSoundCount;
@@ -4920,7 +4920,7 @@ BOOL CGUnit_C::IsLowPrioritySelection(uint32_t time) {
         return TRUE;
     }
 
-    if (this->m_obj->m_type != HEIR_TYPE_UNIT || this->m_unit->unitFieldHealth > 0) {
+    if (this->m_obj->m_type != HIER_TYPE_UNIT || this->m_unit->unitFieldHealth > 0) {
         return FALSE;
     }
 
@@ -9019,8 +9019,8 @@ BOOL CGUnit_C::HasAttachmentForEffect(uint32_t id, int32_t raw) const {
         return model->HasAttachment(id);
     }
 
-    if (id == 13) {
-        return model->HasAttachment(s_effectAttachmentIds[4]);
+    if (id == SPELL_VISUAL_ATTACH_RIGHT_WEAPON) {
+        return model->HasAttachment(s_effectAttachmentIds[SPELL_VISUAL_ATTACH_RIGHT_HAND]);
     }
 
     return model->HasAttachment(s_effectAttachmentIds[id]);
@@ -9033,7 +9033,7 @@ C3Vector CGUnit_C::GetAttachmentPositionForEffect(uint32_t id, const C3Vector& o
         return this->GetAttachmentPosition(id, &offset);
     }
 
-    if (id != 13) {
+    if (id != SPELL_VISUAL_ATTACH_RIGHT_WEAPON) {
         return this->GetAttachmentPosition(s_effectAttachmentIds[id], &offset);
     }
 
@@ -9049,7 +9049,7 @@ C3Vector CGUnit_C::GetAttachmentPositionForEffect(uint32_t id, const C3Vector& o
         }
     }
 
-    return this->GetAttachmentPosition(s_effectAttachmentIds[4], &offset);
+    return this->GetAttachmentPosition(s_effectAttachmentIds[SPELL_VISUAL_ATTACH_RIGHT_HAND], &offset);
 }
 
 // VERIFY: cdf2a9f2 manual
@@ -9848,7 +9848,7 @@ void CGUnit_C::RefreshDataPointers() {
 
     STORM_ASSERT(m_bloodRec);
 
-    if (this->m_obj->m_type == (TYPE_UNIT | TYPE_OBJECT)) {
+    if (this->m_obj->m_type == HIER_TYPE_UNIT) {
         this->m_stats = g_creatureDBCache.GetRecord(this->m_obj->m_entryID, this->m_obj->m_guid, &CreatureQueryCallback, nullptr, false);
     }
 
@@ -13904,9 +13904,9 @@ int32_t CGUnit_C::InitializeExtendedDisplay(CGPlayer_C* player, BOOL hasDisplayI
     data.model2->m_refCount++;
 
     if (player) {
-        CCharacterComponent::ValidateComponentData(&data, COMPONENT_CONTEXT_1);
+        CCharacterComponent::ValidateComponentData(&data, COMPONENT_CONTEXT_BARBER_SHOP);
     } else {
-        CCharacterComponent::ValidateComponentData(&data, COMPONENT_CONTEXT_2);
+        CCharacterComponent::ValidateComponentData(&data, COMPONENT_CONTEXT_ALL);
     }
 
     this->m_characterComponent->Init(&data, nullptr);
@@ -21625,11 +21625,11 @@ int32_t CGUnit_C::OverrideMissileFirePos(C3Vector* position, const SpellRec* spe
 
         CM2Model* model = this->m_worldModel;
 
-        if (model && model->IsLoaded(0, 0) && model->HasAttachment(s_effectAttachmentIds[12])) {
+        if (model && model->IsLoaded(0, 0) && model->HasAttachment(s_effectAttachmentIds[SPELL_VISUAL_ATTACH_HAND_DIRECTED])) {
             offset.x = visual->m_missileCastOffset[0];
             offset.y = -visual->m_missileCastOffset[1];
             offset.z = visual->m_missileCastOffset[2];
-            *position = this->GetAttachmentPosition(s_effectAttachmentIds[12], &offset);
+            *position = this->GetAttachmentPosition(s_effectAttachmentIds[SPELL_VISUAL_ATTACH_HAND_DIRECTED], &offset);
             return 1;
         }
 
@@ -23654,7 +23654,7 @@ void CGUnit_C::OnReceiveMirrorImageDataFromServer(CDataStore* msg) {
         data.flags ^= (data.flags ^ (static_cast<uint32_t>(this->IsActivePlayer()) << ComponentData::DATA_BITS::HIGH_RESOLUTION_BIT_INDEX)) & ComponentData::DATA_FLAGS::HIGH_RESOLUTION;
         STORM_ASSERT(data.model2);
         data.model2->m_refCount++;
-        CCharacterComponent::ValidateComponentData(&data, COMPONENT_CONTEXT_1);
+        CCharacterComponent::ValidateComponentData(&data, COMPONENT_CONTEXT_BARBER_SHOP);
         this->m_characterComponent->Init(&data, nullptr);
 
         uint32_t itemDisplayId;

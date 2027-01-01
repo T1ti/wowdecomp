@@ -232,8 +232,8 @@ static int32_t GetObjectHitTestType(CGObject_C* object) {
     }
 
     switch (object->m_obj->m_type) {
-        case HEIR_TYPE_UNIT:
-        case HEIR_TYPE_PLAYER: {
+        case HIER_TYPE_UNIT:
+        case HIER_TYPE_PLAYER: {
             CGUnit_C* unit = static_cast<CGUnit_C*>(object);
 
             if (unit->m_unit->unitFieldHealth > 0) {
@@ -243,10 +243,10 @@ static int32_t GetObjectHitTestType(CGObject_C* object) {
             return unit->CanBeLooted(OsGetAsyncTimeMs()) ? HIT_PRIORITY_LOOTABLE : HIT_PRIORITY_NONE;
         }
 
-        case HEIR_TYPE_GAMEOBJECT:
+        case HIER_TYPE_GAMEOBJECT:
             return static_cast<CGGameObject_C*>(object)->CanUse() ? HIT_PRIORITY_USABLE : HIT_PRIORITY_NONE;
 
-        case HEIR_TYPE_CORPSE:
+        case HIER_TYPE_CORPSE:
             return static_cast<CGCorpse_C*>(object)->CanBeLooted() ? HIT_PRIORITY_LOOTABLE : HIT_PRIORITY_NONE;
 
         default:
@@ -551,28 +551,28 @@ BOOL CGWorldFrame::IsUnitLegalSelection(CGUnit_C* unit, uint32_t hitFilter) {
 // OFFSET: 0x004F7530
 BOOL CGWorldFrame::IsLegalSelection(CGObject_C* object, uint32_t flags) {
     switch (object->m_obj->m_type) {
-        case HEIR_TYPE_PLAYER:
+        case HIER_TYPE_PLAYER:
             if (!(flags & HIT_TEST_PLAYERS)) {
                 return 0;
             }
 
             return this->IsUnitLegalSelection(static_cast<CGUnit_C*>(object), flags);
 
-        case HEIR_TYPE_UNIT:
+        case HIER_TYPE_UNIT:
             if (!(flags & HIT_TEST_UNITS)) {
                 return 0;
             }
 
             return this->IsUnitLegalSelection(static_cast<CGUnit_C*>(object), flags);
 
-        case HEIR_TYPE_GAMEOBJECT:
+        case HIER_TYPE_GAMEOBJECT:
             if (!(flags & HIT_TEST_OBJECTS) || (Spell_C_IsTargeting() && !Spell_C_CanTargetObject(static_cast<CGGameObject_C*>(object)))) {
                 return 0;
             }
 
             return 1;
 
-        case HEIR_TYPE_CORPSE:
+        case HIER_TYPE_CORPSE:
             if (!(flags & HIT_TEST_CORPSES)) {
                 return 0;
             }
@@ -884,20 +884,20 @@ void CGWorldFrame::OnLayerTrackObject(const HITTESTRESULT& result) {
     }
 
     switch (object->m_obj->m_type) {
-        case HEIR_TYPE_ITEM:
+        case HIER_TYPE_ITEM:
             CursorSetMode(PICKUP_CURSOR);
             break;
 
-        case HEIR_TYPE_UNIT:
-        case HEIR_TYPE_PLAYER:
+        case HIER_TYPE_UNIT:
+        case HIER_TYPE_PLAYER:
             CGWorldFrame::CursorTrackUnit(static_cast<CGUnit_C*>(object));
             break;
 
-        case HEIR_TYPE_GAMEOBJECT:
+        case HIER_TYPE_GAMEOBJECT:
             CGWorldFrame::CursorTrackObject(static_cast<CGGameObject_C*>(object));
             break;
 
-        case HEIR_TYPE_CORPSE:
+        case HIER_TYPE_CORPSE:
             CGWorldFrame::CursorTrackCorpse(static_cast<CGCorpse_C*>(object));
             break;
 
@@ -1504,16 +1504,16 @@ static int32_t UnitUpdateProc(WOWGUID guid, void* param) {
     }
 
     switch (object->m_obj->m_type) {
-        case HEIR_TYPE_UNIT:
-        case HEIR_TYPE_PLAYER:
+        case HIER_TYPE_UNIT:
+        case HIER_TYPE_PLAYER:
             static_cast<CGUnit_C*>(object)->UpdateDisplay(FrameTime::s_curTimeMs);
             break;
 
-        case HEIR_TYPE_GAMEOBJECT:
+        case HIER_TYPE_GAMEOBJECT:
             static_cast<CGGameObject_C*>(object)->UpdateDisplay(FrameTime::s_curTimeMs);
             break;
 
-        case HEIR_TYPE_DYNAMICOBJECT:
+        case HIER_TYPE_DYNAMICOBJECT:
             static_cast<CGDynamicObject_C*>(object)->UpdateDisplay(FrameTime::s_curTimeMs);
             break;
 

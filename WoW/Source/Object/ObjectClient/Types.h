@@ -230,6 +230,29 @@ enum BLOODSPURTSIZES : int32_t {
     // NUM_BLOODSPURTSIZES = 2,
 };
 
+// Indices into s_effectAttachmentIds, as stored by SpellVisual.dbc missile attachments.
+// 0 to 8 are the 0.5.3 values; the later ones are named after their attachment (names inferred).
+enum SPELL_VISUAL_ATTACHMENT {
+    SPELL_VISUAL_ATTACH_HEAD = 0,
+    SPELL_VISUAL_ATTACH_CHEST = 1,
+    SPELL_VISUAL_ATTACH_BASE = 2,
+    SPELL_VISUAL_ATTACH_LEFT_HAND = 3,
+    SPELL_VISUAL_ATTACH_RIGHT_HAND = 4,
+    SPELL_VISUAL_ATTACH_BREATH = 5,
+    SPELL_VISUAL_ATTACH_SPECIAL1 = 6,
+    SPELL_VISUAL_ATTACH_SPECIAL2 = 7,
+    SPELL_VISUAL_ATTACH_SPECIAL3 = 8,
+    SPELL_VISUAL_ATTACH_CHEST_BLOOD_FRONT = 9,
+    SPELL_VISUAL_ATTACH_CHEST_BLOOD_BACK = 10,
+    SPELL_VISUAL_ATTACH_HAND_OMNI = 11,
+    SPELL_VISUAL_ATTACH_HAND_DIRECTED = 12,
+    // A point of the weapon model in the right hand; the right hand itself when there is none.
+    SPELL_VISUAL_ATTACH_RIGHT_WEAPON = 13,
+    SPELL_VISUAL_ATTACH_LEFT_FOOT = 14,
+    SPELL_VISUAL_ATTACH_RIGHT_FOOT = 15,
+    NUM_SPELL_VISUAL_ATTACH = 16,
+};
+
 enum VICTIMSTATES : uint32_t {
     VS_NONE = 0,
     VS_WOUND = 1,

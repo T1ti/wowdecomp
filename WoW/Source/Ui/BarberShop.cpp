@@ -266,9 +266,9 @@ void CGBarberShop::SetNextBarberShopStyle(BARBER_SHOP_STYLE_TYPE type, bool back
     switch (type) {
         case BARBER_SHOP_HAIR_STYLE:
             if (!backward) {
-                component->SetNextHairStyle(COMPONENT_CONTEXT_1);
+                component->SetNextHairStyle(COMPONENT_CONTEXT_BARBER_SHOP);
             } else {
-                component->SetPrevHairStyle(COMPONENT_CONTEXT_1);
+                component->SetPrevHairStyle(COMPONENT_CONTEXT_BARBER_SHOP);
             }
 
             CGBarberShop::m_currentHairStyle = CGBarberShop::GetStyle(BARBER_SHOP_HAIR_STYLE, player->m_unit->raceID, player->m_unit->sex, component->m_data.preferences.m_hairStyleId);
@@ -276,17 +276,17 @@ void CGBarberShop::SetNextBarberShopStyle(BARBER_SHOP_STYLE_TYPE type, bool back
             break;
         case BARBER_SHOP_HAIR_COLOR:
             if (!backward) {
-                component->SetNextHairColor(COMPONENT_CONTEXT_1);
+                component->SetNextHairColor(COMPONENT_CONTEXT_BARBER_SHOP);
             } else {
-                component->SetPrevHairColor(COMPONENT_CONTEXT_1);
+                component->SetPrevHairColor(COMPONENT_CONTEXT_BARBER_SHOP);
             }
 
             break;
         case BARBER_SHOP_FACIAL_HAIR:
             if (!backward) {
-                component->SetNextFacialFeature(COMPONENT_CONTEXT_1);
+                component->SetNextFacialFeature(COMPONENT_CONTEXT_BARBER_SHOP);
             } else {
-                component->SetPrevFacialFeature(COMPONENT_CONTEXT_1);
+                component->SetPrevFacialFeature(COMPONENT_CONTEXT_BARBER_SHOP);
             }
 
             CGBarberShop::m_currentFacialStyle = CGBarberShop::GetStyle(BARBER_SHOP_FACIAL_HAIR, player->m_unit->raceID, player->m_unit->sex, component->m_data.preferences.m_facialHairId);
@@ -294,9 +294,9 @@ void CGBarberShop::SetNextBarberShopStyle(BARBER_SHOP_STYLE_TYPE type, bool back
             break;
         case BARBER_SHOP_SKIN_COLOR:
             if (!backward) {
-                component->SetNextSkin(COMPONENT_CONTEXT_1);
+                component->SetNextSkin(COMPONENT_CONTEXT_BARBER_SHOP);
             } else {
-                component->SetPrevSkin(COMPONENT_CONTEXT_1);
+                component->SetPrevSkin(COMPONENT_CONTEXT_BARBER_SHOP);
             }
 
             CGBarberShop::m_currentSkinColor = CGBarberShop::GetStyle(BARBER_SHOP_SKIN_COLOR, player->m_unit->raceID, player->m_unit->sex, component->m_data.preferences.m_skinID);

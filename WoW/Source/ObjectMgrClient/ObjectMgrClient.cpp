@@ -369,8 +369,8 @@ void ClntObjMgrUnsetTypeMirrorHandler(OBJECT_TYPE_ID typeId, uint32_t fieldOffse
 // OFFSET: 0x004D3C40
 static OBJECT_TYPE_ID IncTypeId(CGObject_C* object, OBJECT_TYPE_ID typeId) {
     switch (object->m_obj->m_type) {
-        case HEIR_TYPE_ITEM:
-        case HEIR_TYPE_CONTAINER: {
+        case HIER_TYPE_ITEM:
+        case HIER_TYPE_CONTAINER: {
             if (typeId == ID_OBJECT) {
                 return ID_ITEM;
             }
@@ -382,8 +382,8 @@ static OBJECT_TYPE_ID IncTypeId(CGObject_C* object, OBJECT_TYPE_ID typeId) {
             break;
         }
 
-        case HEIR_TYPE_UNIT:
-        case HEIR_TYPE_PLAYER: {
+        case HIER_TYPE_UNIT:
+        case HIER_TYPE_PLAYER: {
             if (typeId == ID_OBJECT) {
                 return ID_UNIT;
             }
@@ -395,7 +395,7 @@ static OBJECT_TYPE_ID IncTypeId(CGObject_C* object, OBJECT_TYPE_ID typeId) {
             break;
         }
 
-        case HEIR_TYPE_GAMEOBJECT: {
+        case HIER_TYPE_GAMEOBJECT: {
             if (typeId == ID_OBJECT) {
                 return ID_GAMEOBJECT;
             }
@@ -403,7 +403,7 @@ static OBJECT_TYPE_ID IncTypeId(CGObject_C* object, OBJECT_TYPE_ID typeId) {
             break;
         }
 
-        case HEIR_TYPE_DYNAMICOBJECT: {
+        case HIER_TYPE_DYNAMICOBJECT: {
             if (typeId == ID_OBJECT) {
                 return ID_DYNAMICOBJECT;
             }
@@ -411,7 +411,7 @@ static OBJECT_TYPE_ID IncTypeId(CGObject_C* object, OBJECT_TYPE_ID typeId) {
             break;
         }
 
-        case HEIR_TYPE_CORPSE: {
+        case HIER_TYPE_CORPSE: {
             if (typeId == ID_OBJECT) {
                 return ID_CORPSE;
             }
@@ -508,35 +508,35 @@ static TSList<CMirrorHandler, TSGetLink<CMirrorHandler> >* GetObjectMirrorList(O
 // OFFSET: 0x004D3DF0
 static uint32_t GetNumDwordBlocks(uint32_t type, WOWGUID guid) {
     switch (type) {
-        case HEIR_TYPE_OBJECT: {
+        case HIER_TYPE_OBJECT: {
             return CGObject::TotalFields();
         }
 
-        case HEIR_TYPE_ITEM: {
+        case HIER_TYPE_ITEM: {
             return CGItem::TotalFields();
         }
 
-        case HEIR_TYPE_CONTAINER: {
+        case HIER_TYPE_CONTAINER: {
             return CGContainer::TotalFields();
         }
 
-        case HEIR_TYPE_UNIT: {
+        case HIER_TYPE_UNIT: {
             return CGUnit::TotalFields();
         }
 
-        case HEIR_TYPE_PLAYER: {
+        case HIER_TYPE_PLAYER: {
             return guid == ClntObjMgrGetActivePlayer() ? CGPlayer::TotalFields() : CGUnit::TotalFields() + sizeof(CGPlayerData) / sizeof(uint32_t);
         }
 
-        case HEIR_TYPE_GAMEOBJECT: {
+        case HIER_TYPE_GAMEOBJECT: {
             return CGGameObject::TotalFields();
         }
 
-        case HEIR_TYPE_DYNAMICOBJECT: {
+        case HIER_TYPE_DYNAMICOBJECT: {
             return CGDynamicObject::TotalFields();
         }
 
-        case HEIR_TYPE_CORPSE: {
+        case HIER_TYPE_CORPSE: {
             return CGCorpse::TotalFields();
         }
 
@@ -663,14 +663,14 @@ static void DestroyRemovedObject(CGObject_C* object) {
     int32_t activePlayer = object->m_obj->m_guid == ClntObjMgrGetActivePlayer();
 
     switch (object->m_obj->m_type) {
-        case HEIR_TYPE_OBJECT:
-        case HEIR_TYPE_ITEM:
-        case HEIR_TYPE_CONTAINER:
-        case HEIR_TYPE_UNIT:
-        case HEIR_TYPE_PLAYER:
-        case HEIR_TYPE_GAMEOBJECT:
-        case HEIR_TYPE_DYNAMICOBJECT:
-        case HEIR_TYPE_CORPSE: {
+        case HIER_TYPE_OBJECT:
+        case HIER_TYPE_ITEM:
+        case HIER_TYPE_CONTAINER:
+        case HIER_TYPE_UNIT:
+        case HIER_TYPE_PLAYER:
+        case HIER_TYPE_GAMEOBJECT:
+        case HIER_TYPE_DYNAMICOBJECT:
+        case HIER_TYPE_CORPSE: {
             object->~CGObject_C();
             break;
         }

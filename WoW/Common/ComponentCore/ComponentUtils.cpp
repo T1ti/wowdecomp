@@ -11,25 +11,25 @@
 // OFFSET: 0x004F39A0
 bool ComponentFlagsMatch(CharSectionsRec::SECTION_FLAGS flags, COMPONENT_SELECTION selection) {
     switch (selection) {
-        case COMPONENT_SELECTION_0:
+        case COMPONENT_SELECTION_CHARACTER_CREATE:
             return (flags & CharSectionsRec::SECTION_FLAGS::PLAYER) && !(flags & CharSectionsRec::SECTION_FLAGS::DEATH_KNIGHT_OR_NPC_SKIN);
 
-        case COMPONENT_SELECTION_1:
+        case COMPONENT_SELECTION_CHARACTER_CREATE_DEATH_KNIGHT:
             return (flags & CharSectionsRec::SECTION_FLAGS::PLAYER) && (flags & CharSectionsRec::SECTION_FLAGS::DEATH_KNIGHT_VARIANTS) && !(flags & CharSectionsRec::SECTION_FLAGS::NPC_SKIN);
 
-        case COMPONENT_SELECTION_2:
+        case COMPONENT_SELECTION_BARBER_SHOP:
             return (flags & CharSectionsRec::SECTION_FLAGS::PLAYER_OR_BARBERSHOP) && !(flags & CharSectionsRec::SECTION_FLAGS::DEATH_KNIGHT_OR_NPC_SKIN);
 
-        case COMPONENT_SELECTION_3:
+        case COMPONENT_SELECTION_BARBER_SHOP_DEATH_KNIGHT:
             return (flags & CharSectionsRec::SECTION_FLAGS::PLAYER_OR_BARBERSHOP) && (flags & CharSectionsRec::SECTION_FLAGS::DEATH_KNIGHT_VARIANTS) && !(flags & CharSectionsRec::SECTION_FLAGS::NPC_SKIN);
 
-        case COMPONENT_SELECTION_4:
+        case COMPONENT_SELECTION_ALL:
             return true;
 
-        case COMPONENT_SELECTION_5:
+        case COMPONENT_SELECTION_NOT_NPC:
             return !(flags & CharSectionsRec::SECTION_FLAGS::DEATH_KNIGHT_OR_NPC_SKIN);
 
-        case COMPONENT_SELECTION_6:
+        case COMPONENT_SELECTION_NOT_NPC_DEATH_KNIGHT:
             return (flags & CharSectionsRec::SECTION_FLAGS::DEATH_KNIGHT_VARIANTS) && !(flags & CharSectionsRec::SECTION_FLAGS::NPC_SKIN);
 
         default:
@@ -41,14 +41,14 @@ bool ComponentFlagsMatch(CharSectionsRec::SECTION_FLAGS flags, COMPONENT_SELECTI
 // OFFSET: 0x004F3A40
 COMPONENT_SELECTION GetSelectionFromContext(COMPONENT_CONTEXT context, int32_t classID) {
     switch (context) {
-        case COMPONENT_CONTEXT_1:
-            return static_cast<COMPONENT_SELECTION>((classID == CLASS_DEATH_KNIGHT) + COMPONENT_SELECTION_2);
+        case COMPONENT_CONTEXT_BARBER_SHOP:
+            return static_cast<COMPONENT_SELECTION>((classID == CLASS_DEATH_KNIGHT) + COMPONENT_SELECTION_BARBER_SHOP);
 
-        case COMPONENT_CONTEXT_2:
-            return COMPONENT_SELECTION_4;
+        case COMPONENT_CONTEXT_ALL:
+            return COMPONENT_SELECTION_ALL;
 
-        case COMPONENT_CONTEXT_3:
-            return static_cast<COMPONENT_SELECTION>((classID == CLASS_DEATH_KNIGHT) + COMPONENT_SELECTION_5);
+        case COMPONENT_CONTEXT_NOT_NPC:
+            return static_cast<COMPONENT_SELECTION>((classID == CLASS_DEATH_KNIGHT) + COMPONENT_SELECTION_NOT_NPC);
 
         default:
             return static_cast<COMPONENT_SELECTION>(classID == CLASS_DEATH_KNIGHT);
@@ -59,19 +59,19 @@ COMPONENT_SELECTION GetSelectionFromContext(COMPONENT_CONTEXT context, int32_t c
 // OFFSET: 0x004F3A90
 COMPONENT_CONTEXT GetContextFromSelection(COMPONENT_SELECTION selection) {
     switch (selection) {
-        case COMPONENT_SELECTION_2:
-        case COMPONENT_SELECTION_3:
-            return COMPONENT_CONTEXT_1;
+        case COMPONENT_SELECTION_BARBER_SHOP:
+        case COMPONENT_SELECTION_BARBER_SHOP_DEATH_KNIGHT:
+            return COMPONENT_CONTEXT_BARBER_SHOP;
 
-        case COMPONENT_SELECTION_4:
-            return COMPONENT_CONTEXT_2;
+        case COMPONENT_SELECTION_ALL:
+            return COMPONENT_CONTEXT_ALL;
 
-        case COMPONENT_SELECTION_5:
-        case COMPONENT_SELECTION_6:
-            return COMPONENT_CONTEXT_3;
+        case COMPONENT_SELECTION_NOT_NPC:
+        case COMPONENT_SELECTION_NOT_NPC_DEATH_KNIGHT:
+            return COMPONENT_CONTEXT_NOT_NPC;
 
         default:
-            return COMPONENT_CONTEXT_0;
+            return COMPONENT_CONTEXT_CHARACTER_CREATE;
     }
 }
 

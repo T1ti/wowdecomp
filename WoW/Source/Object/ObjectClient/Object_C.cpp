@@ -1100,28 +1100,28 @@ void CGObject_C::RemoveInteractIcon() {
 void CGObject_C::SetBlock(int32_t i, uint32_t data) {
 #if defined(WOWDECOMP_ASSERTIONS)
     switch (this->m_obj->m_type) {
-        case HEIR_TYPE_OBJECT:
+        case HIER_TYPE_OBJECT:
             STORM_ASSERT(static_cast<uint32_t>(i) < CGObject::TotalFields()); // 12213: "i < CGObject::TotalFields()"
             break;
-        case HEIR_TYPE_ITEM:
+        case HIER_TYPE_ITEM:
             STORM_ASSERT(static_cast<uint32_t>(i) < CGItem::TotalFields()); // 12213: "i < CGItem::TotalFields()"
             break;
-        case HEIR_TYPE_CONTAINER:
+        case HIER_TYPE_CONTAINER:
             STORM_ASSERT(static_cast<uint32_t>(i) < CGContainer::TotalFields()); // 12213: "i < CGContainer::TotalFields()"
             break;
-        case HEIR_TYPE_UNIT:
+        case HIER_TYPE_UNIT:
             STORM_ASSERT(static_cast<uint32_t>(i) < CGUnit::TotalFields()); // 12213: "i < CGUnit::TotalFields()"
             break;
-        case HEIR_TYPE_PLAYER:
+        case HIER_TYPE_PLAYER:
             STORM_ASSERT(static_cast<uint32_t>(i) < CGPlayer::TotalFields()); // 12213: "i < CGPlayer::TotalFields()"
             break;
-        case HEIR_TYPE_GAMEOBJECT:
+        case HIER_TYPE_GAMEOBJECT:
             STORM_ASSERT(static_cast<uint32_t>(i) < CGGameObject::TotalFields()); // 12213: "i < CGGameObject::TotalFields()"
             break;
-        case HEIR_TYPE_DYNAMICOBJECT:
+        case HIER_TYPE_DYNAMICOBJECT:
             STORM_ASSERT(static_cast<uint32_t>(i) < CGDynamicObject::TotalFields()); // 12213: "i < CGDynamicObject::TotalFields()"
             break;
-        case HEIR_TYPE_CORPSE:
+        case HIER_TYPE_CORPSE:
             STORM_ASSERT(static_cast<uint32_t>(i) < CGCorpse::TotalFields()); // 12213: "i < CGCorpse::TotalFields()"
             break;
         default:
@@ -1221,35 +1221,35 @@ void CGObject_C::SetTypeID(OBJECT_TYPE_ID typeID) {
 
     switch (typeID) {
         case ID_OBJECT:
-            this->m_obj->m_type = HEIR_TYPE_OBJECT;
+            this->m_obj->m_type = HIER_TYPE_OBJECT;
             break;
 
         case ID_ITEM:
-            this->m_obj->m_type = HEIR_TYPE_ITEM;
+            this->m_obj->m_type = HIER_TYPE_ITEM;
             break;
 
         case ID_CONTAINER:
-            this->m_obj->m_type = HEIR_TYPE_CONTAINER;
+            this->m_obj->m_type = HIER_TYPE_CONTAINER;
             break;
 
         case ID_UNIT:
-            this->m_obj->m_type = HEIR_TYPE_UNIT;
+            this->m_obj->m_type = HIER_TYPE_UNIT;
             break;
 
         case ID_PLAYER:
-            this->m_obj->m_type = HEIR_TYPE_PLAYER;
+            this->m_obj->m_type = HIER_TYPE_PLAYER;
             break;
 
         case ID_GAMEOBJECT:
-            this->m_obj->m_type = HEIR_TYPE_GAMEOBJECT;
+            this->m_obj->m_type = HIER_TYPE_GAMEOBJECT;
             break;
 
         case ID_DYNAMICOBJECT:
-            this->m_obj->m_type = HEIR_TYPE_DYNAMICOBJECT;
+            this->m_obj->m_type = HIER_TYPE_DYNAMICOBJECT;
             break;
 
         case ID_CORPSE:
-            this->m_obj->m_type = HEIR_TYPE_CORPSE;
+            this->m_obj->m_type = HIER_TYPE_CORPSE;
             break;
 
         default:
