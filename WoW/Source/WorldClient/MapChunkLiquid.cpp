@@ -516,9 +516,7 @@ void CChunkLiquid::Batch() {
     CChunkLiquid::s_waveManager->AddRef();
     instance->m_transform = transform;
 
-    instance->m_bounds.c.x = (bounds.b.x + bounds.t.x) * 0.5f;
-    instance->m_bounds.c.y = (bounds.t.y + bounds.b.y) * 0.5f;
-    instance->m_bounds.c.z = (bounds.b.z + bounds.t.z) * 0.5f;
+    instance->m_bounds.c = bounds.Center();
     instance->m_bounds.r = 0.5f * (bounds.t - bounds.b).Mag();
 
     for (uint32_t i = 0; i < batchedLiquids.m_count; i++) {
@@ -673,9 +671,7 @@ bool CChunkLiquid::GetTris(World::TriData* triData, uint8_t* codes, const C2iVec
                         }
 
                         *matrix = C44Matrix();
-                        matrix->d0 = this->owner->topLeftCoords.x;
-                        matrix->d1 = this->owner->topLeftCoords.y;
-                        matrix->d2 = this->owner->topLeftCoords.z;
+                        *matrix->Row3AsVec3() = this->owner->topLeftCoords;
                         batch->matrix = matrix;
                         batch->vertices = this->verts;
                         indices = triData->AllocIndices(6 * size.x * size.y);

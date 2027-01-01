@@ -70,37 +70,22 @@ void Liquid::CWaveManager::PrepareRenderTransform(const C3Vector* camPos) {
             this->m_duration[i] = static_cast<float>(rand() % 20000 + 20000);
 
             C3Vector* target = CWorldScene::GetCamTarget();
-            float toTargetX = target->x - camPos->x;
-            float toTargetY = target->y - camPos->y;
-            float toTargetZ = target->z - camPos->z;
-            float lengthSq = toTargetZ * toTargetZ + toTargetX * toTargetX + toTargetY * toTargetY;
+            C3Vector toTarget = *target - *camPos;
+            toTarget.SafeNormalize();
 
-            if (lengthSq > FEQUAL_EPSILON) {
-                float inv = 1.0f / CMath::sqrt_(lengthSq);
-                toTargetX = toTargetX * inv;
-                toTargetY = inv * toTargetY;
-            }
-
-            float distX = (rand() % 50 + 150.0f) * toTargetX;
+            float distX = (rand() % 50 + 150.0f) * toTarget.x;
             float x = (rand() % 100 - 50) + camPos->x + distX;
-            float distY = (rand() % 50 + 150.0f) * toTargetY;
+            float distY = (rand() % 50 + 150.0f) * toTarget.y;
             float y = (rand() % 100 - 50) + distY + camPos->y;
             wave.m_x = x;
             wave.m_y = y;
 
-            float dirX = camPos->x - x;
-            float dirY = camPos->y - y;
-            float dirLengthSq = dirX * dirX + dirY * dirY;
-
-            if (dirLengthSq > FEQUAL_EPSILON) {
-                float inv = 1.0f / CMath::sqrt_(dirLengthSq);
-                dirX = dirX * inv;
-                dirY = dirY * inv;
-            }
+            C2Vector toCamera(camPos->x - x, camPos->y - y);
+            toCamera.SafeNormalize();
 
             C44Matrix rotation;
             rotation.RotateAroundZ((rand() % 2000 - 1000.0f) * 0.00078539818f);
-            C3Vector dir = C3Vector(dirX, dirY, 0.0f) * rotation;
+            C3Vector dir = C3Vector(toCamera.x, toCamera.y, 0.0f) * rotation;
             wave.m_dirX = dir.x;
             wave.m_dirY = dir.y;
 

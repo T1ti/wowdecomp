@@ -65,8 +65,8 @@ void CWorldMath::TransformAABox(C33Matrix& m, CAaBox& src, CAaBox& nBox) {
 // VERIFY: 07b42bca manual
 // OFFSET: 0x007F9430
 void CWorldMath::TransformAABox(const C44Matrix& m, CAaBox& src, CAaBox& nBox) {
-    nBox.b = C3Vector(m.d0, m.d1, m.d2);
-    nBox.t = C3Vector(m.d0, m.d1, m.d2);
+    nBox.b = *m.Row3AsVec3();
+    nBox.t = *m.Row3AsVec3();
 
     CWorldMath::TransformAABoxInner(&m.b0, &m.a0, nBox, src, &m.c0);
 }
@@ -152,7 +152,7 @@ void CWorldMath::ClipVertexListToPlane(const C3Vector* verts, uint32_t count, C3
     uint32_t i;
 
     for (i = 0; i < count; i++) {
-        float dist = verts[i].z * plane.n.z + verts[i].x * plane.n.x + verts[i].y * plane.n.y + plane.d;
+        float dist = plane.DistSigned(verts[i]);
         s_clipDist[i] = dist;
 
         if (dist > epsilon) {
@@ -212,9 +212,7 @@ void CWorldMath::ClipVertexListToPlane(const C3Vector* verts, uint32_t count, C3
         const C3Vector& a = verts[i];
         const C3Vector& b = verts[(i + 1) % count];
         C3Vector& point = out[outCount++];
-        point.x = (b.x - a.x) * t + a.x;
-        point.y = (b.y - a.y) * t + a.y;
-        point.z = t * (b.z - a.z) + a.z;
+        point = (b - a) * t + a;
     }
 }
 
@@ -275,10 +273,5 @@ void CWorldMath::MakeAaBox(CAaBox& box, const C3Vector& center, const float* siz
     float extent = (size[1] >= size[0] ? size[1] : size[0]) * 0.66f;
     box.b = center;
     box.t = center;
-    box.b.x -= extent;
-    box.b.y -= extent;
-    box.b.z -= extent;
-    box.t.x += extent;
-    box.t.y += extent;
-    box.t.z += extent;
+    box.Expand(extent);
 }

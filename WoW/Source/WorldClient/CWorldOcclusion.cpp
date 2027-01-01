@@ -729,7 +729,7 @@ uint32_t CWorldOcclusion::QueryVolumes(CAaSphere* sphere) {
         uint32_t j;
 
         for (j = 0; j < volume.m_planeCount; j++) {
-            if (planes[j].n.z * sphere->c.z + planes[j].n.x * sphere->c.x + sphere->c.y * planes[j].n.y + planes[j].d + sphere->r > 0.0f) {
+            if (planes[j].DistSigned(sphere->c) + sphere->r > 0.0f) {
                 break;
             }
         }
@@ -754,7 +754,7 @@ uint32_t CWorldOcclusion::QueryVolumes(C3Vector* points, uint32_t count) {
             uint32_t k;
 
             for (k = 0; k < count; k++) {
-                if (points[k].z * planes[j].n.z + points[k].x * planes[j].n.x + planes[j].n.y * points[k].y + planes[j].d > 0.0f) {
+                if (planes[j].DistSigned(points[k]) > 0.0f) {
                     break;
                 }
             }
@@ -782,7 +782,7 @@ void CWorldOcclusion::AddVolume(const C3Vector* eye, const C3Vector* verts, int3
         float depth = CWorldScene::frustumPortalView.m_maxViewDepth;
         C4Plane viewPlane;
         viewPlane.n = CWorldScene::camVec;
-        viewPlane.d = -((depth * CWorldScene::camVec.z + eye->z) * CWorldScene::camVec.z + CWorldScene::camVec.y * (CWorldScene::camVec.y * depth + eye->y) + CWorldScene::camVec.x * (CWorldScene::camVec.x * depth + eye->x));
+        viewPlane.d = -C3Vector::Dot(CWorldScene::camVec * depth + *eye, CWorldScene::camVec);
 
         C3Vector* clipped = static_cast<C3Vector*>(alloca(sizeof(C3Vector) * 2 * count));
         uint32_t clippedCount = 0;
@@ -802,11 +802,10 @@ void CWorldOcclusion::AddVolume(const C3Vector* eye, const C3Vector* verts, int3
             plane.n = C3Vector::Cross(edge, toEye);
             plane.d = 0.0f;
 
-            float lengthSq = C3Vector::Dot(plane.n, plane.n);
+            float lengthSq = plane.n.SquaredMag();
 
             if (lengthSq > 0.0001f) {
-                float inv = 1.0f / CMath::sqrt_(lengthSq);
-                plane.n *= inv;
+                plane.n /= CMath::sqrt_(lengthSq);
                 plane.d = -C3Vector::Dot(plane.n, a);
                 CWorldOcclusion::planeArray.Add(1, &plane);
                 planeCount++;
@@ -836,9 +835,7 @@ void CWorldOcclusion::AddVolume(const C3Vector* eye, const C3Vector* verts, int3
         for (uint32_t i = 0; i < planeCount; i++) {
             C4Plane& plane = CWorldOcclusion::planeArray.m_data[planeStart + i];
             plane.d = -plane.d;
-            plane.n.x = -plane.n.x;
-            plane.n.y = -plane.n.y;
-            plane.n.z = -plane.n.z;
+            plane.n = -plane.n;
         }
     }
 
@@ -913,7 +910,7 @@ void CWorldScene::RenderClipVolumes() {
     color.a = 0x8F;
 
     C44Matrix world;
-    world.Translate(C3Vector(-CWorldScene::s_activeWorldView.x, -CWorldScene::s_activeWorldView.y, -CWorldScene::s_activeWorldView.z));
+    world.Translate(-CWorldScene::s_activeWorldView);
     GxXformPush(GxXform_World, world);
 
     GxRsPush();
@@ -938,8 +935,8 @@ void CWorldScene::RenderClipVolumes() {
         }
 
         const C3Vector* positions = data.m_positions;
-        C3Vector edgeA(positions[1].x - positions[0].x, positions[1].y - positions[0].y, positions[1].z - positions[0].z);
-        C3Vector edgeB(positions[2].x - positions[0].x, positions[2].y - positions[0].y, positions[2].z - positions[0].z);
+        C3Vector edgeA = positions[1] - positions[0];
+        C3Vector edgeB = positions[2] - positions[0];
         C3Vector normal = C3Vector::Cross(edgeA, edgeB);
 
         for (int32_t j = 0; j < static_cast<int32_t>(data.m_positionCount); j++) {

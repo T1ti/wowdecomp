@@ -795,8 +795,7 @@ void Particulate::InitMovement() {
         this->movement.dir.z = -this->movement.dir.z;
     }
 
-    float invLength = 1.0f / this->movement.dir.Mag();
-    this->movement.dir *= invLength;
+    this->movement.dir /= this->movement.dir.Mag();
 
     this->movement.time = 0.0f;
     this->movement.freq = (CRandom::ufloat_(g_rndSeed) + 1.0f) * 0.0125f;
@@ -842,7 +841,7 @@ C3Vector Particulate::ComputeMovement(float elapsed) {
     }
 
     float amount = CMath::sin_(phase * TWO_PI) * this->movement.amplitude;
-    return C3Vector(this->movement.dir.x * amount, this->movement.dir.y * amount, amount * this->movement.dir.z);
+    return this->movement.dir * amount;
 }
 
 // VERIFY: 680e77ec manual
@@ -853,7 +852,7 @@ void Particulate::Update() {
     }
 
     float halfArea = this->spawnAreaSize * 0.5f;
-    C3Vector delta(this->prevCameraPos.x - CWorldScene::s_activeWorldView.x, this->prevCameraPos.y - CWorldScene::s_activeWorldView.y, this->prevCameraPos.z - CWorldScene::s_activeWorldView.z);
+    C3Vector delta = this->prevCameraPos - CWorldScene::s_activeWorldView;
     this->prevCameraPos = CWorldScene::s_activeWorldView;
 
     if (this->spawnAreaSize * this->spawnAreaSize < delta.SquaredMag()) {
@@ -1093,9 +1092,7 @@ void CMap::RenderWaterRipples() {
     GxRsSet(GxRs_PolygonOffset, polygonOffset);
 
     C44Matrix world;
-    world.d0 = -CWorldScene::s_activeWorldView.x;
-    world.d1 = -CWorldScene::s_activeWorldView.y;
-    world.d2 = -CWorldScene::s_activeWorldView.z;
+    *world.Row3AsVec3() = -CWorldScene::s_activeWorldView;
 
     if (s_ripplesInitialized) {
         GxRsSet(GxRs_VertexShader, WaterRipple::s_vsWaterRipples);

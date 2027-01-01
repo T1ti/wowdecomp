@@ -102,14 +102,8 @@ void DayNight::DNStars::Destroy() {
 // VERIFY: e9833dc1 manual
 // OFFSET: 0x009ABB60
 void DayNight::Billboard(C44Matrix& mat, const C3Vector& dir) {
-    mat.a0 = dir.x;
-    mat.a1 = dir.y;
-    mat.a2 = dir.z;
-
-    float inv = 1.0f / CMath::sqrt_(mat.a2 * mat.a2 + mat.a1 * mat.a1 + mat.a0 * mat.a0);
-    mat.a0 = mat.a0 * inv;
-    mat.a1 = mat.a1 * inv;
-    mat.a2 = inv * mat.a2;
+    *mat.Row0AsVec3() = dir;
+    mat.Row0AsVec3()->Normalize();
 
     mat.b0 = -mat.a1;
     mat.b1 = mat.a0;
@@ -125,11 +119,7 @@ void DayNight::Billboard(C44Matrix& mat, const C3Vector& dir) {
         mat.b1 = invB * mat.b1;
     }
 
-    float c0 = mat.b2 * mat.a1 - mat.a2 * mat.b1;
-    float c1 = mat.a2 * mat.b0 - mat.b2 * mat.a0;
-    mat.c0 = c0;
-    mat.c1 = c1;
-    mat.c2 = mat.a0 * mat.b1 - mat.b0 * mat.a1;
+    *mat.Row2AsVec3() = C3Vector::Cross(*mat.Row0AsVec3(), *mat.Row1AsVec3());
 }
 
 // VERIFY: 32953b81 auto
@@ -138,15 +128,9 @@ float DayNight::DNGlare::GetPointOcclusion() {
     DayNight::DNInfo* info = DayNight::GetInfo();
     C3Vector dir = this->m_position - info->cameraPos;
     dir.Normalize();
-    C3Vector start;
-    start.x = dir.x * 0.5f + info->cameraPos.x;
-    start.y = dir.y * 0.5f + info->cameraPos.y;
-    start.z = 0.5f * dir.z + info->cameraPos.z;
+    C3Vector start = dir * 0.5f + info->cameraPos;
     C3Vector hit;
-    C3Vector end;
-    end.x = dir.x * info->farClip + info->cameraPos.x;
-    end.y = dir.y * info->farClip + info->cameraPos.y;
-    end.z = dir.z * info->farClip + info->cameraPos.z;
+    C3Vector end = dir * info->farClip + info->cameraPos;
     float distance = 1.0f;
 
     if (World::Intersect(start, end, &hit, &distance, WORLD_QUERY_M2_RENDER | WORLD_QUERY_WMO_COLLISION | WORLD_QUERY_OBJECT_RENDER, nullptr)) {
@@ -230,9 +214,7 @@ float DayNight::DNGlare::GetQueryOcclusion() {
     C3Vector direction(view.a2, view.b2, view.c2);
     C44Matrix world;
     DayNight::Billboard(world, direction);
-    world.d0 = this->m_position.x - info->cameraPos.x;
-    world.d1 = this->m_position.y - info->cameraPos.y;
-    world.d2 = this->m_position.z - info->cameraPos.z;
+    *world.Row3AsVec3() = this->m_position - info->cameraPos;
     GxXformPush(GxXform_World);
     GxXformIdentity(GxXform_World);
     GxXformSetView(world * view);
@@ -308,9 +290,7 @@ void DayNight::DNGlare::Render() {
     C3Vector direction(view.a2, view.b2, view.c2);
     C44Matrix world;
     DayNight::Billboard(world, direction);
-    world.d0 = this->m_position.x - info->cameraPos.x;
-    world.d1 = this->m_position.y - info->cameraPos.y;
-    world.d2 = this->m_position.z - info->cameraPos.z;
+    *world.Row3AsVec3() = this->m_position - info->cameraPos;
     world.Scale(this->m_scale);
     GxXformPush(GxXform_World, world);
     float minX = 0.0f;
@@ -379,9 +359,7 @@ void DayNight::DNPlanet::Render() {
 
     C44Matrix billboard;
     DayNight::Billboard(billboard, forward);
-    billboard.d0 = this->m_pos.x - info->cameraPos.x;
-    billboard.d1 = this->m_pos.y - info->cameraPos.y;
-    billboard.d2 = this->m_pos.z - info->cameraPos.z;
+    *billboard.Row3AsVec3() = this->m_pos - info->cameraPos;
 
     GxXformPush(GxXform_World);
     GxXformIdentity(GxXform_World);

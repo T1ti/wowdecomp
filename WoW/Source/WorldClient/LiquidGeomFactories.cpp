@@ -340,7 +340,7 @@ void Liquid::CChunkGeomFactory::GetBuffers(EGxVertexBufferFormat vtxFormat, CGxB
             for (uint32_t i = 0; i < this->m_chunks.m_count; i++) {
                 CChunkLiquid* liquid = this->m_chunks.m_data[i];
                 C44Matrix transform = this->m_transform;
-                C3Vector offset(liquid->topLeftCoords.x - first->topLeftCoords.x, liquid->topLeftCoords.y - first->topLeftCoords.y, liquid->topLeftCoords.z - first->topLeftCoords.z);
+                C3Vector offset = liquid->topLeftCoords - first->topLeftCoords;
                 transform.Translate(offset);
                 liquid->BuildVertices(&transform, stride, &position, &normal, &color, &texCoord1, &texCoord0);
             }

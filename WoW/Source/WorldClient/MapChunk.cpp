@@ -608,9 +608,7 @@ void CMapChunk::CreateBounds() {
     this->bbox.b.z += this->topLeftCoords.z;
     this->bbox.t.z += this->topLeftCoords.z;
 
-    this->sphere.c.x = (this->bbox.b.x + this->bbox.t.x) * 0.5f;
-    this->sphere.c.y = (this->bbox.b.y + this->bbox.t.y) * 0.5f;
-    this->sphere.c.z = (this->bbox.b.z + this->bbox.t.z) * 0.5f;
+    this->sphere.c = this->bbox.Center();
 
     this->bbox2 = this->bbox;
 
@@ -914,7 +912,7 @@ void CMapChunk::CreateRefs(CMapArea* area, uint32_t* ref, uint32_t doodadCnt, ui
             proxy.m_sphere.c = b + t;
             proxy.m_sphere.c *= 0.5f;
             proxy.m_uniqueId = def->uniqueId;
-            proxy.m_sphere.r = CMath::sqrt_((t - proxy.m_sphere.c).SquaredMag());
+            proxy.m_sphere.r = (t - proxy.m_sphere.c).Mag();
 
             if (proxy.m_sphere.r < 0.001f) {
                 proxy.m_sphere.r = 50.0f;

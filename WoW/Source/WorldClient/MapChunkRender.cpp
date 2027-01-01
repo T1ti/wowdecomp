@@ -355,9 +355,7 @@ void CMapRenderChunk::RenderSetup(BOOL useVertexShader) {
     if (!useVertexShader || !CMap::enableTerrainShaderVertex) {
         C44Matrix world;
         C3Vector translation = this->m_vec1 - CWorldScene::s_activeWorldView;
-        world.d0 = translation.x;
-        world.d1 = translation.y;
-        world.d2 = translation.z;
+        *world.Row3AsVec3() = translation;
         GxXformSet(GxXform_World, world);
 
         CM2Lighting lighting(this->m_sphere);
@@ -1281,7 +1279,7 @@ void CMapChunk::CreateDetailDoodads() {
                 }
 
                 float st = s * t;
-                C3Vector shade(s_colorEdgeA[tri].x * s + s_colorBase[tri].x + s_colorEdgeB[tri].x * st, s_colorEdgeA[tri].y * s + s_colorBase[tri].y + s_colorEdgeB[tri].y * st, s_colorEdgeA[tri].z * s + s_colorBase[tri].z + s_colorEdgeB[tri].z * st);
+                C3Vector shade = s_colorEdgeA[tri] * s + s_colorBase[tri] + s_colorEdgeB[tri] * st;
 
                 if (shade.x > 255.0f) {
                     shade.x = 255.0f;
@@ -1455,9 +1453,7 @@ void CMapRenderChunk::RenderSinglePass() {
         for (uint32_t j = 0; j < TERRAIN_CHUNK_VERTEX_COUNT; j++) {
             vertices[0].p = source[j].p;
             vertices[0].c = CImVector(COLOR_YELLOW_BGRA);
-            vertices[1].p.x = source[j].n.x * 0.75f + source[j].p.x;
-            vertices[1].p.y = source[j].n.y * 0.75f + source[j].p.y;
-            vertices[1].p.z = source[j].n.z * 0.75f + source[j].p.z;
+            vertices[1].p = source[j].n * 0.75f + source[j].p;
             vertices[1].c = CImVector(COLOR_YELLOW_BGRA);
             vertices += 2;
             indices[0] = index;

@@ -1641,9 +1641,7 @@ void CMap::RenderFootprints() {
     GxRsSet(GxRs_PolygonOffset, CWorldParam::cvar_footstepBias->m_floatValue * 0.0039063096f);
 
     C44Matrix world;
-    world.d0 = -CWorldScene::s_activeWorldView.x;
-    world.d1 = -CWorldScene::s_activeWorldView.y;
-    world.d2 = -CWorldScene::s_activeWorldView.z;
+    *world.Row3AsVec3() = -CWorldScene::s_activeWorldView;
     GxXformPush(GxXform_World, world);
 
     for (uint32_t t = 0; t < s_footprintTextures.Count(); t++) {

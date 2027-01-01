@@ -412,9 +412,7 @@ void CDetailDoodadInstBatch::FillVertices() {
             for (uint32_t j = 0; j < vertexCount; j++) {
                 const M2Vertex& source = m2Data->vertices[skin->vertices[j]];
                 C3Vector position = source.m_position * matrix;
-                vertex->m_position.x = position.x * add.m_scale + add.m_position.x;
-                vertex->m_position.y = position.y * add.m_scale + add.m_position.y;
-                vertex->m_position.z = position.z * add.m_scale + add.m_position.z;
+                vertex->m_position = position * add.m_scale + add.m_position;
                 vertex->m_normal = add.m_normal;
                 vertex->m_color = color;
                 vertex->m_texture = source.m_texcoord[0];

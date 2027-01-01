@@ -146,10 +146,8 @@ void CShadowQuery::Update() {
         z = -1.2f;
     }
 
-    float inv = 1.0f / CMath::sqrt_(direction.y * direction.y + direction.x * direction.x + z * z);
-    direction.x = direction.x * inv;
-    direction.y = direction.y * inv;
-    direction.z = z * inv;
+    direction.z = z;
+    direction.Normalize();
     CShadowCache::PreUpdate(direction);
     C3Vector viewer(0.0f, 0.0f, 0.0f);
     GetViewerPosition(&viewer);
@@ -174,12 +172,8 @@ void CShadowQuery::MatrixCallback(C3Vector& center, float radius, C44Matrix& mat
     C3Vector camera(0.0f, 0.0f, 0.0f);
     CGWorldFrame::GetCameraPosition(&camera);
 
-    eye.x = center.x - CShadowCache::s_sunDir.x * 2000.0f - camera.x;
-    eye.y = center.y - CShadowCache::s_sunDir.y * 2000.0f - camera.y;
-    eye.z = center.z - 2000.0f * CShadowCache::s_sunDir.z - camera.z;
-    target.x = center.x - camera.x;
-    target.y = center.y - camera.y;
-    target.z = center.z - camera.z;
+    eye = center - CShadowCache::s_sunDir * 2000.0f - camera;
+    target = center - camera;
 
     GxXformView(view);
     C44Matrix copy = view;
@@ -221,9 +215,7 @@ void CShadowQuery::FrustumCallback(CFrustum& frustum, C44Matrix& matrix, const C
     C3Vector& pos = data.m_pos[band];
     float* bounds = data.m_bounds[band];
     C3Vector eye;
-    eye.x = pos.x - CShadowCache::s_sunDir.x * 2000.0f;
-    eye.y = pos.y - CShadowCache::s_sunDir.y * 2000.0f;
-    eye.z = pos.z - 2000.0f * CShadowCache::s_sunDir.z;
+    eye = pos - CShadowCache::s_sunDir * 2000.0f;
 
     GxuXformCreateOrtho(bounds[0], bounds[1], bounds[2], bounds[3], 1.0f, 4000.0f, matrix);
 
@@ -325,21 +317,11 @@ int32_t CShadowQuery::QueryCallback(CShadowCacheQueryData& data, uint32_t frame)
         if (flags & CShadowCacheQueryData::QUERY_WORLD_MASK) {
             CFrustum& frustum = data.m_frustums[data.m_lastBand];
             C3Vector center(0.0f, 0.0f, 0.0f);
-            center.x = frustum.corners[0].x;
-            center.y = frustum.corners[0].y;
-            center.z = frustum.corners[0].z;
-            center.x = center.x + frustum.corners[3].x;
-            center.y = center.y + frustum.corners[3].y;
-            center.z = center.z + frustum.corners[3].z;
-            center.x = center.x + frustum.corners[1].x;
-            center.y = center.y + frustum.corners[1].y;
-            center.z = center.z + frustum.corners[1].z;
-            center.x = center.x + frustum.corners[2].x;
-            center.y = center.y + frustum.corners[2].y;
-            center.z = center.z + frustum.corners[2].z;
-            center.x = center.x * 0.25f;
-            center.y = center.y * 0.25f;
-            center.z = center.z * 0.25f;
+            center = frustum.corners[0];
+            center += frustum.corners[3];
+            center += frustum.corners[1];
+            center += frustum.corners[2];
+            center *= 0.25f;
             CWorldScene::CreateOcclusionVolumes(&center, frustum.corners, 1);
             CShadowQuery::QueryMapObjDefs(data, 0, data.m_lastBand);
             CShadowQuery::QueryTerrain(data, 0, data.m_lastBand);
@@ -390,17 +372,11 @@ int32_t CShadowQuery::RenderCallback(CShadowCacheQueryData& data, int32_t band, 
     STORM_ASSERT(pEffect);
     CGWorldFrame::GetCameraPosition(&camera);
     C3Vector& pos = data.m_pos[band];
-    eye.x = pos.x - CShadowCache::s_sunDir.x * 2000.0f - camera.x;
-    eye.y = pos.y - CShadowCache::s_sunDir.y * 2000.0f - camera.y;
-    eye.z = pos.z - 2000.0f * CShadowCache::s_sunDir.z - camera.z;
-    center.x = pos.x - camera.x;
-    center.y = pos.y - camera.y;
-    center.z = pos.z - camera.z;
+    eye = pos - CShadowCache::s_sunDir * 2000.0f - camera;
+    center = pos - camera;
 
     C44Matrix translation;
-    translation.d0 = -camera.x;
-    translation.d1 = -camera.y;
-    translation.d2 = -camera.z;
+    *translation.Row3AsVec3() = -camera;
 
     GxXformProjection(projection);
     float viewportMinX;

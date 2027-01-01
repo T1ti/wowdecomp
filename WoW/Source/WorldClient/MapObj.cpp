@@ -293,14 +293,10 @@ BOOL CMapObj::IsGroupLoading(int32_t index) const {
 // OFFSET: 0x007AE520
 void CMapObj::GetBounds(CAaSphere& aaSphere) {
     if (this->isGroupLoaded) {
-        float sumY = this->bbox.t.y + this->bbox.b.y;
-        float sumZ = this->bbox.t.z + this->bbox.b.z;
-        aaSphere.c.x = (this->bbox.t.x + this->bbox.b.x) * 0.5f;
-        aaSphere.c.y = sumY * 0.5f;
-        aaSphere.c.z = 0.5f * sumZ;
+        aaSphere.c = this->bbox.Center();
 
         C3Vector delta = this->bbox.t - aaSphere.c;
-        aaSphere.r = CMath::sqrt_(C3Vector::Dot(delta, delta));
+        aaSphere.r = delta.Mag();
     } else {
         aaSphere.c.x = 0.0f;
         aaSphere.r = 0.0f;
@@ -325,14 +321,10 @@ void CMapObj::GetBounds(CAaBox* box) {
 void CMapObj::GetGroupBounds(CAaSphere* sphere, int32_t index) {
     if (this->isGroupLoaded) {
         CAaBox& box = this->groupInfo[index].boundingBox;
-        float sumY = box.t.y + box.b.y;
-        float sumZ = box.t.z + box.b.z;
-        sphere->c.x = (box.t.x + box.b.x) * 0.5f;
-        sphere->c.y = sumY * 0.5f;
-        sphere->c.z = 0.5f * sumZ;
+        sphere->c = box.Center();
 
         C3Vector delta = box.t - sphere->c;
-        sphere->r = CMath::sqrt_(C3Vector::Dot(delta, delta));
+        sphere->r = delta.Mag();
     } else {
         sphere->c.x = 0.0f;
         sphere->r = 0.0f;
@@ -487,7 +479,7 @@ bool CMapObj::VectorIntersectPortal(const C3Segment& seg, float* t, uint32_t* gr
     C3Ray ray;
     ray.origin = seg.start;
     ray.dir = seg.end - seg.start;
-    float length = CMath::sqrt_(C3Vector::Dot(ray.dir, ray.dir));
+    float length = ray.dir.Mag();
     float inv = 1.0f / length;
     ray.dir *= inv;
 
@@ -983,7 +975,7 @@ bool CMapObj::QueryLighting(uint32_t groupNum, const C3Segment& seg, CImVector* 
         return false;
     }
 
-    C3Vector point = C3Vector((seg.end.x - seg.start.x) * dist + seg.start.x, (seg.end.y - seg.start.y) * dist + seg.start.y, (seg.end.z - seg.start.z) * dist + seg.start.z);
+    C3Vector point = seg.Point(dist);
     return group->QueryLighting(point, World::TriData::batches[0].faceIndices[0], color, flag);
 }
 
@@ -1228,7 +1220,7 @@ bool CMapObj::VectorIntersectPortals(uint32_t groupNum, C3Segment& seg, float* t
     ray.origin = seg.start;
     float length = C3Vector::Distance(seg.end, seg.start);
     float inv = 1.0f / length;
-    ray.dir = (seg.end - seg.start) * inv;
+    ray.dir = seg.Direction() * inv;
 
     float maxT = length * *t;
     bool found = false;
@@ -1327,7 +1319,7 @@ bool CMapObj::VectorIntersect(C3Vector& start, C3Vector& end, uint32_t flags, ui
                 const C3Vector& v1 = batch.GetVertex(batch.GetVertexIndex(1));
                 const C3Vector& v2 = batch.GetVertex(batch.GetVertexIndex(2));
                 normal = C3Vector::Cross(v1 - v0, v2 - v0);
-                *normalDot = (seg.end.z - seg.start.z) * normal.z + (seg.end.y - seg.start.y) * normal.y + (seg.end.x - seg.start.x) * normal.x;
+                *normalDot = C3Vector::Dot(seg.Direction(), normal);
             }
         }
 
@@ -1346,7 +1338,7 @@ bool CMapObj::VectorIntersect(C3Vector& start, C3Vector& end, uint32_t flags, ui
         return hit;
     }
 
-    float length = CMath::sqrt_(C3Vector::Dot(normal, normal));
+    float length = normal.Mag();
 
     if (CMath::fequal_(length, 0.0f)) {
         return hit;

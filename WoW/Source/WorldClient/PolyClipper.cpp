@@ -193,9 +193,7 @@ int32_t PolyClipper::Clip(const C4Plane& plane, int32_t side) {
 #endif
         STORM_ASSERT(m_vtxCnt<MAX_VTX_BUFFER_SIZE);
         PCVertex& vertex = this->m_verts[this->m_vtxCnt];
-        vertex.m_pos.x = (b.m_pos.x - a.m_pos.x) * t + a.m_pos.x;
-        vertex.m_pos.y = (b.m_pos.y - a.m_pos.y) * t + a.m_pos.y;
-        vertex.m_pos.z = (b.m_pos.z - a.m_pos.z) * t + a.m_pos.z;
+        vertex.m_pos = (b.m_pos - a.m_pos) * t + a.m_pos;
         vertex.m_proxy.m_b = &b.m_proxy;
         vertex.m_proxy.m_a = &a.m_proxy;
         vertex.m_proxy.m_t = t;

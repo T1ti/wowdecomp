@@ -122,17 +122,14 @@ static void ComputeXZAxesFromYAxis(C3Vector& axisX, const C3Vector& axisY, C3Vec
 
     if (CMath::fnotequal_(axisX.x, 0.0f)) {
         axisX.y = -axisY.x;
-        float scale = 1.0f / CMath::sqrt_(axisX.y * axisX.y + axisX.x * axisX.x);
-        axisX.x = axisX.x * scale;
-        axisX.y = axisX.y * scale;
-        axisX.z = 0.0f * scale;
+        axisX.Normalize();
     } else if (axisY.x <= 0.0f) {
         axisX.y = 1.0f;
     } else {
         axisX.y = -1.0f;
     }
 
-    float scale = 1.0f / (CMath::sqrt_(C3Vector::Dot(axisY, axisY)) + 0.00000001f);
+    float scale = 1.0f / (axisY.Mag() + 0.00000001f);
     axisZ = C3Vector::Cross(axisX, axisY) * scale;
 }
 
@@ -145,9 +142,7 @@ void CLightning::BuildPoint(C3Vector& point, const C3Vector& base, float t, Ligh
         smooth = joint.m_pos;
     } else {
         float smoothness = this->mRec->m_jointSmoothness;
-        smooth.x = joint.m_smoothPos.x * smoothness + joint.m_pos.x * (1.0f - smoothness);
-        smooth.y = joint.m_smoothPos.y * smoothness + joint.m_pos.y * (1.0f - smoothness);
-        smooth.z = joint.m_smoothPos.z * smoothness + joint.m_pos.z * (1.0f - smoothness);
+        smooth = joint.m_smoothPos * smoothness + joint.m_pos * (1.0f - smoothness);
     }
 
     joint.m_smoothPos = smooth;
@@ -163,21 +158,10 @@ void CLightning::BuildPoint(C3Vector& point, const C3Vector& base, float t, Ligh
     CMath::checkfloats(&scale, 1, "CLightning::BuildPoint [7]", -1.0e25f, 1.0e25f);
 #endif
 
-    point.x = s_jointAxisX.x * smooth.x;
-    point.y = s_jointAxisX.y * smooth.x;
-    point.z = smooth.x * s_jointAxisX.z;
-
-    point.x = (s_jointAxisZ.x * smooth.z + point.x) * scale;
-    point.y = (s_jointAxisZ.y * smooth.z + point.y) * scale;
-    point.z = scale * (smooth.z * s_jointAxisZ.z + point.z);
-
-    point.x = s_jointAxisY.x * t + point.x;
-    point.y = s_jointAxisY.y * t + point.y;
-    point.z = t * s_jointAxisY.z + point.z;
-
-    point.x = point.x + base.x;
-    point.y = point.y + base.y;
-    point.z = point.z + base.z;
+    point = s_jointAxisX * smooth.x;
+    point = (s_jointAxisZ * smooth.z + point) * scale;
+    point = s_jointAxisY * t + point;
+    point += base;
 }
 
 // VERIFY: e17ab14c manual
@@ -358,35 +342,25 @@ void CLightning::Init(const SpellChainEffectsRec* rec) {
 // VERIFY: b00ea34d manual
 // OFFSET: 0x009A9980
 void CLightning::PrecomputeBeamValues() {
-    s_beamDir.x = this->mDstPos.x - this->mSrcPos.x;
-    s_beamDir.y = this->mDstPos.y - this->mSrcPos.y;
-    s_beamDir.z = this->mDstPos.z - this->mSrcPos.z;
+    s_beamDir = this->mDstPos - this->mSrcPos;
     ComputeXZAxesFromYAxis(s_beamAxisX, s_beamDir, s_beamAxisZ);
 
     const SpellChainEffectsRec* chainEffects = this->mRec;
 
     if (CMath::fnotequal_(chainEffects->m_waveHeight, 0.0f) && !(chainEffects->m_flags & SpellChainEffectsRec::CHAIN_EFFECT_FLAGS::HELICAL_WAVE)) {
         float c = CMath::cos_(this->mWaveAngle) * chainEffects->m_waveHeight;
-        float cx = s_beamAxisZ.x * c;
-        float cy = s_beamAxisZ.y * c;
-        float cz = c * s_beamAxisZ.z;
+        C3Vector cosPart = s_beamAxisZ * c;
         float s = CMath::sin_(this->mWaveAngle) * chainEffects->m_waveHeight;
-        s_waveOffset.x = s_beamAxisX.x * s + cx;
-        s_waveOffset.y = s_beamAxisX.y * s + cy;
-        s_waveOffset.z = s * s_beamAxisX.z + cz;
+        s_waveOffset = s_beamAxisX * s + cosPart;
     }
 
     chainEffects = this->mRec;
 
     if (CMath::fnotequal_(chainEffects->m_arcHeight, 0.0f)) {
         float c = CMath::cos_(this->mArcAngle) * chainEffects->m_arcHeight;
-        float cx = s_beamAxisZ.x * c;
-        float cy = s_beamAxisZ.y * c;
-        float cz = c * s_beamAxisZ.z;
+        C3Vector cosPart = s_beamAxisZ * c;
         float s = CMath::sin_(this->mArcAngle) * chainEffects->m_arcHeight;
-        s_arcOffset.x = s_beamAxisX.x * s + cx;
-        s_arcOffset.y = s_beamAxisX.y * s + cy;
-        s_arcOffset.z = s * s_beamAxisX.z + cz;
+        s_arcOffset = s_beamAxisX * s + cosPart;
     }
 }
 
@@ -400,18 +374,12 @@ void CLightning::ApplyWaveToPosition(C3Vector& position, float t, float length) 
     if (chainEffects->m_flags & SpellChainEffectsRec::CHAIN_EFFECT_FLAGS::HELICAL_WAVE) {
         float height = envelope * chainEffects->m_waveHeight;
         float s = CMath::sin_(angle) * height;
-        float sx = s_beamAxisZ.x * s;
-        float sy = s_beamAxisZ.y * s;
-        float sz = s * s_beamAxisZ.z;
+        C3Vector sinPart = s_beamAxisZ * s;
         float c = CMath::cos_(angle) * height;
-        position.x = s_beamAxisX.x * c + sx + position.x;
-        position.y = s_beamAxisX.y * c + sy + position.y;
-        position.z = c * s_beamAxisX.z + sz + position.z;
+        position = s_beamAxisX * c + sinPart + position;
     } else {
         float s = envelope * sin(angle);
-        position.x = s_waveOffset.x * s + position.x;
-        position.y = s_waveOffset.y * s + position.y;
-        position.z = s * s_waveOffset.z + position.z;
+        position = s_waveOffset * s + position;
     }
 }
 
@@ -442,10 +410,7 @@ void CLightning::BuildPointsUsingHierarchy() {
 
     this->PrecomputeBeamValues();
 
-    C3Vector beam;
-    beam.x = this->mDstPos.x - this->mSrcPos.x;
-    beam.y = this->mDstPos.y - this->mSrcPos.y;
-    beam.z = this->mDstPos.z - this->mSrcPos.z;
+    C3Vector beam = this->mDstPos - this->mSrcPos;
     s_jointAxisY = beam;
     ComputeXZAxesFromYAxis(s_jointAxisX, s_jointAxisY, s_jointAxisZ);
 
@@ -463,9 +428,7 @@ void CLightning::BuildPointsUsingHierarchy() {
     int32_t next = majorStep < last ? majorStep : last;
 
     C3Vector base = this->mPoints.m_data[0];
-    s_jointAxisY.x = this->mPoints.m_data[next].x - base.x;
-    s_jointAxisY.y = this->mPoints.m_data[next].y - base.y;
-    s_jointAxisY.z = this->mPoints.m_data[next].z - base.z;
+    s_jointAxisY = this->mPoints.m_data[next] - base;
     ComputeXZAxesFromYAxis(s_jointAxisX, s_jointAxisY, s_jointAxisZ);
 
     float minorStepF = static_cast<float>(minorStep);
@@ -482,9 +445,7 @@ void CLightning::BuildPointsUsingHierarchy() {
                 }
 
                 base = this->mPoints.m_data[i];
-                s_jointAxisY.x = this->mPoints.m_data[next].x - base.x;
-                s_jointAxisY.y = this->mPoints.m_data[next].y - base.y;
-                s_jointAxisY.z = this->mPoints.m_data[next].z - base.z;
+                s_jointAxisY = this->mPoints.m_data[next] - base;
                 ComputeXZAxesFromYAxis(s_jointAxisX, s_jointAxisY, s_jointAxisZ);
                 step = minorStepF / static_cast<float>(next - i);
                 t = step;
@@ -500,9 +461,7 @@ void CLightning::BuildPointsUsingHierarchy() {
     }
 
     base = this->mPoints.m_data[0];
-    s_jointAxisY.x = this->mPoints.m_data[next].x - base.x;
-    s_jointAxisY.y = this->mPoints.m_data[next].y - base.y;
-    s_jointAxisY.z = this->mPoints.m_data[next].z - base.z;
+    s_jointAxisY = this->mPoints.m_data[next] - base;
     ComputeXZAxesFromYAxis(s_jointAxisX, s_jointAxisY, s_jointAxisZ);
 
     step = 1.0f / static_cast<float>(next);
@@ -517,9 +476,7 @@ void CLightning::BuildPointsUsingHierarchy() {
             }
 
             base = this->mPoints.m_data[i];
-            s_jointAxisY.x = this->mPoints.m_data[next].x - base.x;
-            s_jointAxisY.y = this->mPoints.m_data[next].y - base.y;
-            s_jointAxisY.z = this->mPoints.m_data[next].z - base.z;
+            s_jointAxisY = this->mPoints.m_data[next] - base;
             ComputeXZAxesFromYAxis(s_jointAxisX, s_jointAxisY, s_jointAxisZ);
             step = 1.0f / static_cast<float>(next - i);
             t = step;
@@ -597,9 +554,7 @@ void CLightning::Render(uint32_t boltId, const C3Vector& cameraPos) {
 
             if (arc) {
                 float envelope = 1.0f - (t - 0.5f) * (t - 0.5f) * 4.0f;
-                point.x = s_arcOffset.x * envelope + point.x;
-                point.y = envelope * s_arcOffset.y + point.y;
-                point.z = envelope * s_arcOffset.z + point.z;
+                point = s_arcOffset * envelope + point;
             }
 
 #if defined(WOWDECOMP_ASSERTIONS)
@@ -607,54 +562,35 @@ void CLightning::Render(uint32_t boltId, const C3Vector& cameraPos) {
             CMath::checkfloats(&cameraPos.x, 3, "CLightning::Render [6]", -1.0e25f, 1.0e25f);
 #endif
 
-            C3Vector view;
-            view.x = (point.x + prev.x) * 0.5f - cameraPos.x;
-            view.y = (point.y + prev.y) * 0.5f - cameraPos.y;
-            view.z = (point.z + prev.z) * 0.5f - cameraPos.z;
-
-            C3Vector segment;
-            segment.x = point.x - prev.x;
-            segment.y = point.y - prev.y;
-            segment.z = point.z - prev.z;
+            C3Vector view = (point + prev) * 0.5f - cameraPos;
+            C3Vector segment = point - prev;
 
             C3Vector normal;
             normal = C3Vector::Cross(segment, view);
 
-            float normalLength = CMath::sqrt_(normal.z * normal.z + normal.x * normal.x + normal.y * normal.y);
+            float normalLength = normal.Mag();
 
             if (normalLength > 0.001f) {
-                float scale = 1.0f / normalLength;
-                normal *= scale;
+                normal /= normalLength;
             }
 
-            C3Vector offset;
-            offset.x = normal.x * width;
-            offset.y = normal.y * width;
-            offset.z = width * normal.z;
+            C3Vector offset = normal * width;
 
             C3Vector* positions = &this->mPositions.m_data[i];
 
-            positions[0].x = positions[0].x + (offset.x + prev.x) * 0.5f;
-            positions[0].y = (offset.y + prev.y) * 0.5f + positions[0].y;
-            positions[0].z = (offset.z + prev.z) * 0.5f + positions[0].z;
+            positions[0] += (offset + prev) * 0.5f;
 
             positions = &this->mPositions.m_data[i];
 
-            positions[1].x = (prev.x - offset.x) * 0.5f + positions[1].x;
-            positions[1].y = (prev.y - offset.y) * 0.5f + positions[1].y;
-            positions[1].z = (prev.z - offset.z) * 0.5f + positions[1].z;
+            positions[1] += (prev - offset) * 0.5f;
 
             positions = &this->mPositions.m_data[i];
 
-            positions[2].x = (offset.x + point.x) * 0.5f;
-            positions[2].y = (offset.y + point.y) * 0.5f;
-            positions[2].z = (offset.z + point.z) * 0.5f;
+            positions[2] = (offset + point) * 0.5f;
 
             positions = &this->mPositions.m_data[i];
 
-            positions[3].x = (point.x - offset.x) * 0.5f;
-            positions[3].y = (point.y - offset.y) * 0.5f;
-            positions[3].z = (point.z - offset.z) * 0.5f;
+            positions[3] = (point - offset) * 0.5f;
 
             prev = point;
 
@@ -713,28 +649,18 @@ void CLightning::Render(uint32_t boltId, const C3Vector& cameraPos) {
             t += step;
         }
     } else {
-        C3Vector view;
-        view.x = (this->mDstPos.x + this->mSrcPos.x) * 0.5f - cameraPos.x;
-        view.y = (this->mDstPos.y + this->mSrcPos.y) * 0.5f - cameraPos.y;
-        view.z = (this->mDstPos.z + this->mSrcPos.z) * 0.5f - cameraPos.z;
-
-        C3Vector beam;
-        beam.x = this->mDstPos.x - this->mSrcPos.x;
-        beam.y = this->mDstPos.y - this->mSrcPos.y;
-        beam.z = this->mDstPos.z - this->mSrcPos.z;
+        C3Vector view = (this->mDstPos + this->mSrcPos) * 0.5f - cameraPos;
+        C3Vector beam = this->mDstPos - this->mSrcPos;
 
         C3Vector normal = C3Vector::Cross(beam, view);
 
-        float normalLength = CMath::sqrt_(C3Vector::Dot(normal, normal));
+        float normalLength = normal.Mag();
 
         if (normalLength > 0.001f) {
-            normal *= 1.0f / normalLength;
+            normal /= normalLength;
         }
 
-        C3Vector offset;
-        offset.x = normal.x * width;
-        offset.y = normal.y * width;
-        offset.z = width * normal.z;
+        C3Vector offset = normal * width;
 
         float t = 0.0f;
 
@@ -747,22 +673,16 @@ void CLightning::Render(uint32_t boltId, const C3Vector& cameraPos) {
 
             if (arc) {
                 float envelope = 1.0f - (t - 0.5f) * (t - 0.5f) * 4.0f;
-                point.x = s_arcOffset.x * envelope + point.x;
-                point.y = envelope * s_arcOffset.y + point.y;
-                point.z = envelope * s_arcOffset.z + point.z;
+                point = s_arcOffset * envelope + point;
             }
 
             C3Vector* positions = &this->mPositions.m_data[i];
 
-            positions[0].x = offset.x + point.x;
-            positions[0].y = offset.y + point.y;
-            positions[0].z = offset.z + point.z;
+            positions[0] = offset + point;
 
             positions = &this->mPositions.m_data[i];
 
-            positions[1].x = point.x - offset.x;
-            positions[1].y = point.y - offset.y;
-            positions[1].z = point.z - offset.z;
+            positions[1] = point - offset;
 
             const C3Vector& a = this->mPositions.m_data[i];
 
@@ -967,7 +887,7 @@ void CLightningManager::Render(const C3Vector& cameraPos) {
     GxXformPush(GxXform_World);
     GxXformPush(GxXform_Tex0);
 
-    C3Vector move(-cameraPos.x, -cameraPos.y, -cameraPos.z);
+    C3Vector move = -cameraPos;
     GxXformTranslate(GxXform_World, move);
 
     GxRsPush();
@@ -1079,7 +999,7 @@ void CLightning::Update(float elapsed) {
     }
 
     C3Vector delta = this->mDstPos - this->mSrcPos;
-    float length = CMath::sqrt_(C3Vector::Dot(delta, delta));
+    float length = delta.Mag();
 
     if (length > 10000.0f) {
         length = 10000.0f;
@@ -1128,9 +1048,7 @@ void CLightning::Update(float elapsed) {
         if ((this->mRec->m_flags & SpellChainEffectsRec::CHAIN_EFFECT_FLAGS::JOINT_JUMP) && joint.m_jumpTimer < 0.0f) {
             this->RandomizeJoint(joint, radius);
         } else {
-            joint.m_pos.x = joint.m_velocity.x * elapsed + joint.m_pos.x;
-            joint.m_pos.y = joint.m_velocity.y * elapsed + joint.m_pos.y;
-            joint.m_pos.z = joint.m_velocity.z * elapsed + joint.m_pos.z;
+            joint.m_pos += joint.m_velocity * elapsed;
         }
     }
 

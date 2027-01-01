@@ -879,7 +879,7 @@ void DayNight::DNPlanet::GenGeometry(C3Vector* verts, C2Vector* texCoords, CImVe
 
     for (uint32_t i = 0; i < ARRSIZE(s_verts); i++) {
         float scale = this->m_scale;
-        verts[i] = C3Vector(s_verts[i].x * scale, s_verts[i].y * scale, scale * s_verts[i].z);
+        verts[i] = s_verts[i] * scale;
         texCoords[i] = s_texCoords[i];
         colors[i] = this->m_color;
     }
@@ -1053,10 +1053,7 @@ void DayNight::BlendAreaLight(CurrentLight* dst, const LightRec* light, int32_t 
     CurrentLight blend;
     DayNight::BlendAreaLightColors(&blend, light, underwater);
 
-    float dx = DayNight::g_dnInfo.lightRefPos.x - light->m_gameCoords[0];
-    float dy = DayNight::g_dnInfo.lightRefPos.y - light->m_gameCoords[1];
-    float dz = DayNight::g_dnInfo.lightRefPos.z - light->m_gameCoords[2];
-    float distance = CMath::sqrt_(dx * dx + dz * dz + dy * dy);
+    float distance = C3Vector::Distance(DayNight::g_dnInfo.lightRefPos, C3Vector(light->m_gameCoords[0], light->m_gameCoords[1], light->m_gameCoords[2]));
     float weight = 1.0f;
 
     if (light->m_gameFalloff.l < distance) {
@@ -1203,10 +1200,8 @@ void DayNight::SetPlanets() {
     float cosPhi = CMath::cos_(phi);
     float x = cosPhi * sinTheta;
     float y = sinTheta * sinPhi;
-    float scale = 12.0f / CMath::sqrt_(x * x + cosTheta * cosTheta + y * y);
-    planets.m_sun.m_pos.x = x * scale + info.cameraPos.x;
-    planets.m_sun.m_pos.y = y * scale + info.cameraPos.y;
-    planets.m_sun.m_pos.z = cosTheta * scale + info.cameraPos.z;
+    C3Vector dir(x, y, cosTheta);
+    planets.m_sun.m_pos = dir * (12.0f / dir.Mag()) + info.cameraPos;
     planets.m_sun.m_scale = DayNight::InterpTable(s_sunScale, 4, info.dayProgression) * planets.m_sun.m_baseScale;
     DayNight::g_sunGlare.m_position = planets.m_sun.m_pos;
 
@@ -1218,10 +1213,8 @@ void DayNight::SetPlanets() {
     cosPhi = CMath::cos_(phi);
     x = cosPhi * sinTheta;
     y = sinTheta * sinPhi;
-    scale = 12.0f / CMath::sqrt_(cosTheta * cosTheta + y * y + x * x);
-    planets.m_moon.m_pos.x = x * scale + info.cameraPos.x;
-    planets.m_moon.m_pos.y = y * scale + info.cameraPos.y;
-    planets.m_moon.m_pos.z = cosTheta * scale + info.cameraPos.z;
+    dir = C3Vector(x, y, cosTheta);
+    planets.m_moon.m_pos = dir * (12.0f / dir.Mag()) + info.cameraPos;
     planets.m_moon.m_scale = DayNight::InterpTable(s_moonScale, 4, info.dayProgression) * planets.m_moon.m_baseScale;
     DayNight::g_moonGlare.m_scaleRange.l = planets.m_moon.m_scale;
     DayNight::g_moonGlare.m_position = planets.m_moon.m_pos;
@@ -1245,10 +1238,8 @@ void DayNight::SetPlanets() {
     cosPhi = CMath::cos_(phi);
     x = cosPhi * sinTheta;
     y = sinTheta * sinPhi;
-    scale = 12.0f / CMath::sqrt_(y * y + x * x + cosTheta * cosTheta);
-    planets.m_moon2.m_pos.x = x * scale + info.cameraPos.x;
-    planets.m_moon2.m_pos.y = y * scale + info.cameraPos.y;
-    planets.m_moon2.m_pos.z = cosTheta * scale + info.cameraPos.z;
+    dir = C3Vector(x, y, cosTheta);
+    planets.m_moon2.m_pos = dir * (12.0f / dir.Mag()) + info.cameraPos;
     planets.m_moon2.m_scale = DayNight::InterpTable(s_moonScale, 4, cycle) * planets.m_moon2.m_baseScale;
 
     float time = info.dayProgression;
@@ -1278,28 +1269,24 @@ void DayNight::DNClouds::WorldToTexture(const C3Vector* world, C2Vector* uv) {
     dir.z = static_cast<float>(world->z - DayNight::g_dnInfo.cameraPos.z - -cos(0.7853981852531433));
 
     C3Vector up(0.0f, 0.0f, 1.0f);
-    float angle = static_cast<float>(acos((dir.x * up.x + dir.y * up.y + dir.z * up.z) / (dir.Mag() * up.Mag())));
+    float angle = static_cast<float>(acos(C3Vector::Dot(dir, up) / (dir.Mag() * up.Mag())));
 
     if (angle > (45.0f * DEG_TO_RAD)) {
         angle = 45.0f * DEG_TO_RAD;
     }
 
     float radius = angle * 1.2732395f * 0.5f;
-    float length = CMath::sqrt_(dir.x * dir.x + dir.y * dir.y);
-    float nx;
-    float ny;
+    C2Vector heading = dir;
+    float length = heading.Mag();
 
     if (length <= 0.000009999999f) {
-        ny = 0.0f;
-        nx = 0.0f;
+        heading = C2Vector(0.0f, 0.0f);
     } else {
-        float inv = 1.0f / length;
-        nx = dir.x * inv;
-        ny = dir.y * inv;
+        heading /= length;
     }
 
-    uv->x = (nx * radius + 0.5f) * this->m_size;
-    uv->y = (radius * ny + 0.5f) * this->m_size;
+    uv->x = (heading.x * radius + 0.5f) * this->m_size;
+    uv->y = (radius * heading.y + 0.5f) * this->m_size;
 }
 
 // VERIFY: 7f090860 manual
@@ -1340,7 +1327,7 @@ void DayNight::DNClouds::SetupBumpMap(C3Vector* shadeColor, C3Vector* sunColor, 
         light = DayNight::g_planets.m_sun.m_pos;
     }
 
-    C3Vector dir(light.x - info.cameraPos.x, light.y - info.cameraPos.y, light.z - info.cameraPos.z);
+    C3Vector dir = light - info.cameraPos;
     C3Vector origin(0.0f, 0.0f, 0.0f);
     C3Vector hit(0.0f, 0.0f, 0.0f);
     C2Vector uv(0.0f, 0.0f);
@@ -1349,9 +1336,7 @@ void DayNight::DNClouds::SetupBumpMap(C3Vector* shadeColor, C3Vector* sunColor, 
     this->WorldToTexture(&hit, &uv);
 
     info.cloudSun = uv;
-    float inv = 1.0f / this->m_size;
-    info.cloudSun.x = inv * uv.x;
-    info.cloudSun.y = inv * info.cloudSun.y;
+    info.cloudSun /= this->m_size;
 
     sunPos->x = uv.x;
     sunPos->y = uv.y;
@@ -2760,8 +2745,7 @@ DayNight::DNGlare::DNGlare() {
 void DayNight::DNGlare::Update(float deltaSec) {
     this->m_fadeTarget = 1.0f;
     C3Vector dir = this->m_position - DayNight::g_dnInfo.cameraPos;
-    float length = CMath::sqrt_(C3Vector::Dot(dir, dir));
-    dir *= 1.0f / length;
+    dir.Normalize();
     this->m_fadeTarget = this->GetCloudDensityFade() * this->m_fadeTarget;
     this->m_fadeTarget = this->GetLiquidDepthFade() * this->m_fadeTarget;
     float skyboxWeight;

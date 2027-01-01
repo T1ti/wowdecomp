@@ -235,9 +235,7 @@ CMapDoodadDef* CMap::CreateDoodadDef(const char* fileName, const C3Vector* posit
     doodadDef->bbox.b = doodadDef->position;
     doodadDef->bbox.t = doodadDef->position;
     doodadDef->mat = C44Matrix();
-    doodadDef->mat.d0 = position->x;
-    doodadDef->mat.d1 = position->y;
-    doodadDef->mat.d2 = position->z;
+    *doodadDef->mat.Row3AsVec3() = *position;
     doodadDef->mat.RotateAroundZ(facing);
     doodadDef->lMat = C44Matrix();
     doodadDef->flags = MAPOBJ_FLAG_UNPLACED;
@@ -268,9 +266,7 @@ CMapDoodadDef* CMap::CreateDoodadDef(const char* fileName, SMDoodadDef* def, C3V
     doodadDef->position.x = -def->pos.z;
     doodadDef->position.y = -def->pos.x;
     doodadDef->position.z = def->pos.y;
-    doodadDef->position.x = doodadDef->position.x + center->x;
-    doodadDef->position.y = center->y + doodadDef->position.y;
-    doodadDef->position.z = center->z + doodadDef->position.z;
+    doodadDef->position += *center;
 
     doodadDef->sphere.c = doodadDef->position;
     doodadDef->bbox.b = doodadDef->position;
@@ -290,9 +286,7 @@ CMapDoodadDef* CMap::CreateDoodadDef(const char* fileName, SMDoodadDef* def, C3V
     float rotZ = DEG_TO_RAD * def->rot.y;
 
     doodadDef->mat = C44Matrix();
-    doodadDef->mat.d0 = doodadDef->position.x;
-    doodadDef->mat.d1 = doodadDef->position.y;
-    doodadDef->mat.d2 = doodadDef->position.z;
+    *doodadDef->mat.Row3AsVec3() = doodadDef->position;
     doodadDef->mat.RotateAroundZ(rotZ + PI);
     doodadDef->mat.RotateAroundY(rotY);
     doodadDef->mat.RotateAroundX(rotX);
@@ -411,9 +405,7 @@ CMapObjDef* CMap::CreateMapObjDef(const char* fileName, const C3Vector* position
     }
 
     mapObjDef->mat = C44Matrix();
-    mapObjDef->mat.d0 = position->x;
-    mapObjDef->mat.d1 = position->y;
-    mapObjDef->mat.d2 = position->z;
+    *mapObjDef->mat.Row3AsVec3() = *position;
     mapObjDef->mat.RotateAroundZ(facing);
     mapObjDef->invMat = mapObjDef->mat.AffineInverse();
 
@@ -472,9 +464,7 @@ CMapObjDef* CMap::CreateMapObjDef(const char* fileName, SMMapObjDef* mapObjectDe
     mapObjDef->position.x = -mapObjectDef->pos.z;
     mapObjDef->position.y = -mapObjectDef->pos.x;
     mapObjDef->position.z = mapObjectDef->pos.y;
-    mapObjDef->position.x = center->x + mapObjDef->position.x;
-    mapObjDef->position.y = mapObjDef->position.y + center->y;
-    mapObjDef->position.z = center->z + mapObjDef->position.z;
+    mapObjDef->position += *center;
 
     float rotX = mapObjectDef->rot.z * DEG_TO_RAD;
     float rotY = mapObjectDef->rot.x * DEG_TO_RAD;
@@ -490,9 +480,7 @@ CMapObjDef* CMap::CreateMapObjDef(const char* fileName, SMMapObjDef* mapObjectDe
     mapObjDef->doodadSetOverrides[2] = 0;
 
     mapObjDef->mat.Identity();
-    mapObjDef->mat.d0 = mapObjDef->position.x;
-    mapObjDef->mat.d1 = mapObjDef->position.y;
-    mapObjDef->mat.d2 = mapObjDef->position.z;
+    *mapObjDef->mat.Row3AsVec3() = mapObjDef->position;
     mapObjDef->mat.RotateAroundZ(rotZ + PI);
     mapObjDef->mat.RotateAroundY(rotY);
     mapObjDef->mat.RotateAroundX(rotX);
@@ -501,19 +489,13 @@ CMapObjDef* CMap::CreateMapObjDef(const char* fileName, SMMapObjDef* mapObjectDe
     mapObjDef->bbox.b.x = -mapObjectDef->extents.t.z;
     mapObjDef->bbox.b.y = -mapObjectDef->extents.t.x;
     mapObjDef->bbox.b.z = mapObjectDef->extents.b.y;
-    mapObjDef->bbox.b.x = center->x + mapObjDef->bbox.b.x;
-    mapObjDef->bbox.b.y = mapObjDef->bbox.b.y + center->y;
-    mapObjDef->bbox.b.z = center->z + mapObjDef->bbox.b.z;
+    mapObjDef->bbox.b += *center;
     mapObjDef->bbox.t.x = -mapObjectDef->extents.b.z;
     mapObjDef->bbox.t.y = -mapObjectDef->extents.b.x;
     mapObjDef->bbox.t.z = mapObjectDef->extents.t.y;
-    mapObjDef->bbox.t.x = center->x + mapObjDef->bbox.t.x;
-    mapObjDef->bbox.t.y = mapObjDef->bbox.t.y + center->y;
-    mapObjDef->bbox.t.z = mapObjDef->bbox.t.z + center->z;
+    mapObjDef->bbox.t += *center;
 
-    mapObjDef->sphere.c.x = (mapObjDef->bbox.b.x + mapObjDef->bbox.t.x) * 0.5f;
-    mapObjDef->sphere.c.y = (mapObjDef->bbox.t.y + mapObjDef->bbox.b.y) * 0.5f;
-    mapObjDef->sphere.c.z = 0.5f * (mapObjDef->bbox.t.z + mapObjDef->bbox.b.z);
+    mapObjDef->sphere.c = mapObjDef->bbox.Center();
     mapObjDef->sphere.r = (mapObjDef->bbox.t - mapObjDef->sphere.c).Mag();
 
     mapObjDef->lightsArray.m_count = 0;
@@ -583,9 +565,7 @@ void CMap::LoadWdt() {
             mapObjDef->doodadSetOverrides[2] = 0;
 
             mapObjDef->mat.Identity();
-            mapObjDef->mat.d0 = mapObjDef->position.x;
-            mapObjDef->mat.d1 = mapObjDef->position.y;
-            mapObjDef->mat.d2 = mapObjDef->position.z;
+            *mapObjDef->mat.Row3AsVec3() = mapObjDef->position;
             mapObjDef->mat.RotateAroundZ(rotZ + PI);
             mapObjDef->mat.RotateAroundY(rotY);
             mapObjDef->mat.RotateAroundX(rotX);
@@ -598,9 +578,7 @@ void CMap::LoadWdt() {
             mapObjDef->bbox.t.y = -smMapObjDef.extents.b.x;
             mapObjDef->bbox.t.z = smMapObjDef.extents.t.y;
 
-            mapObjDef->sphere.c.x = (mapObjDef->bbox.b.x + mapObjDef->bbox.t.x) * 0.5f;
-            mapObjDef->sphere.c.y = (mapObjDef->bbox.t.y + mapObjDef->bbox.b.y) * 0.5f;
-            mapObjDef->sphere.c.z = 0.5f * (mapObjDef->bbox.t.z + mapObjDef->bbox.b.z);
+            mapObjDef->sphere.c = mapObjDef->bbox.Center();
             mapObjDef->sphere.r = (mapObjDef->bbox.t - mapObjDef->sphere.c).Mag();
 
             mapObjDef->lightsArray.m_count = 0;

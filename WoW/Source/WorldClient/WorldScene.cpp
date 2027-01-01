@@ -431,11 +431,11 @@ void CSortTable::BuildPlanes(const C3Vector& dir, const C3Vector& origin) {
     float dist = 0.0f;
 
     for (uint32_t i = 0; i < CSortTable::BUCKET_COUNT; i++) {
-        C3Vector point(dir.x * dist + origin.x, dist * dir.y + origin.y, dist * dir.z + origin.z);
+        C3Vector point = dir * dist + origin;
         this->bucketPlanes[i].x = dir.x;
         this->bucketPlanes[i].y = dir.y;
         this->bucketPlanes[i].z = dir.z;
-        this->bucketPlanes[i].w = -(point.x * dir.x + point.z * dir.z + point.y * dir.y);
+        this->bucketPlanes[i].w = -C3Vector::Dot(point, dir);
 #ifdef WOWDECOMP_TOOL_FEATURES
         dist += 1.0f / CBDIVISOR;
 #else
@@ -524,21 +524,21 @@ void CWorldScene::FrustumSet(CRect* rect) {
     for (uint32_t i = 0; i < 8; i += 4) {
         C3Vector* src = &CWorldScene::s_frustumCorners[i];
 
-        C3Vector edgeTop(src[2].x - src[1].x, src[2].y - src[1].y, src[2].z - src[1].z);
-        C3Vector topLeft(edgeTop.x * rect->minX + src[1].x, edgeTop.y * rect->minX + src[1].y, edgeTop.z * rect->minX + src[1].z);
-        C3Vector topRight(edgeTop.x * rect->maxX + src[1].x, edgeTop.y * rect->maxX + src[1].y, edgeTop.z * rect->maxX + src[1].z);
+        C3Vector edgeTop = src[2] - src[1];
+        C3Vector topLeft = edgeTop * rect->minX + src[1];
+        C3Vector topRight = edgeTop * rect->maxX + src[1];
 
-        C3Vector edgeBottom(src[3].x - src[0].x, src[3].y - src[0].y, src[3].z - src[0].z);
-        C3Vector bottomLeft(edgeBottom.x * rect->minX + src[0].x, edgeBottom.y * rect->minX + src[0].y, edgeBottom.z * rect->minX + src[0].z);
-        C3Vector bottomRight(edgeBottom.x * rect->maxX + src[0].x, edgeBottom.y * rect->maxX + src[0].y, edgeBottom.z * rect->maxX + src[0].z);
+        C3Vector edgeBottom = src[3] - src[0];
+        C3Vector bottomLeft = edgeBottom * rect->minX + src[0];
+        C3Vector bottomRight = edgeBottom * rect->maxX + src[0];
 
-        C3Vector left(topLeft.x - bottomLeft.x, topLeft.y - bottomLeft.y, topLeft.z - bottomLeft.z);
-        corners[i + 0] = C3Vector(left.x * rect->minY + bottomLeft.x, left.y * rect->minY + bottomLeft.y, left.z * rect->minY + bottomLeft.z);
-        corners[i + 1] = C3Vector(left.x * rect->maxY + bottomLeft.x, left.y * rect->maxY + bottomLeft.y, left.z * rect->maxY + bottomLeft.z);
+        C3Vector left = topLeft - bottomLeft;
+        corners[i + 0] = left * rect->minY + bottomLeft;
+        corners[i + 1] = left * rect->maxY + bottomLeft;
 
-        C3Vector right(topRight.x - bottomRight.x, topRight.y - bottomRight.y, topRight.z - bottomRight.z);
-        corners[i + 3] = C3Vector(right.x * rect->minY + bottomRight.x, right.y * rect->minY + bottomRight.y, right.z * rect->minY + bottomRight.z);
-        corners[i + 2] = C3Vector(right.x * rect->maxY + bottomRight.x, right.y * rect->maxY + bottomRight.y, right.z * rect->maxY + bottomRight.z);
+        C3Vector right = topRight - bottomRight;
+        corners[i + 3] = right * rect->minY + bottomRight;
+        corners[i + 2] = right * rect->maxY + bottomRight;
     }
 
 #if defined(WOWDECOMP_ASSERTIONS)
@@ -559,33 +559,17 @@ void __fastcall CWorldScene::FrustumSet(const C3Vector* corners, const CRect& re
     for (uint32_t i = 0; i < 2; i++) {
         const C3Vector* quad = &corners[4 * i];
 
-        float leftX = (quad[2].x - quad[1].x) * rect.minX + quad[1].x;
-        float leftY = (quad[2].y - quad[1].y) * rect.minX + quad[1].y;
-        float leftZ = rect.minX * (quad[2].z - quad[1].z) + quad[1].z;
-        float rightX = (quad[2].x - quad[1].x) * rect.maxX + quad[1].x;
-        float rightY = (quad[2].y - quad[1].y) * rect.maxX + quad[1].y;
-        float rightZ = (quad[2].z - quad[1].z) * rect.maxX + quad[1].z;
+        C3Vector left = (quad[2] - quad[1]) * rect.minX + quad[1];
+        C3Vector right = (quad[2] - quad[1]) * rect.maxX + quad[1];
 
-        float left0X = (quad[3].x - quad[0].x) * rect.minX + quad[0].x;
-        float left0Y = (quad[3].y - quad[0].y) * rect.minX + quad[0].y;
-        float left0Z = rect.minX * (quad[3].z - quad[0].z) + quad[0].z;
-        float right0X = (quad[3].x - quad[0].x) * rect.maxX + quad[0].x;
-        float right0Y = (quad[3].y - quad[0].y) * rect.maxX + quad[0].y;
-        float right0Z = rect.maxX * (quad[3].z - quad[0].z) + quad[0].z;
+        C3Vector left0 = (quad[3] - quad[0]) * rect.minX + quad[0];
+        C3Vector right0 = (quad[3] - quad[0]) * rect.maxX + quad[0];
 
         C3Vector* out = &frustumCorners[4 * i];
-        out[0].x = (leftX - left0X) * rect.minY + left0X;
-        out[0].y = (leftY - left0Y) * rect.minY + left0Y;
-        out[0].z = rect.minY * (leftZ - left0Z) + left0Z;
-        out[1].x = left0X + (leftX - left0X) * rect.maxY;
-        out[1].y = left0Y + (leftY - left0Y) * rect.maxY;
-        out[1].z = left0Z + rect.maxY * (leftZ - left0Z);
-        out[3].x = (rightX - right0X) * rect.minY + right0X;
-        out[3].y = (rightY - right0Y) * rect.minY + right0Y;
-        out[3].z = rect.minY * (rightZ - right0Z) + right0Z;
-        out[2].x = right0X + (rightX - right0X) * rect.maxY;
-        out[2].y = right0Y + (rightY - right0Y) * rect.maxY;
-        out[2].z = (rightZ - right0Z) * rect.maxY + right0Z;
+        out[0] = (left - left0) * rect.minY + left0;
+        out[1] = left0 + (left - left0) * rect.maxY;
+        out[3] = (right - right0) * rect.minY + right0;
+        out[2] = right0 + (right - right0) * rect.maxY;
     }
 
     CWorldScene::frustumStack[CWorldScene::frustumIndex].CalcPlanesFromCorners(frustumCorners);
@@ -771,34 +755,18 @@ bool World::NDCClip(C3Vector* verts, uint32_t p_inCount, C3Vector*** outVerts, u
 bool World::NDCXform(CFrustum* frustum, C44Matrix* out, bool includeTranslation) {
     C3Vector* corners = frustum->corners;
 
-    float ax = corners[3].x - corners[0].x;
-    float ay = corners[3].y - corners[0].y;
-    float az = corners[3].z - corners[0].z;
-
-    float bx = corners[1].x - corners[0].x;
-    float by = corners[1].y - corners[0].y;
-    float bz = corners[1].z - corners[0].z;
-
-    float cx = corners[4].x - corners[0].x;
-    float cy = corners[4].y - corners[0].y;
-    float cz = corners[4].z - corners[0].z;
+    C3Vector x = corners[3] - corners[0];
+    C3Vector y = corners[1] - corners[0];
+    C3Vector z = corners[4] - corners[0];
 
     *out = C44Matrix();
 
-    out->a0 = ax;
-    out->a1 = ay;
-    out->a2 = az;
-    out->b0 = bx;
-    out->b1 = by;
-    out->b2 = bz;
-    out->c0 = cx;
-    out->c1 = cy;
-    out->c2 = cz;
+    *out->Row0AsVec3() = x;
+    *out->Row1AsVec3() = y;
+    *out->Row2AsVec3() = z;
 
     if (includeTranslation) {
-        out->d0 = corners[0].x;
-        out->d1 = corners[0].y;
-        out->d2 = corners[0].z;
+        *out->Row3AsVec3() = corners[0];
     }
 
     float det = out->Determinant();
@@ -841,9 +809,7 @@ void CWorldScene::CullHorizon(CRect* rect) {
     GxuXformCalcFrustumCorners(view, projection, corners);
 
     for (uint32_t i = 0; i < 8; i++) {
-        corners[i].x = corners[i].x + CWorldScene::s_activeWorldView.x;
-        corners[i].y = corners[i].y + CWorldScene::s_activeWorldView.y;
-        corners[i].z = corners[i].z + CWorldScene::s_activeWorldView.z;
+        corners[i] += CWorldScene::s_activeWorldView;
     }
 
     STORM_ASSERT(frustumIndex < (32 - 1));
@@ -882,7 +848,7 @@ void CWorldScene::AddDoodadDefModelToModelScene(CMapDoodadDef* doodadDef) {
 
     if ((CWorld::enables & Enables::Enable_ObjectFade) && !(flags & MAPOBJ_FLAG_BIODOME)) {
         C3Vector delta = doodadDef->sphere.c - CWorldScene::s_activeWorldView;
-        float distSq = C3Vector::Dot(delta, delta);
+        float distSq = delta.SquaredMag();
 
         if (distSq > CWorldView::s_fadeDistSqr[doodadDef->fadeLevel]) {
             return;
@@ -1030,8 +996,8 @@ void CWorldView::AddOccluder(const C3Vector& a, const C3Vector& b) {
     }
 
     const C4Plane& plane = CWorldScene::camPlaneXY;
-    float distA = a.x * plane.n.x + a.z * plane.n.z + a.y * plane.n.y + plane.d;
-    float distB = plane.d + plane.n.x * b.x + plane.n.z * b.z + plane.n.y * b.y;
+    float distA = plane.DistSigned(a);
+    float distB = plane.DistSigned(b);
 
     if (distA < 0.1f && distB < 0.1f) {
         return;
@@ -1086,9 +1052,7 @@ void CWorldView::AddOccluder(const C3Vector& a, const C3Vector& b) {
                     point = farPoint;
                 } else {
                     float t = farDist / delta;
-                    point.x = farPoint.x + (nearPoint.x - farPoint.x) * t;
-                    point.y = farPoint.y + (nearPoint.y - farPoint.y) * t;
-                    point.z = farPoint.z + t * (nearPoint.z - farPoint.z);
+                    point = (nearPoint - farPoint) * t + farPoint;
                 }
 
                 CWorldOccluder* piece = CWorldOccluder::Alloc();
@@ -1141,7 +1105,7 @@ void CWorldScene::AddMapObjDefGroup(CMapObjDef* mapObjDef, CMapObjDefGroup* mapO
 
     C3Vector nearest(0.0f, 0.0f, 0.0f);
     CWorldScene::GetNearestCornerToCamera(&mapObjDefGroup->aaBox, &nearest);
-    mapObjDefGroup->distanceToCamera = CWorldScene::camPlane.n.x * nearest.x + CWorldScene::camPlane.n.y * nearest.y + CWorldScene::camPlane.n.z * nearest.z + CWorldScene::camPlane.d;
+    mapObjDefGroup->distanceToCamera = CWorldScene::camPlane.DistSigned(nearest);
 
     float dist = CWorldScene::DistanceToCamPlaneXY(&nearest);
     int32_t bucket = 0;
@@ -1233,7 +1197,7 @@ void CWorldScene::AddEntityToSortTable(CMapEntity* entity) {
     C3Vector corner = C3Vector(0.0f, 0.0f, 0.0f);
     CWorldScene::GetNearestCornerToCamera(&entity->bbox, &corner);
     entity->culled = CMapStaticEntity::CULL_UNTESTED;
-    entity->distanceToCamera = CWorldScene::camPlane.n.x * corner.x + CWorldScene::camPlane.n.y * corner.y + CWorldScene::camPlane.n.z * corner.z + CWorldScene::camPlane.d;
+    entity->distanceToCamera = CWorldScene::camPlane.DistSigned(corner);
 
     if (flags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_INSIDE) {
         CWorldScene::sortTable.nonVisEntityList.LinkToTail(entity);
@@ -1410,9 +1374,9 @@ void CWorldScene::UpdateSortedModels() {
                     animating = 1;
                 }
 
-                C3Vector delta = C3Vector(entity->sphere.c.x - CWorldScene::s_activeWorldView.x, entity->sphere.c.y - CWorldScene::s_activeWorldView.y, entity->sphere.c.z - CWorldScene::s_activeWorldView.z);
+                C3Vector delta = entity->sphere.c - CWorldScene::s_activeWorldView;
 
-                if (delta.x * delta.x + delta.z * delta.z + delta.y * delta.y < 1111.1111f) {
+                if (delta.SquaredMag() < 1111.1111f) {
                     animating = 1;
                     nearFlags = MAP_OBJECT_FUNC_NEAR_CAMERA;
                 }
@@ -1787,13 +1751,10 @@ void CWorldScene::Update(C3Vector* camPos, C3Vector* camTarget) {
     CWorldScene::s_activeWorldView = *camPos;
     CWorldScene::camTarget = *camTarget;
 
-    C3Vector dir(camTarget->x - camPos->x, camTarget->y - camPos->y, camTarget->z - camPos->z);
-    float invLen = 1.0f / CMath::sqrt_(C3Vector::Dot(dir, dir));
-    CWorldScene::camVec.x = dir.x * invLen;
-    CWorldScene::camVec.y = dir.y * invLen;
-    CWorldScene::camVec.z = invLen * dir.z;
+    C3Vector dir = *camTarget - *camPos;
+    CWorldScene::camVec = dir / dir.Mag();
     CWorldScene::camPlane.n = CWorldScene::camVec;
-    CWorldScene::camPlane.d = -(camPos->x * CWorldScene::camVec.x + camPos->y * CWorldScene::camVec.y + CWorldScene::camVec.z * camPos->z);
+    CWorldScene::camPlane.d = -C3Vector::Dot(*camPos, CWorldScene::camVec);
 
     CWorldScene::s_lodFarClip = World::farClip - 100.0f;
 
@@ -1805,8 +1766,7 @@ void CWorldScene::Update(C3Vector* camPos, C3Vector* camTarget) {
     float lenSqXY = dirXY.y * dirXY.y + dirXY.x * dirXY.x;
 
     if (lenSqXY > 0.0001f) {
-        float invXY = 1.0f / CMath::sqrt_(lenSqXY);
-        dirXY *= invXY;
+        dirXY /= CMath::sqrt_(lenSqXY);
     } else {
         dirXY.z = 0.0f;
     }
@@ -1827,9 +1787,7 @@ void CWorldScene::Update(C3Vector* camPos, C3Vector* camTarget) {
     GxuXformCalcFrustumCorners(CWorldScene::viewMatrix, CWorldScene::projMatrix, CWorldScene::s_frustumCorners);
 
     for (uint32_t i = 0; i < 8; i++) {
-        CWorldScene::s_frustumCorners[i].x = CWorldScene::s_frustumCorners[i].x + CWorldScene::s_activeWorldView.x;
-        CWorldScene::s_frustumCorners[i].y = CWorldScene::s_frustumCorners[i].y + CWorldScene::s_activeWorldView.y;
-        CWorldScene::s_frustumCorners[i].z = CWorldScene::s_frustumCorners[i].z + CWorldScene::s_activeWorldView.z;
+        CWorldScene::s_frustumCorners[i] += CWorldScene::s_activeWorldView;
     }
 
     CWorldScene::s_clipFrustum.CalcPlanesFromCorners(CWorldScene::s_frustumCorners);
@@ -1870,7 +1828,7 @@ void CWorldScene::Update(C3Vector* camPos, C3Vector* camTarget) {
     }
 
     CWorldScene::camPlane.n = CWorldScene::camVec;
-    CWorldScene::camPlane.d = -(camPos->x * CWorldScene::camVec.x + camPos->y * CWorldScene::camVec.y + CWorldScene::camVec.z * camPos->z);
+    CWorldScene::camPlane.d = -C3Vector::Dot(*camPos, CWorldScene::camVec);
 
     if (lenSqXY > 0.0001f) {
         C44Matrix lookAt;
@@ -2007,7 +1965,7 @@ void CWorldScene::RenderHorizon() {
     GxXformSetViewport(minX, maxX, minY, maxY, s_horizonMinZ, s_horizonMaxZ);
     GxRsPush();
     C44Matrix world;
-    world.Translate(C3Vector(-CWorldScene::s_activeWorldView.x, -CWorldScene::s_activeWorldView.y, -CWorldScene::s_activeWorldView.z));
+    world.Translate(-CWorldScene::s_activeWorldView);
     GxXformPush(GxXform_World, world);
 
     CMapAreaLow* nextArea;
@@ -2373,7 +2331,7 @@ void CWorldScene::RenderOccluders() {
     }
 
     C44Matrix world;
-    world.Translate(C3Vector(-CWorldScene::s_activeWorldView.x, -CWorldScene::s_activeWorldView.y, -CWorldScene::s_activeWorldView.z));
+    world.Translate(-CWorldScene::s_activeWorldView);
     GxXformPush(GxXform_World, world);
 
     CImVector color;
@@ -2484,7 +2442,7 @@ void CWorldScene::RenderDebugFrustum() {
     colors[5].r = 0x00;
     colors[5].a = 0x7F;
 
-    world.Translate(C3Vector(-CWorldScene::s_activeWorldView.x, -CWorldScene::s_activeWorldView.y, -CWorldScene::s_activeWorldView.z));
+    world.Translate(-CWorldScene::s_activeWorldView);
     GxXformPush(GxXform_World, world);
 
     CImVector diffuse;
@@ -2552,11 +2510,11 @@ void CWorldScene::RenderDebugFrustum() {
         const C3Vector& d = corners[s_faces[i][3]];
         const C3Vector& normal = s_debugFrustum.planes[i].n;
 
-        C3Vector center((a.x + b.x + c.x + d.x) * 0.25f, (a.y + b.y + c.y + d.y) * 0.25f, (a.z + b.z + c.z + d.z) * 0.25f);
+        C3Vector center = (a + b + c + d) * 0.25f;
 
         lineVertex[0].p = center;
         *reinterpret_cast<uint32_t*>(&lineVertex[0].c) = 0xFFFFFFFF;
-        lineVertex[1].p = C3Vector(center.x + normal.x * 10.0f, center.y + normal.y * 10.0f, center.z + normal.z * 10.0f);
+        lineVertex[1].p = center + normal * 10.0f;
         *reinterpret_cast<uint32_t*>(&lineVertex[1].c) = 0xFFFFFFFF;
         lineVertex += 2;
     }
@@ -2721,7 +2679,7 @@ void CWorldScene::CullDoodads(CSortEntry* sortEntry, uint16_t fadeLevel) {
         if (visible) {
             CWorldScene::AddDoodadDefModelToModelScene(doodadDef);
             CWorldScene::nDoodadsRendered++;
-        } else if ((doodadDef->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_ALWAYS_ANIMATE) || (doodadDef->sphere.c.x - CWorldScene::s_activeWorldView.x) * (doodadDef->sphere.c.x - CWorldScene::s_activeWorldView.x) + ((doodadDef->sphere.c.y - CWorldScene::s_activeWorldView.y) * (doodadDef->sphere.c.y - CWorldScene::s_activeWorldView.y) + (doodadDef->sphere.c.z - CWorldScene::s_activeWorldView.z) * (doodadDef->sphere.c.z - CWorldScene::s_activeWorldView.z)) < 100.0f) {
+        } else if ((doodadDef->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_ALWAYS_ANIMATE) || (doodadDef->sphere.c - CWorldScene::s_activeWorldView).SquaredMag() < 100.0f) {
             doodadDef->model->SetAnimating(1);
         } else {
             doodadDef->model->SetAnimating(0);
@@ -3080,7 +3038,7 @@ void CWorldScene::CullDoodadsExterior(TSList<CMapBaseObjLink, TSGetExplicitLink<
                 } else {
                     C3Vector delta = doodadDef->sphere.c - CWorldScene::s_activeWorldView;
 
-                    if ((doodadDef->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_ALWAYS_ANIMATE) || delta.x * delta.x + delta.z * delta.z + delta.y * delta.y < 100.0f) {
+                    if ((doodadDef->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_ALWAYS_ANIMATE) || delta.SquaredMag() < 100.0f) {
                         doodadDef->model->SetAnimating(1);
                     } else {
                         doodadDef->model->SetAnimating(0);
@@ -3124,7 +3082,7 @@ void CWorldScene::CullDoodadsInterior(TSList<CMapBaseObjLink, TSGetExplicitLink<
             if (!(doodadDef->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_ALWAYS_ANIMATE)) {
                 C3Vector delta = doodadDef->sphere.c - CWorldScene::s_activeWorldView;
 
-                if (C3Vector::Dot(delta, delta) >= 100.0f) {
+                if (delta.SquaredMag() >= 100.0f) {
                     animate = 0;
                 }
             }
@@ -3624,12 +3582,7 @@ void CWorldScene::Render(const C3Vector& cameraPos, float time) {
     weatherBounds.t = C3Vector(0.0f, 0.0f, 0.0f);
 
     if (World::s_weather && World::s_weather->GetActiveEffectBounds(&weatherBounds)) {
-        weatherBounds.b.x = weatherBounds.b.x + CWorldScene::s_activeWorldView.x;
-        weatherBounds.b.y = weatherBounds.b.y + CWorldScene::s_activeWorldView.y;
-        weatherBounds.b.z = weatherBounds.b.z + CWorldScene::s_activeWorldView.z;
-        weatherBounds.t.x = CWorldScene::s_activeWorldView.x + weatherBounds.t.x;
-        weatherBounds.t.y = CWorldScene::s_activeWorldView.y + weatherBounds.t.y;
-        weatherBounds.t.z = CWorldScene::s_activeWorldView.z + weatherBounds.t.z;
+        weatherBounds += CWorldScene::s_activeWorldView;
     }
 
     GxXformPop(GxXform_World);
@@ -3685,27 +3638,22 @@ void CBarrier::AddAxisAlignedWall(const C2Vector& start, const C2Vector& end, fl
         return;
     }
 
-    float dx = segment.end.x - segment.start.x;
     float height = radius - dist;
-    float dy = segment.end.y - segment.start.y;
-    float dz = segment.end.z - segment.start.z;
-    float halfWidth = height / CMath::sqrt_(dx * dx + dy * dy + dz * dz);
+    float halfWidth = height / segment.Direction().Mag();
 
     float t0 = t - halfWidth;
     ClampInPlace(t0, 0.0f, 1.0f);
-    float x0 = dx * t0 + segment.start.x;
-    float y0 = dy * t0 + segment.start.y;
-    float z0 = t0 * dz + segment.start.z;
+    C3Vector p0 = segment.Point(t0);
 
     float t1 = halfWidth + t;
     ClampInPlace(t1, 0.0f, 1.0f);
-    float z1 = dz * t1 + segment.start.z;
+    C3Vector p1 = segment.Point(t1);
 
     C3Vector quad[4];
-    quad[0] = C3Vector(x0, y0, height + z0);
-    quad[1] = C3Vector(x0, y0, z0 - height);
-    quad[2] = C3Vector(dx * t1 + segment.start.x, dy * t1 + segment.start.y, z1 - height);
-    quad[3] = C3Vector(dx * t1 + segment.start.x, dy * t1 + segment.start.y, height + z1);
+    quad[0] = C3Vector(p0.x, p0.y, height + p0.z);
+    quad[1] = C3Vector(p0.x, p0.y, p0.z - height);
+    quad[2] = C3Vector(p1.x, p1.y, p1.z - height);
+    quad[3] = C3Vector(p1.x, p1.y, height + p1.z);
     this->AddBarrierConvexPoly(quad, 4, radius, nullptr, 0, 0);
 }
 
@@ -3716,13 +3664,8 @@ void CBarrier::AddBarrier(const CAaBox& box, float radius) {
         return;
     }
 
-    CAaBox grown;
-    grown.b.x = box.b.x - 0.05f;
-    grown.b.y = box.b.y - 0.05f;
-    grown.b.z = box.b.z - 0.05f;
-    grown.t.x = box.t.x + 0.05f;
-    grown.t.y = box.t.y + 0.05f;
-    grown.t.z = box.t.z + 0.05f;
+    CAaBox grown = box;
+    grown.Expand(0.05f);
 
     if (NTempest::Distance(grown, this->m_viewerPos) > radius) {
         return;

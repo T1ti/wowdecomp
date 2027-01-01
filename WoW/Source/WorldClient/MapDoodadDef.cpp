@@ -125,10 +125,7 @@ void CMapDoodadDef::UpdateBounds() {
 
     CWorldMath::TransformAABox(this->mat, collisionBox, this->collideExt);
 
-    C3Vector center;
-    center.x = (collisionBox.t.x + collisionBox.b.x) * 0.5f;
-    center.y = (collisionBox.t.y + collisionBox.b.y) * 0.5f;
-    center.z = 0.5f * (collisionBox.t.z + collisionBox.b.z);
+    C3Vector center = collisionBox.Center();
     this->visCenter = center * this->mat;
 
     float size = this->bbox.t.x - this->bbox.b.x;
@@ -168,7 +165,7 @@ void CMapDoodadDef::SelectLights(CM2Lighting* lighting) {
 
         float scale = this->diffuseLightScale;
         C3Vector dir = light->m_dir;
-        lighting->AddDiffuse(C3Vector(light->m_dirColor.x * scale, light->m_dirColor.y * scale, scale * light->m_dirColor.z), dir);
+        lighting->AddDiffuse(light->m_dirColor * scale, dir);
     }
 
     DayNight::DNInfo* dayNight = DayNight::GetInfo();

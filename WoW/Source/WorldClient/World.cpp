@@ -1061,8 +1061,8 @@ void CMap::ObjectUpdate(CMapEntity* baseObj, C44Matrix& mat, CAaBox& box, CAaSph
     STORM_ASSERT(baseObj);
     STORM_ASSERT(baseObj->GetType() & CMapBaseObj::Type_Entity);
 
-    C3Vector position = { mat.d0, mat.d1, mat.d2 };
-    float scale = CMath::sqrt_(mat.a2 * mat.a2 + (mat.a1 * mat.a1 + mat.a0 * mat.a0));
+    C3Vector position = *mat.Row3AsVec3();
+    float scale = mat.Row0AsVec3()->Mag();
     C3Vector vec2 = vec * mat;
     float radius = 0.0f;
     CAaBox bbox(position, position);
@@ -1361,7 +1361,7 @@ void World::PrepareAreaOfInterest(const C3Vector& position) {
     C3Vector corners[8];
     GxuXformCalcFrustumCorners(view, projection, corners);
 
-    float distance = CMath::sqrt_(C3Vector::Dot(corners[7], corners[7]));
+    float distance = corners[7].Mag();
     float farClip = World::farClip;
     float streamDistance;
 
@@ -2243,22 +2243,17 @@ uint32_t World::TriDataToFacetData(void* unused, FacetData* facets, WOWGUID guid
             C3Vector e2 = c - a;
             C3Vector normal = C3Vector::Cross(e1, e2);
             const C44Matrix& m = *batch.matrix;
-            facet->plane.n.x = m.c0 * normal.z + m.b0 * normal.y + m.a0 * normal.x;
-            facet->plane.n.y = m.c1 * normal.z + m.b1 * normal.y + m.a1 * normal.x;
-            facet->plane.n.z = normal.x * m.a2 + (normal.y * m.b2 + normal.z * m.c2);
+            facet->plane.n = TransformDirection(normal, m);
             facet->vertices[0] = a * m;
             facet->vertices[1] = b1 * m;
             facet->vertices[2] = c * m;
-            float lengthSq = C3Vector::Dot(facet->plane.n, facet->plane.n);
+            float lengthSq = facet->plane.n.SquaredMag();
 
             if (lengthSq == 0.0f) {
                 SysMsgPrintf(SYSMSG_ERROR, SYSMSG_FILTER_WORLD, "Found degenerate triangle -- data needs to be fixed\n");
-                facet->plane.n.x = 0.0f;
-                facet->plane.n.y = 0.0f;
-                facet->plane.n.z = 1.0f;
+                facet->plane.n = C3Vector(0.0f, 0.0f, 1.0f);
             } else {
-                float scale = 1.0f / CMath::sqrt_(lengthSq);
-                facet->plane.n *= scale;
+                facet->plane.n /= CMath::sqrt_(lengthSq);
             }
 
             facet->plane.d = -(C3Vector::Dot(facet->vertices[0], facet->plane.n));
@@ -2471,7 +2466,7 @@ CMapEntity* CMap::ObjectCreateStatic(CM2Model* model, const C44Matrix& matrix, M
     color.SetPinned(ambient);
     entity->targetAmbientColor = color;
     entity->m2AmbientColor = color;
-    entity->scale = CMath::sqrt_(matrix.a2 * matrix.a2 + matrix.a1 * matrix.a1 + matrix.a0 * matrix.a0);
+    entity->scale = matrix.Row0AsVec3()->Mag();
     entity->position.x = matrix.d0;
     entity->position.y = matrix.d1;
     entity->staticFlags |= MAP_STATIC_FLAGS::MAP_STATIC_FLAG_ALWAYS_ANIMATE;
@@ -2524,7 +2519,7 @@ CMapEntity* CMap::ObjectCreateStaticEx(CM2Model* model, const C44Matrix& matrix,
     color.SetPinned(ambient);
     entity->targetAmbientColor = color;
     entity->m2AmbientColor = color;
-    entity->scale = CMath::sqrt_(matrix.a2 * matrix.a2 + matrix.a1 * matrix.a1 + matrix.a0 * matrix.a0);
+    entity->scale = matrix.Row0AsVec3()->Mag();
     entity->position.x = matrix.d0;
     entity->position.y = matrix.d1;
     entity->position.z = matrix.d2;
@@ -2946,7 +2941,7 @@ bool World::ObjectTestConvexVolume(CMapEntity* baseObj, const C3Vector& point) {
     planes[5].d = bounds.b.z;
 
     for (uint32_t i = 0; i < 6; i++) {
-        if (planes[i].n.x * point.x + planes[i].n.z * point.z + planes[i].n.y * point.y + planes[i].d > 0.0f) {
+        if (planes[i].DistSigned(point) > 0.0f) {
             return false;
         }
     }

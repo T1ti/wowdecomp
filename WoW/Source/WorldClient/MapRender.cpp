@@ -140,7 +140,7 @@ void CWorldScene::RenderCollisionDebug() {
     GxRsSet(GxRs_PolygonOffset, 1.0f);
 
     C44Matrix matrix;
-    matrix.Translate(C3Vector(-CWorldScene::s_activeWorldView.x, -CWorldScene::s_activeWorldView.y, -CWorldScene::s_activeWorldView.z));
+    matrix.Translate(-CWorldScene::s_activeWorldView);
     GxXformPush(GxXform_World, matrix);
 
     GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);

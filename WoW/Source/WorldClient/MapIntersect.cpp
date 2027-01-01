@@ -587,7 +587,7 @@ bool CMap::VectorIntersect(C3Vector* start, C3Vector* end, uint32_t flags, uint3
     }
 
     C3Vector delta = *end - *start;
-    float length = CMath::sqrt_(delta.x * delta.x + (delta.y * delta.y + delta.z * delta.z));
+    float length = delta.Mag();
     CAaBox box;
     box.b = C3Vector(0.0f, 0.0f, 0.0f);
     box.t = C3Vector(0.0f, 0.0f, 0.0f);
@@ -629,7 +629,7 @@ bool CMap::VectorIntersect(C3Vector* start, C3Vector* end, uint32_t flags, uint3
             float x = localStart.x >= box.b.x ? (box.t.x >= localStart.x ? localStart.x : box.t.x) : box.b.x;
             float y = localStart.y >= box.b.y ? (box.t.y >= localStart.y ? localStart.y : box.t.y) : box.b.y;
             float z = localStart.z >= box.b.z ? (box.t.z >= localStart.z ? localStart.z : box.t.z) : box.b.z;
-            candidate.t = CMath::sqrt_((localStart.x - x) * (localStart.x - x) + (localStart.z - z) * (localStart.z - z) + (localStart.y - y) * (localStart.y - y)) / length;
+            candidate.t = C3Vector::Distance(localStart, C3Vector(x, y, z)) / length;
         }
     }
 
@@ -729,7 +729,7 @@ bool CMap::VectorIntersectSubChunkList(C3Vector* start, C3Vector* end, float* di
 
     C3Vector dir = *end - *start;
     C3Vector origin = *start;
-    float invLength = 1.0f / CMath::sqrt_(C3Vector::Dot(dir, dir));
+    float invLength = 1.0f / dir.Mag();
     dir *= invLength;
     float bestDist = *distance;
 
@@ -761,9 +761,7 @@ bool CMap::VectorIntersectSubChunkList(C3Vector* start, C3Vector* end, float* di
 
             lastChunkCellX = chunkCellX;
             lastChunkCellY = chunkCellY;
-            origin.x = start->x - chunk->topLeftCoords.x;
-            origin.y = start->y - chunk->topLeftCoords.y;
-            origin.z = start->z - chunk->topLeftCoords.z;
+            origin = *start - chunk->topLeftCoords;
 
             if (modelFlags) {
                 CMap::VectorIntersectDoodadDefs(&chunk->doodadDefLinkList, queryFlags);
@@ -939,10 +937,7 @@ bool CMap::Intersect(C3Vector* start, C3Vector* end, C3Vector* hitPoint, float* 
 
     if (hitPoint) {
         float t = *dist;
-        C3Vector point;
-        point.x = (end->x - start->x) * t + start->x;
-        point.y = (end->y - start->y) * t + start->y;
-        point.z = (end->z - start->z) * t + start->z;
+        C3Vector point = (*end - *start) * t + *start;
         *hitPoint = point;
     }
 

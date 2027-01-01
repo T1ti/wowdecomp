@@ -260,10 +260,10 @@ CMapObjGroup* CMapObj::AttenTransVerts(CMapObjGroup* group) {
                 float side = portal.plane.DistSigned(vert);
 
                 if (side > 0.001f) {
-                    C3Vector end(vert.x - portal.plane.n.x, vert.y - portal.plane.n.y, vert.z - portal.plane.n.z);
+                    C3Vector end = vert - portal.plane.n;
                     NTempest::Intersect(C3Ray::FromStartEnd(vert, end, false), portal.plane, nullptr, &onPlane, 0.01f);
                 } else if (side < -0.001f) {
-                    C3Vector end(portal.plane.n.x + vert.x, portal.plane.n.y + vert.y, portal.plane.n.z + vert.z);
+                    C3Vector end = portal.plane.n + vert;
                     NTempest::Intersect(C3Ray::FromStartEnd(vert, end, false), portal.plane, nullptr, &onPlane, 0.01f);
                 }
 

@@ -242,22 +242,7 @@ bool CMap::GetTriSubchunk(CMapChunk* chunk, const CiRect* rect, const CAaBox* bo
                             matrix = nullptr;
                         }
 
-                        matrix->a0 = 1.0f;
-                        matrix->a1 = 0.0f;
-                        matrix->a2 = 0.0f;
-                        matrix->a3 = 0.0f;
-                        matrix->b0 = 0.0f;
-                        matrix->b1 = 1.0f;
-                        matrix->b2 = 0.0f;
-                        matrix->b3 = 0.0f;
-                        matrix->c0 = 0.0f;
-                        matrix->c1 = 0.0f;
-                        matrix->c2 = 1.0f;
-                        matrix->c3 = 0.0f;
-                        matrix->d0 = chunk->topLeftCoords.x;
-                        matrix->d1 = chunk->topLeftCoords.y;
-                        matrix->d2 = chunk->topLeftCoords.z;
-                        matrix->d3 = 1.0f;
+                        *matrix = C44Matrix(C3Vector(1.0f, 0.0f, 0.0f), C3Vector(0.0f, 1.0f, 0.0f), C3Vector(0.0f, 0.0f, 1.0f), chunk->topLeftCoords);
                         batch->matrix = matrix;
                         batch->vertices = CMapChunk::vertexList;
                         batch->heights = chunk->height;
@@ -311,12 +296,8 @@ bool CMap::GetTrisChunk(int32_t chunkX, int32_t chunkY, const CiRect& cellRect, 
     }
 
     CAaBox localBox = box;
-    localBox.b.x = localBox.b.x - chunk->topLeftCoords.x;
-    localBox.b.y = localBox.b.y - chunk->topLeftCoords.y;
-    localBox.b.z = localBox.b.z - chunk->topLeftCoords.z;
-    localBox.t.x = localBox.t.x - chunk->topLeftCoords.x;
-    localBox.t.y = localBox.t.y - chunk->topLeftCoords.y;
-    localBox.t.z = localBox.t.z - chunk->topLeftCoords.z;
+    localBox.b -= chunk->topLeftCoords;
+    localBox.t -= chunk->topLeftCoords;
     bool result = false;
     static CiRect s_chunkRect(0, 0, 7, 7);
     CiRect rect;

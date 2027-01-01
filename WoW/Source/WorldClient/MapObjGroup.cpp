@@ -333,9 +333,9 @@ BspQuery_Segment::BspQuery_Segment(SMOPoly* faces, C3Vector* vertexList, uint16_
     this->faceIgnoreFlags = faceIgnoreFlags | SMOPoly::F_COLLIDE_HIT;
     this->unused_0054 = CMap::s_useSSE;
     this->ray.origin = seg.start;
-    this->ray.dir = C3Vector(seg.end.x - seg.start.x, seg.end.y - seg.start.y, seg.end.z - seg.start.z);
+    this->ray.dir = seg.Direction();
 
-    float length = CMath::sqrt_(C3Vector::Dot(this->ray.dir, this->ray.dir));
+    float length = this->ray.dir.Mag();
     this->maxT = *hitT * length;
     this->seg = seg;
     this->origHitT = *hitT;
@@ -1559,7 +1559,7 @@ bool CMapObjGroup::VectorIntersectLiquidTiles(const C3Segment& seg, float* t, ui
 
     C3Ray ray;
     ray.origin = seg.start;
-    ray.dir = (seg.end - seg.start) * invLength;
+    ray.dir = seg.Direction() * invLength;
 
     C3Vector* verts = this->liquidVertArray->m_verts.m_data;
     uint32_t tris[2][3];
@@ -1663,10 +1663,7 @@ bool CMapObjGroup::VectorIntersectLiquid(const C3Segment& seg, float* t, uint32_
 
     C3Vector startPoint = seg.start;
     C3Vector endPoint = seg.end;
-    C3Vector dir;
-    dir.x = endPoint.x - startPoint.x;
-    dir.y = endPoint.y - startPoint.y;
-    dir.z = endPoint.z - startPoint.z;
+    C3Vector dir = endPoint - startPoint;
 
     dir.SafeNormalize();
 
@@ -1684,9 +1681,7 @@ bool CMapObjGroup::VectorIntersectLiquid(const C3Segment& seg, float* t, uint32_
     if (!box.ContainsPoint(endPoint)) {
         C3Ray ray;
         ray.origin = endPoint;
-        dir.x = -dir.x;
-        dir.y = -dir.y;
-        dir.z = -dir.z;
+        dir = -dir;
         ray.dir = dir;
         float rayT = 1.0f;
 
@@ -1715,7 +1710,7 @@ bool CMapObjGroup::VectorIntersectLiquid(const C3Segment& seg, float* t, uint32_
 
     STORM_ASSERT(liquidTiles.x<256 && liquidTiles.y<256);
 
-    if (deltaY < FEQUAL_EPSILON) {
+    if (CMath::fequal_(deltaY, 0.0f)) {
         this->VectorIntersectLiquidSX(startPoint, endPoint, tileCount, tiles, sizeof(tiles));
     } else if (CMath::fequal_(deltaX, 0.0f)) {
         this->VectorIntersectLiquidSY(startPoint, endPoint, tileCount, tiles, sizeof(tiles));
@@ -1879,10 +1874,7 @@ bool CMapObjGroup::GetLiquidTris(const CFrustum& frustum, uint32_t flags, World:
         return false;
     }
 
-    C3Vector offset;
-    offset.x = -this->liquidCorner.x;
-    offset.y = -this->liquidCorner.y;
-    offset.z = -this->liquidCorner.z;
+    C3Vector offset = -this->liquidCorner;
 
     CWFrustum localFrustum;
     static_cast<CFrustum&>(localFrustum) = frustum;

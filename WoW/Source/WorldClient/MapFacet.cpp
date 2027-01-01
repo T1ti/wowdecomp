@@ -461,7 +461,7 @@ bool CMap::GetChunkFacets(int32_t chunkX, int32_t chunkY, CiRect* subRect, CFrus
     }
 
     CWFrustum localFrustum(*frustum);
-    localFrustum.Translate(C3Vector(-chunk->topLeftCoords.x, -chunk->topLeftCoords.y, -chunk->topLeftCoords.z));
+    localFrustum.Translate(-chunk->topLeftCoords);
 
     if (flags & WORLD_QUERY_TERRAIN) {
         chunk->Intersect(&rect, &localFrustum, &facetData->facets);
@@ -506,17 +506,14 @@ bool CMap::GetMapObjFacets(CAaBox* queryBox, CAaBox* box, World::FacetData* face
     CAaBox localBox;
     localBox.b = C3Vector(0.0f, 0.0f, 0.0f);
     localBox.t = C3Vector(0.0f, 0.0f, 0.0f);
-    C3Vector center;
-    center.x = (box->t.x + box->b.x) * 0.5f;
-    center.y = (box->t.y + box->b.y) * 0.5f;
-    center.z = 0.5f * (box->t.z + box->b.z);
+    C3Vector center = box->Center();
     CAaBox centered;
     centered.b = box->b - center;
     centered.t = box->t - center;
 
     for (CDestructibleProxy* proxy = CMap::destructibleProxies.Head(); proxy; proxy = CMap::destructibleProxies.Next(proxy)) {
         C3Vector extent = box->Diagonal();
-        float radius = CMath::sqrt_(extent.x * extent.x + (extent.y * extent.y + extent.z * extent.z)) + proxy->m_sphere.r;
+        float radius = extent.Mag() + proxy->m_sphere.r;
         C3Vector delta = proxy->m_sphere.c - center;
 
         if (delta.SquaredMag() < radius * radius) {

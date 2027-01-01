@@ -343,18 +343,14 @@ void CMapStaticEntity::SelectLights(CM2Lighting* lighting) {
         if (this->flags & MAPOBJ_FLAG_EXTERIOR) {
             CM2Light* light = &CMap::s_mapLight->light;
 
-            diffuse.x = light->m_dirColor.x * this->diffuseLightScale;
-            diffuse.y = light->m_dirColor.y * this->diffuseLightScale;
-            diffuse.z = light->m_dirColor.z * this->diffuseLightScale;
+            diffuse = light->m_dirColor * this->diffuseLightScale;
 
             dir = light->m_dir;
 
             ambient = C3Vector(this->m2AmbientColor);
         } else {
             diffuse = C3Vector(this->m2DiffuseColor);
-            diffuse.x *= this->diffuseLightScale;
-            diffuse.y *= this->diffuseLightScale;
-            diffuse.z *= this->diffuseLightScale;
+            diffuse *= this->diffuseLightScale;
 
             ambient = C3Vector(this->m2AmbientColor);
 
@@ -364,18 +360,14 @@ void CMapStaticEntity::SelectLights(CM2Lighting* lighting) {
                 DayNight::DNInfo* dayNight = DayNight::GetInfo();
                 float blend = this->m2DiffuseColor.a / 255.0f;
 
-                dir.x += (dayNight->light1.dir.x - dir.x) * blend;
-                dir.y += (dayNight->light1.dir.y - dir.y) * blend;
-                dir.z += (dayNight->light1.dir.z - dir.z) * blend;
+                dir += (dayNight->light1.dir - dir) * blend;
 
                 dir.Normalize();
             }
         }
 
         if ((this->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_USE_CHARACTER_AMBIENT) != 0) {
-            ambient.x *= CMapStaticEntity::s_characterAmbient;
-            ambient.y *= CMapStaticEntity::s_characterAmbient;
-            ambient.z *= CMapStaticEntity::s_characterAmbient;
+            ambient *= CMapStaticEntity::s_characterAmbient;
 
             if (ambient.x >= 1.0f) {
                 ambient.x = 1.0f;

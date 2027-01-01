@@ -546,15 +546,10 @@ void CMap::UpdateDoodadDefBounds(CMapDoodadDef* doodadDef) {
             doodadDef->flags = static_cast<MapObjFlag>(doodadDef->flags | MAPOBJ_FLAG_PREPARED);
         } else {
             doodadDef->bbox = doodadDef->model->m_shared->m_boundingBox;
-            doodadDef->bbox.b.x = doodadDef->position.x + doodadDef->bbox.b.x;
-            doodadDef->bbox.b.y = doodadDef->bbox.b.y + doodadDef->position.y;
-            doodadDef->bbox.b.z = doodadDef->position.z + doodadDef->bbox.b.z;
-            doodadDef->bbox.t.x = doodadDef->position.x + doodadDef->bbox.t.x;
-            doodadDef->bbox.t.y = doodadDef->bbox.t.y + doodadDef->position.y;
-            doodadDef->bbox.t.z = doodadDef->position.z + doodadDef->bbox.t.z;
+            doodadDef->bbox += doodadDef->position;
             doodadDef->sphere.c = doodadDef->position;
             C3Vector delta = doodadDef->bbox.t - doodadDef->bbox.b;
-            doodadDef->sphere.r = CMath::sqrt_(C3Vector::Dot(delta, delta));
+            doodadDef->sphere.r = delta.Mag();
         }
 
         CM2Model* current = doodadDef->model;
@@ -575,10 +570,8 @@ void CMap::UpdateDoodadDefBounds(CMapDoodadDef* doodadDef) {
 void CMap::UpdateDoodadDefTransform(CMapDoodadDef* doodadDef, const C44Matrix& matrix) {
     STORM_ASSERT(doodadDef);
 
-    doodadDef->position.x = matrix.d0;
-    doodadDef->position.y = matrix.d1;
-    doodadDef->position.z = matrix.d2;
-    doodadDef->scale = CMath::sqrt_(matrix.a2 * matrix.a2 + matrix.a1 * matrix.a1 + matrix.a0 * matrix.a0);
+    doodadDef->position = *matrix.Row3AsVec3();
+    doodadDef->scale = matrix.Row0AsVec3()->Mag();
     doodadDef->mat = matrix;
     CMap::UpdateDoodadDefBounds(doodadDef);
 }
@@ -591,9 +584,7 @@ void CMap::UpdateDoodadDef(CMapDoodadDef* doodadDef, const C3Vector* position, f
     doodadDef->position = *position;
     doodadDef->scale = 1.0f;
     doodadDef->mat = C44Matrix();
-    doodadDef->mat.d0 = position->x;
-    doodadDef->mat.d1 = position->y;
-    doodadDef->mat.d2 = position->z;
+    *doodadDef->mat.Row3AsVec3() = *position;
     doodadDef->mat.RotateAroundZ(facing);
     CMap::UpdateDoodadDefBounds(doodadDef);
 }
@@ -977,9 +968,7 @@ void CMapObjDef::UpdatePos(CMapObjDef* mapObjDef, const C3Vector* position, floa
 
     mapObjDef->position = *position;
     mapObjDef->mat = C44Matrix();
-    mapObjDef->mat.d0 = position->x;
-    mapObjDef->mat.d1 = position->y;
-    mapObjDef->mat.d2 = position->z;
+    *mapObjDef->mat.Row3AsVec3() = *position;
     mapObjDef->mat.RotateAroundZ(facing);
     mapObjDef->mat.RotateAroundY(pitch);
     mapObjDef->mat.RotateAroundX(roll);

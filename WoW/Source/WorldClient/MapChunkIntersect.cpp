@@ -143,7 +143,7 @@ void CMapChunk::Intersect(CiRect* rect, CAaBox* box, TSGrowableArray<CFacet>* fa
                     C3Vector e1 = facet->vertices[1] - facet->vertices[0];
                     C3Vector e2 = facet->vertices[2] - facet->vertices[0];
                     facet->plane.n = C3Vector::Cross(e1, e2);
-                    facet->plane.n *= 1.0f / facet->plane.n.Mag();
+                    facet->plane.n /= facet->plane.n.Mag();
                     facet->plane.d = -C3Vector::Dot(facet->plane.n, facet->vertices[0]);
                 } else {
                     facet->plane.From3Pos(facet->vertices[0], facet->vertices[1], facet->vertices[2]);
@@ -210,7 +210,7 @@ void CMapChunk::Intersect(CiRect* rect, const CFrustum* frustum, TSGrowableArray
                     C3Vector e1 = facet->vertices[1] - facet->vertices[0];
                     C3Vector e2 = facet->vertices[2] - facet->vertices[0];
                     facet->plane.n = C3Vector::Cross(e1, e2);
-                    facet->plane.n *= 1.0f / facet->plane.n.Mag();
+                    facet->plane.n /= facet->plane.n.Mag();
                     facet->plane.d = -C3Vector::Dot(facet->plane.n, facet->vertices[0]);
                 } else {
                     facet->plane.From3Pos(facet->vertices[0], facet->vertices[1], facet->vertices[2]);

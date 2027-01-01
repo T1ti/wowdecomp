@@ -202,19 +202,15 @@ void CMapObj::SetupMapObjDefCull(C44Matrix& mat, C44Matrix& invMat, C3Vector& wo
     s_camPosLocal = worldPos * invMat;
     s_camTargetLocal = camTarget * invMat;
 
-    C3Vector dir;
-    dir.x = s_camTargetLocal.x - s_camPosLocal.x;
-    dir.y = s_camTargetLocal.y - s_camPosLocal.y;
-    dir.z = s_camTargetLocal.z - s_camPosLocal.z;
-    float lengthSq = C3Vector::Dot(dir, dir);
+    C3Vector dir = s_camTargetLocal - s_camPosLocal;
+    float lengthSq = dir.SquaredMag();
 
     if (lengthSq > 0.0001f) {
-        float scale = 1.0f / CMath::sqrt_(lengthSq);
-        dir *= scale;
+        dir /= CMath::sqrt_(lengthSq);
     }
 
     s_camPlaneLocal.n = dir;
-    s_camPlaneLocal.d = -(s_camPosLocal.x * dir.x + s_camPosLocal.y * dir.y + s_camPosLocal.z * dir.z);
+    s_camPlaneLocal.d = -C3Vector::Dot(s_camPosLocal, dir);
 
     GxXformViewProj(s_viewProj);
 
@@ -284,7 +280,7 @@ void __stdcall CWorldScene::ClipVerts(C3Vector* verts, uint32_t count, C3Vector*
         C4Plane& clip = CWorldScene::s_clipFrustum.planes[plane];
 
         for (uint32_t i = 0; i < inCount; i++) {
-            float dist = in[i].x * clip.n.x + in[i].z * clip.n.z + in[i].y * clip.n.y + clip.d;
+            float dist = clip.DistSigned(in[i]);
             s_dists[i] = dist;
 
             if (dist > 0.0001f) {
@@ -319,9 +315,7 @@ void __stdcall CWorldScene::ClipVerts(C3Vector* verts, uint32_t count, C3Vector*
             if (s_sides[i + 1] && s_sides[i + 1] != s_sides[i]) {
                 C3Vector& next = in[(i + 1) % inCount];
                 float t = s_dists[i] / (s_dists[i] - s_dists[i + 1]);
-                out[outCount2].x = (next.x - in[i].x) * t + in[i].x;
-                out[outCount2].y = (next.y - in[i].y) * t + in[i].y;
-                out[outCount2].z = t * (next.z - in[i].z) + in[i].z;
+                out[outCount2] = (next - in[i]) * t + in[i];
                 outCount2++;
             }
         }
@@ -362,12 +356,8 @@ void __stdcall CMapObj::RenderGroupCollidableFaces(CMapObjGroup* mapObjGroup) {
     CGxVertexPN* vertices = reinterpret_cast<CGxVertexPN*>(GxBufLock(vertexBuf));
 
     for (uint32_t i = 0; i < static_cast<uint32_t>(mapObjGroup->vertexListCount); i++) {
-        vertices->p.x = mapObjGroup->vertexList[i].x;
-        vertices->p.y = mapObjGroup->vertexList[i].y;
-        vertices->p.z = mapObjGroup->vertexList[i].z;
-        vertices->n.x = mapObjGroup->normalList[i].x;
-        vertices->n.y = mapObjGroup->normalList[i].y;
-        vertices->n.z = mapObjGroup->normalList[i].z;
+        vertices->p = mapObjGroup->vertexList[i];
+        vertices->n = mapObjGroup->normalList[i];
         vertices++;
     }
 
@@ -536,10 +526,7 @@ static void __stdcall WriteLiquidVertex(CMapObjGroup* group, const C44Matrix& ma
             rotation.d2 = 0.0f;
             rotation.d3 = 1.0f;
 
-            C3Vector local;
-            local.x = vertex.x - group->liquidCorner.x;
-            local.y = vertex.y - group->liquidCorner.y;
-            local.z = vertex.z - group->liquidCorner.z;
+            C3Vector local = vertex - group->liquidCorner;
 
             C2Vector uv(local * rotation);
             (*texCoord0)->x = uv.x * OO_COORD_TO_SUBCHUNK;
@@ -979,10 +966,10 @@ void CMapObj::AddExteriorPortalView(SMOPortal* portal, SMOPortalRef* ref, SPorta
     flags |= SPortalExt::F_EXTERIOR_VIEW_HANDLED;
     ext->flags = flags;
 
-    C3Vector offset(portal->plane.n.x * 0.01f, portal->plane.n.y * 0.01f, 0.01f * portal->plane.n.z);
+    C3Vector offset = portal->plane.n * 0.01f;
 
     if (ref->side > 0) {
-        offset = C3Vector(-offset.x, -offset.y, -offset.z);
+        offset = -offset;
     }
 
     C3Vector* clipped = nullptr;
@@ -1065,10 +1052,10 @@ void CMapObj::AddInteriorPortalView(SMOPortal* portal, SMOPortalRef* ref, SPorta
         return;
     }
 
-    C3Vector offset(portal->plane.n.x * 0.01f, portal->plane.n.y * 0.01f, 0.01f * portal->plane.n.z);
+    C3Vector offset = portal->plane.n * 0.01f;
 
     if (ref->side > 0) {
-        offset = C3Vector(-offset.x, -offset.y, -offset.z);
+        offset = -offset;
     }
 
     C3Vector* clipped = nullptr;
@@ -1434,12 +1421,8 @@ void CMapObj::RenderGroupCollisionFaces(CMapObjGroup* group, uint32_t index) {
     CGxVertexPN* vertices = reinterpret_cast<CGxVertexPN*>(GxBufLock(vertexBuf));
 
     for (uint32_t i = 0; i < static_cast<uint32_t>(group->vertexListCount); i++) {
-        vertices->p.x = group->vertexList[i].x;
-        vertices->p.y = group->vertexList[i].y;
-        vertices->p.z = group->vertexList[i].z;
-        vertices->n.x = group->normalList[i].x;
-        vertices->n.y = group->normalList[i].y;
-        vertices->n.z = group->normalList[i].z;
+        vertices->p = group->vertexList[i];
+        vertices->n = group->normalList[i];
         vertices++;
     }
 
@@ -1511,12 +1494,8 @@ void CMapObj::RenderGroupDetailFaces(CMapObjGroup* group, uint32_t index) {
     CGxVertexPN* vertices = reinterpret_cast<CGxVertexPN*>(GxBufLock(vertexBuf));
 
     for (uint32_t i = 0; i < static_cast<uint32_t>(group->vertexListCount); i++) {
-        vertices->p.x = group->vertexList[i].x;
-        vertices->p.y = group->vertexList[i].y;
-        vertices->p.z = group->vertexList[i].z;
-        vertices->n.x = group->normalList[i].x;
-        vertices->n.y = group->normalList[i].y;
-        vertices->n.z = group->normalList[i].z;
+        vertices->p = group->vertexList[i];
+        vertices->n = group->normalList[i];
         vertices++;
     }
 
@@ -1588,12 +1567,8 @@ void CMapObj::RenderGroupRenderFaces(CMapObjGroup* group, uint32_t index) {
     CGxVertexPN* vertices = reinterpret_cast<CGxVertexPN*>(GxBufLock(vertexBuf));
 
     for (uint32_t i = 0; i < static_cast<uint32_t>(group->vertexListCount); i++) {
-        vertices->p.x = group->vertexList[i].x;
-        vertices->p.y = group->vertexList[i].y;
-        vertices->p.z = group->vertexList[i].z;
-        vertices->n.x = group->normalList[i].x;
-        vertices->n.y = group->normalList[i].y;
-        vertices->n.z = group->normalList[i].z;
+        vertices->p = group->vertexList[i];
+        vertices->n = group->normalList[i];
         vertices++;
     }
 
@@ -1667,12 +1642,8 @@ void CMapObj::RenderGroupTransFaces(CMapObjGroup* group, uint32_t index) {
     color.a = 0xFF;
 
     for (uint32_t i = 0; i < static_cast<uint32_t>(group->vertexListCount); i++) {
-        vertices->m_position.x = group->vertexList[i].x;
-        vertices->m_position.y = group->vertexList[i].y;
-        vertices->m_position.z = group->vertexList[i].z;
-        vertices->m_normal.x = group->normalList[i].x;
-        vertices->m_normal.y = group->normalList[i].y;
-        vertices->m_normal.z = group->normalList[i].z;
+        vertices->m_position = group->vertexList[i];
+        vertices->m_normal = group->normalList[i];
         color.b = group->cvertexList[i].a; // Visualize source vertex alpha as opaque grayscale.
         color.g = color.b;
         color.r = color.b;
@@ -1789,7 +1760,7 @@ void __stdcall CMapObj::RenderNormals(CMapObjGroup* group) {
             const C3Vector& normal = group->normalList[start + i];
             vertices[0].p = vertex;
             vertices[0].c = color;
-            vertices[1].p = C3Vector(normal.x * 0.75f + vertex.x, normal.y * 0.75f + vertex.y, normal.z * 0.75f + vertex.z);
+            vertices[1].p = normal * 0.75f + vertex;
             vertices[1].c = color;
             indices[0] = 2 * i;
             indices[1] = 2 * i + 1;
