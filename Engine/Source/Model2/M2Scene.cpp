@@ -34,7 +34,11 @@
 const uint32_t s_localLighting[M2BLEND_COUNT] = { 1, 1, 1, 1, 1, 0, 0 };
 
 // STATIC: 0x00A453B0
-const uint32_t s_blendModes[3][M2BLEND_COUNT] = { { 0, 1, 2, 10, 3, 4, 5 }, { 2, 2, 2, 10, 3, 4, 5 }, { 2, 2, 2, 10, 3, 4, 5 } };
+const uint32_t s_blendModes[3][M2BLEND_COUNT] = {
+    { GxBlend_Opaque, GxBlend_AlphaKey, GxBlend_Alpha, GxBlend_NoAlphaAdd, GxBlend_Add, GxBlend_Mod, GxBlend_Mod2x },
+    { GxBlend_Alpha, GxBlend_Alpha, GxBlend_Alpha, GxBlend_NoAlphaAdd, GxBlend_Add, GxBlend_Mod, GxBlend_Mod2x },
+    { GxBlend_Alpha, GxBlend_Alpha, GxBlend_Alpha, GxBlend_NoAlphaAdd, GxBlend_Add, GxBlend_Mod, GxBlend_Mod2x },
+};
 
 // STATIC: 0x00AF5898
 uint32_t CM2Scene::s_optFlags = 0xFFFFFFFF;
@@ -1608,7 +1612,7 @@ void CM2Scene::SortAdditiveParticleElements(uint32_t pass) {
         }
 
         uint32_t gxBlend = s_blendModes[1][blend];
-        int32_t additive = gxBlend == 3 || gxBlend == 10;
+        int32_t additive = gxBlend == GxBlend_Add || gxBlend == GxBlend_NoAlphaAdd;
 
         if (!additive || !prevAdditive) {
             group++;
@@ -1691,11 +1695,11 @@ M2Element* CM2Scene::AddParticleElement(CParticleEmitter2* emitter, CM2Model* mo
 
     int32_t blend = emitter->m_particle.material.blendMode;
 
-    if (blend == 10 || blend == 3) {
+    if (blend == GxBlend_NoAlphaAdd || blend == GxBlend_Add) {
         additiveCount++;
     }
 
-    if (blend > 1 || alpha < 0.99999f) {
+    if (blend > GxBlend_AlphaKey || alpha < 0.99999f) {
         TSGrowableArray<uint32_t>* list = (!split || (emitter->m_flags & CParticleEmitter2::RUNTIME_FLAGS::PROJECT)) ? &this->m_passElements[2] : &this->m_passElements[1];
         list->New(index);
     } else {
@@ -2537,7 +2541,7 @@ void CM2SceneRender::SetupMaterial() {
             blend = s_blendModes[this->m_pass][this->m_curMaterial->m_blendMode];
         }
 
-        GxRsSet(GxRs_ColorWrite, (this->m_curElement->m_flags & M2Element::FLAGS::DEPTH_ONLY) ? 0 : 15);
+        GxRsSet(GxRs_ColorWrite, (this->m_curElement->m_flags & M2Element::FLAGS::DEPTH_ONLY) ? GxColorWrite_None : GxColorWrite_All);
         GxRsSet(GxRs_BlendingMode, blend);
 
         float alphaRef;

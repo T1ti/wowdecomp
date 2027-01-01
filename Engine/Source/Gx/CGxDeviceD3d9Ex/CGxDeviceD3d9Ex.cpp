@@ -1256,17 +1256,17 @@ void CGxDeviceD3d9Ex::DsSet(EDeviceState state, uint32_t value) {
             break;
 
         case Ds_ColorWriteEnable: {
-            uint32_t d3dValue = (value & 0x1) != 0;
+            uint32_t d3dValue = (value & GxColorWrite_Red) != 0;
 
-            if (value & 0x4) {
+            if (value & GxColorWrite_Green) {
                 d3dValue |= D3DCOLORWRITEENABLE_GREEN;
             }
 
-            if (value & 0x2) {
+            if (value & GxColorWrite_Blue) {
                 d3dValue |= D3DCOLORWRITEENABLE_BLUE;
             }
 
-            if (value & 0x8) {
+            if (value & GxColorWrite_Alpha) {
                 d3dValue |= D3DCOLORWRITEENABLE_ALPHA;
             }
 
@@ -2089,7 +2089,7 @@ void CGxDeviceD3d9Ex::IXformSetTex(uint32_t tmu) {
     CGxMatrixStack& xform = this->m_xforms[tmu];
 
     switch (g_theGxDevicePtr->m_appRenderStates[GxRs_TextureShader0 + tmu].mValue.m_data.i[0]) {
-        case 0:
+        case GxTS_PassThru:
             if (texGen.m_flags[texGen.m_level] & CGxMatrixStack::F_Identity) {
                 this->m_d3dDevice->SetTransform(state, reinterpret_cast<const D3DMATRIX*>(&texGen.m_mtx[texGen.m_level]));
             } else {
@@ -2099,7 +2099,7 @@ void CGxDeviceD3d9Ex::IXformSetTex(uint32_t tmu) {
 
             break;
 
-        case 1: {
+        case GxTS_Affine: {
             C44Matrix product = texGen.m_mtx[texGen.m_level] * xform.m_mtx[xform.m_level];
             C44Matrix matrix = product;
 
@@ -2115,7 +2115,7 @@ void CGxDeviceD3d9Ex::IXformSetTex(uint32_t tmu) {
             break;
         }
 
-        case 2: {
+        case GxTS_Proj: {
             C44Matrix matrix = texGen.m_mtx[texGen.m_level] * xform.m_mtx[xform.m_level];
             this->m_d3dDevice->SetTransform(state, reinterpret_cast<const D3DMATRIX*>(&matrix));
             flags = D3DTTFF_COUNT3 | D3DTTFF_PROJECTED;

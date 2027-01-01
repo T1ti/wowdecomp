@@ -159,7 +159,7 @@ static int32_t OnPaint(const void* data, void* param) {
         SRgnCreate(&rgn, 0);
 
         RECTF screen = { 0.0f, 0.0f, 1.0f, 1.0f };
-        SRgnCombineRectf(rgn, &screen, nullptr, 2);
+        SRgnCombineRectf(rgn, &screen, nullptr, SRGN_OR);
 
         for (CILayer* layer = s_zorderlist.Tail(); layer; layer = s_zorderlist.Prev(layer)) {
             SRgnGetBoundingRectf(rgn, &layer->visible);
@@ -170,7 +170,7 @@ static int32_t OnPaint(const void* data, void* param) {
             layer->visible.top = layer->rect.top <= layer->visible.top ? layer->rect.top : layer->visible.top;
 
             if (!(layer->flags & SCRN_LAYER_TRANSPARENT)) {
-                SRgnCombineRectf(rgn, &layer->rect, nullptr, 4);
+                SRgnCombineRectf(rgn, &layer->rect, nullptr, SRGN_DIFF);
             }
         }
 

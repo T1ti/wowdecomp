@@ -373,7 +373,7 @@ void CShaderEffect::SetTexMtx_Identity(uint32_t stage) {
         return;
     }
 
-    GxRsSet(static_cast<EGxRenderState>(GxRs_TextureShader0 + stage), 0);
+    GxRsSet(static_cast<EGxRenderState>(GxRs_TextureShader0 + stage), GxTS_PassThru);
     GxXformIdentity(static_cast<EGxXform>(stage));
     GxRsSet(static_cast<EGxRenderState>(GxRs_TexGen0 + stage), GxTexGen_Disabled);
 }
@@ -387,7 +387,7 @@ void CShaderEffect::SetTexMtx_SphereMap(uint32_t stage) {
         return;
     }
 
-    GxRsSet(static_cast<EGxRenderState>(GxRs_TextureShader0 + stage), 0);
+    GxRsSet(static_cast<EGxRenderState>(GxRs_TextureShader0 + stage), GxTS_PassThru);
     GxXformIdentity(static_cast<EGxXform>(stage));
     GxRsSet(static_cast<EGxRenderState>(GxRs_TexGen0 + stage), GxTexGen_SphereMap);
 }

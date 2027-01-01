@@ -190,7 +190,7 @@ CSimpleEditBox::CSimpleEditBox(CSimpleFrame* parent) : CSimpleFrame(parent) {
 
     this->SetMultiLine(0);
 
-    for (uint32_t i = 0; i < 3; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(this->m_highlight); i++) {
         data = CSimpleTexture::Allocate(sizeof(CSimpleTexture));
         this->m_highlight[i] = data ? new (data) CSimpleTexture(this, DRAWLAYER_ARTWORK, 0) : nullptr;
     }
@@ -201,7 +201,7 @@ CSimpleEditBox::CSimpleEditBox(CSimpleFrame* parent) : CSimpleFrame(parent) {
     highlightColor.r = 0x60;
     highlightColor.a = 0xFF;
 
-    for (uint32_t i = 0; i < 3; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(this->m_highlight); i++) {
         this->m_highlight[i]->SetTexture(highlightColor);
     }
 
@@ -937,7 +937,7 @@ void CSimpleEditBox::UpdateSizes() {
 
     float fontHeight = this->m_string->GetFontHeight(true);
 
-    for (uint32_t i = 0; i < 3; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(this->m_highlight); i++) {
         this->m_highlight[i]->MarkFramePointsUnused();
 
         if (i == 1) {
@@ -1588,7 +1588,7 @@ int32_t CSimpleEditBox::ConvertCoordinateToIndex(float x, float y, int32_t& posi
         return 1;
     }
 
-    if (justify <= 2) {
+    if (justify <= TEXTBLOCK_JUSTIFY_CENTER) {
         int32_t count = this->m_string->GetNumCharsWithinWidth(&text[this->m_visibleLines.m_data[line]], this->m_visibleLines.m_data[line + 1] - this->m_visibleLines.m_data[line], offset / this->m_string->m_layoutScale);
 
         if (text == this->m_text) {
@@ -1599,7 +1599,7 @@ int32_t CSimpleEditBox::ConvertCoordinateToIndex(float x, float y, int32_t& posi
         return 1;
     }
 
-    if (justify != 4) {
+    if (justify != TEXTBLOCK_JUSTIFY_RIGHT) {
         return 1;
     }
 
@@ -2817,7 +2817,7 @@ void CSimpleEditBox::LoadXML(XMLNode* node, CStatus* status) {
             CImVector color;
 
             if (LoadXML_Color(child, color, status)) {
-                for (uint32_t i = 0; i < 3; i++) {
+                for (uint32_t i = 0; i < ARRSIZE(this->m_highlight); i++) {
                     this->m_highlight[i]->SetTexture(color);
                 }
             }

@@ -2960,7 +2960,7 @@ int32_t SE2::CreateWaveData(FMOD::System* pSystem, const char* filename, FMOD_MO
             s_cacheHitsLoading++;
         }
     } else {
-        if (!SFile::OpenEx(nullptr, filename, 1, &pNewSESound->m_file)) {
+        if (!SFile::OpenEx(nullptr, filename, SFILE_ACCESS_DISK, &pNewSESound->m_file)) {
             SE2::Log_Write(__LINE__, __FILE__, FMOD_ERR_FILE_NOTFOUND, filename);
             s_soundListCritSect.Enter();
             pNewSESound->m_deleteDelay = 0;

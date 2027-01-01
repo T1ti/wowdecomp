@@ -109,10 +109,10 @@ static float GetAverageFrameRate() {
     float total = 0.0f;
     uint32_t index = s_frameTimeIndex;
 
-    for (int32_t i = 0; i < 30; i++) {
+    for (int32_t i = 0; i < ARRSIZE(s_frameTimes); i++) {
         total += s_frameTimes[index++];
 
-        if (index == 30) {
+        if (index == ARRSIZE(s_frameTimes)) {
             index = 0;
         }
     }
@@ -1062,7 +1062,7 @@ void GxuFontUpdate() {
     uint32_t time = OsGetAsyncTimeMs();
     s_frameTimes[s_frameTimeIndex] = (time - s_lastFrameTime) / 1000.0;
 
-    if (++s_frameTimeIndex == 30) {
+    if (++s_frameTimeIndex == ARRSIZE(s_frameTimes)) {
         s_frameTimeIndex = 0;
     }
 

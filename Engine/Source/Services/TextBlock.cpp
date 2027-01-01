@@ -44,47 +44,47 @@ static uint32_t ConvertStringFlags(uint32_t flags) {
     uint32_t result = (flags & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_SHADOW) != 0;
 
     if (flags & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_FIXED_SIZE) {
-        result |= 0x4;
+        result |= EGxStringFlags_FixedSize;
     }
 
     if (flags & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_UNIFORM_COLOR) {
-        result |= 0x8;
+        result |= EGxStringFlags_UniformColor;
     }
 
     if (flags & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_FIXED_WIDTH) {
-        result |= 0x10;
+        result |= EGxStringFlags_FixedWidth;
     }
 
     if (flags & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_NO_WORD_WRAP) {
-        result |= 0x2;
+        result |= EGxStringFlags_NoWordWrap;
     }
 
     if (flags & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_NON_SPACE_WRAP) {
-        result |= 0x40;
+        result |= EGxStringFlags_NonSpaceWrap;
     }
 
     if (flags & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_IGNORE_COLOR_CODES) {
-        result |= 0x100;
+        result |= EGxStringFlags_IgnoreColorCodes;
     }
 
     if (flags & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_IGNORE_NEWLINE_CODES) {
-        result |= 0x200;
+        result |= EGxStringFlags_IgnoreNewlineCodes;
     }
 
     if (flags & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_IGNORE_HYPERLINK_CODES) {
-        result |= 0x400;
+        result |= EGxStringFlags_IgnoreHyperlinkCodes;
     }
 
     if (flags & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_IGNORE_PIPE_CODES) {
-        result |= 0x800;
+        result |= EGxStringFlags_IgnorePipeCodes;
     }
 
     if (flags & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_IGNORE_TEXTURE_CODES) {
-        result |= 0x1000;
+        result |= EGxStringFlags_IgnoreTextureCodes;
     }
 
     if (flags & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_INDENTED) {
-        result |= 0x2000;
+        result |= EGxStringFlags_Indented;
     }
 
     return result;

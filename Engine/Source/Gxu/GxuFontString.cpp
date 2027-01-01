@@ -69,7 +69,7 @@ EMBEDDEDPARSEINFO::EMBEDDEDPARSEINFO() {
 // VERIFY: b6cefdc6 manual
 // OFFSET: 0x006C6110
 void CGxString::SetGradientAlpha(const GRADIENTINFO& info, uint8_t alpha) {
-    if (info.m_texturePage >= 8) {
+    if (info.m_texturePage >= ARRSIZE(this->m_textLines)) {
         return;
     }
 
@@ -83,7 +83,7 @@ void CGxString::SetGradientAlpha(const GRADIENTINFO& info, uint8_t alpha) {
 // VERIFY: 63604a46 manual
 // OFFSET: 0x006C6150
 uint8_t CGxString::GetGradientAlpha(const GRADIENTINFO& info) {
-    if (info.m_texturePage >= 8) {
+    if (info.m_texturePage >= ARRSIZE(this->m_textLines)) {
         return 0;
     }
 

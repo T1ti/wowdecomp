@@ -124,13 +124,13 @@ bool CSimpleHTML::IsA(const char* typeName) {
 // OFFSET: 0x0096C9E0
 void CSimpleHTML::ParseIMG(XMLNode* node, CStatus* status) {
     bool floating = false;
-    uint32_t justify = 1;
+    uint32_t justify = TEXTBLOCK_JUSTIFY_LEFT;
     const char* align = node->GetAttributeByName("align");
 
     if (align && *align) {
         StringToJustify(align, justify);
 
-        if (justify == 1 || justify == 4) {
+        if (justify == TEXTBLOCK_JUSTIFY_LEFT || justify == TEXTBLOCK_JUSTIFY_RIGHT) {
             floating = true;
         }
     }
@@ -156,19 +156,19 @@ void CSimpleHTML::ParseIMG(XMLNode* node, CStatus* status) {
     texture->SetWidth(width);
     texture->SetHeight(height);
 
-    if (justify == 1) {
+    if (justify == TEXTBLOCK_JUSTIFY_LEFT) {
         if (this->m_layoutAnchor) {
             texture->SetPoint(FRAMEPOINT_TOPLEFT, this->m_layoutAnchor, FRAMEPOINT_BOTTOMLEFT, 0.0f, this->m_layoutOffset, 1);
         } else {
             texture->SetPoint(FRAMEPOINT_TOPLEFT, this, FRAMEPOINT_TOPLEFT, 0.0f, 0.0f, 1);
         }
-    } else if (justify == 2) {
+    } else if (justify == TEXTBLOCK_JUSTIFY_CENTER) {
         if (this->m_layoutAnchor) {
             texture->SetPoint(FRAMEPOINT_TOP, this->m_layoutAnchor, FRAMEPOINT_BOTTOM, 0.0f, this->m_layoutOffset, 1);
         } else {
             texture->SetPoint(FRAMEPOINT_TOP, this, FRAMEPOINT_TOP, 0.0f, 0.0f, 1);
         }
-    } else if (justify == 4) {
+    } else if (justify == TEXTBLOCK_JUSTIFY_RIGHT) {
         if (this->m_layoutAnchor) {
             texture->SetPoint(FRAMEPOINT_TOPRIGHT, this->m_layoutAnchor, FRAMEPOINT_BOTTOMRIGHT, 0.0f, this->m_layoutOffset, 1);
         } else {

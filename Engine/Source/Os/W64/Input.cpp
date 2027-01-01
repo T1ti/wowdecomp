@@ -1480,16 +1480,16 @@ intptr_t OsWindowProc(void* window, uint32_t message, uintptr_t wparam, intptr_t
 
                 vkey = ((lparam >> 16) & 0xFF) == s_rshiftScanCode ? VK_RSHIFT : VK_LSHIFT;
             } else if (vkey == VK_CONTROL) {
-                vkey = (lparam & 0x1000000) ? VK_RCONTROL : VK_LCONTROL;
+                vkey = (lparam & (KF_EXTENDED << 16)) ? VK_RCONTROL : VK_LCONTROL;
             } else if (vkey == VK_MENU) {
-                vkey = (lparam & 0x1000000) ? VK_RMENU : VK_LMENU;
+                vkey = (lparam & (KF_EXTENDED << 16)) ? VK_RMENU : VK_LMENU;
             }
 
             KEY key;
 #ifdef WOWDECOMP_DEBUG_FEATURES
             // Debug feature: take the console key from the message's own scan code (0x29, the key left of 1, not
             // extended) so it works on every layout, whatever virtual key the layout reports for it.
-            if (((lparam >> 16) & 0xFF) == 0x29 && !(lparam & 0x1000000)) {
+            if (((lparam >> 16) & 0xFF) == 0x29 && !(lparam & (KF_EXTENDED << 16))) {
                 key = KEY_TILDE;
             } else
 #endif

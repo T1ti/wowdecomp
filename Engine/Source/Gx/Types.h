@@ -151,6 +151,13 @@ enum EGxTexCubeFace : uint32_t {
     GxTexCubeFaces_Last = 6,
 };
 
+enum EGxTextureShader {
+    GxTS_PassThru = 0,
+    GxTS_Affine = 1,
+    GxTS_Proj = 2,
+    GxTextureShaders_Last = 3,
+};
+
 enum EGxTexGen {
     GxTexGen_Disabled = 0,
     GxTexGen_ObjectLinear = 1,
@@ -290,13 +297,13 @@ enum EGxPoolUsage {
     GxPoolUsages_Last = 3,
 };
 
-// GxRs_ColorWrite channel mask; the D3D devices pass it straight to
-// D3DRS_COLORWRITEENABLE, so the bits follow that layout (inferred names).
+// GxRs_ColorWrite channel mask. Green and blue are in the opposite bits from
+// D3DCOLORWRITEENABLE_*; the devices swap them (inferred names).
 enum EGxColorWrite : int32_t {
     GxColorWrite_None = 0x0,
     GxColorWrite_Red = 0x1,
-    GxColorWrite_Green = 0x2,
-    GxColorWrite_Blue = 0x4,
+    GxColorWrite_Blue = 0x2,
+    GxColorWrite_Green = 0x4,
     GxColorWrite_Alpha = 0x8,
     GxColorWrite_All = 0xF,
 };

@@ -626,7 +626,7 @@ int32_t SchedulerThreadProcProcess(uint32_t hThread, int32_t* watchdogStarted) {
         }
 
         OsNetPump(timeout);
-        result = 258;
+        result = WAIT_TIMEOUT;
     } else {
         EvtThread* thread = Event::s_threadSlots[hThread];
         STORM_ASSERT(thread);
@@ -643,7 +643,7 @@ int32_t SchedulerThreadProcProcess(uint32_t hThread, int32_t* watchdogStarted) {
 
     uint32_t currTime = OsGetAsyncTimeMs();
 
-    if (result == 258) {
+    if (result == WAIT_TIMEOUT) {
         if (SynthesizeInitialize(context) && context->m_startWatchdog) {
             SErrStartWatchdog(20, 1);
             *watchdogStarted = 1;

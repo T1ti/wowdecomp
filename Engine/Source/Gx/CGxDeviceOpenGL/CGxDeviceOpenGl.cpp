@@ -34,7 +34,7 @@ static const GLenum s_glTexTarget[4] = { GL_TEXTURE_2D, GL_TEXTURE_CUBE_MAP_ARB,
 static const GLenum s_glQueryTarget[1] = { GL_SAMPLES_PASSED_ARB };
 
 // STATIC: 0x00A2F210
-static const GLint s_glInternalFormat[GxTexFormats_Last] = { 0, GL_RGBA8, GL_RGBA8, GL_RGBA4, GL_RGB5_A1, GL_RGB5, 0x83F1, 0x83F2, 0x83F3, 0x8709, 0x881B, 0, GL_DEPTH_COMPONENT24_ARB };
+static const GLint s_glInternalFormat[GxTexFormats_Last] = { 0, GL_RGBA8, GL_RGBA8, GL_RGBA4, GL_RGB5_A1, GL_RGB5, GL_COMPRESSED_RGBA_S3TC_DXT1_EXT, GL_COMPRESSED_RGBA_S3TC_DXT3_EXT, GL_COMPRESSED_RGBA_S3TC_DXT5_EXT, GL_DSDT8_NV, GL_RGB16F_ARB, 0, GL_DEPTH_COMPONENT24_ARB };
 
 // STATIC: 0x00A2F1E0
 static const GLint s_glMinFilter[GxTexFilters_Last] = { GL_NEAREST, GL_LINEAR, GL_NEAREST_MIPMAP_NEAREST, GL_LINEAR_MIPMAP_NEAREST, GL_LINEAR_MIPMAP_LINEAR, GL_LINEAR_MIPMAP_LINEAR };
@@ -46,13 +46,13 @@ static const GLint s_glMagFilter[GxTexFilters_Last] = { GL_NEAREST, GL_LINEAR, G
 static const uint32_t s_glBytesPerPixel[GxTexFormats_Last] = { 0, 4, 4, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0 };
 
 // STATIC: 0x00A2F2E0
-static const GLenum s_glCubeFaces[GxTexCubeFaces_Last] = { 0x8515, 0x8516, 0x8517, 0x8518, 0x8519, 0x851A };
+static const GLenum s_glCubeFaces[GxTexCubeFaces_Last] = { GL_TEXTURE_CUBE_MAP_POSITIVE_X_ARB, GL_TEXTURE_CUBE_MAP_NEGATIVE_X_ARB, GL_TEXTURE_CUBE_MAP_POSITIVE_Y_ARB, GL_TEXTURE_CUBE_MAP_NEGATIVE_Y_ARB, GL_TEXTURE_CUBE_MAP_POSITIVE_Z_ARB, GL_TEXTURE_CUBE_MAP_NEGATIVE_Z_ARB };
 
 // STATIC: 0x00A2F278
-static const GLenum s_glFormat[GxTexFormats_Last] = { 0, GL_RGBA, 0x80E1, 0x80E1, 0x80E1, GL_RGB, 0, 0, 0, 0x86F5, GL_RGB, GL_RGB, GL_DEPTH_COMPONENT };
+static const GLenum s_glFormat[GxTexFormats_Last] = { 0, GL_RGBA, GL_BGRA_EXT, GL_BGRA_EXT, GL_BGRA_EXT, GL_RGB, 0, 0, 0, GL_DSDT_NV, GL_RGB, GL_RGB, GL_DEPTH_COMPONENT };
 
 // STATIC: 0x00A2F2AC
-static const GLenum s_glType[GxTexFormats_Last] = { 0, 0x8367, 0x8367, 0x8365, 0x8366, 0x8363, 0, 0, 0, GL_BYTE, 0x140B, 0, GL_FLOAT };
+static const GLenum s_glType[GxTexFormats_Last] = { 0, GL_UNSIGNED_INT_8_8_8_8_REV, GL_UNSIGNED_INT_8_8_8_8_REV, GL_UNSIGNED_SHORT_4_4_4_4_REV, GL_UNSIGNED_SHORT_1_5_5_5_REV, GL_UNSIGNED_SHORT_5_6_5, 0, 0, 0, GL_BYTE, GL_HALF_FLOAT_ARB, 0, GL_FLOAT };
 
 struct GlTexEnvOp {
     GLenum m_mode;
@@ -65,12 +65,12 @@ struct GlTexEnvOp {
 
 // STATIC: 0x00AD8DF0
 static GlTexEnvOp s_texEnvOps[GxTexOps_Last] = {
-    { GL_REPLACE, 1.0f, 0x8578, GL_TEXTURE, 0x8576, GL_MODULATE },
-    { GL_MODULATE, 2.0f, 0x8578, GL_TEXTURE, 0x8576, GL_MODULATE },
-    { GL_ADD, 1.0f, 0x8578, GL_TEXTURE, 0x8576, GL_ADD },
-    { GL_REPLACE, 1.0f, 0x8578, GL_TEXTURE, 0x8576, GL_REPLACE },
-    { GL_DECAL, 1.0f, 0x8578, GL_TEXTURE, 0x8578, 0x8575 },
-    { GL_REPLACE, 1.0f, GL_TEXTURE, 0x8578, 0x8578, 0x8575 },
+    { GL_REPLACE, 1.0f, GL_PREVIOUS_ARB, GL_TEXTURE, GL_CONSTANT_ARB, GL_MODULATE },
+    { GL_MODULATE, 2.0f, GL_PREVIOUS_ARB, GL_TEXTURE, GL_CONSTANT_ARB, GL_MODULATE },
+    { GL_ADD, 1.0f, GL_PREVIOUS_ARB, GL_TEXTURE, GL_CONSTANT_ARB, GL_ADD },
+    { GL_REPLACE, 1.0f, GL_PREVIOUS_ARB, GL_TEXTURE, GL_CONSTANT_ARB, GL_REPLACE },
+    { GL_DECAL, 1.0f, GL_PREVIOUS_ARB, GL_TEXTURE, GL_PREVIOUS_ARB, GL_INTERPOLATE_ARB },
+    { GL_REPLACE, 1.0f, GL_TEXTURE, GL_PREVIOUS_ARB, GL_PREVIOUS_ARB, GL_INTERPOLATE_ARB },
 };
 
 // STATIC: 0x00AD8E9C
@@ -200,7 +200,7 @@ void CGxDeviceOpenGl::DsSet(EDeviceState which, uint32_t newVal, BOOL force) {
             break;
 
         case Ds_ColorMask:
-            glColorMask(newVal & 1, (newVal & 4) != 0, (newVal & 2) != 0, (newVal & 8) != 0);
+            glColorMask(newVal & GxColorWrite_Red, (newVal & GxColorWrite_Green) != 0, (newVal & GxColorWrite_Blue) != 0, (newVal & GxColorWrite_Alpha) != 0);
             break;
 
         case Ds_ActiveTexture:
@@ -1384,7 +1384,7 @@ void CGxDeviceOpenGl::DeviceReadPixels(CiRect& rect, TSGrowableArray<CImVector>&
     pixels.SetCount(width * height);
 
     const CRect& window = this->DeviceCurWindow();
-    glReadPixels(rect.minX, static_cast<GLint>(window.maxY - rect.maxY), width, height, 0x80E1, GL_UNSIGNED_BYTE, pixels.Ptr());
+    glReadPixels(rect.minX, static_cast<GLint>(window.maxY - rect.maxY), width, height, GL_BGRA_EXT, GL_UNSIGNED_BYTE, pixels.Ptr());
 
     uint32_t pitch = sizeof(CImVector) * width;
     CImVector* row = static_cast<CImVector*>(alloca(pitch));
@@ -3457,7 +3457,7 @@ void CGxDeviceOpenGl::IStateSyncXforms() {
 
         int32_t textureShader = this->m_appRenderStates[GxRs_TextureShader0 + tmu].mValue.m_data.i[0];
 
-        if (textureShader < 1 || textureShader > 2) {
+        if (textureShader < GxTS_Affine || textureShader > GxTS_Proj) {
             identity = 1;
             s_matrix.Identity();
         } else {

@@ -305,7 +305,7 @@ int32_t CSimpleMovieFrame::ParseAVIFile(const char* fileName) {
     char path[260];
     SStrPrintf(path, sizeof(path), "%s.avi", fileName);
 
-    if (SFile::OpenEx(nullptr, path, 1, &file)) {
+    if (SFile::OpenEx(nullptr, path, SFILE_ACCESS_DISK, &file)) {
         char* hdrl_data = nullptr;
         uint32_t headerSize = 0;
         char* idx1_data = nullptr;
