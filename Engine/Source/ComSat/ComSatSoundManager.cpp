@@ -386,22 +386,24 @@ void ComSat::Sound::Manager::SubmitIncomingVoicePacket(uint64_t session, uint64_
         slot = (slot + 1) % s_jitterBufferSize;
         skipped++;
         if (slot == cursor) {
-            target = (cursor + this->m_sequenceDelay) % s_jitterBufferSize;
-            remote->m_recenterTime = this->m_currentTime;
-            goto store;
+            break;
         }
     }
-    target = cursor + skipped + (packet->m_sequence - packets[slot].m_sequence);
-    if (this->m_currentTime != remote->m_recenterTime && !reliable) {
+    if (!packets[slot].m_valid) {
+        target = (cursor + this->m_sequenceDelay) % s_jitterBufferSize;
         remote->m_recenterTime = this->m_currentTime;
-        int32_t expected = cursor + this->m_sequenceDelay;
-        if (abs(target - expected) > 2) {
-            int32_t delta = expected - target;
-            target = expected;
-            this->RecenterJitterBufferForRemoteTalker(talker, delta);
+    } else {
+        target = cursor + skipped + (packet->m_sequence - packets[slot].m_sequence);
+        if (this->m_currentTime != remote->m_recenterTime && !reliable) {
+            remote->m_recenterTime = this->m_currentTime;
+            int32_t expected = cursor + this->m_sequenceDelay;
+            if (abs(target - expected) > 2) {
+                int32_t delta = expected - target;
+                target = expected;
+                this->RecenterJitterBufferForRemoteTalker(talker, delta);
+            }
         }
     }
-store:
     int32_t index = (target < 0 ? 0 : target) % s_jitterBufferSize;
     memcpy(&remote->m_packets[index], data, size);
     remote->m_packets[index].m_valid = true;

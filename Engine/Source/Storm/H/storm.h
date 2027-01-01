@@ -219,11 +219,15 @@ int32_t STORMAPI SErrDisplayError(uint32_t errorcode, const char* filename, int3
 // printable (e.g. ObjectAlloc.cpp's "(index < heapObjects)", ParticleSystem2.cpp's "*nextKey < keyTimes.count").
 // Macro and helper names inferred.
 #define STORM_ASSERT_INT(x, value) ((x) ? (void)0 : StormAssertIntFailed(__FILE__, __LINE__, #x, #value, static_cast<int32_t>(value)))
+// String value assert: 12213 reports the expression with a string that says which object it was ("\"%s\", %s = \"%s\"",
+// e.g. blp.cpp's "tempBuffer", filename). Macro name inferred.
+#define STORM_ASSERT_STR(x, value) ((x) ? (void)0 : (void)SErrDisplayErrorFmt(STORM_ERROR_ASSERTION, __FILE__, __LINE__, 0, 1, "\"%s\", %s = \"%s\"", #x, #value, value))
 #else
 #define STORM_ASSERT(x) ((void)0)
 #define STORM_ASSERT_RECOVERABLE(x) ((void)0)
 #define STORM_ASSERT_FLOAT(x, value) ((void)0)
 #define STORM_ASSERT_INT(x, value) ((void)0)
+#define STORM_ASSERT_STR(x, value) ((void)0)
 #endif
 
 // Asserts the 3.3.5a Windows release keeps: the check stays and a failure calls SErrDisplayAppFatalMessage("", "", 0).

@@ -113,6 +113,8 @@ void SI2::InitFootstepSounds() {
 
         FootstepTerrainLookupRec* rec = g_footstepTerrainLookupDB.GetRecordByIndex(i);
 
+        STORM_ASSERT(rec);
+
         if (!rec || rec->m_TerrainSoundID < 0) {
             continue;
         }

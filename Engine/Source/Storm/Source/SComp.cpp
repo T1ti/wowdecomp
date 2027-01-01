@@ -737,6 +737,7 @@ void CHuffmanEncoder::EncodeSymbol(CBitOutput* output, int32_t symbol) {
 // OFFSET: 0x00777FC0
 static voidpf ZlibAlloc(voidpf opaque, uInt items, uInt size) {
     ZLIBBUFFER* buffer = static_cast<ZLIBBUFFER*>(opaque);
+    STORM_ASSERT(buffer);
     uint32_t bytes = items * size;
 
     if (bytes & 3) {

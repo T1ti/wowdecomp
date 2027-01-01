@@ -28,6 +28,7 @@ static void InitWeaponImpactSound(const WeaponImpactSoundsRec* rec) {
         return;
     }
 
+    STORM_ASSERT(rec);
     STORM_ASSERT(rec->m_WeaponSubClassID < (int)ClientDBGetNumWeaponSubclasses());
     IMPACTSOUNDARRAY* sounds = &s_impactSounds[rec->m_WeaponSubClassID];
 

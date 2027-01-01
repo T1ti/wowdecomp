@@ -77,6 +77,7 @@ static FMOD_DSP_TYPE TranslateDspType(SI2_DSP_TYPE type) {
             return FMOD_DSP_TYPE_ECHO;
 
         default:
+            STORM_ASSERT(0);
             return FMOD_DSP_TYPE_UNKNOWN;
     }
 }
@@ -157,7 +158,6 @@ void SI2::DSP_CreateDsp(const char* pszDspChainName, SI2_DSP_TYPE type, const fl
     }
 
     SI2DspNode* pDSPNode = new (SMemAlloc(sizeof(SI2DspNode), __FILE__, __LINE__, 0)) SI2DspNode();
-    STORM_ASSERT(pDSPNode);
 
     if (type != SI2_DSP_TYPE_VOLUME && SE2::CreateDSPByType(TranslateDspType(type), &pDSPNode->m_dsp)) {
         if (pDSPNode) {
@@ -210,6 +210,7 @@ void SI2::DSP_CreateDsp(const char* pszDspChainName, SI2_DSP_TYPE type, const fl
             break;
 
         default:
+            STORM_ASSERT(0);
             break;
     }
 

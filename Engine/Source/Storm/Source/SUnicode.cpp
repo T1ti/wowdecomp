@@ -422,6 +422,8 @@ int32_t STORMAPI SUniConvertUTF16to8Len(const uint16_t* src, uint32_t srcmaxchar
     }
 
     if (srcchars) {
+        STORM_ASSERT((src) >= (srcStart));
+        STORM_ASSERT((static_cast<ptrdiff_t>(src - srcStart)) <= 0x7FFFFFF); // 12213: "((ptrdiff_t)((src)-(srcStart))) <= 0x7FFFFFF"
         *srcchars = static_cast<uint32_t>(src - srcStart);
     }
 

@@ -10,6 +10,7 @@ static uint32_t s_tlsIndex;
 // OFFSET: 0x0047CBC0
 void PropInitialize() {
     s_tlsIndex = OsTlsAlloc();
+    STORM_ASSERT(s_tlsIndex != 0xFFFFFFFF);
     OsTlsSetValue(s_tlsIndex, nullptr);
 }
 

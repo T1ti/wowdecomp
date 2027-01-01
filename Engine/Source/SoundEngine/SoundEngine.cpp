@@ -718,16 +718,7 @@ static int32_t FindDriverIndex(const char* name, int32_t index, int32_t output, 
             continue;
         }
 
-        char driverName[512];
-        driverName[0] = '\0';
-
-        if (output) {
-            SE2::GetOutputDriverName(i, driverName, sizeof(driverName), chatSystem);
-        } else {
-            SE2::GetInputDriverName(i, driverName, sizeof(driverName), chatSystem);
-        }
-
-        if (!SStrCmp(driverName, name, STORM_MAX_STR)) {
+        if (DriverNameMatches(i, name, output, chatSystem)) {
             return i;
         }
     }
@@ -985,7 +976,8 @@ int32_t SE2::GetChannelGroupNumChannels(FMOD::ChannelGroup* pChannelGroup) {
 // OFFSET: 0x00878E10
 FMOD::ChannelGroup* SE2::CreateChannelGroup(const char* name) {
     FMOD::ChannelGroup* channelGroup = nullptr;
-    s_pGameSystem->createChannelGroup(name, &channelGroup);
+    FMOD_RESULT result = s_pGameSystem->createChannelGroup(name, &channelGroup);
+    STORM_ASSERT(result == FMOD_OK);
     return channelGroup;
 }
 
@@ -998,7 +990,9 @@ FMOD_RESULT SE2::DestroyChannelGroup(FMOD::ChannelGroup* channelGroup) {
 // VERIFY: a4d562bb auto
 // OFFSET: 0x00878E50
 FMOD_RESULT SE2::AddChannelToChannelGroup(FMOD::Channel* channel, FMOD::ChannelGroup* channelGroup) {
-    return channel->setChannelGroup(channelGroup);
+    FMOD_RESULT result = channel->setChannelGroup(channelGroup);
+    STORM_ASSERT(result == FMOD_OK);
+    return result;
 }
 
 // VERIFY: 91f37a92 auto
@@ -1189,6 +1183,10 @@ void SE2::SetSoundGroupMaxAudibleBehavior(FMOD::SoundGroup* soundGroup, SE2_MAX_
         case SE2_MAX_AUDIBLE_FAIL:
             result = soundGroup->setMaxAudibleBehavior(FMOD_SOUNDGROUP_BEHAVIOR_FAIL);
             SE_ERRCHECK(result);
+            break;
+
+        default:
+            STORM_ASSERT(0);
             break;
     }
 }
@@ -2858,8 +2856,6 @@ int32_t SE2::CreateWaveData(FMOD::System* pSystem, const char* filename, FMOD_MO
     STORM_ASSERT(pSoundHandle);
     STORM_ASSERT(pSystem);
 
-    SEWaveDataNode* waveData = nullptr;
-
     if (!pSoundHandle || !pSystem || !filename || !*filename) {
         s_createCritSect.Leave();
         return 0;
@@ -2941,43 +2937,45 @@ int32_t SE2::CreateWaveData(FMOD::System* pSystem, const char* filename, FMOD_MO
     uint32_t hash = SStrHash(key, 0, 0);
     BOOL loaded;
 
+    SEWaveDataNode* pSoundCacheNode = nullptr;
+
     if (cacheable) {
-        for (SEWaveDataNode* pSoundCacheNode = s_waveDataList.Head(); pSoundCacheNode; pSoundCacheNode = s_waveDataList.Next(pSoundCacheNode)) {
+        for (pSoundCacheNode = s_waveDataList.Head(); pSoundCacheNode; pSoundCacheNode = s_waveDataList.Next(pSoundCacheNode)) {
             if (hash == pSoundCacheNode->hash) {
-                pNewSESound->m_pFMODSound = pSoundCacheNode->pSound;
-                pNewSESound->m_cached = 1;
-                pNewSESound->m_pSoundCacheNode = pSoundCacheNode;
-                pSoundCacheNode->nRefCount++;
-                STORM_ASSERT(pSoundCacheNode->pSound);
-
-                loaded = 0;
-
-                if (pSoundCacheNode->loaded) {
-                    s_cacheHitsLoaded++;
-                    loaded = 1;
-                } else {
-                    s_cacheHitsLoading++;
-                }
-
-                goto done;
+                break;
             }
         }
     }
 
-    if (!SFile::OpenEx(nullptr, filename, 1, &pNewSESound->m_file)) {
-        SE2::Log_Write(__LINE__, __FILE__, FMOD_ERR_FILE_NOTFOUND, filename);
-        s_soundListCritSect.Enter();
-        pNewSESound->m_deleteDelay = 0;
-        STORM_ASSERT(pNewSESound->m_pFMODChannel == NULL);
-        s_deleteList.LinkToTail(pNewSESound);
-        s_soundListCritSect.Leave();
+    if (pSoundCacheNode) {
+        pNewSESound->m_pFMODSound = pSoundCacheNode->pSound;
+        pNewSESound->m_cached = 1;
+        pNewSESound->m_pSoundCacheNode = pSoundCacheNode;
+        pSoundCacheNode->nRefCount++;
+        STORM_ASSERT(pSoundCacheNode->pSound);
 
-        s_createCritSect.Leave();
+        loaded = 0;
 
-        return 0;
-    }
+        if (pSoundCacheNode->loaded) {
+            s_cacheHitsLoaded++;
+            loaded = 1;
+        } else {
+            s_cacheHitsLoading++;
+        }
+    } else {
+        if (!SFile::OpenEx(nullptr, filename, 1, &pNewSESound->m_file)) {
+            SE2::Log_Write(__LINE__, __FILE__, FMOD_ERR_FILE_NOTFOUND, filename);
+            s_soundListCritSect.Enter();
+            pNewSESound->m_deleteDelay = 0;
+            STORM_ASSERT(pNewSESound->m_pFMODChannel == NULL);
+            s_deleteList.LinkToTail(pNewSESound);
+            s_soundListCritSect.Leave();
 
-    {
+            s_createCritSect.Leave();
+
+            return 0;
+        }
+
         FMOD_MODE createMode = mode | FMOD_VIRTUAL_PLAYFROMSTART | FMOD_IGNORETAGS | FMOD_NONBLOCKING;
         loaded = 0;
 
@@ -3028,7 +3026,7 @@ int32_t SE2::CreateWaveData(FMOD::System* pSystem, const char* filename, FMOD_MO
 
         if (cacheable) {
             STORM_ASSERT(pNewSESound->m_pFMODSound);
-            waveData = new (SMemAlloc(sizeof(SEWaveDataNode), __FILE__, __LINE__, 0)) SEWaveDataNode();
+            SEWaveDataNode* waveData = new (SMemAlloc(sizeof(SEWaveDataNode), __FILE__, __LINE__, 0)) SEWaveDataNode();
             waveData->pSound = pNewSESound->m_pFMODSound;
             waveData->hash = hash;
             SStrCopy(waveData->name, filename, sizeof(waveData->name));
@@ -3053,7 +3051,6 @@ int32_t SE2::CreateWaveData(FMOD::System* pSystem, const char* filename, FMOD_MO
         }
     }
 
-done:
     pNewSESound->m_soundGroup = soundGroup;
     pNewSESound->m_loadSoundGroup = streaming ? nullptr : loadSoundGroup;
     pNewSESound->m_software = software;
@@ -3230,7 +3227,7 @@ int32_t SE2::Init(int32_t maxChannels, bool (*positionCallback)(uint64_t, C3Vect
     if (result != FMOD_OK) {
         SE_ERRCHECK(result);
         SE_LOG_INIT_FAILED(result);
-        goto disable;
+        goto failed;
     }
 
     result = FMOD::System_Create(&s_enumSystem);
@@ -3251,7 +3248,7 @@ int32_t SE2::Init(int32_t maxChannels, bool (*positionCallback)(uint64_t, C3Vect
         if (result != FMOD_OK) {
             SE_ERRCHECK(result);
             SE_LOG_INIT_FAILED(result);
-            goto disable;
+            goto failed;
         }
 
         SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " - FMOD version %08x detected", version);
@@ -3261,7 +3258,7 @@ int32_t SE2::Init(int32_t maxChannels, bool (*positionCallback)(uint64_t, C3Vect
             SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " -######## ERROR! FMOD version mismatch! This program requires version %08x", FMOD_VERSION);
             SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " -###########################################################################################");
             SE_LOG_INIT_FAILED(FMOD_ERR_VERSION);
-            goto disable;
+            goto failed;
         }
     }
 
@@ -3299,7 +3296,7 @@ int32_t SE2::Init(int32_t maxChannels, bool (*positionCallback)(uint64_t, C3Vect
 
         if (!numDrivers) {
             SE_LOG_INIT_FAILED(FMOD_ERR_OUTPUT_INIT);
-            goto disable;
+            goto failed;
         }
 
         for (int32_t i = 0; i < numDrivers; i++) {
@@ -3319,8 +3316,6 @@ int32_t SE2::Init(int32_t maxChannels, bool (*positionCallback)(uint64_t, C3Vect
         if (result != FMOD_OK) {
             SE_ERRCHECK(result);
             SE_LOG_INIT_FAILED(result);
-            s_pGameSystem->setOutput(FMOD_OUTPUTTYPE_NOSOUND);
-            success = 0;
             goto failed;
         }
 
@@ -3332,22 +3327,20 @@ int32_t SE2::Init(int32_t maxChannels, bool (*positionCallback)(uint64_t, C3Vect
             *numChannels = 12;
         }
 
-        if (hardware) {
+        if (hardware || mode2) {
             if (mode2) {
-                SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " -###########################################################################################");
-                SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " -# NOTICE:   Sound Engine Mode 2 DISABLED because Hardware is enabled.");
-                SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " -###########################################################################################");
-                mode2 = 0;
+                if (hardware) {
+                    SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " -###########################################################################################");
+                    SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " -# NOTICE:   Sound Engine Mode 2 DISABLED because Hardware is enabled.");
+                    SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " -###########################################################################################");
+                    mode2 = 0;
+                } else {
+                    SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " -###########################################################################################");
+                    SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " -# NOTICE:   Using Sound Engine Mode 2.");
+                    SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " -###########################################################################################");
+                }
             }
-        } else if (mode2) {
-            SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " -###########################################################################################");
-            SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " -# NOTICE:   Using Sound Engine Mode 2.");
-            SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " -###########################################################################################");
-        } else {
-            goto software;
-        }
 
-        {
             SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " - %d Channels Requested.", *numChannels);
             SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " - Querying Sound Driver for Available Hardware Channels.", *numChannels);
 
@@ -3356,7 +3349,7 @@ int32_t SE2::Init(int32_t maxChannels, bool (*positionCallback)(uint64_t, C3Vect
             if (result != FMOD_OK) {
                 SE_ERRCHECK(result);
                 SE_LOG_INIT_FAILED(result);
-                goto nosound;
+                goto failed;
             }
 
             int32_t numHardwareChannels = 0;
@@ -3366,7 +3359,7 @@ int32_t SE2::Init(int32_t maxChannels, bool (*positionCallback)(uint64_t, C3Vect
 
             if (result != FMOD_OK) {
                 SE_LOG_INIT_FAILED(result);
-                goto nosound;
+                goto failed;
             }
 
             s_pGameSystem->close();
@@ -3386,7 +3379,7 @@ int32_t SE2::Init(int32_t maxChannels, bool (*positionCallback)(uint64_t, C3Vect
 
                 if (result != FMOD_OK) {
                     SE_LOG_INIT_FAILED(result);
-                    goto nosound;
+                    goto failed;
                 }
 
                 result = s_pGameSystem->setSoftwareChannels(16);
@@ -3394,11 +3387,7 @@ int32_t SE2::Init(int32_t maxChannels, bool (*positionCallback)(uint64_t, C3Vect
 
                 if (result != FMOD_OK) {
                     SE_LOG_INIT_FAILED(result);
-                    goto nosound;
-                }
-
-                if (hardware || mode2) {
-                    goto speakers;
+                    goto failed;
                 }
             } else if (mode2) {
                 SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " -###########################################################################################");
@@ -3406,46 +3395,43 @@ int32_t SE2::Init(int32_t maxChannels, bool (*positionCallback)(uint64_t, C3Vect
                 SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " -###########################################################################################");
                 s_enableMode2->Set("0", true, false, false, true);
                 mode2 = 0;
-
-                if (hardware) {
-                    goto speakers;
-                }
             } else {
                 SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " -###########################################################################################");
                 SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " -# NOTICE:   Insufficient Available Hardware Channels.");
                 SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " -#           World of Warcraft Requires At Least 12 Hardware Channels to Function Properly in Hardware Mode.");
                 SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " -#           Enabling Software Channels.");
                 SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " -###########################################################################################");
+                hardware = 0;
             }
         }
 
-    software:
-        SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " - Using %d channels.", *numChannels);
+        if (!hardware && !mode2) {
+            SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " - Using %d channels.", *numChannels);
 
-        if (*numChannels > 64) {
-            SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " -###########################################################################################");
-            SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " -# NOTICE:   You are using a very high number of channels.");
-            SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " -#           This may lead to poor sound performance.");
-            SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " -###########################################################################################");
+            if (*numChannels > 64) {
+                SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " -###########################################################################################");
+                SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " -# NOTICE:   You are using a very high number of channels.");
+                SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " -#           This may lead to poor sound performance.");
+                SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " -###########################################################################################");
+            }
+
+            result = s_pGameSystem->setHardwareChannels(0, 0, 0, 0);
+            SE_ERRCHECK(result);
+
+            if (result != FMOD_OK) {
+                SE_LOG_INIT_FAILED(result);
+                goto failed;
+            }
+
+            result = s_pGameSystem->setSoftwareChannels(*numChannels);
+            SE_ERRCHECK(result);
+
+            if (result != FMOD_OK) {
+                SE_LOG_INIT_FAILED(result);
+                goto failed;
+            }
         }
 
-        result = s_pGameSystem->setHardwareChannels(0, 0, 0, 0);
-        SE_ERRCHECK(result);
-
-        if (result != FMOD_OK) {
-            SE_LOG_INIT_FAILED(result);
-            goto nosound;
-        }
-
-        result = s_pGameSystem->setSoftwareChannels(*numChannels);
-        SE_ERRCHECK(result);
-
-        if (result != FMOD_OK) {
-            SE_LOG_INIT_FAILED(result);
-            goto nosound;
-        }
-
-    speakers:
         if (enableSoftwareHRTF) {
             flags = FMOD_INIT_SOFTWARE_HRTF;
         }
@@ -3459,7 +3445,7 @@ int32_t SE2::Init(int32_t maxChannels, bool (*positionCallback)(uint64_t, C3Vect
 
         if (result != FMOD_OK) {
             SE_LOG_INIT_FAILED(result);
-            goto nosound;
+            goto failed;
         }
 
         // STATIC: 0x00D43958
@@ -3513,8 +3499,6 @@ int32_t SE2::Init(int32_t maxChannels, bool (*positionCallback)(uint64_t, C3Vect
 
             if (result != FMOD_OK) {
                 SE_LOG_INIT_FAILED(result);
-                s_pGameSystem->setOutput(FMOD_OUTPUTTYPE_NOSOUND);
-                success = 0;
                 goto failed;
             }
         }
@@ -3527,7 +3511,7 @@ int32_t SE2::Init(int32_t maxChannels, bool (*positionCallback)(uint64_t, C3Vect
 
         if (result != FMOD_OK) {
             SE_LOG_INIT_FAILED(result);
-            goto nosound;
+            goto failed;
         }
 
         int32_t sampleRate = 48000;
@@ -3592,8 +3576,6 @@ int32_t SE2::Init(int32_t maxChannels, bool (*positionCallback)(uint64_t, C3Vect
 
             if (result != FMOD_OK) {
                 SE_LOG_INIT_FAILED(result);
-                s_pGameSystem->setOutput(FMOD_OUTPUTTYPE_NOSOUND);
-                success = 0;
                 goto failed;
             }
 
@@ -3621,7 +3603,7 @@ int32_t SE2::Init(int32_t maxChannels, bool (*positionCallback)(uint64_t, C3Vect
 
         if (result != FMOD_OK) {
             SE_LOG_INIT_FAILED(result);
-            goto nosound;
+            goto failed;
         }
 
         s_positionCallback = positionCallback;
@@ -3632,8 +3614,6 @@ int32_t SE2::Init(int32_t maxChannels, bool (*positionCallback)(uint64_t, C3Vect
 
         if (result != FMOD_OK) {
             SE_LOG_INIT_FAILED(result);
-            s_pGameSystem->setOutput(FMOD_OUTPUTTYPE_NOSOUND);
-            success = 0;
             goto failed;
         }
 
@@ -3642,7 +3622,7 @@ int32_t SE2::Init(int32_t maxChannels, bool (*positionCallback)(uint64_t, C3Vect
 
         if (result != FMOD_OK) {
             SE_LOG_INIT_FAILED(result);
-            goto nosound;
+            goto failed;
         }
 
         if (!s_aChannelGroups.Count()) {
@@ -3666,16 +3646,9 @@ int32_t SE2::Init(int32_t maxChannels, bool (*positionCallback)(uint64_t, C3Vect
         goto done;
     }
 
-nosound:
-    s_pGameSystem->setOutput(FMOD_OUTPUTTYPE_NOSOUND);
-    success = 0;
-    goto failed;
-
-disable:
-    s_pGameSystem->setOutput(FMOD_OUTPUTTYPE_NOSOUND);
-    success = 0;
-
 failed:
+    s_pGameSystem->setOutput(FMOD_OUTPUTTYPE_NOSOUND);
+    success = 0;
     SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, "=> Game Sound Init Failed.");
 
 done:
@@ -3740,7 +3713,6 @@ void SE2::InitCapture(int32_t* outputDriverIndex, const char* outputDriverName, 
         SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " -# Voice Chat DISABLED.");
         SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " -###########################################################################################");
         SE_LOG_CHAT_INIT_FAILED();
-        s_pChatSystem->setOutput(FMOD_OUTPUTTYPE_NOSOUND);
         goto failed;
     }
 
@@ -3750,7 +3722,6 @@ void SE2::InitCapture(int32_t* outputDriverIndex, const char* outputDriverName, 
         if (!s_pChatSystem && (result = FMOD::System_Create(&s_pChatSystem)) != FMOD_OK) {
             SE_ERRCHECK(result);
             SE_LOG_CHAT_INIT_FAILED();
-            s_pChatSystem->setOutput(FMOD_OUTPUTTYPE_NOSOUND);
             goto failed;
         }
 
@@ -3760,7 +3731,6 @@ void SE2::InitCapture(int32_t* outputDriverIndex, const char* outputDriverName, 
         if (result != FMOD_OK) {
             SE_ERRCHECK(result);
             SE_LOG_CHAT_INIT_FAILED();
-            s_pChatSystem->setOutput(FMOD_OUTPUTTYPE_NOSOUND);
             goto failed;
         }
 
@@ -3771,7 +3741,7 @@ void SE2::InitCapture(int32_t* outputDriverIndex, const char* outputDriverName, 
             SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " -######## ERROR! FMOD version mismatch! This program requires version %08x", FMOD_VERSION);
             SE2::Log_Write(__LINE__, __FILE__, FMOD_OK, " -###########################################################################################");
             SE_LOG_CHAT_INIT_FAILED();
-            goto nosound;
+            goto failed;
         }
 
         int32_t numOutputDrivers = SE2::GetNumOutputDrivers(1);
@@ -3780,7 +3750,7 @@ void SE2::InitCapture(int32_t* outputDriverIndex, const char* outputDriverName, 
 
         if (!numOutputDrivers) {
             SE_LOG_CHAT_INIT_FAILED();
-            goto nosound;
+            goto failed;
         }
 
         for (int32_t i = 0; i < numOutputDrivers; i++) {
@@ -3817,7 +3787,7 @@ void SE2::InitCapture(int32_t* outputDriverIndex, const char* outputDriverName, 
         if (result != FMOD_OK) {
             SE_ERRCHECK(result);
             SE_LOG_CHAT_INIT_FAILED();
-            goto nosound;
+            goto failed;
         }
 
         result = s_pChatSystem->setSoftwareChannels(8);
@@ -3825,7 +3795,7 @@ void SE2::InitCapture(int32_t* outputDriverIndex, const char* outputDriverName, 
         if (result != FMOD_OK) {
             SE_ERRCHECK(result);
             SE_LOG_CHAT_INIT_FAILED();
-            goto nosound;
+            goto failed;
         }
 
         *outputDriverIndex = FindDriverIndex(outputDriverName, *outputDriverIndex, 1, 1);
@@ -3839,7 +3809,7 @@ void SE2::InitCapture(int32_t* outputDriverIndex, const char* outputDriverName, 
         if (result != FMOD_OK) {
             SE_ERRCHECK(result);
             SE_LOG_CHAT_INIT_FAILED();
-            goto nosound;
+            goto failed;
         }
 
         int32_t inputDriver = *inputDriverIndex;
@@ -3896,7 +3866,7 @@ void SE2::InitCapture(int32_t* outputDriverIndex, const char* outputDriverName, 
         if (result != FMOD_OK) {
             SE_ERRCHECK(result);
             SE_LOG_CHAT_INIT_FAILED();
-            goto nosound;
+            goto failed;
         }
 
         LogUsingDriver(*outputDriverIndex, "Voice Chat Output", 1, 1);
@@ -3917,7 +3887,7 @@ void SE2::InitCapture(int32_t* outputDriverIndex, const char* outputDriverName, 
 
         if (result != FMOD_OK) {
             SE_LOG_CHAT_INIT_FAILED();
-            goto nosound;
+            goto failed;
         }
 
         uint32_t length;
@@ -3939,7 +3909,7 @@ void SE2::InitCapture(int32_t* outputDriverIndex, const char* outputDriverName, 
 
         if (result != FMOD_OK) {
             SE_LOG_CHAT_INIT_FAILED();
-            goto nosound;
+            goto failed;
         }
 
         FMOD_Debug_SetLevel(FMOD_DEBUG_LEVEL_NONE);
@@ -3950,10 +3920,9 @@ void SE2::InitCapture(int32_t* outputDriverIndex, const char* outputDriverName, 
         return;
     }
 
-nosound:
+failed:
     s_pChatSystem->setOutput(FMOD_OUTPUTTYPE_NOSOUND);
 
-failed:
     if (s_pChatSystem && s_pChatSystem != s_pGameSystem) {
         SE2::DestroyChatSystem();
     }

@@ -211,6 +211,7 @@ int32_t SI2::IntroMusicOkToPlay(int32_t soundKitId, SI2::ZONE_SOUND_TYPE type) {
     uint32_t now = OsGetAsyncTimeMs();
 
     if (static_cast<uint32_t>(soundKitId) >= SI2::sm_aIntroMusicNextValidPlayTime.Count()) {
+        STORM_ASSERT(0);
         return 0;
     }
 

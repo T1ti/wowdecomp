@@ -70,10 +70,12 @@ SOUNDKITDEF::SOUNDKITDEF() {
 // OFFSET: 0x004CBAC0
 const char* SOUNDKITDEF::SelectFile(SE2_FILE_SELECT_MODE mode, int32_t* index, int32_t fileIndex, int32_t priority) {
     if (static_cast<uint32_t>(mode) > SE2_FILE_SELECT_WEIGHTED_CYCLE) {
+        STORM_ASSERT(0);
         return nullptr;
     }
 
     if (this->m_numFiles <= 0) {
+        STORM_ASSERT(0);
         return nullptr;
     }
 
@@ -119,6 +121,7 @@ const char* SOUNDKITDEF::SelectFile(SE2_FILE_SELECT_MODE mode, int32_t* index, i
         if (pass == 2) {
             this->m_lastIndex = -1;
         } else if (pass >= 3) {
+            STORM_ASSERT(0);
             return nullptr;
         }
 
@@ -224,9 +227,13 @@ void SI2::CreateSoundGroups() {
     for (uint32_t i = 0; i < s_soundKitDefs.Count(); i++) {
         SOUNDKITDEF* def = s_soundKitDefs[i];
 
-        if (def && def->m_name) {
-            def->m_pInitialSoundGroup = SE2::CreateSoundGroup(def->m_name, 3);
-            def->m_pSoundGroup = SE2::CreateSoundGroup(def->m_name, 3);
+        if (def) {
+            if (def->m_name) {
+                def->m_pInitialSoundGroup = SE2::CreateSoundGroup(def->m_name, 3);
+                def->m_pSoundGroup = SE2::CreateSoundGroup(def->m_name, 3);
+            } else {
+                STORM_ASSERT(0);
+            }
         }
     }
 }
@@ -526,6 +533,8 @@ void SI2::InitZoneSoundOverrides() {
 
         if (!lookup) {
             lookup = s_zoneSoundOverrides.New(key, 0, 0);
+        } else {
+            STORM_ASSERT(0);
         }
 
         lookup->m_zoneIntroMusicId = rec->m_zoneIntroMusicID;

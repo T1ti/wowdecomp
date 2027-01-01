@@ -70,6 +70,7 @@ void CloseContext(EvtContext* context) {
 // OFFSET: 0x0047D950
 uint32_t STORMAPI WaitPumpingNetwork(void* param) {
     SSyncObject* event = static_cast<SSyncObject*>(param);
+    STORM_ASSERT(event);
 
     while (event->Wait(0)) {
         OsNetPump(100);
