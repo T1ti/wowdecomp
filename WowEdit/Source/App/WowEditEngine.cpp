@@ -9,6 +9,7 @@
 #include "WoW/Source/Console/ConsoleVar.h"
 #include "Engine/Source/Event/Event.h"
 #include "Engine/Source/FrameScript/FrameScript.h"
+#include "Engine/Source/Gxu/GxuFont.h"
 #include "Engine/Source/Gxu/GxuLight.h"
 #include "Engine/Source/Gx/Gx.h"
 #include "Engine/Source/Os/Gui.h"
@@ -64,9 +65,17 @@ static int32_t OnUpdate(const void* data, void* param) {
     return 1;
 }
 
+// The client's CSimpleTop::OnDisplaySizeChanged does this; the editor has no CSimpleTop. Without it the fonts stay made for
+// the view's size at start-up, and the text is stretched once it changes.
+static int32_t OnSize(const void* data, void* param) {
+    GxuFontWindowSizeChanged();
+    return 1;
+}
+
 static int32_t InitializeContext(const void* data, void* param) {
     WowEditStartupInitializeRenderServices();
     EventRegister(EVENT_ID_UPDATE, OnUpdate);
+    EventRegister(EVENT_ID_SIZE, OnSize);
     SysMsgInitialize();
     WowSysMessageOutput::Initialize();
     ClientDBInitialize();

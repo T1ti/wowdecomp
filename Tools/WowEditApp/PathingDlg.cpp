@@ -94,7 +94,6 @@ BOOL CPathingDlg::OnInitDialog() {
         states->SetItemData(item, static_cast<DWORD_PTR>(static_cast<intptr_t>(state.state)));
     }
 
-    this->GetDlgItem(IDC_PATHING_GENERATE)->EnableWindow(CPathingGenerateDlg::IsAvailable());
     this->UpdateControls();
     return TRUE;
 }
@@ -141,6 +140,15 @@ void CPathingDlg::UpdateControls() {
         SetCheck(this, IDC_PATHING_ALL_M2 + i, GetGroupCheck(group));
         SetCheck(this, IDC_PATHING_FILL_M2 + i, WowEditGetPathingFill(group) ? BST_CHECKED : BST_UNCHECKED);
         SetCheck(this, IDC_PATHING_OUTLINES_M2 + i, WowEditGetPathingOutlines(group) ? BST_CHECKED : BST_UNCHECKED);
+    }
+
+    // Grayed while its program is not next to the editor.
+    CWnd* generate = this->GetDlgItem(IDC_PATHING_GENERATE);
+    const bool available = CPathingGenerateDlg::IsAvailable();
+
+    if ((generate->IsWindowEnabled() != FALSE) != available) {
+        generate->EnableWindow(available);
+        generate->SetWindowText(available ? _T("&Generate PM4...") : _T("Generate PM4: MakePathing.exe is not next to the editor"));
     }
 
     SetCheck(this, IDC_PATHING_THROUGH, WowEditGetPathingThrough() ? BST_CHECKED : BST_UNCHECKED);

@@ -11,4 +11,9 @@ target_include_directories(WowEdit
         ${CMAKE_SOURCE_DIR}
 )
 
+target_link_libraries(WowEdit
+    PRIVATE
+        freetype
+)
+
 wowdecomp_ide_layout()
