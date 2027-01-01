@@ -12,6 +12,7 @@
 // The closest thing in the client is CMap::RenderFootprints, which also lays a blended layer on the ground with no
 // depth write and a depth bias; it builds its own geometry rather than redrawing the terrain.
 
+#include "WoW/Common/MapDefs.h"
 #include <cstdint>
 
 // Grid overlay: an 8.1 woweditgrid permutation (0..3), or -1 for none.
@@ -54,7 +55,7 @@ struct WowEditBrushSettings {
     float strength; // 0 to 1
 };
 
-static const float WOWEDITBRUSH_MAX_RADIUS = 533.33333f; // one map tile
+static const float WOWEDITBRUSH_MAX_RADIUS = MD_AREA_POLY_SIZE; // one map tile
 void WowEditTerrainSetBrush(const WowEditBrushSettings& settings);
 WowEditBrushSettings WowEditTerrainGetBrush();
 

@@ -188,7 +188,8 @@ void WowEditShowModel(WowEditModel& model) {
     }
 
     model.model->SetAnimating(1);
-    model.model->m_runtimeFlags |= M2_FLAGS::M2_DRAW_ENABLED | M2_FLAGS::M2_PARTICLES_ENABLED;
+    model.model->SetDrawEnabled(1);
+    model.model->SetParticlesEnabled(1);
 }
 
 #endif
