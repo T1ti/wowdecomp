@@ -83,7 +83,8 @@ void WowEditViewTogglesMapOpened(bool wmoOnly);
 
 // The light's direction from the game's sun at noon.
 C3Vector WowEditGetNoonSunDirection();
-// The editor's own, for after another was set (WorldEditSetBackgroundColor).
+// The editor's own for the Sky toggle (light blue with the sky off, the game's black with it on), for after another was
+// set (WorldEditSetBackgroundColor).
 void WowEditResetBackgroundColor();
 
 // The switches the world view reads as it draws.

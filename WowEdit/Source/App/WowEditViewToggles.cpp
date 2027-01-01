@@ -34,7 +34,7 @@
 static uint32_t s_gameEnables;
 static EShadowMode s_shadowModeBeforeToggle;
 static bool s_fog;
-// The editor's background color, where the game clears to black with the sky off (WoWEdit's light blue).
+// The editor's background color with the sky off, where the game clears to black (WoWEdit's light blue).
 static const CImVector EDITOR_BACKGROUND(0xB6, 0x7D, 0x69, 0xFF);
 
 // ---- CWorld::enables switches
@@ -124,8 +124,11 @@ static bool GetSky() {
     return DayNight::g_dnInfo.showSky != 0;
 }
 
+// With the sky on, the game's black: a skybox can have no opaque layer (Crystalsong Forest's DalaranSkyBox), and what
+// the frame was cleared to shows through it.
 static void SetSky(bool on) {
     DayNight::g_dnInfo.showSky = on;
+    WowEditResetBackgroundColor();
 }
 
 // The 8.1 woweditgrid permutations as two switches: bit 1 the cell wireframe (permutation 1: every cell with its
@@ -357,8 +360,7 @@ void WowEditViewTogglesInitialize() {
     // The editor starts without the detail doodads (ground clutter), which hide the terrain being edited; the Detail
     // Doodads toggle or Game View brings them back.
     SetEnable<Enables::Enable_DetailDoodads>(false);
-    // With the sky off, the editor clears to a light blue where the game clears to black (WoWEdit's background).
-    WorldEditSetBackgroundColor(&EDITOR_BACKGROUND);
+    WowEditResetBackgroundColor();
 }
 
 // ---- Game view
@@ -459,7 +461,6 @@ static void EnterGameView() {
     // The game culls WMO groups through their portals, whatever the editor's PortalCulling setting (See-Through WMOs,
     // turned off above, put that back): WowEditRenderDistanceApply puts the setting back when game view ends.
     WorldEditSetPortalCulling(true);
-    WorldEditSetBackgroundColor(nullptr);
 
     for (const WowEditViewToggle& toggle : s_toggles) {
         s_editorView.gameViewToggles[toggle.view] = toggle.get();
@@ -507,7 +508,6 @@ static void LeaveGameView() {
     ApplyShadows(s_editorView.bakedShadows, s_editorView.shadowMode);
     s_shadowModeBeforeToggle = s_editorView.shadowModeBeforeToggle;
     CWorld::enables = s_editorView.enables;
-    WorldEditSetBackgroundColor(&EDITOR_BACKGROUND);
     // The editor's distances over the cvars put back (its view distance, ground clutter, horizon, doodad distance and
     // terrain occlusion, portal culling), in case they changed meanwhile. See-Through WMOs, if put back on above, keeps
     // the culling off and the setting for when it ends.
@@ -533,7 +533,7 @@ void WowEditSetShadowQuality(int32_t quality) {
 }
 
 void WowEditResetBackgroundColor() {
-    WorldEditSetBackgroundColor(&EDITOR_BACKGROUND);
+    WorldEditSetBackgroundColor(GetSky() ? nullptr : &EDITOR_BACKGROUND);
 }
 
 bool WowEditGetGameView() {

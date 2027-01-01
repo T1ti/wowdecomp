@@ -959,6 +959,8 @@ static bool LoadMap(int32_t mapId, const C3Vector* position, bool reloadAssets, 
     camera->m_clipRange.h = World::farClip;
     UpdateViewInputs(WowEditCameraForward());
     s_map.Open(*map, start);
+    // Each map turns the sky on as it loads (DayNight::LoadMap).
+    WowEditResetBackgroundColor();
     s_dropToGround = false;
 
     // Another map (not the same one opened again for its assets): WMO-only maps start seen through their walls.
