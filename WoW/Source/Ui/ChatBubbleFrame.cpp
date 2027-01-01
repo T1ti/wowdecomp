@@ -48,6 +48,11 @@ void CGChatBubbleFrame::operator delete(void* ptr) {
     }
 }
 
+// OFFSET: 0x005EEB70
+// Empty in 3.3.5. Class and name inferred from the order of CGGameUI::EnterWorld's calls (name inferred).
+void CGChatBubbleFrame::EnterWorld() {
+}
+
 // VERIFY: 20523c8e auto
 // OFFSET: 0x005EEB70
 void CGChatBubbleFrame::InitializeGame() {

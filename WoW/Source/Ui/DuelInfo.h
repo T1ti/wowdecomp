@@ -10,6 +10,7 @@ struct lua_State;
 class CGDuelInfo {
     public:
     static void ShutdownGame();
+    static void EnterWorld();
     static WOWGUID m_dueler;
 
     static void InitializeGame();

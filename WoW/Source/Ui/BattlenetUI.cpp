@@ -1414,6 +1414,10 @@ void BattlenetUI::DisplayError(uint16_t error, uint32_t presenceId) {
 
         SStrPrintf(text, sizeof(text), format, name);
     } else {
+#if defined(WOWDECOMP_ASSERTIONS)
+        SErrPrepareAppFatal(__FILE__, __LINE__);
+        SErrDisplayAppFatal("B.Net error string has bad format identifiers:\n%d:\n%s", error, format);
+#endif
         SStrPrintf(text, sizeof(text), FrameScript_GetText("INTERNAL_STRING_ERROR", -1, GENDER_NOT_APPLICABLE), error);
     }
 
@@ -1925,6 +1929,7 @@ static int32_t Script_BNGetNumFriends(lua_State* L) {
     if (!BattlenetUI_IsAvailable()) {
         lua_pushnumber(L, 0.0);
         lua_pushnumber(L, 0.0);
+        DebugLog("BNUI: Num Friends is 0, friends online is 0. NOT CONNECTED");
         return 2;
     }
 

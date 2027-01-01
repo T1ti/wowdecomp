@@ -47,6 +47,7 @@ class CGGossipInfo {
     static char s_gossipText[2048];
     static void InitializeGame();
     static void ShutdownGame();
+    static void EnterWorld();
     static void LeaveWorld();
     static WOWGUID s_gossip;
     static uint32_t s_gossipOptionsCount;

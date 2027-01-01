@@ -10,6 +10,7 @@ class CGGMSurveyInfo {
     static char* m_surveyAnswerComments[10];
     static char* m_surveyComment;
     static void ShutdownGame();
+    static void EnterWorld();
     static void FreeAnswers();
     static void InitializeGame();
     static void SetAnswer(uint32_t index, uint8_t answer, const char* comment);

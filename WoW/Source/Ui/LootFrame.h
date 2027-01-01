@@ -49,6 +49,7 @@ class CGLootInfo {
 
     static void InitializeGame();
     static void ShutdownGame();
+    static void EnterWorld();
     static void LeaveWorld();
     static void DoAutoLoot(BOOL closing);
     static BOOL HasLoot();

@@ -845,6 +845,13 @@ float CFormula::Evaluate(const SpellRec* spell, int32_t spellLevel, int32_t scal
 
     if (this->m_status == STATUS_OK) {
         result = stack.Pop();
+
+#if defined(WOWDECOMP_ASSERTIONS)
+        if (!stack.IsEmpty()) {
+            SErrPrepareAppFatal(__FILE__, __LINE__);
+            SErrDisplayAppFatal("Formula evaluator error: stack not empty");
+        }
+#endif
     }
 
     return result;

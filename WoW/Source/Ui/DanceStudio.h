@@ -51,6 +51,7 @@ class CGDanceStudio {
 
     static void InitializeGame();
     static void ShutdownGame();
+    static void EnterWorld();
     static void LoadDance(int32_t danceId);
     static void PlayDance(DanceCache* record, DANCE_REQUEST* request);
     static void DisplayDance(DanceCache* record);

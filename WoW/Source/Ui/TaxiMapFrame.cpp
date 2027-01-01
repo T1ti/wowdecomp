@@ -656,6 +656,11 @@ void CGTaxiMap::SetupMap(const WOWGUID& unit, int32_t node, const uint64_t* node
     }
 }
 
+// OFFSET: 0x005EEB70
+// Empty in 3.3.5. 0.9.1 reference: CGTaxiMap::EnterWorld (0x003440C0), empty there too.
+void CGTaxiMap::EnterWorld() {
+}
+
 // VERIFY: d4891602 manual
 // OFFSET: 0x005938D0
 void CGTaxiMap::InitializeGame() {

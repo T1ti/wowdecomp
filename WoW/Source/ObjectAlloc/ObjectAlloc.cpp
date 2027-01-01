@@ -407,6 +407,11 @@ int32_t ObjectAlloc(uint32_t heapId, uint32_t* memHandle, void** objectPtr, bool
     return 1;
 }
 
+// OFFSET: 0x005EEB70
+// Empty in 3.3.5. 0.9.1 reference: ObjectAllocInitialize, empty there too, called after BaseInitializeContext.
+void ObjectAllocInitialize() {
+}
+
 // VERIFY: 493549ac auto
 // OFFSET: 0x004D3580
 void ObjectAllocDestroy() {

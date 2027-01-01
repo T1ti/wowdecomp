@@ -66,6 +66,7 @@ class CGTaxiMap {
     static uint32_t m_nodeMaskSize;
     static void InitializeGame();
     static void ShutdownGame();
+    static void EnterWorld();
     static void RegisterScriptFunctions();
     static void UnregisterScriptFunctions();
     static void SetupMap(const WOWGUID& unit, int32_t node, const uint64_t* nodeMask);

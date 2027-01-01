@@ -136,6 +136,11 @@ int32_t Packet_SMSG_DUEL_REQUESTED(void* param, NETMESSAGE msgId, uint32_t time,
     return 1;
 }
 
+// OFFSET: 0x005EEB70
+// Empty in 3.3.5. Class and name inferred from the order of CGGameUI::EnterWorld's calls (name inferred).
+void CGDuelInfo::EnterWorld() {
+}
+
 // VERIFY: 7eda6e31 auto
 // OFFSET: 0x005CFDD0
 void CGDuelInfo::InitializeGame() {

@@ -654,6 +654,11 @@ void CGTradeSkillInfo::RefreshList(int32_t full) {
     FrameScript_SignalEvent(SCRIPT_EVENT_TRADE_SKILL_UPDATE, nullptr);
 }
 
+// OFFSET: 0x005EEB70
+// Empty in 3.3.5. 0.9.1 reference: CGTradeSkillInfo::EnterWorld (0x003443DC), which still had a body.
+void CGTradeSkillInfo::EnterWorld() {
+}
+
 // VERIFY: 9f22c8a7 manual
 // OFFSET: 0x005DCAF0
 void CGTradeSkillInfo::ShutdownGame() {

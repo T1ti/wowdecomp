@@ -99,6 +99,11 @@ int32_t Packet_SMSG_NOTIFY_DANCE(void* param, NETMESSAGE msgId, uint32_t time, C
     return 1;
 }
 
+// OFFSET: 0x005EEB70
+// Empty in 3.3.5. Class and name inferred from the order of CGGameUI::EnterWorld's calls (name inferred).
+void CGDanceStudio::EnterWorld() {
+}
+
 // VERIFY: 166fac44 auto
 // OFFSET: 0x00576A90
 void CGDanceStudio::InitializeGame() {

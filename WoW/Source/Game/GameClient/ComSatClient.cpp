@@ -699,6 +699,7 @@ static void ComSatClient_SetCurrentSessionI(int32_t index) {
         WOWGUID player = ClntObjMgrGetActivePlayer();
 
         if (s_talkingPlayers.Ptr(player.GetLow(), CHashKeyGUID(player.m_guid))) {
+            DebugLog("COMSAT_STOP: NotifyTalkerStop from ComSatClient_SetCurrentSessionI(-1)\r\n");
             Script_SendUnitSignal(player, SCRIPT_EVENT_VOICE_STOP);
             ComSatClient_SendEvent(SCRIPT_EVENT_VOICE_PLATE_STOP, player);
         }
@@ -820,6 +821,7 @@ void ComSatClient_LeaveAllSessions(WOWGUID guid) {
                 WOWGUID player = ClntObjMgrGetActivePlayer();
 
                 if (s_talkingPlayers.Ptr(player.GetLow(), CHashKeyGUID(player.m_guid))) {
+                    DebugLog("COMSAT_STOP: NotifyTalkerStop from ComSatClient_LeaveAllSessions()\r\n");
                     Script_SendUnitSignal(player, SCRIPT_EVENT_VOICE_STOP);
                     ComSatClient_SendEvent(SCRIPT_EVENT_VOICE_PLATE_STOP, player);
                 }
@@ -923,6 +925,7 @@ void ComSatClient_PopulateSessionDataWithoutJoin(uint64_t session, int32_t type,
         WOWGUID player = ClntObjMgrGetActivePlayer();
 
         if (ComSatClient_IsPlayerTalking(player)) {
+            DebugLog("COMSAT_START: NotifyLocalTalkerStart from PopulateSession\r\n");
             Script_SendUnitSignal(player, SCRIPT_EVENT_VOICE_START);
             ComSatClient_SendEvent(SCRIPT_EVENT_VOICE_PLATE_START, player);
         }
@@ -958,6 +961,7 @@ void VoiceSessionRosterUpdate(uint64_t session, uint16_t networkId, int32_t type
         WOWGUID player = ClntObjMgrGetActivePlayer();
 
         if (ComSatClient_IsPlayerTalking(player)) {
+            DebugLog("COMSAT_START: NotifyLocalTalkerStart from RosterUpdate\r\n");
             Script_SendUnitSignal(player, SCRIPT_EVENT_VOICE_START);
             ComSatClient_SendEvent(SCRIPT_EVENT_VOICE_PLATE_START, player);
         }
@@ -1018,6 +1022,7 @@ void VoiceSessionRosterUpdate(uint64_t session, uint16_t networkId, int32_t type
         if (s_talkingPlayers.Ptr(static_cast<uint32_t>(talker), CHashKeyGUID(talker))) {
             WOWGUID guid;
             guid.m_guid = talker;
+            DebugLog("COMSAT_STOP: NotifyTalkerStop from RosterUpdate\r\n");
             Script_SendUnitSignal(guid, SCRIPT_EVENT_VOICE_STOP);
             ComSatClient_SendEvent(SCRIPT_EVENT_VOICE_PLATE_STOP, guid);
             TALKINGPLAYER* talking = s_talkingPlayers.Ptr(static_cast<uint32_t>(talker), CHashKeyGUID(talker));
@@ -1130,6 +1135,7 @@ void VoiceSessionLeave(uint64_t talker, uint64_t session, int32_t type) {
             WOWGUID player = ClntObjMgrGetActivePlayer();
 
             if (s_talkingPlayers.Ptr(player.GetLow(), CHashKeyGUID(player.m_guid))) {
+                DebugLog("COMSAT_STOP: NotifyTalkerStop from ComSatClient_OnSessionLeave()\r\n");
                 Script_SendUnitSignal(player, SCRIPT_EVENT_VOICE_STOP);
                 ComSatClient_SendEvent(SCRIPT_EVENT_VOICE_PLATE_STOP, player);
             }

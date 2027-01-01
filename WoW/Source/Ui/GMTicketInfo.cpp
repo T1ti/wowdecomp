@@ -750,6 +750,11 @@ void CGGMSurveyInfo::Submit() {
     CGGMSurveyInfo::FreeAnswers();
 }
 
+// OFFSET: 0x005EEB70
+// Empty in 3.3.5. Class and name inferred from the order of CGGameUI::EnterWorld's calls (name inferred).
+void CGGMSurveyInfo::EnterWorld() {
+}
+
 // VERIFY: cd4c7b4d auto
 // OFFSET: 0x005EEB70
 void CGGMSurveyInfo::InitializeGame() {

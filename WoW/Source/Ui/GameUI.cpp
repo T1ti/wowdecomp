@@ -149,6 +149,9 @@
 #include "WoW/Source/UIUtil/PortraitButton.h"
 #include "WoW/Source/UIUtil/Tooltip.h"
 #include "WoW/Source/WorldClient/World.h"
+#ifdef WOWDECOMP_DEBUG_FEATURES
+#include "WoW/Source/Game/GameTime.h"
+#endif
 #include "WoW/Source/WowSvcs/WowSvcsClient/AccountData.h"
 #include "WoW/Source/WowSvcs/WowSvcsClient/ClientServices.h"
 #include "WoW/Source/WowSvcs/WowSvcsClient/FriendList.h"
@@ -3754,18 +3757,25 @@ void CGGameUI::EnterWorld() {
     CGChat::EnterWorld();
     CGActionBar::EnterWorld();
     CGCharacterInfo::EnterWorld();
+    CGLootInfo::EnterWorld();
     CGContainerInfo::EnterWorld();
+    CGItemText::EnterWorld();
+    CGGossipInfo::EnterWorld();
     CGQuestInfo::EnterWorld();
     CGQuestLog::EnterWorld();
+    CGTaxiMap::EnterWorld();
     CGClassTrainer::EnterWorld();
     CGMerchantInfo::EnterWorld();
     CGTradeInfo::EnterWorld();
     CGBankInfo::EnterWorld();
+    CGTradeSkillInfo::EnterWorld();
     SendRequestPetInfo();
     CGWorldMap::EnterWorld();
     CGReputationInfo::EnterWorld();
+    CGDuelInfo::EnterWorld();
     CGTabardCreationFrame::EnterWorld();
     CGGuildRegistrar::EnterWorld();
+    CGPartyInfo::EnterWorld();
     CGPetitionInfo::EnterWorld();
     PlayerSignalSkillStatChanges();
     CGMailInfo::EnterWorld();
@@ -3775,6 +3785,7 @@ void CGGameUI::EnterWorld() {
     CGAuctionHouse::EnterWorld();
     CGStableInfo::EnterWorld();
     CGRaidInfo::EnterWorld();
+    CGChatBubbleFrame::EnterWorld();
     CGItemSocketInfo::EnterWorld();
     CGPetitionVendorInfo::EnterWorld();
     CGLCD::EnterWorld();
@@ -3784,12 +3795,14 @@ void CGGameUI::EnterWorld() {
     CGGuildBankInfo::EnterWorld();
     CGGuildInfo::EnterWorld();
     CGCalendar::EnterWorld();
+    CGDanceStudio::EnterWorld();
     CGBarberShop::EnterWorld();
     CGRuneInfo::InitializeGame();
     CGCurrencyTypes::EnterWorld();
     CVehicle_C::EnterWorld();
     CGEquipmentManager::EnterWorld();
     CGGMTicketInfo::EnterWorld();
+    CGGMSurveyInfo::EnterWorld();
     CGInstanceEncounter_C::EnterWorld();
 
     WOWGUID lockedTarget = CGGameUI::m_lockedTarget;
@@ -14062,10 +14075,73 @@ static int32_t Script_InteractUnit(lua_State* L) {
 // OFFSET: 0x008E5250
 static int32_t Script_GetDebugStats(lua_State* L) {
 #ifdef WOWDECOMP_DEBUG_FEATURES
-    // TODO: debug-only, compiled out of the 3.3.5 release build (body folds into the shared return-0 stub).
-    // 0.5.3 reference: Script_GetDebugStats (0x004E1E50) builds a text block with game time, player position, compass facing, CWorld::QueryChunkName and day progression.
-#endif
+    // Debug feature: compiled out of the 3.3.5 release build (body folds into the shared return-0 stub). FrameXML's
+    // StatsFrame (ToggleStats) shows the text.
+    // 0.5.3 Script_GetDebugStats (0x004E1E50). Its chunk layer and chunk texture counts ("L:" before "MD:", "T:")
+    // are left out: 3.3.5 has no such objects.
+    static const char* const compasDirStr[] = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" };
+    static const double DEGREES_PER_CIRCLE = 360.0;
+    static const double DEGREES_PER_DIRECTION = DEGREES_PER_CIRCLE / 8.0;
+
+    char buffer[1024];
+    char tempBuffer[128];
+    SStrPrintf(buffer, sizeof(buffer), "%02d:%02d", g_clientGameTime.m_hour, g_clientGameTime.m_minute);
+
+    CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
+
+    if (player) {
+        SStrPack(buffer, "\nPlayer position: ", sizeof(buffer));
+        C3Vector position = player->GetPosition();
+        SStrPrintf(tempBuffer, sizeof(tempBuffer), "%d, %d, %d\n", static_cast<int32_t>(position.x), static_cast<int32_t>(position.y), static_cast<int32_t>(position.z));
+        SStrPack(buffer, tempBuffer, sizeof(buffer));
+        SStrPack(buffer, "Player facing: ", sizeof(buffer));
+
+        double degrees = fmod(DEGREES_PER_CIRCLE - player->GetFacing() * RAD_TO_DEG + DEGREES_PER_DIRECTION / 2.0, DEGREES_PER_CIRCLE);
+
+        if (degrees < 0.0) {
+            degrees += DEGREES_PER_CIRCLE;
+        }
+
+        SStrPrintf(tempBuffer, sizeof(tempBuffer), "%-2s\n", compasDirStr[static_cast<int32_t>(degrees / DEGREES_PER_DIRECTION) & 7]);
+        SStrPack(buffer, tempBuffer, sizeof(buffer));
+    }
+
+    const char* chunkName = CWorld::QueryChunkName();
+    SStrPrintf(tempBuffer, sizeof(tempBuffer), "Chunk %s\n", *chunkName ? chunkName : "none");
+    SStrPack(buffer, tempBuffer, sizeof(buffer));
+
+    float dayProgression = g_clientGameTime.GameTimeGetDayProgression();
+    int32_t counts[CWorld::MAP_COUNT_TYPES * 2];
+    CWorld::GetCounts(counts);
+
+    static const struct {
+        const char* format;
+        uint32_t type;
+    } countLines[] = {
+        { "A: %04d %04d\n", CWorld::MAP_COUNT_AREA },
+        { "DD:%04d %04d\n", CWorld::MAP_COUNT_DOODAD_DEF },
+        { "C: %04d %04d\n", CWorld::MAP_COUNT_CHUNK },
+        { "MD:%04d %04d\n", CWorld::MAP_COUNT_MAP_OBJ_DEF },
+        { "MG:%04d %04d\n", CWorld::MAP_COUNT_MAP_OBJ_DEF_GROUP },
+        { "E: %04d %04d\n", CWorld::MAP_COUNT_ENTITY },
+        { "L: %04d %04d\n", CWorld::MAP_COUNT_LIGHT },
+        { "BL:%04d %04d\n", CWorld::MAP_COUNT_BASE_OBJ_LINK },
+        { "CL:%04d %04d\n", CWorld::MAP_COUNT_CACHE_LIGHT },
+    };
+
+    for (const auto& line : countLines) {
+        SStrPrintf(tempBuffer, sizeof(tempBuffer), line.format, counts[line.type], counts[CWorld::MAP_COUNT_TYPES + line.type]);
+        SStrPack(buffer, tempBuffer, sizeof(buffer));
+    }
+
+    SStrPrintf(tempBuffer, sizeof(tempBuffer), "Day Progression: %0.06f\n", dayProgression);
+    SStrPack(buffer, tempBuffer, sizeof(buffer));
+    lua_pushstring(L, buffer);
+
+    return 1;
+#else
     return 0;
+#endif
 }
 
 // VERIFY: 2d906ed2 auto
@@ -14804,7 +14880,7 @@ CVar* s_cvCalendarShowLockouts;
 CVar* s_cvCalendarShowResets;
 
 // STATIC: 0x00BD09AC
-CVar* unk_BD09AC;
+CVar* g_calendarUnrestrictedCVar;
 
 // STATIC: 0x00BD09B0
 CVar* g_useUiScaleCVar;

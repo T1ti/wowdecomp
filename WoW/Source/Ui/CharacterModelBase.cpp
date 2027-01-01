@@ -5,6 +5,7 @@
 #include "Engine/Source/Frame/CScriptRegion.h"
 #include "Engine/Source/Model2/M2Model.h"
 #include "Engine/Source/Model2/M2Scene.h"
+#include "Engine/Source/Model2/M2Shared.h"
 #include "Engine/Source/Os/TimeManager.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Tempest/C3Vector.h"
@@ -262,6 +263,7 @@ void CGCharacterModelBase::SetUpModel(CGUnit_C* unit) {
     }
 
     model->EnsureInitialized();
+    DebugLog("Duplicated model: %s\n", model->m_shared->m_data->name.Data());
 
     CCharacterComponent::RemoveVisuals(model);
     this->SetModel(model);

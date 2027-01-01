@@ -41,6 +41,7 @@ class CGChatBubbleFrame : public TSLinkedNode<CGChatBubbleFrame>, public CSimple
     static void InitializeGame();
     static void Remove(CGChatBubbleFrame* bubble);
     static void ShutdownGame();
+    static void EnterWorld();
 
     /* 02A4 */ CSimpleFontString* m_fontString;
     /* 02A8 */ uint32_t m_bubbleFlags;

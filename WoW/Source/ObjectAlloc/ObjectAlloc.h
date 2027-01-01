@@ -43,6 +43,7 @@ struct OBJALLOCGLOBALS {
 };
 
 OBJALLOCGLOBALS* GetObjAllocGlobals();
+void ObjectAllocInitialize();
 void ObjectAllocDestroy();
 void* ObjectPtr(uint32_t heapId, uint32_t memHandle);
 void ReleaseObjAllocGlobals();

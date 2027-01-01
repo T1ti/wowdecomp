@@ -2011,6 +2011,8 @@ int32_t CGChat::OnCheckReloadSpamFilter(void* param, NETMESSAGE msgId, uint32_t 
 
         if (!regcomp(&s_expectedSpamRecords.m_data[valid], expression, REG_ICASE)) {
             valid++;
+        } else {
+            DebugLog("Warning: invalid chat spam filter expression: \"%s\" (ID #: %d)\n", expression, i);
         }
     }
 

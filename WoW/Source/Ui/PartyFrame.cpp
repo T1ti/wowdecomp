@@ -534,6 +534,11 @@ BOOL CGPartyInfo::IsMemberPet(const WOWGUID& guid, int32_t* index) {
     return 0;
 }
 
+// OFFSET: 0x005EEB70
+// Empty in 3.3.5. 0.9.1 reference: CGPartyInfo::EnterWorld (0x00344AF8), which still had a body.
+void CGPartyInfo::EnterWorld() {
+}
+
 // VERIFY: c3b2e18b auto
 // OFFSET: 0x0052D0E0
 void CGPartyInfo::InitializeGame() {

@@ -194,6 +194,7 @@ class CGPartyInfo {
     static uint8_t m_playerRole;
     static void InitializeGame();
     static void ShutdownGame();
+    static void EnterWorld();
     static void CheckClearLFGSlot();
     static BOOL IsMemberOrPet(const WOWGUID& guid);
     static void RegisterScriptFunctions();

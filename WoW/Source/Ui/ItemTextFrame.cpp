@@ -37,6 +37,11 @@ char CGItemText::m_text[8000];
 // STATIC: 0x00BFC958
 TSGrowableArray<int32_t> CGItemText::m_pages;
 
+// OFFSET: 0x005EEB70
+// Empty in 3.3.5. 0.9.1 reference: CGItemText::EnterWorld (0x00343C40), empty there too.
+void CGItemText::EnterWorld() {
+}
+
 // VERIFY: 6900c62a manual
 // OFFSET: 0x00589DC0
 void CGItemText::InitializeGame() {

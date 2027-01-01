@@ -75,7 +75,7 @@ extern CVar* s_cvShowToastOnline;
 extern CVar* s_cvShowToastOffline;
 extern CVar* s_cvShowToastBroadcast;
 extern CVar* s_cvShowToastConversation;
-extern CVar* unk_BD09AC;
+extern CVar* g_calendarUnrestrictedCVar; // lifts the calendar's throttles and permission check; nothing registers it (name inferred)
 extern CVar* s_cvCalendarShowWeeklyHolidays;
 extern CVar* s_cvCalendarShowDarkmoon;
 extern CVar* s_cvCalendarShowBattlegrounds;

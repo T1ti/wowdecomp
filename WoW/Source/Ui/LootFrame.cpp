@@ -52,6 +52,11 @@ static char s_lootSlotTexture[260];
 // STATIC: 0x00ACEE24
 static int32_t s_bindConfirmSlot = -1;
 
+// OFFSET: 0x005EEB70
+// Empty in 3.3.5. 0.9.1 reference: CGLootInfo::EnterWorld (0x00343ABC), empty there too.
+void CGLootInfo::EnterWorld() {
+}
+
 // VERIFY: a4a2cb90 auto
 // OFFSET: 0x00588170
 void CGLootInfo::InitializeGame() {

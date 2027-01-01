@@ -49,6 +49,11 @@ GossipOption CGGossipInfo::s_options[NUMGOSSIPBUTTONS];
 // STATIC: 0x00C00EF0
 char CGGossipInfo::s_gossipText[2048];
 
+// OFFSET: 0x005EEB70
+// Empty in 3.3.5. 0.9.1 reference: CGGossipInfo::EnterWorld (0x00343C74), empty there too.
+void CGGossipInfo::EnterWorld() {
+}
+
 // VERIFY: ac8f3a04 auto
 // OFFSET: 0x0058B6E0
 void CGGossipInfo::InitializeGame() {

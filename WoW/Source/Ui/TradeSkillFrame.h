@@ -51,6 +51,7 @@ class CGTradeSkillInfo {
     public:
     static void Close();
     static void ShutdownGame();
+    static void EnterWorld();
     static WOWGUID m_playerGuid;
     static uint32_t m_itemsPending;
     static uint32_t m_numDisplayEntries;
