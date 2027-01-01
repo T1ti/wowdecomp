@@ -2153,7 +2153,7 @@ void CGGameUI::GetDeathReleaseLocation(int32_t& mapID, C3Vector& position) {
 // VERIFY: 53c66aae manual
 // OFFSET: 0x00512CD0
 int32_t CGGameUI::FilterMouseMotion(CMouseEvent* evt) {
-    if (evt->id != EVENT_MOUSE_MOVE_RELATIVE) {
+    if (evt->Id() != EVENT_MOUSE_MOVE_RELATIVE) {
         return 0;
     }
 
@@ -3848,7 +3848,7 @@ void CGGameUI::UnitModelUpdate(const WOWGUID& guid, uint32_t flags) {
 // VERIFY: 6cededd1 auto
 // OFFSET: 0x0051FA50
 int32_t CGGameUI::FilterMouseDown(CMouseEvent* evt) {
-    if (evt->id == EVENT_MOUSE_DOWN && evt->button == MOUSE_BUTTON_RIGHT) {
+    if (evt->Id() == EVENT_MOUSE_DOWN && evt->button == MOUSE_BUTTON_RIGHT) {
         if (CGGameUI::m_cursorItem || CGGameUI::m_cursorVirtualID || CGGameUI::m_cursorMoney || CGGameUI::m_cursorSpell || CGGameUI::m_cursorPetAction.m_action || CGGameUI::m_cursorMacro || CGGameUI::m_cursorPet || CGPlayer_C::IsGiftWrapping()) {
             CGGameUI::ClearCursor(1, 1);
             return 1;
@@ -3859,7 +3859,7 @@ int32_t CGGameUI::FilterMouseDown(CMouseEvent* evt) {
         return 0;
     }
 
-    if (evt->id == EVENT_MOUSE_DOWN) {
+    if (evt->Id() == EVENT_MOUSE_DOWN) {
         CGWorldFrame::GetActive()->OnLayerMouseDown(*evt, nullptr);
     } else {
         CGWorldFrame::GetActive()->OnLayerMouseUp(*evt, nullptr);
@@ -6065,7 +6065,7 @@ void CGGameUI::LoadTrackedState() {
     CVar* var = CVar::Lookup("minimapTrackedInfo");
 
     if (var) {
-        CGGameUI::LoadMinimapTrackingState(var->m_stringValue.m_str);
+        CGGameUI::LoadMinimapTrackingState(var->m_stringValue.GetString());
     }
 
     CGAchievementInfo::LoadTrackedAchievements();
@@ -7606,7 +7606,7 @@ void CGGameUI::SaveSavedVariables() {
 
         for (SAVEDVARIABLE* variable = CGGameUI::s_savedVariables[i].m_fulllist.Head(); variable; variable = CGGameUI::s_savedVariables[i].Next(variable)) {
             HASHKEY_STR name;
-            name = variable->m_key.m_str;
+            name = variable->m_key.GetString();
             FrameScript_PrintVariable(file, name.m_str);
         }
 
@@ -7905,11 +7905,11 @@ static int32_t FindMovieFileDataID(int32_t movieId) {
     int32_t best = -1;
     int32_t bestResolution = 0;
     CVar* cvar = CVar::Lookup("gxResolution");
-    STORM_ASSERT_FATAL(cvar && cvar->m_stringValue.m_str); // 3.0: "cvar && cvar->GetString()"
+    STORM_ASSERT_FATAL(cvar && cvar->m_stringValue.GetString()); // 3.0: "cvar && cvar->GetString()"
 
     int32_t width;
     int32_t height;
-    sscanf(cvar->m_stringValue.m_str, "%dx%d", &width, &height);
+    sscanf(cvar->m_stringValue.GetString(), "%dx%d", &width, &height);
 
     for (int32_t i = 0; i < g_movieVariationDB.GetNumRecords(); i++) {
         MovieVariationRec* variation = g_movieVariationDB.GetRecordByIndex(i);
@@ -9507,8 +9507,8 @@ static int32_t Script_GetCVarInfo(lua_State* L) {
         return 4;
     }
 
-    lua_pushstring(L, var->m_stringValue.m_str);
-    lua_pushstring(L, var->m_defaultValue.m_str);
+    lua_pushstring(L, var->m_stringValue.GetString());
+    lua_pushstring(L, var->m_defaultValue.GetString());
 
     if (var->m_flags & CVAR_ARCHIVE_SCOPE::CVAR_SCOPE_ACCOUNT) {
         lua_pushnumber(L, 1.0);
@@ -9642,7 +9642,7 @@ static int32_t Script_GetCVar(lua_State* L) {
         return 1;
     }
 
-    lua_pushstring(L, var->m_stringValue.m_str);
+    lua_pushstring(L, var->m_stringValue.GetString());
     return 1;
 }
 
@@ -9656,7 +9656,7 @@ static int32_t Script_GetCVarBool(lua_State* L) {
 
     CVar* var = CVar::LookupRegistered(lua_tolstring(L, 1, nullptr));
 
-    if (var && !(var->m_flags & CVAR_FLAGS::CVAR_HIDDEN) && StringToBOOL(var->m_stringValue.m_str)) {
+    if (var && !(var->m_flags & CVAR_FLAGS::CVAR_HIDDEN) && StringToBOOL(var->m_stringValue.GetString())) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
@@ -9680,7 +9680,7 @@ static int32_t Script_GetCVarDefault(lua_State* L) {
         return 0;
     }
 
-    lua_pushstring(L, var->m_defaultValue.m_str);
+    lua_pushstring(L, var->m_defaultValue.GetString());
     return 1;
 }
 
@@ -9806,7 +9806,7 @@ static int32_t Script_GetCVarMin(lua_State* L) {
         return 0;
     }
 
-    const char* name = var->m_key.m_str;
+    const char* name = var->m_key.GetString();
 
     if (!SStrCmpI(name, "extShadowQuality", STORM_MAX_STR)) {
         lua_pushnumber(L, 0.0);
@@ -9834,7 +9834,7 @@ static int32_t Script_GetCVarMax(lua_State* L) {
         return 0;
     }
 
-    const char* name = var->m_key.m_str;
+    const char* name = var->m_key.GetString();
 
     if (!SStrCmpI(name, "extShadowQuality", STORM_MAX_STR)) {
         uint32_t mode = 0;
@@ -11887,7 +11887,7 @@ static int32_t Script_GetCVarAbsoluteMin(lua_State* L) {
         return 0;
     }
 
-    if (SStrCmpI(var->m_key.m_str, "extShadowQuality", STORM_MAX_STR)) {
+    if (SStrCmpI(var->m_key.GetString(), "extShadowQuality", STORM_MAX_STR)) {
         lua_pushnil(L);
     } else {
         lua_pushnumber(L, 0.0);
@@ -11911,7 +11911,7 @@ static int32_t Script_GetCVarAbsoluteMax(lua_State* L) {
         return 0;
     }
 
-    if (SStrCmpI(var->m_key.m_str, "extShadowQuality", STORM_MAX_STR)) {
+    if (SStrCmpI(var->m_key.GetString(), "extShadowQuality", STORM_MAX_STR)) {
         lua_pushnil(L);
     } else {
         lua_pushnumber(L, CShadowCache::GetMaxShadowMode());

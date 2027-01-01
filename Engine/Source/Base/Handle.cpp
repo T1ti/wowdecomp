@@ -25,7 +25,7 @@ int32_t HandleCompare(HOBJECT a, HOBJECT b) {
 // VERIFY: 436d38d9 manual
 // OFFSET: 0x0047BF30
 void HandleClose(HOBJECT handle) {
-    HandleDereference(handle)->Release();
+    HandleDereference(handle)->DecRef();
 }
 
 // VERIFY: 96ec39c1 auto
@@ -36,7 +36,7 @@ HOBJECT HandleCreate(CHandleObject* ptr, const char* handleName) {
         return nullptr;
     }
 
-    ptr->m_refcount++;
+    ptr->IncRef();
     return reinterpret_cast<HOBJECT>(ptr);
 }
 
@@ -49,7 +49,7 @@ CHandleObject* HandleDereference(HOBJECT handle) {
 // OFFSET: 0x0047BF70
 HOBJECT HandleDuplicate(HOBJECT handle) {
     if (handle) {
-        HandleDereference(handle)->m_refcount++;
+        HandleDereference(handle)->IncRef();
     }
 
     return handle;

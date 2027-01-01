@@ -856,7 +856,7 @@ bool CombatLogEntry::MatchesFilter() {
     }
 
     for (; filter; filter = s_filters.Next(filter)) {
-        if (filter->MatchesFilter(this->m_event, this->m_sourceGuid, this->m_sourceFlags, this->m_destGuid, this->m_destFlags, this->m_spellId, this->m_spellName.m_str)) {
+        if (filter->MatchesFilter(this->m_event, this->m_sourceGuid, this->m_sourceFlags, this->m_destGuid, this->m_destFlags, this->m_spellId, this->m_spellName.GetString())) {
             return true;
         }
     }
@@ -2869,7 +2869,7 @@ bool CombatLogFilter::MatchesFilter(int32_t event, const WOWGUID& sourceGuid, ui
         return spellId == this->m_spellId;
     }
 
-    const char* name = this->m_spellName.m_str;
+    const char* name = this->m_spellName.GetString();
     return !name || (spellName && !SStrCmpUTF8I(spellName, name, STORM_MAX_STR));
 }
 

@@ -387,7 +387,7 @@ void ConsoleDeviceInitialize(const char* title, bool unused2, bool unused3) {
     CVar* apiVar = CVar::Lookup("gxApi");
 
     if (apiVar) {
-        const char* apiName = apiVar->m_stringValue.m_str;
+        const char* apiName = apiVar->m_stringValue.GetString();
 
         for (int32_t i = GxApi_OpenGl; i < GxApis_Last; i++) {
             if (GxApiSupported(static_cast<EGxApi>(i)) && !SStrCmpI(apiName, g_gxApiNames[i], STORM_MAX_STR)) {

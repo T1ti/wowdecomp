@@ -14,8 +14,13 @@ class CHandleObject {
 
     CHandleObject();
 
-    // INLINED (name inferred): 12213 Base.h.
-    void Release() {
+    // INLINED
+    void IncRef() {
+        this->m_refcount++;
+    }
+
+    // INLINED: 12213 Base.h; the name is 0.9.1's.
+    void DecRef() {
         STORM_ASSERT(this->m_refcount > 0);
 
         if (this->m_refcount-- == 1) {

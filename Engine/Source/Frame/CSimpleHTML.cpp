@@ -203,7 +203,7 @@ void CSimpleHTML::AddText(const char* text, HTML_TEXT_TYPE type, uint32_t justif
 
     CSimpleFont* font = this->m_fonts[type];
 
-    if (!font->m_font.m_str) {
+    if (!font->m_font.GetString()) {
         font = this->m_fonts[HTML_TEXT_NORMAL];
     }
 

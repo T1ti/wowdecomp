@@ -1412,7 +1412,7 @@ int32_t CGSpellBook::FindSpellByName(const char* name, const char* subtext, int3
 
     if (subtext && *subtext) {
         for (; node; node = node->m_link.Next()) {
-            if (node->m_subtext.m_str && !SStrCmpUTF8I(node->m_subtext.m_str, subtext, STORM_MAX_STR)) {
+            if (node->m_subtext.GetString() && !SStrCmpUTF8I(node->m_subtext.GetString(), subtext, STORM_MAX_STR)) {
                 break;
             }
         }

@@ -132,7 +132,7 @@ static std::string Md5Hex(const void* data, uint32_t size) {
 
 static const char* CVarString(const char* name) {
     CVar* var = CVar::Lookup(name);
-    return var ? var->m_stringValue.m_str : "(unset)";
+    return var ? var->m_stringValue.GetString() : "(unset)";
 }
 
 static const char* CheckArchive(const std::string& relative, const char* locale, uint64_t size) {

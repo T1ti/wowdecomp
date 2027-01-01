@@ -1394,7 +1394,7 @@ void CGInputControl::SetMouselookOverrideBindings() {
     STORM_ASSERT(bindings);
 
     for (MOUSELOOKBINDING* entry = this->m_mouseLookBindings.m_fulllist.Head(); entry; entry = this->m_mouseLookBindings.Next(entry)) {
-        bindings->SetOverrideBinding(this, 1, entry->m_key.m_str, entry->m_binding, false);
+        bindings->SetOverrideBinding(this, 1, entry->m_key.GetString(), entry->m_binding, false);
     }
 }
 

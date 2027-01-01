@@ -700,7 +700,7 @@ int32_t EvaluateMacroOptions(const char* start, const char* end, MacroSubstring*
 // VERIFY: 77048a72 manual
 // OFFSET: 0x005F0BB0
 void MacroConditions::Parse() {
-    const char* text = this->m_key.m_str;
+    const char* text = this->m_key.GetString();
     const char* end = text + SStrLen(text);
 
     if (text == end) {

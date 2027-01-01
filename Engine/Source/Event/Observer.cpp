@@ -22,8 +22,8 @@ void InputObserverInitialize() {
 // VERIFY: 16889398 manual
 // OFFSET: 0x00480E70
 void InputObserverDestroy() {
-    if (s_inputObserver && --s_inputObserver->m_refcnt == 0) {
-        s_inputObserver->DeleteSelf();
+    if (s_inputObserver) {
+        s_inputObserver->DecrRef();
     }
 
     s_inputObserver = nullptr;

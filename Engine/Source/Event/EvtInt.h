@@ -138,11 +138,11 @@ struct EvtContext : public TSingletonInstanceId<EvtContext, 8> {
         return this->SchedGetState() == SCHEDSTATE_CLOSED;
     }
 
-    bool SchedGetDestroyed() const { // (inferred)
+    bool SchedGetDestroyed() const {
         return this->SchedGetState() == SCHEDSTATE_DESTROYED;
     }
 
-    void SchedClose() { // (inferred)
+    void SchedSetClosed() {
         this->m_critsect.Enter();
         if (this->m_schedState == SCHEDSTATE_ACTIVE) {
             this->m_schedState = SCHEDSTATE_CLOSED;
@@ -150,7 +150,7 @@ struct EvtContext : public TSingletonInstanceId<EvtContext, 8> {
         this->m_critsect.Leave();
     }
 
-    void SchedSetDestroyed() { // (inferred)
+    void SchedSetDestroyed() {
         this->m_critsect.Enter();
         this->m_schedState = SCHEDSTATE_DESTROYED;
         this->m_critsect.Leave();
@@ -165,44 +165,84 @@ struct EvtContext : public TSingletonInstanceId<EvtContext, 8> {
     }
 
     public:
+    // INLINED: 0.5.3 names them, and the weight accessors below.
+    uint32_t SchedGetNextWakeTime() const {
+        return this->m_schedNextWakeTime.m_val;
+    }
+
     // INLINED
-    uint32_t SchedGetLastIdle() const { // (inferred)
+    void SchedSetNextWakeTime(uint32_t time) {
+        this->m_schedNextWakeTime.SetVal(time);
+    }
+
+    // INLINED
+    uint32_t SchedGetWeight() const {
+        return this->m_schedWeight;
+    }
+
+    // INLINED
+    void SchedSetWeight(uint32_t weight) {
+        this->m_schedWeight = weight;
+    }
+
+    // INLINED
+    uint32_t SchedGetSmoothWeight() const {
+        return this->m_schedSmoothWeight;
+    }
+
+    // INLINED
+    void SchedSetSmoothWeight(uint32_t weight) {
+        this->m_schedSmoothWeight = weight;
+    }
+
+    // INLINED
+    int32_t SchedGetRebalance() const {
+        return this->m_schedRebalance;
+    }
+
+    // INLINED
+    void SchedSetRebalance(int32_t rebalance) {
+        this->m_schedRebalance = rebalance;
+    }
+
+    // INLINED
+    uint32_t SchedGetLastIdle() const {
         STORM_ASSERT(IsCurrentContext());
         return this->m_schedLastIdle;
     }
 
     // INLINED
-    void SchedSetLastIdle(uint32_t time) { // (inferred)
+    void SchedSetLastIdle(uint32_t time) {
         STORM_ASSERT(IsCurrentContext());
         this->m_schedLastIdle = time;
     }
 
     // INLINED
-    uint32_t SchedGetFlags() const { // (inferred)
+    uint32_t SchedGetFlags() const {
         STORM_ASSERT(IsCurrentContext());
         return this->m_schedFlags;
     }
 
     // INLINED
-    void SchedAddFlags(uint32_t flags) { // (inferred)
+    void SchedSetFlags(uint32_t flags) {
         STORM_ASSERT(IsCurrentContext());
         this->m_schedFlags |= flags;
     }
 
     // INLINED
-    void SchedRemoveFlags(uint32_t flags) { // (inferred)
+    void SchedResetFlags(uint32_t flags) {
         STORM_ASSERT(IsCurrentContext());
         this->m_schedFlags &= ~flags;
     }
 
     // INLINED
-    uint32_t SchedGetIdleTime() const { // (inferred)
+    uint32_t SchedGetIdleTime() const {
         STORM_ASSERT(IsCurrentContext());
         return this->m_schedIdleTime;
     }
 
     // INLINED
-    uint32_t SchedGetInitialIdleTime() const { // (inferred)
+    uint32_t SchedGetInitialIdleTime() const {
         STORM_ASSERT(IsCurrentContext());
         return this->m_schedInitialIdleTime;
     }
@@ -232,19 +272,19 @@ struct EvtContext : public TSingletonInstanceId<EvtContext, 8> {
     }
 
     // INLINED
-    bool QueueCheckSyncButton(MOUSEBUTTON button) const { // (inferred)
+    bool QueueGetSyncButtonState(MOUSEBUTTON button) const {
         STORM_ASSERT(IsCurrentContext());
         return (this->m_queueSyncButtonState & button) != 0;
     }
 
     // INLINED
-    void QueueSetSyncButtons(uint32_t buttons) { // (inferred)
+    void QueueSetSyncButtonState(uint32_t buttons) {
         STORM_ASSERT(IsCurrentContext());
         this->m_queueSyncButtonState |= buttons;
     }
 
     // INLINED
-    void QueueClearSyncButtons(uint32_t buttons) { // (inferred)
+    void QueueResetSyncButtonState(uint32_t buttons) {
         STORM_ASSERT(IsCurrentContext());
         this->m_queueSyncButtonState &= ~buttons;
     }

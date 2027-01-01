@@ -102,7 +102,7 @@ static int32_t ConsoleCommand_Help(const char* command, const char* arguments) {
                 continue;
             }
 
-            SStrPack(buffer, cmd->m_key.m_str, sizeof(buffer));
+            SStrPack(buffer, cmd->m_key.GetString(), sizeof(buffer));
             SStrPack(buffer, ", ", sizeof(buffer));
 
             if (++count == 8) {
@@ -243,8 +243,8 @@ int32_t ConsoleCommandComplete(const char* partial, const char** previous, int32
     uint32_t length = SStrLen(partial);
 
     while (cmd) {
-        if (!SStrCmpI(partial, cmd->m_key.m_str, length)) {
-            *previous = cmd->m_key.m_str;
+        if (!SStrCmpI(partial, cmd->m_key.GetString(), length)) {
+            *previous = cmd->m_key.GetString();
             return 1;
         }
 

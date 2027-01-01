@@ -143,17 +143,17 @@ inline void GxRsPop() {
 
 // INLINED
 inline void GxXformIdentity(EGxXform xf) {
-    g_theGxDevicePtr->m_xforms[xf].Identity();
+    g_theGxDevicePtr->XformIdentity(xf);
 }
 
 // INLINED: 0.9.1 names it.
 inline void GxXform(EGxXform xf, C44Matrix& matrix) {
-    matrix = g_theGxDevicePtr->m_xforms[xf].TopConst();
+    g_theGxDevicePtr->Xform(xf, matrix);
 }
 
 // INLINED: 0.9.1 names it.
 inline void GxXformMult(EGxXform xf, const C44Matrix& matrix) {
-    g_theGxDevicePtr->m_xforms[xf].Top() *= matrix;
+    g_theGxDevicePtr->XformMult(xf, matrix);
 }
 
 // INLINED: 0.5.3 names it.
@@ -321,13 +321,31 @@ inline void GxRsSet(EGxRenderState which, CImVector value) {
     CGxAppRenderState& state = g_theGxDevicePtr->m_appRenderStates[which];
     int32_t color = *reinterpret_cast<int32_t*>(&value);
 
-    if (state.mValue.m_data.p != reinterpret_cast<void*>(static_cast<intptr_t>(color))) {
+    if (state.mValue.GetAsPointer() != reinterpret_cast<void*>(static_cast<intptr_t>(color))) {
         g_theGxDevicePtr->IRsDirty(which);
         state.mValue.m_data.p = reinterpret_cast<void*>(static_cast<intptr_t>(color));
     }
 }
 
 void GxRsDefault(EGxRenderState which);
+
+// INLINED: 0.9.1 names the GxRsGet functions.
+inline void GxRsGet(EGxRenderState which, int32_t& value) {
+    STORM_ASSERT(which < GxRenderStates_Last);
+    g_theGxDevicePtr->RsGet(which, value);
+}
+
+// INLINED
+inline void GxRsGet(EGxRenderState which, float& value) {
+    STORM_ASSERT(which < GxRenderStates_Last);
+    g_theGxDevicePtr->RsGet(which, value);
+}
+
+// INLINED
+inline void GxRsGet(EGxRenderState which, CImVector& value) {
+    STORM_ASSERT(which < GxRenderStates_Last);
+    g_theGxDevicePtr->RsGet(which, value);
+}
 // mask is a combination of GxBufferBit_* values.
 void GxSceneClear(uint32_t mask, CImVector color);
 void GxScenePresent();

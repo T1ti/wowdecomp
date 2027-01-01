@@ -10,6 +10,18 @@ class TRefCnt {
     TRefCnt();
     virtual void DeleteSelf();
     virtual ~TRefCnt();
+
+    // INLINED: the names are 0.5.3's.
+    void IncrRef() {
+        this->m_refcnt++;
+    }
+
+    // INLINED
+    void DecrRef() {
+        if (--this->m_refcnt == 0) {
+            this->DeleteSelf();
+        }
+    }
 };
 
 #endif

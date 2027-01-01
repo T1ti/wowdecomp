@@ -452,7 +452,7 @@ void UpdatePushToTalkKey() {
         return;
     }
 
-    const char* binding = s_cvarPushToTalkButton->m_stringValue.m_str;
+    const char* binding = s_cvarPushToTalkButton->m_stringValue.GetString();
 
     if (!binding || !*binding) {
         return;
@@ -1760,7 +1760,7 @@ void ComSatClient_Init() {
     if (voiceChatMode->m_intValue) {
         SE2::Log_Write(" - Sensitivity        [%.2f]", 1.0f - sensitivity->m_floatValue);
     } else {
-        SE2::Log_Write(" - Push To Talk Key   [%s]", s_cvarPushToTalkButton->m_stringValue.m_str);
+        SE2::Log_Write(" - Push To Talk Key   [%s]", s_cvarPushToTalkButton->m_stringValue.GetString());
     }
 
     SE2::Log_Write(" ");

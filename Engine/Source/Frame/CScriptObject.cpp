@@ -23,7 +23,7 @@ int32_t CScriptObject::GetObjectType() {
 // VERIFY: f2b689c9 auto
 // OFFSET: 0x00431E80
 const char* CScriptObject::GetName() {
-    return this->m_name.m_str;
+    return this->m_name.GetString();
 }
 
 // VERIFY: e5cfe9cd auto
@@ -98,8 +98,8 @@ const char* CScriptObject::GetObjectTypeName() {
 // VERIFY: 4a318446 auto
 // OFFSET: 0x0048B6C0
 void CScriptObject::SetName(const char* name) {
-    if (this->m_name.m_str) {
-        this->UnregisterScriptObject(this->m_name.m_str);
+    if (this->m_name.GetString()) {
+        this->UnregisterScriptObject(this->m_name.GetString());
         this->m_name.Copy(nullptr);
     }
 
@@ -114,8 +114,8 @@ void CScriptObject::SetName(const char* name) {
 // VERIFY: 09d59e9f manual
 // OFFSET: [0x0048B730, 0x0048B760]
 CScriptObject::~CScriptObject() {
-    if (this->m_name.m_str) {
-        this->UnregisterScriptObject(this->m_name.m_str);
+    if (this->m_name.GetString()) {
+        this->UnregisterScriptObject(this->m_name.GetString());
         this->m_name.Copy(nullptr);
     }
 }

@@ -61,7 +61,7 @@ const char* FontFaceGetFontName(HFACE handle) {
         return nullptr;
     }
 
-    return reinterpret_cast<FACEDATA*>(handle)->m_key.m_str;
+    return reinterpret_cast<FACEDATA*>(handle)->m_key.GetString();
 }
 
 // VERIFY: 63774048 manual

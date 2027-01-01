@@ -816,7 +816,7 @@ void CGLCD::SetStat(const char* name, int32_t value) {
     }
 
     if (SStrCmpI(name, "SOUL_SHARD", STORM_MAX_STR)) {
-        CEzLcd::SetText(handle->m_handle, FrameScript_GetText(handle->m_text.m_str, -1, GENDER_NOT_APPLICABLE));
+        CEzLcd::SetText(handle->m_handle, FrameScript_GetText(handle->m_text.GetString(), -1, GENDER_NOT_APPLICABLE));
     } else if (CGLCD::m_lcd->IsDeviceAvailable(CEzLcd::LCD_TYPE_COLOR)) {
         ItemStats_C* stats = g_itemDBCache.GetRecord(ITEM_ID_SOUL_SHARD, WOWGUID{ 0 }, nullptr, nullptr, false);
 
@@ -850,7 +850,7 @@ void CGLCD::SetStat(const char* name, float value, bool percent) {
         return;
     }
 
-    CEzLcd::SetText(handle->m_handle, FrameScript_GetText(handle->m_text.m_str, -1, GENDER_NOT_APPLICABLE));
+    CEzLcd::SetText(handle->m_handle, FrameScript_GetText(handle->m_text.GetString(), -1, GENDER_NOT_APPLICABLE));
     char text[32];
 
     if (showPercent) {
@@ -877,7 +877,7 @@ void CGLCD::SetStat(const char* name, int32_t minValue, int32_t maxValue) {
         return;
     }
 
-    CEzLcd::SetText(handle->m_handle, FrameScript_GetText(handle->m_text.m_str, -1, GENDER_NOT_APPLICABLE));
+    CEzLcd::SetText(handle->m_handle, FrameScript_GetText(handle->m_text.GetString(), -1, GENDER_NOT_APPLICABLE));
     char text[32];
     SStrPrintf(text, sizeof(text), "%d-%d", minValue, maxValue);
     char fieldName[32];
@@ -898,7 +898,7 @@ void CGLCD::SetStat(const char* name, const char* value) {
         return;
     }
 
-    CEzLcd::SetText(handle->m_handle, FrameScript_GetText(handle->m_text.m_str, -1, GENDER_NOT_APPLICABLE));
+    CEzLcd::SetText(handle->m_handle, FrameScript_GetText(handle->m_text.GetString(), -1, GENDER_NOT_APPLICABLE));
     char text[32];
     SStrPrintf(text, sizeof(text), "%s", value);
     char fieldName[32];
@@ -1304,7 +1304,7 @@ int32_t CGLCD::Update(const void* data, void* param) {
             } else {
                 char duration[32];
                 CGTooltip::GetDurationString(duration, sizeof(duration), s_battlefieldPortExpiration - OsGetAsyncTimeMs(), "SPELL_TIME_REMAINING", nullptr, 1, 0);
-                const char* token = CGLCD::m_handles.Ptr("BATTLEFIELD_ALERT")->m_text.m_str;
+                const char* token = CGLCD::m_handles.Ptr("BATTLEFIELD_ALERT")->m_text.GetString();
                 const char* remaining = LanguageProcess(duration);
                 char text[128];
                 SStrPrintf(text, sizeof(text), FrameScript_GetText(token, -1, GENDER_NOT_APPLICABLE), s_battlefieldAlert, remaining);

@@ -26,7 +26,7 @@ int32_t IEvtQueueCheckSyncMouseState(EvtContext* context, MOUSEBUTTON button) {
         return 0;
     }
 
-    return context->QueueCheckSyncButton(button);
+    return context->QueueGetSyncButtonState(button);
 }
 
 // VERIFY: 18d2b766 manual
@@ -119,7 +119,7 @@ static void UpdateSyncState(EvtContext* context, EVENTID& id, const void* data) 
 
     switch (id) {
         case EVENT_ID_FOCUS:
-            context->QueueClearSyncButtons(~uint32_t{0});
+            context->QueueResetSyncButtonState(~uint32_t{0});
             context->QueueLockSyncKeys();
             context->QueueGetSyncKeys().Clear();
             context->QueueUnlockSyncKeys();
@@ -135,9 +135,9 @@ static void UpdateSyncState(EvtContext* context, EVENTID& id, const void* data) 
             uint32_t button = static_cast<const EVENT_DATA_MOUSE*>(data)->button;
 
             if (id == EVENT_ID_MOUSEDOWN) {
-                context->QueueSetSyncButtons(button);
+                context->QueueSetSyncButtonState(button);
             } else {
-                context->QueueClearSyncButtons(button);
+                context->QueueResetSyncButtonState(button);
             }
 
             break;

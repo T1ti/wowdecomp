@@ -530,7 +530,7 @@ static void SetDefaults(OPTION_PAGE page) {
         CVar* var = CVar::Lookup("windowResizeLock");
 
         if (var) {
-            var->Set(var->m_defaultValue.m_str, true, false, false, true);
+            var->Set(var->m_defaultValue.GetString(), true, false, false, true);
         }
     } else if (page == OPTION_PAGE_1) {
         if (s_cvTextureFilteringMode) {
@@ -540,19 +540,19 @@ static void SetDefaults(OPTION_PAGE page) {
         CVar* var = CVar::Lookup("gxStereoEnabled");
 
         if (var) {
-            var->Set(var->m_defaultValue.m_str, true, false, false, true);
+            var->Set(var->m_defaultValue.GetString(), true, false, false, true);
         }
 
         var = CVar::Lookup("gxStereoConvergence");
 
         if (var) {
-            var->Set(var->m_defaultValue.m_str, true, false, false, true);
+            var->Set(var->m_defaultValue.GetString(), true, false, false, true);
         }
 
         var = CVar::Lookup("gxStereoSeparation");
 
         if (var) {
-            var->Set(var->m_defaultValue.m_str, true, false, false, true);
+            var->Set(var->m_defaultValue.GetString(), true, false, false, true);
         }
     }
 }
@@ -950,7 +950,7 @@ void StartupReport(bool firstRun) {
 
     Blizzard::Streaming::FileManifest::SetSpeedTest(speedTest);
     StartupReportSetSpeedTest(speedTest);
-    Tracker::SetLocale(CVar::Lookup("locale")->m_stringValue.m_str);
+    Tracker::SetLocale(CVar::Lookup("locale")->m_stringValue.GetString());
     Tracker::SetBuildnum(GAME_BUILD);
     StartupReportSendTelemetry(true, firstRun);
     World::SetFrameCntCallback(StartupReportFrameCallback);
@@ -1443,7 +1443,7 @@ static void OpenArchives() {
         s_archives[i].m_opened = false;
     }
 
-    const char* locale = (availability & 2) ? CVar::Lookup("locale")->m_stringValue.m_str : "----";
+    const char* locale = (availability & 2) ? CVar::Lookup("locale")->m_stringValue.GetString() : "----";
 
     PatchFiles patches(locale, false);
 
@@ -1792,7 +1792,7 @@ bool InitializeGlobal() {
     CVar::Register("dbCompress", "Database compression", CVAR_FLAGS::CVAR_NONE, "-1", nullptr, CATEGORY_DEFAULT, false, nullptr, false);
     CVar* locale = CVar::Register("locale", "Set the game locale", CVAR_FLAGS::CVAR_NONE, "****", LocaleCallback, CATEGORY_DEFAULT, false, nullptr, false);
 
-    if (!SStrCmp(locale->m_stringValue.m_str, "****", STORM_MAX_STR)) {
+    if (!SStrCmp(locale->m_stringValue.GetString(), "****", STORM_MAX_STR)) {
         locale->Set("enUS", true, false, false, true);
     }
 
@@ -1803,12 +1803,12 @@ bool InitializeGlobal() {
     }
 
     char localeName[5];
-    SStrCopy(localeName, locale->m_stringValue.m_str, sizeof(localeName));
+    SStrCopy(localeName, locale->m_stringValue.GetString(), sizeof(localeName));
     CheckAvailableLocales(localeName);
     locale->Set(localeName, true, false, false, true);
 
     char dataPath[260];
-    SStrPrintf(dataPath, sizeof(dataPath), "%s%s", s_dataDirectories[0], locale->m_stringValue.m_str);
+    SStrPrintf(dataPath, sizeof(dataPath), "%s%s", s_dataDirectories[0], locale->m_stringValue.GetString());
     SFile::SetDataPathAlternate(dataPath);
     SFile::RebuildHash();
     OpenArchives();

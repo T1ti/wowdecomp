@@ -1408,7 +1408,7 @@ void CGxDeviceD3d::ISetMaterial(CImVector diffuse, CImVector emissive, CImVector
 // VERIFY: d2ce53e9 manual
 // OFFSET: 0x006A43D0
 void CGxDeviceD3d::IStateSyncLights() {
-    if (this->m_appRenderStates[GxRs_Lighting].mValue.m_data.i[0]) {
+    if (this->m_appRenderStates[GxRs_Lighting].mValue.GetAsInt()) {
         if (this->m_ambientOnlyMode) {
             this->m_ambientOnlyMode = 0;
         }
@@ -1505,7 +1505,7 @@ void CGxDeviceD3d::IStateSyncMaterial() {
     uint32_t emissiveSource;
 
     if (this->m_primVertexMask & (1 << GxVA_Color0)) {
-        int32_t colorMaterial = this->m_appRenderStates[GxRs_ColorMaterial].mValue.m_data.i[0];
+        int32_t colorMaterial = this->m_appRenderStates[GxRs_ColorMaterial].mValue.GetAsInt();
         this->DsSet(Ds_AmbientMaterialSource, colorMaterial == 0);
         this->DsSet(Ds_DiffuseMaterialSource, colorMaterial == 0);
         this->DsSet(Ds_SpecularMaterialSource, colorMaterial == 1);
@@ -1575,9 +1575,9 @@ void CGxDeviceD3d::ISetTexture(uint32_t tmu, CGxTex* tex) {
         this->DsSet(static_cast<EDeviceState>(Ds_TssMaxAnisotropy0 + tmu), tex->m_flags.m_maxAnisotropy);
 
         if (tmu < 8) {
-            if (!this->m_appRenderStates[GxRs_PixelShader].mValue.m_data.i[0] && !this->m_texEnabled[tmu]) {
-                this->ISetColorOp(tmu, this->m_appRenderStates[GxRs_ColorOp0 + tmu].mValue.m_data.i[0]);
-                this->ISetAlphaOp(tmu, this->m_appRenderStates[GxRs_AlphaOp0 + tmu].mValue.m_data.i[0]);
+            if (!this->m_appRenderStates[GxRs_PixelShader].mValue.GetAsInt() && !this->m_texEnabled[tmu]) {
+                this->ISetColorOp(tmu, this->m_appRenderStates[GxRs_ColorOp0 + tmu].mValue.GetAsInt());
+                this->ISetAlphaOp(tmu, this->m_appRenderStates[GxRs_AlphaOp0 + tmu].mValue.GetAsInt());
                 this->m_appRenderStates[GxRs_ColorOp0 + tmu].mDirty = 0;
                 this->m_appRenderStates[GxRs_AlphaOp0 + tmu].mDirty = 0;
             }
@@ -1588,7 +1588,7 @@ void CGxDeviceD3d::ISetTexture(uint32_t tmu, CGxTex* tex) {
         this->m_d3dDevice->SetTexture(tmu, nullptr);
 
         if (tmu < 8) {
-            if (!this->m_appRenderStates[GxRs_PixelShader].mValue.m_data.i[0] && this->m_texEnabled[tmu]) {
+            if (!this->m_appRenderStates[GxRs_PixelShader].mValue.GetAsInt() && this->m_texEnabled[tmu]) {
                 this->DsSet(static_cast<EDeviceState>(Ds_TssColorOp0 + tmu), D3DTOP_DISABLE);
                 this->DsSet(static_cast<EDeviceState>(Ds_TssAlphaOp0 + tmu), D3DTOP_DISABLE);
             }
@@ -1602,7 +1602,7 @@ void CGxDeviceD3d::ISetTexture(uint32_t tmu, CGxTex* tex) {
 // OFFSET: 0x006A4AC0
 void CGxDeviceD3d::ISetTexCoord(uint32_t tmu, uint32_t coord) {
     if (tmu < static_cast<uint32_t>(this->m_caps.m_numTmus)) {
-        this->ISetTexCoordIndex(tmu, this->m_appRenderStates[GxRs_TexGen0 + tmu].mValue.m_data.i[0], coord);
+        this->ISetTexCoordIndex(tmu, this->m_appRenderStates[GxRs_TexGen0 + tmu].mValue.GetAsInt(), coord);
     }
 }
 
@@ -1613,7 +1613,7 @@ void CGxDeviceD3d::ISetTexGen(uint32_t tmu, EGxTexGen texGen) {
         return;
     }
 
-    this->ISetTexCoordIndex(tmu, texGen, this->m_appRenderStates[GxRs_TextureCoord0 + tmu].mValue.m_data.i[0]);
+    this->ISetTexCoordIndex(tmu, texGen, this->m_appRenderStates[GxRs_TextureCoord0 + tmu].mValue.GetAsInt());
 
     C44Matrix matrix;
 
@@ -1648,7 +1648,7 @@ void CGxDeviceD3d::IRsSendToHw(EGxRenderState which) {
     switch (which) {
         case GxRs_PolygonOffset:
             if (this->m_caps.m_depthBias) {
-                float bias = -value.m_data.f[0];
+                float bias = -value.GetAsFloat();
                 this->m_d3dDevice->SetRenderState(D3DRS_DEPTHBIAS, *reinterpret_cast<DWORD*>(&bias));
             }
 
@@ -1658,13 +1658,10 @@ void CGxDeviceD3d::IRsSendToHw(EGxRenderState which) {
         case GxRs_MatEmissive:
         case GxRs_MatSpecular:
         case GxRs_MatSpecularExp: {
-            CImVector diffuse;
-            CImVector emissive;
-            CImVector specular;
-            *reinterpret_cast<uint32_t*>(&diffuse) = this->m_appRenderStates[GxRs_MatDiffuse].mValue.m_data.u[0];
-            *reinterpret_cast<uint32_t*>(&emissive) = this->m_appRenderStates[GxRs_MatEmissive].mValue.m_data.u[0];
-            *reinterpret_cast<uint32_t*>(&specular) = this->m_appRenderStates[GxRs_MatSpecular].mValue.m_data.u[0];
-            this->ISetMaterial(diffuse, emissive, specular, this->m_appRenderStates[GxRs_MatSpecularExp].mValue.m_data.f[0]);
+            CImVector diffuse = this->m_appRenderStates[GxRs_MatDiffuse].mValue.GetAsCArgb();
+            CImVector emissive = this->m_appRenderStates[GxRs_MatEmissive].mValue.GetAsCArgb();
+            CImVector specular = this->m_appRenderStates[GxRs_MatSpecular].mValue.GetAsCArgb();
+            this->ISetMaterial(diffuse, emissive, specular, this->m_appRenderStates[GxRs_MatSpecularExp].mValue.GetAsFloat());
 
             this->m_appRenderStates[GxRs_MatDiffuse].mDirty = 0;
             this->m_appRenderStates[GxRs_MatEmissive].mDirty = 0;
@@ -1673,7 +1670,7 @@ void CGxDeviceD3d::IRsSendToHw(EGxRenderState which) {
 
             uint32_t specularEnable = 0;
 
-            if (this->m_appRenderStates[GxRs_MatSpecularExp].mValue.m_data.f[0] > 0.0f && this->m_appRenderStates[GxRs_MatSpecular].mValue.m_data.i[0]) {
+            if (this->m_appRenderStates[GxRs_MatSpecularExp].mValue.GetAsFloat() > 0.0f && this->m_appRenderStates[GxRs_MatSpecular].mValue.GetAsInt()) {
                 specularEnable = 1;
             }
 
@@ -1683,14 +1680,14 @@ void CGxDeviceD3d::IRsSendToHw(EGxRenderState which) {
 
         case GxRs_NormalizeNormals:
             if (s_normalizeNormals != value.m_data.u[0]) {
-                this->m_d3dDevice->SetRenderState(D3DRS_NORMALIZENORMALS, value.m_data.u[0]);
+                this->m_d3dDevice->SetRenderState(D3DRS_NORMALIZENORMALS, value.GetAsInt());
                 s_normalizeNormals = value.m_data.u[0];
             }
 
             break;
 
         case GxRs_BlendingMode: {
-            uint32_t mode = value.m_data.u[0];
+            uint32_t mode = value.GetAsInt();
 
             if (mode < 2) {
                 this->DsSet(Ds_AlphaBlendEnable, 0);
@@ -1704,7 +1701,7 @@ void CGxDeviceD3d::IRsSendToHw(EGxRenderState which) {
         }
 
         case GxRs_AlphaRef: {
-            int32_t alphaRef = value.m_data.i[0];
+            int32_t alphaRef = value.GetAsInt();
 
             if (alphaRef > 0) {
                 this->DsSet(Ds_AlphaRef, alphaRef);
@@ -1732,7 +1729,7 @@ void CGxDeviceD3d::IRsSendToHw(EGxRenderState which) {
             uint32_t enable = 0;
 
             if (this->m_appMasterEnables & (1 << EGxMasterEnables::GxMasterEnable_Lighting)) {
-                enable = value.m_data.i[0] != 0;
+                enable = value.GetAsInt() != 0;
             }
 
             this->DsSet(Ds_Lighting, enable);
@@ -1743,7 +1740,7 @@ void CGxDeviceD3d::IRsSendToHw(EGxRenderState which) {
             uint32_t enable = 0;
 
             if (this->m_appMasterEnables & (1 << EGxMasterEnables::GxMasterEnable_Fog)) {
-                enable = value.m_data.i[0] != 0;
+                enable = value.GetAsInt() != 0;
             }
 
             this->DsSet(Ds_FogEnable, enable);
@@ -1754,8 +1751,8 @@ void CGxDeviceD3d::IRsSendToHw(EGxRenderState which) {
         case GxRs_DepthFunc: {
             uint32_t func;
 
-            if ((this->m_appMasterEnables & (1 << EGxMasterEnables::GxMasterEnable_DepthTest)) && this->m_appRenderStates[GxRs_DepthTest].mValue.m_data.i[0]) {
-                func = s_cmpFunc[this->m_appRenderStates[GxRs_DepthFunc].mValue.m_data.i[0]];
+            if ((this->m_appMasterEnables & (1 << EGxMasterEnables::GxMasterEnable_DepthTest)) && this->m_appRenderStates[GxRs_DepthTest].mValue.GetAsInt()) {
+                func = s_cmpFunc[this->m_appRenderStates[GxRs_DepthFunc].mValue.GetAsInt()];
             } else {
                 func = D3DCMP_ALWAYS;
             }
@@ -1770,7 +1767,7 @@ void CGxDeviceD3d::IRsSendToHw(EGxRenderState which) {
             uint32_t enable = 0;
 
             if (this->m_appMasterEnables & (1 << EGxMasterEnables::GxMasterEnable_DepthWrite)) {
-                enable = value.m_data.i[0] != 0;
+                enable = value.GetAsInt() != 0;
             }
 
             this->DsSet(Ds_ZWriteEnable, enable);
@@ -1781,7 +1778,7 @@ void CGxDeviceD3d::IRsSendToHw(EGxRenderState which) {
             uint32_t mask = 0;
 
             if (this->m_appMasterEnables & (1 << EGxMasterEnables::GxMasterEnable_ColorWrite)) {
-                mask = value.m_data.u[0];
+                mask = value.GetAsInt();
             }
 
             this->DsSet(Ds_ColorWriteEnable, mask);
@@ -1792,9 +1789,9 @@ void CGxDeviceD3d::IRsSendToHw(EGxRenderState which) {
             uint32_t cull = 0;
 
             if (this->m_appMasterEnables & (1 << EGxMasterEnables::GxMasterEnable_Culling)) {
-                cull = value.m_data.i[0];
+                cull = value.GetAsInt();
 
-                if (value.m_data.i[0] > 2) {
+                if (value.GetAsInt() > 2) {
                     cull = 2;
                 }
             }
@@ -1804,15 +1801,15 @@ void CGxDeviceD3d::IRsSendToHw(EGxRenderState which) {
         }
 
         case GxRs_ClipPlaneMask:
-            this->DsSet(Ds_ClipPlaneEnable, value.m_data.u[0]);
+            this->DsSet(Ds_ClipPlaneEnable, value.GetAsInt());
             break;
 
         case GxRs_Multisample:
-            this->m_d3dDevice->SetRenderState(D3DRS_MULTISAMPLEANTIALIAS, value.m_data.i[0] != 0);
+            this->m_d3dDevice->SetRenderState(D3DRS_MULTISAMPLEANTIALIAS, value.GetAsInt() != 0);
             break;
 
         case GxRs_ScissorTest:
-            this->m_d3dDevice->SetRenderState(D3DRS_SCISSORTESTENABLE, value.m_data.i[0] != 0);
+            this->m_d3dDevice->SetRenderState(D3DRS_SCISSORTESTENABLE, value.GetAsInt() != 0);
             break;
 
         case GxRs_Texture0:
@@ -1831,7 +1828,7 @@ void CGxDeviceD3d::IRsSendToHw(EGxRenderState which) {
         case GxRs_Texture13:
         case GxRs_Texture14:
         case GxRs_Texture15:
-            this->ISetTexture(which - GxRs_Texture0, static_cast<CGxTex*>(value.m_data.p));
+            this->ISetTexture(which - GxRs_Texture0, static_cast<CGxTex*>(value.GetAsPointer()));
             break;
 
         case GxRs_ColorOp0:
@@ -1842,7 +1839,7 @@ void CGxDeviceD3d::IRsSendToHw(EGxRenderState which) {
         case GxRs_ColorOp5:
         case GxRs_ColorOp6:
         case GxRs_ColorOp7:
-            this->ISetColorOp(which - GxRs_ColorOp0, value.m_data.u[0]);
+            this->ISetColorOp(which - GxRs_ColorOp0, value.GetAsInt());
             break;
 
         case GxRs_AlphaOp0:
@@ -1853,7 +1850,7 @@ void CGxDeviceD3d::IRsSendToHw(EGxRenderState which) {
         case GxRs_AlphaOp5:
         case GxRs_AlphaOp6:
         case GxRs_AlphaOp7:
-            this->ISetAlphaOp(which - GxRs_AlphaOp0, value.m_data.u[0]);
+            this->ISetAlphaOp(which - GxRs_AlphaOp0, value.GetAsInt());
             break;
 
         case GxRs_TexGen0:
@@ -1864,7 +1861,7 @@ void CGxDeviceD3d::IRsSendToHw(EGxRenderState which) {
         case GxRs_TexGen5:
         case GxRs_TexGen6:
         case GxRs_TexGen7:
-            this->ISetTexGen(which - GxRs_TexGen0, static_cast<EGxTexGen>(value.m_data.i[0]));
+            this->ISetTexGen(which - GxRs_TexGen0, static_cast<EGxTexGen>(value.GetAsInt()));
             break;
 
         case GxRs_TextureCoord0:
@@ -1875,20 +1872,20 @@ void CGxDeviceD3d::IRsSendToHw(EGxRenderState which) {
         case GxRs_TextureCoord5:
         case GxRs_TextureCoord6:
         case GxRs_TextureCoord7:
-            this->ISetTexCoord(which - GxRs_TextureCoord0, value.m_data.u[0]);
+            this->ISetTexCoord(which - GxRs_TextureCoord0, value.GetAsInt());
             break;
 
         case GxRs_VertexShader:
-            this->IBindVertexShader(static_cast<CGxShader*>(value.m_data.p));
+            this->IBindVertexShader(static_cast<CGxShader*>(value.GetAsPointer()));
             break;
 
         case GxRs_PixelShader:
-            this->IBindPixelShader(static_cast<CGxShader*>(value.m_data.p));
+            this->IBindPixelShader(static_cast<CGxShader*>(value.GetAsPointer()));
             break;
 
         case GxRs_PointScale: {
-            float pointScale = value.m_data.f[0];
-            const C3Vector& attenuation = *reinterpret_cast<const C3Vector*>(this->m_appRenderStates[GxRs_PointScaleAttenuation].mValue.m_data.f);
+            float pointScale = value.GetAsFloat();
+            C3Vector attenuation = this->m_appRenderStates[GxRs_PointScaleAttenuation].mValue.GetAsC3Vector();
 
             if (attenuation != CGxDevice::s_pointScaleAttenuation) {
                 const CRect& window = this->DeviceCurWindow();
@@ -1900,7 +1897,7 @@ void CGxDeviceD3d::IRsSendToHw(EGxRenderState which) {
         }
 
         case GxRs_PointScaleAttenuation: {
-            const C3Vector& attenuation = *reinterpret_cast<const C3Vector*>(value.m_data.f);
+            C3Vector attenuation = value.GetAsC3Vector();
             uint32_t enable = attenuation != CGxDevice::s_pointScaleAttenuation;
 
             this->DsSet(Ds_PointScaleEnable, enable);
@@ -1923,11 +1920,11 @@ void CGxDeviceD3d::IRsSendToHw(EGxRenderState which) {
             break;
 
         case GxRs_PointSprite:
-            this->m_d3dDevice->SetRenderState(D3DRS_POINTSPRITEENABLE, value.m_data.i[0] != 0);
+            this->m_d3dDevice->SetRenderState(D3DRS_POINTSPRITEENABLE, value.GetAsInt() != 0);
             break;
 
         case GxRs_BlendFactor: {
-            uint32_t factor = static_cast<uint32_t>(value.m_data.f[0] * 255.0f);
+            uint32_t factor = static_cast<uint32_t>(value.GetAsFloat() * 255.0f);
             this->m_d3dDevice->SetRenderState(D3DRS_BLENDFACTOR, (((((factor << 8) | factor) << 8) | factor) << 8) | factor);
             break;
         }
@@ -2051,12 +2048,12 @@ void CGxDeviceD3d::IStateSyncVertexPtrs() {
 // VERIFY: 357545fe manual
 // OFFSET: 0x006A5940
 void CGxDeviceD3d::IStateSync() {
-    int32_t hwVertexShader = this->m_hwRenderStates[GxRs_VertexShader].m_data.i[0];
+    int32_t hwVertexShader = this->m_hwRenderStates[GxRs_VertexShader].GetAsInt();
 
     this->IShaderConstantsFlush();
     this->IRsSync(0);
 
-    if (!hwVertexShader || !this->m_appRenderStates[GxRs_VertexShader].mValue.m_data.i[0]) {
+    if (!hwVertexShader || !this->m_appRenderStates[GxRs_VertexShader].mValue.GetAsInt()) {
         this->IStateSyncLights();
         this->IStateSyncMaterial();
         this->IStateSyncXforms();
@@ -2105,7 +2102,7 @@ void CGxDeviceD3d::IXformSetTex(uint32_t tmu) {
     CGxMatrixStack& texGen = this->m_texGen[tmu];
     CGxMatrixStack& xform = this->m_xforms[tmu];
 
-    switch (g_theGxDevicePtr->m_appRenderStates[GxRs_TextureShader0 + tmu].mValue.m_data.i[0]) {
+    switch (g_theGxDevicePtr->m_appRenderStates[GxRs_TextureShader0 + tmu].mValue.GetAsInt()) {
         case GxTS_PassThru:
             if (texGen.m_flags[texGen.m_level] & CGxMatrixStack::F_Identity) {
                 this->m_d3dDevice->SetTransform(state, reinterpret_cast<const D3DMATRIX*>(&texGen.TopConst()));
@@ -2120,7 +2117,7 @@ void CGxDeviceD3d::IXformSetTex(uint32_t tmu) {
             C44Matrix product = texGen.TopConst() * xform.TopConst();
             C44Matrix matrix = product;
 
-            if (this->m_appRenderStates[GxRs_TexGen0 + tmu].mValue.m_data.i[0]) {
+            if (this->m_appRenderStates[GxRs_TexGen0 + tmu].mValue.GetAsInt()) {
                 flags = D3DTTFF_COUNT3;
             } else {
                 flags = D3DTTFF_COUNT2;
@@ -2166,8 +2163,8 @@ void CGxDeviceD3d::IBindPixelShader(CGxShader* sh) {
 
     for (uint32_t i = 0; i < 8; i++) {
         if (this->m_texEnabled[i]) {
-            this->ISetColorOp(i, this->m_appRenderStates[GxRs_ColorOp0 + i].mValue.m_data.u[0]);
-            this->ISetAlphaOp(i, this->m_appRenderStates[GxRs_AlphaOp0 + i].mValue.m_data.u[0]);
+            this->ISetColorOp(i, this->m_appRenderStates[GxRs_ColorOp0 + i].mValue.GetAsInt());
+            this->ISetAlphaOp(i, this->m_appRenderStates[GxRs_AlphaOp0 + i].mValue.GetAsInt());
         } else {
             this->DsSet(static_cast<EDeviceState>(Ds_TssColorOp0 + i), D3DTOP_DISABLE);
             this->DsSet(static_cast<EDeviceState>(Ds_TssAlphaOp0 + i), D3DTOP_DISABLE);

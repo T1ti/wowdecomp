@@ -199,7 +199,7 @@ void SI2::VoiceChat_InitCapture(float sampleRate) {
     static CVar* s_outputDriverName = CVar::Lookup("Sound_VoiceChatOutputDriverName");
 
     if (s_outputDriverName) {
-        outputDriverName = s_outputDriverName->m_stringValue.m_str;
+        outputDriverName = s_outputDriverName->m_stringValue.GetString();
     }
 
     int32_t inputDriverIndex = 0;
@@ -213,7 +213,7 @@ void SI2::VoiceChat_InitCapture(float sampleRate) {
     static CVar* s_inputDriverName = CVar::Lookup("Sound_VoiceChatInputDriverName");
 
     if (s_inputDriverName) {
-        inputDriverName = s_inputDriverName->m_stringValue.m_str;
+        inputDriverName = s_inputDriverName->m_stringValue.GetString();
     }
 
     SE2::InitCapture(&outputDriverIndex, outputDriverName, &inputDriverIndex, inputDriverName, sampleRate);

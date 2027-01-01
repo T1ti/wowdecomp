@@ -1219,8 +1219,8 @@ int32_t CM2Scene::SortOpaqueParticles(M2Element* A, M2Element* B) {
 
     CParticleEmitter2* emitterA = A->emitter;
     CParticleEmitter2* emitterB = B->emitter;
-    int32_t blendA = emitterA->m_particle.material.blendMode;
-    int32_t blendB = emitterB->m_particle.material.blendMode;
+    int32_t blendA = emitterA->Material().blendMode;
+    int32_t blendB = emitterB->Material().blendMode;
 
     if (blendA < blendB) {
         return -1;
@@ -1230,8 +1230,8 @@ int32_t CM2Scene::SortOpaqueParticles(M2Element* A, M2Element* B) {
         return 1;
     }
 
-    uint32_t flagsA = ParticleFlagsToM2Flags(emitterA->m_particle.material.flags);
-    uint32_t flagsB = ParticleFlagsToM2Flags(emitterB->m_particle.material.flags);
+    uint32_t flagsA = ParticleFlagsToM2Flags(emitterA->Material().flags);
+    uint32_t flagsB = ParticleFlagsToM2Flags(emitterB->Material().flags);
 
     if (flagsA < flagsB) {
         return -1;
@@ -1426,8 +1426,8 @@ int32_t CM2Scene::SortAdditiveParticles(uint32_t a, uint32_t b, const void* para
 
     CParticleEmitter2* emitterA = elementA->emitter;
     CParticleEmitter2* emitterB = elementB->emitter;
-    int32_t blendA = emitterA->m_particle.material.blendMode;
-    int32_t blendB = emitterB->m_particle.material.blendMode;
+    int32_t blendA = emitterA->Material().blendMode;
+    int32_t blendB = emitterB->Material().blendMode;
 
     if (blendA < blendB) {
         return -1;
@@ -1437,8 +1437,8 @@ int32_t CM2Scene::SortAdditiveParticles(uint32_t a, uint32_t b, const void* para
         return 1;
     }
 
-    uint32_t flagsA = ParticleFlagsToM2Flags(emitterA->m_particle.material.flags);
-    uint32_t flagsB = ParticleFlagsToM2Flags(emitterB->m_particle.material.flags);
+    uint32_t flagsA = ParticleFlagsToM2Flags(emitterA->Material().flags);
+    uint32_t flagsB = ParticleFlagsToM2Flags(emitterB->Material().flags);
 
     if (flagsA < flagsB) {
         return -1;
@@ -1594,7 +1594,7 @@ void CM2Scene::SortAdditiveParticleElements(uint32_t pass) {
             case M2_ELEMENT_PARTICLE: {
                 CParticleEmitter2* emitter = element->emitter;
                 STORM_ASSERT(!emitter->IsModelEmitter());
-                blend = (this->m_cache->m_flags & CM2Cache::CACHE_FLAGS::CACHE_FORCE_ADDITIVE_PARTICLE_SORT) ? M2BLEND_ADD : ParticleBlendToM2Blend(emitter->m_particle.material.blendMode);
+                blend = (this->m_cache->m_flags & CM2Cache::CACHE_FLAGS::CACHE_FORCE_ADDITIVE_PARTICLE_SORT) ? M2BLEND_ADD : ParticleBlendToM2Blend(emitter->Material().blendMode);
                 break;
             }
             default:
@@ -1660,7 +1660,7 @@ CM2Scene::~CM2Scene() {
 // VERIFY: 7bb79c57 manual
 // OFFSET: 0x00821930
 M2Element* CM2Scene::AddParticleElement(CParticleEmitter2* emitter, CM2Model* model, float depth, float alpha, int32_t split, uint32_t& index, uint32_t& additiveCount) {
-    if (!emitter->HasLiveParticles() || emitter->m_particle.particleType == CParticleEmitter2::PARTICLE_TYPE::PT_MODEL) {
+    if (!emitter->HasLiveParticles() || emitter->IsModelEmitter()) {
         return nullptr;
     }
 
@@ -1675,7 +1675,7 @@ M2Element* CM2Scene::AddParticleElement(CParticleEmitter2* emitter, CM2Model* mo
     element->m_type = M2_ELEMENT_PARTICLE;
     element->m_flags = M2Element::FLAGS::NONE;
     element->emitter = emitter;
-    element->m_priorityPlane = emitter->m_priorityPlane;
+    element->m_priorityPlane = emitter->PriorityPlane();
     element->m_sortDepth = model->m_scaleSq;
     element->m_effect = nullptr;
     element->m_depth = depth;
@@ -1683,7 +1683,7 @@ M2Element* CM2Scene::AddParticleElement(CParticleEmitter2* emitter, CM2Model* mo
     element->m_pixelPermute = 0xFFFFFFFF;
     element->m_shadowValue = 0;
 
-    int32_t blend = emitter->m_particle.material.blendMode;
+    int32_t blend = emitter->Material().blendMode;
 
     if (blend == GxBlend_NoAlphaAdd || blend == GxBlend_Add) {
         additiveCount++;
@@ -2130,7 +2130,7 @@ int32_t CM2Scene::Animate(const C3Vector& cameraPos) {
             this->AddParticleElement(emitter, model, depth, alpha, split, elementIndex, additiveCount);
 
             for (uint32_t j = 0; j < emitter->GetChildEmitterCount(); j++) {
-                this->AddParticleElement(emitter->GetChildEmitter(j), model, depth, alpha, split, elementIndex, additiveCount);
+                this->AddParticleElement(emitter->ChildEmitter(j), model, depth, alpha, split, elementIndex, additiveCount);
             }
         }
     }
@@ -2781,7 +2781,10 @@ void CM2SceneRender::DrawBatchProj() {
 
     CShaderEffect* effect;
 
-    if (g_theGxDevicePtr->m_appRenderStates[GxRs_BlendingMode].mValue.m_data.i[0] == GxBlend_Mod) {
+    int32_t blendMode;
+    GxRsGet(GxRs_BlendingMode, blendMode);
+
+    if (blendMode == GxBlend_Mod) {
         effect = this->m_curLocalLighting ? this->m_hProjAddEffect : this->m_hProjAddUnlitEffect;
     } else {
         effect = this->m_curLocalLighting ? this->m_hProjOpaqueEffect : this->m_hProjOpaqueUnlitEffect;
@@ -2933,9 +2936,9 @@ void CM2SceneRender::DrawRibbon() {
 // VERIFY: 693b5e5e manual
 // OFFSET: 0x00821040
 void CM2SceneRender::RenderBatchedParticle(CParticleEmitter2* emitter, CGxBuf* buf, EGxVertexBufferFormat format, uint32_t vertexCount, uint32_t indexCount) {
-    CShaderEffect* effect = (emitter->m_particle.material.flags & CParticleMat::FLAGS::LIT) ? this->m_hParticleEffect : this->m_hParticleUnlitEffect;
+    CShaderEffect* effect = (emitter->Material().flags & CParticleMat::FLAGS::LIT) ? this->m_hParticleEffect : this->m_hParticleUnlitEffect;
 
-    GxRsSet(GxRs_Texture0, TextureGetGxTex(emitter->m_texture, 0, nullptr));
+    GxRsSet(GxRs_Texture0, TextureGetGxTex(emitter->Texture(), 0, nullptr));
     GxRsSet(GxRs_Texture1, nullptr);
     effect->SetCurrent();
     this->SetupLighting();
@@ -2950,14 +2953,14 @@ uint32_t CM2SceneRender::DrawBatchedParticle(uint32_t index, M2Element* elements
     M2Element* element = &elements[*first];
     CParticleEmitter2* emitter = element->emitter;
     STORM_ASSERT(!emitter->IsModelEmitter());
-    EGxVertexBufferFormat format = (emitter->m_particle.material.flags & CParticleMat::FLAGS::LIT) ? GxVBF_PNCT : GxVBF_PCT;
+    EGxVertexBufferFormat format = (emitter->Material().flags & CParticleMat::FLAGS::LIT) ? GxVBF_PNCT : GxVBF_PCT;
     uint32_t vertexSize = GxVertexSize(format);
-    uint32_t materialFlags = emitter->m_particle.material.flags;
-    uint32_t materialBlend = emitter->m_particle.material.blendMode;
+    uint32_t materialFlags = emitter->Material().flags;
+    uint32_t materialBlend = emitter->Material().blendMode;
     CM2Lighting* lighting = element->m_model->m_currentLighting;
     uint32_t live = emitter->m_liveList.m_count;
     uint32_t maxVertices = 0x100000 / vertexSize;
-    HTEXTURE texture = emitter->m_texture;
+    HTEXTURE texture = emitter->Texture();
     uint32_t particles = CParticleEmitter2::MAX_VERTICES_PER_BATCH / emitter->m_vertsPerParticle;
 
     if (particles >= live) {
@@ -2996,13 +2999,13 @@ uint32_t CM2SceneRender::DrawBatchedParticle(uint32_t index, M2Element* elements
 
         uint32_t otherIndices = otherLive * otherEmitter->m_indicesPerParticle;
 
-        if (otherEmitter->m_particle.material.blendMode != materialBlend) {
+        if (otherEmitter->Material().blendMode != materialBlend) {
             break;
         }
 
-        BOOL lit = otherEmitter->m_particle.material.flags & CParticleMat::FLAGS::LIT;
+        BOOL lit = otherEmitter->Material().flags & CParticleMat::FLAGS::LIT;
 
-        if (lit != (materialFlags & CParticleMat::FLAGS::LIT) || ((otherEmitter->m_particle.material.flags ^ materialFlags) & CParticleMat::FLAGS::FOGGED) || ((otherEmitter->m_particle.material.flags ^ materialFlags) & CParticleMat::FLAGS::DEPTH_WRITE)) {
+        if (lit != (materialFlags & CParticleMat::FLAGS::LIT) || ((otherEmitter->Material().flags ^ materialFlags) & CParticleMat::FLAGS::FOGGED) || ((otherEmitter->Material().flags ^ materialFlags) & CParticleMat::FLAGS::DEPTH_WRITE)) {
             break;
         }
 
@@ -3063,7 +3066,7 @@ uint32_t CM2SceneRender::DrawBatchedParticle(uint32_t index, M2Element* elements
 // OFFSET: 0x008214E0
 uint32_t CM2SceneRender::DrawParticle(uint32_t index, M2Element* elements, uint32_t* indices, uint32_t count) {
     CParticleEmitter2* emitter = this->m_curElement->emitter;
-    uint32_t flags = emitter->m_particle.material.flags;
+    uint32_t flags = emitter->Material().flags;
     M2Material material;
     material.m_flags = M2Material::FLAGS::TWO_SIDED;
 
@@ -3079,7 +3082,7 @@ uint32_t CM2SceneRender::DrawParticle(uint32_t index, M2Element* elements, uint3
         material.m_flags |= M2Material::FLAGS::NO_DEPTH_WRITE;
     }
 
-    material.m_blendMode = static_cast<M2BLEND>(ParticleBlendToM2Blend(emitter->m_particle.material.blendMode));
+    material.m_blendMode = static_cast<M2BLEND>(ParticleBlendToM2Blend(emitter->Material().blendMode));
 
     this->m_curMaterial = &material;
     this->m_prevMaterial = nullptr;
@@ -3088,7 +3091,7 @@ uint32_t CM2SceneRender::DrawParticle(uint32_t index, M2Element* elements, uint3
         return this->DrawBatchedParticle(index, elements, indices, count);
     }
 
-    CGxTex* gxTex = TextureGetGxTex(emitter->m_texture, 0, nullptr);
+    CGxTex* gxTex = TextureGetGxTex(emitter->Texture(), 0, nullptr);
 
     if (!gxTex) {
         return 0;
@@ -3096,7 +3099,7 @@ uint32_t CM2SceneRender::DrawParticle(uint32_t index, M2Element* elements, uint3
 
     DebugLog("Particle: model=%s", this->m_curModel->m_shared->m_fileNameWithoutPath);
 
-    CShaderEffect* effect = (emitter->m_particle.material.flags & CParticleMat::FLAGS::LIT) ? this->m_hParticleEffect : this->m_hParticleUnlitEffect;
+    CShaderEffect* effect = (emitter->Material().flags & CParticleMat::FLAGS::LIT) ? this->m_hParticleEffect : this->m_hParticleUnlitEffect;
     GxRsSet(GxRs_Texture0, gxTex);
     GxRsSet(GxRs_Texture1, nullptr);
     effect->SetCurrent();

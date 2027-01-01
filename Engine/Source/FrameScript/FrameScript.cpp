@@ -1534,7 +1534,7 @@ void vFrameScript_SignalEvent(uint32_t index, const char* format, va_list args) 
     }
 
     lua_State* L = s_context;
-    lua_pushstring(L, event->m_key.m_str);
+    lua_pushstring(L, event->m_key.GetString());
 
     if (format) {
         for (; *format; format++) {
@@ -1883,7 +1883,7 @@ void FrameScript_Object::UnregisterScriptEvent(const char* name) {
 // OFFSET: 0x0081B470
 void FrameScript_Object::RegisterAllScriptEvents() {
     for (FrameScript_EventObject* event = s_scriptEventsHash.m_fulllist.Head(); event; event = s_scriptEventsHash.m_fulllist.Next(event)) {
-        this->RegisterScriptEvent(event->m_key.m_str);
+        this->RegisterScriptEvent(event->m_key.GetString());
     }
 }
 
@@ -1891,7 +1891,7 @@ void FrameScript_Object::RegisterAllScriptEvents() {
 // OFFSET: 0x0081B4C0
 void FrameScript_Object::UnregisterAllScriptEvents() {
     for (FrameScript_EventObject* event = s_scriptEventsHash.m_fulllist.Head(); event; event = s_scriptEventsHash.m_fulllist.Next(event)) {
-        this->UnregisterScriptEvent(event->m_key.m_str);
+        this->UnregisterScriptEvent(event->m_key.GetString());
     }
 }
 

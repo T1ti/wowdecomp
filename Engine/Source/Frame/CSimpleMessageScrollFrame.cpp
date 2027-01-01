@@ -259,7 +259,7 @@ CSimpleMessageScrollFrameLine* CSimpleMessageScrollFrame::GetMessageInfoByAccess
 CSimpleMessageScrollFrameDisplayNode::CSimpleMessageScrollFrameDisplayNode() {
     this->line = nullptr;
     this->string = new (SMemAlloc(sizeof(CSimpleFontStringRecord), __FILE__, __LINE__, 0)) CSimpleFontStringRecord(nullptr, 1, true);
-    this->string->m_refcnt++;
+    this->string->IncrRef();
 
     CSimpleFontStringRecord* string = this->string;
     string->SetIgnoreNewlines(1);
@@ -269,15 +269,13 @@ CSimpleMessageScrollFrameDisplayNode::CSimpleMessageScrollFrameDisplayNode() {
 CSimpleMessageScrollFrameDisplayNode::CSimpleMessageScrollFrameDisplayNode(const CSimpleMessageScrollFrameDisplayNode& source) {
     this->line = source.line;
     this->string = source.string;
-    this->string->m_refcnt++;
+    this->string->IncrRef();
 }
 
 // VERIFY: 787c52e6 manual
 // OFFSET: 0x009697B0
 CSimpleMessageScrollFrameDisplayNode::~CSimpleMessageScrollFrameDisplayNode() {
-    if (--this->string->m_refcnt == 0) {
-        this->string->DeleteSelf();
-    }
+    this->string->DecrRef();
 }
 
 // VERIFY: 3886d5f4 manual

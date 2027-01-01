@@ -518,7 +518,7 @@ const char* ClientServices::GetSelectedRealmName() {
         ClientServices::s_realmNameVar = CVar::Register("realmName", "Last realm connected to", CVAR_FLAGS::CVAR_NONE, "", nullptr, CATEGORY_NET, false, nullptr, false);
     }
 
-    return ClientServices::s_realmNameVar->m_stringValue.m_str;
+    return ClientServices::s_realmNameVar->m_stringValue.GetString();
 }
 
 // VERIFY: efa85be0 auto
@@ -526,7 +526,7 @@ const char* ClientServices::GetSelectedRealmName() {
 const char* ClientServices::GetServerAlertURL() {
     STORM_ASSERT_FATAL(ClientServices::s_ServerAlertVar); // 3.0: "s_ServerAlertVar"
 
-    return ClientServices::s_ServerAlertVar->m_stringValue.m_str;
+    return ClientServices::s_ServerAlertVar->m_stringValue.GetString();
 }
 
 // VERIFY: 1607691e auto
@@ -865,8 +865,8 @@ void ClientServices::Logon(const char* username, const char* password) {
 
     ClientServices::s_loginObj->SetLogonCreds(accountName, password);
 
-    const char* portal = ClientServices::s_loginObj->GetLoginServerType() == LOGIN_SERVER_TYPE_BATTLENET ? ClientServices::s_portalVar->m_stringValue.m_str : "";
-    const char* realmList = ClientServices::s_loginObj->GetLoginServerType() == LOGIN_SERVER_TYPE_BATTLENET ? ClientServices::s_realmListBNVar->m_stringValue.m_str : ClientServices::s_realmListVar->m_stringValue.m_str;
+    const char* portal = ClientServices::s_loginObj->GetLoginServerType() == LOGIN_SERVER_TYPE_BATTLENET ? ClientServices::s_portalVar->m_stringValue.GetString() : "";
+    const char* realmList = ClientServices::s_loginObj->GetLoginServerType() == LOGIN_SERVER_TYPE_BATTLENET ? ClientServices::s_realmListBNVar->m_stringValue.GetString() : ClientServices::s_realmListVar->m_stringValue.GetString();
     ClientServices::s_loginObj->Logon(realmList, portal);
 }
 
@@ -1469,10 +1469,10 @@ void ClientConnection::HandleLogoutAbortAck() {
 // OFFSET: 0x006B0F00
 const char* ClientServices::GetLoginServer() {
     if (ClientServices::s_loginObj->GetLoginServerType() == LOGIN_SERVER_TYPE_BATTLENET) {
-        return ClientServices::s_realmListBNVar->m_stringValue.m_str;
+        return ClientServices::s_realmListBNVar->m_stringValue.GetString();
     }
 
-    return ClientServices::s_realmListVar->m_stringValue.m_str;
+    return ClientServices::s_realmListVar->m_stringValue.GetString();
 }
 
 // VERIFY: 3cff0526 manual

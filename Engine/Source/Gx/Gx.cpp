@@ -242,19 +242,13 @@ void GxXformSetView(const C44Matrix& matrix) {
 // VERIFY: fb2b6e6c auto
 // OFFSET: 0x00408070
 void GxXformViewport(float& minX, float& maxX, float& minY, float& maxY, float& minZ, float& maxZ) {
-    minX = g_theGxDevicePtr->m_viewport.x.l;
-    maxX = g_theGxDevicePtr->m_viewport.x.h;
-    minY = g_theGxDevicePtr->m_viewport.y.l;
-    maxY = g_theGxDevicePtr->m_viewport.y.h;
-    minZ = g_theGxDevicePtr->m_viewport.z.l;
-    maxZ = g_theGxDevicePtr->m_viewport.z.h;
+    g_theGxDevicePtr->XformViewport(minX, maxX, minY, maxY, minZ, maxZ);
 }
 
 // VERIFY: 346b4596 auto
 // OFFSET: 0x004080E0
 void GxXformView(C44Matrix& matrix) {
-    CGxMatrixStack& stack = g_theGxDevicePtr->m_xforms[GxXform_View];
-    matrix = stack.TopConst();
+    g_theGxDevicePtr->XformView(matrix);
 }
 
 // VERIFY: 30d43d0d manual
@@ -264,7 +258,7 @@ void GxXformViewProjNativeTranspose(C44Matrix& matrix) {
     C44Matrix view;
     C44Matrix proj;
 
-    view = device->m_xforms[GxXform_View].TopConst();
+    device->XformView(view);
     GxXformProjNative(proj);
 
     matrix = (view * proj).Transpose();
@@ -309,7 +303,7 @@ void GxCapsWindowSizeInScreenCoords(CRect& rect) {
 // VERIFY: d8579ed1 auto
 // OFFSET: 0x004BEC70
 void GxXformProjection(C44Matrix& matrix) {
-    matrix = g_theGxDevicePtr->m_projection;
+    g_theGxDevicePtr->XformProjection(matrix);
 }
 
 // VERIFY: 8bf3caad auto
@@ -321,19 +315,19 @@ void GxXformPush(EGxXform xf) {
 // VERIFY: 42304661 manual
 // OFFSET: 0x0057C420
 void GxXformPop(EGxXform xf) {
-    g_theGxDevicePtr->m_xforms[xf].Pop();
+    g_theGxDevicePtr->XformPop(xf);
 }
 
 // VERIFY: 25db6ccb manual
 // OFFSET: 0x0057C4A0
 void GxXformTranslate(EGxXform xf, const C3Vector& move) {
-    g_theGxDevicePtr->m_xforms[xf].Top().Translate(move);
+    g_theGxDevicePtr->XformTranslate(xf, move);
 }
 
 // VERIFY: b3c95c9e manual
 // OFFSET: 0x0057C4F0
 void GxXformScale(EGxXform xf, const C3Vector& scale) {
-    g_theGxDevicePtr->m_xforms[xf].Top().Scale(scale);
+    g_theGxDevicePtr->XformScale(xf, scale);
 }
 
 // VERIFY: cd7c4ef1 manual
@@ -548,8 +542,8 @@ void GxXformViewProj(C44Matrix& matrix) {
     C44Matrix view;
     C44Matrix proj;
 
-    view = device->m_xforms[GxXform_View].TopConst();
-    proj = device->m_projection;
+    device->XformView(view);
+    device->XformProjection(proj);
     matrix = view * proj;
 }
 
@@ -562,7 +556,7 @@ CGxBuf* GxBufStream(EGxPoolTarget target, uint32_t itemSize, uint32_t itemCount)
 // VERIFY: e93d7c49 auto
 // OFFSET: 0x00616AD0
 void GxXformPush(EGxXform xf, const C44Matrix& matrix) {
-    g_theGxDevicePtr->XformPushAndSet(xf, matrix);
+    g_theGxDevicePtr->XformPush(xf, matrix);
 }
 
 // VERIFY: 870a4b79 auto
@@ -848,7 +842,7 @@ void GxRsSet(EGxRenderState which, int32_t value) {
 
     CGxAppRenderState& state = g_theGxDevicePtr->m_appRenderStates[which];
 
-    if (state.mValue.m_data.p != reinterpret_cast<void*>(static_cast<intptr_t>(value))) {
+    if (state.mValue.GetAsPointer() != reinterpret_cast<void*>(static_cast<intptr_t>(value))) {
         g_theGxDevicePtr->IRsDirty(which);
         state.mValue.m_data.p = reinterpret_cast<void*>(static_cast<intptr_t>(value));
     }
@@ -866,10 +860,13 @@ void GxRsDefault(EGxRenderState which) {
         return;
     }
 
-    int32_t value = CGxDevice::s_alphaRef[g_theGxDevicePtr->m_appRenderStates[GxRs_BlendingMode].mValue.m_data.i[0]];
+    int32_t blendMode;
+    g_theGxDevicePtr->RsGet(GxRs_BlendingMode, blendMode);
+
+    int32_t value = CGxDevice::s_alphaRef[blendMode];
     CGxAppRenderState& state = g_theGxDevicePtr->m_appRenderStates[GxRs_AlphaRef];
 
-    if (state.mValue.m_data.i[0] != value) {
+    if (state.mValue.GetAsInt() != value) {
         g_theGxDevicePtr->IRsDirty(GxRs_AlphaRef);
         state.mValue.m_data.i[0] = value;
     }
@@ -886,7 +883,7 @@ void GxRsSet(EGxRenderState which, float value) {
 
     CGxAppRenderState& state = g_theGxDevicePtr->m_appRenderStates[which];
 
-    if (value != state.mValue.m_data.f[0]) {
+    if (value != state.mValue.GetAsFloat()) {
         g_theGxDevicePtr->IRsDirty(which);
         state.mValue.m_data.f[0] = value;
     }
@@ -993,7 +990,7 @@ void GxLightEnable(uint32_t whichLight, BOOL enable) {
 // VERIFY: 9ee00156 manual
 // OFFSET: 0x0057C450
 void GxXformSet(EGxXform xf, const C44Matrix& matrix) {
-    g_theGxDevicePtr->m_xforms[xf].Top() = matrix;
+    g_theGxDevicePtr->XformSet(xf, matrix);
 }
 
 // VERIFY: 00114247 auto

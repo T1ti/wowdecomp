@@ -2786,7 +2786,7 @@ void CWorldScene::RenderChunks() {
     WorldEditClearTerrainChunks();
 #endif
     GxRsPush();
-    CMapRenderChunk::s_fogColor = *reinterpret_cast<CImVector*>(&g_theGxDevicePtr->m_appRenderStates[GxRs_FogColor].mValue.m_data.i[0]);
+    GxRsGet(GxRs_FogColor, CMapRenderChunk::s_fogColor);
 
     if (CMap::enableTerrainShaderVertex) {
         C44Matrix world;

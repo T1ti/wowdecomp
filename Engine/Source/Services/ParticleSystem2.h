@@ -199,7 +199,8 @@ class CParticleEmitter2 {
     /* 0070 */ CParticleEmitter2* m_childEmitters [CParticleEmitter2::MAX_CHILD_EMITTERS];
     public:
     uint32_t GetChildEmitterCount() const { return this->m_childEmitterCount; } // (inferred)
-    CParticleEmitter2* GetChildEmitter(uint32_t index) const { return this->m_childEmitters[index]; } // (inferred)
+    // INLINED
+    CParticleEmitter2* ChildEmitter(uint32_t index) { return this->m_childEmitters[index]; }
 
     // INLINED: named by 0.9.1.
     void AddChildEmitter(CParticleEmitter2* child) {
@@ -314,6 +315,33 @@ class CParticleEmitter2 {
     void Update(float deltaTime, const C44Matrix& transform, const C3Vector& viewPos, const C44Matrix* frameOfReference);
     int32_t UpdateLiveParticle(float deltaTime, CParticle2* particle, uint32_t index);
     CAaBox& WorldBounds();
+
+    // INLINED: the accessors below, named by 0.5.3 (and 0.9.1 for some).
+    CParticleMat Material() const { return this->m_particle.material; }
+    HTEXTURE Texture() { return this->m_texture; }
+    int32_t PriorityPlane() const { return this->m_priorityPlane; }
+    void SetPriorityPlane(int32_t plane) { this->m_priorityPlane = plane; }
+    void SetVelocity(float velocity) { this->m_particle.speed = velocity; }
+    void SetAcceleration(float acceleration) { this->m_particle.gravity = acceleration; }
+    void SetVelocityVariation(float variation) { this->m_particle.variation = variation; }
+    void SetLifeSpan(float lifeSpan) { this->m_particle.life = lifeSpan; }
+    void SetTwinkleFPS(float fps) { this->m_twinkleFPS = fps; }
+    void SetTwinkleOnOff(float onOff) { this->m_twinkleOnOff = onOff; }
+    void SetInstantVelScale(float scale) { this->m_ivelScale = scale; }
+    void SetDrag(float drag) { this->m_drag = drag; }
+    void SetWind(const C3Vector& wind, float time) {
+        this->m_windVectorX = wind.x;
+        this->m_windVectorY = wind.y;
+        this->m_windVectorZ = wind.z;
+        this->m_windTime = time;
+    }
+    void SetUseModelSpace(int32_t useModelSpace) {
+        if (useModelSpace) {
+            this->m_flags |= LOCAL_SPACE;
+        } else {
+            this->m_flags &= ~LOCAL_SPACE;
+        }
+    }
 
     // Runtime m_flags only; distinct from material, batch and M2 file flags.
     // UNKNOWN bits preserve verified update markers/render exclusion without

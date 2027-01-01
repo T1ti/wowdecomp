@@ -141,7 +141,7 @@ CSimpleMessageFrameLineNode::~CSimpleMessageFrameLineNode() {
 // INLINED
 CSimpleMessageFrameLine::CSimpleMessageFrameLine() {
     this->stringNode = new (SMemAlloc(sizeof(CSimpleMessageFrameLineNode), __FILE__, __LINE__, 0)) CSimpleMessageFrameLineNode();
-    this->stringNode->m_refcnt++;
+    this->stringNode->IncrRef();
     this->offsetX = 0.0f;
     this->offsetY = 0.0f;
 }
@@ -149,16 +149,14 @@ CSimpleMessageFrameLine::CSimpleMessageFrameLine() {
 // INLINED
 CSimpleMessageFrameLine::CSimpleMessageFrameLine(const CSimpleMessageFrameLine& source) {
     this->stringNode = source.stringNode;
-    this->stringNode->m_refcnt++;
+    this->stringNode->IncrRef();
     this->offsetX = source.offsetX;
     this->offsetY = source.offsetY;
 }
 
 // INLINED
 CSimpleMessageFrameLine::~CSimpleMessageFrameLine() {
-    if (--this->stringNode->m_refcnt == 0) {
-        this->stringNode->DeleteSelf();
-    }
+    this->stringNode->DecrRef();
 }
 
 // VERIFY: eedfdb44 manual

@@ -74,7 +74,7 @@ uint32_t GxShadersReload(void (*failed)(const char* name)) {
         for (CGxShader* shader = list.Head(); shader; shader = list.Next(shader)) {
             // ShaderCreate names the permutations "name:index", and a file with a single one "name".
             char name[256];
-            SStrCopy(name, shader->m_key.m_str, sizeof(name));
+            SStrCopy(name, shader->m_key.GetString(), sizeof(name));
             char* index = strrchr(name, ':');
 
             if (!index) {

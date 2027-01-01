@@ -281,14 +281,14 @@ static void WriteURL(const char* path, const char* url) {
 // OFFSET: 0x005F4EC0
 void UIADDON::LoadPublicKey() {
     char path[260];
-    SStrPrintf(path, sizeof(path), "Interface\\AddOns\\%s\\%s.pub", this->m_key.m_str, this->m_key.m_str);
+    SStrPrintf(path, sizeof(path), "Interface\\AddOns\\%s\\%s.pub", this->m_key.GetString(), this->m_key.GetString());
     ReadPublicKey(&this->m_hasPublicKey, this->m_publicKey, path);
 }
 
 // VERIFY: 8cfec81c auto
 // OFFSET: 0x005F4F10
 void UIADDON::SavePublicKey() {
-    const char* name = this->m_key.m_str;
+    const char* name = this->m_key.GetString();
 
     char path[260];
     SStrPrintf(path, sizeof(path), "Interface\\AddOns\\%s", name);
@@ -306,7 +306,7 @@ void UIADDON::SavePublicKey() {
 // OFFSET: 0x005F4FB0
 void UIADDON::LoadURL() {
     char path[260];
-    SStrPrintf(path, sizeof(path), "Interface\\AddOns\\%s\\%s.url", this->m_key.m_str, this->m_key.m_str);
+    SStrPrintf(path, sizeof(path), "Interface\\AddOns\\%s\\%s.url", this->m_key.GetString(), this->m_key.GetString());
     ReadURL(path, &this->m_url);
 }
 
@@ -344,7 +344,7 @@ void GetAddOnInfoRequest(CDataStore* msg) {
             continue;
         }
 
-        info.PutString(addon->m_key.m_str);
+        info.PutString(addon->m_key.GetString());
         info.Put(static_cast<uint8_t>(addon->m_hasPublicKey));
         info.Put(addon->m_hasPublicKey ? SCrcCompute(addon->m_publicKey, sizeof(addon->m_publicKey), nullptr, 7) : 0u);
         info.Put(addon->m_url && *addon->m_url ? SCrcCompute(addon->m_url, SStrLen(addon->m_url), nullptr, 7) : 0u);
@@ -454,7 +454,7 @@ const char* GetAddOnName(const char* name) {
     UIADDON* addon = s_addons.Ptr(name);
 
     if (addon) {
-        return addon->m_key.m_str;
+        return addon->m_key.GetString();
     }
 
     return nullptr;
@@ -700,7 +700,7 @@ void SetAddOnInfoRequest(CDataStore* msg) {
             addon->m_url = SStrDupA(url, __FILE__, __LINE__);
 
             char path[260];
-            SStrPrintf(path, sizeof(path), "Interface\\AddOns\\%s\\%s.url", addon->m_key.m_str, addon->m_key.m_str);
+            SStrPrintf(path, sizeof(path), "Interface\\AddOns\\%s\\%s.url", addon->m_key.GetString(), addon->m_key.GetString());
             WriteURL(path, addon->m_url);
         }
 
@@ -718,7 +718,7 @@ void SetAddOnInfoRequest(CDataStore* msg) {
             }
         }
 
-        const char* name = addon->m_key.m_str;
+        const char* name = addon->m_key.GetString();
         char toc[260];
         char bindings[260];
         SStrPrintf(toc, sizeof(toc), "Interface\\AddOns\\%s\\%s.toc", name, name);
@@ -758,7 +758,7 @@ void SetAddOnInfoRequest(CDataStore* msg) {
     SaveBannedAddOns();
 
     for (UIADDON* addon = s_addons.m_fulllist.Head(); addon; addon = s_addons.m_fulllist.Next(addon)) {
-        const char* name = addon->m_key.m_str;
+        const char* name = addon->m_key.GetString();
         UIADDON::METADATA* version = addon->m_metadata.Ptr("Version");
 
         if (IsBannedAddOn(name, version ? version->m_value : nullptr)) {
@@ -772,7 +772,7 @@ void SetAddOnInfoRequest(CDataStore* msg) {
 
     for (UIADDON* addon = s_addons.m_fulllist.Head(); addon; addon = s_addons.m_fulllist.Next(addon)) {
         if (!addon->m_blizzard) {
-            *s_addOnInfo.New() = addon->m_key.m_str;
+            *s_addOnInfo.New() = addon->m_key.GetString();
         }
     }
 
@@ -930,7 +930,7 @@ uint32_t LoadAddOnFileCount() {
             }
         }
 
-        if (!managed && IsAddOnLoadable(addon->m_key.m_str, false, reason, dependencyReason, ClientServices::GetCharacterName())) {
+        if (!managed && IsAddOnLoadable(addon->m_key.GetString(), false, reason, dependencyReason, ClientServices::GetCharacterName())) {
             count += addon->m_numFiles;
         }
     }
@@ -1020,7 +1020,7 @@ bool LoadAddOn(const char* name, bool demandLoad, CStatus* status) {
         return true;
     }
 
-    const char* addonName = addon->m_key.m_str;
+    const char* addonName = addon->m_key.GetString();
     UIADDON_LOADABLE_REASON reason;
     UIADDON_LOADABLE_REASON dependencyReason;
 
@@ -1111,7 +1111,7 @@ bool LoadAddOn(const char* name, bool demandLoad, CStatus* status) {
     FrameScript_SignalEvent(SCRIPT_EVENT_ADDON_LOADED, "%s", addonName);
 
     for (uint32_t i = 0; i < addon->m_loadWithMe.Count(); i++) {
-        LoadAddOn(addon->m_loadWithMe[i]->m_key.m_str, demandLoad, status);
+        LoadAddOn(addon->m_loadWithMe[i]->m_key.GetString(), demandLoad, status);
     }
 
     return true;
@@ -1129,7 +1129,7 @@ void LoadAddOns(CStatus* status) {
         }
 
         if (!addon->m_loadOnDemand) {
-            LoadAddOn(addon->m_key.m_str, false, status);
+            LoadAddOn(addon->m_key.GetString(), false, status);
         }
     }
 }
@@ -1575,7 +1575,7 @@ void UnloadAddOns() {
             continue;
         }
 
-        SStrPrintf(path, sizeof(path), "WTF\\Account\\%s\\SavedVariables\\%s.lua", s_addOnAccountName, addon->m_key.m_str);
+        SStrPrintf(path, sizeof(path), "WTF\\Account\\%s\\SavedVariables\\%s.lua", s_addOnAccountName, addon->m_key.GetString());
 
         if (addon->m_savedVariables.Count()) {
             if (OsFileExists(path)) {
@@ -1631,7 +1631,7 @@ void UnloadAddOns() {
             changed = 1;
         }
 
-        SStrPrintf(path, sizeof(path), "WTF\\Account\\%s\\%s\\%s\\SavedVariables\\%s.lua", s_addOnAccountName, ClientServices::GetSelectedRealmName(), ClientServices::GetCharacterName(), addon->m_key.m_str);
+        SStrPrintf(path, sizeof(path), "WTF\\Account\\%s\\%s\\%s\\SavedVariables\\%s.lua", s_addOnAccountName, ClientServices::GetSelectedRealmName(), ClientServices::GetCharacterName(), addon->m_key.GetString());
 
         if (addon->m_savedVariablesPerCharacter.Count()) {
             if (OsFileExists(path)) {
@@ -1688,7 +1688,7 @@ void UnloadAddOns() {
                 changed = 1;
             }
 
-            SStrPrintf(path, sizeof(path), "WTF\\Account\\%s\\%s\\SavedVariables\\%s.lua", s_addOnAccountName, ClientServices::GetCharacterName(), addon->m_key.m_str);
+            SStrPrintf(path, sizeof(path), "WTF\\Account\\%s\\%s\\SavedVariables\\%s.lua", s_addOnAccountName, ClientServices::GetCharacterName(), addon->m_key.GetString());
 
             if (OsFileExists(path)) {
                 OsDeleteFile(path);
@@ -1749,7 +1749,7 @@ void SaveAddOnEnableState() {
 
         for (ADDONSTATE* state = list->m_states.m_fulllist.Head(); state; state = list->m_states.Next(state)) {
             char line[1024];
-            SStrPrintf(line, sizeof(line), "%s: %s\r\n", state->m_key.m_str, state->m_enabled ? "enabled" : "disabled");
+            SStrPrintf(line, sizeof(line), "%s: %s\r\n", state->m_key.GetString(), state->m_enabled ? "enabled" : "disabled");
             uint32_t written;
             OsWriteFile(file, line, SStrLen(line), &written);
         }

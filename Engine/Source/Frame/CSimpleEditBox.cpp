@@ -1826,8 +1826,8 @@ void CSimpleEditBox::RunOnEnterPressedScript() {
 
     if (this->m_enterPressedCallback.m_handler) {
         CEvent evt;
-        evt.id = this->m_enterPressedCallback.m_id;
-        evt.param = this;
+        evt.SetId(this->m_enterPressedCallback.m_id);
+        evt.SetParam(this);
         this->m_enterPressedCallback.m_handler->OnEvent(evt);
     }
 }
@@ -1841,8 +1841,8 @@ void CSimpleEditBox::RunOnEscapePressedScript() {
 
     if (this->m_escapePressedCallback.m_handler) {
         CEvent evt;
-        evt.id = this->m_escapePressedCallback.m_id;
-        evt.param = this;
+        evt.SetId(this->m_escapePressedCallback.m_id);
+        evt.SetParam(this);
         this->m_escapePressedCallback.m_handler->OnEvent(evt);
     }
 }
@@ -1856,8 +1856,8 @@ void CSimpleEditBox::RunOnSpacePressedScript() {
 
     if (this->m_spacePressedCallback.m_handler) {
         CEvent evt;
-        evt.id = this->m_spacePressedCallback.m_id;
-        evt.param = this;
+        evt.SetId(this->m_spacePressedCallback.m_id);
+        evt.SetParam(this);
         this->m_spacePressedCallback.m_handler->OnEvent(evt);
     }
 }
@@ -1871,8 +1871,8 @@ void CSimpleEditBox::RunOnTabPressedScript() {
 
     if (this->m_tabPressedCallback.m_handler) {
         CEvent evt;
-        evt.id = this->m_tabPressedCallback.m_id;
-        evt.param = this;
+        evt.SetId(this->m_tabPressedCallback.m_id);
+        evt.SetParam(this);
         this->m_tabPressedCallback.m_handler->OnEvent(evt);
     }
 }
@@ -1888,8 +1888,8 @@ void CSimpleEditBox::RunOnTextChangedScript() {
 
     if (this->m_textChangedCallback.m_handler) {
         CEvent evt;
-        evt.id = this->m_textChangedCallback.m_id;
-        evt.param = this;
+        evt.SetId(this->m_textChangedCallback.m_id);
+        evt.SetParam(this);
         this->m_textChangedCallback.m_handler->OnEvent(evt);
     }
 }
@@ -1903,8 +1903,8 @@ void CSimpleEditBox::RunOnTextSetScript(const char* taint) {
 
     if (this->m_textSetCallback.m_handler) {
         CEvent evt;
-        evt.id = this->m_textSetCallback.m_id;
-        evt.param = this;
+        evt.SetId(this->m_textSetCallback.m_id);
+        evt.SetParam(this);
         this->m_textSetCallback.m_handler->OnEvent(evt);
     }
 }

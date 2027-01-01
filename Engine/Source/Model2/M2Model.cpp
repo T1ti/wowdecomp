@@ -5592,13 +5592,13 @@ void CM2Model::AnimateParticleST(float deltaTime, uint32_t index) {
         uint32_t count = particleData->m_speedTrack.m_sequenceTimes.count;
 
         if (count > 1 || (count == 1 && particleData->m_speedTrack.m_sequenceTimes[0].count > this->m_uint90)) {
-            emitter->m_particle.speed = particle->m_speedTrack.m_currentValue;
+            emitter->SetVelocity(particle->m_speedTrack.m_currentValue);
         }
 
         count = particleData->m_variationTrack.m_sequenceTimes.count;
 
         if (count > 1 || (count == 1 && particleData->m_variationTrack.m_sequenceTimes[0].count > this->m_uint90)) {
-            emitter->m_particle.variation = particle->m_variationTrack.m_currentValue;
+            emitter->SetVelocityVariation(particle->m_variationTrack.m_currentValue);
         }
 
         count = particleData->m_latitudeTrack.m_sequenceTimes.count;
@@ -5616,13 +5616,13 @@ void CM2Model::AnimateParticleST(float deltaTime, uint32_t index) {
         count = particleData->m_gravityTrack.m_sequenceTimes.count;
 
         if (count > 1 || (count == 1 && particleData->m_gravityTrack.m_sequenceTimes[0].count > this->m_uint90)) {
-            emitter->m_particle.gravity = particle->m_gravityTrack.m_currentValue;
+            emitter->SetAcceleration(particle->m_gravityTrack.m_currentValue);
         }
 
         count = particleData->m_lifeTrack.m_sequenceTimes.count;
 
         if (count > 1 || (count == 1 && particleData->m_lifeTrack.m_sequenceTimes[0].count > this->m_uint90)) {
-            emitter->m_particle.life = particle->m_lifeTrack.m_currentValue;
+            emitter->SetLifeSpan(particle->m_lifeTrack.m_currentValue);
         }
 
         count = particleData->m_widthTrack.m_sequenceTimes.count;
@@ -7235,11 +7235,11 @@ int32_t CM2Model::InitializeLoaded() {
             emitter->m_particle.emissionRateVariation = particleData->m_emissionRateVariation;
 
             if (particleData->m_speedTrack.m_sequenceKeys[0].count) {
-                emitter->m_particle.speed = particleData->m_speedTrack.m_sequenceKeys[0][0];
+                emitter->SetVelocity(particleData->m_speedTrack.m_sequenceKeys[0][0]);
             }
 
             if (particleData->m_variationTrack.m_sequenceKeys[0].count) {
-                emitter->m_particle.variation = particleData->m_variationTrack.m_sequenceKeys[0][0];
+                emitter->SetVelocityVariation(particleData->m_variationTrack.m_sequenceKeys[0][0]);
             }
 
             if (particleData->m_latitudeTrack.m_sequenceKeys[0].count) {
@@ -7251,11 +7251,11 @@ int32_t CM2Model::InitializeLoaded() {
             }
 
             if (particleData->m_gravityTrack.m_sequenceKeys[0].count) {
-                emitter->m_particle.gravity = particleData->m_gravityTrack.m_sequenceKeys[0][0];
+                emitter->SetAcceleration(particleData->m_gravityTrack.m_sequenceKeys[0][0]);
             }
 
             if (particleData->m_lifeTrack.m_sequenceKeys[0].count) {
-                emitter->m_particle.life = particleData->m_lifeTrack.m_sequenceKeys[0][0];
+                emitter->SetLifeSpan(particleData->m_lifeTrack.m_sequenceKeys[0][0]);
             }
 
             emitter->m_particle.lifeVariation = particleData->m_lifeVariation;
@@ -7274,11 +7274,7 @@ int32_t CM2Model::InitializeLoaded() {
 
             M2Particle::FLAGS particleFlags = particleData->m_flags;
 
-            if (particleFlags & M2Particle::FLAGS::LOCAL_SPACE) {
-                emitter->m_flags |= CParticleEmitter2::RUNTIME_FLAGS::LOCAL_SPACE;
-            } else {
-                emitter->m_flags &= ~CParticleEmitter2::RUNTIME_FLAGS::LOCAL_SPACE;
-            }
+            emitter->SetUseModelSpace(particleFlags & M2Particle::FLAGS::LOCAL_SPACE);
 
             if (particleFlags & M2Particle::FLAGS::INHERIT_VELOCITY) {
                 emitter->m_flags |= CParticleEmitter2::RUNTIME_FLAGS::INHERIT_VELOCITY;
@@ -7405,27 +7401,24 @@ int32_t CM2Model::InitializeLoaded() {
                 emitter->SetParticleColors(color0, color1, color2);
             }
 
-            emitter->m_twinkleFPS = particleData->m_twinkleFPS;
-            emitter->m_twinkleOnOff = particleData->m_twinkleOnOff;
+            emitter->SetTwinkleFPS(particleData->m_twinkleFPS);
+            emitter->SetTwinkleOnOff(particleData->m_twinkleOnOff);
             emitter->SetTwinkleScale(particleData->m_twinkleScale);
-            emitter->m_ivelScale = particleData->m_ivelScale;
+            emitter->SetInstantVelScale(particleData->m_ivelScale);
             emitter->m_tumbleBaseX = particleData->m_tumble.b.x;
             emitter->m_tumbleSpanX = particleData->m_tumble.t.x - particleData->m_tumble.b.x;
             emitter->m_tumbleBaseY = particleData->m_tumble.b.y;
             emitter->m_tumbleSpanY = particleData->m_tumble.t.y - particleData->m_tumble.b.y;
             emitter->m_tumbleBaseZ = particleData->m_tumble.b.z;
             emitter->m_tumbleSpanZ = particleData->m_tumble.t.z - particleData->m_tumble.b.z;
-            emitter->m_drag = particleData->m_drag;
+            emitter->SetDrag(particleData->m_drag);
             emitter->m_particle.initialSpin = particleData->m_initialSpin;
             emitter->m_particle.initialSpinVariation = particleData->m_initialSpinVariation;
             emitter->m_particle.spin = particleData->m_spinVariation;
             emitter->m_particle.spinVariation = particleData->m_spin;
-            emitter->m_windVectorX = particleData->m_windVector.x;
-            emitter->m_windVectorY = particleData->m_windVector.y;
-            emitter->m_windTime = particleData->m_windTime;
-            emitter->m_windVectorZ = particleData->m_windVector.z;
+            emitter->SetWind(particleData->m_windVector, particleData->m_windTime);
             emitter->SetFollowParams(particleData->m_followSpeed1, particleData->m_followScale1, particleData->m_followSpeed2, particleData->m_followScale2);
-            emitter->m_priorityPlane = particleData->m_priorityPlane;
+            emitter->SetPriorityPlane(particleData->m_priorityPlane);
 
             if (particleData->m_emitterType == M2Particle::EMITTER_TYPE::PET_SPLINE) {
                 static_cast<CSplineParticleEmitter*>(emitter)->SetSpline(particleData->m_spline.Data(), particleData->m_spline.count);

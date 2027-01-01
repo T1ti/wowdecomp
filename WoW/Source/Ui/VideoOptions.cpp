@@ -230,7 +230,7 @@ static void SetupMultisampleFormats() {
     CVar* gxApi = CVar::Lookup("gxApi");
 
     if (gxApi) {
-        const char* name = gxApi->m_stringValue.m_str;
+        const char* name = gxApi->m_stringValue.GetString();
 
         for (int32_t i = GxApi_OpenGl; i < GxApis_Last; i++) {
             if (GxApiSupported(static_cast<EGxApi>(i)) && !SStrCmpI(name, g_gxApiNames[i], STORM_MAX_STR)) {
@@ -319,11 +319,11 @@ static int32_t Script_GetCurrentResolution(lua_State* L) {
 
     CVar* gxResolution = CVar::Lookup("gxResolution");
 
-    if (gxResolution && gxResolution->m_stringValue.m_str) {
+    if (gxResolution && gxResolution->m_stringValue.GetString()) {
         int32_t width = 0;
         int32_t height = 0;
         char separator;
-        sscanf(gxResolution->m_stringValue.m_str, "%d%c%d", &width, &separator, &height);
+        sscanf(gxResolution->m_stringValue.GetString(), "%d%c%d", &width, &separator, &height);
 
         for (uint32_t i = 0; i < s_resolutions.Count(); i++) {
             if (width == s_resolutions[i].x && height == s_resolutions[i].y) {
@@ -483,11 +483,11 @@ static int32_t Script_SetScreenResolution(lua_State* L) {
 
     CVar* gxResolution = CVar::Lookup("gxResolution");
 
-    if (gxResolution && gxResolution->m_stringValue.m_str) {
+    if (gxResolution && gxResolution->m_stringValue.GetString()) {
         int32_t width = 0;
         int32_t height = 0;
         char separator;
-        sscanf(gxResolution->m_stringValue.m_str, "%d%c%d", &width, &separator, &height);
+        sscanf(gxResolution->m_stringValue.GetString(), "%d%c%d", &width, &separator, &height);
 
         if (width != s_resolutions[index].x || height != s_resolutions[index].y) {
             char value[32];

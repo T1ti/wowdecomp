@@ -13,6 +13,7 @@ class RCString : public TRefCnt {
     virtual ~RCString();
     void Copy(const RCString& source);
     void Copy(const char* source);
+    const char* GetString() const { return this->m_str; } // INLINED: 0.5.3 and 0.9.1 name it
 };
 
 class CStringMemory : public TSGrowableArray<void*> {

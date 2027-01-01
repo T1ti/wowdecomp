@@ -87,7 +87,7 @@ CSimpleFont* CSimpleFont::GetFont(const char* name, int32_t create) {
 
         node = s_fontList.New(name, 0, 0);
 
-        const char* fontName = node->m_key.m_str;
+        const char* fontName = node->m_key.GetString();
         CSimpleFont* font = node->m_font;
 
         if (font->m_name) {

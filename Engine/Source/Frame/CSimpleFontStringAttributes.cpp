@@ -25,7 +25,7 @@ int32_t CSimpleFontStringAttributes::SetFont(const char* fontName, float fontHei
         return 0;
     }
 
-    if (this->m_font.m_str && !SStrCmpI(fontName, this->m_font.m_str, STORM_MAX_STR) && fequal(fontHeight, this->m_fontHeight) && fontFlags == this->m_fontFlags) {
+    if (this->m_font.GetString() && !SStrCmpI(fontName, this->m_font.GetString(), STORM_MAX_STR) && fequal(fontHeight, this->m_fontHeight) && fontFlags == this->m_fontFlags) {
         return 1;
     }
 
@@ -70,7 +70,7 @@ void CSimpleFontStringAttributes::Update(CSimpleFontStringAttributes& attributes
     uint32_t mask = this->m_flags & flags;
 
     if ((this->m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_FONT_PRESENT) && (mask & FLAG_FONT_UPDATE)) {
-        attributes.SetFont(this->m_font.m_str, this->m_fontHeight, this->m_fontFlags);
+        attributes.SetFont(this->m_font.GetString(), this->m_fontHeight, this->m_fontFlags);
     }
 
     if ((this->m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_STYLE_PRESENT) && (mask & FLAG_STYLE_UPDATE)) {
@@ -111,7 +111,7 @@ void CSimpleFontStringAttributes::Update(CSimpleFontString* string, int32_t flag
     uint32_t mask = this->m_flags & flags;
 
     if ((this->m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_FONT_PRESENT) && (mask & FLAG_FONT_UPDATE)) {
-        string->SetFont(this->m_font.m_str, this->m_fontHeight, this->m_fontFlags, false);
+        string->SetFont(this->m_font.GetString(), this->m_fontHeight, this->m_fontFlags, false);
     }
 
     if ((this->m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_STYLE_PRESENT) && (mask & FLAG_STYLE_UPDATE)) {
@@ -139,7 +139,7 @@ void CSimpleFontStringAttributes::Update(CSimpleFontString* string, int32_t flag
 // OFFSET: 0x00483600
 CSimpleFontStringAttributes& CSimpleFontStringAttributes::operator=(const CSimpleFontStringAttributes& source) {
     if (source.m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_FONT_PRESENT) {
-        this->SetFont(source.m_font.m_str, source.m_fontHeight, source.m_fontFlags);
+        this->SetFont(source.m_font.GetString(), source.m_fontHeight, source.m_fontFlags);
     }
 
     if (source.m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_STYLE_PRESENT) {

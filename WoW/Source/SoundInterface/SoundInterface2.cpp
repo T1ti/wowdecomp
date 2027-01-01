@@ -1352,7 +1352,7 @@ SI2_RESULT SI2::Init(int32_t restart) {
     static CVar* s_outputDriverName = CVar::Lookup("Sound_OutputDriverName");
 
     if (s_outputDriverName) {
-        outputDriverName = s_outputDriverName->m_stringValue.m_str;
+        outputDriverName = s_outputDriverName->m_stringValue.GetString();
     }
 
     SE2::Init(512, SI2::GetObjectPosition, enableReverb, enableSoftwareHRTF, &numChannels, &outputDriverIndex, outputDriverName, SI2::GetSoundVolume, restart);

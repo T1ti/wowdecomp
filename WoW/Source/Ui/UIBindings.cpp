@@ -608,7 +608,7 @@ char* CGUIBindings::MouseEventToString(const CMouseEvent& evt, char* string, int
         return nullptr;
     }
 
-    if (evt.id == EVENT_MOUSE_DOWN || evt.id == EVENT_MOUSE_UP) {
+    if (evt.Id() == EVENT_MOUSE_DOWN || evt.Id() == EVENT_MOUSE_UP) {
         switch (evt.button) {
             case MOUSE_BUTTON_LEFT:
                 SStrCopy(string, "BUTTON1", maxLen);
@@ -638,7 +638,7 @@ char* CGUIBindings::MouseEventToString(const CMouseEvent& evt, char* string, int
         }
     }
 
-    if (evt.id == EVENT_MOUSE_WHEEL) {
+    if (evt.Id() == EVENT_MOUSE_WHEEL) {
         if (static_cast<int32_t>(evt.wheelDistance) < 0) {
             SStrCopy(string, "MOUSEWHEELDOWN", maxLen);
         } else {
@@ -935,10 +935,10 @@ void CGUIBindings::CopyBindings(BINDING_SET source, BINDING_SET dest) {
     this->m_bindings[dest].Clear();
 
     for (KEYBINDING* binding = this->m_bindings[source].m_fulllist.Head(); binding; binding = this->m_bindings[source].m_fulllist.Next(binding)) {
-        KEYBINDING* copy = this->m_bindings[dest].Ptr(binding->m_key.m_str);
+        KEYBINDING* copy = this->m_bindings[dest].Ptr(binding->m_key.GetString());
 
         if (!copy) {
-            copy = this->m_bindings[dest].New(SStrHashHT(binding->m_key.m_str), binding->m_key.m_str, 0, 0);
+            copy = this->m_bindings[dest].New(SStrHashHT(binding->m_key.GetString()), binding->m_key.GetString(), 0, 0);
         }
 
         *copy = *binding;
@@ -1170,12 +1170,12 @@ void CGUIBindings::FinishLoadBindings() {
 // OFFSET: 0x0055E470
 const char* CGUIBindings::GetBindingCommand(KEYBINDING* binding, BINDING_MODE mode) {
     if (mode != BINDING_MODE_ACTIVE) {
-        return binding->data[mode].m_command.m_str;
+        return binding->data[mode].m_command.GetString();
     }
 
     for (int32_t i = NUM_BINDING_MODES - 1; i >= 0; i--) {
-        if ((!i || ((1 << i) & (this->m_bindingModeMask ^ this->m_bindingModeToggles))) && binding->data[i].m_command.m_str) {
-            return binding->data[i].m_command.m_str;
+        if ((!i || ((1 << i) & (this->m_bindingModeMask ^ this->m_bindingModeToggles))) && binding->data[i].m_command.GetString()) {
+            return binding->data[i].m_command.GetString();
         }
     }
 
@@ -1190,7 +1190,7 @@ int32_t CGUIBindings::GetBindingIndex(KEYBINDING* binding, BINDING_MODE mode) {
     }
 
     for (int32_t i = NUM_BINDING_MODES - 1; i >= 0; i--) {
-        if ((!i || ((1 << i) & (this->m_bindingModeMask ^ this->m_bindingModeToggles))) && binding->data[i].m_command.m_str) {
+        if ((!i || ((1 << i) & (this->m_bindingModeMask ^ this->m_bindingModeToggles))) && binding->data[i].m_command.GetString()) {
             return binding->data[i].m_index;
         }
     }
@@ -1205,7 +1205,7 @@ void CGUIBindings::GetCommand(int32_t index, const char** command) {
 
     for (KEYCOMMAND* keyCommand = this->m_commands.m_fulllist.Head(); keyCommand; keyCommand = this->m_commands.m_fulllist.Next(keyCommand)) {
         if (keyCommand->index == index) {
-            *command = keyCommand->m_key.m_str;
+            *command = keyCommand->m_key.GetString();
             return;
         }
     }
@@ -1254,7 +1254,7 @@ const char* CGUIBindings::GetCommandAction(BINDING_MODE mode, const char* key, i
 const char* CGUIBindings::GetCommandKey(BINDING_MODE mode, const char* command, int32_t index) {
     for (KEYBINDING* binding = this->m_bindings[BINDING_SET_CURRENT].m_fulllist.Head(); binding; binding = this->m_bindings[BINDING_SET_CURRENT].m_fulllist.Next(binding)) {
         if (this->GetBindingCommand(binding, mode) && !SStrCmpI(this->GetBindingCommand(binding, mode), command, STORM_MAX_STR) && this->GetBindingIndex(binding, mode) == index) {
-            return binding->m_key.m_str;
+            return binding->m_key.GetString();
         }
     }
 
@@ -1340,7 +1340,7 @@ const char* CGUIBindings::GetModifiedClick(int32_t index) {
 
     for (MODIFIEDCLICK* click = this->m_modifiedClicks.m_fulllist.Head(); click; click = this->m_modifiedClicks.m_fulllist.Next(click), i++) {
         if (i == index) {
-            return click->m_key.m_str;
+            return click->m_key.GetString();
         }
     }
 
@@ -1634,7 +1634,7 @@ void CGUIBindings::SaveBindings(BINDING_SET set, HOSFILE file) {
                 continue;
             }
 
-            const char* command = binding->data[mode].m_command.m_str;
+            const char* command = binding->data[mode].m_command.GetString();
 
             if (!command) {
                 continue;
@@ -1646,7 +1646,7 @@ void CGUIBindings::SaveBindings(BINDING_SET set, HOSFILE file) {
                 first = 0;
             }
 
-            SStrPrintf(buffer, sizeof(buffer), "bind %s %s\r\n", binding->m_key.m_str, command);
+            SStrPrintf(buffer, sizeof(buffer), "bind %s %s\r\n", binding->m_key.GetString(), command);
             OsWriteFile(file, buffer, SStrLen(buffer), &written);
         }
     }
@@ -1657,7 +1657,7 @@ void CGUIBindings::SaveBindings(BINDING_SET set, HOSFILE file) {
         click->GetBinding(set, binding, sizeof(binding), &flags);
 
         if (!(flags & MODIFIEDCLICK_DATA::FLAGS::DEFAULT)) {
-            SStrPrintf(buffer, sizeof(buffer), "modifiedclick %s %s\r\n", binding, click->m_key.m_str);
+            SStrPrintf(buffer, sizeof(buffer), "modifiedclick %s %s\r\n", binding, click->m_key.GetString());
             OsWriteFile(file, buffer, SStrLen(buffer), &written);
         }
     }

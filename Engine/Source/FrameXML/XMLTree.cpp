@@ -103,7 +103,7 @@ void XMLNode::Init(XMLNode* parent, const char* name) {
 // OFFSET: 0x008146F0
 XMLNode* XMLNode::GetChildByName(const char* name) const {
     for (XMLNode* child = this->m_child; child; child = child->m_next) {
-        if (!SStrCmpI(child->m_name.m_str, name, STORM_MAX_STR)) {
+        if (!SStrCmpI(child->m_name.GetString(), name, STORM_MAX_STR)) {
             return child;
         }
     }
@@ -117,8 +117,8 @@ const char* XMLNode::GetAttributeByName(const char* name) const {
     uint32_t count = this->m_attributes.Count();
 
     for (uint32_t i = 0; i < count; i++) {
-        if (!SStrCmpI(this->m_attributes[i].m_name.m_str, name, STORM_MAX_STR)) {
-            return this->m_attributes[i].m_value.m_str;
+        if (!SStrCmpI(this->m_attributes[i].m_name.GetString(), name, STORM_MAX_STR)) {
+            return this->m_attributes[i].m_value.GetString();
         }
     }
 
@@ -233,7 +233,7 @@ void XMLNode::SetAttribute(const char* name, const char* value) {
     uint32_t count = this->m_attributes.Count();
 
     for (uint32_t i = 0; i < count; i++) {
-        if (!SStrCmpI(name, this->m_attributes[i].m_name.m_str, STORM_MAX_STR)) {
+        if (!SStrCmpI(name, this->m_attributes[i].m_name.GetString(), STORM_MAX_STR)) {
             this->m_attributes[i].m_value.Copy(value);
             return;
         }

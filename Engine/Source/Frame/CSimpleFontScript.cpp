@@ -167,7 +167,7 @@ int32_t CSimpleFont_SetFont(const char* name, CSimpleFont* font, lua_State* L) {
 // VERIFY: dd6aef75 auto
 // OFFSET: 0x004A3B60
 int32_t CSimpleFont_GetFont(const char* name, CSimpleFont* font, lua_State* L) {
-    lua_pushstring(L, font->m_font.m_str);
+    lua_pushstring(L, font->m_font.GetString());
     float fontHeight = font->m_fontHeight;
     lua_pushnumber(L, DDCToUIWidth(fontHeight));
     lua_pushstring(L, FontFlagsToString(font->m_fontFlags));

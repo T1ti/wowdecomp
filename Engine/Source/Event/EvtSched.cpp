@@ -63,7 +63,7 @@ namespace Event {
 // VERIFY: 77804885 auto
 // OFFSET: 0x0047D0A0
 void CloseContext(EvtContext* context) {
-    context->SchedClose();
+    context->SchedSetClosed();
 }
 
 // VERIFY: db640a01 auto
@@ -108,7 +108,7 @@ int32_t SynthesizeInitialize(EvtContext* context) {
         return 0;
     }
 
-    context->SchedAddFlags(EvtContext::SCHED_INITIALIZED);
+    context->SchedSetFlags(EvtContext::SCHED_INITIALIZED);
     context->SchedSetLastIdle(OsGetAsyncTimeMs());
     IEvtQueueDispatch(context, EVENT_ID_INITIALIZE, nullptr);
 
@@ -136,7 +136,7 @@ void SynthesizeIdle(EvtContext* context, uint32_t currTime, float elapsedSec) {
 
     if (!closed) {
         if (context->SchedGetFlags() & EvtContext::SCHED_INTERACTIVE) {
-            context->SchedAddFlags(EvtContext::SCHED_PAINT_PENDING);
+            context->SchedSetFlags(EvtContext::SCHED_PAINT_PENDING);
         }
 
         EVENT_DATA_IDLE data;
@@ -163,7 +163,7 @@ void SynthesizePaint(EvtContext* context) {
     bool closed = context->SchedGetClosed();
 
     if (!closed && (context->SchedGetFlags() & EvtContext::SCHED_PAINT_PENDING)) {
-        context->SchedRemoveFlags(EvtContext::SCHED_PAINT_PENDING);
+        context->SchedResetFlags(EvtContext::SCHED_PAINT_PENDING);
         IEvtQueueDispatch(context, EVENT_ID_PAINT, nullptr);
     }
 }
@@ -455,7 +455,7 @@ HEVENTCONTEXT AttachContextToThread(EvtContext* context) {
     if (found) {
         handle = reinterpret_cast<HEVENTCONTEXT>(static_cast<uintptr_t>(TSingletonInstanceId<EvtContext, 8>::s_idTable.Insert(context)));
 
-        context->m_schedNextWakeTime.SetVal(OsGetAsyncTimeMs());
+        context->SchedSetNextWakeTime(OsGetAsyncTimeMs());
 
         Event::s_threadSlotCritsects[found->m_threadSlot].Enter();
         found->m_contextQueue.Enqueue(context);
@@ -463,7 +463,7 @@ HEVENTCONTEXT AttachContextToThread(EvtContext* context) {
 
         found->m_wakeEvent.Set();
 
-        found->m_weightTotal += context->m_schedWeight;
+        found->m_weightTotal += context->SchedGetWeight();
         found->m_contextCount++;
         found->m_weightAvg = found->m_weightTotal / found->m_contextCount;
     } else if (context) {
@@ -485,7 +485,7 @@ void DetachContextFromThread(uint32_t hThread, EvtContext* context) {
     EvtThread* thread = Event::s_threadSlots[hThread];
 
     if (thread) {
-        thread->m_weightTotal -= context->m_schedWeight;
+        thread->m_weightTotal -= context->SchedGetWeight();
 
         if (--thread->m_contextCount) {
             thread->m_weightAvg = thread->m_weightTotal / thread->m_contextCount;
@@ -508,14 +508,14 @@ void DetachContextFromThread(uint32_t hThread, EvtContext* context) {
 // VERIFY: 86cbefd2 manual
 // OFFSET: 0x0047EDF0
 void PutContext(uint32_t nextWakeTime, uint32_t newSmoothWeight, EvtContext* context, uint32_t hThread) {
-    context->m_schedNextWakeTime.SetVal(nextWakeTime);
+    context->SchedSetNextWakeTime(nextWakeTime);
 
-    if (newSmoothWeight != context->m_schedSmoothWeight) {
-        uint32_t weight = context->m_schedWeight;
-        context->m_schedSmoothWeight = newSmoothWeight;
+    if (newSmoothWeight != context->SchedGetSmoothWeight()) {
+        uint32_t weight = context->SchedGetWeight();
+        context->SchedSetSmoothWeight(newSmoothWeight);
 
         uint32_t delta = newSmoothWeight > weight ? newSmoothWeight - weight : weight - newSmoothWeight;
-        context->m_schedRebalance = delta >= (weight >> 3);
+        context->SchedSetRebalance(delta >= (weight >> 3));
     }
 
     uint32_t slot = hThread;
@@ -526,34 +526,34 @@ void PutContext(uint32_t nextWakeTime, uint32_t newSmoothWeight, EvtContext* con
         EvtThread* thread = Event::s_threadSlots[hThread];
         STORM_ASSERT(thread);
 
-        if (thread->m_rebalance || context->m_schedRebalance) {
-            if (context->m_schedRebalance) {
-                thread->m_weightTotal -= context->m_schedWeight;
-                context->m_schedWeight = context->m_schedSmoothWeight;
-                thread->m_weightTotal += context->m_schedWeight;
+        if (thread->m_rebalance || context->SchedGetRebalance()) {
+            if (context->SchedGetRebalance()) {
+                thread->m_weightTotal -= context->SchedGetWeight();
+                context->SchedSetWeight(context->SchedGetSmoothWeight());
+                thread->m_weightTotal += context->SchedGetWeight();
             }
 
             EvtThread* found = thread;
             uint32_t foundWeight = thread->m_weightTotal;
 
             for (EvtThread* other = Event::s_threadList.Head(); other; other = Event::s_threadList.Next(other)) {
-                if (other != thread && other->m_weightTotal + context->m_schedWeight < foundWeight) {
+                if (other != thread && other->m_weightTotal + context->SchedGetWeight() < foundWeight) {
                     found = other;
-                    foundWeight = other->m_weightTotal + context->m_schedWeight;
+                    foundWeight = other->m_weightTotal + context->SchedGetWeight();
                 }
             }
 
             if (found == thread) {
-                if (context->m_schedRebalance) {
-                    context->m_schedRebalance = 0;
+                if (context->SchedGetRebalance()) {
+                    context->SchedSetRebalance(0);
                     thread->m_weightAvg = thread->m_weightTotal / thread->m_contextCount;
                 }
 
-                if (context->m_schedWeight <= thread->m_weightAvg) {
+                if (context->SchedGetWeight() <= thread->m_weightAvg) {
                     thread->m_rebalance = 0;
                 }
             } else {
-                thread->m_weightTotal -= context->m_schedWeight;
+                thread->m_weightTotal -= context->SchedGetWeight();
                 thread->m_contextCount--;
                 STORM_ASSERT(thread->m_contextCount);
                 thread->m_weightAvg = thread->m_weightTotal / thread->m_contextCount;
@@ -562,7 +562,7 @@ void PutContext(uint32_t nextWakeTime, uint32_t newSmoothWeight, EvtContext* con
                 found->m_weightTotal = foundWeight;
                 found->m_weightAvg = foundWeight / found->m_contextCount;
 
-                context->m_schedRebalance = 0;
+                context->SchedSetRebalance(0);
 
                 if (thread->m_rebalance) {
                     thread->m_rebalance--;
@@ -611,7 +611,7 @@ int32_t SchedulerThreadProcProcess(uint32_t hThread, int32_t* watchdogStarted) {
     int32_t timeout = -1;
 
     if (context) {
-        timeout = context->m_schedNextWakeTime.m_val - OsGetAsyncTimeMs();
+        timeout = context->SchedGetNextWakeTime() - OsGetAsyncTimeMs();
 
         if (timeout < 0) {
             timeout = 0;
@@ -709,7 +709,7 @@ int32_t SchedulerThreadProcProcess(uint32_t hThread, int32_t* watchdogStarted) {
     OsCallResetContext(context->m_callContext);
     PropSelectContext(nullptr);
 
-    PutContext(currTime + delay, context->m_schedSmoothWeight, context, hThread);
+    PutContext(currTime + delay, context->SchedGetSmoothWeight(), context, hThread);
 
     return 0;
 }

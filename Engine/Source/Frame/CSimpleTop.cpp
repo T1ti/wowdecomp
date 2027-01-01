@@ -243,7 +243,7 @@ void CSimpleTop::SetMouseFocus(CSimpleFrame* frame) {
         evt = this->m_mousePosition;
         evt.x = 0.0f;
         evt.y = 0.0f;
-        evt.id = EVENT_MOUSE_UP;
+        evt.SetId(EVENT_MOUSE_UP);
         this->m_mouseCapture->OnLayerMouseUp(evt, nullptr);
         this->m_mouseCapture = nullptr;
     }
@@ -328,7 +328,7 @@ int32_t CSimpleTop::OnChar(const void* data, void* param) {
 
     CCharEvent evt;
     static_cast<EVENT_DATA_CHAR&>(evt) = *charData;
-    evt.id = EVENT_CHAR;
+    evt.SetId(EVENT_CHAR);
 
     for (int32_t strata = FRAME_STRATA_TOOLTIP; strata >= 0; strata--) {
         if (handled) {
@@ -361,7 +361,7 @@ int32_t CSimpleTop::OnIme(const void* data, void* param) {
 
     CImeEvent evt;
     static_cast<EVENT_DATA_IME&>(evt) = *imeData;
-    evt.id = EVENT_IME;
+    evt.SetId(EVENT_IME);
 
     for (int32_t strata = FRAME_STRATA_TOOLTIP; strata >= 0; strata--) {
         if (handled) {
@@ -395,7 +395,7 @@ int32_t CSimpleTop::OnKeyDown(const void* data, void* param) {
     CKeyEvent evt;
     static_cast<EVENT_DATA_KEY&>(evt) = *keyData;
     CSimpleTop::s_eventTime = evt.time;
-    evt.id = EVENT_KEY_DOWN;
+    evt.SetId(EVENT_KEY_DOWN);
 
     if (top->m_keyDownCallback) {
         top->m_keyDownCallback(evt);
@@ -441,7 +441,7 @@ int32_t CSimpleTop::OnKeyUp(const void* data, void* param) {
     if (frame) {
         CKeyEvent evt;
         static_cast<EVENT_DATA_KEY&>(evt) = *keyData;
-        evt.id = EVENT_KEY_UP;
+        evt.SetId(EVENT_KEY_UP);
         frame->OnLayerKeyUp(evt);
         handled = 1;
     } else if (keyData->key == KEY_PRINTSCREEN) {
@@ -464,7 +464,7 @@ int32_t CSimpleTop::OnKeyDownRepeat(const void* data, void* param) {
     if (frame) {
         CKeyEvent evt;
         static_cast<EVENT_DATA_KEY&>(evt) = *keyData;
-        evt.id = EVENT_KEY_REPEAT;
+        evt.SetId(EVENT_KEY_REPEAT);
         frame->OnLayerKeyDownRepeat(evt);
         handled = 1;
     }
@@ -483,7 +483,7 @@ int32_t CSimpleTop::OnMouseMove(const void* data, void* param) {
     evt = *mouseData;
 
     CSimpleFrame* oldFocus = top->m_mouseFocus;
-    evt.id = EVENT_MOUSE_MOVE;
+    evt.SetId(EVENT_MOUSE_MOVE);
 
     CSimpleFrame* newFocus = nullptr;
     int32_t motion = mouseData != &top->m_mousePosition;
@@ -561,7 +561,7 @@ int32_t CSimpleTop::OnMouseMoveRelative(const void* data, void* param) {
 
     CMouseEvent evt;
     evt = *mouseData;
-    evt.id = EVENT_MOUSE_MOVE_RELATIVE;
+    evt.SetId(EVENT_MOUSE_MOVE_RELATIVE);
     CSimpleTop::s_eventTime = mouseData->time;
 
     return !callback || !callback(&evt);
@@ -579,7 +579,7 @@ int32_t CSimpleTop::OnMouseUp(const void* data, void* param) {
     CMouseEvent evt;
     evt = *mouseData;
     CSimpleTop::s_eventTime = mouseData->time;
-    evt.id = EVENT_MOUSE_UP;
+    evt.SetId(EVENT_MOUSE_UP);
 
     if (top->m_moveResizeReason == MOVERESIZE_REASON_LAYOUT || top->m_moveResizeReason == MOVERESIZE_REASON_TITLE) {
         top->StopMoveOrResizeFrame();
@@ -615,7 +615,7 @@ int32_t CSimpleTop::OnMouseWheel(const void* data, void* param) {
 
     C2Vector pt;
     CSimpleTop::s_eventTime = mouseData->time;
-    evt.id = EVENT_MOUSE_WHEEL;
+    evt.SetId(EVENT_MOUSE_WHEEL);
     top->GetCursorPosition(pt);
 
     for (int32_t strata = FRAME_STRATA_TOOLTIP; strata >= 0; strata--) {
@@ -656,7 +656,7 @@ int32_t CSimpleTop::OnFocusChanged(const void* data, void* param) {
     if (callback) {
         CFocusEvent evt;
         static_cast<EVENT_DATA_FOCUS&>(evt) = *focusData;
-        evt.id = EVENT_WINDOW_FOCUS;
+        evt.SetId(EVENT_WINDOW_FOCUS);
         callback(evt);
     }
 
@@ -959,7 +959,7 @@ int32_t CSimpleTop::OnMouseDown(const void* data, void* param) {
     CMouseEvent evt;
     evt = *mouseData;
     CSimpleTop::s_eventTime = mouseData->time;
-    evt.id = EVENT_MOUSE_DOWN;
+    evt.SetId(EVENT_MOUSE_DOWN);
     memcpy(&top->m_mousePosition, mouseData, sizeof(top->m_mousePosition));
 
     if (top->m_moveResizeEnabled && (EventIsKeyDown(KEY_LCONTROL) || EventIsKeyDown(KEY_LALT))) {
@@ -1016,7 +1016,7 @@ int32_t CSimpleTop::OnDisplaySizeChanged(const void* data, void* param) {
     if (callback) {
         CSizeEvent evt;
         static_cast<EVENT_DATA_SIZE&>(evt) = *sizeData;
-        evt.id = EVENT_WINDOW_SIZE;
+        evt.SetId(EVENT_WINDOW_SIZE);
         callback(evt);
     }
 

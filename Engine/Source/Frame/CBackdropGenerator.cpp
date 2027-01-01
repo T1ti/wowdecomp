@@ -209,9 +209,9 @@ void CBackdropGenerator::Generate(const CRect* rect) {
         tilesY = 0.0f;
     }
 
-    STORM_ASSERT(this->m_pieces == BACKDROPPIECES::BACKDROPONLY || (this->m_border.m_str && this->m_border.m_str[0])); // 12213: "m_pieces == BACKDROPONLY || m_border[0]"
+    STORM_ASSERT(this->m_pieces == BACKDROPPIECES::BACKDROPONLY || (this->m_border.GetString() && this->m_border.GetString()[0])); // 12213: "m_pieces == BACKDROPONLY || m_border[0]"
 
-    if (this->m_background.m_str && *this->m_background.m_str && this->m_tileBackground) {
+    if (this->m_background.GetString() && *this->m_background.GetString() && this->m_tileBackground) {
         CSimpleTexture* texture = this->m_backgroundTexture;
         STORM_ASSERT(texture);
         float u = width / (this->m_backgroundSize != 0.0f ? this->m_backgroundSize : this->m_cornerSize);
@@ -322,7 +322,7 @@ void CBackdropGenerator::SetOutput(CSimpleFrame* output) {
 
     C2Vector texCoords[4];
 
-    if (this->m_background.m_str && *this->m_background.m_str) {
+    if (this->m_background.GetString() && *this->m_background.GetString()) {
         void* data = CSimpleTexture::Allocate(sizeof(CSimpleTexture));
         CSimpleTexture* texture = data ? new (data) CSimpleTexture(output, DRAWLAYER_BACKGROUND, 1) : nullptr;
         this->m_backgroundTexture = texture;
@@ -332,7 +332,7 @@ void CBackdropGenerator::SetOutput(CSimpleFrame* output) {
         texture->SetPoint(FRAMEPOINT_BOTTOMLEFT, output, FRAMEPOINT_BOTTOMLEFT, this->m_leftInset, this->m_bottomInset, 0);
         texture->SetPoint(FRAMEPOINT_BOTTOMRIGHT, output, FRAMEPOINT_BOTTOMRIGHT, -this->m_rightInset, this->m_topInset, 0);
         texture->Resize(0);
-        texture->SetTexture(this->m_background.m_str ? this->m_background.m_str : "", this->m_tileBackground, 0, CSimpleTexture::s_textureFilterMode, ImageMode_Normal);
+        texture->SetTexture(this->m_background.GetString() ? this->m_background.GetString() : "", this->m_tileBackground, 0, CSimpleTexture::s_textureFilterMode, ImageMode_Normal);
     }
 
     if (this->m_pieces & BACKDROPPIECES::LEFTSIDE) {
@@ -344,7 +344,7 @@ void CBackdropGenerator::SetOutput(CSimpleFrame* output) {
         texture->SetPoint(FRAMEPOINT_TOPLEFT, output, FRAMEPOINT_TOPLEFT, 0.0f, -this->m_cornerSize, 0);
         texture->SetPoint(FRAMEPOINT_BOTTOMLEFT, output, FRAMEPOINT_BOTTOMLEFT, 0.0f, this->m_cornerSize, 0);
         texture->Resize(0);
-        texture->SetTexture(this->m_border.m_str ? this->m_border.m_str : "", 1, 1, CSimpleTexture::s_textureFilterMode, ImageMode_Normal);
+        texture->SetTexture(this->m_border.GetString() ? this->m_border.GetString() : "", 1, 1, CSimpleTexture::s_textureFilterMode, ImageMode_Normal);
         texture->SetBlendMode(this->m_alphaMode);
     }
 
@@ -357,7 +357,7 @@ void CBackdropGenerator::SetOutput(CSimpleFrame* output) {
         texture->SetPoint(FRAMEPOINT_TOPRIGHT, output, FRAMEPOINT_TOPRIGHT, 0.0f, -this->m_cornerSize, 0);
         texture->SetPoint(FRAMEPOINT_BOTTOMRIGHT, output, FRAMEPOINT_BOTTOMRIGHT, 0.0f, this->m_cornerSize, 0);
         texture->Resize(0);
-        texture->SetTexture(this->m_border.m_str ? this->m_border.m_str : "", 1, 1, CSimpleTexture::s_textureFilterMode, ImageMode_Normal);
+        texture->SetTexture(this->m_border.GetString() ? this->m_border.GetString() : "", 1, 1, CSimpleTexture::s_textureFilterMode, ImageMode_Normal);
         texture->SetBlendMode(this->m_alphaMode);
     }
 
@@ -370,7 +370,7 @@ void CBackdropGenerator::SetOutput(CSimpleFrame* output) {
         texture->SetPoint(FRAMEPOINT_TOPLEFT, output, FRAMEPOINT_TOPLEFT, this->m_cornerSize, 0.0f, 0);
         texture->SetPoint(FRAMEPOINT_TOPRIGHT, output, FRAMEPOINT_TOPRIGHT, -this->m_cornerSize, 0.0f, 0);
         texture->Resize(0);
-        texture->SetTexture(this->m_border.m_str ? this->m_border.m_str : "", 1, 1, CSimpleTexture::s_textureFilterMode, ImageMode_Normal);
+        texture->SetTexture(this->m_border.GetString() ? this->m_border.GetString() : "", 1, 1, CSimpleTexture::s_textureFilterMode, ImageMode_Normal);
         texture->SetBlendMode(this->m_alphaMode);
     }
 
@@ -383,7 +383,7 @@ void CBackdropGenerator::SetOutput(CSimpleFrame* output) {
         texture->SetPoint(FRAMEPOINT_BOTTOMLEFT, output, FRAMEPOINT_BOTTOMLEFT, this->m_cornerSize, 0.0f, 0);
         texture->SetPoint(FRAMEPOINT_BOTTOMRIGHT, output, FRAMEPOINT_BOTTOMRIGHT, -this->m_cornerSize, 0.0f, 0);
         texture->Resize(0);
-        texture->SetTexture(this->m_border.m_str ? this->m_border.m_str : "", 1, 1, CSimpleTexture::s_textureFilterMode, ImageMode_Normal);
+        texture->SetTexture(this->m_border.GetString() ? this->m_border.GetString() : "", 1, 1, CSimpleTexture::s_textureFilterMode, ImageMode_Normal);
         texture->SetBlendMode(this->m_alphaMode);
     }
 
@@ -403,7 +403,7 @@ void CBackdropGenerator::SetOutput(CSimpleFrame* output) {
         texCoords[2].y = 0.0625f;
         texCoords[3].x = 0.6171875f;
         texCoords[3].y = 0.9375f;
-        texture->SetTexture(this->m_border.m_str ? this->m_border.m_str : "", 0, 0, CSimpleTexture::s_textureFilterMode, ImageMode_Normal);
+        texture->SetTexture(this->m_border.GetString() ? this->m_border.GetString() : "", 0, 0, CSimpleTexture::s_textureFilterMode, ImageMode_Normal);
         texture->SetTexCoord(texCoords);
         texture->SetBlendMode(this->m_alphaMode);
     }
@@ -424,7 +424,7 @@ void CBackdropGenerator::SetOutput(CSimpleFrame* output) {
         texCoords[2].y = 0.0625f;
         texCoords[3].x = 0.7421875f;
         texCoords[3].y = 0.9375f;
-        texture->SetTexture(this->m_border.m_str ? this->m_border.m_str : "", 0, 0, CSimpleTexture::s_textureFilterMode, ImageMode_Normal);
+        texture->SetTexture(this->m_border.GetString() ? this->m_border.GetString() : "", 0, 0, CSimpleTexture::s_textureFilterMode, ImageMode_Normal);
         texture->SetTexCoord(texCoords);
         texture->SetBlendMode(this->m_alphaMode);
     }
@@ -445,7 +445,7 @@ void CBackdropGenerator::SetOutput(CSimpleFrame* output) {
         texCoords[2].y = 0.0625f;
         texCoords[3].x = 0.8671875f;
         texCoords[3].y = 0.9375f;
-        texture->SetTexture(this->m_border.m_str ? this->m_border.m_str : "", 0, 0, CSimpleTexture::s_textureFilterMode, ImageMode_Normal);
+        texture->SetTexture(this->m_border.GetString() ? this->m_border.GetString() : "", 0, 0, CSimpleTexture::s_textureFilterMode, ImageMode_Normal);
         texture->SetTexCoord(texCoords);
         texture->SetBlendMode(this->m_alphaMode);
     }
@@ -466,7 +466,7 @@ void CBackdropGenerator::SetOutput(CSimpleFrame* output) {
         texCoords[2].y = 0.0625f;
         texCoords[3].x = 0.9921875f;
         texCoords[3].y = 0.9375f;
-        texture->SetTexture(this->m_border.m_str ? this->m_border.m_str : "", 0, 0, CSimpleTexture::s_textureFilterMode, ImageMode_Normal);
+        texture->SetTexture(this->m_border.GetString() ? this->m_border.GetString() : "", 0, 0, CSimpleTexture::s_textureFilterMode, ImageMode_Normal);
         texture->SetTexCoord(texCoords);
         texture->SetBlendMode(this->m_alphaMode);
     }

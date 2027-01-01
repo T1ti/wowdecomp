@@ -53,7 +53,44 @@ class CGxStateBom {
         void* p;
     } m_data;
     /* 000C */ int32_t m_filler;
+
+    int32_t operator!=(const CGxStateBom& other);
+    int32_t GetAsInt();
+    float GetAsFloat();
+    CImVector GetAsCArgb();
+    C3Vector GetAsC3Vector();
+    void* GetAsPointer();
 };
+
+// INLINED
+inline int32_t CGxStateBom::operator!=(const CGxStateBom& other) {
+    return (this->m_data.i[0] - other.m_data.i[0]) | (this->m_data.i[1] - other.m_data.i[1]) | (this->m_data.i[2] - other.m_data.i[2]) | (this->m_filler - other.m_filler);
+}
+
+// INLINED
+inline int32_t CGxStateBom::GetAsInt() {
+    return this->m_data.i[0];
+}
+
+// INLINED
+inline float CGxStateBom::GetAsFloat() {
+    return this->m_data.f[0];
+}
+
+// INLINED
+inline CImVector CGxStateBom::GetAsCArgb() {
+    return *reinterpret_cast<CImVector*>(&this->m_data.i[0]);
+}
+
+// INLINED
+inline C3Vector CGxStateBom::GetAsC3Vector() {
+    return C3Vector(this->m_data.f[0], this->m_data.f[1], this->m_data.f[2]);
+}
+
+// INLINED
+inline void* CGxStateBom::GetAsPointer() {
+    return this->m_data.p;
+}
 
 struct CGxPushedRenderState {
     /* 0000 */ EGxRenderState mWhich;
@@ -317,7 +354,7 @@ class CGxDevice {
     void RsPop();
     void RsInit();
     void RsPush();
-    uint32_t RsStackOffset() const { return this->m_stackOffsets.Count(); } // (inferred)
+    uint32_t RsStackOffset() const { return this->m_stackOffsets.Count(); }
     void RsSet(EGxRenderState which, void* value);
     void RsSet(EGxRenderState which, int32_t value);
     void RsSet(EGxRenderState which, float value);
@@ -357,8 +394,21 @@ class CGxDevice {
     void TexSetUserData(CGxTex* texId, GxTexUserFunc userFunc, void* userArg);
     void WaitForFPSCap();
     void XformPush(EGxXform xf);
-    void XformPushAndSet(EGxXform xf, const C44Matrix& matrix);
+    void XformPush(EGxXform xf, const C44Matrix& matrix);
     void XformSetViewport(float minX, float maxX, float minY, float maxY, float minZ, float maxZ);
+    void XformViewport(float& minX, float& maxX, float& minY, float& maxY, float& minZ, float& maxZ);
+    void XformProjection(C44Matrix& matrix);
+    void XformView(C44Matrix& matrix);
+    void Xform(EGxXform xf, C44Matrix& matrix);
+    void XformPop(EGxXform xf);
+    void XformIdentity(EGxXform xf);
+    void XformSet(EGxXform xf, const C44Matrix& matrix);
+    void XformTranslate(EGxXform xf, const C3Vector& move);
+    void XformScale(EGxXform xf, const C3Vector& scale);
+    void XformMult(EGxXform xf, const C44Matrix& matrix);
+    void RsGet(EGxRenderState which, int32_t& value);
+    void RsGet(EGxRenderState which, float& value);
+    void RsGet(EGxRenderState which, CImVector& value);
 
     protected:
     void ClampRectToWindow(CiRect& rect);
@@ -380,6 +430,76 @@ class CGxDevice {
     static HSLOG m_log;
     static const uint32_t s_texFormatBitDepth[GxTexFormats_Last];
 };
+
+// INLINED: the Xform methods and RsGet are named by 0.5.3 and 0.9.1.
+inline void CGxDevice::XformViewport(float& minX, float& maxX, float& minY, float& maxY, float& minZ, float& maxZ) {
+    minX = this->m_viewport.x.l;
+    maxX = this->m_viewport.x.h;
+    minY = this->m_viewport.y.l;
+    maxY = this->m_viewport.y.h;
+    minZ = this->m_viewport.z.l;
+    maxZ = this->m_viewport.z.h;
+}
+
+// INLINED
+inline void CGxDevice::XformProjection(C44Matrix& matrix) {
+    matrix = this->m_projection;
+}
+
+// INLINED
+inline void CGxDevice::XformView(C44Matrix& matrix) {
+    matrix = this->m_xforms[GxXform_View].TopConst();
+}
+
+// INLINED
+inline void CGxDevice::Xform(EGxXform xf, C44Matrix& matrix) {
+    matrix = this->m_xforms[xf].TopConst();
+}
+
+// INLINED
+inline void CGxDevice::XformPop(EGxXform xf) {
+    this->m_xforms[xf].Pop();
+}
+
+// INLINED
+inline void CGxDevice::XformIdentity(EGxXform xf) {
+    this->m_xforms[xf].Identity();
+}
+
+// INLINED
+inline void CGxDevice::XformSet(EGxXform xf, const C44Matrix& matrix) {
+    this->m_xforms[xf].Top() = matrix;
+}
+
+// INLINED
+inline void CGxDevice::XformTranslate(EGxXform xf, const C3Vector& move) {
+    this->m_xforms[xf].Top().Translate(move);
+}
+
+// INLINED
+inline void CGxDevice::XformScale(EGxXform xf, const C3Vector& scale) {
+    this->m_xforms[xf].Top().Scale(scale);
+}
+
+// INLINED
+inline void CGxDevice::XformMult(EGxXform xf, const C44Matrix& matrix) {
+    this->m_xforms[xf].Top() *= matrix;
+}
+
+// INLINED
+inline void CGxDevice::RsGet(EGxRenderState which, int32_t& value) {
+    value = this->m_appRenderStates[which].mValue.GetAsInt();
+}
+
+// INLINED
+inline void CGxDevice::RsGet(EGxRenderState which, float& value) {
+    value = this->m_appRenderStates[which].mValue.GetAsFloat();
+}
+
+// INLINED
+inline void CGxDevice::RsGet(EGxRenderState which, CImVector& value) {
+    value = this->m_appRenderStates[which].mValue.GetAsCArgb();
+}
 
 extern CGxDevice* g_theGxDevicePtr;
 

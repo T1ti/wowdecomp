@@ -206,16 +206,16 @@ void CGxDevice::Draw(CGxBatch* batch, int32_t indexed) {
         }
     }
 
-    const CGxShader* vsShader = static_cast<CGxShader*>(this->m_appRenderStates[GxRs_VertexShader].mValue.m_data.p);
-    const CGxShader* psShader = static_cast<CGxShader*>(this->m_appRenderStates[GxRs_PixelShader].mValue.m_data.p);
+    const CGxShader* vsShader = static_cast<CGxShader*>(this->m_appRenderStates[GxRs_VertexShader].mValue.GetAsPointer());
+    const CGxShader* psShader = static_cast<CGxShader*>(this->m_appRenderStates[GxRs_PixelShader].mValue.GetAsPointer());
 
     if (vsShader) {
-        LogSemantics(vsShader->m_key.m_str, vsShader->inputSignature & ~appOutputSignature);
+        LogSemantics(vsShader->m_key.GetString(), vsShader->inputSignature & ~appOutputSignature);
         STORM_ASSERT((vsShader->inputSignature & appOutputSignature) == vsShader->inputSignature);
     }
 
     if (psShader && vsShader) {
-        LogSemantics(psShader->m_key.m_str, psShader->inputSignature & ~vsShader->outputSignature);
+        LogSemantics(psShader->m_key.GetString(), psShader->inputSignature & ~vsShader->outputSignature);
         STORM_ASSERT((psShader->inputSignature & vsShader->outputSignature) == psShader->inputSignature);
 
         // No vertex shader writes a texture coordinate that has no texture unit.
@@ -769,9 +769,8 @@ CGxCaps& CGxDevice::Caps() {
 
 // VERIFY: 6ef0a158 manual
 // OFFSET: 0x00616A30
-void CGxDevice::XformPushAndSet(EGxXform xf, const C44Matrix& matrix) {
+void CGxDevice::XformPush(EGxXform xf, const C44Matrix& matrix) {
     this->XformPush(xf);
-
     this->m_xforms[xf].Top() = matrix;
 }
 
@@ -1226,7 +1225,7 @@ void CGxDevice::TexDestroy(CGxTex* texId) {
 
 #if defined(WOWDECOMP_ASSERTIONS)
     for (uint32_t i = GxRs_Texture0; i <= GxRs_Texture15; i++) {
-        const CGxTex* activeTex = static_cast<const CGxTex*>(this->m_appRenderStates[i].mValue.m_data.p);
+        const CGxTex* activeTex = static_cast<const CGxTex*>(this->m_appRenderStates[i].mValue.GetAsPointer());
         STORM_ASSERT(activeTex != texId);
     }
 #endif
@@ -1341,7 +1340,7 @@ void CGxDevice::IRsSync(BOOL force) {
         CGxStateBom& hw = this->m_hwRenderStates[which];
 
         if (state.mDirty) {
-            if ((state.mValue.m_data.i[0] - hw.m_data.i[0]) | (state.mValue.m_data.i[1] - hw.m_data.i[1]) | (state.mValue.m_data.i[2] - hw.m_data.i[2]) | (state.mValue.m_filler - hw.m_filler)) {
+            if (state.mValue != hw) {
                 this->IRsSendToHw(which);
             }
         }
@@ -1368,7 +1367,7 @@ void CGxDevice::TexSetFlags(CGxTex* texId, CGxTexFlags flags) {
     texId->m_needsFlagUpdate = 1;
 
     for (uint32_t i = GxRs_Texture0; i <= GxRs_Texture15; i++) {
-        if (this->m_hwRenderStates[i].m_data.p == texId) {
+        if (this->m_hwRenderStates[i].GetAsPointer() == texId) {
             this->IRsForceUpdate(static_cast<EGxRenderState>(i));
         }
     }
@@ -1386,7 +1385,7 @@ void CGxDevice::TexSetWrap(CGxTex* texId, EGxTexWrapMode wrapU, EGxTexWrapMode w
     texId->m_needsFlagUpdate = 1;
 
     for (uint32_t i = GxRs_Texture0; i <= GxRs_Texture15; i++) {
-        if (this->m_hwRenderStates[i].m_data.p == texId) {
+        if (this->m_hwRenderStates[i].GetAsPointer() == texId) {
             this->IRsForceUpdate(static_cast<EGxRenderState>(i));
         }
     }
@@ -1436,7 +1435,7 @@ void CGxDevice::RsSet(EGxRenderState which, void* value) {
 
     CGxAppRenderState& state = this->m_appRenderStates[which];
 
-    if (state.mValue.m_data.p == value) {
+    if (state.mValue.GetAsPointer() == value) {
         return;
     }
 
@@ -1532,11 +1531,10 @@ void CGxDevice::IRsInit() {
 // VERIFY: 255ba7d0 manual
 // OFFSET: 0x00689050
 void CGxDevice::XformSetView(const C44Matrix& matrix) {
-    CGxMatrixStack& stack = this->m_xforms[GxXform_View];
-    stack.Top() = matrix;
+    this->m_xforms[GxXform_View].Top() = matrix;
 
     for (uint32_t i = 0; i < 8; i++) {
-        int32_t texGen = this->m_appRenderStates[GxRs_TexGen0 + i].mValue.m_data.i[0];
+        int32_t texGen = this->m_appRenderStates[GxRs_TexGen0 + i].mValue.GetAsInt();
 
         if (texGen >= GxTexGen_ObjectLinear && texGen <= GxTexGen_World) {
             this->IRsForceUpdate(static_cast<EGxRenderState>(GxRs_TexGen0 + i));
@@ -2078,7 +2076,7 @@ void CGxDevice::RsSet(EGxRenderState which, int32_t value) {
 
     CGxAppRenderState& state = this->m_appRenderStates[which];
 
-    if (state.mValue.m_data.p != reinterpret_cast<void*>(static_cast<intptr_t>(value))) {
+    if (state.mValue.GetAsPointer() != reinterpret_cast<void*>(static_cast<intptr_t>(value))) {
         this->IRsDirty(which);
         state.mValue.m_data.p = reinterpret_cast<void*>(static_cast<intptr_t>(value));
     }
@@ -2092,7 +2090,7 @@ void CGxDevice::RsSet(EGxRenderState which, float value) {
 
     CGxAppRenderState& state = this->m_appRenderStates[which];
 
-    if (value != state.mValue.m_data.f[0]) {
+    if (value != state.mValue.GetAsFloat()) {
         this->IRsDirty(which);
         state.mValue.m_data.f[0] = value;
     }

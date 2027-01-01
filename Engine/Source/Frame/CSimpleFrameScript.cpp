@@ -1546,8 +1546,8 @@ static int32_t Script_GetBackdrop(lua_State* L) {
         lua_createtable(L, 0, 0);
     }
 
-    const char* bgFile = backdrop->m_background.m_str ? backdrop->m_background.m_str : "";
-    const char* edgeFile = backdrop->m_border.m_str ? backdrop->m_border.m_str : "";
+    const char* bgFile = backdrop->m_background.GetString() ? backdrop->m_background.GetString() : "";
+    const char* edgeFile = backdrop->m_border.GetString() ? backdrop->m_border.GetString() : "";
     uint32_t tile = backdrop->m_tileBackground;
 
     lua_pushstring(L, "bgFile");

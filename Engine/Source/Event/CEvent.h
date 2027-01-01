@@ -15,6 +15,11 @@ class CEvent : public TRefCnt {
     /* 000C */ void* param;
 
     CEvent();
+
+    // INLINED: the accessors, named by 0.5.3.
+    uint32_t Id() const { return this->id; }
+    void SetId(uint32_t id) { this->id = id; }
+    void SetParam(void* param) { this->param = param; }
 };
 
 #endif

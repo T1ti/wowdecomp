@@ -295,6 +295,7 @@ struct HASHKEY_CONSTSTR {
 
     HASHKEY_CONSTSTR& operator=(const char* str);
     bool operator==(const char* str);
+    const char* GetString() const { return this->m_str; } // INLINED: 0.5.3 names it
 };
 
 class HASHKEY_CONSTSTRI : public HASHKEY_CONSTSTR {
@@ -345,6 +346,7 @@ class HASHKEY_STR {
     ~HASHKEY_STR();
     HASHKEY_STR& operator=(const char* str);
     bool operator==(const char* str);
+    const char* GetString() const { return this->m_str; } // INLINED: 0.5.3 names it
 };
 
 class HASHKEY_STRI : public HASHKEY_STR {
