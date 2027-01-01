@@ -380,9 +380,7 @@ static C3Vector ChunkVertexOrigin(const CMapRenderChunk* chunk) {
 static C44Matrix ChunkWorldTransform(const CMapRenderChunk* chunk) {
     C3Vector origin = ChunkVertexOrigin(chunk);
     C44Matrix world;
-    world.d0 = origin.x - CWorldScene::s_activeWorldView.x;
-    world.d1 = origin.y - CWorldScene::s_activeWorldView.y;
-    world.d2 = origin.z - CWorldScene::s_activeWorldView.z;
+    *world.Row3AsVec3() = origin - CWorldScene::s_activeWorldView;
     return world;
 }
 

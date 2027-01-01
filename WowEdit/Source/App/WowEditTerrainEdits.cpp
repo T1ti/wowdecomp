@@ -188,7 +188,7 @@ static void AddFace(C3Vector& sum, const C3Vector& a, const C3Vector& b, const C
 
 static C3Vector Unit(const C3Vector& sum) {
     const float length = sum.Mag();
-    return length > 0.0f ? sum * (1.0f / length) : C3Vector(0.0f, 0.0f, 1.0f);
+    return length > 0.0f ? sum / length : C3Vector(0.0f, 0.0f, 1.0f);
 }
 
 // Each cell has four triangles, from its center to each of its edges (CMapChunk::CreateIndices). An outer vertex is in

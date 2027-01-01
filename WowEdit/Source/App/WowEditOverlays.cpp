@@ -73,9 +73,7 @@ static C44Matrix SphereTransform(const C3Vector& position, float radius) {
     transform.a0 = radius;
     transform.b1 = radius;
     transform.c2 = radius;
-    transform.d0 = position.x;
-    transform.d1 = position.y;
-    transform.d2 = position.z;
+    *transform.Row3AsVec3() = position;
     return transform;
 }
 
@@ -117,10 +115,10 @@ static void DrawDot(const C3Vector& position, const C3Vector& camera, float radi
     }
 
     // Two axes across the view direction.
-    C3Vector view(position.x - camera.x, position.y - camera.y, position.z - camera.z);
+    C3Vector view = position - camera;
     view.Normalize();
     const C3Vector across = fabsf(view.z) < 0.9f ? C3Vector(0.0f, 0.0f, 1.0f) : C3Vector(1.0f, 0.0f, 0.0f);
-    C3Vector x(across.y * view.z - across.z * view.y, across.z * view.x - across.x * view.z, across.x * view.y - across.y * view.x);
+    C3Vector x = C3Vector::Cross(across, view);
     x.Normalize();
     const C3Vector y(view.y * x.z - view.z * x.y, view.z * x.x - view.x * x.z, view.x * x.y - view.y * x.x);
 
@@ -611,18 +609,10 @@ static C44Matrix ConeTransform(const C3Vector& position, const C3Vector& directi
     const C3Vector y(z.y * x.z - z.z * x.y, z.z * x.x - z.x * x.z, z.x * x.y - z.y * x.x);
 
     C44Matrix transform;
-    transform.a0 = x.x * radius;
-    transform.a1 = x.y * radius;
-    transform.a2 = x.z * radius;
-    transform.b0 = y.x * radius;
-    transform.b1 = y.y * radius;
-    transform.b2 = y.z * radius;
-    transform.c0 = z.x * length;
-    transform.c1 = z.y * length;
-    transform.c2 = z.z * length;
-    transform.d0 = position.x;
-    transform.d1 = position.y;
-    transform.d2 = position.z;
+    *transform.Row0AsVec3() = x * radius;
+    *transform.Row1AsVec3() = y * radius;
+    *transform.Row2AsVec3() = z * length;
+    *transform.Row3AsVec3() = position;
     return transform;
 }
 

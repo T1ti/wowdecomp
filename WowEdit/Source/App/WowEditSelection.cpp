@@ -601,9 +601,9 @@ static void DrawEntry(const WowEditSelectEntry& entry) {
 
     if (entry.kind == WOWEDITSELECT_CREATURE) {
         // Uniformly scaled: the first row's length is the scale.
-        const float scale = C3Vector(m.a0, m.a1, m.a2).Mag();
+        const float scale = m.Row0AsVec3()->Mag();
         const float radius = 0.5f * (entry.boxMax - entry.boxMin).Mag() * scale;
-        const C3Vector localCenter((entry.boxMin.x + entry.boxMax.x) * 0.5f, (entry.boxMin.y + entry.boxMax.y) * 0.5f, (entry.boxMin.z + entry.boxMax.z) * 0.5f);
+        const C3Vector localCenter = (entry.boxMin + entry.boxMax) * 0.5f;
         C44Matrix transform;
         transform.Identity();
         transform.Translate(localCenter * entry.transform);
@@ -616,7 +616,7 @@ static void DrawEntry(const WowEditSelectEntry& entry) {
 
     const C3Vector localBase((entry.boxMin.x + entry.boxMax.x) * 0.5f, (entry.boxMin.y + entry.boxMax.y) * 0.5f, entry.boxMin.z);
     const C3Vector base = localBase * entry.transform;
-    const C3Vector rows[3] = { C3Vector(m.a0, m.a1, m.a2), C3Vector(m.b0, m.b1, m.b2), C3Vector(m.c0, m.c1, m.c2) };
+    const C3Vector rows[3] = { *m.Row0AsVec3(), *m.Row1AsVec3(), *m.Row2AsVec3() };
 
     for (uint32_t axis = 0; axis < 3; axis++) {
         const C3Vector& row = rows[axis];
@@ -627,7 +627,7 @@ static void DrawEntry(const WowEditSelectEntry& entry) {
         }
 
         const float length = extents[axis] * scale + SELECTION_AXIS_OVERHANG;
-        const C3Vector tip(base.x + row.x / scale * length, base.y + row.y / scale * length, base.z + row.z / scale * length);
+        const C3Vector tip = base + row / scale * length;
         GxuDebugDrawLine(base, tip, SELECTION_AXIS_COLORS[axis], GXUDEBUGSTYLE_SOLID);
     }
 }

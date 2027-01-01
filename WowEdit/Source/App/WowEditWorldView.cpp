@@ -429,8 +429,8 @@ static void UpdateViewInputs(const C3Vector& forward) {
     } else if (wholeTiles) {
         // With a ring of tiles to spare: when the camera crosses into another tile, a row of tiles comes in while
         // the one going out still holds its buffers (CMap::ProcessRenderChunkUpdateList frees them a quarter second later).
-        const uint32_t width = static_cast<uint32_t>(tiles.chunkRect.maxX - tiles.chunkRect.minX + 1) + 2 * MAP_CHUNKS_PER_AREA_AXIS;
-        const uint32_t height = static_cast<uint32_t>(tiles.chunkRect.maxY - tiles.chunkRect.minY + 1) + 2 * MAP_CHUNKS_PER_AREA_AXIS;
+        const uint32_t width = static_cast<uint32_t>(tiles.chunkRect.Width() + 1) + 2 * MAP_CHUNKS_PER_AREA_AXIS;
+        const uint32_t height = static_cast<uint32_t>(tiles.chunkRect.Height() + 1) + 2 * MAP_CHUNKS_PER_AREA_AXIS;
         bufferCount = width * height;
     } else {
         uint32_t radius = 1 + static_cast<uint32_t>(base * OO_COORD_TO_CHUNK);
@@ -726,8 +726,8 @@ static const uint32_t STITCH_PAINT_MS = 100;
 // A map tile from straight above, in the view's top left corner. The camera and the view are as before afterwards.
 static WOWEDITSTITCHFRAME RenderTile(uint32_t tile, const CRect& window) {
     const float size = static_cast<float>(WOWEDIT_MINIMAP_TILE_SIZE);
-    const float width = window.maxX - window.minX;
-    const float height = window.maxY - window.minY;
+    const float width = window.Width();
+    const float height = window.Height();
 
     if (width < size || height < size) {
         return WOWEDITSTITCHFRAME_VIEW_TOO_SMALL;
@@ -844,7 +844,7 @@ static void PaintWorld(void* param, const RECTF* rect, const RECTF* visible, flo
     CRect window = { 0.0f, 0.0f, 0.0f, 0.0f };
     GxCapsWindowSize(window);
 
-    if (window.maxX - window.minX <= 0.0f || window.maxY - window.minY <= 0.0f) {
+    if (window.Width() <= 0.0f || window.Height() <= 0.0f) {
         return;
     }
 

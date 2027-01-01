@@ -41,18 +41,10 @@ static bool Normalize(C3Vector& v) {
 // Unit shape to world: the shape's local x, y and z land on the given axes, each scaled, and the origin on position.
 static C44Matrix AxesTransform(const C3Vector& position, const C3Vector& xAxis, const C3Vector& yAxis, const C3Vector& zAxis, const C3Vector& scale) {
     C44Matrix transform;
-    transform.a0 = xAxis.x * scale.x;
-    transform.a1 = xAxis.y * scale.x;
-    transform.a2 = xAxis.z * scale.x;
-    transform.b0 = yAxis.x * scale.y;
-    transform.b1 = yAxis.y * scale.y;
-    transform.b2 = yAxis.z * scale.y;
-    transform.c0 = zAxis.x * scale.z;
-    transform.c1 = zAxis.y * scale.z;
-    transform.c2 = zAxis.z * scale.z;
-    transform.d0 = position.x;
-    transform.d1 = position.y;
-    transform.d2 = position.z;
+    *transform.Row0AsVec3() = xAxis * scale.x;
+    *transform.Row1AsVec3() = yAxis * scale.y;
+    *transform.Row2AsVec3() = zAxis * scale.z;
+    *transform.Row3AsVec3() = position;
 
     return transform;
 }
@@ -84,8 +76,8 @@ bool WowEditGetGround(const C3Vector& position, C3Vector* ground, C3Vector* norm
     C3Vector hitY;
 
     if (GroundHeight(position.x + GROUND_NORMAL_STEP, position.y, position.z, &hitX) && GroundHeight(position.x, position.y + GROUND_NORMAL_STEP, position.z, &hitY)) {
-        C3Vector alongX(hitX.x - hit.x, hitX.y - hit.y, hitX.z - hit.z);
-        C3Vector alongY(hitY.x - hit.x, hitY.y - hit.y, hitY.z - hit.z);
+        C3Vector alongX = hitX - hit;
+        C3Vector alongY = hitY - hit;
         C3Vector n = C3Vector::Cross(alongX, alongY);
 
         if (n.z > 0.0f && Normalize(n)) {
@@ -155,7 +147,7 @@ void WowEditDrawOrientation(const C3Vector& position, float facing, float radius
     MarkerFrame frame = PlaceMarker(position, facing, placement);
     GxuDebugDrawShape(GXUDEBUGSHAPE_ROTATION_RING, AxesTransform(frame.position, frame.facing, frame.side, frame.up, C3Vector(radius, radius, ORIENTATION_RING_HEIGHT * 0.25f)), ringColor, GXUDEBUGSTYLE_SOLID);
 
-    C3Vector tip(frame.position.x + frame.facing.x * radius, frame.position.y + frame.facing.y * radius, frame.position.z + frame.facing.z * radius);
+    C3Vector tip = frame.position + frame.facing * radius;
     GxuDebugDrawLine(frame.position, tip, lineColor);
 }
 
@@ -193,7 +185,7 @@ void WowEditDrawGroundDisc(const C3Vector& position, const C3Vector& normal, flo
     }
 
     const C3Vector forward = C3Vector::Cross(side, up);
-    const C3Vector center(position.x + up.x * GROUND_DISC_LIFT, position.y + up.y * GROUND_DISC_LIFT, position.z + up.z * GROUND_DISC_LIFT);
+    const C3Vector center = position + up * GROUND_DISC_LIFT;
     GxuDebugDrawShape(GXUDEBUGSHAPE_SPHERE, AxesTransform(center, forward, side, up, C3Vector(radius, radius, GROUND_DISC_THICKNESS)), color, GXUDEBUGSTYLE_SOLID);
 }
 

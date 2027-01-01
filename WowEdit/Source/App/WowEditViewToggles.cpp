@@ -476,7 +476,7 @@ static void EnterGameView() {
             continue;
         }
 
-        SStrCopy(s_editorView.cvars[i], cvar->m_stringValue.m_str ? cvar->m_stringValue.m_str : "", sizeof(s_editorView.cvars[i]));
+        SStrCopy(s_editorView.cvars[i], cvar->GetString() ? cvar->GetString() : "", sizeof(s_editorView.cvars[i]));
         char buffer[32];
 
         if (const char* value = QualityCvarValue(level, i, buffer, sizeof(buffer))) {

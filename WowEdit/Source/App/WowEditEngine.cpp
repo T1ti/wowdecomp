@@ -154,7 +154,7 @@ int32_t WowEditEngineRun(const WowEditHost& host) {
     BaseInitializeGlobal();
     EventInitialize(1, 0);
     CVar* timingMethod = CVar::Register("timingMethod", "Desired timing method", CVAR_FLAGS::CVAR_LATCH, "0", nullptr, CATEGORY_DEFAULT, false, nullptr, false);
-    OsTimeStartup(static_cast<OsTimeManager::TimingMethod>(timingMethod->m_intValue));
+    OsTimeStartup(static_cast<OsTimeManager::TimingMethod>(timingMethod->GetInt()));
 
     g_startup_StringsDB.Load(__FILE__, __LINE__);
     OsGuiSetMessageFilter(PreTranslateMessage);

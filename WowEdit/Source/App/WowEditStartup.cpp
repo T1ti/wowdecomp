@@ -114,7 +114,7 @@ bool WowEditStartupOpenData() {
     CVar* localeVar = CVar::Register("locale", "Set the game locale", CVAR_FLAGS::CVAR_NONE, "enUS", nullptr, CATEGORY_DEFAULT, false, nullptr, false);
 
     char locale[5];
-    SStrCopy(locale, localeVar->m_stringValue.m_str, sizeof(locale));
+    SStrCopy(locale, localeVar->GetString(), sizeof(locale));
 
     if (!SStrCmp(locale, "****", sizeof(locale))) {
         SStrCopy(locale, "enUS", sizeof(locale));
@@ -174,7 +174,7 @@ static const uint32_t s_textureMaxAnisotropy[] = { 1, 1, 2, 4, 8, 16 };
 // The client's model cvars (GetM2CvarFlags), without the callbacks that change them while running.
 static uint32_t GetModelCacheFlags() {
     auto flag = [](const char* name, const char* help, const char* value) {
-        return CVar::Register(name, help, CVAR_FLAGS::CVAR_NONE, value, nullptr, CATEGORY_GRAPHICS, false, nullptr, false)->m_intValue != 0;
+        return CVar::Register(name, help, CVAR_FLAGS::CVAR_NONE, value, nullptr, CATEGORY_GRAPHICS, false, nullptr, false)->GetInt() != 0;
     };
 
     uint32_t flags = flag("M2UseZFill", "z-fill transparent objects", "1") ? 1 : 0;
@@ -221,11 +221,11 @@ void WowEditStartupInitializeRenderServices() {
 
     CVar* filtering = CVar::Register("textureFilteringMode", "Texture filtering mode", CVAR_FLAGS::CVAR_ARCHIVE, "1", CWorldParam::TextureFilteringCallback, CATEGORY_GRAPHICS, false, nullptr, false);
     CVar* cacheSize = CVar::Register("textureCacheSize", "Texture cache size in bytes", CVAR_FLAGS::CVAR_ARCHIVE, "32", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
-    TextureSetCacheSize(cacheSize->m_intValue << 20);
+    TextureSetCacheSize(cacheSize->GetInt() << 20);
 
     M2Initialize(GetModelCacheFlags(), 0);
 
-    uint32_t mode = static_cast<uint32_t>(filtering->m_intValue);
+    uint32_t mode = static_cast<uint32_t>(filtering->GetInt());
     if (mode >= sizeof(s_textureFilterModes) / sizeof(s_textureFilterModes[0])) {
         mode = 1;
     }
