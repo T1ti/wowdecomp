@@ -718,6 +718,9 @@ void CGQuestLog::ShiftQuestWatches(uint32_t from, uint32_t to) {
 // VERIFY: db83baeb manual
 // OFFSET: 0x005DFDC0
 static int32_t QSortQuestSortTypes(const void* a, const void* b) {
+    STORM_ASSERT(a);
+    STORM_ASSERT(b);
+
     int32_t sortA = *static_cast<const int32_t*>(a);
     int32_t sortB = *static_cast<const int32_t*>(b);
 
@@ -838,6 +841,9 @@ int32_t Packet_SMSG_QUERY_TIME_RESPONSE(void* param, NETMESSAGE msgId, uint32_t 
 // VERIFY: f903a683 manual
 // OFFSET: 0x005E08F0
 static int32_t QSortQuestLogEntries(const void* a, const void* b) {
+    STORM_ASSERT(a);
+    STORM_ASSERT(b);
+
     QuestLogEntry entryA = *static_cast<const QuestLogEntry*>(a);
     QuestLogEntry entryB = *static_cast<const QuestLogEntry*>(b);
     int32_t idA = entryA.m_questId;
@@ -2779,6 +2785,9 @@ int32_t CGQuestLog::GetQuestWorldMapAreaID(int32_t questId, int32_t* floor) {
 // VERIFY: b4c14128 manual
 // OFFSET: 0x005E3AF0
 static int QSortQuestWatches(const void* a, const void* b) {
+    STORM_ASSERT(a);
+    STORM_ASSERT(b);
+
     const QuestWatch* watchA = static_cast<const QuestWatch*>(a);
     const QuestWatch* watchB = static_cast<const QuestWatch*>(b);
     int32_t questA = watchA->m_questId;
@@ -3532,6 +3541,7 @@ static int32_t Script_GetAbandonQuestItems(lua_State* L) {
         }
 
         ItemStats_C* stats = g_itemDBCache.GetRecord(items[k], none, nullptr, nullptr, false);
+        STORM_ASSERT(stats);
 
         if (first) {
             first = false;

@@ -1176,6 +1176,7 @@ void CGChat::AddChatMessage(const char* text, int32_t type, const char* senderNa
 
         if (unit && !(unit->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_PREVENT_EMOTES_FROM_CHAT_TEXT)) {
             char token[32];
+            bool laughed = false;
 
             for (int32_t i = 1;;) {
                 SStrPrintf(token, sizeof(token), "LAUGH_WORD%d", i++);
@@ -1187,11 +1188,12 @@ void CGChat::AddChatMessage(const char* text, int32_t type, const char* senderNa
 
                 if (!SStrCmpUTF8I(word, text, STORM_MAX_STR)) {
                     unit->RequestTalkEmote(TALKANIM_LAUGH);
-                    goto emoteDone;
+                    laughed = true;
+                    break;
                 }
             }
 
-            if (type == CHAT_MSG_SAY || type == CHAT_MSG_YELL) {
+            if (!laughed && (type == CHAT_MSG_SAY || type == CHAT_MSG_YELL)) {
                 TALKANIMATION animation = TALKANIM_TALK;
                 uint32_t length = SStrLen(text);
 
@@ -1210,7 +1212,6 @@ void CGChat::AddChatMessage(const char* text, int32_t type, const char* senderNa
         }
     }
 
-emoteDone:
     if (type == CHAT_MSG_EMOTE || type == CHAT_MSG_MONSTER_EMOTE || type == CHAT_MSG_SYSTEM || type == CHAT_MSG_RAID_BOSS_EMOTE) {
         language = 0;
     }

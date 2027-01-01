@@ -100,6 +100,9 @@ void CGWorldMap::EnterWorld() {
 // VERIFY: ceb82748 auto
 // OFFSET: 0x005437B0
 static int32_t QSortZones(const void* a, const void* b) {
+    STORM_ASSERT(a);
+    STORM_ASSERT(b);
+
     WorldMapAreaRec* zoneA = g_worldMapAreaDB.GetRecord(*static_cast<const int32_t*>(a));
     WorldMapAreaRec* zoneB = g_worldMapAreaDB.GetRecord(*static_cast<const int32_t*>(b));
 

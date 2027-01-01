@@ -38,6 +38,9 @@ bool ENCOUNTER_UNIT::operator<(const ENCOUNTER_UNIT& other) const {
 // VERIFY: fe77e6c5 manual
 // OFFSET: 0x005ED5F0
 int32_t ENCOUNTER_UNIT::Compare(const void* a, const void* b) {
+    STORM_ASSERT(a);
+    STORM_ASSERT(b);
+
     const ENCOUNTER_UNIT* unitA = static_cast<const ENCOUNTER_UNIT*>(a);
     const ENCOUNTER_UNIT* unitB = static_cast<const ENCOUNTER_UNIT*>(b);
 

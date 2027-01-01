@@ -427,6 +427,9 @@ void CKBSetup::GetCategory(int32_t category) {
     this->m_numSubCategories = 0;
     this->m_currentCategory = -1;
 
+    STORM_ASSERT(this->m_eState == KBState_LoadSuccessful);
+    STORM_ASSERT(this->m_pXMLTree);
+
     XMLNode* node = this->GetCategoryNode(category);
 
     if (!node) {

@@ -734,6 +734,9 @@ static void BattlegroundPlayerLeftNameCallback(int32_t id, const WOWGUID& guid, 
 // VERIFY: 7ba135e2 manual
 // OFFSET: 0x0054A650
 int32_t QSortBattlefields(const void* a, const void* b) {
+    STORM_ASSERT(a);
+    STORM_ASSERT(b);
+
     int32_t idA = *static_cast<const int32_t*>(a);
     int32_t idB = *static_cast<const int32_t*>(b);
 
@@ -1353,6 +1356,9 @@ bool IsCurrentMapArena() {
 // VERIFY: 9d869e6b manual
 // OFFSET: 0x0054A740
 int32_t QSortScoreData(const void* a, const void* b) {
+    STORM_ASSERT(a);
+    STORM_ASSERT(b);
+
     BattlefieldScore* left = *static_cast<BattlefieldScore* const*>(a);
     BattlefieldScore* right = *static_cast<BattlefieldScore* const*>(b);
     WOWGUID none = WOWGUID();

@@ -263,6 +263,9 @@ void ConsoleCommandWriteHelp(const char* command) {
 // VERIFY: 9528b391 manual
 // OFFSET: 0x00769100
 int32_t ConsoleCommandRegister(const char* command, COMMANDHANDLER handler, CATEGORY category, const char* helpText) {
+    STORM_ASSERT(command);
+    STORM_ASSERT(handler);
+
     if (SStrLen(command) >= sizeof(s_commandName) || g_consoleCommandHash.Ptr(command)) {
         return 0;
     }

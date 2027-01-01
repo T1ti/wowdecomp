@@ -347,6 +347,7 @@ void CGLootInfo::DoAutoLoot(BOOL closing) {
         }
 
         ItemStats_C* stats = g_itemDBCache.GetRecord(slot.m_itemID, CGLootInfo::m_lootObj, nullptr, nullptr, false);
+        STORM_ASSERT(stats);
 
         if (stats->m_bonding != ITEM_BINDING::ITEM_BINDING_ON_PICKUP || stats->m_quality < ITEM_QUALITY::ITEM_QUALITY_UNCOMMON || (stats->m_flags[0] & ITEM_STATIC_FLAGS::ITEM_FLAG_MULTI_DROP) || slotType == LOOT_SLOT_TYPE_UNKNOWN_4) {
             SI2::PlayItemSound(ITEMSOUND_PICKUP, stats->m_displayId);
@@ -473,6 +474,7 @@ void CGLootInfo::ConfirmLootSlot(uint32_t slot) {
     }
 
     ItemStats_C* stats = g_itemDBCache.GetRecord(CGLootInfo::m_slots[slot].m_itemID, CGLootInfo::m_lootObj, nullptr, nullptr, false);
+    STORM_ASSERT(stats);
     SI2::PlayItemSound(ITEMSOUND_PICKUP, stats->m_displayId);
     CGPlayer_C::AutoStoreLootItem(CGLootInfo::m_slots[slot].m_slot);
     s_bindConfirmSlot = -1;

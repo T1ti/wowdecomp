@@ -219,7 +219,7 @@ class CFormula {
     /* 0318 */ const char* m_text;
 
     int32_t NextToken(char* token, int32_t* pos, int32_t* length);
-    int32_t Expect(const char* token, int32_t* pos);
+    int32_t Expect(const char* string, int32_t* pos);
     uint32_t AddIntArg(int32_t value);
     int32_t CompilePrimary(int32_t pos);
     int32_t CompilePower(int32_t pos);

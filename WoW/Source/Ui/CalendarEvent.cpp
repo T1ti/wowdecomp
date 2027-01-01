@@ -326,6 +326,9 @@ bool CGCalendarEvent::CanModerate(uint32_t index) {
 // VERIFY: 84687b6b manual
 // OFFSET: 0x005F1720
 static int32_t QSortInvites(const void* a, const void* b) {
+    STORM_ASSERT(a);
+    STORM_ASSERT(b);
+
     const EventInviteInfo* left = *static_cast<EventInviteInfo* const*>(a);
     const EventInviteInfo* right = *static_cast<EventInviteInfo* const*>(b);
     int32_t result = 0;

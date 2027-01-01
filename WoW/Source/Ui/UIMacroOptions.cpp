@@ -946,6 +946,7 @@ int32_t EvaluateStance(const WOWGUID* unit, const TSGrowableArray<MacroSubstring
 // OFFSET: 0x005EF040
 int32_t EvaluateModifier(const WOWGUID* unit, const TSGrowableArray<MacroSubstring>* args) {
     CGUIBindings* bindings = CGUIBindings::s_bindings;
+    STORM_ASSERT(bindings);
 
     if (!args->m_count) {
         return bindings->IsModifiedClick(nullptr);

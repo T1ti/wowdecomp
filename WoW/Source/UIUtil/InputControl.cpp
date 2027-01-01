@@ -168,6 +168,8 @@ CGInputControl::~CGInputControl() {
 // VERIFY: e79550cf manual
 // OFFSET: 0x005FD3D0
 void CGInputControl::Destroy() {
+    STORM_ASSERT(CGInputControl::s_inputControl); // 12213 (InputControl.h): "s_inputControl"
+
     if (CGInputControl::s_inputControl) {
         delete CGInputControl::s_inputControl;
     }
@@ -574,6 +576,7 @@ BOOL __stdcall CGInputControl::CanMove(CGUnit_C* unit) {
 // OFFSET: 0x00568560
 void __stdcall ScaleMouseDeltaByFov(float* dx, float* dy) {
     if (!CGWorldFrame::GetActive()) {
+        STORM_ASSERT(0);
         return;
     }
 
@@ -1388,6 +1391,7 @@ void CGInputControl::OnFocusChange(const CFocusEvent& event) {
 // OFFSET: 0x005FCB20
 void CGInputControl::SetMouselookOverrideBindings() {
     CGUIBindings* bindings = CGUIBindings::s_bindings;
+    STORM_ASSERT(bindings);
 
     for (MOUSELOOKBINDING* entry = this->m_mouseLookBindings.m_fulllist.Head(); entry; entry = this->m_mouseLookBindings.Next(entry)) {
         bindings->SetOverrideBinding(this, 1, entry->m_key.m_str, entry->m_binding, false);
@@ -1674,13 +1678,14 @@ static int32_t Script_VehicleAimUpStop(lua_State* L) {
 // VERIFY: 994e08c2 manual
 // OFFSET: 0x005FC5C0
 static int32_t Script_VehicleAimDownStop(lua_State* L) {
-    CGInputControl* input = CGInputControl::s_inputControl;
+    CGInputControl* control = CGInputControl::GetActive();
+    STORM_ASSERT(control);
 
     if (!CGGameUI::CanPerformAction(UI_ACTION::UI_ACTION_MOVEMENT)) {
         return 0;
     }
 
-    input->ToggleControlBit(INPUT_PITCH_PLAYER_DOWN_KEY, 0, CSimpleTop::GetEventTime(), 0);
+    control->ToggleControlBit(INPUT_PITCH_PLAYER_DOWN_KEY, 0, CSimpleTop::GetEventTime(), 0);
     return 0;
 }
 
@@ -1720,22 +1725,23 @@ static void SetupDefaultAction() {
 // VERIFY: 1a4f0ed8 auto
 // OFFSET: 0x005FC610
 static int32_t Script_TurnOrActionStart(lua_State* L) {
-    CGInputControl* input = CGInputControl::s_inputControl;
+    CGInputControl* control = CGInputControl::GetActive();
+    STORM_ASSERT(control);
 
     if (CGGameUI::CanPerformAction(UI_ACTION::UI_ACTION_MOVEMENT)) {
         uint32_t time = CSimpleTop::GetEventTime();
 
-        if (!(input->m_flags & INPUT_MOUSE_LOOK_MASK)) {
-            input->m_pendingDefaultAction = INPUT_RELEASE_ACTION;
+        if (!(control->m_flags & INPUT_MOUSE_LOOK_MASK)) {
+            control->m_pendingDefaultAction = INPUT_RELEASE_ACTION;
             SetupDefaultAction();
         }
 
-        if (input->SetControlBit(INPUT_TURN_PLAYER, time)) {
-            if (input->IsTurningPlayerAndCamera()) {
+        if (control->SetControlBit(INPUT_TURN_PLAYER, time)) {
+            if (control->IsTurningPlayerAndCamera()) {
                 CheckToCancelCurrentChannelSpell();
             }
 
-            input->UpdatePlayer(time, 1);
+            control->UpdatePlayer(time, 1);
         }
     }
 
@@ -1745,13 +1751,14 @@ static int32_t Script_TurnOrActionStart(lua_State* L) {
 // VERIFY: 984926de auto
 // OFFSET: 0x005FC680
 static int32_t Script_TurnOrActionStop(lua_State* L) {
-    CGInputControl* input = CGInputControl::s_inputControl;
+    CGInputControl* control = CGInputControl::GetActive();
+    STORM_ASSERT(control);
 
     if (CGGameUI::CanPerformAction(UI_ACTION::UI_ACTION_MOVEMENT)) {
         uint32_t time = CSimpleTop::GetEventTime();
 
-        if (input->UnsetControlBit(INPUT_TURN_PLAYER, time, 0)) {
-            input->UpdatePlayer(time, 1);
+        if (control->UnsetControlBit(INPUT_TURN_PLAYER, time, 0)) {
+            control->UpdatePlayer(time, 1);
         }
     }
 
@@ -1761,22 +1768,23 @@ static int32_t Script_TurnOrActionStop(lua_State* L) {
 // VERIFY: a57bba4d auto
 // OFFSET: 0x005FC6C0
 static int32_t Script_CameraOrSelectOrMoveStart(lua_State* L) {
-    CGInputControl* input = CGInputControl::s_inputControl;
+    CGInputControl* control = CGInputControl::GetActive();
+    STORM_ASSERT(control);
 
     if (CGGameUI::CanPerformAction(UI_ACTION::UI_ACTION_MOVEMENT)) {
         uint32_t time = CSimpleTop::GetEventTime();
 
-        if (!(input->m_flags & INPUT_MOUSE_LOOK_MASK)) {
-            input->m_pendingDefaultAction = INPUT_RELEASE_SELECT;
+        if (!(control->m_flags & INPUT_MOUSE_LOOK_MASK)) {
+            control->m_pendingDefaultAction = INPUT_RELEASE_SELECT;
             SetupDefaultAction();
         }
 
-        if (input->SetControlBit(INPUT_TURN_CAMERA, time)) {
-            if (input->IsTurningPlayerAndCamera()) {
+        if (control->SetControlBit(INPUT_TURN_CAMERA, time)) {
+            if (control->IsTurningPlayerAndCamera()) {
                 CheckToCancelCurrentChannelSpell();
             }
 
-            input->UpdatePlayer(time, 1);
+            control->UpdatePlayer(time, 1);
         }
     }
 
@@ -1786,13 +1794,14 @@ static int32_t Script_CameraOrSelectOrMoveStart(lua_State* L) {
 // VERIFY: 082fb5e1 auto
 // OFFSET: 0x005FC730
 static int32_t Script_CameraOrSelectOrMoveStop(lua_State* L) {
-    CGInputControl* input = CGInputControl::s_inputControl;
+    CGInputControl* control = CGInputControl::GetActive();
+    STORM_ASSERT(control);
 
     if (CGGameUI::CanPerformAction(UI_ACTION::UI_ACTION_MOVEMENT)) {
         uint32_t time = CSimpleTop::GetEventTime();
 
-        if (input->UnsetControlBit(INPUT_TURN_CAMERA, time, StringToBOOL(L, 1, 0))) {
-            input->UpdatePlayer(time, 1);
+        if (control->UnsetControlBit(INPUT_TURN_CAMERA, time, StringToBOOL(L, 1, 0))) {
+            control->UpdatePlayer(time, 1);
         }
     }
 
@@ -1802,34 +1811,38 @@ static int32_t Script_CameraOrSelectOrMoveStop(lua_State* L) {
 // VERIFY: c71b4971 auto
 // OFFSET: 0x005FC890
 static int32_t Script_MouselookStop(lua_State* L) {
-    CGInputControl* input = CGInputControl::s_inputControl;
+    CGInputControl* control = CGInputControl::GetActive();
+    STORM_ASSERT(control);
     uint32_t time = CSimpleTop::GetEventTime();
-    input->m_pendingDefaultAction = INPUT_RELEASE_NONE;
+    control->m_pendingDefaultAction = INPUT_RELEASE_NONE;
 
-    if (input->UnsetControlBit(INPUT_TURN_PLAYER, time, 0)) {
-        input->UpdatePlayer(time, 1);
+    if (control->UnsetControlBit(INPUT_TURN_PLAYER, time, 0)) {
+        control->UpdatePlayer(time, 1);
     }
 
-    CGUIBindings::s_bindings->ClearOverrideBindings(input, false);
+    CGUIBindings* bindings = CGUIBindings::s_bindings;
+    STORM_ASSERT(bindings);
+    bindings->ClearOverrideBindings(control, false);
     return 0;
 }
 
 // VERIFY: 0e9ff1d1 manual
 // OFFSET: 0x005FCC10
 static int32_t Script_MouselookStart(lua_State* L) {
-    CGInputControl* input = CGInputControl::s_inputControl;
+    CGInputControl* control = CGInputControl::GetActive();
+    STORM_ASSERT(control);
     uint32_t time = CSimpleTop::GetEventTime();
-    input->m_pendingDefaultAction = INPUT_RELEASE_NONE;
+    control->m_pendingDefaultAction = INPUT_RELEASE_NONE;
 
-    if (input->SetControlBit(INPUT_TURN_PLAYER, time)) {
-        if (input->IsTurningPlayerAndCamera()) {
+    if (control->SetControlBit(INPUT_TURN_PLAYER, time)) {
+        if (control->IsTurningPlayerAndCamera()) {
             CheckToCancelCurrentChannelSpell();
         }
 
-        input->UpdatePlayer(time, 1);
+        control->UpdatePlayer(time, 1);
     }
 
-    input->SetMouselookOverrideBindings();
+    control->SetMouselookOverrideBindings();
     return 0;
 }
 
@@ -1843,7 +1856,10 @@ static int32_t Script_VehicleAimGetNormPower(lua_State* L) {
 // VERIFY: 07912041 auto
 // OFFSET: 0x005F9DD0
 static int32_t Script_IsMouselooking(lua_State* L) {
-    if (CGInputControl::s_inputControl->m_flags & INPUT_PLAYER_LOOK_MASK) {
+    CGInputControl* control = CGInputControl::GetActive();
+    STORM_ASSERT(control);
+
+    if (control->m_flags & INPUT_PLAYER_LOOK_MASK) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
@@ -1869,7 +1885,10 @@ static int32_t Script_VehicleAimGetAngle(lua_State* L) {
 // VERIFY: b1728266 manual
 // OFFSET: 0x005FB970
 static int32_t Script_IsUsingVehicleControls(lua_State* L) {
-    if (CGInputControl::s_inputControl->IsVehicleSeatFlagSet(VEHICLE_SEAT_FLAGS::VEHICLE_SEAT_FLAG_IS_USING_VEHICLE_CONTROLS)) {
+    CGInputControl* control = CGInputControl::GetActive();
+    STORM_ASSERT(control);
+
+    if (control->IsVehicleSeatFlagSet(VEHICLE_SEAT_FLAGS::VEHICLE_SEAT_FLAG_IS_USING_VEHICLE_CONTROLS)) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
@@ -1881,7 +1900,10 @@ static int32_t Script_IsUsingVehicleControls(lua_State* L) {
 // VERIFY: 5b29d740 auto
 // OFFSET: 0x005FB9C0
 static int32_t Script_CanExitVehicle(lua_State* L) {
-    if (CGInputControl::s_inputControl->IsVehicleSeatFlagSet(VEHICLE_SEAT_FLAGS::VEHICLE_SEAT_FLAG_CAN_EXIT)) {
+    CGInputControl* control = CGInputControl::GetActive();
+    STORM_ASSERT(control);
+
+    if (control->IsVehicleSeatFlagSet(VEHICLE_SEAT_FLAGS::VEHICLE_SEAT_FLAG_CAN_EXIT)) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
@@ -1893,7 +1915,10 @@ static int32_t Script_CanExitVehicle(lua_State* L) {
 // VERIFY: 19ba3dd9 auto
 // OFFSET: 0x005FBA10
 static int32_t Script_CanSwitchVehicleSeats(lua_State* L) {
-    if (CGInputControl::s_inputControl->IsVehicleSeatFlagSet(VEHICLE_SEAT_FLAGS::VEHICLE_SEAT_FLAG_CAN_SWITCH)) {
+    CGInputControl* control = CGInputControl::GetActive();
+    STORM_ASSERT(control);
+
+    if (control->IsVehicleSeatFlagSet(VEHICLE_SEAT_FLAGS::VEHICLE_SEAT_FLAG_CAN_SWITCH)) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
@@ -1924,17 +1949,18 @@ static int32_t Script_VehicleAimSetNormPower(lua_State* L) {
 // VERIFY: 2026e785 auto
 // OFFSET: 0x005FC830
 static int32_t Script_MoveAndSteerStop(lua_State* L) {
-    CGInputControl* inputControl = CGInputControl::s_inputControl;
+    CGInputControl* control = CGInputControl::GetActive();
+    STORM_ASSERT(control);
 
     if (CGGameUI::CanPerformAction(UI_ACTION::UI_ACTION_MOVEMENT)) {
         uint32_t time = CSimpleTop::GetEventTime();
 
-        if (inputControl->UnsetControlBit(INPUT_TURN_CAMERA, time, 0)) {
-            inputControl->UpdatePlayer(time, 1);
+        if (control->UnsetControlBit(INPUT_TURN_CAMERA, time, 0)) {
+            control->UpdatePlayer(time, 1);
         }
 
-        if (inputControl->UnsetControlBit(INPUT_TURN_PLAYER, time, 0)) {
-            inputControl->UpdatePlayer(time, 1);
+        if (control->UnsetControlBit(INPUT_TURN_PLAYER, time, 0)) {
+            control->UpdatePlayer(time, 1);
         }
     }
 
@@ -1974,7 +2000,8 @@ static int32_t Script_IsVehicleAimPowerAdjustable(lua_State* L) {
 // VERIFY: 2474fdc2 auto
 // OFFSET: 0x005FD550
 static int32_t Script_SetMouselookOverrideBinding(lua_State* L) {
-    CGInputControl* inputControl = CGInputControl::s_inputControl;
+    CGInputControl* control = CGInputControl::GetActive();
+    STORM_ASSERT(control);
 
     if (!lua_isstring(L, 1)) {
         luaL_error(L, "Usage: SetMouselookOverrideBinding(\"key\", \"binding\" or nil)");
@@ -1982,7 +2009,7 @@ static int32_t Script_SetMouselookOverrideBinding(lua_State* L) {
     }
 
     if (CGGameUI::CanPerformAction(UI_ACTION::UI_ACTION_BINDING)) {
-        inputControl->SetMouselookOverrideBinding(lua_tolstring(L, 1, nullptr), lua_tolstring(L, 2, nullptr));
+        control->SetMouselookOverrideBinding(lua_tolstring(L, 1, nullptr), lua_tolstring(L, 2, nullptr));
     }
 
     return 0;
@@ -2019,7 +2046,8 @@ static int32_t Script_VehicleAimGetNormAngle(lua_State* L) {
 // VERIFY: 821e98a1 manual
 // OFFSET: 0x005FB820
 static int32_t Script_VehicleAimRequestAngle(lua_State* L) {
-    CGInputControl* inputControl = CGInputControl::s_inputControl;
+    CGInputControl* control = CGInputControl::GetActive();
+    STORM_ASSERT(control);
     uint32_t time = CSimpleTop::GetEventTime();
     CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGUnit_C::s_activeMover, TYPE_UNIT, __FILE__, __LINE__));
 
@@ -2027,7 +2055,7 @@ static int32_t Script_VehicleAimRequestAngle(lua_State* L) {
         VehicleRec* rec = unit->m_vehicle ? unit->m_vehicle->m_vehicleRec : nullptr;
 
         if (rec && (rec->m_flags & VehicleRec::FLAGS::ADJUSTABLE_AIM_ANGLE) && lua_isnumber(L, 1)) {
-            inputControl->SetPlayerPitch(unit, time, static_cast<float>(lua_tonumber(L, 1)));
+            control->SetPlayerPitch(unit, time, static_cast<float>(lua_tonumber(L, 1)));
         }
     }
 
@@ -2037,7 +2065,8 @@ static int32_t Script_VehicleAimRequestAngle(lua_State* L) {
 // VERIFY: 6a8a12ad auto
 // OFFSET: 0x005FB8C0
 static int32_t Script_VehicleAimRequestNormAngle(lua_State* L) {
-    CGInputControl* inputControl = CGInputControl::s_inputControl;
+    CGInputControl* control = CGInputControl::GetActive();
+    STORM_ASSERT(control);
     uint32_t time = CSimpleTop::GetEventTime();
     CGUnit_C* unit = GetVehicleUnitPtr();
 
@@ -2064,7 +2093,7 @@ static int32_t Script_VehicleAimRequestNormAngle(lua_State* L) {
             pitchMax = HALF_PI;
         }
 
-        inputControl->SetPlayerPitch(unit, time, static_cast<float>(value * (pitchMax - pitchMin) + pitchMin));
+        control->SetPlayerPitch(unit, time, static_cast<float>(value * (pitchMax - pitchMin) + pitchMin));
     }
 
     return 0;
@@ -2073,20 +2102,25 @@ static int32_t Script_VehicleAimRequestNormAngle(lua_State* L) {
 // VERIFY: 2a01745d auto
 // OFFSET: 0x005FA050
 static int32_t Script_DetectWowMouse(lua_State* L) {
-    CGInputControl::s_inputControl->DetectWowMouse();
+    CGInputControl* control = CGInputControl::GetActive();
+    STORM_ASSERT(control);
+
+    control->DetectWowMouse();
     return 0;
 }
 
 // VERIFY: 67de4681 manual
 // OFFSET: 0x005FB660
 static int32_t Script_VehicleExit(lua_State* L) {
+    CGInputControl* control = CGInputControl::GetActive();
+    STORM_ASSERT(control);
     CGUnit_C* mover = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGUnit_C::s_activeMover, TYPE_UNIT, __FILE__, __LINE__));
 
     if (!mover) {
         return 0;
     }
 
-    if (!CGInputControl::s_inputControl->IsVehicleSeatFlagSet(VEHICLE_SEAT_FLAGS::VEHICLE_SEAT_FLAG_CAN_EXIT)) {
+    if (!control->IsVehicleSeatFlagSet(VEHICLE_SEAT_FLAGS::VEHICLE_SEAT_FLAG_CAN_EXIT)) {
         CGGameUI::DisplayError(ERR_SPELL_FAILED_S, FrameScript_GetText("SPELL_FAILED_CANT_DO_THAT_RIGHT_NOW", -1, GENDER_NOT_APPLICABLE));
         return 0;
     }
@@ -2098,9 +2132,11 @@ static int32_t Script_VehicleExit(lua_State* L) {
 // VERIFY: aedf0962 manual
 // OFFSET: 0x005FB6D0
 static int32_t Script_VehiclePrevSeat(lua_State* L) {
+    CGInputControl* control = CGInputControl::GetActive();
+    STORM_ASSERT(control);
     CGUnit_C* mover = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGUnit_C::s_activeMover, TYPE_UNIT, __FILE__, __LINE__));
 
-    if (mover && CGInputControl::s_inputControl->IsVehicleSeatFlagSet(VEHICLE_SEAT_FLAGS::VEHICLE_SEAT_FLAG_CAN_SWITCH)) {
+    if (mover && control->IsVehicleSeatFlagSet(VEHICLE_SEAT_FLAGS::VEHICLE_SEAT_FLAG_CAN_SWITCH)) {
         mover->VehiclePrevSeat();
     }
 
@@ -2110,9 +2146,11 @@ static int32_t Script_VehiclePrevSeat(lua_State* L) {
 // VERIFY: 5481f00f manual
 // OFFSET: 0x005FB720
 static int32_t Script_VehicleNextSeat(lua_State* L) {
+    CGInputControl* control = CGInputControl::GetActive();
+    STORM_ASSERT(control);
     CGUnit_C* mover = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGUnit_C::s_activeMover, TYPE_UNIT, __FILE__, __LINE__));
 
-    if (mover && CGInputControl::s_inputControl->IsVehicleSeatFlagSet(VEHICLE_SEAT_FLAGS::VEHICLE_SEAT_FLAG_CAN_SWITCH)) {
+    if (mover && control->IsVehicleSeatFlagSet(VEHICLE_SEAT_FLAGS::VEHICLE_SEAT_FLAG_CAN_SWITCH)) {
         mover->VehicleNextSeat();
     }
 
@@ -2123,12 +2161,13 @@ static int32_t Script_VehicleNextSeat(lua_State* L) {
 // OFFSET: 0x005FB770
 static int32_t Script_VehicleAimIncrement(lua_State* L) {
     uint32_t time = CSimpleTop::GetEventTime();
-    CGInputControl* input = CGInputControl::s_inputControl;
+    CGInputControl* control = CGInputControl::GetActive();
+    STORM_ASSERT(control);
 
     if (lua_isnumber(L, 1)) {
-        input->VehicleAimChange(time, static_cast<float>(lua_tonumber(L, 1)));
+        control->VehicleAimChange(time, static_cast<float>(lua_tonumber(L, 1)));
     } else {
-        input->VehicleAimChange(time, 0.1f);
+        control->VehicleAimChange(time, 0.1f);
     }
 
     return 0;
@@ -2138,16 +2177,18 @@ static int32_t Script_VehicleAimIncrement(lua_State* L) {
 // OFFSET: 0x005FB7D0
 static int32_t Script_VehicleAimDecrement(lua_State* L) {
     uint32_t time = CSimpleTop::GetEventTime();
-    CGInputControl* input = CGInputControl::s_inputControl;
+    CGInputControl* control = CGInputControl::GetActive();
+    STORM_ASSERT(control);
     double delta = lua_isnumber(L, 1) ? lua_tonumber(L, 1) : 0.1;
-    input->VehicleAimChange(time, static_cast<float>(-delta));
+    control->VehicleAimChange(time, static_cast<float>(-delta));
     return 0;
 }
 
 // VERIFY: 6579b2cf auto
 // OFFSET: 0x005FC780
 static int32_t Script_MoveAndSteerStart(lua_State* L) {
-    CGInputControl* input = CGInputControl::s_inputControl;
+    CGInputControl* control = CGInputControl::GetActive();
+    STORM_ASSERT(control);
 
     if (!CGGameUI::CanPerformAction(UI_ACTION::UI_ACTION_MOVEMENT)) {
         return 0;
@@ -2155,30 +2196,30 @@ static int32_t Script_MoveAndSteerStart(lua_State* L) {
 
     uint32_t time = CSimpleTop::GetEventTime();
 
-    if (!(input->m_flags & INPUT_MOUSE_LOOK_MASK)) {
-        input->m_pendingDefaultAction = INPUT_RELEASE_SELECT;
+    if (!(control->m_flags & INPUT_MOUSE_LOOK_MASK)) {
+        control->m_pendingDefaultAction = INPUT_RELEASE_SELECT;
         SetupDefaultAction();
     }
 
-    if (input->SetControlBit(INPUT_TURN_CAMERA, time)) {
-        if (input->IsTurningPlayerAndCamera()) {
+    if (control->SetControlBit(INPUT_TURN_CAMERA, time)) {
+        if (control->IsTurningPlayerAndCamera()) {
             CheckToCancelCurrentChannelSpell();
         }
 
-        input->UpdatePlayer(time, 1);
+        control->UpdatePlayer(time, 1);
     }
 
-    if (!(input->m_flags & INPUT_MOUSE_LOOK_MASK)) {
-        input->m_pendingDefaultAction = INPUT_RELEASE_ACTION;
+    if (!(control->m_flags & INPUT_MOUSE_LOOK_MASK)) {
+        control->m_pendingDefaultAction = INPUT_RELEASE_ACTION;
         SetupDefaultAction();
     }
 
-    if (input->SetControlBit(INPUT_TURN_PLAYER, time)) {
-        if (input->IsTurningPlayerAndCamera()) {
+    if (control->SetControlBit(INPUT_TURN_PLAYER, time)) {
+        if (control->IsTurningPlayerAndCamera()) {
             CheckToCancelCurrentChannelSpell();
         }
 
-        input->UpdatePlayer(time, 1);
+        control->UpdatePlayer(time, 1);
     }
 
     return 0;

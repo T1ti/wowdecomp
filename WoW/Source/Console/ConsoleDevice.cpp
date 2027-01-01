@@ -231,17 +231,18 @@ void ValidateFormatMonitor(CGxFormat& fmt) {
             }
 
             do {
-                if (++index >= static_cast<int32_t>(sizeof(s_resolutions) / sizeof(s_resolutions[0]))) {
-                    goto refresh;
-                }
-            } while (s_resolutions[index].x >= width || s_resolutions[index].y >= height);
+                index++;
+            } while (index < static_cast<int32_t>(ARRSIZE(s_resolutions)) && (s_resolutions[index].x >= width || s_resolutions[index].y >= height));
+
+            if (index >= static_cast<int32_t>(ARRSIZE(s_resolutions))) {
+                break;
+            }
 
             width = s_resolutions[index].x;
             height = s_resolutions[index].y;
         }
     }
 
-refresh:
     for (uint32_t i = 0; i < s_gxMonitorModes.Count(); i++) {
         CGxMonitorMode& mode = s_gxMonitorModes[i];
 

@@ -1722,6 +1722,17 @@ int32_t CGItemStatsSummary::Create(CGItem_C* item, int32_t level) {
     return 1;
 }
 
+// INLINED (name inferred): advances to the next ':' of an item link; false if the link ends before one.
+static bool SeekLinkSeparator(const char*& cursor) {
+    while (*cursor != ':') {
+        if (!*++cursor) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
 // VERIFY: fe542a77 manual
 // OFFSET: 0x006207A0
 int32_t CGItemStatsSummary::Fill(const char* link) {
@@ -1742,79 +1753,30 @@ int32_t CGItemStatsSummary::Fill(const char* link) {
         return 0;
     }
 
-    if (*cursor) {
-        while (*cursor != ':') {
-            if (!*++cursor) {
-                break;
-            }
-        }
+    if (*cursor && SeekLinkSeparator(cursor)) {
+        cursor++;
+    }
 
-        if (*cursor) {
+    for (uint32_t i = 0; i < 3; i++) {
+        if (*cursor && SeekLinkSeparator(cursor)) {
             cursor++;
         }
     }
 
-    for (uint32_t i = 0; i < 3; i++) {
-        if (*cursor) {
-            while (*cursor != ':') {
-                if (!*++cursor) {
-                    break;
-                }
-            }
+    if (*cursor && SeekLinkSeparator(cursor) && *cursor && *++cursor && SeekLinkSeparator(cursor) && *cursor) {
+        cursor++;
+        randomPropertiesId = SStrToInt(cursor);
 
-            if (*cursor) {
-                cursor++;
-            }
-        }
-    }
+        if (*cursor && SeekLinkSeparator(cursor) && *cursor) {
+            cursor++;
+            seed = SStrToInt(cursor);
 
-    if (*cursor) {
-        while (*cursor != ':') {
-            if (!*++cursor) {
-                goto lookup;
-            }
-        }
-
-        if (*cursor && *++cursor) {
-            while (*cursor != ':') {
-                if (!*++cursor) {
-                    goto lookup;
-                }
-            }
-
-            if (*cursor) {
-                cursor++;
-                randomPropertiesId = SStrToInt(cursor);
-
-                if (*cursor) {
-                    while (*cursor != ':') {
-                        if (!*++cursor) {
-                            goto lookup;
-                        }
-                    }
-
-                    if (*cursor) {
-                        cursor++;
-                        seed = SStrToInt(cursor);
-
-                        if (*cursor) {
-                            while (*cursor != ':') {
-                                if (!*++cursor) {
-                                    goto lookup;
-                                }
-                            }
-
-                            if (*cursor) {
-                                level = SStrToInt(cursor + 1);
-                            }
-                        }
-                    }
-                }
+            if (*cursor && SeekLinkSeparator(cursor) && *cursor) {
+                level = SStrToInt(cursor + 1);
             }
         }
     }
 
-lookup:
     WOWGUID none = WOWGUID();
     ItemStats_C* stats = g_itemDBCache.GetRecord(itemId, none, nullptr, nullptr, false);
 

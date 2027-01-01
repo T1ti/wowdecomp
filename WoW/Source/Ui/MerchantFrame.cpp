@@ -166,6 +166,9 @@ ItemStats_C* CGMerchantInfo::GetItemStats(int32_t itemId) {
 // VERIFY: e792c48f manual
 // OFFSET: 0x005841A0
 static int32_t QSortBuybackTimestamps(const void* a, const void* b) {
+    STORM_ASSERT(a);
+    STORM_ASSERT(b);
+
     uint32_t timeA = static_cast<const BuybackEntry*>(a)->m_timestamp;
     uint32_t timeB = static_cast<const BuybackEntry*>(b)->m_timestamp;
 

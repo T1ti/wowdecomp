@@ -741,6 +741,8 @@ void MINIMAPTILE::BuildQuad(const CRect& rect, uint32_t index, const C2Vector* c
 // VERIFY: 92f7692a auto
 // OFFSET: 0x0057E540
 void MINIMAPTILE::Render(uint32_t index, const CImVector* color) {
+    STORM_ASSERT(index < ARRSIZE(s_quads)); // 12213: "quad < MAX_QUADDATA"
+
     if (!(this->m_flags & MINIMAPTILE::FLAGS::QUAD_BUILT) || !this->m_texture) {
         return;
     }

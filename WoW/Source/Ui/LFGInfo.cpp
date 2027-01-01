@@ -1438,6 +1438,7 @@ void CGLookingForGroup::UpdateRandomDungeons() {
 
     for (int32_t i = 0; i < numRecords; i++) {
         LfgDungeonsRec* rec = g_lfgDungeonsDB.GetRecordByIndex(i);
+        STORM_ASSERT(rec);
 
         if (rec->m_typeID == CGLookingForGroup::DUNGEON_TYPE::LFG_TYPE_RANDOM_DUNGEON || CGLookingForGroup::IsRandomDungeonUnlocked(rec)) {
             count++;
@@ -1449,6 +1450,7 @@ void CGLookingForGroup::UpdateRandomDungeons() {
 
     for (int32_t i = 0; i < numRecords; i++) {
         LfgDungeonsRec* rec = g_lfgDungeonsDB.GetRecordByIndex(i);
+        STORM_ASSERT(rec);
         uint32_t slot = (rec->m_id & CGLookingForGroup::SLOT_PACKING::SLOT_DUNGEON_ID_MASK) | (rec->m_typeID << CGLookingForGroup::SLOT_PACKING::SLOT_TYPE_SHIFT);
 
         if (rec->m_typeID == CGLookingForGroup::DUNGEON_TYPE::LFG_TYPE_RANDOM_DUNGEON) {
@@ -1850,7 +1852,9 @@ static int32_t Script_GetLFGRandomCooldownExpiration(lua_State* L) {
         return 0;
     }
 
-    lua_pushnumber(L, player->GetAura(index)->m_endTime * 0.001);
+    AuraData* aura = player->GetAura(index);
+    STORM_ASSERT(aura);
+    lua_pushnumber(L, aura->m_endTime * 0.001);
     return 1;
 }
 
@@ -1869,7 +1873,9 @@ static int32_t Script_GetLFGDeserterExpiration(lua_State* L) {
         return 0;
     }
 
-    lua_pushnumber(L, player->GetAura(index)->m_endTime * 0.001);
+    AuraData* aura = player->GetAura(index);
+    STORM_ASSERT(aura);
+    lua_pushnumber(L, aura->m_endTime * 0.001);
     return 1;
 }
 
@@ -1877,6 +1883,7 @@ static int32_t Script_GetLFGDeserterExpiration(lua_State* L) {
 // OFFSET: 0x005548F0
 static int32_t Script_GetAvailableRoles(lua_State* L) {
     ChrClassesRec* rec = g_chrClassesDB.GetRecord(ClientServices::GetCharacterClass());
+    STORM_ASSERT(rec);
     ROLE_FLAGS_8 roles = CGLookingForGroup::GetClassRoles(rec->m_ID);
     lua_pushboolean(L, roles & ROLE_FLAGS::TANK);
     lua_pushboolean(L, roles & ROLE_FLAGS::HEALER);
@@ -2117,6 +2124,7 @@ static int32_t Script_GetPartyLFGBackfillInfo(lua_State* L) {
     }
 
     LfgDungeonsRec* rec = g_lfgDungeonsDB.GetRecord(CGPartyInfo::m_lfgSlot & CGLookingForGroup::SLOT_PACKING::SLOT_DUNGEON_ID_MASK);
+    STORM_ASSERT(rec);
     lua_pushstring(L, rec->m_name);
     lua_pushnumber(L, rec->m_id);
     lua_pushnumber(L, rec->m_typeID);
@@ -4402,6 +4410,9 @@ void CGLookingForGroup::ClearPartyInfo() {
 // VERIFY: d3c6c263 manual
 // OFFSET: 0x00555A70
 static int QSortLFGParty(const void* a, const void* b) {
+    STORM_ASSERT(a);
+    STORM_ASSERT(b);
+
     LFGListParty* partyA = *static_cast<LFGListParty* const*>(a);
     LFGListParty* partyB = *static_cast<LFGListParty* const*>(b);
     LFGListPlayer* leaderA = partyA->GetLeader();
@@ -4476,6 +4487,9 @@ static int QSortLFGParty(const void* a, const void* b) {
 // VERIFY: 484b867b manual
 // OFFSET: 0x00555CD0
 static int QSortLFGPlayer(const void* a, const void* b) {
+    STORM_ASSERT(a);
+    STORM_ASSERT(b);
+
     LFGListPlayer* playerA = *static_cast<LFGListPlayer* const*>(a);
     LFGListPlayer* playerB = *static_cast<LFGListPlayer* const*>(b);
 
@@ -4711,6 +4725,7 @@ bool LFGLIST::Copy(const LFGLIST& otherList) {
     for (uint32_t i = 0; i < otherList.m_playerList.Count(); i++) {
         uint64_t guid = otherList.m_playerList.m_data[i]->m_key.m_guid.m_guid;
         LFGListPlayer* player = this->m_players.Ptr(static_cast<uint32_t>(guid), CHashKeyGUID(guid));
+        STORM_ASSERT(player);
 
         if (player->party) {
             player->party->AddPlayer(player);

@@ -786,6 +786,7 @@ static bool ComputeEventOccurrence(const WowTime* now, const WowTime* rangeStart
     }
 
     int32_t durationMinutes = 60 * duration;
+    bool found = false;
 
     for (uint32_t i = 0; i < MAX_HOLIDAY_DATES; i++) {
         if (!holidayDate[i]) {
@@ -883,7 +884,8 @@ static bool ComputeEventOccurrence(const WowTime* now, const WowTime* rangeStart
                 }
             }
 
-            goto found;
+            found = true;
+            break;
         }
 
         if (!after) {
@@ -891,14 +893,16 @@ static bool ComputeEventOccurrence(const WowTime* now, const WowTime* rangeStart
             outEnd->AddHolidayDuration(durationMinutes);
 
             if (!(*outEnd < *rangeStart)) {
-                goto found;
+                found = true;
+                break;
             }
         }
     }
 
-    return false;
+    if (!found) {
+        return false;
+    }
 
-found:
     if (!outStart->m_hour && !outStart->m_minute) {
         outStart->AddMinutes(1);
     }
@@ -913,6 +917,9 @@ found:
 // VERIFY: 649c97da manual
 // OFFSET: 0x005BFD20
 static int QSortEvents(const void* a, const void* b) {
+    STORM_ASSERT(a);
+    STORM_ASSERT(b);
+
     const EventListInfo* left = *static_cast<EventListInfo* const*>(a);
     const EventListInfo* right = *static_cast<EventListInfo* const*>(b);
 
@@ -1656,6 +1663,24 @@ void CGCalendar::ProcessInitialInviteList(CDataStore* msg) {
     CGCalendar::m_curEvent->ProcessInitialInviteList(msg);
 }
 
+// INLINED (name inferred)
+static bool CanEditEvent(CGCalendarEvent* event) {
+    if (event->m_flags & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_ANNOUNCEMENT) {
+        return CGGuildInfo::CanEditGuildEvent();
+    }
+
+    return event->IsModerator();
+}
+
+// INLINED (name inferred): the same check for an event of the day list.
+static bool CanEditEvent(const EventListInfo* event) {
+    if (event->m_type & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_MASK) {
+        return CGGuildInfo::CanEditGuildEvent();
+    }
+
+    return (event->m_flags & (CALENDAR_DAY_EVENT_FLAGS::CALENDAR_DAY_FLAG_MODERATOR | CALENDAR_DAY_EVENT_FLAGS::CALENDAR_DAY_FLAG_CREATOR)) != 0;
+}
+
 // VERIFY: ce5df57d manual
 // OFFSET: 0x005B7D20
 bool CGCalendar::CanEditCurrentEvent() {
@@ -1663,11 +1688,7 @@ bool CGCalendar::CanEditCurrentEvent() {
         return false;
     }
 
-    if (CGCalendar::m_curEvent->m_flags & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_ANNOUNCEMENT) {
-        return CGGuildInfo::CanEditGuildEvent();
-    }
-
-    return CGCalendar::m_curEvent->IsModerator();
+    return CanEditEvent(CGCalendar::m_curEvent);
 }
 
 // VERIFY: 784b0912 manual
@@ -1814,9 +1835,7 @@ bool CGCalendar::SetEventDate(uint32_t month, uint32_t monthDay, uint32_t year) 
         return false;
     }
 
-    bool canEdit = (CGCalendar::m_curEvent->m_flags & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_ANNOUNCEMENT) ? CGGuildInfo::CanEditGuildEvent() : CGCalendar::m_curEvent->IsModerator();
-
-    if (!canEdit) {
+    if (!CanEditEvent(CGCalendar::m_curEvent)) {
         return false;
     }
 
@@ -1830,9 +1849,7 @@ bool CGCalendar::SetEventTime(uint32_t hour, uint32_t minute) {
         return false;
     }
 
-    bool canEdit = (CGCalendar::m_curEvent->m_flags & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_ANNOUNCEMENT) ? CGGuildInfo::CanEditGuildEvent() : CGCalendar::m_curEvent->IsModerator();
-
-    if (!canEdit) {
+    if (!CanEditEvent(CGCalendar::m_curEvent)) {
         return false;
     }
 
@@ -1846,9 +1863,7 @@ bool CGCalendar::SetEventLockoutDate(uint32_t month, uint32_t monthDay, uint32_t
         return false;
     }
 
-    bool canEdit = (CGCalendar::m_curEvent->m_flags & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_ANNOUNCEMENT) ? CGGuildInfo::CanEditGuildEvent() : CGCalendar::m_curEvent->IsModerator();
-
-    if (!canEdit) {
+    if (!CanEditEvent(CGCalendar::m_curEvent)) {
         return false;
     }
 
@@ -1862,9 +1877,7 @@ bool CGCalendar::SetEventLockoutTime(uint32_t hour, uint32_t minute) {
         return false;
     }
 
-    bool canEdit = (CGCalendar::m_curEvent->m_flags & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_ANNOUNCEMENT) ? CGGuildInfo::CanEditGuildEvent() : CGCalendar::m_curEvent->IsModerator();
-
-    if (!canEdit) {
+    if (!CanEditEvent(CGCalendar::m_curEvent)) {
         return false;
     }
 
@@ -2051,6 +2064,26 @@ void CGCalendar::ProcessInviteNotesAlert(CDataStore* msg) {
     }
 }
 
+// INLINED (name inferred)
+static inline bool IsEventThrottled() {
+    if (unk_BD09AC && unk_BD09AC->m_intValue) {
+        return false;
+    }
+
+    uint32_t now = OsGetAsyncTimeMs();
+    return CGCalendar::m_lastEventTime && now - CGCalendar::m_lastEventTime < 5000;
+}
+
+// INLINED (name inferred)
+static inline bool IsInviteThrottled() {
+    if (unk_BD09AC && unk_BD09AC->m_intValue) {
+        return false;
+    }
+
+    uint32_t now = OsGetAsyncTimeMs();
+    return CGCalendar::m_lastInviteTime && now - CGCalendar::m_lastInviteTime < 2000;
+}
+
 // VERIFY: eae011c1 auto
 // OFFSET: 0x005BBD60
 void CGCalendar::AddEvent() {
@@ -2063,9 +2096,7 @@ void CGCalendar::AddEvent() {
         return;
     }
 
-    uint32_t now;
-
-    if ((unk_BD09AC && unk_BD09AC->m_intValue) || (now = OsGetAsyncTimeMs(), !CGCalendar::m_lastEventTime) || now - CGCalendar::m_lastEventTime >= 5000) {
+    if (!IsEventThrottled()) {
         if (CGCalendar::ValidateCreateDate(&CGCalendar::m_curEvent->m_date) && CGCalendar::m_curEvent->AddEvent()) {
             CGCalendar::m_lastEventTime = OsGetAsyncTimeMs();
             CGCalendar::SetActionPending(1);
@@ -2238,9 +2269,7 @@ void CGCalendar::Invite(const char* name) {
         return;
     }
 
-    uint32_t now;
-
-    if ((unk_BD09AC && unk_BD09AC->m_intValue) || (now = OsGetAsyncTimeMs(), !CGCalendar::m_lastInviteTime) || now - CGCalendar::m_lastInviteTime >= 2000) {
+    if (!IsInviteThrottled()) {
         if (CGCalendar::m_curEvent->Invite(name)) {
             CGCalendar::m_lastInviteTime = OsGetAsyncTimeMs();
             CGCalendar::SetActionPending(1);
@@ -2364,9 +2393,7 @@ void CGCalendar::ContextMenuEventCopy(EventListInfo* event) {
         return;
     }
 
-    bool allowed = (event->m_type & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_MASK) ? CGGuildInfo::CanEditGuildEvent() : (event->m_flags & (CALENDAR_DAY_EVENT_FLAGS::CALENDAR_DAY_FLAG_MODERATOR | CALENDAR_DAY_EVENT_FLAGS::CALENDAR_DAY_FLAG_CREATOR)) != 0;
-
-    if (!allowed) {
+    if (!CanEditEvent(event)) {
         memset(&s_eventClipboard, 0, sizeof(s_eventClipboard));
         CGCalendar::CalendarError("CALENDAR_ERROR_PERMISSIONS", 0);
         return;
@@ -2385,9 +2412,8 @@ void CGCalendar::ContextMenuEventPaste(int32_t offset, uint32_t day) {
     int32_t month = 0;
     int32_t year = 0;
     int32_t days = 0;
-    uint32_t now;
 
-    if ((unk_BD09AC && unk_BD09AC->m_intValue) || (now = OsGetAsyncTimeMs(), !CGCalendar::m_lastEventTime) || now - CGCalendar::m_lastEventTime >= 5000) {
+    if (!IsEventThrottled()) {
         int32_t weekDay;
         CGCalendar::GetMonth(offset, &month, &year, &days, &weekDay);
 
@@ -3935,9 +3961,7 @@ static int32_t Script_CalendarGetMaxCreateDate(lua_State* L) {
 // VERIFY: 6bc9ca17 auto
 // OFFSET: 0x005B8B30
 static int32_t Script_CalendarCanSendInvite(lua_State* L) {
-    uint32_t now;
-
-    if (CGCalendar::m_actionPending || ((!unk_BD09AC || !unk_BD09AC->m_intValue) && (now = OsGetAsyncTimeMs(), CGCalendar::m_lastInviteTime) && now - CGCalendar::m_lastInviteTime < 2000)) {
+    if (CGCalendar::m_actionPending || IsInviteThrottled()) {
         lua_pushboolean(L, 0);
     } else {
         lua_pushboolean(L, 1);
@@ -4247,7 +4271,7 @@ static int32_t Script_CalendarEventCanEdit(lua_State* L) {
     bool canEdit = false;
 
     if (CGCalendar::m_curEvent) {
-        canEdit = (CGCalendar::m_curEvent->m_flags & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_ANNOUNCEMENT) ? CGGuildInfo::CanEditGuildEvent() : CGCalendar::m_curEvent->IsModerator();
+        canEdit = CanEditEvent(CGCalendar::m_curEvent);
     }
 
     lua_pushboolean(L, canEdit);
@@ -4286,9 +4310,7 @@ static int32_t Script_CalendarEventSelectInvite(lua_State* L) {
 // VERIFY: ce471ee3 auto
 // OFFSET: 0x005B8BA0
 static int32_t Script_CalendarCanAddEvent(lua_State* L) {
-    uint32_t now;
-
-    if (CGCalendar::m_actionPending || ((!unk_BD09AC || !unk_BD09AC->m_intValue) && (now = OsGetAsyncTimeMs(), CGCalendar::m_lastEventTime) && now - CGCalendar::m_lastEventTime < 5000)) {
+    if (CGCalendar::m_actionPending || IsEventThrottled()) {
         lua_pushboolean(L, 0);
     } else {
         lua_pushboolean(L, 1);
@@ -4741,7 +4763,7 @@ static int32_t Script_CalendarContextEventCanEdit(lua_State* L) {
         }
     }
 
-    bool canEdit = (event->m_type & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_MASK) ? CGGuildInfo::CanEditGuildEvent() : (event->m_flags & (CALENDAR_DAY_EVENT_FLAGS::CALENDAR_DAY_FLAG_MODERATOR | CALENDAR_DAY_EVENT_FLAGS::CALENDAR_DAY_FLAG_CREATOR)) != 0;
+    bool canEdit = CanEditEvent(event);
     lua_pushboolean(L, canEdit);
     return 1;
 }
@@ -5294,9 +5316,7 @@ static int32_t Script_CalendarContextEventRemove(lua_State* L) {
         }
     }
 
-    bool allowed = (event->m_type & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_MASK) ? CGGuildInfo::CanEditGuildEvent() : (event->m_flags & (CALENDAR_DAY_EVENT_FLAGS::CALENDAR_DAY_FLAG_MODERATOR | CALENDAR_DAY_EVENT_FLAGS::CALENDAR_DAY_FLAG_CREATOR)) != 0;
-
-    if (!allowed) {
+    if (!CanEditEvent(event)) {
         CGCalendar::CalendarError("CALENDAR_ERROR_PERMISSIONS", 0);
         return 0;
     }
@@ -5328,9 +5348,7 @@ static int32_t Script_CalendarContextEventCopy(lua_State* L) {
         }
     }
 
-    bool allowed = (event->m_type & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_MASK) ? CGGuildInfo::CanEditGuildEvent() : (event->m_flags & (CALENDAR_DAY_EVENT_FLAGS::CALENDAR_DAY_FLAG_MODERATOR | CALENDAR_DAY_EVENT_FLAGS::CALENDAR_DAY_FLAG_CREATOR)) != 0;
-
-    if (!allowed) {
+    if (!CanEditEvent(event)) {
         CGCalendar::CalendarError("CALENDAR_ERROR_PERMISSIONS", 0);
         return 0;
     }

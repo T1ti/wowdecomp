@@ -2962,6 +2962,7 @@ int32_t CGGameUI::OnSpriteLeftClick(WOWGUID guid) {
 
     if (object->IsA(TYPE_PLAYER) && ((CGGameUI::m_cursorItem && CGGameUI::m_cursorItemContainer) || CGGameUI::m_cursorMoney) && !Spell_C_IsTargeting()) {
         int32_t bound = 0;
+        bool canTrade = true;
 
         if (CGGameUI::m_cursorItem) {
             CGItem_C* item = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(CGGameUI::m_cursorItem, TYPE_ITEM, __FILE__, __LINE__));
@@ -2977,21 +2978,19 @@ int32_t CGGameUI::OnSpriteLeftClick(WOWGUID guid) {
                     if (bag) {
                         if (bag->GetNumItems()) {
                             CGGameUI::DisplayError(ERR_TRADE_BAG);
-                            goto npc;
-                        }
-
-                        if (static_cast<uint32_t>(player->GetBag()->FindItemSlot(item) - INVSLOT_BAG0) <= INVSLOT_BAG3 - INVSLOT_BAG0) {
+                            canTrade = false;
+                        } else if (static_cast<uint32_t>(player->GetBag()->FindItemSlot(item) - INVSLOT_BAG0) <= INVSLOT_BAG3 - INVSLOT_BAG0) {
                             CGGameUI::DisplayError(ERR_TRADE_EQUIPPED_BAG);
-                            goto npc;
+                            canTrade = false;
                         }
                     }
                 }
             }
         } else if (!CGGameUI::m_cursorMoney) {
-            goto npc;
+            canTrade = false;
         }
 
-        if (object->IsA(TYPE_PLAYER)) {
+        if (canTrade && object->IsA(TYPE_PLAYER)) {
             if (player->IsDeadOrGhost()) {
                 CGGameUI::DisplayError(ERR_PLAYER_DEAD);
             } else if (!player->CanCooperate(static_cast<CGUnit_C*>(object))) {
@@ -3006,7 +3005,6 @@ int32_t CGGameUI::OnSpriteLeftClick(WOWGUID guid) {
         }
     }
 
-npc:
     if (object->IsA(TYPE_UNIT)) {
         if (guid == CGPetInfo::GetPet(0) && CGGameUI::m_cursorItem) {
             CGItem_C* item = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(CGGameUI::m_cursorItem, TYPE_ITEM, __FILE__, __LINE__));
@@ -5967,13 +5965,10 @@ void CGGameUI::GetSelectionHighlightColor(const WOWGUID& guid, CImVector* color,
 
     if (!unit) {
         bool pvp = false;
+        CGPartyMemberState* state = CGPartyMemberStateRepository::GetState(guid);
 
-        if (guid) {
-            CGPartyMemberState* state = CGPartyInfo::GetRemoteStats(guid);
-
-            if (state || (state = CGRaidInfo::GetRemoteStats(guid)) || (state = CGBattlefieldInfo::GetRemoteStats(guid))) {
-                pvp = (state->m_flags & CGPartyMemberState::MEMBER_FLAG_PVP) != 0;
-            }
+        if (state) {
+            pvp = (state->m_flags & CGPartyMemberState::MEMBER_FLAG_PVP) != 0;
         }
 
         if (socialColors) {
@@ -13450,13 +13445,7 @@ static int32_t Script_DeleteCursorItem(lua_State* L) {
     ClientServices::Send2(&msg);
     CGGameUI::ClearCursor(1, 1);
 
-    object = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(item, TYPE_ITEM, __FILE__, __LINE__));
-
-    if (object) {
-        object->Lock();
-    }
-
-    CGActionBar::UpdateUsable();
+    CGGameUI::LockItem(item);
     return 0;
 }
 

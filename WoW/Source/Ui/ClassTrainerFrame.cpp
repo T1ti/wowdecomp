@@ -219,6 +219,9 @@ BOOL CGClassTrainer::IsCollapsedHeader(uint32_t index) {
 // VERIFY: 53d4c1b1 manual
 // OFFSET: 0x005947D0
 static int32_t QSortServices_General(const void* a, const void* b) {
+    STORM_ASSERT(a);
+    STORM_ASSERT(b);
+
     const TrainerServiceInfo* serviceA = *static_cast<TrainerServiceInfo* const*>(a);
     const TrainerServiceInfo* serviceB = *static_cast<TrainerServiceInfo* const*>(b);
 
@@ -280,6 +283,9 @@ static int32_t QSortServices_General(const void* a, const void* b) {
 // VERIFY: 5cc286cb manual
 // OFFSET: 0x005949A0
 static int32_t QSortServices_Tradeskill(const void* a, const void* b) {
+    STORM_ASSERT(a);
+    STORM_ASSERT(b);
+
     const TrainerServiceInfo* serviceA = *static_cast<TrainerServiceInfo* const*>(a);
     const TrainerServiceInfo* serviceB = *static_cast<TrainerServiceInfo* const*>(b);
 
@@ -691,6 +697,9 @@ void CGClassTrainer::ShutdownGame() {
 // VERIFY: 2d160ac6 manual
 // OFFSET: 0x00593CE0
 static int32_t QSortTradeSkillTypes(const void* a, const void* b) {
+    STORM_ASSERT(a);
+    STORM_ASSERT(b);
+
     int32_t lineA = (*static_cast<TrainerSkillLineInfo* const*>(a))->skillLine;
     int32_t lineB = (*static_cast<TrainerSkillLineInfo* const*>(b))->skillLine;
 
@@ -704,6 +713,9 @@ static int32_t QSortTradeSkillTypes(const void* a, const void* b) {
 // VERIFY: cc874a7b auto
 // OFFSET: 0x005941B0
 static int32_t QSortSkillLines(const void* a, const void* b) {
+    STORM_ASSERT(a);
+    STORM_ASSERT(b);
+
     const TrainerSkillLineInfo* infoA = *static_cast<TrainerSkillLineInfo* const*>(a);
     const TrainerSkillLineInfo* infoB = *static_cast<TrainerSkillLineInfo* const*>(b);
 

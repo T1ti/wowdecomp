@@ -104,6 +104,7 @@ void CGItemText::DisplayText(const WOWGUID& guid, int32_t translate) {
         } else {
             WOWGUID none = WOWGUID();
             ItemStats_C* stats = g_itemDBCache.GetRecord(object->m_obj->m_entryID, none, nullptr, nullptr, false);
+            STORM_ASSERT(stats);
             uint32_t skill = 0;
 
             if (translate) {

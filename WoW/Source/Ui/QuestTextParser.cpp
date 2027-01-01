@@ -275,20 +275,23 @@ static int32_t SpellParserVariable(char* buffer, uint32_t size, const char** cur
 
 // VERIFY: 4b6e8371 manual
 // OFFSET: 0x00577260
-int32_t SpellItemEnchantmentParseText(const SpellItemEnchantmentRec* enchant, char* buffer, uint32_t size, int32_t value) {
+int32_t SpellItemEnchantmentParseText(const SpellItemEnchantmentRec* rec, char* buf, uint32_t size, int32_t value) {
+    STORM_ASSERT(rec);
+    STORM_ASSERT(buf);
+
     int32_t failed = 0;
-    *buffer = '\0';
-    const char* text = enchant->m_name_lang;
+    *buf = '\0';
+    const char* text = rec->m_name_lang;
 
     for (const char* dollar = SStrChr(text, '$'); dollar && *dollar; dollar = SStrChr(text, '$')) {
         int32_t length = dollar - text;
 
         if (dollar != text) {
-            uint32_t bufferLength = SStrLen(buffer);
-            SStrPack(buffer, text, size);
+            uint32_t bufferLength = SStrLen(buf);
+            SStrPack(buf, text, size);
 
             if (bufferLength + length < size) {
-                buffer[bufferLength + length] = '\0';
+                buf[bufferLength + length] = '\0';
             }
         }
 
@@ -297,20 +300,20 @@ int32_t SpellItemEnchantmentParseText(const SpellItemEnchantmentRec* enchant, ch
         if (*cursor == 'i') {
             char number[32];
             SStrPrintf(number, sizeof(number), "%d", value);
-            SStrPack(buffer, number, size);
+            SStrPack(buf, number, size);
 
             if (*cursor) {
                 cursor++;
             }
         } else {
-            SStrPack(buffer, "$", size);
+            SStrPack(buf, "$", size);
             failed = 1;
         }
 
         text = cursor;
     }
 
-    SStrPack(buffer, text, size);
+    SStrPack(buf, text, size);
     return failed == 0;
 }
 
@@ -1622,10 +1625,11 @@ static int32_t SpellParserParseSubText(const SpellRec* spell, char* buffer, uint
 
 // VERIFY: 17c38493 auto
 // OFFSET: 0x0057ABC0
-int32_t SpellParserParseText(const SpellRec* spell, char* buffer, uint32_t size, int32_t parsePet, int32_t parseUnit, int32_t spellLevel, BOOL useAuraDescription, int32_t scale, int32_t noModifiers) {
+int32_t SpellParserParseText(const SpellRec* spell, char* buf, uint32_t size, int32_t parsePet, int32_t parseUnit, int32_t spellLevel, BOOL useAuraDescription, int32_t scale, int32_t noModifiers) {
     STORM_ASSERT(spell);
+    STORM_ASSERT(buf);
 
-    *buffer = '\0';
+    *buf = '\0';
 
     if (!spellLevel) {
         spellLevel = Spell_C_GetSpellLevel(spell, parsePet, parseUnit);
@@ -1645,15 +1649,16 @@ int32_t SpellParserParseText(const SpellRec* spell, char* buffer, uint32_t size,
     }
 
     const char* cursor = SStrChr(description, '$');
-    int32_t result = SpellParserParseSubText(spell, buffer, size, parsePet, parseUnit, spellLevel, scale, noModifiers, description, &cursor);
+    int32_t result = SpellParserParseSubText(spell, buf, size, parsePet, parseUnit, spellLevel, scale, noModifiers, description, &cursor);
     s_spellVariables.m_count = 0;
     return result;
 }
 
 // VERIFY: b9d5f6fa manual
 // OFFSET: 0x00579590
-int32_t QuestParserParseText(const char* text, char* buffer, uint32_t size, const WOWGUID& guid, const char* name, int32_t achievement) {
+int32_t QuestParserParseText(const char* text, char* buf, uint32_t size, const WOWGUID& guid, const char* name, int32_t achievement) {
     STORM_ASSERT(text);
+    STORM_ASSERT(buf);
 
     bool failed = false;
     CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(guid, TYPE_UNIT, __FILE__, __LINE__));
@@ -1666,30 +1671,30 @@ int32_t QuestParserParseText(const char* text, char* buffer, uint32_t size, cons
         record = g_nameDBCache.GetRecord(guid.m_guid, requester, nullptr, nullptr, false);
     }
 
-    *buffer = 0;
+    *buf = 0;
     const char* cursor = text;
 
     for (const char* token = SStrChr(text, '$'); token && *token; token = SStrChr(cursor, '$')) {
         uint32_t length = static_cast<uint32_t>(token - cursor);
 
         if (length) {
-            uint32_t end = static_cast<uint32_t>(SStrLen(buffer));
-            SStrPack(buffer, cursor, size);
+            uint32_t end = static_cast<uint32_t>(SStrLen(buf));
+            SStrPack(buf, cursor, size);
 
             if (end + length < size) {
-                buffer[end + length] = 0;
+                buf[end + length] = 0;
             }
         }
 
         cursor = token + 1;
 
-        if (!QuestParserParseToken(buffer, size, record, name, achievement, guid, unit, &cursor)) {
-            SStrPack(buffer, "$", size);
+        if (!QuestParserParseToken(buf, size, record, name, achievement, guid, unit, &cursor)) {
+            SStrPack(buf, "$", size);
             failed = true;
         }
     }
 
-    SStrPack(buffer, cursor, size);
+    SStrPack(buf, cursor, size);
     return !failed;
 }
 

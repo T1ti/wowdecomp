@@ -891,6 +891,9 @@ int32_t GetActionBarPageOffset(const CGPlayer_C* player, const SpellRec* spell) 
 // VERIFY: aefb1bad auto
 // OFFSET: 0x0053BA40
 int __cdecl SortSkillInfoByName(const void* a, const void* b) {
+    STORM_ASSERT(a);
+    STORM_ASSERT(b);
+
     int32_t skillA = (*static_cast<SpellBookSkillInfo* const*>(a))->m_skillLine;
 
     if (!skillA) {
@@ -916,6 +919,9 @@ int __cdecl SortSkillInfoByName(const void* a, const void* b) {
 // VERIFY: 10561fff manual
 // OFFSET: 0x0053C680
 int __cdecl SortSpellUsableInfo(const void* a, const void* b) {
+    STORM_ASSERT(a);
+    STORM_ASSERT(b);
+
     SpellRec spellA;
     SpellRec spellB;
 
@@ -945,6 +951,9 @@ int __cdecl SortSpellUsableInfo(const void* a, const void* b) {
 // VERIFY: 19695381 auto
 // OFFSET: 0x0053C7C0
 int __cdecl SortCompanions(const void* a, const void* b) {
+    STORM_ASSERT(a);
+    STORM_ASSERT(b);
+
     CreatureStats_C* creatureA = nullptr;
     CreatureStats_C* creatureB = nullptr;
     SpellRec spell;
@@ -1215,6 +1224,9 @@ static uint32_t GetSpellSkillInfoIndex(int32_t spellId) {
 // VERIFY: 1b7ec0ca manual
 // OFFSET: 0x0053C8B0
 int __cdecl SortSpellsForDisplay(const void* a, const void* b) {
+    STORM_ASSERT(a);
+    STORM_ASSERT(b);
+
     SpellRec spellA;
     SpellRec spellB;
 

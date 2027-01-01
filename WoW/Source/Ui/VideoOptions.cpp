@@ -39,6 +39,9 @@ static TSGrowableArray<C3iVector> s_multisampleFormats;
 // VERIFY: 690d5583 auto
 // OFFSET: 0x0054EA30
 static int CompareRefreshRates(const void* a, const void* b) {
+    STORM_ASSERT(a);
+    STORM_ASSERT(b);
+
     int32_t left = *static_cast<const int32_t*>(a);
     int32_t right = *static_cast<const int32_t*>(b);
 

@@ -289,6 +289,9 @@ void CGUIMacros::LoadMacros() {
 // VERIFY: 1a2a9c35 auto
 // OFFSET: 0x00564A20
 static int32_t QSortIcons(const void* a, const void* b) {
+    STORM_ASSERT(a);
+    STORM_ASSERT(b);
+
     const char* nameB = *static_cast<char* const*>(b);
     const char* nameA = *static_cast<char* const*>(a);
 
@@ -306,6 +309,9 @@ static int32_t QSortIcons(const void* a, const void* b) {
 // VERIFY: 2e63df8f auto
 // OFFSET: 0x00564A80
 static int32_t QSortMacrosByName(const void* a, const void* b) {
+    STORM_ASSERT(a);
+    STORM_ASSERT(b);
+
     return SStrCmpI((*static_cast<MACRONODE* const*>(a))->name, (*static_cast<MACRONODE* const*>(b))->name, STORM_MAX_STR);
 }
 

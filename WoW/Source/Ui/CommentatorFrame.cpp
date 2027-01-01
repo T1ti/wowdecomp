@@ -155,6 +155,7 @@ void CGCommentator::InitializeGame() {
 // OFFSET: 0x0056B510
 void CGCommentator::SnapCameraToPlayer() {
     if (!CGWorldFrame::GetActive()) {
+        STORM_ASSERT(0);
         return;
     }
 
@@ -236,6 +237,7 @@ int32_t CGCommentator::OnSkirmishPlayersModeState(void* param, NETMESSAGE msgId,
 // OFFSET: 0x005684B0
 void CGCommentator::SetPosYawPitch(const C3Vector& position, float facing, float pitch) {
     if (!CGWorldFrame::GetActive()) {
+        STORM_ASSERT(0);
         return;
     }
 
@@ -559,6 +561,8 @@ int32_t CGCommentator::OnReceivePlayerInfo(void* param, NETMESSAGE msgId, uint32
             STORM_ASSERT(pPlayerInfo);
             *pPlayerInfo = info;
             instance->m_numPlayers[info.m_faction]++;
+        } else {
+            STORM_ASSERT(0);
         }
     }
 

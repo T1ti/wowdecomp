@@ -507,6 +507,8 @@ void CGLCD::CheckInput() {
             } else {
                 CGLCD::SetScreen(LCD_SCREEN_BATTLEFIELD_ALERT);
             }
+
+            s_alertExpired = 1;
         } else if (CGLCD::m_lcd->ButtonReleased(CEzLcd::BUTTON_0)) {
             if ((!IsAsianLocale() || CGLCD::m_lcd->IsDeviceAvailable(CEzLcd::LCD_TYPE_COLOR)) && s_currentScreen == LCD_SCREEN_PLAYER_INFO) {
                 s_subscreen = (s_subscreen + 1) % NUM_LCD_SUBSCREENS;
@@ -514,14 +516,10 @@ void CGLCD::CheckInput() {
             }
 
             CGLCD::SetScreen(LCD_SCREEN_PLAYER_INFO);
-        } else {
-            goto checkNavigation;
+            s_alertExpired = 1;
         }
-
-        s_alertExpired = 1;
     }
 
-checkNavigation:
     if (CGLCD::m_lcd->ButtonReleased(CEzLcd::BUTTON_RIGHT)) {
         switch (s_currentScreen) {
             case LCD_SCREEN_PLAYER_INFO:

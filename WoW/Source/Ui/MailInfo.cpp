@@ -687,6 +687,9 @@ void CGMailInfo::RemoveMail(uint32_t messageID) {
 // VERIFY: 4eaaa3df manual
 // OFFSET: 0x0056DD00
 static int32_t QSortStationery(const void* a, const void* b) {
+    STORM_ASSERT(a);
+    STORM_ASSERT(b);
+
     const StationeryInfo* infoA = *static_cast<StationeryInfo* const*>(a);
     const StationeryInfo* infoB = *static_cast<StationeryInfo* const*>(b);
 
@@ -1009,6 +1012,7 @@ void CGMailInfo::UpdateStationeryList() {
 
     for (uint32_t i = 0; i < CGMailInfo::m_stationeries.m_count; i++) {
         StationeryRec* rec = g_stationeryDB.GetRecord(CGMailInfo::m_stationeries.m_data[i]->m_id);
+        STORM_ASSERT(rec);
         CGItem_C* item = player->m_bag.FindItemOfType(rec->m_itemID, BAG_SEARCH_NONE);
         CGMailInfo::m_stationeries.m_data[i]->m_itemGUID = item ? item->m_obj->m_guid : WOWGUID{ 0 };
 

@@ -161,6 +161,9 @@ int32_t CGSkillInfo::GetSelectedIndex() {
 // VERIFY: 3729603c manual
 // OFFSET: 0x005CD430
 static int32_t SortSkillTypes(const void* a, const void* b) {
+    STORM_ASSERT(a);
+    STORM_ASSERT(b);
+
     const SkillTypeInfo* typeA = *static_cast<SkillTypeInfo* const*>(a);
     const SkillTypeInfo* typeB = *static_cast<SkillTypeInfo* const*>(b);
     SkillLineCategoryRec* recA = g_skillLineCategoryDB.GetRecord(typeA->m_categoryID);
@@ -171,6 +174,9 @@ static int32_t SortSkillTypes(const void* a, const void* b) {
 // VERIFY: 4448ea95 manual
 // OFFSET: 0x005CD4A0
 static int32_t SortSkillLines(const void* a, const void* b) {
+    STORM_ASSERT(a);
+    STORM_ASSERT(b);
+
     const SkillLineInfo* lineA = *static_cast<SkillLineInfo* const*>(a);
     const SkillLineInfo* lineB = *static_cast<SkillLineInfo* const*>(b);
 

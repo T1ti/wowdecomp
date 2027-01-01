@@ -234,6 +234,7 @@ static void ResetHighlight() {
 static void UpdateHighlight() {
     CGxFont* font = TextBlockGetFontPtr(s_textFont);
     uint32_t length = SStrLen(s_copyText);
+    STORM_ASSERT(font);
 
     float left = s_highlightHStart >= s_highlightHEnd ? s_highlightHEnd : s_highlightHStart;
     float right = s_highlightHStart > s_highlightHEnd ? s_highlightHStart : s_highlightHEnd;

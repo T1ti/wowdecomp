@@ -69,6 +69,9 @@ int32_t CGAchievementInfo::m_showAchievementUI;
 WOWGUID CGAchievementInfo::m_inspect;
 
 
+static CLIENT_ACHIEVEMENTS* GetCompletedAchievement(int32_t id);
+static CLIENT_ACHIEVEMENTS* GetInspectAchievement(int32_t id);
+
 // VERIFY: edba74cb manual
 // OFFSET: 0x005B5190
 int32_t Packet_SMSG_QUERY_QUESTS_COMPLETED_RESPONSE(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg) {
@@ -267,14 +270,7 @@ void CGAchievementInfo::UpdateCriteria(int32_t id, uint64_t counter, uint32_t fl
 // VERIFY: b31d5df0 manual
 // OFFSET: 0x005B28D0
 void CGAchievementInfo::UpdateAchievement(int32_t id, WowTime date) {
-    CLIENT_ACHIEVEMENTS* achievement = nullptr;
-
-    for (CLIENT_ACHIEVEMENTS* node = s_completedAchievements.Head(); node; node = s_completedAchievements.Next(node)) {
-        if (node->m_id == id) {
-            achievement = node;
-            break;
-        }
-    }
+    CLIENT_ACHIEVEMENTS* achievement = GetCompletedAchievement(id);
 
     AchievementRec* rec = g_achievementDB.GetRecord(id);
 
@@ -542,14 +538,7 @@ void CGAchievementInfo::UpdateInspectAchievement(WOWGUID guid, int32_t id, WowTi
         return;
     }
 
-    CLIENT_ACHIEVEMENTS* achievement = nullptr;
-
-    for (CLIENT_ACHIEVEMENTS* node = s_inspectAchievements.Head(); node; node = s_inspectAchievements.Next(node)) {
-        if (node->m_id == id) {
-            achievement = node;
-            break;
-        }
-    }
+    CLIENT_ACHIEVEMENTS* achievement = GetInspectAchievement(id);
 
     AchievementRec* rec = g_achievementDB.GetRecord(id);
 
@@ -769,10 +758,8 @@ bool CGAchievementInfo::IsSupersededByCompleted(int32_t id) {
             continue;
         }
 
-        for (CLIENT_ACHIEVEMENTS* completed = s_completedAchievements.Head(); completed; completed = s_completedAchievements.Next(completed)) {
-            if (completed->m_id == achievement->m_id) {
-                return true;
-            }
+        if (GetCompletedAchievement(achievement->m_id)) {
+            return true;
         }
     }
 
@@ -1200,23 +1187,9 @@ static int32_t Script_GetCategoryNumAchievements(lua_State* L) {
             continue;
         }
 
-        CLIENT_ACHIEVEMENTS* done = nullptr;
+        CLIENT_ACHIEVEMENTS* done = GetCompletedAchievement(achievement->m_id);
 
-        for (CLIENT_ACHIEVEMENTS* node = s_completedAchievements.Head(); node; node = s_completedAchievements.Next(node)) {
-            if (node->m_id == achievement->m_id) {
-                done = node;
-                break;
-            }
-        }
-
-        CLIENT_ACHIEVEMENTS* inspected = nullptr;
-
-        for (CLIENT_ACHIEVEMENTS* node = s_inspectAchievements.Head(); node; node = s_inspectAchievements.Next(node)) {
-            if (node->m_id == achievement->m_id) {
-                inspected = node;
-                break;
-            }
-        }
+        CLIENT_ACHIEVEMENTS* inspected = GetInspectAchievement(achievement->m_id);
 
         CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
@@ -1282,14 +1255,7 @@ static int32_t Script_GetNumCompletedAchievements(lua_State* L) {
             continue;
         }
 
-        CLIENT_ACHIEVEMENTS* done = nullptr;
-
-        for (CLIENT_ACHIEVEMENTS* node = s_completedAchievements.Head(); node; node = s_completedAchievements.Next(node)) {
-            if (node->m_id == achievement->m_id) {
-                done = node;
-                break;
-            }
-        }
+        CLIENT_ACHIEVEMENTS* done = GetCompletedAchievement(achievement->m_id);
 
         if (achievement->m_category == ACHIEVEMENT_CATEGORY_FEATS_OF_STRENGTH) {
             continue;
@@ -1558,13 +1524,9 @@ static int32_t Script_GetComparisonCategoryNumAchievements(lua_State* L) {
             continue;
         }
 
-        for (CLIENT_ACHIEVEMENTS* node = s_inspectAchievements.Head(); node; node = s_inspectAchievements.Next(node)) {
-            if (node->m_id == achievement->m_id) {
-                if (!CGAchievementInfo::IsSupersededByCompleted(achievement->m_id) || includeAll) {
-                    count++;
-                }
-
-                break;
+        if (GetInspectAchievement(achievement->m_id)) {
+            if (!CGAchievementInfo::IsSupersededByCompleted(achievement->m_id) || includeAll) {
+                count++;
             }
         }
     }
@@ -1592,14 +1554,7 @@ static int32_t Script_GetNumComparisonCompletedAchievements(lua_State* L) {
             continue;
         }
 
-        CLIENT_ACHIEVEMENTS* inspected = nullptr;
-
-        for (CLIENT_ACHIEVEMENTS* node = s_inspectAchievements.Head(); node; node = s_inspectAchievements.Next(node)) {
-            if (node->m_id == achievement->m_id) {
-                inspected = node;
-                break;
-            }
-        }
+        CLIENT_ACHIEVEMENTS* inspected = GetInspectAchievement(achievement->m_id);
 
         if (achievement->m_category == ACHIEVEMENT_CATEGORY_FEATS_OF_STRENGTH) {
             continue;
@@ -1637,11 +1592,9 @@ static int32_t Script_GetNextAchievement(lua_State* L) {
 
         lua_pushnumber(L, achievement->m_id);
 
-        for (CLIENT_ACHIEVEMENTS* node = s_completedAchievements.Head(); node; node = s_completedAchievements.Next(node)) {
-            if (node->m_id == achievement->m_id) {
-                lua_pushboolean(L, 1);
-                return 2;
-            }
+        if (GetCompletedAchievement(achievement->m_id)) {
+            lua_pushboolean(L, 1);
+            return 2;
         }
 
         return 1;
@@ -1668,14 +1621,7 @@ static int32_t Script_GetAchievementInfo(lua_State* L) {
         int32_t index = static_cast<int32_t>(lua_tonumber(L, 2));
 
         for (CLIENT_ACHIEVEMENTS* node = s_completedAchievements.Head(); node && id == -1; node = s_completedAchievements.Next(node)) {
-            CLIENT_ACHIEVEMENTS* inspected = nullptr;
-
-            for (CLIENT_ACHIEVEMENTS* other = s_inspectAchievements.Head(); other; other = s_inspectAchievements.Next(other)) {
-                if (other->m_id == node->m_id) {
-                    inspected = other;
-                    break;
-                }
-            }
+            CLIENT_ACHIEVEMENTS* inspected = GetInspectAchievement(node->m_id);
 
             if (!inspected) {
                 continue;
@@ -1706,14 +1652,7 @@ static int32_t Script_GetAchievementInfo(lua_State* L) {
 
         if (id == -1 && index > 0) {
             for (CLIENT_ACHIEVEMENTS* node = s_completedAchievements.Head(); node && id == -1; node = s_completedAchievements.Next(node)) {
-                CLIENT_ACHIEVEMENTS* inspected = nullptr;
-
-                for (CLIENT_ACHIEVEMENTS* other = s_inspectAchievements.Head(); other; other = s_inspectAchievements.Next(other)) {
-                    if (other->m_id == node->m_id) {
-                        inspected = other;
-                        break;
-                    }
-                }
+                CLIENT_ACHIEVEMENTS* inspected = GetInspectAchievement(node->m_id);
 
                 if (inspected) {
                     continue;
@@ -1744,14 +1683,7 @@ static int32_t Script_GetAchievementInfo(lua_State* L) {
 
             if (id == -1 && index > 0) {
                 for (CLIENT_ACHIEVEMENTS* node = s_inspectAchievements.Head(); node && id == -1; node = s_inspectAchievements.Next(node)) {
-                    CLIENT_ACHIEVEMENTS* done = nullptr;
-
-                    for (CLIENT_ACHIEVEMENTS* other = s_completedAchievements.Head(); other; other = s_completedAchievements.Next(other)) {
-                        if (other->m_id == node->m_id) {
-                            done = other;
-                            break;
-                        }
-                    }
+                    CLIENT_ACHIEVEMENTS* done = GetCompletedAchievement(node->m_id);
 
                     if (done) {
                         continue;
@@ -1869,14 +1801,7 @@ static int32_t Script_GetAchievementInfo(lua_State* L) {
         return 0;
     }
 
-    CLIENT_ACHIEVEMENTS* done = nullptr;
-
-    for (CLIENT_ACHIEVEMENTS* node = s_completedAchievements.Head(); node; node = s_completedAchievements.Next(node)) {
-        if (node->m_id == achievement->m_id) {
-            done = node;
-            break;
-        }
-    }
+    CLIENT_ACHIEVEMENTS* done = GetCompletedAchievement(achievement->m_id);
 
     if ((achievement->m_flags & ACHIEVEMENT_FLAGS::ACHIEVEMENT_FLAG_HIDE_UNTIL_COMPLETED) && !done) {
         return 0;

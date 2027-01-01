@@ -1106,6 +1106,7 @@ int32_t PushUnitAura(lua_State* L, ScriptAuraInfo* info) {
             }
 
             AuraData* aura = unit->GetAura(slot);
+            STORM_ASSERT(aura);
             const char* debuffType = nullptr;
 
             if (spell.m_dispelType) {
@@ -4743,9 +4744,11 @@ static int32_t Script_UnitIsInMyGuild(lua_State* L) {
 
     if (name) {
         for (uint32_t i = 0; i < CGGuildInfo::m_numMembers; i++) {
-            GuildMemberInfo* member = i < CGGuildInfo::m_numMembers ? CGGuildInfo::m_roster.m_data[i] : nullptr;
+            GuildMemberInfo* info = i < CGGuildInfo::m_numMembers ? CGGuildInfo::m_roster.m_data[i] : nullptr;
 
-            if (!SStrCmpUTF8I(name, member->m_name, STORM_MAX_STR)) {
+            STORM_ASSERT(info);
+
+            if (!SStrCmpUTF8I(name, info->m_name, STORM_MAX_STR)) {
                 lua_pushnumber(L, 1.0);
                 return 1;
             }

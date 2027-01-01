@@ -363,18 +363,19 @@ void GetAddOnInfoRequest(CDataStore* msg) {
 
     uint32_t compressedSize = compressBound(size);
     uint8_t* allocated = nullptr;
-    uint8_t* buffer;
+    uint8_t* compressed;
 
     if (compressedSize <= 0x2000) {
-        buffer = static_cast<uint8_t*>(alloca(compressedSize));
+        compressed = static_cast<uint8_t*>(alloca(compressedSize));
     } else {
         allocated = static_cast<uint8_t*>(SMemAlloc(compressedSize, __FILE__, __LINE__, 0));
-        buffer = allocated;
+        compressed = allocated;
     }
 
-    int32_t res = zlib_compress(buffer, &compressedSize, static_cast<const uint8_t*>(data), size, -1);
+    STORM_ASSERT(compressed);
+    int32_t res = zlib_compress(compressed, &compressedSize, static_cast<const uint8_t*>(data), size, -1);
     STORM_ASSERT(res == 0);
-    msg->PutData(buffer, compressedSize);
+    msg->PutData(compressed, compressedSize);
 
     if (allocated) {
         SMemFree(allocated, __FILE__, __LINE__, 0);
@@ -721,6 +722,7 @@ void SetAddOnInfoRequest(CDataStore* msg) {
         char toc[260];
         char bindings[260];
         SStrPrintf(toc, sizeof(toc), "Interface\\AddOns\\%s\\%s.toc", name, name);
+        STORM_ASSERT(name);
         SStrPrintf(bindings, sizeof(bindings), "Interface\\AddOns\\%s\\Bindings.xml", name);
 
         int32_t result = FrameXML_CheckSignature(toc, bindings, addon->m_hasPublicKey ? addon->m_publicKey : nullptr, addon->m_digest);

@@ -306,6 +306,7 @@ void AuctionSellItemQueryCallback(int32_t id, const WOWGUID& guid, void* param, 
 // OFFSET: 0x0059A400
 static void AucNotifyCallback(int32_t id, const WOWGUID& guid, void* param, bool success) {
     AuctionNotifyInfo* info = static_cast<AuctionNotifyInfo*>(param);
+    STORM_ASSERT(info);
 
     if (success) {
         char name[256];
@@ -894,6 +895,9 @@ static int32_t CheckSortCriteria(AuctionSortCriteria::COLUMN column, const Aucti
 // VERIFY: a6bde7a8 manual
 // OFFSET: 0x0059B890
 int32_t AuctionListComparer(const void* a, const void* b) {
+    STORM_ASSERT(a);
+    STORM_ASSERT(b);
+
     for (uint32_t i = 0; i < CGAuctionHouse::MAX_SORT_CRITERIA; i++) {
         int32_t result = CheckSortCriteria(CGAuctionHouse::m_listSortCriteria[i].m_column, static_cast<const AuctionItemInfo*>(a), static_cast<const AuctionItemInfo*>(b));
 
@@ -908,6 +912,9 @@ int32_t AuctionListComparer(const void* a, const void* b) {
 // VERIFY: 8d1b1c27 manual
 // OFFSET: 0x0059B8E0
 int32_t CompareFunction(const void* a, const void* b) {
+    STORM_ASSERT(a);
+    STORM_ASSERT(b);
+
     for (uint32_t i = 0; i < CGAuctionHouse::MAX_SORT_CRITERIA; i++) {
         int32_t result = CheckSortCriteria(CGAuctionHouse::m_ownedSortCriteria[i].m_column, static_cast<const AuctionItemInfo*>(a), static_cast<const AuctionItemInfo*>(b));
 
@@ -922,6 +929,9 @@ int32_t CompareFunction(const void* a, const void* b) {
 // VERIFY: 7f1b65b0 manual
 // OFFSET: 0x0059B930
 int32_t AuctionBidderListComparer(const void* a, const void* b) {
+    STORM_ASSERT(a);
+    STORM_ASSERT(b);
+
     for (uint32_t i = 0; i < CGAuctionHouse::MAX_SORT_CRITERIA; i++) {
         int32_t result = CheckSortCriteria(CGAuctionHouse::m_bidSortCriteria[i].m_column, static_cast<const AuctionItemInfo*>(a), static_cast<const AuctionItemInfo*>(b));
 

@@ -134,9 +134,7 @@ bool BattlenetUI::BNFeaturesEnabled() {
 // VERIFY: d9b6deb2 manual
 // OFFSET: 0x00530D00
 char* FilterChatLinks(const char* source, char* dest, uint32_t size) {
-    if (!source || !dest || !size) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(source && dest && size);
 
     char* out = dest;
     const char* end = &source[SStrLen(source)];
@@ -304,9 +302,7 @@ int32_t BattlenetUI::QSortDisambiguateFriendListCB(const void* a, const void* b)
 // VERIFY: 98854ef8 auto
 // OFFSET: 0x00532850
 void BattlenetUI::SortFriendInviteList() {
-    if (!BattlenetUI::m_friendInvites) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(BattlenetUI::m_friendInvites);
 
     BSN::Array<Battlenet::Friends::FriendInvite, 100>& invites = BattlenetUI::m_friendInvites->m_data.m_list;
 
@@ -495,7 +491,7 @@ bool BattlenetUI_IsAvailable() {
 void BattlenetUI::Uninit() {
     BattlenetUI::s_initialized = false;
 
-    for (uint32_t i = 0; i < 26; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(BattlenetUI::s_eventCallbacks); i++) {
         BattlenetAPI::UnregisterEvent(BattlenetUI::s_eventCallbacks[i].m_handle);
         BattlenetUI::s_eventCallbacks[i].m_handle = 0;
     }
@@ -802,9 +798,7 @@ void BattlenetUI::FriendInviteListInitializedCB(void* param, int32_t argc, const
         return;
     }
 
-    if (!BattlenetUI::s_initialized || !BattlenetUI::m_friendInvites) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(BattlenetUI::s_initialized && BattlenetUI::m_friendInvites);
 
     BattlenetUI::m_friendInvites->m_data.m_list.m_count = 0;
     BattlenetUI::m_friendInvites->WalkAndGet(args[0].ToObject());
@@ -825,21 +819,15 @@ void BattlenetUI::FriendInviteAddedCB(void* param, int32_t argc, const GeneralFu
         return;
     }
 
-    if (!BattlenetUI::s_initialized || !BattlenetUI::m_friendInvites) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(BattlenetUI::s_initialized && BattlenetUI::m_friendInvites);
 
     uint32_t presenceId = static_cast<uint32_t>(args[0].ToUInt64());
 
-    if (!presenceId) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(presenceId);
 
     Battlenet::Friends::FriendInvite invite = BattlenetAPI::GetFriendInvite(presenceId);
 
-    if (!invite.m_presenceId) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(invite.m_presenceId);
 
     *BattlenetUI::m_friendInvites->m_data.m_list.New() = invite;
     BattlenetUI::SortFriendInviteList();
@@ -866,11 +854,11 @@ void BattlenetUI::FriendInviteRemovedCB(void* param, int32_t argc, const General
         return;
     }
 
-    uint32_t presenceId;
+    STORM_ASSERT_FATAL(BattlenetUI::s_initialized && BattlenetUI::m_friendInvites);
 
-    if (!BattlenetUI::s_initialized || !BattlenetUI::m_friendInvites || (presenceId = static_cast<uint32_t>(args[0].ToUInt64())) == 0) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    uint32_t presenceId = static_cast<uint32_t>(args[0].ToUInt64());
+
+    STORM_ASSERT_FATAL(presenceId);
 
     BSN::Array<Battlenet::Friends::FriendInvite, 100>& invites = BattlenetUI::m_friendInvites->m_data.m_list;
     int32_t index = 0;
@@ -896,9 +884,7 @@ void BattlenetUI::FriendInfoChangedCB(void* param, int32_t argc, const GeneralFu
         return;
     }
 
-    if (!BattlenetUI::s_initialized) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(BattlenetUI::s_initialized);
 
     BSN::BSNEncodedObject<Battlenet::Presence::FieldUpdate, Protocol> update(args[0].ToObject());
     const char* name = BattlenetUI::GetNameForPresenceIdHelper(update.m_data.m_id);
@@ -939,9 +925,7 @@ void BattlenetUI::NewPresenceCB(void* param, int32_t argc, const GeneralFunction
         return;
     }
 
-    if (!BattlenetUI::s_initialized) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(BattlenetUI::s_initialized);
 
     uint32_t presenceId = static_cast<uint32_t>(args[0].ToUInt64());
 
@@ -974,9 +958,7 @@ void BattlenetUI::ToonNameUpdateCB(void* param, int32_t argc, const GeneralFunct
         return;
     }
 
-    if (!BattlenetUI::s_initialized) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(BattlenetUI::s_initialized);
 
     BSN::BSNEncodedObject<Battlenet::Presence::FieldUpdate, Protocol> update(args[0].ToObject());
     bool friendship = BattlenetAPI::HasRIDFriendship(update.m_data.m_id);
@@ -998,9 +980,7 @@ void BattlenetUI::OnlineTimeChangedCB(void* param, int32_t argc, const GeneralFu
         return;
     }
 
-    if (!BattlenetUI::s_initialized) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(BattlenetUI::s_initialized);
 
     BSN::BSNEncodedObject<Battlenet::Presence::FieldUpdate, Protocol> update(args[0].ToObject());
 
@@ -1052,9 +1032,7 @@ void BattlenetUI::LastOnlineChangedCB(void* param, int32_t argc, const GeneralFu
         return;
     }
 
-    if (!BattlenetUI::s_initialized) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(BattlenetUI::s_initialized);
 
     BSN::BSNEncodedObject<Battlenet::Presence::FieldUpdate, Protocol> update(args[0].ToObject());
 
@@ -1072,9 +1050,7 @@ void BattlenetUI::CustomMessageChangedCB(void* param, int32_t argc, const Genera
         return;
     }
 
-    if (!BattlenetUI::s_initialized) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(BattlenetUI::s_initialized);
 
     BSN::BSNEncodedObject<Battlenet::Presence::FieldUpdate, Protocol> update(args[0].ToObject());
     uint32_t toonId = BattlenetAPI::GetPresenceIDForCurrentToon();
@@ -1220,9 +1196,7 @@ void BattlenetUI::ChatChannelJoinedCB(void* param, int32_t argc, const GeneralFu
     uint8_t channel = static_cast<uint8_t>(args[0].ToUInt64());
     CHAT_CHANNEL_TYPE type = static_cast<CHAT_CHANNEL_TYPE>(args[1].ToInt64());
 
-    if (channel >= BattlenetUI::MAX_CHAT_CHANNELS) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(channel < BattlenetUI::MAX_CHAT_CHANNELS);
 
     Battlenet::Chat::MemberList members = BattlenetAPI::GetChatMemberList(channel);
     uint32_t count = members.m_list.m_count;
@@ -1276,9 +1250,7 @@ void BattlenetUI::ChatChannelLeftCB(void* param, int32_t argc, const GeneralFunc
 
     uint8_t channel = static_cast<uint8_t>(args[0].ToUInt64());
 
-    if (channel >= BattlenetUI::MAX_CHAT_CHANNELS) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(channel < BattlenetUI::MAX_CHAT_CHANNELS);
 
     ChatConversation conversation;
     conversation.m_presenceID = BattlenetAPI::GetPresenceIDForCurrentAccount();
@@ -1299,9 +1271,7 @@ void BattlenetUI::ChatChannelClosedCB(void* param, int32_t argc, const GeneralFu
     uint8_t channel = static_cast<uint8_t>(args[0].ToUInt64());
     uint32_t presenceId = static_cast<uint32_t>(args[1].ToUInt64());
 
-    if (channel >= BattlenetUI::MAX_CHAT_CHANNELS) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(channel < BattlenetUI::MAX_CHAT_CHANNELS);
 
     ChatConversation conversation;
     conversation.m_index = channel;
@@ -1327,9 +1297,7 @@ void BattlenetUI::ChatChannelMessageReceivedCB(void* param, int32_t argc, const 
         message = "";
     }
 
-    if (channel >= BattlenetUI::MAX_CHAT_CHANNELS) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(channel < BattlenetUI::MAX_CHAT_CHANNELS);
 
     char text[1024];
     FilterChatLinks(message, text, 1021);
@@ -1353,9 +1321,7 @@ void BattlenetUI::ChatChannelMessageBlockedCB(void* param, int32_t argc, const G
     uint8_t channel = static_cast<uint8_t>(args[0].ToUInt64());
     uint32_t presenceId = static_cast<uint32_t>(args[1].ToUInt64());
 
-    if (channel >= BattlenetUI::MAX_CHAT_CHANNELS) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(channel < BattlenetUI::MAX_CHAT_CHANNELS);
 
     BattlenetUI::SendScriptEvent(SCRIPT_EVENT_BN_CHAT_CHANNEL_MESSAGE_BLOCKED, "%d%u", channel + 1, presenceId);
     DebugLog("BNUI: Chat Channel Message Blocked. channel %d, id %u", channel + 1, presenceId);
@@ -1371,9 +1337,7 @@ void BattlenetUI::ChatChannelMemberJoinedCB(void* param, int32_t argc, const Gen
     uint8_t channel = static_cast<uint8_t>(args[0].ToUInt64());
     uint32_t presenceId = static_cast<uint32_t>(args[1].ToUInt64());
 
-    if (channel >= BattlenetUI::MAX_CHAT_CHANNELS) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(channel < BattlenetUI::MAX_CHAT_CHANNELS);
 
     BattlenetUI::UpdateAutoComplete(presenceId, AUTOCOMPLETE_FLAG_INTERACTED_WITH | AUTOCOMPLETE_FLAG_ONLINE, 1, BattlenetUI::GetNameForPresenceIdHelper(presenceId));
 
@@ -1396,9 +1360,7 @@ void BattlenetUI::ChatChannelMemberLeftCB(void* param, int32_t argc, const Gener
     uint8_t channel = static_cast<uint8_t>(args[0].ToUInt64());
     uint32_t presenceId = static_cast<uint32_t>(args[1].ToUInt64());
 
-    if (channel >= BattlenetUI::MAX_CHAT_CHANNELS) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(channel < BattlenetUI::MAX_CHAT_CHANNELS);
 
     ChatConversation conversation;
     conversation.m_index = channel;
@@ -1419,9 +1381,7 @@ void BattlenetUI::ChatChannelMemberUpdatedCB(void* param, int32_t argc, const Ge
     uint8_t channel = static_cast<uint8_t>(args[0].ToUInt64());
     uint32_t presenceId = static_cast<uint32_t>(args[1].ToUInt64());
 
-    if (channel >= BattlenetUI::MAX_CHAT_CHANNELS) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(channel < BattlenetUI::MAX_CHAT_CHANNELS);
 
     BattlenetUI::SendScriptEvent(SCRIPT_EVENT_BN_CHAT_CHANNEL_MEMBER_UPDATED, "%d%u", channel + 1, presenceId);
     DebugLog("BNUI: Chat Channel Member Updated. channel %d, id %u", channel + 1, presenceId);
@@ -1471,9 +1431,7 @@ void BattlenetUI::FriendsOfFriendCB(void* param, int32_t argc, const GeneralFunc
         return;
     }
 
-    if (!BattlenetUI::s_friendsOfFriend) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(BattlenetUI::s_friendsOfFriend);
 
     uint16_t error = static_cast<uint16_t>(args[0].ToUInt64());
 
@@ -1573,9 +1531,7 @@ void BattlenetUI::PopulateAutoComplete() {
     for (uint32_t i = 0; i < count; i++) {
         uint32_t presenceId = BattlenetUI::m_friends[i].m_presenceID;
 
-        if (!presenceId) {
-            SErrDisplayAppFatalMessage("", "", 0);
-        }
+        STORM_ASSERT_FATAL(presenceId);
 
         const char* name = BattlenetUI::GetNameForPresenceIdHelper(presenceId);
         bool online = false;
@@ -1640,11 +1596,11 @@ void BattlenetUI::FriendAddedCB(void* param, int32_t argc, const GeneralFunction
         return;
     }
 
-    uint32_t presenceId;
+    STORM_ASSERT_FATAL(BattlenetUI::s_initialized);
 
-    if (!BattlenetUI::s_initialized || (presenceId = static_cast<uint32_t>(args[0].ToUInt64())) == 0) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    uint32_t presenceId = static_cast<uint32_t>(args[0].ToUInt64());
+
+    STORM_ASSERT_FATAL(presenceId);
 
     if (BattlenetAPI::IsRIDFriend(presenceId)) {
         BattlenetUI::AddToFriendList(presenceId);
@@ -1675,11 +1631,11 @@ void BattlenetUI::FriendRemovedCB(void* param, int32_t argc, const GeneralFuncti
         return;
     }
 
-    uint32_t presenceId;
+    STORM_ASSERT_FATAL(BattlenetUI::s_initialized);
 
-    if (!BattlenetUI::s_initialized || (presenceId = static_cast<uint32_t>(args[0].ToUInt64())) == 0) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    uint32_t presenceId = static_cast<uint32_t>(args[0].ToUInt64());
+
+    STORM_ASSERT_FATAL(presenceId);
 
     int32_t index = BattlenetUI::FindFriendIndex(presenceId);
 
@@ -1713,9 +1669,7 @@ void BattlenetUI::OnlinePresenceChangedCB(void* param, int32_t argc, const Gener
         return;
     }
 
-    if (!BattlenetUI::s_initialized) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(BattlenetUI::s_initialized);
 
     BSN::BSNEncodedObject<Battlenet::Presence::FieldUpdate, Protocol> update(args[0].ToObject());
     bool online = false;
@@ -1801,9 +1755,7 @@ void BattlenetUI::ChatChannelCreateCB(void* param, int32_t argc, const GeneralFu
 
     uint8_t channel = static_cast<uint8_t>(args[1].ToUInt64());
 
-    if (channel >= BattlenetUI::MAX_CHAT_CHANNELS) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(channel < BattlenetUI::MAX_CHAT_CHANNELS);
 
     BattlenetUI::SendScriptEvent(SCRIPT_EVENT_BN_CHAT_CHANNEL_CREATE_SUCCEEDED, "%d", channel + 1);
     DebugLog("BNUI: Chat Channel Create Succeeded. channel = %d", channel + 1);
@@ -1822,9 +1774,7 @@ void BattlenetUI::ChatChannelInviteCB(void* param, int32_t argc, const GeneralFu
     uint32_t presenceId = BattlenetAPI::GetPresenceIDForToon(&toon.m_data);
     uint8_t channel = static_cast<uint8_t>(args[2].ToUInt64());
 
-    if (channel >= BattlenetUI::MAX_CHAT_CHANNELS) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(channel < BattlenetUI::MAX_CHAT_CHANNELS);
 
     if (error) {
         BattlenetUI::DisplayError(error, presenceId);
@@ -1845,9 +1795,7 @@ void BattlenetUI::ChatChannelMessageUndeliverableCB(void* param, int32_t argc, c
 
     uint8_t channel = static_cast<uint8_t>(args[0].ToUInt64());
 
-    if (channel >= BattlenetUI::MAX_CHAT_CHANNELS) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(channel < BattlenetUI::MAX_CHAT_CHANNELS);
 
     BattlenetUI::DisplayError(static_cast<uint16_t>(args[1].ToUInt64()), 0);
     BattlenetUI::SendScriptEvent(SCRIPT_EVENT_BN_CHAT_CHANNEL_MESSAGE_UNDELIVERABLE, "%d", channel + 1);
@@ -1861,29 +1809,23 @@ void BattlenetUI::Init() {
         return;
     }
 
-    if (BattlenetUI::m_friendInvites) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(!BattlenetUI::m_friendInvites);
 
     BattlenetUI::m_friendInvites = new (__FILE__, __LINE__) BSN::BSNEncodedObject<Battlenet::Friends::FriendInviteContainer, Protocol>();
     BattlenetUI::s_friendsOfFriend = new (__FILE__, __LINE__) BSN::BSNEncodedObject<Battlenet::Friends::FriendsOfFriendList, Protocol>();
 
-    for (uint32_t i = 0; i < 26; i++) {
+    for (uint32_t i = 0; i < ARRSIZE(BattlenetUI::s_eventCallbacks); i++) {
         GeneralFunction::SimpleCallback* callback = new (__FILE__, __LINE__) GeneralFunction::SimpleCallback(BattlenetUI::s_eventCallbacks[i].m_func, nullptr);
         BattlenetUI::s_eventCallbacks[i].m_handle = BattlenetAPI::RegisterEvent(BattlenetUI::s_eventCallbacks[i].m_event, callback);
 
-        if (!BattlenetUI::s_eventCallbacks[i].m_handle) {
-            SErrDisplayAppFatalMessage("", "", 0);
-        }
+        STORM_ASSERT_FATAL(BattlenetUI::s_eventCallbacks[i].m_handle);
     }
 
     for (uint32_t i = 0; i < NUM_BN_PRESENCE_FIELDS; i++) {
         GeneralFunction::SimpleCallback* callback = new (__FILE__, __LINE__) GeneralFunction::SimpleCallback(BattlenetUI::s_presenceCallbacks[i].m_func, nullptr);
         BattlenetUI::s_presenceCallbacks[i].m_handle = BattlenetAPI::RegisterPresenceUpdateCallback(0, BattlenetUI::s_presenceCallbacks[i].m_field, callback);
 
-        if (!BattlenetUI::s_presenceCallbacks[i].m_handle) {
-            SErrDisplayAppFatalMessage("", "", 0);
-        }
+        STORM_ASSERT_FATAL(BattlenetUI::s_presenceCallbacks[i].m_handle);
     }
 
     BattlenetUI::s_createConversationCB = new (__FILE__, __LINE__) GeneralFunction::SimpleCallback(BattlenetUI::ChatChannelCreateCB, nullptr);
@@ -2695,9 +2637,7 @@ static int32_t Script_BNSetSelectedBlock(lua_State* L) {
 
     uint32_t presenceId = blockList.m_ridBlocks.m_data[index];
 
-    if (!presenceId) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(presenceId);
 
     BattlenetUI::s_selectedBlock = presenceId;
     return 0;
@@ -2838,9 +2778,7 @@ static int32_t Script_BNSetSelectedToonBlock(lua_State* L) {
 
     uint32_t presenceId = blockList.m_cidBlocks.m_data[index];
 
-    if (!presenceId) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(presenceId);
 
     BattlenetUI::s_selectedToonBlock = presenceId;
     return 0;
@@ -3071,9 +3009,7 @@ static int32_t Script_BNSetSelectedFriend(lua_State* L) {
 
     uint32_t presenceId = BattlenetUI::m_friends[static_cast<uint32_t>(index - 1)].m_presenceID;
 
-    if (!presenceId) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(presenceId);
 
     BattlenetUI::s_selectedFriend = presenceId;
     return 0;

@@ -397,8 +397,12 @@ void CGWorldFrame::OnLayerTrackTerrain(const HITTESTRESULT& result) {
 
 // VERIFY: 364a9bc8 auto
 // OFFSET: 0x004F6680
-void CGWorldFrame::GetCameraFacing(C3Vector* facing) {
-    *facing = CGWorldFrame::s_currentWorldFrame->m_camera->Forward();
+void CGWorldFrame::GetCameraFacing(C3Vector* position) {
+    STORM_ASSERT(position);
+    STORM_ASSERT(s_currentWorldFrame);
+    STORM_ASSERT(s_currentWorldFrame->m_camera);
+
+    *position = CGWorldFrame::s_currentWorldFrame->m_camera->Forward();
 }
 
 // VERIFY: 1f9c430b manual
@@ -1270,6 +1274,7 @@ CGWorldFrame::CGWorldFrame(CSimpleFrame* parent) : CSimpleFrame(parent) {
     memset(this->m_mouseDown, 0, sizeof(this->m_mouseDown));
 
     this->m_camera = new (__FILE__, __LINE__) CGCamera();
+    STORM_ASSERT(m_camera);
     s_listenerAtCharacterVar = CVar::Lookup("Sound_ListenerAtCharacter");
     this->unused_02C0 = 5;
 
@@ -1646,6 +1651,8 @@ void CGWorldFrame::UpdateDayNight(float deltaSec) {
 // VERIFY: 1381402d manual
 // OFFSET: 0x004F8D10
 void CGWorldFrame::UpdateObject(CGObject_C* object, uint32_t status) {
+    STORM_ASSERT(object);
+
     CM2Model* model = object->GetObjectModel();
 
     if (!model) {
@@ -1787,6 +1794,7 @@ void CGWorldFrame::OnWorldRender() {
     }
 
     CM2Scene* scene = World::s_m2Scene;
+    STORM_ASSERT(scene);
 
     if (!scene) {
         return;

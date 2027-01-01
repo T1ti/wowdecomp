@@ -131,11 +131,13 @@ int32_t CFormula::NextToken(char* token, int32_t* pos, int32_t* length) {
 
 // VERIFY: 364d741d auto
 // OFFSET: 0x00576C80
-int32_t CFormula::Expect(const char* expected, int32_t* pos) {
+int32_t CFormula::Expect(const char* string, int32_t* pos) {
+    STORM_ASSERT(string);
+
     char token[32];
     int32_t length;
 
-    if (!this->NextToken(token, pos, &length) || SStrCmpI(token, expected, STORM_MAX_STR)) {
+    if (!this->NextToken(token, pos, &length) || SStrCmpI(token, string, STORM_MAX_STR)) {
         this->m_status = STATUS_ERROR;
         return 0;
     }

@@ -787,6 +787,9 @@ int32_t CGTradeSkillInfo::GetSelectionIndex() {
 // VERIFY: 734704f2 manual
 // OFFSET: 0x005DA6B0
 int32_t QSortSubClasses(const void* a, const void* b) {
+    STORM_ASSERT(a);
+    STORM_ASSERT(b);
+
     const TradeSkillSubClassInfo* subClassA = *static_cast<TradeSkillSubClassInfo* const*>(a);
     const TradeSkillSubClassInfo* subClassB = *static_cast<TradeSkillSubClassInfo* const*>(b);
 
@@ -886,6 +889,9 @@ int32_t CGTradeSkillInfo::GetSkillMaxRank() {
 // VERIFY: adda32be manual
 // OFFSET: 0x005DAE60
 int32_t QSortSkills(const void* a, const void* b) {
+    STORM_ASSERT(a);
+    STORM_ASSERT(b);
+
     const TradeSkillInfo* infoA = *static_cast<TradeSkillInfo* const*>(a);
     const TradeSkillInfo* infoB = *static_cast<TradeSkillInfo* const*>(b);
 
@@ -1554,8 +1560,9 @@ static int32_t Script_IsTradeSkillLinked(lua_State* L) {
     if (CGTradeSkillInfo::m_linkData) {
         lua_pushnumber(L, 1.0);
         WOWGUID none = WOWGUID();
-        NameCache* name = g_nameDBCache.GetRecord(CGTradeSkillInfo::m_playerGuid.m_guid, none, nullptr, nullptr, false);
-        lua_pushstring(L, name ? name->m_name : nullptr);
+        NameCache* nc = g_nameDBCache.GetRecord(CGTradeSkillInfo::m_playerGuid.m_guid, none, nullptr, nullptr, false);
+        STORM_ASSERT(nc);
+        lua_pushstring(L, nc ? nc->m_name : nullptr);
     } else {
         lua_pushnil(L);
         lua_pushnil(L);
