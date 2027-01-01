@@ -232,22 +232,12 @@ static bool PickCursorTerrain(const C3Vector& viewOrigin, C3Vector& hit, bool th
     return chunk && s_view.IncludesTerrain(chunk->bbox2);
 }
 
-// The cameras' fields of view: the projection's vertical angle is 0.6 of it (CSimpleCamera::SetGxProjectionAndView).
-// WoWEdit's is 60 degrees, measured on its screenshots: 1.9.0 (Scholomance, 2004) and 4.0.0 (Telaar, 2010, on a wide
-// screen). The game's is 54 (CGCamera), which game view takes.
+// The camera's field of view: the projection's vertical angle is 0.6 of it (CSimpleCamera::SetGxProjectionAndView).
+// WoWEdit's is 60 degrees, measured on its screenshots: 1.9.0 (Scholomance, 2004), 4.0.0 (Telaar, 2010, on a wide
+// screen) and a recent showcase. Its game view does not change it; the game's own is 54 (CGCamera).
 static const float EDITOR_FOV = 60.0f * DEG_TO_RAD / 0.6f;
-static const float GAME_FOV = HALF_PI;
-static float s_fovBeforeGameView = EDITOR_FOV;
 
 void WowEditWorldSetGameView(bool on) {
-    if (on != s_view.m_gameView && s_view.m_camera) {
-        if (on) {
-            s_fovBeforeGameView = s_view.m_camera->m_fov;
-        }
-
-        s_view.m_camera->m_fov = on ? GAME_FOV : s_fovBeforeGameView;
-    }
-
     s_view.m_gameView = on;
 }
 
