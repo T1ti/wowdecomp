@@ -59,6 +59,7 @@
 #include "WoW/Source/WorldClient/MapRenderChunk.h"
 #include "WoW/Source/WorldClient/Types.h"
 #include "WoW/Source/WorldClient/World.h"
+#include "WoW/Source/WorldClient/WorldEditHooks.h"
 #include "WoW/Source/Ui/MinimapFrame.h"
 #include "WoW/Source/Ui/GameUI.h"
 #include <new>
@@ -1998,6 +1999,19 @@ void CMapObj::RenderGroup(int32_t groupIndex, C44Matrix& matrix, TSExplicitList<
     for (CWFrustum* frustum = frustumList->Head(); frustum; frustum = frustumList->Next(frustum)) {
         CWorldScene::FrustumSet(frustum);
         CWorldScene::FrustumXform(matrix);
+
+#ifdef WOWDECOMP_TOOL_FEATURES
+        // Editor: its own renderer in place of the client's, for the first frustum only as the debug renderers. Asked for
+        // here and not in PrepareUpdate: that runs in the world's update, before the editor's choice for the frame.
+        if (WORLDEDITRENDERMAPOBJGROUP renderMapObjGroup = WorldEditGetRenderMapObjGroup()) {
+            if (!index) {
+                renderMapObjGroup(group);
+            }
+
+            index++;
+            continue;
+        }
+#endif
 
         if (group->cvertexList) {
             (this->*CMapObj::s_renderGroupInterior)(group, index);

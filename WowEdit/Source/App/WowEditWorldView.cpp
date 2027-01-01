@@ -55,6 +55,7 @@
 #include "WowEdit/Source/App/WowEditChunkEdits.h"
 #include "WowEdit/Source/App/WowEditCamera.h"
 #include "WowEdit/Source/App/WowEditCameraTools.h"
+#include "WowEdit/Source/App/WowEditCollision.h"
 #include "WowEdit/Source/App/WowEditDoodads.h"
 #include "WowEdit/Source/App/WowEditPick.h"
 #include "WowEdit/Source/App/WowEditInput.h"
@@ -646,6 +647,8 @@ static void RenderWorld(float elapsedSec, bool overlays) {
     if (overlays) {
         CWorld::enables &= ~WowEditGetPathingHiddenEnables();
     }
+
+    WowEditPrepareMapObjCollision(overlays);
 
     // Without Animations the M2 scene's clock stands still (CWorldScene::Render advances it by this time only).
     CWorldScene::Render(camera->m_position, WowEditGetAnimations() ? elapsedSec : 0.0f);

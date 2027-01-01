@@ -21,6 +21,7 @@
 #include "WoW/Source/WorldClient/WorldEditHooks.h"
 #include "WowEdit/Source/App/WowEditOverlays.h"
 #include "WowEdit/Source/App/WowEditCameraTools.h"
+#include "WowEdit/Source/App/WowEditCollision.h"
 #include "WowEdit/Source/App/WowEditPathing.h"
 #include "WowEdit/Source/App/WowEditRenderDistance.h"
 #include "WowEdit/Source/App/WowEditStats.h"
@@ -313,9 +314,7 @@ static const WowEditViewToggle s_toggles[] = {
     { WOWEDITVIEW_PARTICULATES, "Particulates", "Underwater particulates", GetEnable<Enables::Enable_Particulates>, SetEnable<Enables::Enable_Particulates> },
     { WOWEDITVIEW_WIREFRAME, "Wireframe", "Terrain cells and their diagonals over the textured ground (woweditgrid 1)", GetWireframe, SetWireframe },
     { WOWEDITVIEW_NORMALS, "Normals", "View Terrain Normals (3.3.5 draws WMO normals)", GetEnable<Enables::Enable_ShowNormals>, SetEnable<Enables::Enable_ShowNormals> },
-#ifdef WOWDECOMP_DEBUG_FEATURES
-    { WOWEDITVIEW_COLLISION, "Collision", "Show / Hide WMO Invisible Collision (the showCollision display)", GetEnable<Enables::Enable_Collision>, SetEnable<Enables::Enable_Collision> },
-#endif
+    { WOWEDITVIEW_COLLISION, "Collision", "Show / Hide WMO Invisible Collision: the WMO groups drawn as all that collides in them, the invisible collision included", WowEditGetMapObjCollision, WowEditSetMapObjCollision },
     { WOWEDITVIEW_MARKERS, "Markers", "Sample editor markers (spawn points, paths)", GetMarkers, SetMarkers },
     { WOWEDITVIEW_SUN, "Sun", "Switch between real game lights and cheezy lights", GetSun, SetSun },
     { WOWEDITVIEW_DOODAD_WIREFRAME, "Doodads Wireframe", "Show all doodads in wireframe mode", GetDoodadWireframe, SetDoodadWireframe },

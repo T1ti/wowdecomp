@@ -80,7 +80,7 @@ BEGIN
             MENUITEM SEPARATOR
             MENUITEM "Wi&reframe",                  ID_VIEW_WIREFRAME
             MENUITEM "&Normals",                    ID_VIEW_NORMALS
-            MENUITEM "WMO &Collision",              ID_VIEW_COLLISION
+            MENUITEM "WMO Invisible &Collision",    ID_VIEW_COLLISION
             MENUITEM "Sample &Markers",             ID_VIEW_MARKERS
             MENUITEM SEPARATOR
             MENUITEM "&Sun (Game Lights)",          ID_VIEW_SUN

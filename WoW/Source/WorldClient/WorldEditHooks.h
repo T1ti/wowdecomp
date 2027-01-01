@@ -15,6 +15,7 @@ class CMapChunk;
 class CMapDoodadDef;
 class CMapObj;
 class CMapObjDef;
+class CMapObjGroup;
 class CMapRenderChunk;
 namespace DayNight {
 struct DNInfo;
@@ -166,6 +167,13 @@ bool WorldEditHidesDoodad(const CMapDoodadDef* doodadDef);
 // See-Through WMOs does.
 typedef bool (*WORLDEDITHIDEMAPOBJGROUP)(const CMapObjDef* mapObjDef, uint32_t groupNum);
 void WorldEditSetHideMapObjGroup(WORLDEDITHIDEMAPOBJGROUP hideMapObjGroup);
+
+// Draws the WMO groups in place of the client's renderers, for the editor's WMO collision view (WowEditCollision.h); the
+// group's world matrix is set. nullptr: the client's renderers.
+typedef void (*WORLDEDITRENDERMAPOBJGROUP)(CMapObjGroup* group);
+void WorldEditSetRenderMapObjGroup(WORLDEDITRENDERMAPOBJGROUP renderMapObjGroup);
+// From CMapObj::RenderGroup.
+WORLDEDITRENDERMAPOBJGROUP WorldEditGetRenderMapObjGroup();
 
 // The terrain's counts of the last frame against the limit, for the editor's frame stats; cleared by the editor.
 struct WorldEditTerrainStats {

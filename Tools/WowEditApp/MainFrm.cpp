@@ -98,6 +98,7 @@ static const WowEditToolButton s_displayButtons[] = {
     TOGGLE(ID_VIEW_FOG, 59),
     TOGGLE(ID_VIEW_DOODADS, 61),
     TOGGLE(ID_VIEW_WMOS, 62),
+    TOGGLE(ID_VIEW_COLLISION, 63),      // Of WoWEdit's later versions (2014 on).
     BUTTON(ID_PENDING_COMPASS, 64),
     TOGGLE(ID_VIEW_SHADOWS, 11),
     TOGGLE(ID_VIEW_SUN, 10),

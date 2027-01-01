@@ -209,6 +209,16 @@ bool WorldEditHidesDoodad(const CMapDoodadDef* doodadDef) {
     return s_hideDoodad && s_hideDoodad(doodadDef);
 }
 
+static WORLDEDITRENDERMAPOBJGROUP s_renderMapObjGroup;
+
+void WorldEditSetRenderMapObjGroup(WORLDEDITRENDERMAPOBJGROUP renderMapObjGroup) {
+    s_renderMapObjGroup = renderMapObjGroup;
+}
+
+WORLDEDITRENDERMAPOBJGROUP WorldEditGetRenderMapObjGroup() {
+    return s_renderMapObjGroup;
+}
+
 static WORLDEDITHIDEMAPOBJGROUP s_hideMapObjGroup;
 
 void WorldEditSetHideMapObjGroup(WORLDEDITHIDEMAPOBJGROUP hideMapObjGroup) {
