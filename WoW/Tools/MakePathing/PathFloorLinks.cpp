@@ -1,5 +1,6 @@
 #include "PathFloorLinks.h"
 #include <cmath>
+#include "Engine/Source/Tempest/cmath.h"
 #include "PathingRules.h"
 
 // A floor as its links see it. A wall stands on each of its edges, PATH_ROOM tall, under a liquid up to the surface;
@@ -101,7 +102,7 @@ bool CPathPortalCover::IsCovered(const C3Vector& middle, const CPathFloor* from,
     for (uint32_t i = 0; i < this->m_portals.m_count; i++) {
         const PORTAL& portal = this->m_portals.m_data[i];
 
-        if (!(fabsf(GetPlaneDistance(portal.plane, middle)) < LINK_COVER_DISTANCE) || (isSameState && !portal.target->IsSameState(*from))) {
+        if (CMath::fnotequalz_(GetPlaneDistance(portal.plane, middle), 0.0f, LINK_COVER_DISTANCE) || (isSameState && !portal.target->IsSameState(*from))) {
             continue;
         }
 
@@ -207,7 +208,7 @@ bool CPathFloorLinker::ClipPortal(const C4Plane& plane) {
     for (uint32_t i = 0; i < count; i++) {
         float distance = GetPlaneDistance(plane, wall[i]);
 
-        if (distance < CLIP_EPSILON && distance > -CLIP_EPSILON) {
+        if (CMath::fequalz_(distance, 0.0f, CLIP_EPSILON)) {
             distance = 0.0f;
         }
 
@@ -244,7 +245,7 @@ bool CPathFloorLinker::ClipPortalToRoom(const PATHLINKFLOOR& from) {
 }
 
 static bool IsOnPlane(const C4Plane& plane, const C3Vector& p) {
-    return fabsf(GetPlaneDistance(plane, p)) < LINK_COLLINEAR_DISTANCE;
+    return CMath::fequalz_(GetPlaneDistance(plane, p), 0.0f, LINK_COLLINEAR_DISTANCE);
 }
 
 // The opening between an edge and a collinear one of another floor: what of the wall on that one is between the planes

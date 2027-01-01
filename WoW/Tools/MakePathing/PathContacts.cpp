@@ -54,8 +54,8 @@ void PATHGROUNDBORDER::Set(const PATHGROUND& ground, const PATHGROUNDEDGES* cons
 
 // Keeps the part of a line where its ends' distances are not negative. False when no end is in front.
 static bool ClipLine(C3Vector (&line)[2], float first, float second) {
-    first = fabsf(first) < CLIP_EPSILON ? 0.0f : first;
-    second = fabsf(second) < CLIP_EPSILON ? 0.0f : second;
+    first = CMath::fequalz_(first, 0.0f, CLIP_EPSILON) ? 0.0f : first;
+    second = CMath::fequalz_(second, 0.0f, CLIP_EPSILON) ? 0.0f : second;
 
     if (first <= 0.0f && second <= 0.0f) {
         return false;

@@ -14,6 +14,7 @@
 #include "Engine/Source/Storm/H/stpl.h"
 #include "Engine/Source/Tempest/C3Vector.h"
 #include "Engine/Source/Tempest/C4Plane.h"
+#include "Engine/Source/Tempest/cmath.h"
 
 class CPathPolygon : public TSGrowableArray<C3Vector> {
     public:
@@ -99,7 +100,7 @@ float GetPolygonArea(const CPathPolygon& polygon);
 
 // Nearer than distance on every axis
 inline bool IsNearVertex(const C3Vector& a, const C3Vector& b, float distance) {
-    return fabsf(a.x - b.x) < distance && fabsf(a.y - b.y) < distance && fabsf(a.z - b.z) < distance;
+    return CMath::fequalz_(a.x, b.x, distance) && CMath::fequalz_(a.y, b.y, distance) && CMath::fequalz_(a.z, b.z, distance);
 }
 
 // The z of its unit normal, by all its corners
