@@ -76,6 +76,41 @@ static struct {
 static bool s_through; // no depth test
 // The layer the parts being built belong to.
 static int32_t s_buildLayer;
+
+// ---- The classic view (WowEditSetPathingClassic): WoWEdit 1.9.0's, as its screenshot shows it. The tiles are built for
+// one of the two views, and again when it changes.
+static bool s_classic = true;
+
+// What an element belongs to, which the Display bar's toggles switch in the classic view: its parts are by this instead
+// of by layer.
+enum PATHINGOWNER : int32_t {
+    PATHINGOWNER_M2,
+    PATHINGOWNER_WMO,
+    PATHINGOWNER_TERRAIN,
+    PATHINGOWNER_LIQUID,
+    NUM_PATHINGOWNERS,
+};
+
+// The Enables each owner is drawn with.
+static const uint32_t s_ownerEnables[] = {
+    Enables::Enable_Doodads,
+    Enables::Enable_MapObjs,
+    Enables::Enable_Chunks,
+    Enables::Enable_Water,
+};
+static_assert(sizeof(s_ownerEnables) / sizeof(s_ownerEnables[0]) == NUM_PATHINGOWNERS, "an owner without its switch");
+
+static int32_t s_buildOwner; // PATHINGOWNER, of the parts being built
+
+// Measured on the screenshot (16-bit color and JPEG: the thin lines' are approximate).
+static const CImVector CLASSIC_FLOOR(0x9C, 0x9C, 0x9C, 0xFF);
+static const CImVector CLASSIC_LIQUID(0x84, 0x2C, 0x2C, 0xFF); // floors under liquid
+static const CImVector CLASSIC_LINE(0xFF, 0xFF, 0xFF, 0xFF); // the floors' edges and the portals
+static const CImVector CLASSIC_STEP(0x28, 0x28, 0xD0, 0xFF); // the portals of a step up
+static const CImVector CLASSIC_POINT(0xD0, 0xC0, 0x78, 0xFF); // the links' points
+// The line standing on a link's point: half a portal's height on the screenshot.
+static const float CLASSIC_POINT_HEIGHT = 1.0f;
+
 static WowEditPathingInfo s_info;
 // Parts outside the view frustum are skipped (pathingCull 0 draws them all, to compare).
 static bool s_cull = true;
@@ -162,7 +197,7 @@ struct PathingPart {
     TSGrowableArray<uint16_t> indices; // triangleIndices triangle indices, then the line indices
     TSGrowableArray<uint16_t> lines; // while the part is built: the line indices, appended to indices at its end
     uint32_t triangleIndices = 0;
-    int32_t layer = 0; // WOWEDITPATHINGLAYER
+    int32_t layer = 0; // WOWEDITPATHINGLAYER; in the classic view the PATHINGOWNER
     bool finished = false;
     C3Vector boundsMin; // the vertices' box, relative to the tile's origin as they are (set when finished)
     C3Vector boundsMax;
@@ -330,8 +365,10 @@ static C3Vector ReadVertex(const Pm4Chunk<C3Vector>& chunk, uint32_t index, cons
     return C3Vector(HALF_WORLD_SIZE - v.x - origin.x, HALF_WORLD_SIZE - v.y - origin.y, v.z);
 }
 
-// A part of the layer being built (s_buildLayer) with room for count more vertices.
+// A part of the layer being built (s_buildLayer; in the classic view s_buildOwner) with room for count more vertices.
 static PathingPart* PartFor(PathingTile& tile, uint32_t count) {
+    const int32_t layer = s_classic ? s_buildOwner : s_buildLayer;
+
     for (uint32_t i = tile.parts.m_count; i-- > 0;) {
         PathingPart* part = tile.parts.m_data[i];
 
@@ -339,13 +376,13 @@ static PathingPart* PartFor(PathingTile& tile, uint32_t count) {
             break;
         }
 
-        if (part->layer == s_buildLayer && part->vertices.m_count + count <= PART_VERTICES) {
+        if (part->layer == layer && part->vertices.m_count + count <= PART_VERTICES) {
             return part;
         }
     }
 
     PathingPart* part = new PathingPart();
-    part->layer = s_buildLayer;
+    part->layer = layer;
     *tile.parts.New() = part;
     return part;
 }
@@ -435,6 +472,17 @@ static void AddLine(PathingTile& tile, const C3Vector& a, const C3Vector& b, CIm
     *TSNewElement(part->lines) = AddVertex(*part, b, color);
 }
 
+static void AddOutline(PathingTile& tile, const C3Vector* points, uint32_t count, CImVector color) {
+    for (uint32_t i = 0; i < count; i++) {
+        AddLine(tile, points[i], points[(i + 1) % count], color);
+    }
+}
+
+// The classic view's mark of a link's point.
+static void AddClassicPoint(PathingTile& tile, const C3Vector& p) {
+    AddLine(tile, p, C3Vector(p.x, p.y, p.z + CLASSIC_POINT_HEIGHT), CLASSIC_POINT);
+}
+
 static const uint32_t MAX_POLYGON = 64;
 
 // A polygon by its indices (MSVI into MSVT, MSPI into MSPV). False when it is none
@@ -520,7 +568,8 @@ static void ReadTerrain(PathingTile& tile, const Pm4File& file) {
 }
 
 // The terrain contacts (SMPathContact): points on the ground where it meets a floor polygon.
-// Drawn as a tick on the point and a line to the polygon's center (its MSCN point).
+// Drawn as a tick on the point and a line to the polygon's center (its MSCN point). The classic view marks the point as
+// a link's, which it is between the ground and the floor, with no line.
 static void AddContacts(PathingTile& tile, const Pm4File& file, const TSGrowableArray<uint8_t>& hidden) {
     for (uint32_t i = 0; i < file.mprl.count; i++) {
         const SMPathContact& contact = file.mprl[i];
@@ -532,17 +581,32 @@ static void AddContacts(PathingTile& tile, const Pm4File& file, const TSGrowable
         const C3Vector& p = contact.position;
         const C3Vector point(HALF_WORLD_SIZE - p.z - tile.origin.x, HALF_WORLD_SIZE - p.x - tile.origin.y, p.y);
         s_buildLayer = contact.edge < 0 ? WOWEDITPATHINGLAYER_CONTACT_INSIDE : WOWEDITPATHINGLAYER_CONTACT_EDGE;
-        AddLine(tile, point, C3Vector(point.x, point.y, point.z + CONTACT_TICK), LayerColor(s_buildLayer, LINE_ALPHA));
+        s_buildOwner = PATHINGOWNER_TERRAIN;
+
+        if (s_classic) {
+            AddClassicPoint(tile, point);
+        } else {
+            AddLine(tile, point, C3Vector(point.x, point.y, point.z + CONTACT_TICK), LayerColor(s_buildLayer, LINE_ALPHA));
+        }
+
         tile.layerCounts[s_buildLayer]++;
 
         if (contact.surface < file.msur.count && contact.surface < file.mscn.count) {
             s_buildLayer = WOWEDITPATHINGLAYER_CONTACT_LINES;
-            AddLine(tile, point, ReadVertex(file.mscn, contact.surface, tile.origin), LayerColor(s_buildLayer, LINE_ALPHA));
+
+            if (!s_classic) {
+                AddLine(tile, point, ReadVertex(file.mscn, contact.surface, tile.origin), LayerColor(s_buildLayer, LINE_ALPHA));
+            }
+
             tile.layerCounts[s_buildLayer]++;
         }
 
         tile.contacts++;
     }
+}
+
+static PATHINGOWNER SurfaceOwner(const SMPathSurface& surface) {
+    return surface.flags & PATHSURFACE_WMO ? PATHINGOWNER_WMO : PATHINGOWNER_M2;
 }
 
 static void BuildTile(PathingTile& tile, const Pm4File& file, uint32_t tileX, uint32_t tileY) {
@@ -606,12 +670,19 @@ static void BuildTile(PathingTile& tile, const Pm4File& file, uint32_t tileX, ui
         }
 
         s_buildLayer = FloorLayer(surface.flags);
-        AddPolygon(tile, points, surface.vertexCount, LayerColor(s_buildLayer, FILL_ALPHA), LayerColor(s_buildLayer, OUTLINE_ALPHA));
+        s_buildOwner = SurfaceOwner(surface);
+
+        if (s_classic) {
+            AddPolygon(tile, points, surface.vertexCount, surface.flags & PATHSURFACE_UNDER_LIQUID ? CLASSIC_LIQUID : CLASSIC_FLOOR, CLASSIC_LINE);
+        } else {
+            AddPolygon(tile, points, surface.vertexCount, LayerColor(s_buildLayer, FILL_ALPHA), LayerColor(s_buildLayer, OUTLINE_ALPHA));
+        }
+
         tile.layerCounts[s_buildLayer]++;
         tile.floors++;
     }
 
-    // The outlines of those linked to another tile, over their own
+    // The outlines of those linked to another tile, over their own. The classic view draws them like the others.
     for (uint32_t i = 0; i < surfaces; i++) {
         const SMPathSurface& surface = file.msur[i];
 
@@ -621,8 +692,8 @@ static void BuildTile(PathingTile& tile, const Pm4File& file, uint32_t tileX, ui
 
         s_buildLayer = surface.flags & PATHSURFACE_WMO ? WOWEDITPATHINGLAYER_WMO_BORDER : WOWEDITPATHINGLAYER_M2_BORDER;
 
-        for (uint32_t v = 0; v < surface.vertexCount; v++) {
-            AddLine(tile, points[v], points[(v + 1) % surface.vertexCount], LayerColor(s_buildLayer, LINE_ALPHA));
+        if (!s_classic) {
+            AddOutline(tile, points, surface.vertexCount, LayerColor(s_buildLayer, LINE_ALPHA));
         }
 
         tile.layerCounts[s_buildLayer]++;
@@ -631,24 +702,43 @@ static void BuildTile(PathingTile& tile, const Pm4File& file, uint32_t tileX, ui
 
     // The links: a portal (the MSPI window) as its outline and a plane, or the edge that is shared whole. Both directions
     // of a step have a portal at the same place, the step up (PATHLINK_STEP) and the step down: the steps up are drawn
-    // last, over the others.
-    for (uint32_t pass = 0; pass < 2; pass++) {
+    // last, over the others. The classic view draws the links in the file's order, the last one over the others: the
+    // screenshot has red and white portals in turn along one ledge, as that gives.
+    const uint32_t passes = s_classic ? 1 : 2;
+    TSGrowableArray<int32_t> pointOwner; // by connection: a PATHINGOWNER, -1 while no link drawn has it
+    pointOwner.SetCount(links);
+
+    for (uint32_t i = 0; i < links; i++) {
+        pointOwner.m_data[i] = -1;
+    }
+
+    for (uint32_t pass = 0; pass < passes; pass++) {
         for (uint32_t i = 0; i < links; i++) {
             const SMPathLink& link = file.mslk[i];
             const uint32_t from = owner.m_data[i];
 
-            if (((link.flags & PATHLINK_STEP) != 0) != (pass == 1) || from >= surfaces || hidden.m_data[from]) {
+            if ((!s_classic && ((link.flags & PATHLINK_STEP) != 0) != (pass == 1)) || from >= surfaces || hidden.m_data[from]) {
                 continue;
             }
 
             s_buildLayer = LinkLayer(link.flags);
+            s_buildOwner = SurfaceOwner(file.msur[from]);
+
+            if (link.connection < links && pointOwner.m_data[link.connection] < 0) {
+                pointOwner.m_data[link.connection] = s_buildOwner;
+            }
 
             if (link.firstPortalIndex != PATHLINK_NO_PORTAL) {
                 if (!ReadPolygon(file.mspv, file.mspi, link.firstPortalIndex, link.portalVertexCount, tile.origin, points)) {
                     continue;
                 }
 
-                AddPolygon(tile, points, link.portalVertexCount, LayerColor(s_buildLayer, PORTAL_FILL_ALPHA), LayerColor(s_buildLayer, LINE_ALPHA));
+                if (s_classic) {
+                    AddOutline(tile, points, link.portalVertexCount, link.flags & PATHLINK_STEP ? CLASSIC_STEP : CLASSIC_LINE);
+                } else {
+                    AddPolygon(tile, points, link.portalVertexCount, LayerColor(s_buildLayer, PORTAL_FILL_ALPHA), LayerColor(s_buildLayer, LINE_ALPHA));
+                }
+
                 tile.portals++;
             } else {
                 const SMPathSurface& surface = file.msur[from];
@@ -657,7 +747,10 @@ static void BuildTile(PathingTile& tile, const Pm4File& file, uint32_t tileX, ui
                     continue;
                 }
 
-                AddLine(tile, points[link.edge], points[(link.edge + 1) % surface.vertexCount], LayerColor(s_buildLayer, LINE_ALPHA));
+                // The classic view has nothing more than the two floors' edges there.
+                if (!s_classic) {
+                    AddLine(tile, points[link.edge], points[(link.edge + 1) % surface.vertexCount], LayerColor(s_buildLayer, LINE_ALPHA));
+                }
             }
 
             tile.layerCounts[s_buildLayer]++;
@@ -674,7 +767,14 @@ static void BuildTile(PathingTile& tile, const Pm4File& file, uint32_t tileX, ui
         }
 
         s_buildLayer = i < surfaces ? WOWEDITPATHINGLAYER_GRAPH_FLOORS : WOWEDITPATHINGLAYER_GRAPH_CONNECTIONS;
-        AddCross(tile, ReadVertex(file.mscn, i, tile.origin), LayerColor(s_buildLayer, LINE_ALPHA));
+
+        if (!s_classic) {
+            AddCross(tile, ReadVertex(file.mscn, i, tile.origin), LayerColor(s_buildLayer, LINE_ALPHA));
+        } else if (i >= surfaces && i - surfaces < links && pointOwner.m_data[i - surfaces] >= 0) {
+            s_buildOwner = pointOwner.m_data[i - surfaces];
+            AddClassicPoint(tile, ReadVertex(file.mscn, i, tile.origin));
+        }
+
         tile.layerCounts[s_buildLayer]++;
     }
 
@@ -685,7 +785,10 @@ static void BuildTile(PathingTile& tile, const Pm4File& file, uint32_t tileX, ui
         const uint32_t connection = surfaces + file.mslk[i].connection;
 
         if (from < surfaces && from < graphPoints && connection < graphPoints && !hidden.m_data[from]) {
-            AddLine(tile, ReadVertex(file.mscn, from, tile.origin), ReadVertex(file.mscn, connection, tile.origin), LayerColor(s_buildLayer, GRAPH_ALPHA));
+            if (!s_classic) {
+                AddLine(tile, ReadVertex(file.mscn, from, tile.origin), ReadVertex(file.mscn, connection, tile.origin), LayerColor(s_buildLayer, GRAPH_ALPHA));
+            }
+
             tile.layerCounts[s_buildLayer]++;
         }
     }
@@ -739,7 +842,8 @@ static float GroundHeight(const CMapChunk* chunk, int32_t cellX, int32_t cellY) 
 }
 
 // A leaf: on the ground in squares of up to 2 cells (an ADT cell's triangles have their corners on that grid), or flat
-// on its liquid; an outline around it.
+// on its liquid; an outline around it. The screenshot of the classic view has no terrain: here it is drawn as the floors,
+// gray where it can be walked on and blue where it is liquid, and what cannot be walked on is left out, as a WMO's walls.
 static void AddLeaf(PathingTile& tile, const CMapChunk* chunk, const TerrainLeaf& leaf) {
     const int32_t chunkX = leaf.x / PATHCELLS_PER_CHUNK_AXIS * PATHCELLS_PER_CHUNK_AXIS;
     const int32_t chunkY = leaf.y / PATHCELLS_PER_CHUNK_AXIS * PATHCELLS_PER_CHUNK_AXIS;
@@ -747,9 +851,15 @@ static void AddLeaf(PathingTile& tile, const CMapChunk* chunk, const TerrainLeaf
     const int32_t squares = leaf.size / step;
     const int32_t side = squares + 1;
     const bool liquid = (leaf.type & PATHCELL_FLAG_LIQUID) != 0;
+
+    if (s_classic && !liquid && leaf.type != PATHCELL_WALKABLE) {
+        return;
+    }
+
     s_buildLayer = TerrainLayer(leaf.type);
-    const CImVector fill = LayerColor(s_buildLayer, TERRAIN_FILL_ALPHA);
-    const CImVector outline = LayerColor(s_buildLayer, TERRAIN_OUTLINE_ALPHA);
+    s_buildOwner = liquid ? PATHINGOWNER_LIQUID : PATHINGOWNER_TERRAIN;
+    const CImVector fill = s_classic ? (liquid ? CLASSIC_LIQUID : CLASSIC_FLOOR) : LayerColor(s_buildLayer, TERRAIN_FILL_ALPHA);
+    const CImVector outline = s_classic ? CLASSIC_LINE : LayerColor(s_buildLayer, TERRAIN_OUTLINE_ALPHA);
     PathingPart* part = PartFor(tile, static_cast<uint32_t>(side * side + 4 * squares));
     const uint16_t first = static_cast<uint16_t>(part->vertices.m_count);
 
@@ -982,28 +1092,38 @@ static uint32_t s_drawCalls;
 static uint32_t s_trianglesDrawn;
 static uint32_t s_linesDrawn;
 
-static void DrawPart(PathingPart& part, const C3Vector& offset) {
-    if (!part.finished || !part.vertices.m_count || !part.indices.m_count || !s_layers[part.layer].on) {
+// What of the parts is drawn: the classic view's floors hide what is behind them, so all of them come before the lines.
+enum PATHINGPASS : int32_t {
+    PATHINGPASS_ALL,
+    PATHINGPASS_FILLS,
+    PATHINGPASS_LINES,
+};
+
+static bool IsPartOn(const PathingPart& part) {
+    return s_classic ? (CWorld::enables & s_ownerEnables[part.layer]) != 0 : s_layers[part.layer].on;
+}
+
+static void DrawPart(PathingPart& part, const C3Vector& offset, PATHINGPASS pass) {
+    if (!part.finished || !part.vertices.m_count || !part.indices.m_count || !IsPartOn(part)) {
         return;
     }
 
-    s_partsInView++;
+    s_partsInView += pass != PATHINGPASS_LINES;
 
     if (s_cull && OutsideFrustum(part.boundsMin, part.boundsMax, offset)) {
         return;
     }
 
     // What has only lines is shown with its layer.
-    const auto& group = s_groups[s_layers[part.layer].group];
-    const bool triangles = part.triangleIndices && group.fill;
-    const bool lines = !part.triangleIndices || group.outlines;
+    const bool triangles = part.triangleIndices && (s_classic ? pass == PATHINGPASS_FILLS : s_groups[s_layers[part.layer].group].fill);
+    const bool lines = s_classic ? pass == PATHINGPASS_LINES : !part.triangleIndices || s_groups[s_layers[part.layer].group].outlines;
 
     if (!triangles && !lines) {
         return;
     }
 
     UploadPart(part);
-    s_partsDrawn++;
+    s_partsDrawn += pass != PATHINGPASS_LINES;
 
     if (!s_buffers.Exists(part.vertexHandle) || !s_buffers.Exists(part.indexHandle)) {
         return;
@@ -1054,6 +1174,26 @@ void WowEditSetPathing(bool show) {
 
 bool WowEditGetPathing() {
     return s_pathing;
+}
+
+void WowEditSetPathingClassic(bool on) {
+    if (on != s_classic) {
+        s_classic = on;
+        ReleaseTiles(); // built for the other view
+    }
+}
+
+bool WowEditGetPathingClassic() {
+    return s_classic;
+}
+
+uint32_t WowEditGetPathingHiddenEnables() {
+    if (!s_pathing || !s_classic) {
+        return 0;
+    }
+
+    return Enables::Enable_Doodads | Enables::Enable_MapObjs | Enables::Enable_Chunks | Enables::Enable_DetailDoodads | Enables::Enable_LowDetail |
+           Enables::Enable_Water;
 }
 
 void WowEditSetPathingLayer(int32_t layer, bool on) {
@@ -1155,6 +1295,13 @@ static int32_t CommandPathingCull(const char* command, const char* arguments) {
     return 1;
 }
 
+// pathingClassic [0|1]: the classic view, or the one with a color for each layer; without a value it flips.
+static int32_t CommandPathingClassic(const char* command, const char* arguments) {
+    WowEditSetPathingClassic(arguments && *arguments ? atoi(arguments) != 0 : !s_classic);
+    ConsolePrintf("pathingClassic %d", s_classic ? 1 : 0);
+    return 1;
+}
+
 void WowEditPathingInitialize() {
     static bool registered;
 
@@ -1163,6 +1310,31 @@ void WowEditPathingInitialize() {
         ConsoleCommandRegister("pathingState", CommandPathingState, CATEGORY_DEBUG, "WowEdit: pathingState [n]: destructible state drawn (-1 all)");
         ConsoleCommandRegister("pathingGraph", CommandPathingGraph, CATEGORY_DEBUG, "WowEdit: pathingGraph [0|1]: the MSCN path graph");
         ConsoleCommandRegister("pathingCull", CommandPathingCull, CATEGORY_DEBUG, "WowEdit: pathingCull [0|1]: skip the parts out of view");
+        ConsoleCommandRegister("pathingClassic", CommandPathingClassic, CATEGORY_DEBUG, "WowEdit: pathingClassic [0|1]: WoWEdit 1.9.0's look");
+    }
+}
+
+// The tiles in view, each at its place. The states are the caller's.
+static void DrawTiles(const TSGrowableArray<PathingTile*>& tiles, const C3Vector& viewOrigin, PATHINGPASS pass) {
+    for (uint32_t t = 0; t < tiles.m_count; t++) {
+        PathingTile* tile = tiles.m_data[t];
+        const C3Vector offset(tile->origin.x - viewOrigin.x, tile->origin.y - viewOrigin.y, -viewOrigin.z);
+
+        // The tile's box first, then each part's.
+        if (s_cull && OutsideFrustum(tile->boundsMin, tile->boundsMax, offset)) {
+            s_partsInView += pass != PATHINGPASS_LINES ? tile->parts.m_count : 0;
+            continue;
+        }
+
+        C44Matrix world;
+        world.Translate(offset);
+        GxXformPush(GxXform_World, world);
+
+        for (uint32_t i = 0; i < tile->parts.m_count; i++) {
+            DrawPart(*tile->parts.m_data[i], offset, pass);
+        }
+
+        GxXformPop(GxXform_World);
     }
 }
 
@@ -1194,9 +1366,10 @@ void WowEditDrawPathing(const C3Vector& camera, const C3Vector& viewOrigin) {
     uint32_t floors = 0;
     uint32_t portals = 0;
     uint32_t leaves = 0;
+    TSGrowableArray<PathingTile*> drawn;
 
     GxRsPush();
-    GxRsSet(GxRs_DepthTest, s_through ? 0 : 1);
+    GxRsSet(GxRs_DepthTest, s_through && !s_classic ? 0 : 1);
     GxRsSet(GxRs_DepthFunc, static_cast<int32_t>(GxCmp_LEqual));
     GxRsSet(GxRs_DepthWrite, 0);
     GxRsSet(GxRs_PolygonOffset, PATHING_DEPTH_BIAS);
@@ -1254,29 +1427,24 @@ void WowEditDrawPathing(const C3Vector& camera, const C3Vector& viewOrigin) {
                 portals += tile->portals;
                 leaves += tile->terrainLeaves;
 
-                // The tile's box first, then each part's.
-                const C3Vector offset(tile->origin.x - viewOrigin.x, tile->origin.y - viewOrigin.y, -viewOrigin.z);
-
-                if (!tile->hasBounds) {
-                    continue;
+                if (tile->hasBounds) {
+                    *TSNewElement(drawn) = tile;
                 }
-
-                if (s_cull && OutsideFrustum(tile->boundsMin, tile->boundsMax, offset)) {
-                    s_partsInView += tile->parts.m_count;
-                    continue;
-                }
-
-                C44Matrix world;
-                world.Translate(offset);
-                GxXformPush(GxXform_World, world);
-
-                for (uint32_t i = 0; i < tile->parts.m_count; i++) {
-                    DrawPart(*tile->parts.m_data[i], offset);
-                }
-
-                GxXformPop(GxXform_World);
             }
         }
+    }
+
+    if (s_classic) {
+        // No depth bias: a floor hides part of its own edge where the edge is on its far side, which makes the dotted
+        // lines of the screenshot.
+        GxRsSet(GxRs_PolygonOffset, 0.0f);
+        GxRsSet(GxRs_BlendingMode, static_cast<int32_t>(GxBlend_Opaque));
+        GxRsSet(GxRs_DepthWrite, 1);
+        DrawTiles(drawn, viewOrigin, PATHINGPASS_FILLS);
+        GxRsSet(GxRs_DepthWrite, 0);
+        DrawTiles(drawn, viewOrigin, PATHINGPASS_LINES);
+    } else {
+        DrawTiles(drawn, viewOrigin, PATHINGPASS_ALL);
     }
 
     GxRsPop();
@@ -1321,6 +1489,8 @@ void WowEditDrawPathing(const C3Vector& camera, const C3Vector& viewOrigin) {
             TilePath(static_cast<uint32_t>(cameraX), static_cast<uint32_t>(cameraY), path);
             snprintf(status[0], sizeof(status[0]), "Pathing: no file for this tile (project folder or MPQs), %u tiles in view", tiles);
             snprintf(status[1], sizeof(status[1]), "%s", path);
+        } else if (here && here->found && s_classic) {
+            return; // the picture alone, as WoWEdit's
         } else if (here && here->found) {
             snprintf(status[0], sizeof(status[0]), "Pathing tile %d_%d: %u floors (%u to a neighbor), %u portals, %u terrain cells (%u chunks waiting), %u contacts",
                 cameraX, cameraY, here->floors, here->links, here->portals, here->terrainLeaves, here->chunksPending, here->contacts);

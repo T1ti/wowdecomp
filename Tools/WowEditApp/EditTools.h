@@ -194,7 +194,8 @@ class CFlightBoundsTool : public CEditTool {
 
 // The Pathing Tool (World > Pathing Tool, the main toolbar's map button, right of the flight paths): up while its
 // window is out (PathingDlg.h). It turns the Pathing view on while it is up and leaves it as it found it when put down.
-// Not exclusive: it takes no clicks, so it stays up with the other tools. PM4 generation will be its own work.
+// The view has a color for each layer while it is up, or the classic look of the Display bar's button with its checkbox.
+// Not exclusive: it takes no clicks, so it stays up with the other tools.
 class CPathingTool : public CEditTool {
     public:
     using CEditTool::CEditTool;
@@ -214,6 +215,7 @@ class CPathingTool : public CEditTool {
     private:
     bool m_up = false;
     bool m_viewWasOn = false;
+    bool m_classic = false; // the window's Classic view, kept while the tool is down
 };
 
 // The Doodads tool (Spawning > Doodads, the tools bar's crate, which was the TEST doodad preview's): up while its

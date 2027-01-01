@@ -6,7 +6,7 @@
 // (WowEdit/Source/App/WowEditPathing.h), a checkbox each on the color the layer is drawn in, by group: the M2 and WMO
 // floors, the links, the path graph, the terrain cells and the ground contacts. Each group has a checkbox for all of its
 // layers and, where there are polygons, for their fills and outlines. It also picks the destructible building state
-// drawn, and shows what the tile under the camera holds (WowEditGetPathingInfo, about twice a second). Its Generate PM4 button makes the map's files (PathingGenerateDlg.h).
+// drawn, switches to the classic view (WoWEdit 1.9.0's look, which has no layers to switch), and shows what the tile under the camera holds (WowEditGetPathingInfo, about twice a second). Its Generate PM4 button makes the map's files (PathingGenerateDlg.h).
 // Closing the window puts the tool down. WoWEdit's own window for pathing is not known.
 
 #include "StdAfx.h"

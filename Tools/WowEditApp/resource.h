@@ -230,6 +230,7 @@
 #define IDC_PATHING_OUTLINES_TERRAIN            1664
 #define IDC_PATHING_THROUGH                     1670
 #define IDC_PATHING_CULL                        1671
+#define IDC_PATHING_CLASSIC                     1672
 // The Pathing Tool's Generate PM4 (PathingGenerateDlg.h)
 #define IDD_PATHING_GENERATE            148
 #define IDC_GENERATE_FOLDER             1570

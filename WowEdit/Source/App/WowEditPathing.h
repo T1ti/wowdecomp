@@ -28,8 +28,13 @@
 // 4x4 chunks at a time as the client loads the ADT's chunks, and both kept in static vertex buffers, each with its box:
 // the boxes outside the view frustum are not drawn. Turning the view on reads the files again.
 //
-// How Blizzard's editor drew it is not known; the 1.9.0 WoWEdit screenshot shows a WMO's pathing as outlined
-// polygons, with white, dashed and red edges.
+// The classic view (WowEditSetPathingClassic) is Blizzard's, after the only known picture of it (WoWEdit "Data 1.9.0",
+// Scholomance): the pathing takes the place of the WMOs, M2s and terrain, which are not drawn, and the Display bar's
+// toggles for them (WMOs, Doodads, Terrain, Water) switch their pathing instead. Opaque floors, light gray or dark blue
+// under liquid, with white edges; the portals white, or red for a step up; a cyan line standing on each link's point. Its
+// dotted lines are no pattern: the lines have no depth bias, and the floor hides part of them. The picture has no
+// terrain and no M2s, so how those look is inferred from the WMOs. It is what the Display bar's button shows; the
+// view with a color for each layer is the Pathing Tool's (CPathingTool).
 
 #ifdef WOWDECOMP_TOOL_FEATURES
 
@@ -40,6 +45,13 @@ class C3Vector;
 
 void WowEditSetPathing(bool show);
 bool WowEditGetPathing();
+
+// WoWEdit 1.9.0's look (on by default), or a color for each layer. The layers, fills, outlines and
+// WowEditSetPathingThrough are the second's alone. Rebuilds the tiles.
+void WowEditSetPathingClassic(bool on);
+bool WowEditGetPathingClassic();
+// The CWorld::enables the world is drawn without, as the classic view takes their place; 0 when it is not shown.
+uint32_t WowEditGetPathingHiddenEnables();
 
 // What the view's layers are of
 enum WOWEDITPATHINGGROUP : int32_t {
@@ -140,7 +152,7 @@ struct WowEditPathingInfo {
 const WowEditPathingInfo& WowEditGetPathingInfo();
 // Registers the console commands: pathingState [n] (the destructible building state drawn, 0 intact by default, -1 all),
 // pathingGraph [0|1] (the MSCN path graph's layers) and pathingCull
-// [0|1] (WowEditSetPathingCull).
+// [0|1] (WowEditSetPathingCull), pathingClassic [0|1] (WowEditSetPathingClassic).
 void WowEditPathingInitialize();
 
 // From the world view each frame, after the scene and before GxuDebugDrawRender: draws the pathing of the tiles

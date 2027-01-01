@@ -65,7 +65,7 @@ static int GetGroupCheck(WOWEDITPATHINGGROUP group) {
 
 BEGIN_MESSAGE_MAP(CPathingDlg, CDialog)
     ON_WM_CTLCOLOR()
-    ON_CONTROL_RANGE(BN_CLICKED, IDC_PATHING_M2, IDC_PATHING_CULL, &CPathingDlg::OnCheckClicked)
+    ON_CONTROL_RANGE(BN_CLICKED, IDC_PATHING_M2, IDC_PATHING_CLASSIC, &CPathingDlg::OnCheckClicked)
     ON_CBN_SELCHANGE(IDC_PATHING_STATE, &CPathingDlg::OnStateChanged)
     ON_BN_CLICKED(IDC_PATHING_GENERATE, &CPathingDlg::OnGenerate)
 END_MESSAGE_MAP()
@@ -146,6 +146,18 @@ void CPathingDlg::UpdateControls() {
     SetCheck(this, IDC_PATHING_THROUGH, WowEditGetPathingThrough() ? BST_CHECKED : BST_UNCHECKED);
     SetCheck(this, IDC_PATHING_CULL, WowEditGetPathingCull() ? BST_CHECKED : BST_UNCHECKED);
 
+    // The classic view does not use the layers' checkboxes.
+    const bool classic = WowEditGetPathingClassic();
+    SetCheck(this, IDC_PATHING_CLASSIC, classic ? BST_CHECKED : BST_UNCHECKED);
+
+    for (int id = IDC_PATHING_M2; id <= IDC_PATHING_THROUGH; id++) {
+        CWnd* control = this->GetDlgItem(id);
+
+        if (control && (control->IsWindowEnabled() != FALSE) == classic) {
+            control->EnableWindow(!classic);
+        }
+    }
+
     CComboBox* states = static_cast<CComboBox*>(this->GetDlgItem(IDC_PATHING_STATE));
 
     if (!states->GetDroppedState()) {
@@ -186,6 +198,8 @@ void CPathingDlg::OnCheckClicked(UINT id) {
             WowEditSetPathingThrough(on);
         } else if (id == IDC_PATHING_CULL) {
             WowEditSetPathingCull(on);
+        } else if (id == IDC_PATHING_CLASSIC) {
+            WowEditSetPathingClassic(on);
         } else if (id >= IDC_PATHING_OUTLINES_M2) {
             WowEditSetPathingOutlines(static_cast<WOWEDITPATHINGGROUP>(id - IDC_PATHING_OUTLINES_M2), on);
         } else if (id >= IDC_PATHING_FILL_M2) {

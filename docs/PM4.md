@@ -1471,6 +1471,10 @@ under the same words in [the history](../Tools/PM4Research/notes/wmo-floor-histo
   the ADT (walkable pale green, steep red, liquid blue, liquid with an object darker blue, covered amber, liquid under an
   object cyan), and ground contacts (orange for interior points). Files are read from the project folder or the MPQs as
   `World\Maps\<map>\<map>_<xx>_<yy>.pm4` (two digits), then with the ADT naming.
+  This toggle and its toolbar button show the **classic view**, as the one known picture of Blizzard's (WoWEdit "Data
+  1.9.0", Scholomance): opaque gray floors with white edges, dark blue under liquid, white portals, red for a step up, a
+  cyan line on each link's point, in place of the WMOs, M2s and terrain, whose toggles then switch their pathing. Terrain,
+  ground contacts and M2s are not in the picture; their look is inferred. The colors above are the Pathing Tool's.
 - **World > Pathing Tool** (main toolbar, right of the flight paths; `Tools/WowEditApp/PathingDlg.h`): layers on or off
   (M2 floors, WMO floors, floors under WMO liquid, portals, path graph, ground contacts, terrain cells by kind), fills
   and outlines, portal style, the destructible state, the tile under the camera with its counts and MSHD values, and the

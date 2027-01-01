@@ -395,7 +395,8 @@ bool CPathingTool::IsUp() {
     return this->m_up;
 }
 
-// Up: the Pathing view on; down: back to what it was.
+// Up: the Pathing view on, with a color for each layer unless the window's Classic view is checked; down: back to what it
+// was, and to the classic view, the Display bar's.
 void CPathingTool::SetUp(bool up) {
     if (up == this->m_up) {
         return;
@@ -405,12 +406,18 @@ void CPathingTool::SetUp(bool up) {
 
     if (up) {
         this->m_viewWasOn = WowEditGetPathing();
+        WowEditSetPathingClassic(this->m_classic);
 
         if (!this->m_viewWasOn) {
             WowEditSetPathing(true);
         }
-    } else if (!this->m_viewWasOn) {
-        WowEditSetPathing(false);
+    } else {
+        this->m_classic = WowEditGetPathingClassic();
+        WowEditSetPathingClassic(true);
+
+        if (!this->m_viewWasOn) {
+            WowEditSetPathing(false);
+        }
     }
 }
 

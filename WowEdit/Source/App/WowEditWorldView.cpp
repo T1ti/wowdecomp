@@ -634,6 +634,14 @@ static void RenderWorld(float elapsedSec, bool overlays) {
     CM2Model::SetDebugWorldCollision((CWorld::enables & Enables::Enable_Collision) != 0, (CWorld::enables & Enables::Enable_AABoxes) != 0);
 #endif
 
+    // The classic Pathing view takes the place of the world's own objects and terrain. Their toggles stay as they are, for
+    // the pathing.
+    const auto enablesBefore = CWorld::enables;
+
+    if (overlays) {
+        CWorld::enables &= ~WowEditGetPathingHiddenEnables();
+    }
+
     // Without Animations the M2 scene's clock stands still (CWorldScene::Render advances it by this time only).
     CWorldScene::Render(camera->m_position, WowEditGetAnimations() ? elapsedSec : 0.0f);
 
@@ -674,6 +682,8 @@ static void RenderWorld(float elapsedSec, bool overlays) {
         WorldDebugRenderLate();
 #endif
 
+        CWorld::enables = enablesBefore;
+
         if (overlays && s_map.GetMap()) {
             WowEditDrawPathing(camera->m_position, CWorldScene::s_activeWorldView);
         }
@@ -683,6 +693,8 @@ static void RenderWorld(float elapsedSec, bool overlays) {
             GxuDebugDrawRender(CWorldScene::s_activeWorldView);
         }
     }
+
+    CWorld::enables = enablesBefore;
 
     if (CWorld::enables & Enables::Enable_Wireframe) {
         GxMasterEnableSet(GxMasterEnable_PolygonFill, Gx_Enable);
