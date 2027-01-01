@@ -269,7 +269,7 @@ void CMap::PurgeMaps() {
         link = next;
     }
 
-    for (uint32_t i = 0; i < 4096; i++) {
+    for (uint32_t i = 0; i < MAP_AREA_COUNT; i++) {
         if (CMap::areaMedArray[i]) {
             CMap::FreeAreaMed(CMap::areaMedArray[i]);
             CMap::areaMedArray[i] = nullptr;

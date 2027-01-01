@@ -278,8 +278,8 @@ void CMapRenderChunk::SetVertexShader(CMapRenderChunk* renderChunk, int32_t nTex
 // VERIFY: 8aa8ada7 manual
 // OFFSET: 0x007D02C0
 void CMapRenderChunk::RenderPrepBufs(CGxBuf* vertexBuf, CGxBuf* indexBuf) {
-    int32_t vertexReady = vertexBuf->m_hasData && vertexBuf->m_valid;
-    int32_t indexReady = indexBuf->m_hasData && indexBuf->m_valid;
+    int32_t vertexReady = GxBufValid(vertexBuf);
+    int32_t indexReady = GxBufValid(indexBuf);
 
     if (!vertexReady) {
         C3Vector offset;
@@ -473,9 +473,7 @@ void CMapRenderChunk::RenderMultiPassAdditive(CMapRenderChunk* renderChunk) {
         if (layer->flags & SMLayer::LAYER_FLAGS::ANIMATED) {
             C3Vector move(World::texVect[layer->flags & SMLayer::LAYER_FLAGS::ANIMATION_DIRECTION_MASK]);
             float moveScale = 1.0f / CMapChunk::s_geoToTex / s_texAnimRate[(layer->flags >> SMLayer::LAYER_BITS::ANIMATION_SPEED_SHIFT) & SMLayer::LAYER_FLAGS::ANIMATION_SPEED_INDEX_MASK];
-            move.x *= moveScale;
-            move.y *= moveScale;
-            move.z *= moveScale;
+            move *= moveScale;
             GxXformTranslate(GxXform_Tex0, move);
         }
 
@@ -488,7 +486,7 @@ void CMapRenderChunk::RenderMultiPassAdditive(CMapRenderChunk* renderChunk) {
             black.g = 0;
             black.r = 0;
             black.a = 0;
-            GxRsSet(GxRs_FogColor, *reinterpret_cast<int32_t*>(&black));
+            GxRsSet(GxRs_FogColor, black);
         }
 
         if (layer->blendTexture) {
@@ -513,7 +511,7 @@ void CMapRenderChunk::RenderMultiPassAdditive(CMapRenderChunk* renderChunk) {
         }
     }
 
-    GxRsSet(GxRs_FogColor, *reinterpret_cast<int32_t*>(&CMapRenderChunk::s_fogColor));
+    GxRsSet(GxRs_FogColor, CMapRenderChunk::s_fogColor);
     GxRsSet(GxRs_Texture0, 0);
     GxRsSet(GxRs_Texture1, 0);
 }
@@ -552,9 +550,7 @@ void CMapRenderChunk::RenderMultiPassAlpha(CMapRenderChunk* renderChunk) {
         if (layer->flags & SMLayer::LAYER_FLAGS::ANIMATED) {
             C3Vector move(World::texVect[layer->flags & SMLayer::LAYER_FLAGS::ANIMATION_DIRECTION_MASK]);
             float moveScale = 1.0f / CMapChunk::s_geoToTex / s_texAnimRate[(layer->flags >> SMLayer::LAYER_BITS::ANIMATION_SPEED_SHIFT) & SMLayer::LAYER_FLAGS::ANIMATION_SPEED_INDEX_MASK];
-            move.x *= moveScale;
-            move.y *= moveScale;
-            move.z *= moveScale;
+            move *= moveScale;
             GxXformTranslate(GxXform_Tex0, move);
         }
 
@@ -634,9 +630,7 @@ void CMapRenderChunk::RenderMultiPassPixelShaderBigAlpha(CMapRenderChunk* render
         if (layer->flags & SMLayer::LAYER_FLAGS::ANIMATED) {
             C3Vector move(World::texVect[layer->flags & SMLayer::LAYER_FLAGS::ANIMATION_DIRECTION_MASK]);
             float moveScale = 1.0f / CMapChunk::s_geoToTex / s_texAnimRate[(layer->flags >> SMLayer::LAYER_BITS::ANIMATION_SPEED_SHIFT) & SMLayer::LAYER_FLAGS::ANIMATION_SPEED_INDEX_MASK];
-            move.x *= moveScale;
-            move.y *= moveScale;
-            move.z *= moveScale;
+            move *= moveScale;
             GxXformTranslate(GxXform_Tex0, move);
         }
 
@@ -650,7 +644,7 @@ void CMapRenderChunk::RenderMultiPassPixelShaderBigAlpha(CMapRenderChunk* render
                 black.g = 0;
                 black.r = 0;
                 black.a = 0;
-                GxRsSet(GxRs_FogColor, *reinterpret_cast<int32_t*>(&black));
+                GxRsSet(GxRs_FogColor, black);
             } else {
                 C4Vector black;
                 black.x = 0.0f;
@@ -681,7 +675,7 @@ void CMapRenderChunk::RenderMultiPassPixelShaderBigAlpha(CMapRenderChunk* render
     }
 
     if (GxCaps().unk_0134) {
-        GxRsSet(GxRs_FogColor, *reinterpret_cast<int32_t*>(&CMapRenderChunk::s_fogColor));
+        GxRsSet(GxRs_FogColor, CMapRenderChunk::s_fogColor);
     } else {
         C4Vector fogColor(CMapRenderChunk::s_fogColor);
         GxShaderConstantsSet(GxSh_Pixel, 2, &fogColor.x, 1);
@@ -730,9 +724,7 @@ void CMapRenderChunk::RenderMultiPassPixelShader(CMapRenderChunk* renderChunk) {
         if (layer->flags & SMLayer::LAYER_FLAGS::ANIMATED) {
             C3Vector move(World::texVect[layer->flags & SMLayer::LAYER_FLAGS::ANIMATION_DIRECTION_MASK]);
             float moveScale = 1.0f / CMapChunk::s_geoToTex / s_texAnimRate[(layer->flags >> SMLayer::LAYER_BITS::ANIMATION_SPEED_SHIFT) & SMLayer::LAYER_FLAGS::ANIMATION_SPEED_INDEX_MASK];
-            move.x *= moveScale;
-            move.y *= moveScale;
-            move.z *= moveScale;
+            move *= moveScale;
             GxXformTranslate(GxXform_Tex0, move);
         }
 
@@ -814,7 +806,7 @@ void CMapRenderChunk::RenderMultiPassVertexPixelShaderBigAlpha(CMapRenderChunk* 
                 black.g = 0;
                 black.r = 0;
                 black.a = 0;
-                GxRsSet(GxRs_FogColor, *reinterpret_cast<int32_t*>(&black));
+                GxRsSet(GxRs_FogColor, black);
             } else {
                 C4Vector black;
                 black.x = 0.0f;
@@ -846,7 +838,7 @@ void CMapRenderChunk::RenderMultiPassVertexPixelShaderBigAlpha(CMapRenderChunk* 
     }
 
     if (GxCaps().unk_0134) {
-        GxRsSet(GxRs_FogColor, *reinterpret_cast<int32_t*>(&CMapRenderChunk::s_fogColor));
+        GxRsSet(GxRs_FogColor, CMapRenderChunk::s_fogColor);
     } else {
         C4Vector fogColor(CMapRenderChunk::s_fogColor);
         GxShaderConstantsSet(GxSh_Pixel, 2, &fogColor.x, 1);
@@ -1407,7 +1399,11 @@ void CMapRenderChunk::RenderPrep() {
 // VERIFY: a8fc9219 auto
 // OFFSET: 0x007D3FE0
 void CMapChunk::RenderPrep() {
-    if (this->m_renderChunk || (this->Batch(), this->m_renderChunk)) {
+    if (!this->m_renderChunk) {
+        this->Batch();
+    }
+
+    if (this->m_renderChunk) {
         float dy = CWorldScene::s_activeWorldView.y - this->sphere.c.y;
         float dz = CWorldScene::s_activeWorldView.z - this->sphere.c.z;
         float dx = CWorldScene::s_activeWorldView.x - this->sphere.c.x;

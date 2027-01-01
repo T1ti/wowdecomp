@@ -268,7 +268,7 @@ void __fastcall CWorldScene::AddMapChunk(CMapChunk* mapChunk) {
     C3Vector nearest(0.0f, 0.0f, 0.0f);
     CWorldScene::GetNearestCornerToCamera(&mapChunk->bbox, &nearest);
     float* height = mapChunk->height;
-    mapChunk->distToCamera = CWorldScene::camPlane.n.z * nearest.z + CWorldScene::camPlane.n.y * nearest.y + CWorldScene::camPlane.n.x * nearest.x + CWorldScene::camPlane.d;
+    mapChunk->distToCamera = CWorldScene::camPlane.DistSigned(nearest);
 
     int32_t index = CMapChunk::cornerVertexIndex[CMapChunk::farCornerIndex];
     C3Vector corner;
@@ -614,10 +614,7 @@ void CMapChunk::CreateBounds() {
 
     this->bbox2 = this->bbox;
 
-    float ex = this->bbox.t.x - this->sphere.c.x;
-    float ey = this->bbox.t.y - this->sphere.c.y;
-    float ez = this->bbox.t.z - this->sphere.c.z;
-    this->sphere.r = CMath::sqrt_(ex * ex + ey * ey + ez * ez);
+    this->sphere.r = (this->bbox.t - this->sphere.c).Mag();
 }
 
 // VERIFY: baa581e9 auto
@@ -630,7 +627,7 @@ void CMapChunk::Batch() {
     STORM_ASSERT(m_renderChunk == nullptr); // 12213: "m_renderChunk == __null"
 
     if (CMap::enableChunkBatching) {
-        CMapArea* area = static_cast<CMapArea*>(this->m_parentLinkList.Head()->ref);
+        CMapArea* area = this->GetArea();
 
         C2iVector pos;
         pos.x = this->aIndex.x & ~(MAP_CHUNKS_PER_BATCH_AXIS - 1);
@@ -754,7 +751,7 @@ void CMapChunk::CreateLiquids(bool firstUse) {
         }
     }
 
-    CMapArea* area = static_cast<CMapArea*>(this->m_parentLinkList.Head()->ref);
+    CMapArea* area = this->GetArea();
 
     if (area->liquid && area->liquid->HasData()) {
         const SMLiquidChunkDesc* chunkDesc = area->liquid->GetChunkDesc(this->aIndex.x, this->aIndex.y);
@@ -982,7 +979,7 @@ void CMapChunk::Create(SIffChunk* data, bool firstUse) {
     STORM_ASSERT(smChunk->indexY == static_cast<uint32_t>(aIndex.y)); // 12213: "smChunk->indexY == (uint32)aIndex.y"
 #endif
 
-    CMapArea* area = static_cast<CMapArea*>(this->m_parentLinkList.Head()->ref);
+    CMapArea* area = this->GetArea();
     this->CreateRefs(area, reinterpret_cast<uint32_t*>(this->mcrfPtr), this->header->nDoodadRefs, this->header->nMapObjRefs);
     area->SetChunk(this->aIndex.x, this->aIndex.y, this);
     this->flags = static_cast<MapObjFlag>(this->flags | MAPOBJ_FLAG_PREPARED);

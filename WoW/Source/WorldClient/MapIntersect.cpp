@@ -727,12 +727,10 @@ bool CMap::VectorIntersectSubChunkList(C3Vector* start, C3Vector* end, float* di
         World::s_m2Scene->BeginHitTest();
     }
 
-    float dx = end->x - start->x;
-    float dy = end->y - start->y;
-    float dz = end->z - start->z;
+    C3Vector dir = *end - *start;
     C3Vector origin = *start;
-    float invLength = 1.0f / CMath::sqrt_(dz * dz + dy * dy + dx * dx);
-    C3Vector dir(dx * invLength, dy * invLength, invLength * dz);
+    float invLength = 1.0f / CMath::sqrt_(C3Vector::Dot(dir, dir));
+    dir *= invLength;
     float bestDist = *distance;
 
     while (remaining) {

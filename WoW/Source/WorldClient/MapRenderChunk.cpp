@@ -389,8 +389,8 @@ CMapChunkBuf* CMapRenderChunk::AllocBuf(int32_t flags, CMapRenderChunk* renderCh
         buf->m_batchFlags = flags;
 
         if (buf->m_vertexBuf) {
-            buf->m_vertexBuf->m_hasData = 0;
-            buf->m_indexBuf->m_hasData = 0;
+            GxBufDataInvalidate(buf->m_vertexBuf);
+            GxBufDataInvalidate(buf->m_indexBuf);
             return buf;
         }
 
@@ -406,8 +406,8 @@ CMapChunkBuf* CMapRenderChunk::AllocBuf(int32_t flags, CMapRenderChunk* renderCh
         buf->m_batchFlags = flags;
         STORM_ASSERT(buf->m_vertexBuf);
         STORM_ASSERT(buf->m_indexBuf);
-        buf->m_vertexBuf->m_hasData = 0;
-        buf->m_indexBuf->m_hasData = 0;
+        GxBufDataInvalidate(buf->m_vertexBuf);
+        GxBufDataInvalidate(buf->m_indexBuf);
         return buf;
     }
 
@@ -522,7 +522,7 @@ void CMapRenderChunk::CreateLayers() {
             continue;
         }
 
-        CMapArea* area = static_cast<CMapArea*>(chunk->m_parentLinkList.Head()->ref);
+        CMapArea* area = chunk->GetArea();
         SMChunk* header = chunk->header;
 
         if (!header->nLayers) {
@@ -1449,7 +1449,7 @@ void CMapRenderChunk::CreateChunkLayerTex(CMapRenderChunkLayer* layer) {
     layerAlpha.m_flags = layerFlags;
     layerAlpha.m_alpha = alphaData;
 
-    CMapArea* area = static_cast<CMapArea*>(chunk->m_parentLinkList.Head()->ref);
+    CMapArea* area = chunk->GetArea();
     this->UnpackAlphaBits(CMapRenderChunk::s_defaultTex, 64 >> area->header->mampValue, &layerAlpha, shadowMap, genFormat, chunkFlags & SMChunk::FLAGS::DO_NOT_FIX_ALPHA_MAP);
 }
 
@@ -1475,7 +1475,7 @@ void CMapRenderChunk::CreateShadowTex() {
         shadowMap = chunk->shadowMap;
     }
 
-    CMapArea* area = static_cast<CMapArea*>(chunk->m_parentLinkList.Head()->ref);
+    CMapArea* area = chunk->GetArea();
     uint32_t size = 64 >> area->header->mampValue;
 
     UnpackShadowBits(this, reinterpret_cast<uint16_t*>(CMapRenderChunk::s_defaultTex), size, shadowMap);
@@ -1515,7 +1515,7 @@ void CMapRenderChunk::CreateShaderTexture() {
         shadowMap = chunk->shadowMap;
     }
 
-    CMapArea* area = static_cast<CMapArea*>(chunk->m_parentLinkList.Head()->ref);
+    CMapArea* area = chunk->GetArea();
     int32_t size = 64 >> area->header->mampValue;
     int32_t pitch = size;
 
@@ -1672,8 +1672,8 @@ void CMapRenderChunk::AllocLayerTexture(CMapRenderChunkLayer* layer) {
     }
 
     CMapChunk* chunk = this->m_chunks[0];
-    int32_t width = 64 >> static_cast<CMapArea*>(chunk->m_parentLinkList.Head()->ref)->header->mampValue;
-    int32_t height = 64 >> static_cast<CMapArea*>(chunk->m_parentLinkList.Head()->ref)->header->mampValue;
+    int32_t width = 64 >> chunk->GetArea()->header->mampValue;
+    int32_t height = 64 >> chunk->GetArea()->header->mampValue;
 
     if (this->m_layerFlags & RENDER_FLAGS::FLAG_BLEND_MIP1) {
         width /= 2;
@@ -1713,7 +1713,7 @@ void CMapRenderChunk::AllocShadowTexture() {
         return;
     }
 
-    int32_t width = 64 >> static_cast<CMapArea*>(chunk->m_parentLinkList.Head()->ref)->header->mampValue;
+    int32_t width = 64 >> chunk->GetArea()->header->mampValue;
     int32_t height = width;
 
     if (this->m_layerFlags & RENDER_FLAGS::FLAG_BLEND_MIP1) {
@@ -1735,7 +1735,7 @@ void CMapRenderChunk::AllocShaderTexture() {
 
     this->m_shaderTexture = nullptr;
 
-    int32_t width = 64 >> static_cast<CMapArea*>(this->m_chunks[0]->m_parentLinkList.Head()->ref)->header->mampValue;
+    int32_t width = 64 >> this->m_chunks[0]->GetArea()->header->mampValue;
     int32_t height = width;
 
     if (this->m_layerFlags & RENDER_FLAGS::FLAG_BLEND_MIP1) {

@@ -315,7 +315,7 @@ FVBBList::Block* FVBBList::AllocBlock(Block** client) {
     Block* block = this->freeList.Head();
     block->m_link.Unlink();
     this->list.LinkToTail(block);
-    block->m_buf->m_hasData = 0;
+    GxBufDataInvalidate(block->m_buf);
     block->m_owner = client;
     return block;
 }
@@ -362,7 +362,7 @@ void CMap::RenderLowDetail(CMapAreaLow* area) {
     GxRsSet(GxRs_FogStart, 0.0f);
     GxRsSet(GxRs_FogEnd, 1.0f);
     CImVector color = info->fog.color;
-    GxRsSet(GxRs_FogColor, *reinterpret_cast<int32_t*>(&color));
+    GxRsSet(GxRs_FogColor, color);
     GxRsSet(GxRs_Lighting, 0);
 
     if (!area->block) {
@@ -372,7 +372,7 @@ void CMap::RenderLowDetail(CMapAreaLow* area) {
     if (area->block) {
         CGxBuf* buf = area->block->m_buf;
 
-        if (!buf->m_hasData || !buf->m_valid) {
+        if (!GxBufValid(buf)) {
             CMap::BuildLowDetailGridVertices(area, buf);
         }
 
@@ -390,7 +390,7 @@ void CMap::RenderLowDetail(CMapAreaLow* area) {
         GxRsSet(GxRs_Culling, 0);
         CGxBuf* indexBuf = CMap::lowDetailIndexBuf;
 
-        if (!indexBuf->m_hasData || !indexBuf->m_valid) {
+        if (!GxBufValid(indexBuf)) {
             CMap::BuildLowDetailGridIndices(nullptr, 0, CMap::lowDetailIndexBuf);
             indexBuf = CMap::lowDetailIndexBuf;
         }

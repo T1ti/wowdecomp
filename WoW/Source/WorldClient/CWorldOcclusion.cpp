@@ -795,23 +795,19 @@ void CWorldOcclusion::AddVolume(const C3Vector* eye, const C3Vector* verts, int3
         for (uint32_t i = 0; i < clippedCount; i++) {
             const C3Vector& a = clipped[i];
             const C3Vector& b = clipped[(i + 1) % clippedCount];
-            C3Vector toEye(eye->x - a.x, eye->y - a.y, eye->z - a.z);
-            C3Vector edge(b.x - a.x, b.y - a.y, b.z - a.z);
+            C3Vector toEye = *eye - a;
+            C3Vector edge = b - a;
 
             C4Plane plane;
-            plane.n.x = edge.y * toEye.z - edge.z * toEye.y;
-            plane.n.y = edge.z * toEye.x - toEye.z * edge.x;
-            plane.n.z = edge.x * toEye.y - toEye.x * edge.y;
+            plane.n = C3Vector::Cross(edge, toEye);
             plane.d = 0.0f;
 
             float lengthSq = C3Vector::Dot(plane.n, plane.n);
 
             if (lengthSq > 0.0001f) {
                 float inv = 1.0f / CMath::sqrt_(lengthSq);
-                plane.n.x = plane.n.x * inv;
-                plane.n.y = plane.n.y * inv;
-                plane.n.z = inv * plane.n.z;
-                plane.d = -(plane.n.y * a.y + plane.n.z * a.z + plane.n.x * a.x);
+                plane.n *= inv;
+                plane.d = -C3Vector::Dot(plane.n, a);
                 CWorldOcclusion::planeArray.Add(1, &plane);
                 planeCount++;
             }
@@ -928,7 +924,7 @@ void CWorldScene::RenderClipVolumes() {
     GxRsSet(GxRs_Fog, 0);
     GxRsSet(GxRs_PixelShader, 0);
     GxRsSet(GxRs_VertexShader, 0);
-    GxRsSet(GxRs_MatDiffuse, *reinterpret_cast<int32_t*>(&color));
+    GxRsSet(GxRs_MatDiffuse, color);
     GxRsSet(GxRs_Culling, 0);
 
     CGxBuf* vertexBuf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPN), vertexCount);

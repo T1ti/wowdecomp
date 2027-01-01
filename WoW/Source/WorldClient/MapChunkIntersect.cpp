@@ -142,14 +142,9 @@ void CMapChunk::Intersect(CiRect* rect, CAaBox* box, TSGrowableArray<CFacet>* fa
                 if (CMap::s_useSSE) {
                     C3Vector e1 = facet->vertices[1] - facet->vertices[0];
                     C3Vector e2 = facet->vertices[2] - facet->vertices[0];
-                    facet->plane.n.x = e1.y * e2.z - e1.z * e2.y;
-                    facet->plane.n.y = e1.z * e2.x - e2.z * e1.x;
-                    facet->plane.n.z = e2.y * e1.x - e2.x * e1.y;
-                    float scale = 1.0f / facet->plane.n.Mag();
-                    facet->plane.n.x *= scale;
-                    facet->plane.n.y *= scale;
-                    facet->plane.n.z *= scale;
-                    facet->plane.d = -(C3Vector::Dot(facet->plane.n, facet->vertices[0]));
+                    facet->plane.n = C3Vector::Cross(e1, e2);
+                    facet->plane.n *= 1.0f / facet->plane.n.Mag();
+                    facet->plane.d = -C3Vector::Dot(facet->plane.n, facet->vertices[0]);
                 } else {
                     facet->plane.From3Pos(facet->vertices[0], facet->vertices[1], facet->vertices[2]);
                 }
@@ -214,14 +209,9 @@ void CMapChunk::Intersect(CiRect* rect, const CFrustum* frustum, TSGrowableArray
                 if (CMap::s_useSSE) {
                     C3Vector e1 = facet->vertices[1] - facet->vertices[0];
                     C3Vector e2 = facet->vertices[2] - facet->vertices[0];
-                    facet->plane.n.x = e1.y * e2.z - e1.z * e2.y;
-                    facet->plane.n.y = e1.z * e2.x - e2.z * e1.x;
-                    facet->plane.n.z = e2.y * e1.x - e2.x * e1.y;
-                    float scale = 1.0f / facet->plane.n.Mag();
-                    facet->plane.n.x *= scale;
-                    facet->plane.n.y *= scale;
-                    facet->plane.n.z *= scale;
-                    facet->plane.d = -(C3Vector::Dot(facet->plane.n, facet->vertices[0]));
+                    facet->plane.n = C3Vector::Cross(e1, e2);
+                    facet->plane.n *= 1.0f / facet->plane.n.Mag();
+                    facet->plane.d = -C3Vector::Dot(facet->plane.n, facet->vertices[0]);
                 } else {
                     facet->plane.From3Pos(facet->vertices[0], facet->vertices[1], facet->vertices[2]);
                 }

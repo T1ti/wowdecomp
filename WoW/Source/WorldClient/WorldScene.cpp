@@ -406,7 +406,7 @@ void CWorldScene::FrustumPop() {
 // VERIFY: d93d3390 auto
 // OFFSET: 0x00790620
 float CWorldScene::DistanceToCamPlaneXY(const C3Vector* pos) {
-    return pos->y * CWorldScene::camPlaneXY.n.y + pos->z * CWorldScene::camPlaneXY.n.z + pos->x * CWorldScene::camPlaneXY.n.x + CWorldScene::camPlaneXY.d;
+    return CWorldScene::camPlaneXY.DistSigned(*pos);
 }
 
 // VERIFY: a1ada3aa manual
@@ -876,15 +876,13 @@ void CWorldScene::AddDoodadDefModelToModelScene(CMapDoodadDef* doodadDef) {
     }
 #endif
 
-    doodadDef->distanceToCamera = doodadDef->sphere.c.y * CWorldScene::camPlane.n.y + doodadDef->sphere.c.z * CWorldScene::camPlane.n.z + doodadDef->sphere.c.x * CWorldScene::camPlane.n.x + CWorldScene::camPlane.d - doodadDef->sphere.r;
+    doodadDef->distanceToCamera = CWorldScene::camPlane.DistSigned(doodadDef->sphere.c) - doodadDef->sphere.r;
 
     float alpha = 1.0f;
 
     if ((CWorld::enables & Enables::Enable_ObjectFade) && !(flags & MAPOBJ_FLAG_BIODOME)) {
-        float dx = doodadDef->sphere.c.x - CWorldScene::s_activeWorldView.x;
-        float dy = doodadDef->sphere.c.y - CWorldScene::s_activeWorldView.y;
-        float dz = doodadDef->sphere.c.z - CWorldScene::s_activeWorldView.z;
-        float distSq = dz * dz + dy * dy + dx * dx;
+        C3Vector delta = doodadDef->sphere.c - CWorldScene::s_activeWorldView;
+        float distSq = C3Vector::Dot(delta, delta);
 
         if (distSq > CWorldView::s_fadeDistSqr[doodadDef->fadeLevel]) {
             return;
@@ -988,7 +986,7 @@ void CBarrier::AddBarrierConvexPoly(C3Vector* verts, uint32_t count, float radiu
     }
 
     float fade = polyDist / radius;
-    float clamped = fade < 0.0f ? 0.0f : (fade >= 1.0f ? 1.0f : fade);
+    float clamped = fclamp(fade, 0.0f, 1.0f);
     contact.m_strength = 1.0f - clamped;
 
     C3Ray ray;
@@ -1015,7 +1013,7 @@ void CBarrier::AddBarrierConvexPoly(C3Vector* verts, uint32_t count, float radiu
     for (uint32_t i = 0; i < count; i++) {
         CGxVertexPCT0T1& vert = s_polyVerts[i];
         vert.m_pos = points[i];
-        float alpha = fade < 0.0f ? 0.0f : (fade >= 1.0f ? 1.0f : fade);
+        float alpha = fclamp(fade, 0.0f, 1.0f);
         vert.m_color.a = static_cast<uint8_t>((1.0f - alpha) * 255.0f);
 
         C3Vector maskPos = points[i] * lookAt;
@@ -1856,9 +1854,7 @@ void CWorldScene::Update(C3Vector* camPos, C3Vector* camTarget) {
 
     if (lenSqXY > 0.0001f) {
         float invXY = 1.0f / CMath::sqrt_(lenSqXY);
-        dirXY.x *= invXY;
-        dirXY.y *= invXY;
-        dirXY.z *= invXY;
+        dirXY *= invXY;
     } else {
         dirXY.z = 0.0f;
     }
@@ -2101,7 +2097,7 @@ void CWorldScene::RenderHorizon() {
         DayNight::DNInfo* info = DayNight::GetInfo();
         GxRsSet(GxRs_FogStart, 0.0f);
         GxRsSet(GxRs_FogEnd, 1.0f);
-        GxRsSet(GxRs_FogColor, *reinterpret_cast<int32_t*>(&info->fog.color));
+        GxRsSet(GxRs_FogColor, info->fog.color);
         GxRsSet(GxRs_Fog, 1);
         GxRsSet(GxRs_Lighting, 0);
         int32_t white = -1;
@@ -2312,7 +2308,7 @@ void CWorldScene::RenderPortalList(TSGrowableArray<CPortalView>* views, int32_t 
     }
 
     GxRsSet(GxRs_BlendingMode, GxBlend_Opaque);
-    GxRsSet(GxRs_MatDiffuse, *reinterpret_cast<int32_t*>(&color));
+    GxRsSet(GxRs_MatDiffuse, color);
     GxRsSet(GxRs_Culling, 0);
     GxRsSet(GxRs_Lighting, 0);
     GxRsSet(GxRs_Fog, 0);
@@ -2438,7 +2434,7 @@ void CWorldScene::RenderOccluders() {
     GxRsSet(GxRs_DepthWrite, 0);
     GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
     GxRsDefault(GxRs_AlphaRef);
-    GxRsSet(GxRs_MatDiffuse, *reinterpret_cast<int32_t*>(&color));
+    GxRsSet(GxRs_MatDiffuse, color);
     GxRsSet(GxRs_Culling, 0);
 
     CGxBuf* vertexBuf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPN), 4 * count);
@@ -2549,7 +2545,7 @@ void CWorldScene::RenderDebugFrustum() {
     GxRsSet(GxRs_DepthWrite, 0);
     GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
     GxRsDefault(GxRs_AlphaRef);
-    GxRsSet(GxRs_MatDiffuse, *reinterpret_cast<int32_t*>(&diffuse));
+    GxRsSet(GxRs_MatDiffuse, diffuse);
     GxRsSet(GxRs_Culling, 0);
     GxRsSet(GxRs_Lighting, 0);
     GxRsSet(GxRs_Fog, 0);
@@ -2915,7 +2911,7 @@ void CWorldScene::RenderChunks() {
         DayNight::DNInfo* info = DayNight::GetInfo();
 
         if (GxCaps().unk_0134) {
-            GxRsSet(GxRs_FogColor, *reinterpret_cast<int32_t*>(&info->fog.color));
+            GxRsSet(GxRs_FogColor, info->fog.color);
         } else {
             C4Vector color(info->fog.color);
             GxShaderConstantsSet(GxSh_Pixel, 2, reinterpret_cast<const float*>(&color), 1);
@@ -2928,7 +2924,7 @@ void CWorldScene::RenderChunks() {
         CShadowCache::SetShadowMapTerrain();
     } else {
         DayNight::DNInfo* info = DayNight::GetInfo();
-        GxRsSet(GxRs_FogColor, *reinterpret_cast<int32_t*>(&info->fog.color));
+        GxRsSet(GxRs_FogColor, info->fog.color);
         GxRsSet(GxRs_Fog, 1);
         GxRsSet(GxRs_ColorOp0, GxTexOp_Mod2x);
         GxRsSet(GxRs_AlphaOp0, GxTexOp_Mod);
@@ -2971,7 +2967,7 @@ void CWorldScene::AddMapObjDefGroupToSortTable(uint32_t groupNum, void* param) {
 
         C3Vector nearest(0.0f, 0.0f, 0.0f);
         CWorldScene::GetNearestCornerToCamera(&mapObjDefGroup->aaBox, &nearest);
-        mapObjDefGroup->distanceToCamera = CWorldScene::camPlane.n.z * nearest.z + CWorldScene::camPlane.n.y * nearest.y + CWorldScene::camPlane.n.x * nearest.x + CWorldScene::camPlane.d;
+        mapObjDefGroup->distanceToCamera = CWorldScene::camPlane.DistSigned(nearest);
 
         if (group->flags & CMapObjGroup::MOGP_FLAGS::F_EXTERIOR_LIT) {
             CWorldScene::s_hasPendingExteriorGroups = 1;
@@ -3174,11 +3170,9 @@ void CWorldScene::CullDoodadsInterior(TSList<CMapBaseObjLink, TSGetExplicitLink<
             int32_t animate = 1;
 
             if (!(doodadDef->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_ALWAYS_ANIMATE)) {
-                float dz = doodadDef->sphere.c.z - CWorldScene::s_activeWorldView.z;
-                float dy = doodadDef->sphere.c.y - CWorldScene::s_activeWorldView.y;
-                float dx = doodadDef->sphere.c.x - CWorldScene::s_activeWorldView.x;
+                C3Vector delta = doodadDef->sphere.c - CWorldScene::s_activeWorldView;
 
-                if (dx * dx + (dy * dy + dz * dz) >= 100.0f) {
+                if (C3Vector::Dot(delta, delta) >= 100.0f) {
                     animate = 0;
                 }
             }
@@ -3746,13 +3740,13 @@ void CBarrier::AddAxisAlignedWall(const C2Vector& start, const C2Vector& end, fl
     float halfWidth = height / CMath::sqrt_(dx * dx + dy * dy + dz * dz);
 
     float t0 = t - halfWidth;
-    t0 = t0 < 0.0f ? 0.0f : (t0 >= 1.0f ? 1.0f : t0);
+    ClampInPlace(t0, 0.0f, 1.0f);
     float x0 = dx * t0 + segment.start.x;
     float y0 = dy * t0 + segment.start.y;
     float z0 = t0 * dz + segment.start.z;
 
     float t1 = halfWidth + t;
-    t1 = t1 < 0.0f ? 0.0f : (t1 >= 1.0f ? 1.0f : t1);
+    ClampInPlace(t1, 0.0f, 1.0f);
     float z1 = dz * t1 + segment.start.z;
 
     C3Vector quad[4];
@@ -3900,10 +3894,7 @@ void CBarrier::Render(const C3Vector& viewerPos, float elapsedSec) {
         right.x = normal.y - normal.z * 0.0f;
         right.y = normal.z * 0.0f - normal.x;
         right.z = normal.x * 0.0f - 0.0f * normal.y;
-        C3Vector up;
-        up.x = right.y * normal.z - right.z * normal.y;
-        up.y = right.z * normal.x - right.x * normal.z;
-        up.z = right.x * normal.y - right.y * normal.x;
+        C3Vector up = C3Vector::Cross(right, normal);
         C44Matrix transform(normal, right, up, contact.m_point);
         sparkle->SetAnimating(1);
         CM2Model* model = CBarrier::s_sparkles[i];

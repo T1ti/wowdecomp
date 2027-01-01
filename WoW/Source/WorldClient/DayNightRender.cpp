@@ -136,22 +136,17 @@ void DayNight::Billboard(C44Matrix& mat, const C3Vector& dir) {
 // OFFSET: 0x009ABC60
 float DayNight::DNGlare::GetPointOcclusion() {
     DayNight::DNInfo* info = DayNight::GetInfo();
-    float dx = this->m_position.x - info->cameraPos.x;
-    float dy = this->m_position.y - info->cameraPos.y;
-    float dz = this->m_position.z - info->cameraPos.z;
-    float inverse = 1.0f / CMath::sqrt_(dz * dz + dy * dy + dx * dx);
-    float nx = dx * inverse;
-    float ny = dy * inverse;
-    float nz = inverse * dz;
+    C3Vector dir = this->m_position - info->cameraPos;
+    dir.Normalize();
     C3Vector start;
-    start.x = nx * 0.5f + info->cameraPos.x;
-    start.y = ny * 0.5f + info->cameraPos.y;
-    start.z = 0.5f * nz + info->cameraPos.z;
+    start.x = dir.x * 0.5f + info->cameraPos.x;
+    start.y = dir.y * 0.5f + info->cameraPos.y;
+    start.z = 0.5f * dir.z + info->cameraPos.z;
     C3Vector hit;
     C3Vector end;
-    end.x = nx * info->farClip + info->cameraPos.x;
-    end.y = ny * info->farClip + info->cameraPos.y;
-    end.z = nz * info->farClip + info->cameraPos.z;
+    end.x = dir.x * info->farClip + info->cameraPos.x;
+    end.y = dir.y * info->farClip + info->cameraPos.y;
+    end.z = dir.z * info->farClip + info->cameraPos.z;
     float distance = 1.0f;
 
     if (World::Intersect(start, end, &hit, &distance, WORLD_QUERY_M2_RENDER | WORLD_QUERY_WMO_COLLISION | WORLD_QUERY_OBJECT_RENDER, nullptr)) {

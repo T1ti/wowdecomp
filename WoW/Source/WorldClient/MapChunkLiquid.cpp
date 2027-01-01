@@ -77,7 +77,7 @@ void CChunkLiquid::GetAaBox(CAaBox& aaBox) const {
 // VERIFY: ab9c5bab auto
 // OFFSET: 0x007CDF50
 bool CMapChunkLiquidBuf::Valid() const {
-    return this->m_vertexBuf && this->m_vertexBuf->m_hasData && this->m_vertexBuf->m_valid && this->m_indexBuf && this->m_indexBuf->m_hasData && this->m_indexBuf->m_valid;
+    return this->m_vertexBuf && GxBufValid(this->m_vertexBuf) && this->m_indexBuf && GxBufValid(this->m_indexBuf);
 }
 
 // VERIFY: 8f8e7321 manual
@@ -427,8 +427,8 @@ CMapChunkLiquidBuf* CMapChunkLiquidBuf::Alloc(uint32_t vertexCount, uint32_t ind
         if (list->m_vertexDataSize == vertexCount * vertexSize && list->m_indexDataSize == 2 * indexCount && list->m_liquids.Head()) {
             CMapChunkLiquidBuf* buf = list->m_liquids.Head();
             buf->m_link.Unlink();
-            buf->m_vertexBuf->m_hasData = 0;
-            buf->m_indexBuf->m_hasData = 0;
+            GxBufDataInvalidate(buf->m_vertexBuf);
+            GxBufDataInvalidate(buf->m_indexBuf);
 
             return buf;
         }
@@ -448,7 +448,7 @@ void CChunkLiquid::Batch() {
     batchedLiquids.ReallocData(32);
 
     if (CMap::enableChunkBatching) {
-        CMapArea* area = static_cast<CMapArea*>(this->owner->m_parentLinkList.Head()->ref);
+        CMapArea* area = this->owner->GetArea();
         CMapChunk** row = &area->chunkTable[MAP_CHUNKS_PER_AREA_AXIS * (this->owner->aIndex.y & ~(MAP_CHUNKS_PER_BATCH_AXIS - 1)) + (this->owner->aIndex.x & ~(MAP_CHUNKS_PER_BATCH_AXIS - 1))];
 
         for (int32_t y = 0; y < MAP_CHUNKS_PER_BATCH_AXIS; y++) {
@@ -516,13 +516,10 @@ void CChunkLiquid::Batch() {
     CChunkLiquid::s_waveManager->AddRef();
     instance->m_transform = transform;
 
-    float dx = bounds.t.x - bounds.b.x;
-    float dy = bounds.t.y - bounds.b.y;
-    float dz = bounds.t.z - bounds.b.z;
     instance->m_bounds.c.x = (bounds.b.x + bounds.t.x) * 0.5f;
     instance->m_bounds.c.y = (bounds.t.y + bounds.b.y) * 0.5f;
     instance->m_bounds.c.z = (bounds.b.z + bounds.t.z) * 0.5f;
-    instance->m_bounds.r = 0.5f * CMath::sqrt_(dy * dy + dx * dx + dz * dz);
+    instance->m_bounds.r = 0.5f * (bounds.t - bounds.b).Mag();
 
     for (uint32_t i = 0; i < batchedLiquids.m_count; i++) {
         batchedLiquids.m_data[i]->m_instance = instance;

@@ -6,6 +6,7 @@
 #include "Engine/Source/Tempest/C2Vector.h"
 #include "WoW/Source/WorldClient/CChunkLiquid.h"
 #include "WoW/Source/WorldClient/CMap.h"
+#include "WoW/Source/WorldClient/CMapArea.h"
 #include "Engine/Source/Base/BitArray.h"
 #include "Engine/Source/Tempest/C3Vector.h"
 #include "Engine/Source/Tempest/CAaBox.h"
@@ -144,11 +145,19 @@ class CMapChunk : public CMapBaseObj {
     void CreateVerticesWorld(CGxVertexPNC* buf, const C3Vector& offset);
     void Intersect(CiRect* rect, CAaBox* box, TSGrowableArray<CFacet>* facets);
     void Intersect(CiRect* rect, const CFrustum* frustum, TSGrowableArray<CFacet>* facets);
+    CMapArea* GetArea(); // (name inferred)
 
     private:
     void CreateRefs(CMapArea* area, uint32_t* ref, uint32_t doodadCnt, uint32_t mapObjCnt);
     void CreateVertices(char* buf, int32_t vertexOffset, const C3Vector& offset);
 };
+
+// INLINED: asserted at CMapChunk.h:849 in 12213. A chunk's parent link is its map area's.
+inline CMapArea* CMapChunk::GetArea() {
+    CMapBaseObjLink* link = this->m_parentLinkList.Head();
+    STORM_ASSERT(link);
+    return static_cast<CMapArea*>(link->ref);
+}
 
 class CWSoundEmitter {
     public:

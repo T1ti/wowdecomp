@@ -553,10 +553,8 @@ void CMap::UpdateDoodadDefBounds(CMapDoodadDef* doodadDef) {
             doodadDef->bbox.t.y = doodadDef->bbox.t.y + doodadDef->position.y;
             doodadDef->bbox.t.z = doodadDef->position.z + doodadDef->bbox.t.z;
             doodadDef->sphere.c = doodadDef->position;
-            float dz = doodadDef->bbox.t.z - doodadDef->bbox.b.z;
-            float dy = doodadDef->bbox.t.y - doodadDef->bbox.b.y;
-            float dx = doodadDef->bbox.t.x - doodadDef->bbox.b.x;
-            doodadDef->sphere.r = CMath::sqrt_(dx * dx + (dy * dy + dz * dz));
+            C3Vector delta = doodadDef->bbox.t - doodadDef->bbox.b;
+            doodadDef->sphere.r = CMath::sqrt_(C3Vector::Dot(delta, delta));
         }
 
         CM2Model* current = doodadDef->model;
@@ -831,7 +829,7 @@ void CMap::PrepareMapObjDefs(bool addToScene) {
         STORM_ASSERT(mapObj);
         CAaBox& defBox = mapObjDef->bbox;
 
-        if (CWorld::s_objectAreaOfInterest.b.x <= defBox.t.x && CWorld::s_objectAreaOfInterest.b.y <= defBox.t.y && CWorld::s_objectAreaOfInterest.b.z <= defBox.t.z && CWorld::s_objectAreaOfInterest.t.x >= defBox.b.x && CWorld::s_objectAreaOfInterest.t.y >= defBox.b.y && CWorld::s_objectAreaOfInterest.t.z >= defBox.b.z) {
+        if (defBox.Intersects(CWorld::s_objectAreaOfInterest)) {
             if (waitLoad && !mapObj->isGroupLoaded) {
                 mapObj->WaitLoad();
             }
@@ -853,13 +851,13 @@ void CMap::PrepareMapObjDefs(bool addToScene) {
             CMapObjGroup* group = mapObj->GetGroup(mapObjDefGroup->groupNum, 1);
             CAaBox& box = mapObjDefGroup->aaBox;
 
-            if (CWorld::s_objectAreaOfInterest.b.x <= box.t.x && CWorld::s_objectAreaOfInterest.b.y <= box.t.y && CWorld::s_objectAreaOfInterest.b.z <= box.t.z && CWorld::s_objectAreaOfInterest.t.x >= box.b.x && CWorld::s_objectAreaOfInterest.t.y >= box.b.y && CWorld::s_objectAreaOfInterest.t.z >= box.b.z) {
+            if (box.Intersects(CWorld::s_objectAreaOfInterest)) {
                 if (!(group->IsLoaded())) {
                     if (!group->asyncObject) {
                         mapObj->ReadGroup(mapObjDefGroup->groupNum);
                     }
 
-                    if (waitLoad && CWorld::s_groupAreaOfInterest.b.x <= box.t.x && CWorld::s_groupAreaOfInterest.b.y <= box.t.y && CWorld::s_groupAreaOfInterest.b.z <= box.t.z && CWorld::s_groupAreaOfInterest.t.x >= box.b.x && CWorld::s_groupAreaOfInterest.t.y >= box.b.y && CWorld::s_groupAreaOfInterest.t.z >= box.b.z) {
+                    if (waitLoad && box.Intersects(CWorld::s_groupAreaOfInterest)) {
                         mapObj->WaitLoadGroup(mapObjDefGroup->groupNum);
                     }
                 }

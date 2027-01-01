@@ -342,9 +342,7 @@ BspQuery_Segment::BspQuery_Segment(SMOPoly* faces, C3Vector* vertexList, uint16_
 
     float inv = 1.0f / length;
     this->oosegMag = inv;
-    this->ray.dir.x = this->ray.dir.x * inv;
-    this->ray.dir.y = this->ray.dir.y * inv;
-    this->ray.dir.z = inv * this->ray.dir.z;
+    this->ray.dir *= inv;
 }
 
 // VERIFY: c85c398d manual
@@ -500,7 +498,7 @@ void VBBList::Block::Set(uint32_t itemSize, uint32_t itemCount, uint32_t offset)
 
     GxBufBaseSet(this->buf, index);
     GxBufSizeSet(this->buf, itemSize, itemCount - 1);
-    this->buf->m_hasData = 0;
+    GxBufDataInvalidate(this->buf);
 }
 
 // VERIFY: 79b8e8c1 manual
@@ -775,7 +773,7 @@ void CMapObjGroup::SetVertexVB() {
 
     CGxBuf* buf = this->vertsBlock ? this->vertsBlock->buf : GxBufStream(GxPoolTarget_Vertex, vertexSize, this->vertexListCount);
 
-    if (!buf->m_hasData || !buf->m_valid) {
+    if (!GxBufValid(buf)) {
         this->FillVertexVB(buf, format);
     }
 
@@ -787,7 +785,7 @@ void CMapObjGroup::SetVertexVB() {
 void CMapObjGroup::SetTransparencyVB() {
     CGxBuf* buf = this->transparencyVertsBlock ? this->transparencyVertsBlock->buf : GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPNCT), this->batchList[this->transBatchCount - 1].vertexEnd + 1);
 
-    if (!buf->m_hasData || !buf->m_valid) {
+    if (!GxBufValid(buf)) {
         this->FillTransparencyVB(buf);
     }
 
@@ -799,7 +797,7 @@ void CMapObjGroup::SetTransparencyVB() {
 void CMapObjGroup::SetIndexVB() {
     CGxBuf* buf = this->indicesBlock ? this->indicesBlock->buf : GxBufStream(GxPoolTarget_Index, sizeof(uint16_t), this->indicesCount);
 
-    if (!buf->m_hasData || !buf->m_valid) {
+    if (!GxBufValid(buf)) {
         this->UploadIndexBuffer(buf);
     }
 
@@ -1281,12 +1279,12 @@ void CMapObjGroup::FreeVB() {
 void CMapObjGroup::AllocLiquidVB(EGxVertexBufferFormat format, uint32_t vertexCount, uint32_t indexCount, CGxBatch** batch) {
     if (!this->liquidVertsBlock) {
         CMapObjGroup::vertexVBList.AllocVBB(&this->liquidVertsBlock, GxVertexSize(format), vertexCount);
-        this->liquidVertsBlock->buf->m_hasData = 0;
+        GxBufDataInvalidate(this->liquidVertsBlock->buf);
     }
 
     if (!this->liquidIndicesBlock) {
         CMapObjGroup::indexVBList.AllocVBB(&this->liquidIndicesBlock, 2, indexCount);
-        this->liquidIndicesBlock->buf->m_hasData = 0;
+        GxBufDataInvalidate(this->liquidIndicesBlock->buf);
     }
 
     *batch = &this->liquidBatch;
@@ -1550,16 +1548,11 @@ bool CMapObjGroup::VectorIntersectLiquidTiles(const C3Segment& seg, float* t, ui
         return false;
     }
 
-    float dx = seg.end.x - seg.start.x;
-    float dy = seg.end.y - seg.start.y;
-    float dz = seg.end.z - seg.start.z;
-    float invLength = 1.0f / CMath::sqrt_(dx * dx + dz * dz + dy * dy);
+    float invLength = 1.0f / C3Vector::Distance(seg.end, seg.start);
 
     C3Ray ray;
     ray.origin = seg.start;
-    ray.dir.x = dx * invLength;
-    ray.dir.y = dy * invLength;
-    ray.dir.z = invLength * dz;
+    ray.dir = (seg.end - seg.start) * invLength;
 
     C3Vector* verts = this->liquidVertArray->m_verts.m_data;
     uint32_t tris[2][3];
@@ -1668,14 +1661,7 @@ bool CMapObjGroup::VectorIntersectLiquid(const C3Segment& seg, float* t, uint32_
     dir.y = endPoint.y - startPoint.y;
     dir.z = endPoint.z - startPoint.z;
 
-    float lengthSq = C3Vector::Dot(dir, dir);
-
-    if (lengthSq > FEQUAL_EPSILON) {
-        float invLength = 1.0f / CMath::sqrt_(lengthSq);
-        dir.x *= invLength;
-        dir.y *= invLength;
-        dir.z *= invLength;
-    }
+    dir.NormalizeSafe();
 
     if (!box.ContainsPoint(startPoint)) {
         C3Ray ray;

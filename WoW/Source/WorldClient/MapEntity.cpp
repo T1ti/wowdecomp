@@ -226,10 +226,7 @@ int32_t CMapEntity::QueryCameraFog(SMOFog* fog, CMapObjDef** mapObjDef, uint8_t*
             }
 
             const SMOFog& groupFog = owner->GetFog(fogIndex);
-            float dx = groupFog.pos.x - localPos.x;
-            float dy = groupFog.pos.y - localPos.y;
-            float dz = groupFog.pos.z - localPos.z;
-            float fogDistance = CMath::sqrt_(dx * dx + dy * dy + dz * dz);
+            float fogDistance = (groupFog.pos - localPos).Mag();
 
             if (fogDistance < groupFog.end && !(groupFog.flags & SMOFog::F_IEBLEND)) {
                 s_fogQueue.Enqueue({ fogDistance, fogIndex });
@@ -319,14 +316,8 @@ void CMap::UpdateEntity(CMapEntity* entity) {
     }
 
     C3Vector ambient = CMap::s_mapLight->light.m_ambColor;
-    float b = ambient.z > 0.0f ? (ambient.z < 1.0f ? ambient.z * 255.0f + 0.5f : 255.0f) : 0.0f;
-    float g = ambient.y > 0.0f ? (ambient.y < 1.0f ? ambient.y * 255.0f + 0.5f : 255.0f) : 0.0f;
-    float r = ambient.x > 0.0f ? (ambient.x < 1.0f ? 255.0f * ambient.x + 0.5f : 255.0f) : 0.0f;
     CImVector color;
-    color.a = 0xFF;
-    color.b = static_cast<uint8_t>(static_cast<int32_t>(b));
-    color.g = static_cast<uint8_t>(static_cast<int32_t>(g));
-    color.r = static_cast<uint8_t>(static_cast<int32_t>(r));
+    color.SetPinned(ambient);
     entity->targetAmbientColor = color;
 
     if (CShadowCache::GetShadowMode() > 1 || (entity->flags & MAPOBJ_FLAG_IN_MAPOBJ) || !CMap::QueryShadow(&entity->position)) {

@@ -209,9 +209,7 @@ void CMapObj::SetupMapObjDefCull(C44Matrix& mat, C44Matrix& invMat, C3Vector& wo
 
     if (lengthSq > 0.0001f) {
         float scale = 1.0f / CMath::sqrt_(lengthSq);
-        dir.x *= scale;
-        dir.y *= scale;
-        dir.z = scale * dir.z;
+        dir *= scale;
     }
 
     s_camPlaneLocal.n = dir;
@@ -243,7 +241,7 @@ float CMapObj::CalcPortalFarthestDistance(SMOPortal* portal) {
     C3Vector* verts = &this->portalVertexList[portal->startVertex];
 
     for (uint32_t i = 0; i < portal->count; i++) {
-        float dist = verts[i].y * s_camPlaneLocal.n.y + verts[i].z * s_camPlaneLocal.n.z + verts[i].x * s_camPlaneLocal.n.x + s_camPlaneLocal.d;
+        float dist = s_camPlaneLocal.DistSigned(verts[i]);
 
         if (dist > farthest) {
             farthest = dist;
@@ -256,7 +254,7 @@ float CMapObj::CalcPortalFarthestDistance(SMOPortal* portal) {
 // VERIFY: ceb264eb manual
 // OFFSET: 0x007A7210
 void CMapObj::ClassifyPortalPlane(const SMOPortal* portal, SPortalExt* portalExt) {
-    float dist = portal->plane.n.y * s_camPosLocal.y + portal->plane.n.z * s_camPosLocal.z + portal->plane.n.x * s_camPosLocal.x + portal->plane.d;
+    float dist = portal->plane.DistSigned(s_camPosLocal);
 
     if (dist > -0.01f && dist < 0.01f && NTempest::Intersect(s_camPosLocal, &this->portalVertexList[portal->startVertex], portal->count, portal->plane.n.MajorAxis())) {
         portalExt->flags |= SPortalExt::F_INTERSECT_NEAR;
@@ -879,8 +877,8 @@ void CMapObj::SetEmissiveColor(CImVector color) {
         GxShaderConstantsSet(GxSh_Vertex, 28, &colors[0].x, 2);
         GxShaderConstantsSet(GxSh_Vertex, 13, &specularConst.x, 1);
     } else {
-        GxRsSet(GxRs_MatDiffuse, static_cast<int32_t>(0xFF7F7F7F));
-        GxRsSet(GxRs_MatEmissive, static_cast<int32_t>(value));
+        GxRsSet(GxRs_MatDiffuse, diffuse);
+        GxRsSet(GxRs_MatEmissive, color);
     }
 }
 
@@ -1426,7 +1424,7 @@ void CMapObj::RenderGroupCollisionFaces(CMapObjGroup* group, uint32_t index) {
 
     GxRsPush();
     GxRsSet(GxRs_BlendingMode, GxBlend_Opaque);
-    GxRsSet(GxRs_MatDiffuse, static_cast<int32_t>(0x80FF0000));
+    GxRsSet(GxRs_MatDiffuse, CImVector(0x00, 0x00, 0xFF, 0x80));
     GxRsSet(GxRs_Fog, 0);
     CMapObj::SetRenderModeLight();
     GxRsSet(GxRs_VertexShader, 0);
@@ -1503,7 +1501,7 @@ void CMapObj::RenderGroupDetailFaces(CMapObjGroup* group, uint32_t index) {
 
     GxRsPush();
     GxRsSet(GxRs_BlendingMode, GxBlend_Opaque);
-    GxRsSet(GxRs_MatDiffuse, static_cast<int32_t>(0xFF8080FF));
+    GxRsSet(GxRs_MatDiffuse, CImVector(0xFF, 0x80, 0x80, 0xFF));
     GxRsSet(GxRs_Fog, 0);
     CMapObj::SetRenderModeLight();
     GxRsSet(GxRs_VertexShader, 0);
@@ -1580,7 +1578,7 @@ void CMapObj::RenderGroupRenderFaces(CMapObjGroup* group, uint32_t index) {
 
     GxRsPush();
     GxRsSet(GxRs_BlendingMode, GxBlend_Opaque);
-    GxRsSet(GxRs_MatDiffuse, static_cast<int32_t>(0xFF00FF00));
+    GxRsSet(GxRs_MatDiffuse, CImVector(COLOR_GREEN_BGRA));
     GxRsSet(GxRs_Fog, 0);
     CMapObj::SetRenderModeLight();
     GxRsSet(GxRs_VertexShader, 0);
@@ -1657,7 +1655,7 @@ void CMapObj::RenderGroupTransFaces(CMapObjGroup* group, uint32_t index) {
 
     GxRsPush();
     GxRsSet(GxRs_BlendingMode, GxBlend_Opaque);
-    GxRsSet(GxRs_MatDiffuse, static_cast<int32_t>(0xFF7F7F7F));
+    GxRsSet(GxRs_MatDiffuse, CImVector(COLOR_GRAY_127_BGRA));
     GxRsSet(GxRs_Fog, 0);
     CMapObj::SetRenderModeLight();
     GxRsSet(GxRs_VertexShader, 0);
@@ -1746,12 +1744,12 @@ void CMapObj::RenderGroupCollidable(CMapObjGroup* group, uint32_t index) {
     GxRsSet(GxRs_PixelShader, 0);
     GxMasterEnableSet(GxMasterEnable_PolygonFill, Gx_Enable);
     GxRsSet(GxRs_BlendingMode, GxBlend_Opaque);
-    GxRsSet(GxRs_MatDiffuse, static_cast<int32_t>(0x80CCCCCC));
+    GxRsSet(GxRs_MatDiffuse, CImVector(0xCC, 0xCC, 0xCC, 0x80));
     GxRsSet(GxRs_DepthWrite, 1);
     CMapObj::RenderGroupCollidableFaces(group);
     GxMasterEnableSet(GxMasterEnable_PolygonFill, Gx_Disable);
     GxRsSet(GxRs_BlendingMode, GxBlend_Alpha);
-    GxRsSet(GxRs_MatDiffuse, static_cast<int32_t>(0x80111111));
+    GxRsSet(GxRs_MatDiffuse, CImVector(0x11, 0x11, 0x11, 0x80));
     GxRsSet(GxRs_DepthWrite, 0);
     CMapObj::RenderGroupCollidableFaces(group);
     GxMasterEnableSet(GxMasterEnable_PolygonFill, polygonFill);
@@ -2092,7 +2090,7 @@ void CMapObj::RenderThruPortals(uint32_t groupNum, uint32_t fromGroup, CRect& nd
             this->TransformPortal(portal, ext);
         }
 
-        float side = portal->plane.n.y * s_camPosLocal.y + portal->plane.n.z * s_camPosLocal.z + portal->plane.n.x * s_camPosLocal.x + portal->plane.d;
+        float side = portal->plane.DistSigned(s_camPosLocal);
 
         if (ref->side < 0) {
             side = -side;

@@ -59,7 +59,7 @@ CMapLowDetail::~CMapLowDetail() {
 
 // OFFSET: 0x007CBFE0
 void CMapLowDetail::Purge() {
-    for (uint32_t i = 0; i < 4096; i++) {
+    for (uint32_t i = 0; i < MAP_AREA_COUNT; i++) {
         CMapAreaLow* areaLow = this->m_areaTable[i];
 
         if (areaLow) {
@@ -227,10 +227,7 @@ void CMapLowDetail::Load(const char* mapPath, const char* mapName) {
                 mapAreaLow->sphere.c.x = (mapAreaLow->bbox.t.x + mapAreaLow->bbox.b.x) * 0.5f;
                 mapAreaLow->sphere.c.y = (mapAreaLow->bbox.b.y + mapAreaLow->bbox.t.y) * 0.5f;
                 mapAreaLow->sphere.c.z = 0.5f * (mapAreaLow->bbox.b.z + mapAreaLow->bbox.t.z);
-                float dz = mapAreaLow->bbox.t.z - mapAreaLow->sphere.c.z;
-                float dy = mapAreaLow->bbox.t.y - mapAreaLow->sphere.c.y;
-                float dx = mapAreaLow->bbox.t.x - mapAreaLow->sphere.c.x;
-                mapAreaLow->sphere.r = CMath::sqrt_(dx * dx + dy * dy + dz * dz);
+                mapAreaLow->sphere.r = (mapAreaLow->bbox.t - mapAreaLow->sphere.c).Mag();
 
                 if (next->token == SIffChunk::TOKEN_MAHO) {
                     const auto* holes = reinterpret_cast<const uint16_t*>(reinterpret_cast<const char*>(next) + 8);
@@ -287,7 +284,7 @@ void CMapLowDetail::Load(const char* mapPath, const char* mapName) {
 // VERIFY: f803b515 manual
 // OFFSET: 0x007CC770
 void CMapLowDetail::Unload() {
-    for (uint32_t i = 0; i < 4096; i++) {
+    for (uint32_t i = 0; i < MAP_AREA_COUNT; i++) {
         if (this->m_areaTable[i]) {
             CMap::FreeAreaLow(this->m_areaTable[i]);
             this->m_areaTable[i] = nullptr;

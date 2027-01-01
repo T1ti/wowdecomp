@@ -299,10 +299,8 @@ void CMapObj::GetBounds(CAaSphere& aaSphere) {
         aaSphere.c.y = sumY * 0.5f;
         aaSphere.c.z = 0.5f * sumZ;
 
-        float dz = this->bbox.t.z - aaSphere.c.z;
-        float dy = this->bbox.t.y - aaSphere.c.y;
-        float dx = this->bbox.t.x - aaSphere.c.x;
-        aaSphere.r = CMath::sqrt_(dx * dx + (dy * dy + dz * dz));
+        C3Vector delta = this->bbox.t - aaSphere.c;
+        aaSphere.r = CMath::sqrt_(C3Vector::Dot(delta, delta));
     } else {
         aaSphere.c.x = 0.0f;
         aaSphere.r = 0.0f;
@@ -333,10 +331,8 @@ void CMapObj::GetGroupBounds(CAaSphere* sphere, int32_t index) {
         sphere->c.y = sumY * 0.5f;
         sphere->c.z = 0.5f * sumZ;
 
-        float dz = box.t.z - sphere->c.z;
-        float dy = box.t.y - sphere->c.y;
-        float dx = box.t.x - sphere->c.x;
-        sphere->r = CMath::sqrt_(dx * dx + (dy * dy + dz * dz));
+        C3Vector delta = box.t - sphere->c;
+        sphere->r = CMath::sqrt_(C3Vector::Dot(delta, delta));
     } else {
         sphere->c.x = 0.0f;
         sphere->r = 0.0f;
@@ -393,13 +389,13 @@ bool CMapObj::TestBounds(C3Vector& v0, C3Vector& v1) {
 // VERIFY: 735b2379 auto
 // OFFSET: 0x007AE880
 bool CMapObj::TestGroupBounds(C3Vector& v0, C3Vector& v1, uint32_t index) {
-    return this->isGroupLoaded && (this->groupPtrList[index]->IsLoaded()) && CWorldMath::VectorIntersectAABox2(this->groupInfo[index].boundingBox, v0, v1);
+    return this->IsGroupLoaded(index) && CWorldMath::VectorIntersectAABox2(this->groupInfo[index].boundingBox, v0, v1);
 }
 
 // VERIFY: 6fd4dc44 auto
 // OFFSET: 0x007AE970
 bool CMapObj::GroupBoundingBoxIntersectsSphere(C3Vector& pos, uint32_t groupNum, float radius) {
-    if (!this->isGroupLoaded || !(this->groupPtrList[groupNum]->IsLoaded())) {
+    if (!this->IsGroupLoaded(groupNum)) {
         return false;
     }
 
@@ -490,12 +486,10 @@ int32_t CMapObj::GetDoodadSet(uint32_t doodadIndex) {
 bool CMapObj::VectorIntersectPortal(const C3Segment& seg, float* t, uint32_t* groups, BOOL useSphere) {
     C3Ray ray;
     ray.origin = seg.start;
-    float dx = seg.end.x - seg.start.x;
-    float dy = seg.end.y - seg.start.y;
-    float dz = seg.end.z - seg.start.z;
-    float length = CMath::sqrt_(dz * dz + dy * dy + dx * dx);
+    ray.dir = seg.end - seg.start;
+    float length = CMath::sqrt_(C3Vector::Dot(ray.dir, ray.dir));
     float inv = 1.0f / length;
-    ray.dir = C3Vector(dx * inv, dy * inv, inv * dz);
+    ray.dir *= inv;
 
     float maxT = length * *t;
     bool found = false;
@@ -506,7 +500,7 @@ bool CMapObj::VectorIntersectPortal(const C3Segment& seg, float* t, uint32_t* gr
         if (useSphere) {
             hit = this->GroupBoundingBoxIntersectsSphere(const_cast<C3Vector&>(seg.start), g, 0.01f);
         } else {
-            if (!this->isGroupLoaded || !(this->groupPtrList[g]->IsLoaded())) {
+            if (!this->IsGroupLoaded(g)) {
                 continue;
             }
 
@@ -543,7 +537,7 @@ bool CMapObj::VectorIntersectPortal(const C3Segment& seg, float* t, uint32_t* gr
             maxT = portalT;
             found = true;
 
-            float side = portal.plane.n.y * seg.start.y + portal.plane.n.z * seg.start.z + portal.plane.n.x * seg.start.x + portal.plane.d;
+            float side = portal.plane.DistSigned(seg.start);
 
             if ((side >= 0.0f && ref->side <= 0) || (side < 0.0f && ref->side > 0)) {
                 groups[0] = ref->groupIndex;
@@ -923,7 +917,7 @@ bool CMapObj::GetLiquidFacets(const CAaBox& box, uint32_t flags, World::FacetDat
 // VERIFY: d6cd6b2c auto
 // OFFSET: 0x007AE920
 bool CMapObj::TestGroupBounds(const C3Vector& point, uint32_t index) {
-    return this->isGroupLoaded && (this->groupPtrList[index]->IsLoaded()) && this->groupInfo[index].boundingBox.ContainsPoint(point);
+    return this->IsGroupLoaded(index) && this->groupInfo[index].boundingBox.ContainsPoint(point);
 }
 
 // VERIFY: 15693e65 auto
@@ -948,7 +942,7 @@ bool CMapObj::Intersect(C3Vector& start, C3Vector& end, float* distance, uint32_
 // VERIFY: d090e248 manual
 // OFFSET: 0x007AE8D0
 bool CMapObj::TestGroupBounds(CAaBox& box, uint32_t groupNum, BOOL requireLoaded) {
-    return (!requireLoaded || (this->isGroupLoaded && (this->groupPtrList[groupNum]->IsLoaded()))) && this->groupInfo[groupNum].boundingBox.Intersects(box);
+    return (!requireLoaded || this->IsGroupLoaded(groupNum)) && this->groupInfo[groupNum].boundingBox.Intersects(box);
 }
 
 // VERIFY: aacb9f67 manual
@@ -1232,12 +1226,9 @@ bool CMapObj::VectorIntersectPortals(uint32_t groupNum, C3Segment& seg, float* t
 
     C3Ray ray;
     ray.origin = seg.start;
-    float dx = seg.end.x - seg.start.x;
-    float dy = seg.end.y - seg.start.y;
-    float dz = seg.end.z - seg.start.z;
-    float length = CMath::sqrt_(dz * dz + dx * dx + dy * dy);
+    float length = C3Vector::Distance(seg.end, seg.start);
     float inv = 1.0f / length;
-    ray.dir = C3Vector(dx * inv, dy * inv, inv * dz);
+    ray.dir = (seg.end - seg.start) * inv;
 
     float maxT = length * *t;
     bool found = false;
@@ -1381,7 +1372,7 @@ bool CMapObj::TestConvexVolume(const C3Vector& point) {
     C4Plane* plane = this->convexVolumePlanes;
 
     for (int32_t i = 0; i < count; i++, plane++) {
-        if (plane->n.y * point.y + plane->n.z * point.z + plane->n.x * point.x + plane->d > 0.0f) {
+        if (plane->DistSigned(point) > 0.0f) {
             return false;
         }
     }

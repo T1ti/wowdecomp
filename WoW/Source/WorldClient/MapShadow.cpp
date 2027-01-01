@@ -614,10 +614,8 @@ void CShadowQuery::GetSize(CShadowCacheQueryData& data, int32_t band, float* min
 // VERIFY: 69b3a5e2 auto
 // OFFSET: 0x007BABC0
 bool CWorldScene::IsBeyondFadeDistance(const C3Vector& position, uint32_t fadeLevel) {
-    float dz = position.z - CWorldScene::s_activeWorldView.z;
-    float dy = position.y - CWorldScene::s_activeWorldView.y;
-    float dx = position.x - CWorldScene::s_activeWorldView.x;
-    return dx * dx + (dy * dy + dz * dz) > CWorldScene::s_fadeDistMinSqr[fadeLevel];
+    C3Vector delta = position - CWorldScene::s_activeWorldView;
+    return C3Vector::Dot(delta, delta) > CWorldScene::s_fadeDistMinSqr[fadeLevel];
 }
 
 // VERIFY: 18313b4e auto

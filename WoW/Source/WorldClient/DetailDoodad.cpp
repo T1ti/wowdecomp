@@ -1,3 +1,4 @@
+#include "Engine/Source/Tempest/Color.h"
 #include "Engine/Source/Tempest/cmath.h"
 #include "DetailDoodad.h"
 #include <cmath>
@@ -123,8 +124,8 @@ static void AcquireBuffers(uint32_t vertexCount, CGxBuf** vtxBufOut, uint32_t in
         *vtxBufOut = CDetailDoodad::gxBufFreeList[count - 2];
         *indexBuf = CDetailDoodad::gxBufFreeList[count - 1];
         CDetailDoodad::gxBufFreeList.SetCount(count - 2);
-        (*vtxBufOut)->m_hasData = 0;
-        (*indexBuf)->m_hasData = 0;
+        GxBufDataInvalidate(*vtxBufOut);
+        GxBufDataInvalidate(*indexBuf);
     } else {
         *vtxBufOut = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPNCT), vertexCount);
         *indexBuf = GxBufStream(GxPoolTarget_Index, sizeof(uint16_t), indexCount);
@@ -285,7 +286,7 @@ void CDetailDoodad::InitializeShaderConstants() {
         consts.m_fog.w = 0.0f;
 
         if (GxCaps().unk_0134) {
-            GxRsSet(GxRs_FogColor, *reinterpret_cast<int32_t*>(&color));
+            GxRsSet(GxRs_FogColor, color);
         } else {
             C4Vector fogColor(color);
             fogColor.w = static_cast<float>(static_cast<uint32_t>(CWorld::detailDoodadAlphaRef)) * 255.0f;
@@ -400,7 +401,7 @@ void CDetailDoodadInstBatch::FillVertices() {
                 const C3Vector& normal = add.m_normal;
                 float inv = 1.0f / CMath::sqrt_(-normal.y * -normal.y + normal.z * normal.z);
                 C3Vector tangent(0.0f * inv, normal.z * inv, -normal.y * inv);
-                C3Vector binormal(normal.y * tangent.z - normal.z * tangent.y, normal.z * tangent.x - tangent.z * normal.x, tangent.y * normal.x - tangent.x * normal.y);
+                C3Vector binormal = C3Vector::Cross(normal, tangent);
                 basis = C33Matrix(binormal.x, binormal.y, binormal.z, tangent.x, tangent.y, tangent.z, normal.x, normal.y, normal.z);
                 BuildInstanceMatrix(matrices[fan], rotation, basis, add.m_rotation, axis);
                 built |= 1 << fan;
@@ -618,7 +619,7 @@ int32_t CDetailDoodad::InitializeRenderState() {
 
     GxRsSet(GxRs_ColorOp0, GxTexOp_Mod);
     GxRsSet(GxRs_AlphaOp0, GxTexOp_Mod);
-    GxRsSet(GxRs_MatDiffuse, static_cast<int32_t>(0xFFFFFFFF));
+    GxRsSet(GxRs_MatDiffuse, CImVector(COLOR_WHITE_BGRA));
     GxRsSet(GxRs_Texture1, CDetailDoodad::alphaRampTexture);
     GxRsSet(GxRs_ColorOp1, GxTexOp_Mod);
     GxRsSet(GxRs_AlphaOp1, GxTexOp_Mod);
@@ -730,17 +731,17 @@ void CDetailDoodadInstBatch::Draw() {
         return;
     }
 
-    if (!this->m_vertexBuf || this->m_vertexBuf->m_pool->m_usage == GxPoolUsage_Stream) {
+    if (!this->m_vertexBuf || GxPoolUsage(GxBufPool(this->m_vertexBuf)) == GxPoolUsage_Stream) {
         AcquireBuffers(this->m_vertexCount, &this->m_vertexBuf, this->m_indexCount, &this->m_indexBuf);
     }
 
-    if (!this->m_vertexBuf->m_hasData || !this->m_vertexBuf->m_valid) {
+    if (!GxBufValid(this->m_vertexBuf)) {
         this->FillVertices();
     }
 
     GxPrimVertexPtr(this->m_vertexBuf, GxVBF_PNCT);
 
-    if (!this->m_indexBuf->m_hasData || !this->m_indexBuf->m_valid) {
+    if (!GxBufValid(this->m_indexBuf)) {
         this->FillIndices();
     }
 

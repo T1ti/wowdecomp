@@ -1178,10 +1178,7 @@ CMapEntity* CMap::ObjectCreate(CM2Model* model, MAP_OBJECT_FUNC func, void* func
 
     C3Vector ambient = CMap::s_mapLight->light.m_ambColor;
     CImVector color;
-    color.b = static_cast<uint8_t>(static_cast<int32_t>(ambient.z > 0.0f ? (ambient.z < 1.0f ? ambient.z * 255.0f + 0.5f : 255.0f) : 0.0f));
-    color.g = static_cast<uint8_t>(static_cast<int32_t>(ambient.y > 0.0f ? (ambient.y < 1.0f ? ambient.y * 255.0f + 0.5f : 255.0f) : 0.0f));
-    color.r = static_cast<uint8_t>(static_cast<int32_t>(ambient.x > 0.0f ? (ambient.x < 1.0f ? ambient.x * 255.0f + 0.5f : 255.0f) : 0.0f));
-    color.a = 0xFF;
+    color.SetPinned(ambient);
     entity->targetAmbientColor = color;
     entity->m2AmbientColor = color;
 
@@ -1364,7 +1361,7 @@ void World::PrepareAreaOfInterest(const C3Vector& position) {
     C3Vector corners[8];
     GxuXformCalcFrustumCorners(view, projection, corners);
 
-    float distance = CMath::sqrt_(corners[7].z * corners[7].z + corners[7].y * corners[7].y + corners[7].x * corners[7].x);
+    float distance = CMath::sqrt_(C3Vector::Dot(corners[7], corners[7]));
     float farClip = World::farClip;
     float streamDistance;
 
@@ -1594,7 +1591,7 @@ void CWorldScene::ApplyFogState() {
         GxRsSet(GxRs_FogEnd, info->fog.end);
     }
 
-    GxRsSet(GxRs_FogColor, *reinterpret_cast<int32_t*>(&info->fog.color));
+    GxRsSet(GxRs_FogColor, info->fog.color);
 }
 
 // VERIFY: bc9ebd69 manual
@@ -1652,10 +1649,10 @@ void DayNight::Update(int32_t reset, const C3Vector* cameraPos) {
 
     CM2Light& light = CMap::s_mapLight->light;
     light.SetDirection(info->light1.dir);
-    light.m_ambColor = C3Vector(ambient.r * (1.0f / 255.0f), ambient.g * (1.0f / 255.0f), ambient.b * (1.0f / 255.0f));
-    light.m_dirColor = C3Vector(diffuse.r * (1.0f / 255.0f), diffuse.g * (1.0f / 255.0f), diffuse.b * (1.0f / 255.0f));
+    light.m_ambColor = C3Vector(ambient.r * ONE_OVER_255, ambient.g * ONE_OVER_255, ambient.b * ONE_OVER_255);
+    light.m_dirColor = C3Vector(diffuse.r * ONE_OVER_255, diffuse.g * ONE_OVER_255, diffuse.b * ONE_OVER_255);
     const CImVector& sun = info->bands.sunCloudColors[0];
-    light.m_specColor = C3Vector(sun.r * (1.0f / 255.0f), sun.g * (1.0f / 255.0f), (1.0f / 255.0f) * sun.b);
+    light.m_specColor = C3Vector(sun.r * ONE_OVER_255, sun.g * ONE_OVER_255, ONE_OVER_255 * sun.b);
     DayNight::SetFogMode(0);
 }
 
@@ -2244,13 +2241,11 @@ uint32_t World::TriDataToFacetData(void* unused, FacetData* facets, WOWGUID guid
             const C3Vector& c = batch.GetVertex(indices[2]);
             C3Vector e1 = b1 - a;
             C3Vector e2 = c - a;
-            float nx = e1.y * e2.z - e1.z * e2.y;
-            float ny = e1.z * e2.x - e2.z * e1.x;
-            float nz = e1.x * e2.y - e2.x * e1.y;
+            C3Vector normal = C3Vector::Cross(e1, e2);
             const C44Matrix& m = *batch.matrix;
-            facet->plane.n.x = m.c0 * nz + m.b0 * ny + m.a0 * nx;
-            facet->plane.n.y = m.c1 * nz + m.b1 * ny + m.a1 * nx;
-            facet->plane.n.z = nx * m.a2 + (ny * m.b2 + nz * m.c2);
+            facet->plane.n.x = m.c0 * normal.z + m.b0 * normal.y + m.a0 * normal.x;
+            facet->plane.n.y = m.c1 * normal.z + m.b1 * normal.y + m.a1 * normal.x;
+            facet->plane.n.z = normal.x * m.a2 + (normal.y * m.b2 + normal.z * m.c2);
             facet->vertices[0] = a * m;
             facet->vertices[1] = b1 * m;
             facet->vertices[2] = c * m;
@@ -2263,9 +2258,7 @@ uint32_t World::TriDataToFacetData(void* unused, FacetData* facets, WOWGUID guid
                 facet->plane.n.z = 1.0f;
             } else {
                 float scale = 1.0f / CMath::sqrt_(lengthSq);
-                facet->plane.n.x *= scale;
-                facet->plane.n.y *= scale;
-                facet->plane.n.z *= scale;
+                facet->plane.n *= scale;
             }
 
             facet->plane.d = -(C3Vector::Dot(facet->vertices[0], facet->plane.n));
@@ -2462,10 +2455,7 @@ CMapEntity* CMap::ObjectCreateStatic(CM2Model* model, const C44Matrix& matrix, M
     entity->unused_00B4 = 0;
     C3Vector ambient = CMap::s_mapLight->light.m_ambColor;
     CImVector color;
-    color.b = static_cast<uint8_t>(static_cast<int32_t>(ambient.z > 0.0f ? (ambient.z < 1.0f ? ambient.z * 255.0f + 0.5f : 255.0f) : 0.0f));
-    color.g = static_cast<uint8_t>(static_cast<int32_t>(ambient.y > 0.0f ? (ambient.y < 1.0f ? ambient.y * 255.0f + 0.5f : 255.0f) : 0.0f));
-    color.r = static_cast<uint8_t>(static_cast<int32_t>(ambient.x > 0.0f ? (ambient.x < 1.0f ? ambient.x * 255.0f + 0.5f : 255.0f) : 0.0f));
-    color.a = 0xFF;
+    color.SetPinned(ambient);
     entity->targetAmbientColor = color;
     entity->m2AmbientColor = color;
     entity->funcParam32 = param32;
@@ -2478,10 +2468,7 @@ CMapEntity* CMap::ObjectCreateStatic(CM2Model* model, const C44Matrix& matrix, M
     entity->sphere.r = 0.0f;
     entity->visCenter = entity->sphere.c;
     ambient = CMap::s_mapLight->light.m_ambColor;
-    color.b = static_cast<uint8_t>(static_cast<int32_t>(ambient.z > 0.0f ? (ambient.z < 1.0f ? ambient.z * 255.0f + 0.5f : 255.0f) : 0.0f));
-    color.g = static_cast<uint8_t>(static_cast<int32_t>(ambient.y > 0.0f ? (ambient.y < 1.0f ? ambient.y * 255.0f + 0.5f : 255.0f) : 0.0f));
-    color.r = static_cast<uint8_t>(static_cast<int32_t>(ambient.x > 0.0f ? (ambient.x < 1.0f ? ambient.x * 255.0f + 0.5f : 255.0f) : 0.0f));
-    color.a = 0xFF;
+    color.SetPinned(ambient);
     entity->targetAmbientColor = color;
     entity->m2AmbientColor = color;
     entity->scale = CMath::sqrt_(matrix.a2 * matrix.a2 + matrix.a1 * matrix.a1 + matrix.a0 * matrix.a0);
@@ -2519,10 +2506,7 @@ CMapEntity* CMap::ObjectCreateStaticEx(CM2Model* model, const C44Matrix& matrix,
     entity->flags = MAPOBJ_FLAG_UNPLACED;
     C3Vector ambient = CMap::s_mapLight->light.m_ambColor;
     CImVector color;
-    color.b = static_cast<uint8_t>(static_cast<int32_t>(ambient.z > 0.0f ? (ambient.z < 1.0f ? ambient.z * 255.0f + 0.5f : 255.0f) : 0.0f));
-    color.g = static_cast<uint8_t>(static_cast<int32_t>(ambient.y > 0.0f ? (ambient.y < 1.0f ? ambient.y * 255.0f + 0.5f : 255.0f) : 0.0f));
-    color.r = static_cast<uint8_t>(static_cast<int32_t>(ambient.x > 0.0f ? (ambient.x < 1.0f ? ambient.x * 255.0f + 0.5f : 255.0f) : 0.0f));
-    color.a = 0xFF;
+    color.SetPinned(ambient);
     entity->targetAmbientColor = color;
     entity->m2AmbientColor = color;
     entity->flags = MAPOBJ_FLAG_UNPLACED;
@@ -2537,10 +2521,7 @@ CMapEntity* CMap::ObjectCreateStaticEx(CM2Model* model, const C44Matrix& matrix,
     entity->sphere.r = 0.0f;
     entity->visCenter = entity->sphere.c;
     ambient = CMap::s_mapLight->light.m_ambColor;
-    color.b = static_cast<uint8_t>(static_cast<int32_t>(ambient.z > 0.0f ? (ambient.z < 1.0f ? ambient.z * 255.0f + 0.5f : 255.0f) : 0.0f));
-    color.g = static_cast<uint8_t>(static_cast<int32_t>(ambient.y > 0.0f ? (ambient.y < 1.0f ? ambient.y * 255.0f + 0.5f : 255.0f) : 0.0f));
-    color.r = static_cast<uint8_t>(static_cast<int32_t>(ambient.x > 0.0f ? (ambient.x < 1.0f ? ambient.x * 255.0f + 0.5f : 255.0f) : 0.0f));
-    color.a = 0xFF;
+    color.SetPinned(ambient);
     entity->targetAmbientColor = color;
     entity->m2AmbientColor = color;
     entity->scale = CMath::sqrt_(matrix.a2 * matrix.a2 + matrix.a1 * matrix.a1 + matrix.a0 * matrix.a0);

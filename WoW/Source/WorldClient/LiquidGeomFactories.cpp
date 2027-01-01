@@ -119,11 +119,11 @@ void Liquid::CMeshGeomFactory::GetBuffers(EGxVertexBufferFormat vtxFormat, CGxBu
 
 #ifdef WOWDECOMP_TOOL_FEATURES
     if (WorldEditLiquidColorsChanged(this->m_liquidColorsSeen)) {
-        (*vtxBuffer)->m_hasData = 0;
+        GxBufDataInvalidate(*vtxBuffer);
     }
 #endif
 
-    if (!(*vtxBuffer)->m_hasData || !(*vtxBuffer)->m_valid || !(*idxBuffer)->m_hasData || !(*idxBuffer)->m_valid) {
+    if (!GxBufValid(*vtxBuffer) || !GxBufValid(*idxBuffer)) {
         char* vtxStream = GxBufLock(*vtxBuffer);
         STORM_ASSERT(vtxStream);
         uint16_t* idxStream = reinterpret_cast<uint16_t*>(GxBufLock(*idxBuffer));
@@ -302,13 +302,13 @@ void Liquid::CChunkGeomFactory::GetBuffers(EGxVertexBufferFormat vtxFormat, CGxB
     *indexBuf = this->m_buf->GetIndexBuffer();
 
     if (this->m_dirty) {
-        (*vertexBuf)->m_hasData = 0;
-        (*indexBuf)->m_hasData = 0;
+        GxBufDataInvalidate(*vertexBuf);
+        GxBufDataInvalidate(*indexBuf);
     }
 
     CGxBuf* vb = *vertexBuf;
 
-    if (!vb->m_hasData || !vb->m_valid) {
+    if (!GxBufValid(vb)) {
         char* data = GxBufLock(vb);
 
         if (data) {
@@ -351,7 +351,7 @@ void Liquid::CChunkGeomFactory::GetBuffers(EGxVertexBufferFormat vtxFormat, CGxB
 
     CGxBuf* ib = *indexBuf;
 
-    if (!ib->m_hasData || !ib->m_valid) {
+    if (!GxBufValid(ib)) {
         batch->m_primType = GxPrim_TriangleStrip;
         batch->m_start = 0;
         batch->m_count = 0;

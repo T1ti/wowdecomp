@@ -796,9 +796,7 @@ void Particulate::InitMovement() {
     }
 
     float invLength = 1.0f / this->movement.dir.Mag();
-    this->movement.dir.x = this->movement.dir.x * invLength;
-    this->movement.dir.y = this->movement.dir.y * invLength;
-    this->movement.dir.z = this->movement.dir.z * invLength;
+    this->movement.dir *= invLength;
 
     this->movement.time = 0.0f;
     this->movement.freq = (CRandom::ufloat_(g_rndSeed) + 1.0f) * 0.0125f;

@@ -408,11 +408,7 @@ void Weather::SetStormIntensity(float target, float current) {
     float delta = current - target;
     float t = (now - this->m_intensityStartTime) * 0.001f / (fabs(delta + 0.001f) * 10.0f);
 
-    if (t < 0.0f) {
-        t = 0.0f;
-    } else if (t >= 1.0f) {
-        t = 1.0f;
-    }
+    ClampInPlace(t, 0.0f, 1.0f);
 
     this->m_intensity = target + delta * t;
     float intensity = (this->m_intensity - 0.25f) * 1.3333334f;
@@ -436,20 +432,12 @@ void Weather::SetStormIntensity(float target, float current) {
     float elapsed = (now - this->m_fogStartTime) * 0.001f;
     float fade = elapsed / (fabs((this->m_targetFogIntensity - this->m_startFogIntensity) * 4.0f + 0.001f) * 10.0f);
 
-    if (fade < 0.0f) {
-        fade = 0.0f;
-    } else if (fade >= 1.0f) {
-        fade = 1.0f;
-    }
+    ClampInPlace(fade, 0.0f, 1.0f);
 
     this->m_fogIntensity = this->m_startFogIntensity + fade * (this->m_targetFogIntensity - this->m_startFogIntensity);
     float blend = elapsed / (fabs(0.001f + 4.0f * (this->m_targetDensityBlend - this->m_startDensityBlend)) * 5.0f);
 
-    if (blend < 0.0f) {
-        blend = 0.0f;
-    } else if (1.0f <= blend) {
-        blend = 1.0f;
-    }
+    ClampInPlace(blend, 0.0f, 1.0f);
 
     this->m_densityBlend = blend * (this->m_targetDensityBlend - this->m_startDensityBlend) + this->m_startDensityBlend;
     DayNight::GetInfo()->weatherIntensity = this->m_fogIntensity * this->m_densityBlend;
@@ -783,7 +771,7 @@ void Weather::SetType(uint32_t type, float intensity, const WeatherRec* rec, boo
         this->m_pendingType = type;
     }
 
-    float density = intensity < 0.0f ? 0.0f : (intensity >= 1.0f ? 1.0f : intensity);
+    float density = fclamp(intensity, 0.0f, 1.0f);
     this->m_startIntensity = this->m_targetIntensity;
     this->m_targetIntensity = density;
 
@@ -809,8 +797,8 @@ void Weather::SetType(uint32_t type, float intensity, const WeatherRec* rec, boo
         this->m_densityBlend = time;
     }
 
-    this->m_targetFogIntensity = density < 0.0f ? 0.0f : (density >= 0.25f ? 0.25f : density);
-    this->m_startFogIntensity = this->m_startIntensity < 0.0f ? 0.0f : (this->m_startIntensity >= 0.25f ? 0.25f : this->m_startIntensity);
+    this->m_targetFogIntensity = fclamp(density, 0.0f, 0.25f);
+    this->m_startFogIntensity = fclamp(this->m_startIntensity, 0.0f, 0.25f);
 
     uint32_t now = OsGetAsyncTimeMs();
     this->m_intensityStartTime = now;
@@ -1014,11 +1002,7 @@ void __stdcall Rain::GetMotionBlurMatrix(C33Matrix* matrix) {
     float lengthSq = wind.y * wind.y + wind.x * wind.x;
     float tilt = CMath::sqrt_(lengthSq) / s_maxWindSpeed;
 
-    if (tilt < 0.0f) {
-        tilt = 0.0f;
-    } else if (tilt >= 1.0f) {
-        tilt = 1.0f;
-    }
+    ClampInPlace(tilt, 0.0f, 1.0f);
 
     float angle = tilt * s_maxWindTilt;
 
@@ -1038,9 +1022,7 @@ void __stdcall Rain::GetMotionBlurMatrix(C33Matrix* matrix) {
     }
 
     float invAxis = 1.0f / CMath::sqrt_(axisSq);
-    axis.x *= invAxis;
-    axis.y *= invAxis;
-    axis.z *= invAxis;
+    axis *= invAxis;
     matrix->Rotate(angle * DEG_TO_RAD, axis, true);
 }
 
@@ -1154,11 +1136,7 @@ void Rain::InitDrop(RainDropParticle* drop, float time) {
     CMath::sincos_(weather->m_facing - HALF_PI, &axis.y, &axis.x);
     float tilt = weather->m_speed * 0.055555556f;
 
-    if (tilt < 0.0f) {
-        tilt = 0.0f;
-    } else if (tilt >= 1.0f) {
-        tilt = 1.0f;
-    }
+    ClampInPlace(tilt, 0.0f, 1.0f);
 
     C44Matrix rotation = C44Matrix::Rotation(tilt * 1.134464f, axis, false);
     drop->m_position = rotation * drop->m_position;
@@ -1188,18 +1166,13 @@ void Rain::InitDrop(RainDropParticle* drop, float time) {
             }
 
             float invSpeed = 1.0f / CMath::sqrt_(C3Vector::Dot(drop->m_velocity, drop->m_velocity));
-            float dx = drop->m_position.x - hit.x;
-            float dy = drop->m_position.y - hit.y;
-            float dz = drop->m_position.z - hit.z;
-            float distance = CMath::sqrt_(dy * dy + dz * dz + dx * dx) * invSpeed;
+            C3Vector delta = drop->m_position - hit;
+            float distance = CMath::sqrt_(C3Vector::Dot(delta, delta)) * invSpeed;
             drop->m_position.x = hit.x - drop->m_velocity.x * distance;
             drop->m_position.y = hit.y - drop->m_velocity.y * distance;
             drop->m_position.z = hit.z - distance * drop->m_velocity.z;
             drop->m_startTime = time;
-            float ex = drop->m_position.x - hit.x;
-            float ey = drop->m_position.y - hit.y;
-            float ez = drop->m_position.z - hit.z;
-            drop->m_impactTime = invSpeed * CMath::sqrt_(ez * ez + ex * ex + ey * ey) + time;
+            drop->m_impactTime = invSpeed * C3Vector::Distance(drop->m_position, hit) + time;
             return;
         }
     }
@@ -1304,7 +1277,7 @@ void Rain::UpdatePackets() {
             this->m_rainDropPacketList.m_activePacketsCount--;
             this->m_rainDropPacketList.m_freePacketsCount++;
             this->m_rainDropPacketList.m_freePackets.LinkToTail(packet);
-        } else if (!packet->m_vertexBufHandle->m_hasData || !packet->m_vertexBufHandle->m_valid) {
+        } else if (!GxBufValid(packet->m_vertexBufHandle)) {
             Rain::RealizePacket(packet);
         }
 
@@ -1320,7 +1293,7 @@ void Rain::UpdatePackets() {
             this->m_rainPatterPacketList.m_activePacketsCount--;
             this->m_rainPatterPacketList.m_freePacketsCount++;
             this->m_rainPatterPacketList.m_freePackets.LinkToTail(patter);
-        } else if (!patter->m_vertexBufHandle->m_hasData || !patter->m_vertexBufHandle->m_valid) {
+        } else if (!GxBufValid(patter->m_vertexBufHandle)) {
             Rain::RealizePacket(patter);
         }
 
@@ -1381,7 +1354,7 @@ void Rain::RenderPatterPacketsSW() {
     GxRsDefault(GxRs_AlphaRef);
     GxRsSet(GxRs_ColorOp0, GxTexOp_Mod);
     GxRsSet(GxRs_AlphaOp0, GxTexOp_Mod);
-    GxRsSet(GxRs_MatDiffuse, *reinterpret_cast<int32_t*>(&World::s_weather->m_color));
+    GxRsSet(GxRs_MatDiffuse, World::s_weather->m_color);
     GxRsSet(GxRs_DepthWrite, 0);
     GxRsSet(GxRs_Lighting, 0);
     GxRsSet(GxRs_Fog, 1);
@@ -1477,7 +1450,7 @@ void Rain::RenderDropPacketsSW() {
     GxRsDefault(GxRs_AlphaRef);
     GxRsSet(GxRs_ColorOp0, GxTexOp_Mod);
     GxRsSet(GxRs_AlphaOp0, GxTexOp_Mod);
-    GxRsSet(GxRs_MatDiffuse, *reinterpret_cast<int32_t*>(&World::s_weather->m_color));
+    GxRsSet(GxRs_MatDiffuse, World::s_weather->m_color);
     GxRsSet(GxRs_DepthWrite, 0);
     GxRsSet(GxRs_Lighting, 0);
     GxRsSet(GxRs_Fog, 1);
@@ -1519,20 +1492,11 @@ void Rain::RenderDropPacketsSW() {
             C3Vector head = offset + particle.m_velocity * headTime;
             C3Vector tail = offset + particle.m_velocity * trailTime;
             C3Vector toCamera(-head.x, -head.y, -head.z);
-            float scale = 1.0f / CMath::sqrt_(C3Vector::Dot(toCamera, toCamera));
-            toCamera.x *= scale;
-            toCamera.y *= scale;
-            toCamera.z *= scale;
+            toCamera.Normalize();
             C3Vector direction(-particle.m_velocity.x, -particle.m_velocity.y, -particle.m_velocity.z);
-            scale = 1.0f / CMath::sqrt_(C3Vector::Dot(direction, direction));
-            direction.x *= scale;
-            direction.y *= scale;
-            direction.z *= scale;
-            C3Vector side(direction.z * toCamera.y - direction.y * toCamera.z, toCamera.z * direction.x - direction.z * toCamera.x, toCamera.x * direction.y - toCamera.y * direction.x);
-            scale = 1.0f / CMath::sqrt_(C3Vector::Dot(side, side));
-            side.x *= scale;
-            side.y *= scale;
-            side.z *= scale;
+            direction.Normalize();
+            C3Vector side = C3Vector::Cross(toCamera, direction);
+            side.Normalize();
             vertices[0].p = side * -0.05f + head;
             vertices[0].tc = tex0;
             vertices[1].p = head + side * 0.05f;
@@ -1858,11 +1822,7 @@ void Snow::InitFlake(SnowFlakeParticle* flake, float time, const C3Vector* origi
     CMath::sincos_(weather->m_facing - HALF_PI, &axis.y, &axis.x);
     float tilt = weather->m_speed * 0.055555556f;
 
-    if (tilt < 0.0f) {
-        tilt = 0.0f;
-    } else if (tilt >= 1.0f) {
-        tilt = 1.0f;
-    }
+    ClampInPlace(tilt, 0.0f, 1.0f);
 
     C44Matrix rotation = C44Matrix::Rotation(tilt * 1.134464f, axis, false);
     flake->m_position = rotation * flake->m_position;
@@ -1891,18 +1851,13 @@ void Snow::InitFlake(SnowFlakeParticle* flake, float time, const C3Vector* origi
             }
 
             float invSpeed = 1.0f / CMath::sqrt_(C3Vector::Dot(flake->m_velocity, flake->m_velocity));
-            float dx = flake->m_position.x - hit.x;
-            float dy = flake->m_position.y - hit.y;
-            float dz = flake->m_position.z - hit.z;
-            float distance = CMath::sqrt_(dx * dx + dy * dy + dz * dz) * invSpeed;
+            float distance = (flake->m_position - hit).Mag() * invSpeed;
             flake->m_position.x = hit.x - flake->m_velocity.x * distance;
             flake->m_position.y = hit.y - flake->m_velocity.y * distance;
             flake->m_position.z = hit.z - distance * flake->m_velocity.z;
             flake->m_startTime = time;
-            float ex = flake->m_position.x - hit.x;
-            float ey = flake->m_position.y - hit.y;
-            float ez = flake->m_position.z - hit.z;
-            flake->m_endTime = invSpeed * CMath::sqrt_(ey * ey + ez * ez + ex * ex) + time;
+            C3Vector delta = flake->m_position - hit;
+            flake->m_endTime = invSpeed * CMath::sqrt_(C3Vector::Dot(delta, delta)) + time;
             return;
         }
     }
@@ -1997,10 +1952,7 @@ void Snow::UpdatePackets() {
 
         if (!expired) {
             C3Vector* camera = World::GetCamPos();
-            float dz = packet->m_origin.z - camera->z;
-            float dy = packet->m_origin.y - camera->y;
-            float dx = packet->m_origin.x - camera->x;
-            expired = CMath::sqrt_(dx * dx + dy * dy + dz * dz) > 200.0f;
+            expired = (packet->m_origin - *camera).Mag() > 200.0f;
         }
 
         if (expired) {
@@ -2012,7 +1964,7 @@ void Snow::UpdatePackets() {
             this->m_snowFlakePacketList.m_activePacketsCount--;
             this->m_snowFlakePacketList.m_freePacketsCount++;
             this->m_snowFlakePacketList.m_freePackets.LinkToTail(packet);
-        } else if (!packet->m_vertexBufHandle->m_hasData || !packet->m_vertexBufHandle->m_valid) {
+        } else if (!GxBufValid(packet->m_vertexBufHandle)) {
             RealizeParticlePacket(packet);
         }
 
@@ -2427,10 +2379,7 @@ void Sand::InitGrain(SandGrainParticle* grain, float time) {
     C3Vector hit(0.0f, 0.0f, 0.0f);
     World::s_weather->m_grid->Raycast(&grain->m_position, &end, &hit);
     grain->m_startTime = time;
-    float dz = grain->m_position.z - hit.z;
-    float dy = grain->m_position.y - hit.y;
-    float dx = grain->m_position.x - hit.x;
-    grain->m_endTime = time + CMath::sqrt_(dx * dx + dy * dy + dz * dz) / CMath::sqrt_(C3Vector::Dot(grain->m_velocity, grain->m_velocity));
+    grain->m_endTime = time + (grain->m_position - hit).Mag() / CMath::sqrt_(C3Vector::Dot(grain->m_velocity, grain->m_velocity));
 }
 
 // VERIFY: 2f65fdf5 manual
@@ -2513,7 +2462,7 @@ void Sand::UpdatePackets() {
             this->m_sandGrainPacketList.m_activePacketsCount--;
             this->m_sandGrainPacketList.m_freePacketsCount++;
             this->m_sandGrainPacketList.m_freePackets.LinkToTail(packet);
-        } else if (!packet->m_vertexBufHandle->m_hasData || !packet->m_vertexBufHandle->m_valid) {
+        } else if (!GxBufValid(packet->m_vertexBufHandle)) {
             RealizeParticlePacket(packet);
         }
 
@@ -2596,28 +2545,16 @@ void Sand::RenderPackets() {
             float duration = grain.m_endTime - grain.m_startTime;
             float t = age - grain.m_startTime;
 
-            if (t < 0.0f) {
-                t = 0.0f;
-            } else if (t >= duration) {
-                t = duration;
-            }
+            ClampInPlace(t, 0.0f, duration);
 
             float fadeIn = 1.0f - 5.0f * t;
 
-            if (fadeIn < 0.0f) {
-                fadeIn = 0.0f;
-            } else if (fadeIn >= 1.0f) {
-                fadeIn = 1.0f;
-            }
+            ClampInPlace(fadeIn, 0.0f, 1.0f);
 
             float invFade = 1.0f / (duration - (duration - 0.2f));
             float fadeOut = duration * invFade + t * (-1.0f * invFade);
 
-            if (fadeOut < 0.0f) {
-                fadeOut = 0.0f;
-            } else if (fadeOut >= 1.0f) {
-                fadeOut = 1.0f;
-            }
+            ClampInPlace(fadeOut, 0.0f, 1.0f);
 
             int32_t alpha = static_cast<int32_t>((1.0f - fadeIn) * fadeOut * 255.0f);
             color.a = static_cast<uint8_t>(alpha);
@@ -2957,20 +2894,12 @@ void Mists::Render() {
         float age = (now - mist->m_startTick) * 0.0009765625f;
         float fadeIn = this->m_fadeTime * (1.0f / this->m_fadeTime) + 1.0f / this->m_fadeTime * -1.0f * age;
 
-        if (fadeIn < 0.0f) {
-            fadeIn = 0.0f;
-        } else if (fadeIn >= 1.0f) {
-            fadeIn = 1.0f;
-        }
+        ClampInPlace(fadeIn, 0.0f, 1.0f);
 
         float invFade = 1.0f / (life - (life - this->m_fadeTime));
         float fadeOut = life * invFade + age * (-1.0f * invFade);
 
-        if (fadeOut < 0.0f) {
-            fadeOut = 0.0f;
-        } else if (fadeOut >= 1.0f) {
-            fadeOut = 1.0f;
-        }
+        ClampInPlace(fadeOut, 0.0f, 1.0f);
 
         float alpha = (1.0f - fadeIn) * fadeOut;
 
@@ -2978,11 +2907,7 @@ void Mists::Render() {
             C3Vector position(corners[j].x + mist->m_position.x - CWorldScene::s_activeWorldView.x, corners[j].y + mist->m_position.y - CWorldScene::s_activeWorldView.y, mist->m_position.z + corners[j].z - CWorldScene::s_activeWorldView.z);
             float proximity = 1.5f - CMath::sqrt_(C3Vector::Dot(position, position)) * 0.083333336f;
 
-            if (proximity < 0.0f) {
-                proximity = 0.0f;
-            } else if (proximity >= 1.0f) {
-                proximity = 1.0f;
-            }
+            ClampInPlace(proximity, 0.0f, 1.0f);
 
             int32_t a = static_cast<int32_t>((1.0f - proximity) * alpha * 255.0f);
             vertices->p = position;
