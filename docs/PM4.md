@@ -131,7 +131,7 @@ Chunk ids are stored byte-reversed, as in ADTs. MDBI/MDBF appear only on tile 00
 On the generator's own floors, bit for bit: points of 4 corners and more 1229 / 1229, 3834 / 3835, 538 / 538, 4770 / 4770 on 32_23, 29_18, 29_19, 46_52, 227 / 235 on 60_1; normals in the table of scores. On the file's polygons (`pm4diff.py --stage mscn`) 1211 of 1229: the others have a corner the pool moved later. It replaced a fit
 (Newell normal; centroid of the triangles the merge joined, z right on 81–83%).
 
-Class bits (the same bit set as the MPRR leaf types):
+Class bits (`PATHSURFACE_FLAGS`; not those of the [terrain's cells](#cell-flags): indoor floors are walkable without 0x02):
 
 - `0x10`: a WMO surface. Class 3 (key 0) is M2 doodads.
 - `0x02`: outdoor: class 18/19 lies in exterior groups (MOGP 0x8) 99–100%, class 16/17 in interior groups 90–100%.
@@ -334,7 +334,23 @@ subtree depth-first, children in quadrant order. MPRL records follow the leaves'
 | 0x09 | liquid, more than 1.5 yd deep | [the depth rule](#cell-types) |
 | 0x29 | deep liquid, the ground under it covered by an M2 | [the cover rule in water](#cover-water). Verified |
 | 0x11 | ground covered by an object, a hole or an [impassable chunk](#impassable) | the cover rule below |
-| 0x19 | deep liquid, the ground under it covered by a WMO | the same; the WMO wins where both cover (128 of 141 cells). Verified |
+| 0x19 | deep liquid, the ground under it covered by a WMO or a hole | the same; the WMO wins where both cover (128 of 141 cells). Verified |
+
+<a id="cell-flags"></a>**The type is made of bits (2027-01-01; `PATHCELL_FLAGS`, names inferred).** Only the six values above occur, on 616 files:
+
+| Bit | Meaning | Cells |
+|---|---|---|
+| 0x01 | every cell: 0 tells an inner node | all |
+| 0x02 | walkable | 106,040,327 |
+| 0x04 | steep | 13,192,365 |
+| 0x08 | deep liquid; then neither 0x02 nor 0x04, whatever the slope under it (127,194 cells of 0x09 over steep ground on the 53 tiles below) | 8,613,181 |
+| 0x10 | closed, no way over the ground: under a WMO, in a hole or an impassable chunk, and under an M2 on dry ground | 3,779,022 |
+| 0x20 | with 0x08 alone: under an M2, where 0x10 would be on dry ground | 119,336 |
+
+- **0x10 is not "a WMO":** 283,157 of 283,174 dry cells that an M2 alone covers are 0x11 (53 tiles with the most covered cells), as are 221,594 of 221,595 under a WMO alone.
+- **Holes under deep liquid are 0x19, not 0x29:** all 226 cells, on 17_51 and 22_18, which have no WMO; the M2s' cells right beside them are 0x29. On the other maps 83 of 6006 tiles change with it, 2,726,889 cells, holes and impassable chunks, and lose 183 contacts.
+- **Why an M2 has a bit of its own in water (inferred):** one still swims over it. Leaves with 0x20 have ground contacts (1407 of 20,663), no leaf with 0x10 has one (664,347).
+- They are not the bits of [MSUR](#msur-polygons), which has 0x02 for outdoors and 0x04 for under liquid.
 
 <a id="cell-types"></a>**One type per 2 × 2 cells, or per cell where the cover splits them (verified).** An ADT cell has four 2 × 2 squares, one per corner, each holding parts of the two ADT triangles that meet at that corner. A square is typed as a whole:
 
@@ -1117,7 +1133,7 @@ Survey of 2026-12-30: 5774 ADTs of the other maps, 39 WDTs that place one WMO an
 **A rule that one development tile alone shows:**
 
 - <a id="impassable"></a>**An impassable chunk (MCNK flag 0x2) is covered as a whole (0x11; `pm4gen.terrain_types`, 2026-12-30).** Witness: 53_61, the only development tile with such chunks. Both, (3, 9) and (4, 9), are 0x11 in all 2048 cells, no cell of the ring around them is, and there is no hole, object or floor. In the whole corpus covered chunks with such a clean outline are only these, 60_1's chunk of holes and four of 2_2, whose ADT is missing. With the rule all 2048 cells are right and no other cell changes; the five tiles stay the same to the byte. The tile's other 2215 wrong cells are outlines of objects and water that today's ADT lacks, in chunks without the flag. One tile, so: **working**.
-  Elsewhere 5794 chunks on 181 tiles have the flag (NorthrendBG 2098, Expansion01 1081, Azeroth 577). **Open:** the type under deep liquid (1615 of them have MH2O, 1293 MCLQ): 0x11, 0x19, 0x29 or 0x09. The generator treats it like a hole there, 0x29: a guess.
+  Elsewhere 5794 chunks on 181 tiles have the flag (NorthrendBG 2098, Expansion01 1081, Azeroth 577). **Open:** the type under deep liquid (1615 of them have MH2O, 1293 MCLQ). The generator treats it like a [hole](#cell-flags) there, 0x19: inferred.
 
 **`pm4gen.py` cannot read or make yet** (`MakePathing` does; its [list](MakePathing.md#inferred-or-missing) says what of it is a guess):
 

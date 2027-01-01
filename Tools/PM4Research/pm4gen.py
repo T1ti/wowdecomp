@@ -1802,7 +1802,7 @@ def terrain_types(x, y, objs=None):
     has normal z under cos 53 deg, else 0x03 walkable; 0x09 when the MH2O liquid is more than WADE_DEPTH deep in all four cells.
     A square that object_cover() splits, or with an ADT hole, has a type per cell, by its own triangle and depth, also when none of the
     four is covered. Covered (ADT holes, impassable chunks, object_cover()):
-    0x11, under deep liquid 0x19 by a WMO, else 0x29 (of an impassable chunk a guess: none is recorded there).
+    0x11, under deep liquid 0x29 by an M2 alone, else 0x19 (of an impassable chunk inferred: none is recorded there).
     Returns (types, liquid quarter-yards, details dict)."""
     g = adt_grid(x, y)
     if g is None:
@@ -1814,20 +1814,21 @@ def terrain_types(x, y, objs=None):
     deep = np.kron(R['mask'], np.ones((4, 4), bool)) & (np.nan_to_num(wl, nan=-1e9) - gz > WADE_DEPTH)
     cover = np.kron(holes, np.ones((4, 4), bool))     # ADT holes: always covered (3328/3328 cells on 4 tiles)
     cover |= np.kron(flags & MCNK_IMPASSABLE != 0, np.ones((CELLS // 16, CELLS // 16), bool))     # the whole chunk (2048/2048 cells, 53_61 alone)
-    wmo = np.zeros((CELLS, CELLS), bool)
+    closed = cover     # what gives 0x10 under liquid too
     det = dict(gz=gz, wl=wl)
     det['band'] = det['inside'] = np.zeros((CELLS, CELLS), bool)
     steep, split = quad_min_normal_z(H, inner, x, y) < WALKABLE, False
     if objs:
         m2, wmo, det['band'], det['inside'], split = object_cover(x, y, objs, gz, deep, steep)
-        cover = cover | m2 | wmo
+        closed = cover | wmo
+        cover = closed | m2
 
     def square(m, f):
         return np.kron(f(m.reshape(CELLS // 2, 2, CELLS // 2, 2), axis=(1, 3)), np.ones((2, 2), bool))
     split = split | square(cover, np.any)
     liq = np.where(split, deep, square(deep, np.all))
     steep = np.where(split, cell_normal_z(H, inner, x, y) < WALKABLE, steep)
-    T = np.where(liq, np.where(wmo, 0x19, np.where(cover, 0x29, 0x09)), np.where(cover, 0x11, np.where(steep, 5, 3))).astype(np.int32)
+    T = np.where(liq, np.where(closed, 0x19, np.where(cover, 0x29, 0x09)), np.where(cover, 0x11, np.where(steep, 5, 3))).astype(np.int32)
     Lq = np.where(liq, 4 * np.nan_to_num(wl), -1)
     det['liq'], det['cover'] = liq, cover
     return T, Lq, det

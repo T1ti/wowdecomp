@@ -748,31 +748,32 @@ void CPathTreeBuilder::Build(uint32_t node, int32_t row, int32_t column, int32_t
     }
 }
 
-static uint8_t GetCellType(bool liquid, bool wmo, bool covered, bool steep) {
+// closed: a WMO, a hole or an impassable chunk (under liquid inferred). An M2 closes dry ground alone.
+static uint8_t GetCellType(bool liquid, bool closed, bool m2, bool steep) {
     if (liquid) {
-        return wmo ? PATHCELL_LIQUID_WMO : covered ? PATHCELL_LIQUID_M2 : PATHCELL_LIQUID;
+        return closed ? PATHCELL_LIQUID_CLOSED : m2 ? PATHCELL_LIQUID_M2 : PATHCELL_LIQUID;
     }
 
-    return covered ? PATHCELL_COVERED : steep ? PATHCELL_STEEP : PATHCELL_WALKABLE;
+    return closed || m2 ? PATHCELL_CLOSED : steep ? PATHCELL_STEEP : PATHCELL_WALKABLE;
 }
 
 // A square of 2 x 2 cells, one corner of an ADT cell, has one type: liquid where all of it is deep, steep where one of
 // its two triangles is. One that the cover split, or with a hole, has a type per cell.
 static void MakeCellTypes(const PATHCELLMAP& map, uint8_t (&types)[CELLS][CELLS]) {
-    static const uint8_t COVERED = PATHCELLMAP::FLAG_CLOSED | PATHCELLMAP::FLAG_WMO | PATHCELLMAP::FLAG_M2;
+    static const uint8_t CLOSED = PATHCELLMAP::FLAG_CLOSED | PATHCELLMAP::FLAG_WMO;
 
     for (int32_t row = 0; row < CELLS; row += 2) {
         for (int32_t column = 0; column < CELLS; column += 2) {
             uint8_t all = map.flags[row][column] & map.flags[row][column + 1] & map.flags[row + 1][column] & map.flags[row + 1][column + 1];
             uint8_t any = map.flags[row][column] | map.flags[row][column + 1] | map.flags[row + 1][column] | map.flags[row + 1][column + 1];
-            bool split = (any & (PATHCELLMAP::FLAG_SPLIT | COVERED)) != 0;
+            bool split = (any & (PATHCELLMAP::FLAG_SPLIT | CLOSED | PATHCELLMAP::FLAG_M2)) != 0;
 
             for (int32_t i = row; i < row + 2; i++) {
                 for (int32_t j = column; j < column + 2; j++) {
                     uint8_t flags = map.flags[i][j];
                     bool liquid = ((split ? flags : all) & PATHCELLMAP::FLAG_DEEP) != 0;
                     bool steep = (flags & (split ? PATHCELLMAP::FLAG_STEEP : PATHCELLMAP::FLAG_STEEP_SQUARE)) != 0;
-                    types[i][j] = GetCellType(liquid, (flags & PATHCELLMAP::FLAG_WMO) != 0, (flags & COVERED) != 0, steep);
+                    types[i][j] = GetCellType(liquid, (flags & CLOSED) != 0, (flags & PATHCELLMAP::FLAG_M2) != 0, steep);
                 }
             }
         }
@@ -794,7 +795,7 @@ void MakePathTree(int32_t x, int32_t y, const PATHTERRAIN* terrain, const PATHGR
         MakeCellTypes(*map, types);
         delete map;
     } else {
-        memset(types, PATHCELL_COVERED, sizeof(types));
+        memset(types, PATHCELL_CLOSED, sizeof(types));
     }
 
     tree.leaves.SetCount(0);

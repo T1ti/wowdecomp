@@ -181,9 +181,9 @@ static int32_t TerrainLayer(uint8_t type) {
             return WOWEDITPATHINGLAYER_TERRAIN_LIQUID;
         case PATHCELL_LIQUID_M2:
             return WOWEDITPATHINGLAYER_TERRAIN_LIQUID_M2;
-        case PATHCELL_LIQUID_WMO:
+        case PATHCELL_LIQUID_CLOSED:
             return WOWEDITPATHINGLAYER_TERRAIN_LIQUID_WMO;
-        case PATHCELL_COVERED:
+        case PATHCELL_CLOSED:
             return WOWEDITPATHINGLAYER_TERRAIN_COVERED;
         default:
             return WOWEDITPATHINGLAYER_TERRAIN_WALKABLE;

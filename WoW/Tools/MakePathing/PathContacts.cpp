@@ -220,7 +220,7 @@ void CPathContactMaker::AddState(const CPathObjectDef* building, TSGrowableArray
     this->m_candidates.SetCount(0);
 
     for (uint32_t i = 0; i < this->m_tree.leaves.m_count; i++) {
-        if (!(this->m_tree.leaves.m_data[i].type & PATHCELL_FLAG_COVERED)) {
+        if (!(this->m_tree.leaves.m_data[i].type & PATHCELL_FLAG_CLOSED)) {
             this->AddLeaf(i);
         }
     }

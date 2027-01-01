@@ -40,7 +40,8 @@ enum PATHINGVERSION : uint32_t {
     PATHINGVERSION_6_0 = 0x30, // the known PD4 files (Warlords of Draenor); they have an MCRC
 };
 
-// What a surface or a cell of the terrain is: MSUR and MPRR have the same low bits.
+// What a surface is. Not the bits of a cell (PATHCELL_FLAGS), though both have 0x01 to 0x10: an indoor floor is walkable
+// without 0x02, and 0x04 is on level floors too.
 enum PATHSURFACE_FLAGS : uint8_t {
     PATHSURFACE_0x01 = 0x01, // the WMO group's MOGP flag 0x8000; every M2 and the terrain have it
     PATHSURFACE_EXTERIOR = 0x02, // of an exterior group, an M2 or the walkable ground
@@ -50,17 +51,24 @@ enum PATHSURFACE_FLAGS : uint8_t {
     PATHSURFACE_M2 = PATHSURFACE_0x01 | PATHSURFACE_EXTERIOR,
 };
 
-// A cell's type (SMPathCell::type). Never 0, which tells a leaf from an inner node.
-enum PATHCELL_TYPE : uint8_t {
-    PATHCELL_WALKABLE = 0x03,
-    PATHCELL_STEEP = 0x05,
-    PATHCELL_LIQUID = 0x09,
-    PATHCELL_COVERED = 0x11, // under an object, in a hole or in an impassable chunk
-    PATHCELL_LIQUID_WMO = 0x19, // liquid, the ground under it covered by a WMO
-    PATHCELL_LIQUID_M2 = 0x29,
+// A cell's type, SMPathCell::type, is made of these.
+enum PATHCELL_FLAGS : uint8_t {
+    PATHCELL_FLAG_0x01 = 0x01, // every cell: a type of 0 tells an inner node from a leaf
+    PATHCELL_FLAG_WALKABLE = 0x02,
+    PATHCELL_FLAG_STEEP = 0x04,
+    PATHCELL_FLAG_LIQUID = 0x08, // deep enough to swim; the slope of its ground is not told
+    PATHCELL_FLAG_CLOSED = 0x10, // no way over the ground: covered by an object, a hole or an impassable chunk. No contacts
+    PATHCELL_FLAG_M2 = 0x20, // in place of 0x10 when it is an M2 under deep liquid: one swims over it, it has contacts
+};
 
-    PATHCELL_FLAG_LIQUID = 0x08,
-    PATHCELL_FLAG_COVERED = 0x10,
+// The only combinations in the files
+enum PATHCELL_TYPE : uint8_t {
+    PATHCELL_WALKABLE = PATHCELL_FLAG_0x01 | PATHCELL_FLAG_WALKABLE,
+    PATHCELL_STEEP = PATHCELL_FLAG_0x01 | PATHCELL_FLAG_STEEP,
+    PATHCELL_LIQUID = PATHCELL_FLAG_0x01 | PATHCELL_FLAG_LIQUID,
+    PATHCELL_CLOSED = PATHCELL_FLAG_0x01 | PATHCELL_FLAG_CLOSED,
+    PATHCELL_LIQUID_CLOSED = PATHCELL_LIQUID | PATHCELL_FLAG_CLOSED, // by a WMO or a hole
+    PATHCELL_LIQUID_M2 = PATHCELL_LIQUID | PATHCELL_FLAG_M2,
 };
 
 enum PATHLINK_FLAGS : uint8_t {

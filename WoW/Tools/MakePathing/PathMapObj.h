@@ -22,7 +22,7 @@
 #include "WoW/Source/WorldClient/Types.h"
 
 // Counts up with every change of what the tool makes: files of another one are made anew.
-static const uint32_t PATH_GENERATOR_VERSION = 4;
+static const uint32_t PATH_GENERATOR_VERSION = 5;
 
 // The versions of the tool, by the client they were for. They differ in the slope limit of a WMO's faces, and in the
 // rounding of its cut, which is that of 3.3.5 here (docs/PM4.md, "tool-versions", "three-arithmetics").
