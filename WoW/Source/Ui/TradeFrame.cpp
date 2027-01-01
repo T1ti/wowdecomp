@@ -731,7 +731,9 @@ bool CGTradeInfo::AddPlayerItem(WOWGUID item, WOWGUID container, uint8_t slot) {
 
             CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-            if (static_cast<uint32_t>(player->GetBag()->FindItemSlot(object) - INVSLOT_BAG0) < NUM_BAG_SLOTS) {
+            int32_t bagSlot = player->GetBag()->FindItemSlot(object);
+
+            if (bagSlot >= INVSLOT_BAG0 && bagSlot <= INVSLOT_BAG3) {
                 CGGameUI::DisplayError(ERR_TRADE_EQUIPPED_BAG);
                 return false;
             }
@@ -1002,7 +1004,9 @@ static int32_t Script_ClickTradeButton(lua_State* L) {
 
                 CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-                if (static_cast<uint32_t>(player->GetBag()->FindItemSlot(item) - INVSLOT_BAG0) < NUM_BAG_SLOTS) {
+                int32_t bagSlot = player->GetBag()->FindItemSlot(item);
+
+                if (bagSlot >= INVSLOT_BAG0 && bagSlot <= INVSLOT_BAG3) {
                     CGGameUI::DisplayError(ERR_TRADE_EQUIPPED_BAG);
                     return 0;
                 }
@@ -1034,10 +1038,18 @@ static int32_t Script_GetTradeTargetItemInfo(lua_State* L) {
     }
 
     uint32_t index = static_cast<int32_t>(lua_tonumber(L, 1)) - 1;
-    int32_t itemId;
-    ItemStats_C* stats;
+    int32_t itemId = 0;
+    ItemStats_C* stats = nullptr;
 
-    if (index > TRADE_SLOT_NONTRADED || !(itemId = CGTradeInfo::m_targetItemID[index]) || !(stats = g_itemDBCache.GetRecord(itemId, CGTradeInfo::m_tradingPlayer, &TradeItemStatsCallback, nullptr, false))) {
+    if (index <= TRADE_SLOT_NONTRADED) {
+        itemId = CGTradeInfo::m_targetItemID[index];
+    }
+
+    if (itemId) {
+        stats = g_itemDBCache.GetRecord(itemId, CGTradeInfo::m_tradingPlayer, &TradeItemStatsCallback, nullptr, false);
+    }
+
+    if (!stats) {
         lua_pushnil(L);
         lua_pushnil(L);
         lua_pushnumber(L, 0.0);

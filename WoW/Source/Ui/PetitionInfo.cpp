@@ -345,11 +345,18 @@ static int32_t Script_GetPetitionNameInfo(lua_State* L) {
     }
 
     uint32_t index = static_cast<uint32_t>(lua_tonumber(L, 1)) - 1;
-    PetitionSignerInfo* signer;
-    NameCache* name;
-    WOWGUID none;
+    NameCache* name = nullptr;
 
-    if (index < CGPetitionInfo::m_numPetitionNames && (signer = &CGPetitionInfo::m_signers.m_data[index]) && (none = WOWGUID(), name = g_nameDBCache.GetRecord(signer->guid.m_guid, none, nullptr, nullptr, false))) {
+    if (index < CGPetitionInfo::m_numPetitionNames) {
+        PetitionSignerInfo* signer = &CGPetitionInfo::m_signers.m_data[index];
+
+        if (signer) {
+            WOWGUID none = WOWGUID();
+            name = g_nameDBCache.GetRecord(signer->guid.m_guid, none, nullptr, nullptr, false);
+        }
+    }
+
+    if (name) {
         lua_pushstring(L, name->m_name);
         return 1;
     }

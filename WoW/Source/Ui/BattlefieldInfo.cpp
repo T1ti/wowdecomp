@@ -426,7 +426,7 @@ int32_t Packet_SMSG_BATTLEFIELD_STATUS(void* param, NETMESSAGE msgId, uint32_t t
     msg->Get(index);
 
     if (index >= 2) {
-        msg->m_pos = msg->m_size;
+        msg->Seek(msg->m_size);
         return 1;
     }
 
@@ -454,7 +454,7 @@ int32_t Packet_SMSG_BATTLEFIELD_STATUS(void* param, NETMESSAGE msgId, uint32_t t
             CGLCD::ShowBattlefieldScreen();
         }
 
-        msg->m_pos = msg->m_size;
+        msg->Seek(msg->m_size);
         FrameScript_SignalEvent(SCRIPT_EVENT_UPDATE_BATTLEFIELD_STATUS, "%d", index + 1);
         return 1;
     }
@@ -2449,14 +2449,18 @@ static int32_t Script_GetBattlefieldStatData(lua_State* L) {
     }
 
     uint32_t player = static_cast<uint32_t>(lua_tonumber(L, 1)) - 1;
-    BattlefieldScore* score;
-    uint32_t stat;
-    double value;
+    double value = 0.0;
 
-    if (player < CGBattlefieldInfo::m_numScoreEntries && (score = CGBattlefieldInfo::m_scores[player]) && (stat = static_cast<uint32_t>(lua_tonumber(L, 2)) - 1) <= 8) {
-        value = score->m_stats[stat];
-    } else {
-        value = 0.0;
+    if (player < CGBattlefieldInfo::m_numScoreEntries) {
+        BattlefieldScore* score = CGBattlefieldInfo::m_scores[player];
+
+        if (score) {
+            uint32_t stat = static_cast<uint32_t>(lua_tonumber(L, 2)) - 1;
+
+            if (stat <= 8) {
+                value = score->m_stats[stat];
+            }
+        }
     }
 
     lua_pushnumber(L, value);
@@ -2717,11 +2721,19 @@ static int32_t Script_GetBattlefieldScore(lua_State* L) {
 
     lua_checkstack(L, 12);
     uint32_t index = static_cast<int32_t>(lua_tonumber(L, 1)) - 1;
-    BattlefieldScore* score;
-    NameCache* name;
+    BattlefieldScore* score = nullptr;
+    NameCache* name = nullptr;
     WOWGUID none = WOWGUID();
 
-    if (index >= CGBattlefieldInfo::m_numScoreEntries || !(score = CGBattlefieldInfo::m_scores[index]) || !(name = g_nameDBCache.GetRecord(score->m_guid.m_guid, none, nullptr, nullptr, false))) {
+    if (index < CGBattlefieldInfo::m_numScoreEntries) {
+        score = CGBattlefieldInfo::m_scores[index];
+    }
+
+    if (score) {
+        name = g_nameDBCache.GetRecord(score->m_guid.m_guid, none, nullptr, nullptr, false);
+    }
+
+    if (!name) {
         lua_pushnil(L);
         lua_pushnumber(L, 0.0);
         lua_pushnumber(L, 0.0);
@@ -2767,7 +2779,11 @@ static int32_t Script_GetBattlefieldScore(lua_State* L) {
 static int32_t Script_SetBattlefieldScoreFaction(lua_State* L) {
     int32_t faction = -1;
 
-    if (!lua_isnumber(L, 1) || (faction = static_cast<int32_t>(lua_tonumber(L, 1)), faction == -1) || static_cast<uint32_t>(faction) < 2) {
+    if (lua_isnumber(L, 1)) {
+        faction = static_cast<int32_t>(lua_tonumber(L, 1));
+    }
+
+    if (faction == -1 || static_cast<uint32_t>(faction) < 2) {
         CGBattlefieldInfo::m_logFilterFaction = faction;
         BattlefieldNameCacheCallback();
     }
@@ -2977,7 +2993,11 @@ static int32_t Script_GetBattlefieldFlagPosition(lua_State* L) {
     WOWGUID carrier = CGBattlefieldInfo::GetFlagCarrier(index);
     C3Vector position(0.0f, 0.0f, 0.0f);
 
-    if (!carrier || (CGWorldMap::GetPlayerPosition(carrier, &position.x, &position.y), 0.0f == position.x && 0.0f == position.y)) {
+    if (carrier) {
+        CGWorldMap::GetPlayerPosition(carrier, &position.x, &position.y);
+    }
+
+    if (0.0f == position.x && 0.0f == position.y) {
         if (CGBattlefieldInfo::GetFlagPosition(index, &position)) {
             float x;
             float y;

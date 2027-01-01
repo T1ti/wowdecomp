@@ -1696,7 +1696,7 @@ int32_t Packet_SMSG_LFG_SEARCH_RESULTS(void* param, NETMESSAGE msgId, uint32_t t
     int32_t lfgID = (s_searchID & CGLookingForGroup::SLOT_PACKING::SLOT_DUNGEON_ID_MASK) | (s_searchType << CGLookingForGroup::SLOT_PACKING::SLOT_TYPE_SHIFT);
 
     if (lfgID != CGLookingForGroup::m_searchJoinedID) {
-        msg->m_pos = msg->m_size;
+        msg->Seek(msg->m_size);
         return 1;
     }
 
@@ -3506,10 +3506,18 @@ static int32_t Script_SearchLFGGetPartyResults(lua_State* L) {
         return 0;
     }
 
-    LFGListPlayer* player;
-    NameCache* name;
+    LFGListPlayer* player = nullptr;
+    NameCache* name = nullptr;
 
-    if (party && (player = party->GetMember(partyIndex)) && (name = g_nameDBCache.GetRecord(player->m_key.m_guid.m_guid, WOWGUID(), nullptr, nullptr, false))) {
+    if (party) {
+        player = party->GetMember(partyIndex);
+    }
+
+    if (player) {
+        name = g_nameDBCache.GetRecord(player->m_key.m_guid.m_guid, WOWGUID(), nullptr, nullptr, false);
+    }
+
+    if (name) {
         lua_pushstring(L, name->m_name);
         lua_pushnumber(L, player->level);
 
@@ -4451,11 +4459,17 @@ static int QSortLFGParty(const void* a, const void* b) {
             case CGLookingForGroup::SORT_COLUMN::CLASS: {
                 NameCache* nameA = g_nameDBCache.GetRecord(leaderA->m_key.m_guid.m_guid, WOWGUID(), nullptr, nullptr, false);
                 NameCache* nameB = g_nameDBCache.GetRecord(leaderB->m_key.m_guid.m_guid, WOWGUID(), nullptr, nullptr, false);
-                ChrClassesRec* classA;
-                ChrClassesRec* classB;
 
-                if (nameA && nameB && (classA = g_chrClassesDB.GetRecord(nameA->m_class)) && (classB = g_chrClassesDB.GetRecord(nameB->m_class))) {
-                    result = SStrSortUTF8I(classA->m_name_lang, classB->m_name_lang, STORM_MAX_STR);
+                if (nameA && nameB) {
+                    ChrClassesRec* classA = g_chrClassesDB.GetRecord(nameA->m_class);
+
+                    if (classA) {
+                        ChrClassesRec* classB = g_chrClassesDB.GetRecord(nameB->m_class);
+
+                        if (classB) {
+                            result = SStrSortUTF8I(classA->m_name_lang, classB->m_name_lang, STORM_MAX_STR);
+                        }
+                    }
                 }
 
                 break;
@@ -4518,11 +4532,17 @@ static int QSortLFGPlayer(const void* a, const void* b) {
             case CGLookingForGroup::SORT_COLUMN::CLASS: {
                 NameCache* nameA = g_nameDBCache.GetRecord(playerA->m_key.m_guid.m_guid, WOWGUID(), nullptr, nullptr, false);
                 NameCache* nameB = g_nameDBCache.GetRecord(playerB->m_key.m_guid.m_guid, WOWGUID(), nullptr, nullptr, false);
-                ChrClassesRec* classA;
-                ChrClassesRec* classB;
 
-                if (nameA && nameB && (classA = g_chrClassesDB.GetRecord(nameA->m_class)) && (classB = g_chrClassesDB.GetRecord(nameB->m_class))) {
-                    result = SStrSortUTF8I(classA->m_name_lang, classB->m_name_lang, STORM_MAX_STR);
+                if (nameA && nameB) {
+                    ChrClassesRec* classA = g_chrClassesDB.GetRecord(nameA->m_class);
+
+                    if (classA) {
+                        ChrClassesRec* classB = g_chrClassesDB.GetRecord(nameB->m_class);
+
+                        if (classB) {
+                            result = SStrSortUTF8I(classA->m_name_lang, classB->m_name_lang, STORM_MAX_STR);
+                        }
+                    }
                 }
 
                 break;

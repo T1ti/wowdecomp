@@ -1737,11 +1737,19 @@ static int32_t Script_GetStationeryInfo(lua_State* L) {
     }
 
     uint32_t index = static_cast<uint32_t>(lua_tonumber(L, 1)) - 1;
-    StationeryInfo* stationery;
-    ItemStats_C* stats;
+    StationeryInfo* stationery = nullptr;
+    ItemStats_C* stats = nullptr;
     WOWGUID none = { 0 };
 
-    if (index < CGMailInfo::m_stationeries.Count() && (stationery = CGMailInfo::m_stationeries.m_data[index]) && (stats = g_itemDBCache.GetRecord(stationery->m_itemID, none, nullptr, nullptr, false))) {
+    if (index < CGMailInfo::m_stationeries.Count()) {
+        stationery = CGMailInfo::m_stationeries.m_data[index];
+    }
+
+    if (stationery) {
+        stats = g_itemDBCache.GetRecord(stationery->m_itemID, none, nullptr, nullptr, false);
+    }
+
+    if (stats) {
         CGItem_C::GetInventoryArtPath(s_stationeryTexture, sizeof(s_stationeryTexture), stats->m_displayId);
         lua_pushstring(L, stats->m_name[0]);
         lua_pushstring(L, s_stationeryTexture);

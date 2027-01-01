@@ -3065,12 +3065,18 @@ static int32_t Script_IsUsableSpell(lua_State* L) {
     bool noMana = false;
     SpellRec spell;
     int32_t spellId = GetSpellIdBySlot(slot, petSpell);
-    CGUnit_C* caster;
+    bool usable = false;
 
-    if (g_spellDB.GetRecord(spellId, &spell)
-        && (caster = petSpell ? static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGPetInfo::GetPet(0), TYPE_UNIT, __FILE__, __LINE__)) : static_cast<CGUnit_C*>(ClntObjMgrGetActivePlayerObj()))
-        && Spell_C_IsUsableAction(caster, &spell, WOWGUID{ 0 }, nullptr, false)
-        && !(noMana = !Spell_C_HaveSpellPower(caster, &spell))) {
+    if (g_spellDB.GetRecord(spellId, &spell)) {
+        CGUnit_C* caster = petSpell ? static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGPetInfo::GetPet(0), TYPE_UNIT, __FILE__, __LINE__)) : static_cast<CGUnit_C*>(ClntObjMgrGetActivePlayerObj());
+
+        if (caster && Spell_C_IsUsableAction(caster, &spell, WOWGUID{ 0 }, nullptr, false)) {
+            noMana = !Spell_C_HaveSpellPower(caster, &spell);
+            usable = !noMana;
+        }
+    }
+
+    if (usable) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);

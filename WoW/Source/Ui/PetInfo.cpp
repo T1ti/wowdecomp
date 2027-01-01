@@ -1078,10 +1078,20 @@ void CGPetInfo::UpdatePetTempBar() {
 
     if (player && player->IsActivePlayer() && player->m_player->m_playerFarsight.m_guid && player->GetFarSightGuid() == CGPetInfo::GetPet(0).m_guid && CGPetInfo::IsPetBarUsed()) {
         active = 1;
-        CVehicle_C* vehicle;
-        VehicleSeatRec* seat;
 
-        if (!s_pets.m_count || !s_pets.m_data[0].m_guid || player->GetTransportGUID() != s_pets.m_data[0].m_guid || !(vehicle = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGPetInfo::GetPet(0), TYPE_UNIT, __FILE__, __LINE__))->m_vehicle) || !(seat = vehicle->GetVehicleSeatRec(static_cast<uint8_t>(player->m_movementData.m_transportSeat))) || (active = seat->m_vehicleAbilityDisplay == 1) != 0) {
+        if (s_pets.m_count && s_pets.m_data[0].m_guid && player->GetTransportGUID() == s_pets.m_data[0].m_guid) {
+            CVehicle_C* vehicle = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGPetInfo::GetPet(0), TYPE_UNIT, __FILE__, __LINE__))->m_vehicle;
+
+            if (vehicle) {
+                VehicleSeatRec* seat = vehicle->GetVehicleSeatRec(static_cast<uint8_t>(player->m_movementData.m_transportSeat));
+
+                if (seat) {
+                    active = seat->m_vehicleAbilityDisplay == 1;
+                }
+            }
+        }
+
+        if (active) {
             CGActionBar::UpdateTemporaryActionBar(PetTempActionBarCallback, nullptr);
         }
     }

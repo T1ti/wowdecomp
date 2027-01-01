@@ -1073,11 +1073,23 @@ static int32_t Script_GetGuildRosterInfo(lua_State* L) {
     }
 
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
-    GuildStats_C* stats;
-    GuildMemberInfo* member;
+    GuildStats_C* stats = nullptr;
+    GuildMemberInfo* member = nullptr;
     uint32_t index;
 
-    if (!player || !(stats = g_guildInfoCache.GetRecord(player->m_player->playerGuildid, player->m_obj->m_guid, GuildInfoCacheCallback, nullptr, false)) || (index = static_cast<uint32_t>(lua_tonumber(L, 1)) - 1) >= CGGuildInfo::m_numMembers || !(member = CGGuildInfo::m_roster.m_data[index])) {
+    if (player) {
+        stats = g_guildInfoCache.GetRecord(player->m_player->playerGuildid, player->m_obj->m_guid, GuildInfoCacheCallback, nullptr, false);
+    }
+
+    if (stats) {
+        index = static_cast<uint32_t>(lua_tonumber(L, 1)) - 1;
+
+        if (index < CGGuildInfo::m_numMembers) {
+            member = CGGuildInfo::m_roster.m_data[index];
+        }
+    }
+
+    if (!member) {
         lua_pushnil(L);
         lua_pushnil(L);
         lua_pushnumber(L, 0.0);

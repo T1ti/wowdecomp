@@ -1350,7 +1350,15 @@ void CGActionBar::UseAction(int32_t slot, const WOWGUID& target, const char* but
                 WOWGUID container;
                 uint32_t itemSlot = 0;
 
-                if ((((flags & BAG_SEARCH_REQUIRE_CHARGES) && (item = player->m_bag.FindItemOfType(itemId, container, itemSlot, BAG_SEARCH_REQUIRE_CHARGES)) != nullptr) || (item = player->m_bag.FindItemOfType(itemId, container, itemSlot, BAG_SEARCH_IGNORE_ITEM_STATE)) != nullptr) && !(item->m_itemFlags & CGItem_C::ITEM_CLIENT_FLAGS::ITEM_CLIENT_LOCKED)) {
+                if (flags & BAG_SEARCH_REQUIRE_CHARGES) {
+                    item = player->m_bag.FindItemOfType(itemId, container, itemSlot, BAG_SEARCH_REQUIRE_CHARGES);
+                }
+
+                if (!item) {
+                    item = player->m_bag.FindItemOfType(itemId, container, itemSlot, BAG_SEARCH_IGNORE_ITEM_STATE);
+                }
+
+                if (item && !(item->m_itemFlags & CGItem_C::ITEM_CLIENT_FLAGS::ITEM_CLIENT_LOCKED)) {
                     player->AutoEquipItem(container, itemSlot, 0);
                 }
 

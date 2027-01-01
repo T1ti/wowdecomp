@@ -134,7 +134,7 @@ static int32_t s_mainHandItemId;
 static int32_t s_offHandItemId;
 
 // STATIC: 0x00ACF548
-static int32_t s_nextHand = 15;
+static int32_t s_nextHand = INVSLOT_MAINHAND;
 
 // VERIFY: 67467efb auto
 // OFFSET: 0x00597BA0
@@ -166,7 +166,7 @@ void CGDressUpModelFrame::Undress() {
 // OFFSET: 0x00597C50
 static bool HandItemsCompatible(uint32_t mainHandType, uint32_t offHandType, bool dualWield) {
     if (mainHandType != INVTYPE_WEAPON && mainHandType != INVTYPE_WEAPONMAINHAND) {
-        return mainHandType == INVTYPE_2HWEAPON && offHandType != INVTYPE_RANGED && CGItem_C::CanGoInSlot(s_mainHandItemId, 16, 0);
+        return mainHandType == INVTYPE_2HWEAPON && offHandType != INVTYPE_RANGED && CGItem_C::CanGoInSlot(s_mainHandItemId, INVSLOT_OFFHAND, 0);
     }
 
     if (offHandType == INVTYPE_SHIELD || offHandType == INVTYPE_HOLDABLE) {
@@ -174,7 +174,7 @@ static bool HandItemsCompatible(uint32_t mainHandType, uint32_t offHandType, boo
     }
 
     if (offHandType != INVTYPE_WEAPON && offHandType != INVTYPE_WEAPONOFFHAND) {
-        return (offHandType == INVTYPE_WEAPONMAINHAND || offHandType == INVTYPE_2HWEAPON) && CGItem_C::CanGoInSlot(s_offHandItemId, 16, 0);
+        return (offHandType == INVTYPE_WEAPONMAINHAND || offHandType == INVTYPE_2HWEAPON) && CGItem_C::CanGoInSlot(s_offHandItemId, INVSLOT_OFFHAND, 0);
     }
 
     return dualWield;
@@ -404,32 +404,32 @@ void CGDressUpModelFrame::TryOnWithVisual(int32_t itemId, int32_t visual, int32_
                         uint8_t mainType = this->m_mainHand.m_inventoryType;
 
                         if (!this->m_mainHand.m_classID || (mainType != INVTYPE_WEAPON && mainType != INVTYPE_WEAPONMAINHAND && mainType != INVTYPE_2HWEAPON) || !player || !CGPlayer_C::CanDualWield()) {
-                            suggestedWeaponSlot = 15;
+                            suggestedWeaponSlot = INVSLOT_MAINHAND;
                             break;
                         }
 
                         suggestedWeaponSlot = s_nextHand;
-                        s_nextHand = (s_nextHand == 15) + 15;
+                        s_nextHand = (s_nextHand == INVSLOT_MAINHAND) + INVSLOT_MAINHAND;
                         break;
                     }
 
                     case INVTYPE_2HWEAPON:
                     case INVTYPE_WEAPONMAINHAND: {
-                        if (!CGItem_C::CanGoInSlot(itemId, 16, 0)) {
-                            suggestedWeaponSlot = 15;
-                            s_nextHand = 15;
+                        if (!CGItem_C::CanGoInSlot(itemId, INVSLOT_OFFHAND, 0)) {
+                            suggestedWeaponSlot = INVSLOT_MAINHAND;
+                            s_nextHand = INVSLOT_MAINHAND;
                             break;
                         }
 
                         suggestedWeaponSlot = s_nextHand;
-                        s_nextHand = (s_nextHand == 15) + 15;
+                        s_nextHand = (s_nextHand == INVSLOT_MAINHAND) + INVSLOT_MAINHAND;
                         break;
                     }
 
                     case INVTYPE_THROWN:
                     case INVTYPE_RANGEDRIGHT: {
-                        suggestedWeaponSlot = 15;
-                        s_nextHand = 15;
+                        suggestedWeaponSlot = INVSLOT_MAINHAND;
+                        s_nextHand = INVSLOT_MAINHAND;
                         break;
                     }
 
@@ -437,8 +437,8 @@ void CGDressUpModelFrame::TryOnWithVisual(int32_t itemId, int32_t visual, int32_
                     case INVTYPE_RANGED:
                     case INVTYPE_WEAPONOFFHAND:
                     case INVTYPE_HOLDABLE: {
-                        suggestedWeaponSlot = 16;
-                        s_nextHand = 15;
+                        suggestedWeaponSlot = INVSLOT_OFFHAND;
+                        s_nextHand = INVSLOT_MAINHAND;
                         break;
                     }
 
@@ -448,7 +448,7 @@ void CGDressUpModelFrame::TryOnWithVisual(int32_t itemId, int32_t visual, int32_
                 }
             }
 
-            if (suggestedWeaponSlot == 15) {
+            if (suggestedWeaponSlot == INVSLOT_MAINHAND) {
                 s_mainHandItemId = itemId;
 
                 if (this->m_offHand.m_classID && !HandItemsCompatible(stats->m_inventoryType, this->m_offHand.m_inventoryType, player && CGPlayer_C::CanDualWield())) {
@@ -539,7 +539,7 @@ void CGDressUpModelFrame::SetModel(CM2Model* model) {
         this->m_component->Init(&data, nullptr);
         s_mainHandItemId = 0;
         s_offHandItemId = 0;
-        s_nextHand = 15;
+        s_nextHand = INVSLOT_MAINHAND;
 
         if (player->GetBag()) {
             for (uint32_t slot = 0; slot <= EQUIPPED_LAST; slot++) {

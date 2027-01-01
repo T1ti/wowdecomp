@@ -24,6 +24,7 @@
 #include "WoW/Source/Ui/GameUI.h"
 #include "WoW/Source/Ui/WorldFrame.h"
 #include "Engine/Source/Frame/Types.h"
+#include "Engine/Source/Tempest/cmath.h"
 
 // STATIC: 0x00ACE5EC
 static TSList<CGChatBubbleFrame> s_freeChatBubbles;
@@ -61,7 +62,7 @@ void CGChatBubbleFrame::FadeIn() {
 
     uint8_t alpha = this->m_alpha;
     this->m_bubbleFlags = (this->m_bubbleFlags & ~BUBBLE_FLAGS::FLAG_FADE_MASK) | 0x1;
-    this->m_fadeStart = OsGetAsyncTimeMs() - static_cast<int32_t>(alpha * (1.0f / 255.0f) * 250.0f);
+    this->m_fadeStart = OsGetAsyncTimeMs() - static_cast<int32_t>(alpha * ONE_OVER_255 * 250.0f);
 }
 
 // VERIFY: 2c21f0ea manual
@@ -81,7 +82,7 @@ void CGChatBubbleFrame::FadeOut(bool remove) {
 
     uint8_t alpha = this->m_alpha;
     this->m_bubbleFlags = (this->m_bubbleFlags & ~BUBBLE_FLAGS::FLAG_FADE_MASK) | 0x2;
-    this->m_fadeStart = OsGetAsyncTimeMs() - static_cast<int32_t>((255.0f - alpha) * (1.0f / 255.0f) * 250.0f);
+    this->m_fadeStart = OsGetAsyncTimeMs() - static_cast<int32_t>((255.0f - alpha) * ONE_OVER_255 * 250.0f);
 }
 
 // VERIFY: 30574dc1 auto

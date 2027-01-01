@@ -417,7 +417,7 @@ bool CGQuestLog::HasNoObjectives(uint32_t index) {
     }
 
     int32_t slot = CGQuestLog::m_quests[index].m_logSlot;
-    PlayerQuestLogEntry* entry = static_cast<uint32_t>(slot) <= MAX_QUESTLOG_QUESTS ? &player->m_player->playerQuestLog[slot] : nullptr;
+    PlayerQuestLogEntry* entry = slot >= 0 && slot <= static_cast<int32_t>(MAX_QUESTLOG_QUESTS) ? &player->m_player->playerQuestLog[slot] : nullptr;
     WOWGUID none = { 0 };
     QuestCache* quest = g_questDBCache.GetRecord(CGQuestLog::m_quests[index].m_questId, none, QuestQueryCallback, nullptr, false);
 
@@ -1390,7 +1390,7 @@ int32_t CGQuestLog::GetQuestLeaderBoardByID(int32_t questId, QuestLogLeaderBoard
 
     WOWGUID none = { 0 };
     QuestCache* quest = g_questDBCache.GetRecord(questId, none, params->m_questCallback, params->m_param, false);
-    PlayerQuestLogEntry* entry = static_cast<uint32_t>(slot) > MAX_QUESTLOG_QUESTS ? nullptr : &player->m_player->playerQuestLog[slot];
+    PlayerQuestLogEntry* entry = slot < 0 || slot > static_cast<int32_t>(MAX_QUESTLOG_QUESTS) ? nullptr : &player->m_player->playerQuestLog[slot];
 
     if (!quest || (params->m_requireLogEntry && !entry)) {
         return 0;
@@ -1661,7 +1661,7 @@ int32_t CGQuestLog::GetQuestLogItemDropByID(int32_t questId, QuestLogLeaderBoard
 
     WOWGUID none = { 0 };
     QuestCache* quest = g_questDBCache.GetRecord(questId, none, params->m_questCallback, params->m_param, false);
-    PlayerQuestLogEntry* entry = static_cast<uint32_t>(slot) > MAX_QUESTLOG_QUESTS ? nullptr : &player->m_player->playerQuestLog[slot];
+    PlayerQuestLogEntry* entry = slot < 0 || slot > static_cast<int32_t>(MAX_QUESTLOG_QUESTS) ? nullptr : &player->m_player->playerQuestLog[slot];
 
     if (!quest || (params->m_requireLogEntry && !entry)) {
         return 0;
@@ -3876,11 +3876,19 @@ static int32_t Script_GetQuestLink(lua_State* L) {
     }
 
     int32_t index = static_cast<int32_t>(lua_tonumber(L, 1)) - 1;
-    int32_t questId;
-    QuestCache* quest;
+    int32_t questId = 0;
+    QuestCache* quest = nullptr;
     WOWGUID none = { 0 };
 
-    if (index < 0 || index >= CGQuestLog::m_numQuest || CGQuestLog::m_quests[index].m_isHeader || !(questId = CGQuestLog::m_quests[index].m_questId) || !(quest = g_questDBCache.GetRecord(questId, none, nullptr, nullptr, false))) {
+    if (index >= 0 && index < CGQuestLog::m_numQuest && !CGQuestLog::m_quests[index].m_isHeader) {
+        questId = CGQuestLog::m_quests[index].m_questId;
+    }
+
+    if (questId) {
+        quest = g_questDBCache.GetRecord(questId, none, nullptr, nullptr, false);
+    }
+
+    if (!quest) {
         lua_pushnil(L);
         return 1;
     }
@@ -4061,17 +4069,22 @@ static int32_t Script_IsUnitOnQuest(lua_State* L) {
     }
 
     int32_t index = static_cast<int32_t>(lua_tonumber(L, 1)) - 1;
-    int32_t questId;
-    CGPlayer_C* member;
-    WOWGUID guid;
+    int32_t questId = 0;
+    CGPlayer_C* member = nullptr;
 
-    if (index >= 0
-        && index < CGQuestLog::m_numQuest
-        && !CGQuestLog::m_quests[index].m_isHeader
-        && (questId = CGQuestLog::m_quests[index].m_questId)
-        && (guid = GetGuidByKeyword(lua_tolstring(L, 2, nullptr)), CGPartyInfo::IsMember(guid))
-        && (member = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(guid, TYPE_PLAYER, __FILE__, __LINE__)))
-        && !(member->m_modelFlags & OBJECT_MODEL_FLAGS::OBJECT_MODEL_FLAG_DISABLED)) {
+    if (index >= 0 && index < CGQuestLog::m_numQuest && !CGQuestLog::m_quests[index].m_isHeader) {
+        questId = CGQuestLog::m_quests[index].m_questId;
+    }
+
+    if (questId) {
+        WOWGUID guid = GetGuidByKeyword(lua_tolstring(L, 2, nullptr));
+
+        if (CGPartyInfo::IsMember(guid)) {
+            member = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(guid, TYPE_PLAYER, __FILE__, __LINE__));
+        }
+    }
+
+    if (member && !(member->m_modelFlags & OBJECT_MODEL_FLAGS::OBJECT_MODEL_FLAG_DISABLED)) {
         for (uint32_t slot = 0; slot < MAX_QUESTLOG_QUESTS; slot++) {
             PlayerQuestLogEntry* entry = member->GetQuestLogEntry(slot);
 

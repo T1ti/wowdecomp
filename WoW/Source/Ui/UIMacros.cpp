@@ -641,7 +641,7 @@ void CGUIMacros::CountActionBarSlots(MACRONODE* macro) {
     macro->actionBarCount = 0;
     CGUIMacros::RemoveDynamicMacro(macro);
 
-    for (uint32_t slot = 0; slot < 144; slot++) {
+    for (uint32_t slot = 0; slot < CGActionBar::NUM_ACTION_SLOTS; slot++) {
         uint32_t action = CGActionBar::m_slotActions[slot];
         uint32_t id = action && (action & CGActionBar::ACTION_MASK::ACTION_MASK_TAG) == CGActionBar::ACTION_TAG::ACTION_TAG_MACRO ? action & CGActionBar::ACTION_MASK::ACTION_MASK_MACRO_ID : 0;
 
@@ -748,7 +748,7 @@ void CGUIMacros::CheckActionBar() {
         s_dynamicMacros.UnlinkNode(macro);
     }
 
-    for (uint32_t i = 0; i < 144; i++) {
+    for (uint32_t i = 0; i < CGActionBar::NUM_ACTION_SLOTS; i++) {
         uint32_t action = CGActionBar::m_slotActions[i];
 
         if (action && (action & CGActionBar::ACTION_MASK::ACTION_MASK_TAG) == CGActionBar::ACTION_TAG::ACTION_TAG_MACRO) {
@@ -1041,7 +1041,7 @@ int32_t MACRONODE::FindSpellID() {
                         if (player) {
                             bag = &player->m_bag;
                         }
-                    } else if (static_cast<uint32_t>(bagIndex) <= 3) {
+                    } else if (bagIndex >= 0 && bagIndex < NUM_BAG_SLOTS) {
                         CGObject_C* container = ClntObjMgrObjectPtr(GetBagAtIndex(bagIndex), TYPE_CONTAINER, __FILE__, __LINE__);
 
                         if (container) {

@@ -165,7 +165,7 @@ uint32_t CGReputationInfo::AddFactionHeader(int32_t factionId) {
 static bool IsFactionPeaceForced(int32_t faction) {
     FactionRec* rec = g_factionDB.GetRecord(faction);
 
-    if (rec && static_cast<uint32_t>(rec->m_reputationIndex) < MAX_REPUTATION_FACTIONS) {
+    if (rec && rec->m_reputationIndex >= 0 && rec->m_reputationIndex < MAX_REPUTATION_FACTIONS) {
         return (CGReputationInfo::m_factionStandings[rec->m_reputationIndex].m_flags & FACTION_FLAG_PEACE_FORCED) != 0;
     }
 
@@ -178,7 +178,7 @@ bool CGReputationInfo::IsFactionInactive(uint32_t index) {
     int32_t factionId = index <= CGReputationInfo::m_numFactions ? CGReputationInfo::m_visibleFactions.m_data[index]->m_factionId : 0;
     FactionRec* faction = g_factionDB.GetRecord(factionId);
 
-    if (faction && static_cast<uint32_t>(faction->m_reputationIndex) < MAX_REPUTATION_FACTIONS) {
+    if (faction && faction->m_reputationIndex >= 0 && faction->m_reputationIndex < MAX_REPUTATION_FACTIONS) {
         return (CGReputationInfo::m_factionStandings[faction->m_reputationIndex].m_flags & FACTION_FLAG_INACTIVE) != 0;
     }
 
@@ -190,7 +190,7 @@ bool CGReputationInfo::IsFactionInactive(uint32_t index) {
 UNIT_REACTION CGReputationInfo::GetFactionStandingReaction(int32_t faction) {
     FactionRec* rec = g_factionDB.GetRecord(faction);
 
-    if (!rec || static_cast<uint32_t>(rec->m_reputationIndex) >= MAX_REPUTATION_FACTIONS) {
+    if (!rec || rec->m_reputationIndex < 0 || rec->m_reputationIndex >= MAX_REPUTATION_FACTIONS) {
         return UNIT_REACTION_NEUTRAL;
     }
 
@@ -241,7 +241,7 @@ bool CGReputationInfo::GetForcedReaction(int32_t faction, UNIT_REACTION* reactio
 bool CGReputationInfo::IsAtWar(int32_t faction) {
     FactionRec* rec = g_factionDB.GetRecord(faction);
 
-    if (rec && static_cast<uint32_t>(rec->m_reputationIndex) < MAX_REPUTATION_FACTIONS) {
+    if (rec && rec->m_reputationIndex >= 0 && rec->m_reputationIndex < MAX_REPUTATION_FACTIONS) {
         return (CGReputationInfo::m_factionStandings[rec->m_reputationIndex].m_flags & FACTION_FLAG_AT_WAR) != 0;
     }
 
@@ -527,7 +527,7 @@ void CGReputationInfo::SortFactions() {
         for (uint32_t i = 0; i < CGReputationInfo::m_numFactions; i++) {
             ReputationInfo* entry = CGReputationInfo::m_visibleFactions.m_data[i];
             FactionRec* faction = g_factionDB.GetRecord(entry->m_factionId);
-            int32_t parent = faction && static_cast<uint32_t>(faction->m_reputationIndex) < MAX_REPUTATION_FACTIONS && (CGReputationInfo::m_factionStandings[faction->m_reputationIndex].m_flags & FACTION_FLAG_INACTIVE) ? -1 : entry->m_parent;
+            int32_t parent = faction && faction->m_reputationIndex >= 0 && faction->m_reputationIndex < MAX_REPUTATION_FACTIONS && (CGReputationInfo::m_factionStandings[faction->m_reputationIndex].m_flags & FACTION_FLAG_INACTIVE) ? -1 : entry->m_parent;
 
             if (parent == header->m_factionId && !entry->m_isHeader) {
                 header->m_count++;
@@ -725,7 +725,7 @@ void CGReputationInfo::EnterWorld() {
         i--;
         FactionRec* faction = g_factionDB.GetRecordByIndex(i);
 
-        if (static_cast<uint32_t>(faction->m_reputationIndex) >= MAX_REPUTATION_FACTIONS) {
+        if (faction->m_reputationIndex < 0 || faction->m_reputationIndex >= MAX_REPUTATION_FACTIONS) {
             continue;
         }
 
@@ -1020,7 +1020,7 @@ int32_t CGReputationInfo::Packet_SMSG_SET_FACTION_STANDING(void* param, NETMESSA
 int32_t GetRepListRepValue(int32_t faction) {
     FactionRec* rec = g_factionDB.GetRecord(faction);
 
-    if (!rec || static_cast<uint32_t>(rec->m_reputationIndex) >= MAX_REPUTATION_FACTIONS) {
+    if (!rec || rec->m_reputationIndex < 0 || rec->m_reputationIndex >= MAX_REPUTATION_FACTIONS) {
         return 0;
     }
 

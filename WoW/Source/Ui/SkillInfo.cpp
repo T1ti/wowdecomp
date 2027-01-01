@@ -315,7 +315,7 @@ void PlayerSignalSkillStatChanges() {
     CGSkillInfo::m_numSkillLines = 0;
     CGSkillInfo::m_skillUpPoints = 0;
 
-    for (uint32_t i = 0; i < 128; i++) {
+    for (uint32_t i = 0; i < NUM_PLAYER_SKILLS; i++) {
         CGPlayerLocalData* data = static_cast<CGPlayerLocalData*>(player->m_player);
         uint16_t skillId = player->IsActivePlayer() ? data->m_playerSkillInfo[i].m_skillId : 0;
 

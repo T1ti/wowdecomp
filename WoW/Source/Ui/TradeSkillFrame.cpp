@@ -1168,10 +1168,17 @@ bool Profession_FilterSpell(int32_t spellId, int32_t minLevel, int32_t maxLevel,
             }
         }
 
-        GemPropertiesRec* gem;
-        SpellItemEnchantmentRec* enchant;
+        SpellItemEnchantmentRec* enchant = nullptr;
 
-        if (stats->m_gemProperties && (gem = g_gemPropertiesDB.GetRecord(stats->m_gemProperties)) && (enchant = g_spellItemEnchantmentDB.GetRecord(abs(gem->m_enchantID)))) {
+        if (stats->m_gemProperties) {
+            GemPropertiesRec* gem = g_gemPropertiesDB.GetRecord(stats->m_gemProperties);
+
+            if (gem) {
+                enchant = g_spellItemEnchantmentDB.GetRecord(abs(gem->m_enchantID));
+            }
+        }
+
+        if (enchant) {
             SStrCopy(text, enchant->m_name_lang, sizeof(text));
             CaseAccentInsensitiveParse(text, sizeof(text), s_locale);
 
@@ -2100,7 +2107,7 @@ static int32_t Script_GetTradeSkillInvSlots(lua_State* L) {
 
     mask &= CGTradeSkillInfo::m_invSlots;
 
-    for (uint32_t i = 0; i < 27; i++) {
+    for (uint32_t i = 0; i < NUM_TRADESKILL_INVSLOTS; i++) {
         if ((1 << i) & mask) {
             lua_pushstring(L, FrameScript_GetText(s_invSlotTokens[i], -1, GENDER_NOT_APPLICABLE));
             count++;

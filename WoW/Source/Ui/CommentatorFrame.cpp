@@ -385,11 +385,7 @@ void CGCommentator::OnUpdate(float elapsed) {
         float speed = this->m_moveSpeed;
         C3Vector next(((rotation.a0 * forward * speed + rotation.b0 * strafe * speed) + rotation.c0 * vertical * speed) * elapsed + this->m_position.x, (rotation.b1 * strafe * speed + rotation.a1 * forward * speed + rotation.c1 * vertical * speed) * elapsed + this->m_position.y, (strafe * rotation.b2 * speed + speed * (forward * rotation.a2) + vertical * rotation.c2 * speed) * elapsed + this->m_position.z);
 
-        float dx = next.x - this->m_position.x;
-        float dy = next.y - this->m_position.y;
-        float dz = next.z - this->m_position.z;
-
-        if (CMath::sqrt_(dx * dx + dz * dz + dy * dy) > 0.0) {
+        if (C3Vector::Distance(next, this->m_position) > 0.0) {
             C3Vector hit(0.0f, 0.0f, 0.0f);
             float hitDistance = 1.0f;
 
@@ -1402,13 +1398,13 @@ static int32_t Script_CommentatorSetCamera(lua_State* L) {
     }
 
     float yaw = lua_tonumber(L, 4);
-    float pitch = lua_tonumber(L, 5) * 0.017453292;
+    float pitch = lua_tonumber(L, 5) * DEG_TO_RAD;
     CGCommentator::s_Commentator.SetPosYawPitch(position, DEG_TO_RAD * yaw, pitch);
 
     CGCamera* camera = CGWorldFrame::GetActiveCamera();
 
     if (camera) {
-        float fov = lua_tonumber(L, 6) * 0.017453292;
+        float fov = lua_tonumber(L, 6) * DEG_TO_RAD;
 
         if (fov > DEG_TO_RAD) {
             if (fov >= 2.0943952f) {

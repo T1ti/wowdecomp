@@ -1956,9 +1956,14 @@ static int32_t Script_BNGetNumFriendToons(lua_State* L) {
         luaL_error(L, "Usage: BNGetNumFriendToons(index)");
     }
 
-    double index;
+    if (!BattlenetUI::m_friendListLoaded) {
+        lua_pushnumber(L, 0.0);
+        return 1;
+    }
 
-    if (!BattlenetUI::m_friendListLoaded || (index = lua_tonumber(L, 1), index - 1 >= BattlenetUI::m_friends.m_count)) {
+    double index = lua_tonumber(L, 1);
+
+    if (index - 1 >= BattlenetUI::m_friends.m_count) {
         lua_pushnumber(L, 0.0);
         return 1;
     }

@@ -493,9 +493,7 @@ void CGQuestPOIFrame::BuildBlobRenderData(QuestPOIRenderData* data, CGQuestLog::
     }
 
     float scale = 1.0f / count;
-    center.x *= scale;
-    center.y *= scale;
-    center.z *= scale;
+    center *= scale;
     data->m_fillVerts.m_data[count] = center;
     data->m_fillTexCoords.m_data[count] = C2Vector(0.0f, 0.0f);
 
@@ -648,22 +646,6 @@ void CGQuestPOIFrame::AddQuest(QuestPOIInfo* info) {
     if (slot > -1) {
         this->m_groups[slot].m_info = info;
         this->m_groups[slot].m_dirty = !this->BuildRenderData(slot);
-    }
-}
-
-// VERIFY: 1324e85e auto
-// OFFSET: 0x0058EB20
-static void GxRsSet(EGxRenderState which, CImVector value) {
-    if (!g_theGxDevicePtr->m_context) {
-        return;
-    }
-
-    CGxAppRenderState& state = g_theGxDevicePtr->m_appRenderStates[which];
-    int32_t color = *reinterpret_cast<int32_t*>(&value);
-
-    if (state.mValue.m_data.p != reinterpret_cast<void*>(static_cast<intptr_t>(color))) {
-        g_theGxDevicePtr->IRsDirty(which);
-        state.mValue.m_data.p = reinterpret_cast<void*>(static_cast<intptr_t>(color));
     }
 }
 

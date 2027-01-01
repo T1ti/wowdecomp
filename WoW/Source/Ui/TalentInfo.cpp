@@ -859,15 +859,13 @@ void CGTalentGroup_C::AddTalentItem(int32_t talentId, int32_t rank) {
         if (tab) {
             tab->m_previewPointsSpent += item->m_rank - item->m_previewRank;
         }
-
-        item->m_rank = rank;
-        item->m_previewRank = rank;
     } else {
         item = this->m_items.New(talentId, key, 0, 0);
         item->m_talentId = talentId;
-        item->m_rank = rank;
-        item->m_previewRank = rank;
     }
+
+    item->m_rank = rank;
+    item->m_previewRank = rank;
 }
 
 // VERIFY: 45a90b6c manual

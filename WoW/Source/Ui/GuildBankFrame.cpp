@@ -1143,10 +1143,18 @@ static int32_t Script_GetGuildBankItemInfo(lua_State* L) {
     uint8_t tabByte = value - 1;
     uint32_t tab = static_cast<uint8_t>(value - 1);
     uint32_t slot = static_cast<int32_t>(lua_tonumber(L, 2)) - 1;
-    GuildBankItem* info;
-    ItemRec* rec;
+    GuildBankItem* info = nullptr;
+    ItemRec* rec = nullptr;
 
-    if (tab < MAX_GUILDBANK_TABS && slot < CGGuildBankInfo::m_tabSlots[tabByte].m_count && (info = &CGGuildBankInfo::m_tabSlots[tab].m_data[slot])->m_itemID && info && ClntObjMgrGetActivePlayerObj() && (rec = g_itemDB.GetRecord(info->m_itemID))) {
+    if (tab < MAX_GUILDBANK_TABS && slot < CGGuildBankInfo::m_tabSlots[tabByte].m_count) {
+        info = &CGGuildBankInfo::m_tabSlots[tab].m_data[slot];
+
+        if (info->m_itemID && info && ClntObjMgrGetActivePlayerObj()) {
+            rec = g_itemDB.GetRecord(info->m_itemID);
+        }
+    }
+
+    if (rec) {
         char texture[260];
         CGItem_C::GetInventoryArtPath(texture, sizeof(texture), rec->m_displayInfoID);
         lua_pushstring(L, texture);

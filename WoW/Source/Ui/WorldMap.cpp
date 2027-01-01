@@ -2071,7 +2071,7 @@ static int32_t Script_UpdateMapHighlight(lua_State* L) {
             textureSize *= 2;
         }
 
-        if (static_cast<uint32_t>(size) > 256) {
+        if (size < 0 || size > 256) {
             textureSize += (size >> 8 << 8) + 256;
         }
     }

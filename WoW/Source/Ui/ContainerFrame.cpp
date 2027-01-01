@@ -538,8 +538,10 @@ static int32_t Script_GetContainerNumFreeSlots(lua_State* L) {
         return 2;
     }
 
-    if (index != BANK_CONTAINER && static_cast<uint32_t>(static_cast<int32_t>(index) - 1) < TOTAL_BAG_SLOTS) {
-        CGContainer_C* container = static_cast<CGContainer_C*>(ClntObjMgrObjectPtr(GetBagAtIndex(static_cast<int32_t>(index) - 1), TYPE_CONTAINER, __FILE__, __LINE__));
+    int32_t bagIndex = static_cast<int32_t>(index) - 1;
+
+    if (index != BANK_CONTAINER && bagIndex >= 0 && bagIndex < TOTAL_BAG_SLOTS) {
+        CGContainer_C* container = static_cast<CGContainer_C*>(ClntObjMgrObjectPtr(GetBagAtIndex(bagIndex), TYPE_CONTAINER, __FILE__, __LINE__));
 
         if (container) {
             lua_pushnumber(L, container->GetFreeSlots());
@@ -571,7 +573,7 @@ static int32_t Script_GetContainerNumSlots(lua_State* L) {
             slots = BANK_NUM_GEMERIC_SLOTS;
         } else if (index == KEYRING_CONTAINER - 1 || index == CONTAINER_CURRENCY_TOKEN - 1) {
             slots = KEYRING_LAST - KEYRING_FIRST + 1;
-        } else if (static_cast<uint32_t>(index) < TOTAL_BAG_SLOTS) {
+        } else if (index >= 0 && index < TOTAL_BAG_SLOTS) {
             CGContainer_C* container = static_cast<CGContainer_C*>(ClntObjMgrObjectPtr(GetBagAtIndex(index), TYPE_CONTAINER, __FILE__, __LINE__));
 
             if (container) {
@@ -600,8 +602,10 @@ static int32_t Script_GetBagName(lua_State* L) {
             return 1;
         }
 
-        if (static_cast<uint32_t>(static_cast<int32_t>(index) - 1) < TOTAL_BAG_SLOTS) {
-            CGContainer_C* container = static_cast<CGContainer_C*>(ClntObjMgrObjectPtr(GetBagAtIndex(static_cast<int32_t>(index) - 1), TYPE_CONTAINER, __FILE__, __LINE__));
+        int32_t bagIndex = static_cast<int32_t>(index) - 1;
+
+        if (bagIndex >= 0 && bagIndex < TOTAL_BAG_SLOTS) {
+            CGContainer_C* container = static_cast<CGContainer_C*>(ClntObjMgrObjectPtr(GetBagAtIndex(bagIndex), TYPE_CONTAINER, __FILE__, __LINE__));
 
             if (container) {
                 ItemStats_C* stats = g_itemDBCache.GetRecord(container->m_obj->m_entryID, WOWGUID(), nullptr, nullptr, false);
@@ -869,7 +873,7 @@ static int32_t Script_PickupContainerItem(lua_State* L) {
         return 0;
     }
 
-    if (bag->m_hasBank && ((slot >= BANKGENERIC_FIRST && slot <= BANKGENERIC_LAST) || static_cast<uint32_t>(slot - BANKBAG_FIRST) <= BANKBAG_LAST - BANKBAG_FIRST) && !CGBankInfo::m_banker) {
+    if (bag->m_hasBank && ((slot >= BANKGENERIC_FIRST && slot <= BANKGENERIC_LAST) || (slot >= BANKBAG_FIRST && slot <= BANKBAG_LAST)) && !CGBankInfo::m_banker) {
         return 0;
     }
 
@@ -1091,9 +1095,18 @@ static int32_t Script_GetContainerItemQuestInfo(lua_State* L) {
     CGBag_C* bag;
     int32_t slot;
     int32_t bank;
-    CGItem_C* item;
-    ItemStats_C* stats;
-    if (!CGContainerInfo::GetLuaBagAndSlot(L, &bag, &slot, &bank) || !(item = bag->GetItemPointer(slot)) || !(stats = item->GetStats())) {
+    CGItem_C* item = nullptr;
+    ItemStats_C* stats = nullptr;
+
+    if (CGContainerInfo::GetLuaBagAndSlot(L, &bag, &slot, &bank)) {
+        item = bag->GetItemPointer(slot);
+    }
+
+    if (item) {
+        stats = item->GetStats();
+    }
+
+    if (!stats) {
         lua_pushnil(L);
         lua_pushnil(L);
         lua_pushnil(L);

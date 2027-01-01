@@ -484,7 +484,7 @@ void CGCamera::CalcTerrainTilt(CGObject_C* target, uint32_t time) {
                 this->m_terrainTilt = 0.0f;
             } else {
                 tilt *= sign;
-                this->m_terrainTilt = tilt < -0.34906584f ? -0.34906584f : (tilt >= 0.34906584f ? 0.34906584f : tilt);
+                this->m_terrainTilt = fclamp(tilt, -0.34906584f, 0.34906584f);
             }
 
             return;
@@ -720,9 +720,9 @@ int32_t CGCamera::FinishLoadingTarget(CGObject_C* target) {
         maxHeight = 15.0f;
     }
 
-    this->m_targetHeightNear = this->m_targetHeightNear < 0.8333333f ? 0.8333333f : (this->m_targetHeightNear >= maxHeight ? maxHeight : this->m_targetHeightNear);
-    this->m_targetHeightFar = this->m_targetHeightFar < 0.8333333f ? 0.8333333f : (this->m_targetHeightFar >= maxHeight ? maxHeight : this->m_targetHeightFar);
-    this->m_targetHeightSwim = this->m_targetHeightSwim < 0.8333333f ? 0.8333333f : (this->m_targetHeightSwim >= maxHeight ? maxHeight : this->m_targetHeightSwim);
+    ClampInPlace(this->m_targetHeightNear, 0.8333333f, maxHeight);
+    ClampInPlace(this->m_targetHeightFar, 0.8333333f, maxHeight);
+    ClampInPlace(this->m_targetHeightSwim, 0.8333333f, maxHeight);
 
     this->UpdateTargetHeight(target, OsGetAsyncTimeMs());
     this->UpdateLiquidSurfaceStatus(target);
@@ -2048,7 +2048,7 @@ void CGCamera::SetVehicleZoomEnabled(BOOL enabled, float duration, int32_t anima
         }
     } else {
         distance = s_cvCameraSavedDistance->m_floatValue;
-        distance = distance < MIN_CAMERA_DIST ? MIN_CAMERA_DIST : (distance >= MAX_CAMERA_DIST ? MAX_CAMERA_DIST : distance);
+        ClampInPlace(distance, MIN_CAMERA_DIST, MAX_CAMERA_DIST);
     }
 
     if (animate && CMath::fnotequalz_(distance, this->m_distance, 0.001f)) {
@@ -2841,11 +2841,7 @@ void CGCamera::SyncFreeLookFacing() {
 
     float pitch = this->m_targetOffset + this->m_pitch;
 
-    if (MIN_PITCH_ANGLE > pitch) {
-        pitch = MIN_PITCH_ANGLE;
-    } else if (MAX_PITCH_ANGLE <= pitch) {
-        pitch = MAX_PITCH_ANGLE;
-    }
+    ClampInPlace(pitch, MIN_PITCH_ANGLE, MAX_PITCH_ANGLE);
 
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(this->m_targetGUID, TYPE_PLAYER, __FILE__, __LINE__));
     uint32_t state = this->m_state;
@@ -2894,11 +2890,7 @@ void CGCamera::UpdateMotion(uint32_t timestamp) {
     } else {
         maxDistance = s_cvCameraDistanceMaxFactor->m_floatValue * s_cvCameraDistanceMax->m_floatValue;
 
-        if (maxDistance < MIN_CAMERA_DIST) {
-            maxDistance = MIN_CAMERA_DIST;
-        } else if (MAX_CAMERA_DIST <= maxDistance) {
-            maxDistance = MAX_CAMERA_DIST;
-        }
+        ClampInPlace(maxDistance, MIN_CAMERA_DIST, MAX_CAMERA_DIST);
     }
 
     this->m_state |= STATE_FLAGS::STATE_VIEW_MODIFIED;
@@ -3614,11 +3606,7 @@ void CGCamera::RunBobs(C3Vector& offset) {
     float frequency = s_cameraBobFrequency;
     float speed = unit->m_movement->GetBaseSpeed(0) * 0.14285715f;
 
-    if (0.5f > speed) {
-        speed = 0.5f;
-    } else if (1.5f <= speed) {
-        speed = 1.5f;
-    }
+    ClampInPlace(speed, 0.5f, 1.5f);
 
     frequency = speed * frequency;
     float time = static_cast<float>(OsGetAsyncTimeMs() - this->m_bobTime) * 0.001f;
@@ -4184,14 +4172,7 @@ void CGCamera::SetTelescope(int32_t telescope) {
 // OFFSET: 0x005FF440
 void CGCamera::SetPositionAndTargetWithRoll(const C3Vector& position, const C3Vector& target, float roll) {
     C3Vector forward(target.x - position.x, target.y - position.y, target.z - position.z);
-    float lengthSqr = C3Vector::Dot(forward, forward);
-
-    if (lengthSqr > FEQUAL_EPSILON) {
-        float inv = 1.0f / CMath::sqrt_(lengthSqr);
-        forward.x *= inv;
-        forward.y *= inv;
-        forward.z *= inv;
-    }
+    forward.NormalizeSafe();
 
     float c = cosf(roll);
     float s = sinf(roll);
@@ -4261,11 +4242,7 @@ void CGCamera::CommentatorSetViewAndPosition(const C3Vector& position, float fac
 void CGCamera::RestoreSavedDistancePitch() {
     float distance = s_cvCameraSavedDistance->m_floatValue;
 
-    if (distance < MIN_CAMERA_DIST) {
-        distance = MIN_CAMERA_DIST;
-    } else if (distance >= MAX_CAMERA_DIST) {
-        distance = MAX_CAMERA_DIST;
-    }
+    ClampInPlace(distance, MIN_CAMERA_DIST, MAX_CAMERA_DIST);
 
     this->m_distance = distance;
     this->m_smoothDistance.m_target = distance;

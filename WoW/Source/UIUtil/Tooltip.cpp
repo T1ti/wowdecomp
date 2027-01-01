@@ -2674,7 +2674,7 @@ static int32_t SetSpellPowerCost(char* cost, const SpellRec* spell, const CGUnit
     int32_t costPerSecond = Spell_C_GetPowerCostPerSecond(spell, caster);
     powerCost = static_cast<uint32_t>(powerCost) / Spell_C_GetPowerDisplayMod(static_cast<POWER_TYPE>(spell->m_powerType));
     costPerSecond = static_cast<uint32_t>(costPerSecond) / Spell_C_GetPowerDisplayMod(static_cast<POWER_TYPE>(spell->m_powerType));
-    const char* token = static_cast<uint32_t>(spell->m_powerType) >= NUM_POWER_TYPES ? "HEALTH_COST" : s_powerCostTokens[spell->m_powerType];
+    const char* token = spell->m_powerType < 0 || spell->m_powerType >= NUM_POWER_TYPES ? "HEALTH_COST" : s_powerCostTokens[spell->m_powerType];
 
     if (spell->m_powerType == POWER_TYPE_RUNES) {
         SpellRuneCostRec* runes = g_spellRuneCostDB.GetRecord(spell->m_runeCostID);
@@ -3185,7 +3185,7 @@ static void AddSpellUseAllPowerLine(CGTooltip* tooltip, const SpellRec* spell, c
         SStrPrintf(power, sizeof(power), FrameScript_GetText(display->m_globalStringBaseTag, -1, GENDER_NOT_APPLICABLE));
         SStrPrintf(text, sizeof(text), FrameScript_GetText("SPELL_USE_ALL_POWER_DISPLAY", -1, GENDER_NOT_APPLICABLE), power);
     } else {
-        const char* token = static_cast<uint32_t>(spell->m_powerType) >= NUM_POWER_TYPES ? "SPELL_USE_ALL_HEALTH" : s_useAllPowerTokens[spell->m_powerType];
+        const char* token = spell->m_powerType < 0 || spell->m_powerType >= NUM_POWER_TYPES ? "SPELL_USE_ALL_HEALTH" : s_useAllPowerTokens[spell->m_powerType];
         SStrCopy(text, FrameScript_GetText(token, -1, GENDER_NOT_APPLICABLE), sizeof(text));
     }
 
@@ -7694,9 +7694,11 @@ int32_t CGTooltip::SetEquipmentSet(uint32_t setId) {
             continue;
         }
 
+        int32_t invSlot;
+
         if (guid.m_guid == 1) {
             ignored++;
-        } else if (static_cast<uint32_t>(player->m_bag.FindItemSlot(guid)) > 18) {
+        } else if ((invSlot = player->m_bag.FindItemSlot(guid)) < 0 || invSlot > EQUIPPED_LAST) {
             if (player->m_bag.ContainsItem(guid, true, flags)) {
                 inInventory++;
             } else {
@@ -8549,7 +8551,7 @@ static int32_t Script_SetSpell(lua_State* L) {
     CGTooltip* tooltip = static_cast<CGTooltip*>(FrameScript_GetObjectThis(L, CGTooltip::GetObjectType()));
     uint32_t slot;
 
-    if (!lua_isnumber(L, 2) || !lua_isstring(L, 3) || (slot = static_cast<uint32_t>(lua_tonumber(L, 2) - 1.0), slot > 1023)) {
+    if (!lua_isnumber(L, 2) || !lua_isstring(L, 3) || (slot = static_cast<uint32_t>(lua_tonumber(L, 2) - 1.0)) > 1023) {
         luaL_error(L, "Invalid spell slot in %s:SetSpell", tooltip->GetDisplayName());
     }
 
@@ -8626,7 +8628,7 @@ static int32_t Script_SetSpellByID(lua_State* L) {
     CGTooltip* tooltip = static_cast<CGTooltip*>(FrameScript_GetObjectThis(L, CGTooltip::GetObjectType()));
     int32_t spellId;
 
-    if (!lua_isnumber(L, 2) || (spellId = lua_tointeger(L, 2), spellId < 0)) {
+    if (!lua_isnumber(L, 2) || (spellId = lua_tointeger(L, 2)) < 0) {
         luaL_error(L, "Invalid spell ID in %s:SetSpellByID", tooltip->GetDisplayName());
     }
 
@@ -8975,7 +8977,7 @@ static int32_t Script_SetBagItem(lua_State* L) {
     if (index == -1) {
         bag = &player->m_bag;
     } else {
-        if (static_cast<uint32_t>(index) > 10) {
+        if (index < 0 || index >= TOTAL_BAG_SLOTS) {
             return 0;
         }
 
@@ -9010,7 +9012,17 @@ static int32_t Script_SetBagItem(lua_State* L) {
     uint32_t start;
     uint32_t enable;
 
-    if ((item->GetUsableSpellCharges() && !item->GetCurrentSpellCharges()) || (duration = 0, start = 0, enable = 0, Spell_C_GetItemCooldown(item, &duration, &start, &enable), !enable || !duration || !start)) {
+    bool noCooldown = item->GetUsableSpellCharges() && !item->GetCurrentSpellCharges();
+
+    if (!noCooldown) {
+        duration = 0;
+        start = 0;
+        enable = 0;
+        Spell_C_GetItemCooldown(item, &duration, &start, &enable);
+        noCooldown = !enable || !duration || !start;
+    }
+
+    if (noCooldown) {
         WOWGUID requester = item->m_obj->m_guid;
         WOWGUID itemGuid = item->m_obj->m_guid;
         result = tooltip->SetItem(item->m_obj->m_entryID, &requester, &itemGuid, 0, 0, 0, 0, WOWGUID{ 0 }, 0, nullptr, 0, nullptr, 0, 0, 0);
@@ -9771,7 +9783,14 @@ static int32_t Script_SetPetAction(lua_State* L) {
     uint32_t enable = 0;
     int32_t result;
 
-    if ((kind == PetAction::Kind::SPELL || kind - PetAction::Kind::UNKNOWN_8 <= (PetAction::Kind::UNKNOWN_17 - PetAction::Kind::UNKNOWN_8)) && (Spell_C_GetSpellCooldown(action->m_action & PetAction::PackingMasks::ID_MASK, 1, &duration, &start, &enable), enable) && start && duration) {
+    bool onCooldown = false;
+
+    if (kind == PetAction::Kind::SPELL || kind - PetAction::Kind::UNKNOWN_8 <= (PetAction::Kind::UNKNOWN_17 - PetAction::Kind::UNKNOWN_8)) {
+        Spell_C_GetSpellCooldown(action->m_action & PetAction::PackingMasks::ID_MASK, 1, &duration, &start, &enable);
+        onCooldown = enable && start && duration;
+    }
+
+    if (onCooldown) {
         int32_t spellId = action->m_action & PetAction::PackingMasks::ID_MASK;
         result = tooltip->SetSpell(spellId, 0, start + duration - OsGetAsyncTimeMs(), 1, 1, 0, 0, nullptr, nullptr, 0, 0, -1, -1, 0, 0);
     } else {
@@ -9838,11 +9857,14 @@ static int32_t Script_SetUnit(lua_State* L) {
 
     WOWGUID guid = GetGuidByKeyword(lua_tolstring(L, 2, nullptr));
     int32_t hideStatus = StringToBOOL(L, 3, 0);
-    WOWGUID none;
 
-    if (guid && guid.m_guid != WOWGUID_EMPTY_UNIT_TOKEN && (none = WOWGUID(), tooltip->SetUnit(guid, 1, none, hideStatus))) {
-        lua_pushnumber(L, 1.0);
-        return 1;
+    if (guid && guid.m_guid != WOWGUID_EMPTY_UNIT_TOKEN) {
+        WOWGUID none = WOWGUID();
+
+        if (tooltip->SetUnit(guid, 1, none, hideStatus)) {
+            lua_pushnumber(L, 1.0);
+            return 1;
+        }
     }
 
     lua_pushnil(L);
@@ -9909,11 +9931,17 @@ static int32_t Script_SetQuestLogRewardSpell(lua_State* L) {
 // OFFSET: 0x0062E670
 static int32_t Script_SetQuestItem(lua_State* L) {
     CGTooltip* tooltip = static_cast<CGTooltip*>(FrameScript_GetObjectThis(L, CGTooltip::GetObjectType()));
-    const char* type;
-    uint32_t index;
-    int32_t itemId;
+    const char* type = nullptr;
+    uint32_t index = 0;
+    int32_t itemId = 0;
 
-    if (!lua_isstring(L, 2) || !lua_isnumber(L, 3) || (type = lua_tolstring(L, 2, nullptr), index = static_cast<uint32_t>(lua_tonumber(L, 3)) - 1, itemId = CGQuestInfo::GetQuestItemID(type, index), itemId <= 0)) {
+    if (lua_isstring(L, 2) && lua_isnumber(L, 3)) {
+        type = lua_tolstring(L, 2, nullptr);
+        index = static_cast<uint32_t>(lua_tonumber(L, 3)) - 1;
+        itemId = CGQuestInfo::GetQuestItemID(type, index);
+    }
+
+    if (itemId <= 0) {
         luaL_error(L, "Invalid quest item in SetQuestItem(\"type\", index)");
         return 0;
     }
@@ -9935,11 +9963,17 @@ static int32_t Script_SetQuestItem(lua_State* L) {
 // OFFSET: 0x0062E790
 static int32_t Script_SetQuestLogItem(lua_State* L) {
     CGTooltip* tooltip = static_cast<CGTooltip*>(FrameScript_GetObjectThis(L, CGTooltip::GetObjectType()));
-    const char* type;
-    int32_t index;
-    int32_t itemId;
+    const char* type = nullptr;
+    int32_t index = 0;
+    int32_t itemId = 0;
 
-    if (!lua_isstring(L, 2) || !lua_isnumber(L, 3) || (type = lua_tolstring(L, 2, nullptr), index = static_cast<int32_t>(lua_tonumber(L, 3)) - 1, itemId = GetQuestItemRewards(type, index), itemId <= 0)) {
+    if (lua_isstring(L, 2) && lua_isnumber(L, 3)) {
+        type = lua_tolstring(L, 2, nullptr);
+        index = static_cast<int32_t>(lua_tonumber(L, 3)) - 1;
+        itemId = GetQuestItemRewards(type, index);
+    }
+
+    if (itemId <= 0) {
         luaL_error(L, "Invalid quest item in SetQuestLogItem(\"type\", index)");
         return 0;
     }
@@ -10012,7 +10046,7 @@ static int32_t Script_SetTradeSkillItem(lua_State* L) {
     uint32_t index;
     TradeSkillInfo* skill;
 
-    if (!lua_isnumber(L, 2) || (index = static_cast<uint32_t>(lua_tonumber(L, 2)) - 1, index >= CGTradeSkillInfo::m_numDisplayEntries) || (skill = CGTradeSkillInfo::m_displayList.m_data[index]) == nullptr) {
+    if (!lua_isnumber(L, 2) || (index = static_cast<uint32_t>(lua_tonumber(L, 2)) - 1) >= CGTradeSkillInfo::m_numDisplayEntries || (skill = CGTradeSkillInfo::m_displayList.m_data[index]) == nullptr) {
         luaL_error(L, "Invalid trade skill item in SetTradeSkillItem(index [,reagent])");
     }
 
@@ -10104,10 +10138,20 @@ static int32_t Script_SetMerchantCostItem(lua_State* L) {
 
     int32_t index = static_cast<int32_t>(lua_tonumber(L, 2) - 1.0);
     int32_t costIndex = static_cast<int32_t>(lua_tonumber(L, 3) - 1.0);
-    MerchantItem* item;
-    ItemExtendedCostRec* cost;
 
-    if (index < 0 || index >= CGMerchantInfo::m_numMerchantItems || !CGMerchantInfo::m_merchant || (item = &CGMerchantInfo::m_items[index]) == nullptr || !item->m_itemID || (cost = g_itemExtendedCostDB.GetRecord(item->m_extendedCostID)) == nullptr) {
+    if (index < 0 || index >= CGMerchantInfo::m_numMerchantItems || !CGMerchantInfo::m_merchant) {
+        return 0;
+    }
+
+    MerchantItem* item = &CGMerchantInfo::m_items[index];
+
+    if (!item || !item->m_itemID) {
+        return 0;
+    }
+
+    ItemExtendedCostRec* cost = g_itemExtendedCostDB.GetRecord(item->m_extendedCostID);
+
+    if (!cost) {
         return 0;
     }
 

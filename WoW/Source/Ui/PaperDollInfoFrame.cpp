@@ -234,7 +234,7 @@ int32_t Packet_MSG_INSPECT_HONOR_STATS(void* param, NETMESSAGE msgId, uint32_t t
     msg->Get(guid.m_guid);
 
     if (guid != CGCharacterInfo::m_inspectTarget) {
-        msg->m_pos = msg->m_size;
+        msg->Seek(msg->m_size);
         return 1;
     }
 
@@ -257,7 +257,7 @@ int32_t Packet_MSG_INSPECT_ARENA_TEAMS(void* param, NETMESSAGE msgId, uint32_t t
     msg->Get(guid.m_guid);
 
     if (guid != CGCharacterInfo::m_inspectTarget) {
-        msg->m_pos = msg->m_size;
+        msg->Seek(msg->m_size);
         return 1;
     }
 
@@ -265,7 +265,7 @@ int32_t Packet_MSG_INSPECT_ARENA_TEAMS(void* param, NETMESSAGE msgId, uint32_t t
     msg->Get(slot);
 
     if (slot > MAX_ARENA_TEAMS) { // the binary lets slot == MAX_ARENA_TEAMS through
-        msg->m_pos = msg->m_size;
+        msg->Seek(msg->m_size);
         return 1;
     }
 
@@ -313,7 +313,7 @@ void CGCharacterInfo::UpdateItem(WOWGUID guid) {
         slot = player->m_bag.FindItemSlot(item->m_item->m_itemFieldContained);
     }
 
-    if (static_cast<uint32_t>(slot) > 22) {
+    if (slot < 0 || slot > INVSLOT_BAG3) {
         if ((slot >= BANKGENERIC_FIRST && slot <= BANKGENERIC_LAST) || (slot >= BANKBAG_FIRST && slot <= BANKBAG_LAST)) {
             FrameScript_SignalEvent(SCRIPT_EVENT_PLAYERBANKSLOTS_CHANGED, "%d", slot - BACKPACK_LAST);
         }
@@ -1092,10 +1092,17 @@ static int32_t Script_GetInventoryItemCooldown(lua_State* L) {
         return 0;
     }
 
-    CGPlayer_C* unit;
-    CGItem_C* item;
+    CGItem_C* item = nullptr;
 
-    if (slot != -1 && CGCharacterInfo::CanInspect(unit = static_cast<CGPlayer_C*>(GetUnitFromName(unitName))) && (item = unit->m_bag.GetItemPointer(slot)) && item->GetEnchantmentSpell(SPELL_EFFECT_NONE) && (!item->GetUsableSpellCharges() || item->GetCurrentSpellCharges())) {
+    if (slot != -1) {
+        CGPlayer_C* unit = static_cast<CGPlayer_C*>(GetUnitFromName(unitName));
+
+        if (CGCharacterInfo::CanInspect(unit)) {
+            item = unit->m_bag.GetItemPointer(slot);
+        }
+    }
+
+    if (item && item->GetEnchantmentSpell(SPELL_EFFECT_NONE) && (!item->GetUsableSpellCharges() || item->GetCurrentSpellCharges())) {
         uint32_t start = 0;
         uint32_t duration = 0;
         uint32_t enable = 0;
@@ -1768,9 +1775,9 @@ static int32_t Script_GetInventoryItemID(lua_State* L) {
 // VERIFY: b474e23d manual
 // OFFSET: 0x005EA4F0
 static int32_t Script_GetInventoryItemGems(lua_State* L) {
-    int32_t slot;
+    int32_t slot = 0;
 
-    if (!lua_isnumber(L, 1) || (slot = 0, !ResolveInventorySlotArg(L, 1, slot))) {
+    if (!lua_isnumber(L, 1) || !ResolveInventorySlotArg(L, 1, slot)) {
         luaL_error(L, "Usage: GetInventoryItemGems(slot)");
         return 0;
     }

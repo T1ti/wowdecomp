@@ -1015,7 +1015,7 @@ void CGMinimapFrame::Render() {
     }
 
     for (uint32_t i = 0; i < s_poiInfo.m_count; i++) {
-        if (static_cast<uint32_t>(s_poiInfo.m_data[i].icon) > 195) {
+        if (s_poiInfo.m_data[i].icon < 0 || s_poiInfo.m_data[i].icon > 195) {
             continue;
         }
 
@@ -1136,12 +1136,10 @@ void CGMinimapFrame::Render() {
             }
 
             C3Vector vehiclePosition = vehicle->GetPosition();
-            float dx = vehiclePosition.x - position.x;
-            float dy = vehiclePosition.y - position.y;
-            float dz = vehiclePosition.z - position.z;
+            C3Vector delta = vehiclePosition - position;
             float limit = viewRadius * 0.8f;
 
-            if (dy * dy + dz * dz + dx * dx > limit * limit) {
+            if (C3Vector::Dot(delta, delta) > limit * limit) {
                 continue;
             }
 

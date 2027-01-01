@@ -771,7 +771,11 @@ void CGLCD::UpdateMapPositions() {
         WOWGUID carrier = CGBattlefieldInfo::GetFlagCarrier(i);
         C3Vector flag = { 0.0f, 0.0f, 0.0f };
 
-        if (!carrier || (CGWorldMap::GetPlayerPosition(carrier, &flag.x, &flag.y), flag.x == 0.0f && flag.y == 0.0f)) {
+        if (carrier) {
+            CGWorldMap::GetPlayerPosition(carrier, &flag.x, &flag.y);
+        }
+
+        if (flag.x == 0.0f && flag.y == 0.0f) {
             if (CGBattlefieldInfo::GetFlagPosition(i, &flag)) {
                 flag.z = 0.0f;
                 float flagX;

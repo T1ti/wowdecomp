@@ -2022,7 +2022,7 @@ void CGCalendar::GetCalendar() {
 // OFFSET: 0x005BBC20
 void CGCalendar::ProcessInviteNotes(CDataStore* msg, uint8_t* clearPending) {
     if (!ClntObjMgrGetActivePlayerObj()) {
-        msg->m_pos = msg->m_size;
+        msg->Seek(msg->m_size);
         return;
     }
 
@@ -2050,7 +2050,7 @@ void CGCalendar::ProcessInviteNotesAlert(CDataStore* msg) {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
     if (!player) {
-        msg->m_pos = msg->m_size;
+        msg->Seek(msg->m_size);
         return;
     }
 
@@ -2789,7 +2789,7 @@ void CGCalendar::ProcessInviteStatus(CDataStore* msg, uint8_t* clearPending) {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
     if (!player) {
-        msg->m_pos = msg->m_size;
+        msg->Seek(msg->m_size);
         return;
     }
 
@@ -2844,7 +2844,7 @@ void CGCalendar::ProcessInviteStatusAlert(CDataStore* msg) {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
     if (!player) {
-        msg->m_pos = msg->m_size;
+        msg->Seek(msg->m_size);
         return;
     }
 
@@ -3647,7 +3647,7 @@ void CGCalendar::ProcessEventUpdatedAlert(CDataStore* msg, uint8_t* clearPending
     msg->Get(eventID);
     uint32_t oldDate;
     msg->Get(oldDate);
-    uint32_t read = msg->m_pos;
+    uint32_t read = msg->Tell();
     uint32_t flags;
     msg->Get(flags);
     uint32_t newDate;
@@ -3711,13 +3711,13 @@ void CGCalendar::ProcessEventUpdatedAlert(CDataStore* msg, uint8_t* clearPending
     }
 
     if (CGCalendar::m_curEvent && eventID == CGCalendar::m_curEvent->m_eventID) {
-        msg->m_pos = read;
+        msg->Seek(read);
 
         if (CGCalendar::m_curEvent->ProcessUpdateEvent(msg)) {
             FrameScript_SignalEvent(SCRIPT_EVENT_CALENDAR_UPDATE_EVENT, nullptr);
         }
     } else {
-        msg->m_pos = msg->m_size;
+        msg->Seek(msg->m_size);
     }
 }
 
@@ -5694,10 +5694,15 @@ static int32_t Script_CalendarGetHolidayInfo(lua_State* L) {
     uint32_t day = static_cast<uint32_t>(lua_tonumber(L, 2)) - 1;
     uint32_t index = static_cast<uint32_t>(lua_tonumber(L, 3)) - 1;
     EventListInfo* event = CGCalendar::GetDayEvent(offset, day, index);
-    const char* name;
-    const char* description;
+    const char* name = nullptr;
+    const char* description = nullptr;
 
-    if (!event || !(name = GetHolidayName(static_cast<int32_t>(event->m_eventID)), description = GetHolidayDescription(static_cast<int32_t>(event->m_eventID)), name) || !description) {
+    if (event) {
+        name = GetHolidayName(static_cast<int32_t>(event->m_eventID));
+        description = GetHolidayDescription(static_cast<int32_t>(event->m_eventID));
+    }
+
+    if (!name || !description) {
         lua_pushnil(L);
         lua_pushnil(L);
         lua_pushnil(L);

@@ -449,10 +449,18 @@ static int32_t Script_GetMerchantItemCostItem(lua_State* L) {
 
     int32_t index = static_cast<int32_t>(lua_tonumber(L, 1)) - 1;
     int32_t costIndex = static_cast<int32_t>(lua_tonumber(L, 2)) - 1;
-    MerchantItem* item;
-    ItemExtendedCostRec* cost;
+    MerchantItem* item = nullptr;
+    ItemExtendedCostRec* cost = nullptr;
 
-    if (index < 0 || index >= CGMerchantInfo::m_numMerchantItems || !CGMerchantInfo::m_merchant || !(item = &CGMerchantInfo::m_items[index]) || !item->m_itemID || !(cost = g_itemExtendedCostDB.GetRecord(item->m_extendedCostID))) {
+    if (index >= 0 && index < CGMerchantInfo::m_numMerchantItems && CGMerchantInfo::m_merchant) {
+        item = &CGMerchantInfo::m_items[index];
+    }
+
+    if (item && item->m_itemID) {
+        cost = g_itemExtendedCostDB.GetRecord(item->m_extendedCostID);
+    }
+
+    if (!cost) {
         lua_pushnil(L);
         lua_pushnumber(L, 0.0);
         return 2;
@@ -552,7 +560,7 @@ static int32_t Script_GetMerchantItemInfo(lua_State* L) {
     ItemExtendedCostRec* cost = g_itemExtendedCostDB.GetRecord(item->m_extendedCostID);
     bool affordable = false;
 
-    if (!cost || !cost->m_requiredArenaRating || (static_cast<uint32_t>(cost->m_arenaBracket) <= 2 && CGArenaTeamInfo::CheckPersonalAndTeamRating(cost->m_requiredArenaRating, cost->m_arenaBracket))) {
+    if (!cost || !cost->m_requiredArenaRating || (cost->m_arenaBracket >= 0 && cost->m_arenaBracket < static_cast<int32_t>(MAX_ARENA_TEAMS) && CGArenaTeamInfo::CheckPersonalAndTeamRating(cost->m_requiredArenaRating, cost->m_arenaBracket))) {
         affordable = true;
     }
 
@@ -583,11 +591,19 @@ static int32_t Script_GetBuybackItemInfo(lua_State* L) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
     uint32_t index = static_cast<uint32_t>(static_cast<int64_t>(lua_tonumber(L, 1)) - 1);
     uint32_t slot = index < CGMerchantInfo::m_numBuybackItems ? CGMerchantInfo::m_buybackSlots[index] : 0;
-    CGItem_C* item;
-    ItemStats_C* stats;
+    CGItem_C* item = nullptr;
+    ItemStats_C* stats = nullptr;
     WOWGUID none = { 0 };
 
-    if (player && slot && slot < static_cast<uint32_t>(player->m_bag.m_numSlots) && player->m_bag.m_slots[slot] && (item = player->m_bag.GetItemPointer(slot)) && (stats = g_itemDBCache.GetRecord(item->m_obj->m_entryID, none, BuybackItemStatsCallback, nullptr, false))) {
+    if (player && slot && slot < static_cast<uint32_t>(player->m_bag.m_numSlots) && player->m_bag.m_slots[slot]) {
+        item = player->m_bag.GetItemPointer(slot);
+    }
+
+    if (item) {
+        stats = g_itemDBCache.GetRecord(item->m_obj->m_entryID, none, BuybackItemStatsCallback, nullptr, false);
+    }
+
+    if (stats) {
         char buffer[260];
         item->GetFullItemName(buffer, sizeof(buffer));
         lua_pushstring(L, buffer);
@@ -661,10 +677,15 @@ static int32_t Script_PickupMerchantItem(lua_State* L) {
         return 0;
     }
 
-    int32_t index;
-    MerchantItem* item;
+    int32_t index = 0;
+    MerchantItem* item = nullptr;
 
-    if (!lua_isnumber(L, 1) || !(item = CGMerchantInfo::GetItem(index = static_cast<int32_t>(lua_tonumber(L, 1)) - 1)) || !item->m_slot) {
+    if (lua_isnumber(L, 1)) {
+        index = static_cast<int32_t>(lua_tonumber(L, 1)) - 1;
+        item = CGMerchantInfo::GetItem(index);
+    }
+
+    if (!item || !item->m_slot) {
         CGGameUI::ClearCursor(1, 1);
         return 0;
     }
@@ -806,7 +827,7 @@ static int32_t Script_ShowMerchantSellCursor(lua_State* L) {
         }
     }
 
-    if (cost->m_requiredArenaRating && static_cast<uint32_t>(cost->m_arenaBracket) <= 2 && !CGArenaTeamInfo::CheckPersonalAndTeamRating(cost->m_requiredArenaRating, cost->m_arenaBracket)) {
+    if (cost->m_requiredArenaRating && cost->m_arenaBracket >= 0 && cost->m_arenaBracket < static_cast<int32_t>(MAX_ARENA_TEAMS) && !CGArenaTeamInfo::CheckPersonalAndTeamRating(cost->m_requiredArenaRating, cost->m_arenaBracket)) {
         unable = 1;
     }
 

@@ -247,10 +247,19 @@ static int32_t Script_GetPetitionItemInfo(lua_State* L) {
     }
 
     uint32_t index = static_cast<uint32_t>(lua_tonumber(L, 1)) - 1;
-    GuildPetitionInfo* petition;
-    WOWGUID none;
+    GuildPetitionInfo* petition = nullptr;
+    ItemStats_C* stats = nullptr;
 
-    if (index < CGPetitionVendorInfo::m_numPetitionItems && (petition = &CGPetitionVendorInfo::m_petitionItems[index]) && petition->m_itemID && (none = WOWGUID(), g_itemDBCache.GetRecord(petition->m_itemID, none, PetitionVendorItemCallback, nullptr, false))) {
+    if (index < CGPetitionVendorInfo::m_numPetitionItems) {
+        petition = &CGPetitionVendorInfo::m_petitionItems[index];
+    }
+
+    if (petition && petition->m_itemID) {
+        WOWGUID none = WOWGUID();
+        stats = g_itemDBCache.GetRecord(petition->m_itemID, none, PetitionVendorItemCallback, nullptr, false);
+    }
+
+    if (stats) {
         char name[256];
         CGItem_C::BuildItemName(name, sizeof(name), petition->m_itemID, 0);
         lua_pushstring(L, name);

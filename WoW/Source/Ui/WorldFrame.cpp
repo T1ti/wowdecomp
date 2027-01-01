@@ -952,7 +952,7 @@ void CGWorldFrame::SetPlayerFadeCameraValue(uint8_t value) {
         }
     }
 
-    unit->SetMaxAlpha(value * (1.0f / 255.0f));
+    unit->SetMaxAlpha(value * ONE_OVER_255);
 }
 
 // VERIFY: 4da3f8e7 manual
@@ -1098,9 +1098,7 @@ int32_t CGWorldFrame::HitTest(const C3Vector& start, const C3Vector& end, uint32
     if (CMath::fnotequal_(length, 0.0f)) {
         length = CMath::sqrt_(length);
         float inverse = 1.0f / length;
-        direction.x *= inverse;
-        direction.y *= inverse;
-        direction.z *= inverse;
+        direction *= inverse;
     }
 
     int32_t hitWorld = World::Intersect(start, point, &hitPoint, &t, worldFlags, nullptr) != 0;

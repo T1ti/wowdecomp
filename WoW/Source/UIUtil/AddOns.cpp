@@ -975,13 +975,13 @@ static void LoadAddOnMetadata(UIADDON* addon, const char* line) {
     if (locale) {
         uint32_t i;
 
-        for (i = 0; i < 9; i++) {
+        for (i = 0; i < NUM_LOCALES; i++) {
             if (!SStrCmpI(locale, s_iniLocaleNames[i], 4)) {
                 break;
             }
         }
 
-        if (i < 9) {
+        if (i < NUM_LOCALES) {
             if (i != s_locale) {
                 return;
             }

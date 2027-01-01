@@ -1554,11 +1554,19 @@ static int32_t Script_GetRaidRosterInfo(lua_State* L) {
     }
 
     uint32_t index = static_cast<int32_t>(lua_tonumber(L, 1)) - 1;
-    CGRaidMember* member;
-    NameCache* name;
+    CGRaidMember* member = nullptr;
+    NameCache* name = nullptr;
     WOWGUID none = WOWGUID();
 
-    if (index >= CGRaidInfo::m_numMembers || !(member = CGRaidInfo::m_members[index]) || !(name = g_nameDBCache.GetRecord(member->m_guid.m_guid, none, nullptr, nullptr, false))) {
+    if (index < CGRaidInfo::m_numMembers) {
+        member = CGRaidInfo::m_members[index];
+    }
+
+    if (member) {
+        name = g_nameDBCache.GetRecord(member->m_guid.m_guid, none, nullptr, nullptr, false);
+    }
+
+    if (!name) {
         lua_pushnil(L);
         lua_pushnumber(L, 0.0);
         lua_pushnumber(L, 1.0);

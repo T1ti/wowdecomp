@@ -1069,10 +1069,18 @@ int32_t CGUIBindings::ExecKey(uint32_t modifiers, const char* key, BOOL isDown, 
 
         result = 1;
     } else if (!SStrCmpI(command, "ITEM ", 5)) {
-        CGPlayer_C* player;
-        CGItem_C* item;
+        CGPlayer_C* player = nullptr;
+        CGItem_C* item = nullptr;
 
-        if (!isDown && (player = ClntObjMgrGetActivePlayerObj()) != nullptr && (item = player->m_bag.FindItemByName(command + 5, 0)) != nullptr) {
+        if (!isDown) {
+            player = ClntObjMgrGetActivePlayerObj();
+        }
+
+        if (player) {
+            item = player->m_bag.FindItemByName(command + 5, 0);
+        }
+
+        if (item) {
             WOWGUID target = {};
 
             if (this->IsModifiedClick("SELFCAST")) {

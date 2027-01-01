@@ -128,7 +128,7 @@ void CGAchievementInfo::InitializeGame() {
     for (int32_t i = 0; i < g_achievement_CriteriaDB.GetNumRecords(); i++) {
         Achievement_CriteriaRec* rec = g_achievement_CriteriaDB.GetRecordByIndex(i);
 
-        if (!rec || !g_achievementDB.GetRecord(rec->m_achievementID) || static_cast<uint32_t>(rec->m_type) > 123) {
+        if (!rec || !g_achievementDB.GetRecord(rec->m_achievementID) || rec->m_type < 0 || rec->m_type > 123) {
             continue;
         }
 

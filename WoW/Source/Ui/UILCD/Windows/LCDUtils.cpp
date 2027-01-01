@@ -26,10 +26,10 @@ HBITMAP CLCDUtils::CreateBitmapFromBLPTex(const char* fileName, uint32_t mipLeve
     uint32_t stride;
     image.Lock(PIXEL_ARGB8888, mipLevel, data, stride);
     int32_t width = right - left;
-    int32_t height;
+    int32_t height = bottom - top;
     HBITMAP bitmap;
 
-    if (right == left || (height = bottom - top, bottom == top)) {
+    if (right == left || bottom == top) {
         uint32_t mipHeight = image.m_header.height >> mipLevel;
         uint32_t mipWidth = image.m_header.width >> mipLevel;
         bitmap = CreateBitmap(mipWidth <= 1 ? 1 : mipWidth, mipHeight <= 1 ? 1 : mipHeight, 1, 32, data);

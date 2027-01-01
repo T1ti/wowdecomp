@@ -17,6 +17,7 @@
 #include <cstdint>
 #include "Engine/Source/FrameScript/FrameScript_Object.h"
 #include "Engine/Source/FrameXML/LoadXML.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "Engine/Source/lua-5.1/src/lauxlib.h"
 #include "Engine/Source/lua-5.1/src/lua.h"
 #include "WoW/Source/Object/ArenaTeamCache.h"
@@ -620,17 +621,17 @@ static int32_t Script_GetArenaTeam(lua_State* L) {
     lua_pushnumber(L, info[ARENA_TEAM_INFO_GAMES_SEASON]);
     lua_pushnumber(L, team->m_rank);
     lua_pushnumber(L, info[ARENA_TEAM_INFO_PERSONAL_RATING]);
-    lua_pushnumber(L, static_cast<int32_t>((cache->m_backgroundColor >> 16) & 0xFF) * (1.0f / 255.0f));
-    lua_pushnumber(L, static_cast<int32_t>((cache->m_backgroundColor >> 8) & 0xFF) * (1.0f / 255.0f));
-    lua_pushnumber(L, static_cast<int32_t>(cache->m_backgroundColor & 0xFF) * (1.0f / 255.0f));
+    lua_pushnumber(L, static_cast<int32_t>((cache->m_backgroundColor >> 16) & 0xFF) * ONE_OVER_255);
+    lua_pushnumber(L, static_cast<int32_t>((cache->m_backgroundColor >> 8) & 0xFF) * ONE_OVER_255);
+    lua_pushnumber(L, static_cast<int32_t>(cache->m_backgroundColor & 0xFF) * ONE_OVER_255);
     lua_pushnumber(L, static_cast<int32_t>(cache->m_emblemStyle));
-    lua_pushnumber(L, static_cast<int32_t>((cache->m_emblemColor >> 16) & 0xFF) * (1.0f / 255.0f));
-    lua_pushnumber(L, static_cast<int32_t>((cache->m_emblemColor >> 8) & 0xFF) * (1.0f / 255.0f));
-    lua_pushnumber(L, static_cast<int32_t>(cache->m_emblemColor & 0xFF) * (1.0f / 255.0f));
+    lua_pushnumber(L, static_cast<int32_t>((cache->m_emblemColor >> 16) & 0xFF) * ONE_OVER_255);
+    lua_pushnumber(L, static_cast<int32_t>((cache->m_emblemColor >> 8) & 0xFF) * ONE_OVER_255);
+    lua_pushnumber(L, static_cast<int32_t>(cache->m_emblemColor & 0xFF) * ONE_OVER_255);
     lua_pushnumber(L, static_cast<int32_t>(cache->m_borderStyle));
-    lua_pushnumber(L, static_cast<int32_t>((cache->m_borderColor >> 16) & 0xFF) * (1.0f / 255.0f));
-    lua_pushnumber(L, static_cast<int32_t>((cache->m_borderColor >> 8) & 0xFF) * (1.0f / 255.0f));
-    lua_pushnumber(L, static_cast<int32_t>(cache->m_borderColor & 0xFF) * (1.0f / 255.0f));
+    lua_pushnumber(L, static_cast<int32_t>((cache->m_borderColor >> 16) & 0xFF) * ONE_OVER_255);
+    lua_pushnumber(L, static_cast<int32_t>((cache->m_borderColor >> 8) & 0xFF) * ONE_OVER_255);
+    lua_pushnumber(L, static_cast<int32_t>(cache->m_borderColor & 0xFF) * ONE_OVER_255);
     return 22;
 }
 

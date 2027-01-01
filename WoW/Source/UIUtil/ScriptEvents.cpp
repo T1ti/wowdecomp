@@ -2677,7 +2677,7 @@ static int32_t Script_GetShieldBlock(lua_State* L) {
 static int32_t Script_GetSpellCritChance(lua_State* L) {
     uint32_t school = static_cast<uint32_t>(lua_tonumber(L, 1)) - 1;
 
-    if (school > 6) {
+    if (school > SPELL_SCHOOL::NUM_SPELL_SCHOOLS - 1) {
         luaL_error(L, "Usage: GetSpellCritChance(school)");
         return 0;
     }
@@ -2864,10 +2864,17 @@ static int32_t Script_UnitCreatureType(lua_State* L) {
     }
 
     CGUnit_C* unit = GetUnitFromName(lua_tolstring(L, 1, nullptr));
-    int32_t type;
-    CreatureTypeRec* rec;
+    CreatureTypeRec* rec = nullptr;
 
-    if (unit && (type = unit->GetCreatureType()) && (rec = g_creatureTypeDB.GetRecord(type))) {
+    if (unit) {
+        int32_t type = unit->GetCreatureType();
+
+        if (type) {
+            rec = g_creatureTypeDB.GetRecord(type);
+        }
+    }
+
+    if (rec) {
         lua_pushstring(L, rec->m_name_lang);
     } else {
         lua_pushnil(L);
@@ -2885,10 +2892,17 @@ static int32_t Script_UnitCreatureFamily(lua_State* L) {
     }
 
     CGUnit_C* unit = GetUnitFromName(lua_tolstring(L, 1, nullptr));
-    uint32_t family;
-    CreatureFamilyRec* rec;
+    CreatureFamilyRec* rec = nullptr;
 
-    if (unit && (family = unit->GetCreatureFamily()) && (rec = g_creatureFamilyDB.GetRecord(family))) {
+    if (unit) {
+        uint32_t family = unit->GetCreatureFamily();
+
+        if (family) {
+            rec = g_creatureFamilyDB.GetRecord(family);
+        }
+    }
+
+    if (rec) {
         lua_pushstring(L, rec->m_name);
     } else {
         lua_pushnil(L);
@@ -3001,10 +3015,10 @@ static int32_t Script_UnitControllingVehicle(lua_State* L) {
 // OFFSET: 0x00613830
 static int32_t Script_UnitVehicleSeatCount(lua_State* L) {
     const char* token = lua_tolstring(L, 1, nullptr);
-    CGUnit_C* unit;
-    CGUnit_C* root;
+    CGUnit_C* unit = GetUnitFromName(token);
+    CGUnit_C* root = unit ? unit->FindRootVehicle(nullptr) : nullptr;
 
-    if ((unit = GetUnitFromName(token)) && (root = unit->FindRootVehicle(nullptr)) && root->m_vehicle && root->m_vehicle->m_vehicleRec) {
+    if (root && root->m_vehicle && root->m_vehicle->m_vehicleRec) {
         lua_pushnumber(L, root->m_vehicle->GetVirtualSeatCount());
     } else {
         lua_pushnumber(L, 0.0);
@@ -3435,22 +3449,20 @@ static int32_t Script_CanEjectPassengerFromSeat(lua_State* L) {
 
     int32_t seatIndex = static_cast<int32_t>(lua_tonumber(L, 1));
     CGUnit_C* mover = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGUnit_C::s_activeMover, TYPE_UNIT, __FILE__, __LINE__));
-    CGUnit_C* root;
+    CGUnit_C* root = mover ? mover->FindRootVehicle(nullptr) : nullptr;
     const CVehicle_C* vehicle;
     uint8_t seat;
-    CGUnit_C* passenger;
-    VehicleSeatRec* seatRec;
 
-    if (mover
-        && (root = mover->FindRootVehicle(nullptr))
-        && root->m_vehicle
-        && root->m_vehicle->m_vehicleRec
-        && root->m_vehicle->GetVehicleAndSeatFromVirtualSeat(seatIndex - 1, vehicle, seat)
-        && (passenger = const_cast<CVehicle_C*>(vehicle)->FindPassengerUnit(seat))
-        && passenger->FindRootVehicle(mover) == mover
-        && (seatRec = vehicle->GetVehicleSeatRec(seat))
-        && (seatRec->m_flagsB & VEHICLE_SEAT_FLAGS_B::VEHICLE_SEAT_FLAG_B_EJECTABLE)) {
-        canEject = 1;
+    if (root && root->m_vehicle && root->m_vehicle->m_vehicleRec && root->m_vehicle->GetVehicleAndSeatFromVirtualSeat(seatIndex - 1, vehicle, seat)) {
+        CGUnit_C* passenger = const_cast<CVehicle_C*>(vehicle)->FindPassengerUnit(seat);
+
+        if (passenger && passenger->FindRootVehicle(mover) == mover) {
+            VehicleSeatRec* seatRec = vehicle->GetVehicleSeatRec(seat);
+
+            if (seatRec && (seatRec->m_flagsB & VEHICLE_SEAT_FLAGS_B::VEHICLE_SEAT_FLAG_B_EJECTABLE)) {
+                canEject = 1;
+            }
+        }
     }
 
     lua_pushboolean(L, canEject);
@@ -3499,7 +3511,7 @@ static int32_t Script_UnitResistance(lua_State* L) {
     CGUnit_C* unit = GetUnitFromName(lua_tolstring(L, 1, nullptr));
     uint32_t school = static_cast<uint32_t>(lua_tonumber(L, 2));
 
-    if (school > 6) {
+    if (school > SPELL_SCHOOL::NUM_SPELL_SCHOOLS - 1) {
         luaL_error(L, "Invalid resistance index in UnitResistance");
         return 0;
     }
@@ -4114,9 +4126,14 @@ static int32_t Script_GetPVPRankInfo(lua_State* L) {
     }
 
     char token[32];
-    const char* text;
+    const char* text = nullptr;
 
-    if ((rank >= 1 && rank <= 18) && (SStrPrintf(token, sizeof(token), "PVP_RANK_%d_%d", rank, faction), (text = FrameScript_GetText(token, -1, GENDER_NOT_APPLICABLE)) != nullptr) && *text) {
+    if (rank >= 1 && rank <= 18) {
+        SStrPrintf(token, sizeof(token), "PVP_RANK_%d_%d", rank, faction);
+        text = FrameScript_GetText(token, -1, GENDER_NOT_APPLICABLE);
+    }
+
+    if (text && *text) {
         lua_pushstring(L, text);
         lua_pushnumber(L, rank >= 5 ? rank - 4 : rank - 5);
     } else {
@@ -4160,7 +4177,7 @@ static int32_t Script_GetRuneType(lua_State* L) {
 
     int32_t index = static_cast<int32_t>(lua_tonumber(L, 1)) - 1;
 
-    if (static_cast<uint32_t>(index) > 7 || !CGRuneInfo::IsRuneIndexValid(index)) {
+    if (index < 0 || index > 7 || !CGRuneInfo::IsRuneIndexValid(index)) {
         return 0;
     }
 
@@ -4192,7 +4209,7 @@ static int32_t Script_GetSpellCritChanceFromIntellect(lua_State* L) {
 static int32_t Script_GetSpellBonusDamage(lua_State* L) {
     uint32_t school = static_cast<uint32_t>(lua_tonumber(L, 1)) - 1;
 
-    if (school > 6) {
+    if (school > SPELL_SCHOOL::NUM_SPELL_SCHOOLS - 1) {
         luaL_error(L, "Usage: GetSpellBonusDamage(school)");
         return 0;
     }
@@ -5057,10 +5074,16 @@ static int32_t Script_UnitIsSameServer(lua_State* L) {
 
     const char* first = lua_tolstring(L, 1, nullptr);
     const char* second = lua_tolstring(L, 2, nullptr);
-    WOWGUID firstGuid;
-    WOWGUID secondGuid;
 
-    if (!SStrCmpI(first, second, STORM_MAX_STR) || (firstGuid = GetGuidByKeyword(first), secondGuid = GetGuidByKeyword(second), firstGuid == secondGuid)) {
+    if (!SStrCmpI(first, second, STORM_MAX_STR)) {
+        lua_pushnumber(L, 1.0);
+        return 1;
+    }
+
+    WOWGUID firstGuid = GetGuidByKeyword(first);
+    WOWGUID secondGuid = GetGuidByKeyword(second);
+
+    if (firstGuid == secondGuid) {
         lua_pushnumber(L, 1.0);
         return 1;
     }
@@ -5203,11 +5226,8 @@ static int32_t Script_UnitInRange(lua_State* L) {
             if (mover) {
                 C3Vector unitPosition = unit->GetPosition();
                 C3Vector moverPosition = mover->GetPosition();
-                float dy = moverPosition.y - unitPosition.y;
-                float dz = moverPosition.z - unitPosition.z;
-                float dx = moverPosition.x - unitPosition.x;
 
-                if (CMath::sqrt_(dx * dx + dz * dz + dy * dy) <= 40.0) {
+                if (C3Vector::Distance(moverPosition, unitPosition) <= 40.0) {
                     lua_pushnumber(L, 1.0);
                     return 1;
                 }

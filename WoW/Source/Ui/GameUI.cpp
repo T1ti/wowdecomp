@@ -2976,10 +2976,12 @@ int32_t CGGameUI::OnSpriteLeftClick(WOWGUID guid) {
                     CGBag_C* bag = item->GetBag();
 
                     if (bag) {
+                        int32_t bagSlot;
+
                         if (bag->GetNumItems()) {
                             CGGameUI::DisplayError(ERR_TRADE_BAG);
                             canTrade = false;
-                        } else if (static_cast<uint32_t>(player->GetBag()->FindItemSlot(item) - INVSLOT_BAG0) <= INVSLOT_BAG3 - INVSLOT_BAG0) {
+                        } else if ((bagSlot = player->GetBag()->FindItemSlot(item)) >= INVSLOT_BAG0 && bagSlot <= INVSLOT_BAG3) {
                             CGGameUI::DisplayError(ERR_TRADE_EQUIPPED_BAG);
                             canTrade = false;
                         }
@@ -4047,11 +4049,7 @@ void CGGameUI::SetFocusTarget(const WOWGUID& guid) {
 // VERIFY: 1538eb25 manual
 // OFFSET: 0x005197D0
 void CGGameUI::DestroyTotem(int32_t slot) {
-    if (static_cast<uint32_t>(slot) >= MAX_TOTEMS) {
-        return;
-    }
-
-    TotemInfo* totem = &CGGameUI::m_totems[slot];
+    TotemInfo* totem = CGGameUI::GetTotemInfo(static_cast<uint32_t>(slot));
 
     if (!totem || !totem->m_guid) {
         return;
@@ -4574,7 +4572,7 @@ void CGGameUI::SetLastItemSpellTarget(WOWGUID guid) {
 // VERIFY: 86781bd1 auto
 // OFFSET: 0x00513410
 void CGGameUI::ShowSpellMissFeedback(const WOWGUID& guid, MISS_REASON reason) {
-    if (static_cast<uint32_t>(reason) > 11) {
+    if (reason < 0 || reason >= MISS_NUMMISSTYPES) {
         return;
     }
 
@@ -5140,10 +5138,7 @@ static int32_t TargetUpdateProc(WOWGUID guid, void* param) {
 
     C3Vector searcherPos = searcher->GetPosition();
     C3Vector unitPos = unit->GetPosition();
-    float dx = unitPos.x - searcherPos.x;
-    float dy = unitPos.y - searcherPos.y;
-    float dz = unitPos.z - searcherPos.z;
-    float distanceSq = dx * dx + dy * dy + dz * dz;
+    float distanceSq = (unitPos - searcherPos).SquaredMag();
     C3Vector targetPos = unit->GetPosition();
     C3Vector fromPos = searcher->GetPosition();
     float facingTo = CalculateFacingTo(&fromPos, &targetPos);
@@ -6209,7 +6204,7 @@ static void AccountVariablesLoadedCallback(HOSFILE localFile, HOSFILE cacheFile,
         return;
     }
 
-    if (flag == 0x20) {
+    if (flag == ACCOUNT_DATA_PENDING_CHARACTER_CONFIG) {
         camera->RestoreSavedDistancePitch();
     }
 
@@ -6847,11 +6842,9 @@ void CGGameUI::StopCinematicInternal(void* param) {
 
     if (target) {
         C3Vector position = target->GetPosition();
-        float dz = camera->m_position.z - position.z;
-        float dy = camera->m_position.y - position.y;
-        float dx = camera->m_position.x - position.x;
+        C3Vector delta = camera->m_position - position;
 
-        if (dx * dx + (dy * dy + dz * dz) > MAX_CAMERA_SHIFT_SQUARED) {
+        if (C3Vector::Dot(delta, delta) > MAX_CAMERA_SHIFT_SQUARED) {
             World::Preload(target->GetPosition(), 0);
         }
     }
@@ -6954,11 +6947,9 @@ void CGGameUI::UpdateCorpseDistance() {
             }
 
             C3Vector position = player->GetPosition();
-            float dx = position.x - corpse.x;
-            float dy = position.y - corpse.y;
-            float dz = position.z - corpse.z;
+            C3Vector delta = position - corpse;
 
-            if (dz * dz + dy * dy + dx * dx <= s_corpseRangeSq) {
+            if (C3Vector::Dot(delta, delta) <= s_corpseRangeSq) {
                 inRange = 1;
             }
         }
@@ -9198,9 +9189,9 @@ static int32_t Script_SetBaseMip(lua_State* L) {
 // VERIFY: 26416364 auto
 // OFFSET: 0x00515790
 static int32_t Script_GetDungeonDifficulty(lua_State* L) {
-    uint32_t difficulty;
+    uint32_t difficulty = CGPartyInfo::m_dungeonDifficulty;
 
-    if (!CGPartyInfo::m_members[0] || (difficulty = CGPartyInfo::m_dungeonDifficulty, CGRaidInfo::m_numMembers)) {
+    if (!CGPartyInfo::m_members[0] || CGRaidInfo::m_numMembers) {
         difficulty = CGGameUI::m_dungeonDifficulty;
     }
 
@@ -9292,7 +9283,7 @@ static int32_t Script_TargetTotem(lua_State* L) {
         return 0;
     }
 
-    TotemInfo* totem = &CGGameUI::m_totems[slot];
+    TotemInfo* totem = CGGameUI::GetTotemInfo(slot);
 
     if (!totem || !totem->m_guid) {
         return 0;
@@ -10370,7 +10361,7 @@ static int32_t Script_GetTotemInfo(lua_State* L) {
         return 0;
     }
 
-    TotemInfo* totem = slot < sizeof(CGGameUI::m_totems) / sizeof(CGGameUI::m_totems[0]) ? &CGGameUI::m_totems[slot] : nullptr;
+    TotemInfo* totem = CGGameUI::GetTotemInfo(slot);
 
     if (totem && totem->m_guid) {
         lua_pushboolean(L, 1);
@@ -10767,7 +10758,7 @@ static int32_t Script_GetTotemTimeLeft(lua_State* L) {
         return 0;
     }
 
-    TotemInfo* totem = &CGGameUI::m_totems[slot];
+    TotemInfo* totem = CGGameUI::GetTotemInfo(slot);
 
     if (totem && totem->m_guid.m_guid) {
         lua_pushnumber(L, totem->GetSpawnTimeLeft() / 1000);

@@ -158,15 +158,13 @@ static void FaceDirectionWithRoll(const C3Vector& direction, const C3Vector& upH
         right.y = 0.0f;
         right.z = 0.0f;
     } else {
-        right = C3Vector(upHint.y * forward.z - upHint.z * forward.y, upHint.z * forward.x - upHint.x * forward.z, upHint.x * forward.y - forward.x * upHint.y);
+        right = C3Vector::Cross(upHint, forward);
 
         float scale = 1.0f / CMath::sqrt_(right.x * right.x + right.z * right.z + right.y * right.y);
-        right.x *= scale;
-        right.y *= scale;
-        right.z *= scale;
+        right *= scale;
     }
 
-    up = C3Vector(right.z * forward.y - forward.z * right.y, forward.z * right.x - right.z * forward.x, forward.x * right.y - right.x * forward.y);
+    up = C3Vector::Cross(forward, right);
 }
 
 // VERIFY: 4383901d manual

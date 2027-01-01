@@ -2964,10 +2964,22 @@ static int32_t Script_CalculateAuctionDeposit(lua_State* L) {
 
     const AuctionHouseRec* rec = g_auctionHouseDB.GetRecord(CGAuctionHouse::m_auctionHouseID);
     WOWGUID sellItem;
-    CGItem_C* item;
-    ItemStats_C* stats;
+    CGItem_C* item = nullptr;
+    ItemStats_C* stats = nullptr;
 
-    if (!rec || !(sellItem = CGAuctionHouse::m_sellItem) || !(item = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(CGAuctionHouse::m_sellItem, TYPE_ITEM, __FILE__, __LINE__))) || !(stats = g_itemDBCache.GetRecord(item->m_obj->m_entryID, sellItem, AuctionSellItemQueryCallback, nullptr, false))) {
+    if (rec) {
+        sellItem = CGAuctionHouse::m_sellItem;
+
+        if (sellItem) {
+            item = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(CGAuctionHouse::m_sellItem, TYPE_ITEM, __FILE__, __LINE__));
+        }
+    }
+
+    if (item) {
+        stats = g_itemDBCache.GetRecord(item->m_obj->m_entryID, sellItem, AuctionSellItemQueryCallback, nullptr, false);
+    }
+
+    if (!stats) {
         lua_pushnumber(L, 0.0);
         return 1;
     }
@@ -3275,10 +3287,18 @@ static int32_t Script_CloseAuctionHouse(lua_State* L) {
 // OFFSET: 0x0059F760
 static int32_t Script_GetAuctionSellItemInfo(lua_State* L) {
     WOWGUID sellItem = CGAuctionHouse::m_sellItem;
-    CGItem_C* item;
-    ItemStats_C* stats;
+    CGItem_C* item = nullptr;
+    ItemStats_C* stats = nullptr;
 
-    if (!sellItem || !(item = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(CGAuctionHouse::m_sellItem, TYPE_ITEM, __FILE__, __LINE__))) || !(stats = g_itemDBCache.GetRecord(item->m_obj->m_entryID, sellItem, AuctionSellItemQueryCallback, nullptr, false))) {
+    if (sellItem) {
+        item = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(CGAuctionHouse::m_sellItem, TYPE_ITEM, __FILE__, __LINE__));
+    }
+
+    if (item) {
+        stats = g_itemDBCache.GetRecord(item->m_obj->m_entryID, sellItem, AuctionSellItemQueryCallback, nullptr, false);
+    }
+
+    if (!stats) {
         lua_pushnil(L);
         lua_pushnil(L);
         lua_pushnumber(L, 1.0);

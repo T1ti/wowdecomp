@@ -1836,7 +1836,7 @@ static void TranslateMessageCase(const char* word, char* dest, uint32_t size, co
         for (char c = *word; c && *source && size; c = *++word) {
             char s = *source++;
 
-            if (static_cast<uint8_t>(s - 'A') <= 25) {
+            if (s >= 'A' && s <= 'Z') {
                 *dest = static_cast<char>(ToUpper(c));
             } else {
                 *dest = c;
@@ -3375,7 +3375,7 @@ int32_t CGChat::OnChannelList(void* param, NETMESSAGE msgId, uint32_t time, CDat
     ChatChannel* channel = GetChannelByName(name);
 
     if (!channel) {
-        msg->m_pos = msg->m_size;
+        msg->Seek(msg->m_size);
         return 1;
     }
 
@@ -4862,13 +4862,13 @@ void CGChat::LoadChatSettingsCallback(HOSFILE localFile, HOSFILE file, void* par
         FrameScript_SignalEvent(SCRIPT_EVENT_UPDATE_CHAT_WINDOWS, nullptr);
 
         for (uint32_t i = 0; i < CHAT_MSG_MAX; i++) {
-            FrameScript_SignalEvent(SCRIPT_EVENT_UPDATE_CHAT_COLOR, "%s%f%f%f", s_chatColors[i].m_name, s_chatColors[i].m_color[0] * (1.0f / 255.0f), s_chatColors[i].m_color[1] * (1.0f / 255.0f), s_chatColors[i].m_color[2] * (1.0f / 255.0f));
+            FrameScript_SignalEvent(SCRIPT_EVENT_UPDATE_CHAT_COLOR, "%s%f%f%f", s_chatColors[i].m_name, s_chatColors[i].m_color[0] * ONE_OVER_255, s_chatColors[i].m_color[1] * ONE_OVER_255, s_chatColors[i].m_color[2] * ONE_OVER_255);
             FrameScript_SignalEvent(SCRIPT_EVENT_UPDATE_CHAT_COLOR_NAME_BY_CLASS, "%s%b", s_chatColors[i].m_name, s_chatColors[i].m_colorNameByClass);
         }
 
         for (uint32_t i = 0; i < s_channelColors.m_count; i++) {
             ChatColorInfo* color = &s_channelColors.m_data[i];
-            FrameScript_SignalEvent(SCRIPT_EVENT_UPDATE_CHAT_COLOR, "%s%f%f%f", color->m_name, color->m_color[0] * (1.0f / 255.0f), color->m_color[1] * (1.0f / 255.0f), color->m_color[2] * (1.0f / 255.0f));
+            FrameScript_SignalEvent(SCRIPT_EVENT_UPDATE_CHAT_COLOR, "%s%f%f%f", color->m_name, color->m_color[0] * ONE_OVER_255, color->m_color[1] * ONE_OVER_255, color->m_color[2] * ONE_OVER_255);
             FrameScript_SignalEvent(SCRIPT_EVENT_UPDATE_CHAT_COLOR_NAME_BY_CLASS, "%s%b", color->m_name, color->m_colorNameByClass);
         }
     } else {
@@ -4888,13 +4888,13 @@ void CGChat::LoadChatSettingsCallback(HOSFILE localFile, HOSFILE file, void* par
         FrameScript_SignalEvent(SCRIPT_EVENT_UPDATE_CHAT_WINDOWS, nullptr);
 
         for (uint32_t i = 0; i < CHAT_MSG_MAX; i++) {
-            FrameScript_SignalEvent(SCRIPT_EVENT_UPDATE_CHAT_COLOR, "%s%f%f%f", s_chatColors[i].m_name, s_chatColors[i].m_color[0] * (1.0f / 255.0f), s_chatColors[i].m_color[1] * (1.0f / 255.0f), s_chatColors[i].m_color[2] * (1.0f / 255.0f));
+            FrameScript_SignalEvent(SCRIPT_EVENT_UPDATE_CHAT_COLOR, "%s%f%f%f", s_chatColors[i].m_name, s_chatColors[i].m_color[0] * ONE_OVER_255, s_chatColors[i].m_color[1] * ONE_OVER_255, s_chatColors[i].m_color[2] * ONE_OVER_255);
             FrameScript_SignalEvent(SCRIPT_EVENT_UPDATE_CHAT_COLOR_NAME_BY_CLASS, "%s%b", s_chatColors[i].m_name, s_chatColors[i].m_colorNameByClass);
         }
 
         for (uint32_t i = 0; i < s_channelColors.m_count; i++) {
             ChatColorInfo* color = &s_channelColors.m_data[i];
-            FrameScript_SignalEvent(SCRIPT_EVENT_UPDATE_CHAT_COLOR, "%s%f%f%f", color->m_name, color->m_color[0] * (1.0f / 255.0f), color->m_color[1] * (1.0f / 255.0f), color->m_color[2] * (1.0f / 255.0f));
+            FrameScript_SignalEvent(SCRIPT_EVENT_UPDATE_CHAT_COLOR, "%s%f%f%f", color->m_name, color->m_color[0] * ONE_OVER_255, color->m_color[1] * ONE_OVER_255, color->m_color[2] * ONE_OVER_255);
             FrameScript_SignalEvent(SCRIPT_EVENT_UPDATE_CHAT_COLOR_NAME_BY_CLASS, "%s%b", color->m_name, color->m_colorNameByClass);
         }
     }
@@ -5231,7 +5231,7 @@ int32_t CGChat::OnUserListUpdate(void* param, NETMESSAGE msgId, uint32_t time, C
     msg->GetString(channelName, sizeof(channelName));
 
     if (s_activeDisplayChannelType || SStrCmpUTF8I(channelName, CGChat::s_activeDisplayChannelName, STORM_MAX_STR)) {
-        msg->m_pos = msg->m_size;
+        msg->Seek(msg->m_size);
         return 1;
     }
 
@@ -5507,7 +5507,7 @@ int32_t CGChat::OnDisplayChannelList(CDataStore* msg) {
     msg->GetString(name, sizeof(name));
 
     if (s_activeDisplayChannelType || SStrCmpUTF8I(name, CGChat::s_activeDisplayChannelName, STORM_MAX_STR)) {
-        msg->m_pos = msg->m_size;
+        msg->Seek(msg->m_size);
         return 1;
     }
 
@@ -6005,7 +6005,7 @@ int32_t CGChat::OnUserListAdded(void* param, NETMESSAGE msgId, uint32_t time, CD
     msg->GetString(name, sizeof(name));
 
     if (s_activeDisplayChannelType || SStrCmpUTF8I(name, CGChat::s_activeDisplayChannelName, STORM_MAX_STR)) {
-        msg->m_pos = msg->m_size;
+        msg->Seek(msg->m_size);
         return 1;
     }
 
@@ -6051,7 +6051,7 @@ int32_t CGChat::OnUserListRemove(void* param, NETMESSAGE msgId, uint32_t time, C
     msg->GetString(name, sizeof(name));
 
     if (s_activeDisplayChannelType || SStrCmpUTF8I(name, CGChat::s_activeDisplayChannelName, STORM_MAX_STR)) {
-        msg->m_pos = msg->m_size;
+        msg->Seek(msg->m_size);
         return 1;
     }
 
@@ -7100,10 +7100,10 @@ static int32_t Script_GetChatWindowInfo(lua_State* L) {
 
     lua_pushstring(L, s_chatWindows[index].m_name);
     lua_pushnumber(L, s_chatWindows[index].m_fontSize);
-    lua_pushnumber(L, s_chatWindows[index].m_color.r * (1.0f / 255.0f));
-    lua_pushnumber(L, s_chatWindows[index].m_color.g * (1.0f / 255.0f));
-    lua_pushnumber(L, s_chatWindows[index].m_color.b * (1.0f / 255.0f));
-    lua_pushnumber(L, s_chatWindows[index].m_color.a * (1.0f / 255.0f));
+    lua_pushnumber(L, s_chatWindows[index].m_color.r * ONE_OVER_255);
+    lua_pushnumber(L, s_chatWindows[index].m_color.g * ONE_OVER_255);
+    lua_pushnumber(L, s_chatWindows[index].m_color.b * ONE_OVER_255);
+    lua_pushnumber(L, s_chatWindows[index].m_color.a * ONE_OVER_255);
 
     if (s_chatWindows[index].m_shown) {
         lua_pushnumber(L, 1.0);
@@ -7264,7 +7264,7 @@ static int32_t Script_ChangeChatColor(lua_State* L) {
     }
 
     if (found) {
-        FrameScript_SignalEvent(SCRIPT_EVENT_UPDATE_CHAT_COLOR, "%s%f%f%f", type, r * (1.0f / 255.0f), g * (1.0f / 255.0f), b * (1.0f / 255.0f));
+        FrameScript_SignalEvent(SCRIPT_EVENT_UPDATE_CHAT_COLOR, "%s%f%f%f", type, r * ONE_OVER_255, g * ONE_OVER_255, b * ONE_OVER_255);
     }
 
     return 0;
@@ -7675,14 +7675,17 @@ static int32_t Script_GetMuteStatus(lua_State* L) {
         return 0;
     }
 
-    WOWGUID guid;
+    if (FriendList::s_friendList) {
+        WOWGUID guid = WOWGUID();
+        CGChat::ChatTokenToGUID(lua_tolstring(L, 1, nullptr), guid);
 
-    if (FriendList::s_friendList && (guid = WOWGUID(), CGChat::ChatTokenToGUID(lua_tolstring(L, 1, nullptr), guid), guid) && (FriendList::s_friendList->IsIgnoredOrMuted(guid) || (lua_isstring(L, 2) ? ComSatClient_IsTalkerSquelchedInChannel(guid, ComSatClient_DetermineSessionTypeFromName(lua_tolstring(L, 2, nullptr)), lua_tolstring(L, 2, nullptr)) : ComSatClient_IsTalkerSquelchedInCurrent(guid)))) {
-        lua_pushnumber(L, 1.0);
-    } else {
-        lua_pushnil(L);
+        if (guid && (FriendList::s_friendList->IsIgnoredOrMuted(guid) || (lua_isstring(L, 2) ? ComSatClient_IsTalkerSquelchedInChannel(guid, ComSatClient_DetermineSessionTypeFromName(lua_tolstring(L, 2, nullptr)), lua_tolstring(L, 2, nullptr)) : ComSatClient_IsTalkerSquelchedInCurrent(guid)))) {
+            lua_pushnumber(L, 1.0);
+            return 1;
+        }
     }
 
+    lua_pushnil(L);
     return 1;
 }
 
@@ -8520,13 +8523,13 @@ static int32_t Script_ResetChatWindows(lua_State* L) {
     FrameScript_SignalEvent(SCRIPT_EVENT_UPDATE_CHAT_WINDOWS, nullptr);
 
     for (uint32_t i = 0; i < CHAT_MSG_MAX; i++) {
-        FrameScript_SignalEvent(SCRIPT_EVENT_UPDATE_CHAT_COLOR, "%s%f%f%f", s_chatColors[i].m_name, s_chatColors[i].m_color[0] * (1.0f / 255.0f), s_chatColors[i].m_color[1] * (1.0f / 255.0f), s_chatColors[i].m_color[2] * (1.0f / 255.0f));
+        FrameScript_SignalEvent(SCRIPT_EVENT_UPDATE_CHAT_COLOR, "%s%f%f%f", s_chatColors[i].m_name, s_chatColors[i].m_color[0] * ONE_OVER_255, s_chatColors[i].m_color[1] * ONE_OVER_255, s_chatColors[i].m_color[2] * ONE_OVER_255);
         FrameScript_SignalEvent(SCRIPT_EVENT_UPDATE_CHAT_COLOR_NAME_BY_CLASS, "%s%b", s_chatColors[i].m_name, s_chatColors[i].m_colorNameByClass);
     }
 
     for (uint32_t i = 0; i < s_channelColors.Count(); i++) {
         ChatColorInfo* color = &s_channelColors.m_data[i];
-        FrameScript_SignalEvent(SCRIPT_EVENT_UPDATE_CHAT_COLOR, "%s%f%f%f", color->m_name, color->m_color[0] * (1.0f / 255.0f), color->m_color[1] * (1.0f / 255.0f), color->m_color[2] * (1.0f / 255.0f));
+        FrameScript_SignalEvent(SCRIPT_EVENT_UPDATE_CHAT_COLOR, "%s%f%f%f", color->m_name, color->m_color[0] * ONE_OVER_255, color->m_color[1] * ONE_OVER_255, color->m_color[2] * ONE_OVER_255);
         FrameScript_SignalEvent(SCRIPT_EVENT_UPDATE_CHAT_COLOR_NAME_BY_CLASS, "%s%b", color->m_name, color->m_colorNameByClass);
     }
 

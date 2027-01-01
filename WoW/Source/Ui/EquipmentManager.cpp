@@ -342,7 +342,7 @@ int32_t Packet_SMSG_EQUIPMENT_SET_LIST(void* param, NETMESSAGE msgId, uint32_t t
     }
 
     if (CGEquipmentManager::m_loaded && count == existing) {
-        msg->m_pos = msg->m_size;
+        msg->Seek(msg->m_size);
         return 1;
     }
 
@@ -586,9 +586,9 @@ bool CGEquipmentManager::UseEquipmentSet(const EQUIPMENT_SET* set) {
             if (item) {
                 bagSlot = CGPlayer_C::FindItemSlot(ClntObjMgrGetActivePlayer(), item);
 
-                if (static_cast<uint8_t>(bagSlot - BUYBACK_FIRST) <= BUYBACK_LAST - BUYBACK_FIRST) {
+                if (bagSlot >= BUYBACK_FIRST && bagSlot <= BUYBACK_LAST) {
                     bagSlot = 0;
-                } else if (static_cast<uint8_t>(bagSlot - BANKGENERIC_FIRST) <= BANKGENERIC_LAST - BANKGENERIC_FIRST && !CGBankInfo::m_banker) {
+                } else if (bagSlot >= BANKGENERIC_FIRST && bagSlot <= BANKGENERIC_LAST && !CGBankInfo::m_banker) {
                     bagSlot = 0;
                 } else if (bagSlot != INVENTORY_SLOT_INVALID) {
                     bag = INVENTORY_BAG_PLAYER;

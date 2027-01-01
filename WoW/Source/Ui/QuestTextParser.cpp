@@ -1209,7 +1209,7 @@ static int32_t SpellParserReplaceText(const SpellRec* spell, char* buffer, uint3
     uint32_t index = 0;
     BOOL hasIndex = 0;
 
-    if (static_cast<uint8_t>(text[1] - '1') <= 8) {
+    if (text[1] >= '1' && text[1] <= '9') {
         index = text[1] - '1';
         hasIndex = 1;
 
