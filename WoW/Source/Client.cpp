@@ -555,6 +555,12 @@ static void SetDefaults(OPTION_PAGE page) {
     }
 }
 
+// OFFSET: 0x005EEB70
+// Empty in 3.3.5. 0.9.1 reference: ZoneDebugInitialize (0x00423E28), called after ClientServices::Initialize there too.
+// Its 0.5.3 and 0.9.1 zone map came from server message 11, which 3.3.5 does not have.
+void ZoneDebugInitialize() {
+}
+
 void ZoneDebugDestroy() {
 }
 
@@ -1094,6 +1100,7 @@ static void InitializeClient() {
         ComSatClient_Init();
     }
 
+    ZoneDebugInitialize();
     DBCache_RegisterHandlers();
     DBCache_Initialize();
     CWorldParam::Initialize();
@@ -1139,6 +1146,7 @@ static int32_t InitializeEngineCallback(const void* data, void* param) {
     STORM_ASSERT(EventIsContextInteractive());
 
     BaseInitializeContext();
+    ObjectAllocInitialize();
     HeapUsageInitialize();
     AsyncFileReadRegisterCVars();
     TextureInitialize();

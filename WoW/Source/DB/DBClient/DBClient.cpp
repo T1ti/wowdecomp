@@ -1075,12 +1075,33 @@ void InitResistances() {
     for (int32_t i = 0; static_cast<uint32_t>(i) < count; i++) {
         const ResistancesRec* rec = g_resistancesDB.GetRecordByIndex(i);
 
+#if defined(WOWDECOMP_ASSERTIONS)
+        // 12213 calls the Resistances table "DamageClass" in these three reports.
+        if (rec->m_ID != i) {
+            SErrPrepareAppFatal(__FILE__, __LINE__);
+            SErrDisplayAppFatal("Error, the DamageClass table isn't numbered consecutively!");
+        }
+#endif
+
         if (rec->m_flags & RESISTANCE_FLAG_PHYSICAL) {
+#if defined(WOWDECOMP_ASSERTIONS)
+            if (s_physicalDamageClassID != -1) {
+                SErrPrepareAppFatal(__FILE__, __LINE__);
+                SErrDisplayAppFatal("Error, two physical damage types found in DamageClass table!");
+            }
+#endif
             s_physicalDamageClassID = i;
         }
 
         s_resistances[i] = rec;
     }
+
+#if defined(WOWDECOMP_ASSERTIONS)
+    if (s_physicalDamageClassID == -1) {
+        SErrPrepareAppFatal(__FILE__, __LINE__);
+        SErrDisplayAppFatal("Error, no physical damage class found in DamageClass table!");
+    }
+#endif
 }
 
 // VERIFY: 88c5149f manual

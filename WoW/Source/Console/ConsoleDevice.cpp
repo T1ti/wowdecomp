@@ -513,7 +513,7 @@ void ConsoleDeviceInitialize(const char* title, bool unused2, bool unused3) {
         }
 
         if (s_hwDetect || s_hwChanged) {
-            s_defaults.unk_0019 = GxCaps().m_shaderTargets[GxSh_Pixel] != GxShPS_none;
+            s_defaults.pixelShaders = GxCaps().m_shaderTargets[GxSh_Pixel] != GxShPS_none;
         }
 
         char version[32];

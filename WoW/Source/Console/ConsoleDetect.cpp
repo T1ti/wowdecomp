@@ -98,7 +98,7 @@ void ConsoleDetectSetDefaults(DefaultSettings& defaults, const Hardware& hardwar
     defaults.distCull = s_distCull[2 * video->m_smallCullDistIdx + cpu->smallCullDistIdx];
     defaults.format = &s_formats[video->m_resolutionIdx];
     defaults.baseMipLevel = video->m_baseMipLevel;
-    defaults.unk_0019 = true;
+    defaults.pixelShaders = true;
     defaults.numChannels = 0;
     defaults.fivePointOne = false;
 }

@@ -564,6 +564,10 @@ void CCharacterCreation::InitCharacterComponents(ComponentData* data, bool rando
     CreatureModelDataRec* modelRec = GetModelDataRec(data->preferences.m_raceID, data->preferences.m_sexID);
 
     if (!modelRec || !*modelRec->m_ModelName) {
+#if defined(WOWDECOMP_ASSERTIONS)
+        SErrPrepareAppFatal(__FILE__, __LINE__);
+        SErrDisplayAppFatal("Error, model name for player race %d and sex %d not found!", data->preferences.m_raceID, data->preferences.m_sexID);
+#endif
         return;
     }
 

@@ -7,6 +7,7 @@
 #include "WoW/Source/Console/IConsole.h"
 #include "Engine/Source/Event/Types.h"
 #include "Engine/Source/Os/TimeManager.h"
+#include "Engine/Source/Services/SysMessage.h"
 #include "Engine/Source/Storm/H/SInterlocked.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "WoW/Source/Glue/CGlueMgr.h"
@@ -292,7 +293,18 @@ int32_t NetClient::ProcessMessage(uint32_t timeReceived, CDataStore* msg, int32_
     this->ValidateMessageId(msgId);
 
     if (msgId < NUM_MSG_TYPES && this->m_handlers[msgId]) {
+#if defined(WOWDECOMP_ASSERTIONS)
+        // 12213: a handler has to consume its whole message.
+        int32_t result = this->m_handlers[msgId](this->m_handlerParams[msgId], static_cast<NETMESSAGE>(msgId), timeReceived, msg);
+
+        if (!unused4 && (!msg->IsRead() || msg->Tell() > msg->Size())) {
+            SysMsgPrintf(SYSMSG_ERROR, "Message ID %d %s read", msgId, msg->IsRead() ? "over" : "under");
+        }
+
+        return result;
+#else
         return this->m_handlers[msgId](this->m_handlerParams[msgId], static_cast<NETMESSAGE>(msgId), timeReceived, msg);
+#endif
     }
 
     msg->Reset();

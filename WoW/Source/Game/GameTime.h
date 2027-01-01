@@ -59,4 +59,9 @@ void ClientDestroyGameTime();
 int32_t ClientGameTimeTickHandler(const void* data, void* param);
 void ClientInitializeGameTime();
 
+#ifdef WOWDECOMP_DEBUG_FEATURES
+// Debug feature: shifts the client's time of day (console command "localtime"). Name of ours.
+void ClientGameTimeSetLocalTime(int32_t hour, int32_t minute);
+#endif
+
 #endif

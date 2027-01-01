@@ -20,7 +20,7 @@ struct DefaultSettings {
     /* 0012 */ uint8_t unused_0012[2];
     /* 0014 */ uint32_t numLights;
     /* 0018 */ bool specularity;
-    /* 0019 */ bool unk_0019;
+    /* 0019 */ bool pixelShaders; // the card has them (name inferred)
     /* 001A */ bool specular;
     /* 001B */ uint8_t unused_001B[1];
     /* 001C */ uint32_t waterLOD;

@@ -1,4 +1,5 @@
 #include "WoW/Source/DebugFeatures.h"
+#include "WoW/Source/ClientCommands_Debug.h"
 #include "WoW/Source/Console/ConsoleCommand.h"
 #include "WoW/Source/Console/ConsoleVar.h"
 #include "WoW/Source/Net/Types.h"
@@ -15,6 +16,11 @@
 #include "WoW/Source/Object/Movement.h"
 #include "WoW/Source/Object/ObjectClient/Unit_C.h"
 #include "WoW/Source/WowSvcs/WowSvcsClient/ClientServices.h"
+#include "WoW/Source/Object/MovementShared.h"
+#include "WoW/Source/Object/ObjectClient/Types.h"
+#include "Engine/Source/BlizzardCore/SFile2-Core.h"
+#include "Engine/Source/Base/CDataStore.h"
+#include "Engine/Source/Tempest/cmath.h"
 
 #ifdef WOWDECOMP_DEBUG_FEATURES
 
@@ -107,38 +113,116 @@ static int32_t CCommand_SetAPI(const char* command, const char* arguments) {
     return 1;
 }
 
-// Debug feature: console command "loc".
-// 0.5.3 reference: CCommand_Loc (0x00404200).
-// TODO: not implemented; the 0.5.3 code is not compatible with the 3.3.5 codebase.
+// The angle unit the commands print (0.5.3 multiplied by 57.29578).
+static float RadiansToDegrees(float angle) {
+    return angle * RAD_TO_DEG;
+}
+
+// Sends one of the server's object queries (CMSG_QUERY_OBJECT_POSITION or CMSG_QUERY_OBJECT_ROTATION, the same
+// opcodes in 0.5.3 and 3.3.5) for an object.
+static void SendObjectQuery(NETMESSAGE query, const WOWGUID& guid) {
+    CDataStore msg;
+    msg.Put(static_cast<uint32_t>(query));
+    msg.Put(guid.m_guid);
+    msg.Finalize();
+    ClientServices::SendPacket(&msg);
+}
+
+// Debug feature: server debug message handler for SMSG_QUERY_OBJ_POSITION, the answer to "loc". 3.3.5 registers no
+// handler for it; the payload is the 0.5.3 one.
+// 0.5.3 reference: ReceiveObjectPosition, registered by 0.5.3 ClientInitializeGame.
+static int32_t ReceiveObjectPosition(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg) {
+    C3Vector position(0.0f, 0.0f, 0.0f);
+    msg->Get(position.x);
+    msg->Get(position.y);
+    msg->Get(position.z);
+    ConsoleWriteA("%g, %g, %g", DEFAULT_COLOR, position.x, position.y, position.z);
+
+    return 1;
+}
+
+// Debug feature: server debug message handler for SMSG_QUERY_OBJ_ROTATION, the answer to "facing". As above.
+// 0.5.3 reference: ReceiveObjectRotation, registered by 0.5.3 ClientInitializeGame.
+static int32_t ReceiveObjectRotation(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg) {
+    float facing = 0.0f;
+    float anchor = 0.0f;
+    msg->Get(facing);
+    msg->Get(anchor);
+    ConsoleWriteA("facing: %g degrees, anchor: %g degrees", DEFAULT_COLOR, RadiansToDegrees(facing), RadiansToDegrees(anchor));
+
+    return 1;
+}
+
+// Debug feature: console command "loc". Asks the server for the active player's position.
+// 0.5.3 reference: CCommand_Loc (0x00404200); 0.9.1 the same.
 static int32_t CCommand_Loc(const char* command, const char* arguments) {
+    SendObjectQuery(CMSG_QUERY_OBJECT_POSITION, ClntObjMgrGetActivePlayer());
+
     return 1;
 }
 
-// Debug feature: console command "dloc".
-// 0.5.3 reference: CCommand_DLoc (0x00404320).
-// TODO: not implemented; the 0.5.3 code is not compatible with the 3.3.5 codebase.
+// Debug feature: console command "dloc". Prints the active player's position on the client.
+// 0.5.3 reference: CCommand_DLoc (0x00404320); 0.9.1 the same. Without a player nothing is printed.
 static int32_t CCommand_DLoc(const char* command, const char* arguments) {
+    CGObject_C* player = ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__);
+
+    if (player) {
+        C3Vector position = player->GetPosition();
+        ConsoleWriteA("%g, %g, %g", DEFAULT_COLOR, position.x, position.y, position.z);
+    }
+
     return 1;
 }
 
-// Debug feature: console command "tloc".
-// 0.5.3 reference: CCommand_TargetLoc (0x00404380).
-// TODO: not implemented; the 0.5.3 code is not compatible with the 3.3.5 codebase.
+// Debug feature: console command "tloc". Prints the locked target's position, facing and distance from the active
+// player, and asks the server for the target's position and facing.
+// 0.9.1 reference: sub_49905C (registered as "tloc"); 0.5.3 CCommand_TargetLoc (0x00404380) also fell back to the last
+// target it had printed, which 0.9.1 dropped.
 static int32_t CCommand_TargetLoc(const char* command, const char* arguments) {
+    CGObject_C* player = ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__);
+
+    if (!player) {
+        return 1;
+    }
+
+    CGObject_C* target = ClntObjMgrObjectPtr(CGGameUI::m_lockedTarget, TYPE_UNIT, __FILE__, __LINE__);
+
+    if (!target) {
+        ConsoleWrite("Error, no unit targeted!", DEFAULT_COLOR);
+        return 1;
+    }
+
+    C3Vector playerPosition = player->GetPosition();
+    C3Vector position = target->GetPosition();
+    float x = playerPosition.x - position.x;
+    float y = playerPosition.y - position.y;
+    float z = playerPosition.z - position.z;
+    float distance = CMath::sqrt_(z * z + (x * x + y * y));
+    WOWGUID guid = target->m_obj->m_guid;
+    ConsoleWriteA("%016I64X: Local Pos: %g, %g, %g, facing: %g distance: %g", DEFAULT_COLOR, guid.m_guid, position.x, position.y, position.z, RadiansToDegrees(target->GetFacing()), distance);
+    SendObjectQuery(CMSG_QUERY_OBJECT_POSITION, guid);
+    SendObjectQuery(CMSG_QUERY_OBJECT_ROTATION, guid);
+
     return 1;
 }
 
-// Debug feature: console command "facing".
-// 0.5.3 reference: CCommand_Facing (0x004046A0).
-// TODO: not implemented; the 0.5.3 code is not compatible with the 3.3.5 codebase.
+// Debug feature: console command "facing". Asks the server for the active player's facing.
+// 0.5.3 reference: CCommand_Facing (0x004046A0); 0.9.1 the same.
 static int32_t CCommand_Facing(const char* command, const char* arguments) {
+    SendObjectQuery(CMSG_QUERY_OBJECT_ROTATION, ClntObjMgrGetActivePlayer());
+
     return 1;
 }
 
-// Debug feature: console command "dfacing".
-// 0.5.3 reference: CCommand_DFacing (0x00404740).
-// TODO: not implemented; the 0.5.3 code is not compatible with the 3.3.5 codebase.
+// Debug feature: console command "dfacing". Prints the active player's facing on the client.
+// 0.5.3 reference: CCommand_DFacing (0x00404740); 0.9.1 the same. Without a player nothing is printed.
 static int32_t CCommand_DFacing(const char* command, const char* arguments) {
+    CGObject_C* player = ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__);
+
+    if (player) {
+        ConsoleWriteA("%g degrees", DEFAULT_COLOR, RadiansToDegrees(player->GetFacing()));
+    }
+
     return 1;
 }
 
@@ -233,74 +317,157 @@ static int32_t CCommand_ShowUnselectable(const char* command, const char* argume
 }
 
 // Debug feature: console command "drawlog".
-// 0.5.3 reference: CCommand_DrawLog (0x00404070).
-// Called ModelRenderSceneLogToggle("RenderLog.txt"); see CM2Model::RenderSceneLogToggle.
-// TODO: not implemented; the 0.5.3 code is not compatible with the 3.3.5 codebase.
+// 0.5.3 reference: CCommand_DrawLog (0x00404070); 0.9.1 sub_499F24. See CM2Model::RenderSceneLogToggle.
 static int32_t CCommand_DrawLog(const char* command, const char* arguments) {
+    ConsoleWrite(CM2Model::RenderSceneLogToggle("RenderLog.txt") ? "Model render logging started" : "Model render logging stopped", DEFAULT_COLOR);
+
     return 1;
 }
 
 // Debug feature: console command "animlog".
-// 0.5.3 reference: CCommand_AnimLog (0x004040A0).
-// Called ModelAnimateLogToggle("AnimLog.txt"); see CM2Model::AnimateLogToggle.
-// TODO: not implemented; the 0.5.3 code is not compatible with the 3.3.5 codebase.
+// 0.5.3 reference: CCommand_AnimLog (0x004040A0); 0.9.1 sub_499FE8. See CM2Model::AnimateLogToggle.
 static int32_t CCommand_AnimLog(const char* command, const char* arguments) {
+    ConsoleWrite(CM2Model::AnimateLogToggle("AnimLog.txt") ? "Model animation logging started" : "Model animation logging stopped", DEFAULT_COLOR);
+
     return 1;
 }
 
-// Debug feature: console command "motionBlend".
-// 0.5.3 reference: CCommand_ToggleAnimBlending (0x00404100).
-// TODO: not implemented; the 0.5.3 code is not compatible with the 3.3.5 codebase.
+// Debug feature: console command "motionBlend". Toggles the blending between animations on the model of the object
+// under the cursor, or the active player's.
+// 0.5.3 reference: CCommand_ToggleAnimBlending (0x00404100); 0.9.1 sub_49A184.
 static int32_t CCommand_ToggleAnimBlending(const char* command, const char* arguments) {
+    CGObject_C* object = ClntObjMgrObjectPtr(CGGameUI::m_currentObjectTrack, TYPE_OBJECT, __FILE__, __LINE__);
+
+    if (!object) {
+        object = ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_OBJECT, __FILE__, __LINE__);
+    }
+
+    CM2Model* model = object ? object->GetObjectModel() : nullptr;
+
+    if (!model) {
+        return 0;
+    }
+
+    if (model->UsesAnimBlending()) {
+        model->EnableAnimBlending(0);
+        ConsoleWrite("Motion blending disabled", DEFAULT_COLOR);
+    } else {
+        model->EnableAnimBlending(1);
+        ConsoleWrite("Motion blending enabled", DEFAULT_COLOR);
+    }
+
     return 1;
 }
 
 // Debug feature: console command "mem".
-// 0.5.3 reference: CCommand_Mem (0x00406B10).
-// TODO: not implemented; the 0.5.3 code is not compatible with the 3.3.5 codebase.
+// 0.5.3 reference: CCommand_Mem (0x00406B10), which listed Storm's heaps with SMemDumpState.
+// TODO: not implemented; the 3.3.5 Storm allocates from the system and its memory report (SMemGenerateReport) is empty.
 static int32_t CCommand_Mem(const char* command, const char* arguments) {
     return 1;
 }
 
-// Debug feature: console command "forceanim".
-// 0.5.3 reference: CCommand_ForceMonsterAnim (0x005E14B0).
-// Registered by 0.5.3 PlayerClientInitialize.
-// TODO: not implemented; the 0.5.3 code is not compatible with the 3.3.5 codebase.
+// The animations "forceanim" takes by name. 0.5.3 s_forceAnimDescs; its third member, set on the two "crit" names,
+// only chose the unit sound 0.5.3 played with them.
+struct ForcedAnimDesc {
+    const char* m_name;
+    uint32_t m_anim;
+};
+
+static const ForcedAnimDesc s_forceAnimDescs[] = {
+    { "stand", ANIM_STAND },
+    { "death", ANIM_DEATH },
+    { "walk", ANIM_WALK },
+    { "run", ANIM_RUN },
+    { "attackunarmed", ANIM_ATTACK_UNARMED },
+    { "wound", ANIM_STAND_WOUND },
+    { "attackunarmedcrit", ANIM_ATTACK_UNARMED },
+    { "woundcrit", ANIM_STAND_WOUND },
+};
+
+// Debug feature: console command "forceanim name [variation]". Plays an animation on the locked target's model.
+// 0.5.3 reference: CCommand_ForceMonsterAnim (0x005E14B0), CGUnit_C::SetForcedAnimation (0x005FC130), registered by
+// 0.5.3 PlayerClientInitialize. 0.5.3 also marked the unit so that its state did not replace the animation, and played
+// a sound with some of them; 3.3.5 has neither hook, so the next animation the unit chooses replaces this one.
 static int32_t CCommand_ForceMonsterAnim(const char* command, const char* arguments) {
+    CGObject_C* unit = ClntObjMgrObjectPtr(CGGameUI::m_lockedTarget, TYPE_UNIT, __FILE__, __LINE__);
+
+    if (!unit) {
+        ConsoleWrite("Error, unable to get locked target", DEFAULT_COLOR);
+        return 1;
+    }
+
+    if (!arguments || !*arguments) {
+        return 1;
+    }
+
+    const char whitespace[] = " \t\r\n";
+    char name[128];
+    char token[128];
+    SStrTokenize(&arguments, name, sizeof(name), whitespace, nullptr);
+    SStrTokenize(&arguments, token, sizeof(token), whitespace, nullptr);
+    uint32_t variation = token[0] ? SStrToUnsigned(token) : 0;
+    CM2Model* model = unit->GetObjectModel();
+
+    for (const ForcedAnimDesc& desc : s_forceAnimDescs) {
+        if (!SStrCmpI(name, desc.m_name, STORM_MAX_STR)) {
+            if (model && variation < model->GetSequenceVariationCount(desc.m_anim)) {
+                model->SetBoneSequence(M2_KEY_BONE_NONE, desc.m_anim, variation, 0, 1.0f, 1, 1);
+            }
+
+            break;
+        }
+    }
+
     return 1;
 }
 
-// Debug feature: console command "resetanim".
-// 0.5.3 reference: CCommand_ResetMonsterAnim (0x005E1500).
-// Registered by 0.5.3 PlayerClientInitialize.
-// TODO: not implemented; the 0.5.3 code is not compatible with the 3.3.5 codebase.
+// Debug feature: console command "resetanim". Gives the locked target back the animation of its state.
+// 0.5.3 reference: CCommand_ResetMonsterAnim (0x005E1500), registered by 0.5.3 PlayerClientInitialize.
 static int32_t CCommand_ResetMonsterAnim(const char* command, const char* arguments) {
+    CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGGameUI::m_lockedTarget, TYPE_UNIT, __FILE__, __LINE__));
+
+    if (unit) {
+        unit->UpdateBaseAnimation(ANIM_PLAY_FLAGS::PLAY_NONE, -1);
+    }
+
     return 1;
 }
 
-// Debug feature: console command "dirwtf".
-// 0.5.3 reference: ConsoleCommand_DirWtf (0x00630490).
-// Registered by 0.5.3 ConsoleCommandInitialize.
-// TODO: not implemented; the 0.5.3 code is not compatible with the 3.3.5 codebase.
+// Debug feature: console command "dirwtf". Lists the names in wtfdir.txt.
+// 0.5.3 reference: ConsoleCommand_DirWtf (0x00630490), registered by 0.5.3 ConsoleCommandInitialize; 0.9.1 the same.
 static int32_t ConsoleCommand_DirWtf(const char* command, const char* arguments) {
+    void* data = nullptr;
+    uint32_t bytes = 0;
+
+    if (!SFile::LoadFile("wtfdir.txt", &data, &bytes, 0, nullptr) || !data) {
+        ConsoleWrite("Unable to open wtfDir.txt", ERROR_COLOR);
+        return 0;
+    }
+
+    ConsoleWrite("The wtf files are :", DEFAULT_COLOR);
+
+    // The last byte is overwritten, as in the old clients.
+    if (bytes) {
+        static_cast<char*>(data)[bytes - 1] = '\0';
+        const char* text = static_cast<const char*>(data);
+        char line[80];
+
+        do {
+            SStrTokenize(&text, line, sizeof(line), " \r\n", nullptr);
+
+            if (line[0]) {
+                ConsoleWrite(line, DEFAULT_COLOR);
+            }
+        } while (line[0]);
+    }
+
+    ConsoleWrite("[end]", DEFAULT_COLOR);
+    SFile::Unload(data);
+
     return 1;
 }
 
-static CVar* s_cvDebugTargetInfo;
-static CVar* s_cvShowGUIDs;
 static CVar* s_cvErrorFileLog;
-
-// 0.5.3 reference: DebugTargetInfoCallback (0x00402E20).
-// TODO: not implemented; the 0.5.3 code is not compatible with the 3.3.5 codebase.
-static bool DebugTargetInfoCallback(CVar* var, const char* oldValue, const char* value, void* arg) {
-    return true;
-}
-
-// 0.5.3 reference: DebugShowGUIDsCallback (0x00402E50).
-// TODO: not implemented; the 0.5.3 code is not compatible with the 3.3.5 codebase.
-static bool DebugShowGUIDsCallback(CVar* var, const char* oldValue, const char* value, void* arg) {
-    return true;
-}
 
 // Debug feature: movement log toggle (see CMovement_C::ToggleLogging). Writes the active mover's guid at the top of a
 // new log. 0.5.3 posted the messages as "MOVEMENT|Movement logging started" (a 0.5.3 system message category prefix
@@ -371,15 +538,6 @@ static int32_t CCommand_FallLog(const char* command, const char* arguments) {
     return 1;
 }
 
-// Debug feature: server debug message handler for SMSG_DEBUG_AISTATE (0x02F, the same opcode in 0.5.3 and 3.3.5), not
-// registered. 0.5.3 added the message's text lines to the game tooltip shown for CGTooltip::m_debugUnit.
-// 0.5.3 reference: DebugAIStateHandler (0x004015D0).
-// Registered with ClientServices_SetMessageHandler by 0.5.3 ClientInitializeGame.
-// TODO: not implemented; the 0.5.3 code is not compatible with the 3.3.5 codebase.
-static int32_t DebugAIStateHandler(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg) {
-    return 0;
-}
-
 static void ReloadShaderFailed(const char* name) {
     ConsoleWriteA("%s was not reloaded: no BLS file, another number of permutations, or refused by the device", ERROR_COLOR, name);
 }
@@ -405,17 +563,18 @@ void ClientDebugRegisterConsoleCommands() {
     ConsoleCommandRegister("bitdepth", CCommand_SetColorDepth, CATEGORY_GRAPHICS, nullptr);
     ConsoleCommandRegister("3dapi", CCommand_SetAPI, CATEGORY_GRAPHICS, nullptr);
     ConsoleCommandRegister("reloadShaders", CCommand_ReloadShaders, CATEGORY_GRAPHICS, "Reads the shaders in use again from their BLS files");
-    s_cvDebugTargetInfo = CVar::Register("debugTargetInfo", nullptr, CVAR_FLAGS::CVAR_NONE, "0", DebugTargetInfoCallback, CATEGORY_DEBUG, false, nullptr, false);
-    s_cvShowGUIDs = CVar::Register("showGUIDs", nullptr, CVAR_FLAGS::CVAR_NONE, "0", DebugShowGUIDsCallback, CATEGORY_DEBUG, false, nullptr, false);
+    TooltipDebugInitialize();
     // 0.5.3 registered ErrorFileLog from InitializeHandlerPlayer.
     s_cvErrorFileLog = CVar::Register("ErrorFileLog", nullptr, CVAR_FLAGS::CVAR_NONE, "0", nullptr, CATEGORY_DEBUG, false, nullptr, false);
 }
 
 // Debug feature: registers the 0.5.3 InstallGameConsoleCommands debug commands.
 void GameClientCommandsDebugInstall() {
+    GameClientCommandsCheatInstall();
     ConsoleCommandRegister("loc", CCommand_Loc, CATEGORY_DEBUG, nullptr);
     ConsoleCommandRegister("dloc", CCommand_DLoc, CATEGORY_DEBUG, nullptr);
     ConsoleCommandRegister("tloc", CCommand_TargetLoc, CATEGORY_DEBUG, nullptr);
+    CameraDebugInstall();
     ConsoleCommandRegister("facing", CCommand_Facing, CATEGORY_DEBUG, nullptr);
     ConsoleCommandRegister("dfacing", CCommand_DFacing, CATEGORY_DEBUG, nullptr);
     ConsoleCommandRegister("showbounds", CCommand_ShowBounds, CATEGORY_DEBUG, nullptr);
@@ -427,18 +586,23 @@ void GameClientCommandsDebugInstall() {
     ConsoleCommandRegister("mem", CCommand_Mem, CATEGORY_DEBUG, nullptr);
     ConsoleCommandRegister("forceanim", CCommand_ForceMonsterAnim, CATEGORY_DEBUG, nullptr);
     ConsoleCommandRegister("resetanim", CCommand_ResetMonsterAnim, CATEGORY_DEBUG, nullptr);
-    ConsoleCommandRegister("dirwtf", ConsoleCommand_DirWtf, CATEGORY_DEBUG, nullptr);
+    ConsoleCommandRegister("dirwtf", ConsoleCommand_DirWtf, CATEGORY_DEBUG, "Lists the WTF files");
     ConsoleCommandRegister("movelog", CCommand_MoveLog, CATEGORY_DEBUG, "Toggles the movement log (ClientMovement<pid>.txt)");
     ConsoleCommandRegister("falllog", CCommand_FallLog, CATEGORY_DEBUG, "Toggles the movement fall log (ClientMovement<pid>__fall.txt)");
     // 0.5.3 registered these from ClientInitializeGame, with the other game message handlers.
     ClientServices::SetMessageHandler(MSG_MOVE_TOGGLE_LOGGING, MovementLoggingHandler, nullptr);
     ClientServices::SetMessageHandler(MSG_MOVE_TOGGLE_FALL_LOGGING, MovementFallLoggingHandler, nullptr);
+    ClientServices::SetMessageHandler(SMSG_QUERY_OBJ_POSITION, ReceiveObjectPosition, nullptr);
+    ClientServices::SetMessageHandler(SMSG_QUERY_OBJ_ROTATION, ReceiveObjectRotation, nullptr);
+    ClientServices::SetMessageHandler(SMSG_DEBUG_AISTATE, DebugAIStateHandler, nullptr);
 }
 
 void GameClientCommandsDebugUninstall() {
+    GameClientCommandsCheatUninstall();
     ConsoleCommandUnregister("loc");
     ConsoleCommandUnregister("dloc");
     ConsoleCommandUnregister("tloc");
+    CameraDebugUninstall();
     ConsoleCommandUnregister("facing");
     ConsoleCommandUnregister("dfacing");
     ConsoleCommandUnregister("showbounds");
@@ -455,6 +619,9 @@ void GameClientCommandsDebugUninstall() {
     ConsoleCommandUnregister("falllog");
     ClientServices::ClearMessageHandler(MSG_MOVE_TOGGLE_LOGGING);
     ClientServices::ClearMessageHandler(MSG_MOVE_TOGGLE_FALL_LOGGING);
+    ClientServices::ClearMessageHandler(SMSG_QUERY_OBJ_POSITION);
+    ClientServices::ClearMessageHandler(SMSG_QUERY_OBJ_ROTATION);
+    ClientServices::ClearMessageHandler(SMSG_DEBUG_AISTATE);
 }
 
 #endif

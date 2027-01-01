@@ -175,3 +175,26 @@ void ClientDestroyGameTime() {
     ClientServices::ClearMessageHandler(SMSG_GAME_TIME_SET);
     g_clientGameTime.m_timeStamps.Clear();
 }
+
+#ifdef WOWDECOMP_DEBUG_FEATURES
+
+// Debug feature: the client half of the console command "localtime". Name of ours.
+// 0.5.3 reference: CCommand_LocalTime (0x006B0DF0), CGameTime::SetTimeDateBias: the minute offset that 3.3.5
+// still applies to every server time, which nothing there sets. The date offset stays 0.
+void ClientGameTimeSetLocalTime(int32_t hour, int32_t minute) {
+    if (g_clientGameTime.m_minuteOffset) {
+        int32_t minutes = (g_clientGameTime.GetHourAndMinutes() - g_clientGameTime.m_minuteOffset) % 1440;
+        g_clientGameTime.SetHourAndMinutes(minutes < 0 ? minutes + 1440 : minutes);
+        g_clientGameTime.m_minuteOffset = 0;
+    }
+
+    WowTime time = g_clientGameTime;
+    time.m_hour = hour;
+    time.m_minute = minute;
+
+    g_clientGameTime.m_minuteOffset = time.GetHourAndMinutes() - g_clientGameTime.GetHourAndMinutes();
+    g_clientGameTime.GameTimeSetTime(g_clientGameTime, false);
+    UpdateTime();
+}
+
+#endif

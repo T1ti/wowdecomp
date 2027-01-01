@@ -1,6 +1,7 @@
 #include "ShipPath.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Tempest/cmath.h"
+#include "WoW/Source/Console/IConsole.h"
 #include <malloc.h>
 #include <new>
 #include "Engine/Source/Tempest/C3Vector.h"
@@ -190,6 +191,8 @@ void ShipPath::BuildLegs() {
 #if defined(WOWDECOMP_ASSERTIONS)
     if (this->m_leg.Count()) {
         STORM_ASSERT(m_shipSpeed);
+    } else {
+        ConsolePrintf("Found ship path with no points! Path ID (%d)", this->m_taxiPathId);
     }
 #endif
 }
