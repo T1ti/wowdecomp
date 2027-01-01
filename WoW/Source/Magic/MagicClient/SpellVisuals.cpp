@@ -99,6 +99,7 @@ C3Vector LightningObject::GetCasterPosition(CGUnit_C* unit, uint32_t attachment,
 // OFFSET: 0x007FABF0
 C3Vector LightningObject::GetImpactPosition(CGUnit_C* unit, uint32_t spellId) {
     CM2Model* model = unit->m_worldModel;
+    STORM_ASSERT(model);
     C3Vector position = unit->m_vehiclePassenger ? unit->GetModelPosition() : unit->GetPosition();
     position.z = unit->GetStandHeight() * 0.75f + position.z;
     SpellRec spell;

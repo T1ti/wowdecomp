@@ -468,6 +468,8 @@ void CVehicle_C::Destroy(int32_t removePassengers) {
 // VERIFY: f33a02d3 manual
 // OFFSET: 0x00757FA0
 CVehicle_C* CVehicle_C::Create(const CClientObjCreate* create, CGUnit_C* unit, int32_t vehicleId) {
+    STORM_ASSERT(unit);
+
     CVehicle_C* vehicle;
     uint32_t memHandle;
     void* memory = nullptr;
@@ -782,6 +784,7 @@ void CVehicle_C::RemoveAllPassengersLocally() {
         }
 
         CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(*passenger->m_ownerGuid, TYPE_UNIT, __FILE__, __LINE__));
+        STORM_ASSERT(unit);
         CMovement_C* movement = static_cast<CMovement_C*>(passenger);
 
         if (unit->IsActiveMover()) {

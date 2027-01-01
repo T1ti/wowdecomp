@@ -451,6 +451,7 @@ class CGGameObject_C : public CGObject_C, public CGGameObject {
     static const uint16_t PATH_PROGRESS_COMPLETE = 0xFFFF;
     void SetStorage(uint32_t* storage, uint32_t* saved);
     void ShowLootEffect();
+    void HideLootEffect(); // (name inferred)
     void StartInteraction();
     void UpdateObjectEffectAnimationStates(uint32_t anim);
     CAaBox GetWorldBounds() const;

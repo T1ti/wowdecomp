@@ -2009,11 +2009,7 @@ void CMovement_C::RemoveFromMoversList(BOOL stopSpline) {
 void CMovement_C::GravityStateChanged() {
     CMoveSpline* spline = this->m_spline;
 
-    if (this->IsOnFallingSpline()) {
-        goto falling;
-    }
-
-    if (this->IsSplineFlyer() || (this->m_moveFlags2 & MOVEFLAG2_DISABLE_GRAVITY) || (this->m_flags & MOVEMENTFLAG_DISABLE_GRAVITY)) {
+    if (!this->IsOnFallingSpline() && (this->IsSplineFlyer() || (this->m_moveFlags2 & MOVEFLAG2_DISABLE_GRAVITY) || (this->m_flags & MOVEMENTFLAG_DISABLE_GRAVITY))) {
         uint32_t flags = this->m_flags;
         int32_t jumping = (flags & MOVEMENTFLAG_FALLING) && 0.0f != this->m_fallVelocity;
         uint32_t oldFlags = flags & ~MOVEMENTFLAG_DISABLE_GRAVITY;
@@ -2028,7 +2024,6 @@ void CMovement_C::GravityStateChanged() {
         return;
     }
 
-falling:
     if (this->TryStartFalling()) {
         this->AddToMoversList();
     }
@@ -2253,12 +2248,11 @@ int32_t CMovement_C::UpdatePlayerMovement(uint32_t time) {
 
                     this->m_unit->OnCollideFalling();
 
-                    if (!event->needAck) {
-                        goto heartbeat;
+                    if (event->needAck) {
+                        this->m_unit->SendMovementUpdate(time, MSG_MOVE_HEARTBEAT, 0.0f, 0, 0, 255);
+                        sent = 1;
                     }
 
-                    this->m_unit->SendMovementUpdate(time, MSG_MOVE_HEARTBEAT, 0.0f, 0, 0, 255);
-                    sent = 1;
                     break;
 
                 case PMOVE_JUMP:
@@ -2569,7 +2563,6 @@ int32_t CMovement_C::UpdatePlayerMovement(uint32_t time) {
                 this->UpdateHeartbeatTimerA(time);
             }
 
-        heartbeat:
             if (event->eventId != MOVEEVENT_TELEPORT) {
                 this->m_unit->m_clientFlags |= UNIT_CLIENT_FLAGS::UNIT_CLIENT_FLAG_ALLOW_VEHICLE_TRANSITION;
 

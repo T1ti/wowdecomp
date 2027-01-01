@@ -106,14 +106,15 @@ void MovementGetTransportQuat(WOWGUID transport, C4Quaternion* quat) {
 
 // VERIFY: 884e851b manual
 // OFFSET: 0x0074B5E0
-int32_t MovementInsideTransport(WOWGUID transport, const C3Vector& point) {
-    CGObject_C* object = ClntObjMgrObjectPtr(transport, TYPE_OBJECT, __FILE__, __LINE__);
+int32_t MovementInsideTransport(WOWGUID transportGUID, const C3Vector& point) {
+    CGObject_C* transport = ClntObjMgrObjectPtr(transportGUID, TYPE_OBJECT, __FILE__, __LINE__);
+    STORM_ASSERT(transport);
 
-    if (!object) {
+    if (!transport) {
         return 0;
     }
 
-    return object->IsPointInside(point);
+    return transport->IsPointInside(point);
 }
 
 // VERIFY: e4c387f6 manual

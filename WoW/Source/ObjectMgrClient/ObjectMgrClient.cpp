@@ -290,6 +290,8 @@ CMovementGlobals* ClntObjMgrGetMovementGlobals() {
 // VERIFY: 05ff89f3 manual
 // OFFSET: 0x004D37C0
 uint32_t ClntObjMgrGetPlayerType() {
+    STORM_ASSERT(s_curMgr);
+
     return s_curMgr->m_type;
 }
 
@@ -535,6 +537,7 @@ static uint32_t GetNumDwordBlocks(uint32_t type, WOWGUID guid) {
         }
 
         default: {
+            STORM_ASSERT(0);
             return 0;
         }
     }
@@ -642,6 +645,11 @@ static void InitObject(CGObject_C* object, const CClientObjCreate& create, uint3
             object->AddWorldObject();
             break;
         }
+
+        default: {
+            STORM_ASSERT(0);
+            break;
+        }
     }
 }
 
@@ -660,6 +668,11 @@ static void DestroyRemovedObject(CGObject_C* object) {
         case HEIR_TYPE_DYNAMICOBJECT:
         case HEIR_TYPE_CORPSE: {
             object->~CGObject_C();
+            break;
+        }
+
+        default: {
+            STORM_ASSERT(0);
             break;
         }
     }
@@ -820,6 +833,11 @@ static void SetupObjectStorage(CGObject_C* object, OBJECT_TYPE_ID typeId, WOWGUI
             uint32_t* storage = reinterpret_cast<uint32_t*>(base + sizeof(CGCorpse_C));
             static_cast<CGCorpse_C*>(object)->SetStorage(storage, reinterpret_cast<uint32_t*>(base + sizeof(CGCorpse_C) + size));
             memset(storage, 0, size);
+            break;
+        }
+
+        default: {
+            STORM_ASSERT(0);
             break;
         }
     }
@@ -1251,6 +1269,8 @@ static int32_t PostInitObject(uint32_t time, CDataStore* msg, bool reenable) {
 
     CGObject_C* object = s_curMgr->m_objects.Ptr(guid.GetLow(), CHashKeyGUID(guid.m_guid));
 
+    STORM_ASSERT(object);
+
     if (!object) {
         return 0;
     }
@@ -1570,6 +1590,8 @@ static int32_t ObjectUpdateFirstPass(uint32_t index, CDataStore* msg, uint32_t t
             }
 
             case UPDATE_MOVEMENT: {
+                STORM_ASSERT(msg);
+
                 SmartGUID guid;
                 *msg >> guid;
                 CClientMoveUpdate::Skip(msg);
@@ -1633,6 +1655,11 @@ static int32_t ObjectUpdateSecondPass(CDataStore* msg, uint32_t time, uint32_t c
             case UPDATE_OUT_OF_RANGE:
             case UPDATE_IN_RANGE: {
                 SkipSetOfObjects(msg);
+                break;
+            }
+
+            default: {
+                STORM_ASSERT(0);
                 break;
             }
         }

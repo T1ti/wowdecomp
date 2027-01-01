@@ -353,14 +353,7 @@ void CGGameObject_C::CheckForPassiveHighlight() {
     } else {
         this->m_modelFlags &= ~OBJECT_MODEL_FLAGS::OBJECT_MODEL_FLAG_PASSIVE_HIGHLIGHT;
 
-        if (this->m_lootEffect) {
-            if (this->m_lootEffect->m_attachParent) {
-                this->m_lootEffect->DetachFromParent();
-            }
-
-            this->m_lootEffect->Release();
-            this->m_lootEffect = nullptr;
-        }
+        this->HideLootEffect();
     }
 }
 
@@ -681,12 +674,14 @@ uint64_t CGGameObject_C::GetTransportGUID() const {
 // VERIFY: 551dd805 manual
 // OFFSET: 0x00712E80
 BOOL CGGameObject_C::IsHighlightSuppressed() const {
+    STORM_ASSERT(m_baseObj);
     return this->m_baseObj->IsHighlightSuppressed();
 }
 
 // VERIFY: 4bfff0e2 manual
 // OFFSET: 0x00712E90
 BOOL CGGameObject_C::IsPointInside(const C3Vector& point) const {
+    STORM_ASSERT(m_baseObj);
     return this->m_baseObj->IsPointInside(point);
 }
 
@@ -1524,6 +1519,18 @@ void CGGameObject_C::ShowLootEffect() {
     effect->SetWorldTransform(matrix);
 }
 
+// INLINED
+inline void CGGameObject_C::HideLootEffect() {
+    if (this->m_lootEffect) {
+        if (this->m_lootEffect->m_attachParent) {
+            this->m_lootEffect->DetachFromParent();
+        }
+
+        this->m_lootEffect->Release();
+        this->m_lootEffect = nullptr;
+    }
+}
+
 // VERIFY: e08bcb80 auto
 // OFFSET: 0x0070BB10
 void CGGameObject_C::UpdateObjectEffectAnimationStates(uint32_t anim) {
@@ -1633,14 +1640,7 @@ void CGGameObject_C::Disable() {
 
     this->m_passenger.m_link.Unlink();
 
-    if (this->m_lootEffect) {
-        if (this->m_lootEffect->m_attachParent) {
-            this->m_lootEffect->DetachFromParent();
-        }
-
-        this->m_lootEffect->Release();
-        this->m_lootEffect = nullptr;
-    }
+    this->HideLootEffect();
 
     if (this->m_nameDesc) {
         PlayerNameDelete(this->m_nameDesc);
@@ -1694,14 +1694,7 @@ CGGameObject_C::~CGGameObject_C() {
 
     this->m_modelFlags &= ~OBJECT_MODEL_FLAGS::OBJECT_MODEL_FLAG_PASSIVE_HIGHLIGHT;
 
-    if (this->m_lootEffect) {
-        if (this->m_lootEffect->m_attachParent) {
-            this->m_lootEffect->DetachFromParent();
-        }
-
-        this->m_lootEffect->Release();
-        this->m_lootEffect = nullptr;
-    }
+    this->HideLootEffect();
 
     if (this->m_nameDesc) {
         PlayerNameDelete(this->m_nameDesc);
@@ -2550,37 +2543,27 @@ void CGGameObject_C_Type_DestructibleBuilding::UpdateDisplay(uint32_t time) {
     if (time < this->m_animStartTime + this->m_animDuration) {
         C3Vector position = this->m_owner->GetPosition();
         float progress = static_cast<float>(time - this->m_animStartTime) / static_cast<float>(this->m_animDuration);
-        int32_t effect;
+        int32_t effect = this->m_modelData ? this->m_modelData->m_healEffect : 4;
 
-        if (!this->m_modelData) {
-            effect = 4;
-        } else {
-            effect = this->m_modelData->m_healEffect;
+        if (!effect) {
+            float sink = 0.0f;
 
-            if (!effect) {
-                float sink = 0.0f;
-
-                if (progress > 0.5f) {
-                    float t = 1.0f - ((progress - 0.5f) + (progress - 0.5f));
-                    sink = 1.0f - t * (t * t);
-                }
-
-                C3Vector target = position;
-                target.z = this->m_baseZ - (1.0f - sink) * this->m_sinkDepth;
-                World::ObjectUpdate(this->m_objectId, &target, this->m_owner->GetFacing(), 0.0f, 0.0f, 0);
-
-                if (this->m_previousState != -1) {
-                    float scale = progress >= 0.5f ? 1.0f : progress * (progress * progress) * 8.0f;
-                    C3Vector previous = this->m_owner->GetPosition();
-                    previous.z = this->m_baseZ - this->m_previousSinkDepth * scale;
-                    World::ObjectUpdate(this->m_states[this->m_previousState].m_object, &previous, this->m_owner->GetFacing(), 0.0f, 0.0f, 0);
-                }
-
-                goto rebuild;
+            if (progress > 0.5f) {
+                float t = 1.0f - ((progress - 0.5f) + (progress - 0.5f));
+                sink = 1.0f - t * (t * t);
             }
-        }
 
-        {
+            C3Vector target = position;
+            target.z = this->m_baseZ - (1.0f - sink) * this->m_sinkDepth;
+            World::ObjectUpdate(this->m_objectId, &target, this->m_owner->GetFacing(), 0.0f, 0.0f, 0);
+
+            if (this->m_previousState != -1) {
+                float scale = progress >= 0.5f ? 1.0f : progress * (progress * progress) * 8.0f;
+                C3Vector previous = this->m_owner->GetPosition();
+                previous.z = this->m_baseZ - this->m_previousSinkDepth * scale;
+                World::ObjectUpdate(this->m_states[this->m_previousState].m_object, &previous, this->m_owner->GetFacing(), 0.0f, 0.0f, 0);
+            }
+        } else {
             C3Vector target = position;
             float remaining = 1.0f - progress;
             target.z = this->m_baseZ - (1.0f - (1.0f - remaining * (remaining * remaining))) * this->m_sinkDepth;
@@ -2593,7 +2576,6 @@ void CGGameObject_C_Type_DestructibleBuilding::UpdateDisplay(uint32_t time) {
             }
         }
 
-    rebuild:
         if (this->m_rebuildEffect) {
             World::ObjectSetRenderEnabled(this->m_rebuildEffect, 1);
             World::ObjectEnableCollision(this->m_rebuildEffect, 1);
@@ -2645,6 +2627,8 @@ void CGGameObject_C_Type_DestructibleBuilding::DestroyWorldObj() {
 // VERIFY: 273ab916 manual
 // OFFSET: 0x0070ECB0
 bool CGGameObject_C_Type_GuildBank::Use() {
+    STORM_ASSERT(m_owner);
+
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
     if (player) {
@@ -3278,6 +3262,7 @@ void CGGameObject_C_Type_WorldObj::CreateWorldObj() {
             break;
 
         case TYPE_DESTRUCTIBLE_BUILDING:
+            STORM_ASSERT(0);
             return;
 
         default:
@@ -3577,11 +3562,12 @@ void CGGameObject_C_Type_MapObjTransport::UpdateMovement(uint32_t time, uint32_t
         return;
     }
 
-    CGUnit_C* target = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGWorldFrame::GetActiveCamera()->m_targetGUID, TYPE_UNIT, __FILE__, __LINE__));
+    CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGWorldFrame::GetActiveCamera()->m_targetGUID, TYPE_UNIT, __FILE__, __LINE__));
+    STORM_ASSERT(unit);
     AsyncFileReadSetProgressCallback(LoadingScreenAsyncCallback, nullptr);
     World::SetLoadProgressCallback(LoadingScreenWorldCallback, nullptr);
     LoadingScreenEnableShipLeg(this->m_owner->m_obj->m_entryID, previousLeg);
-    World::Preload(target->GetPosition(), 0);
+    World::Preload(unit->GetPosition(), 0);
     CGObject_C::UpdateAllWorldObjects();
     LoadingScreenDisable();
     AsyncFileReadSetProgressCallback(nullptr, nullptr);
@@ -4552,6 +4538,7 @@ void CGGameObject_C_Type_Chair::PostInitWithStats() {
     } else {
         C44Matrix matrix;
         matrix.Translate(this->m_owner->GetRawPosition());
+        STORM_ASSERT(this->m_owner->m_passenger.UsesQuat());
         C4Quaternion rotation(*reinterpret_cast<const C4QuaternionCompressed*>(&this->m_owner->m_passenger.m_facing));
         matrix.Rotate(rotation);
         matrix.Scale(this->m_owner->GetScale());
@@ -5009,6 +4996,8 @@ bool CGGameObject_C_Type_Text::Use() {
 // VERIFY: 58b1a195 manual
 // OFFSET: 0x0070C880
 void CGGameObject_C_Type_Text::PostInitWithStats() {
+    STORM_ASSERT(m_owner);
+
     if (CGItemText::m_itemGUID == this->m_owner->m_obj->m_guid) {
         WOWGUID guid = this->m_owner->m_obj->m_guid;
         CGItemText::SetItem(guid, 1);

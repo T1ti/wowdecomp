@@ -193,14 +193,7 @@ CGCorpse_C::~CGCorpse_C() {
         CCharacterComponent::FreeComponent(this->m_component);
     }
 
-    if (this->m_lootEffect) {
-        if (this->m_lootEffect->m_attachParent) {
-            this->m_lootEffect->DetachFromParent();
-        }
-
-        this->m_lootEffect->Release();
-        this->m_lootEffect = nullptr;
-    }
+    this->HideLootEffect();
 }
 
 // VERIFY: e8b3bd0d auto
@@ -289,9 +282,8 @@ void CGCorpse_C::ShowLootEffect() {
     }
 }
 
-// VERIFY: 865254c2 auto
-// OFFSET: 0x00706120
-void CGCorpse_C::OnFlagChanged(uint32_t oldFlags) {
+// INLINED
+inline void CGCorpse_C::HideLootEffect() {
     if (this->m_lootEffect) {
         if (this->m_lootEffect->m_attachParent) {
             this->m_lootEffect->DetachFromParent();
@@ -300,6 +292,12 @@ void CGCorpse_C::OnFlagChanged(uint32_t oldFlags) {
         this->m_lootEffect->Release();
         this->m_lootEffect = nullptr;
     }
+}
+
+// VERIFY: 865254c2 auto
+// OFFSET: 0x00706120
+void CGCorpse_C::OnFlagChanged(uint32_t oldFlags) {
+    this->HideLootEffect();
 
     this->Fadeout();
     STORM_ASSERT(IsClaimed());
@@ -342,14 +340,7 @@ void CGCorpse_C::OnDynamicFlagChanged(uint32_t oldFlags) {
         return;
     }
 
-    if (this->m_lootEffect) {
-        if (this->m_lootEffect->m_attachParent) {
-            this->m_lootEffect->DetachFromParent();
-        }
-
-        this->m_lootEffect->Release();
-        this->m_lootEffect = nullptr;
-    }
+    this->HideLootEffect();
 }
 
 // VERIFY: bab5ab7f manual
@@ -469,14 +460,7 @@ void CGCorpse_C::Disable() {
         CGGameUI::SetActiveCorpse(WOWGUID());
     }
 
-    if (this->m_lootEffect) {
-        if (this->m_lootEffect->m_attachParent) {
-            this->m_lootEffect->DetachFromParent();
-        }
-
-        this->m_lootEffect->Release();
-        this->m_lootEffect = nullptr;
-    }
+    this->HideLootEffect();
 }
 
 // VERIFY: f555246e manual

@@ -2009,6 +2009,8 @@ void CMovementShared::RemoveSpline() {
 // VERIFY: 19d887a8 manual
 // OFFSET: 0x0098B770
 void CMovementShared::TransformSpline(const C44Matrix& matrix, float facing) {
+    STORM_ASSERT(m_spline);
+
     *reinterpret_cast<C3Vector*>(this->m_spline->face.m_point) *= matrix;
     this->m_spline->face.m_angle = CMath::normalizeangle0to2pi_(this->m_spline->face.m_angle + facing);
 

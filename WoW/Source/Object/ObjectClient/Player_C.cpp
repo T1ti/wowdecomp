@@ -396,9 +396,7 @@ static int32_t PetChangeHandler(WOWGUID guid, uint32_t fieldOffset, uint32_t fie
     if (guid == ClntObjMgrGetActivePlayer() || CGGameUI::IsPartyMember(guid)) {
         CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(guid, TYPE_PLAYER, __FILE__, __LINE__));
 
-        if (!player) {
-            SErrDisplayAppFatalMessage("", "", 0);
-        }
+        STORM_ASSERT_FATAL(player);
 
         for (int32_t i = 0; i < 2; i++) {
             WOWGUID oldGuid = static_cast<const WOWGUID*>(oldValue)[i];
@@ -3237,9 +3235,7 @@ int32_t Packet_SMSG_QUEST_CONFIRM_ACCEPT(void* param, NETMESSAGE msgId, uint32_t
 // VERIFY: 36fc807e auto
 // OFFSET: 0x006CBCB0
 int32_t Packet_SMSG_QUEST_POI_QUERY_RESPONSE(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg) {
-    if (msgId != SMSG_QUEST_POI_QUERY_RESPONSE) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(msgId == SMSG_QUEST_POI_QUERY_RESPONSE);
 
     CGQuestLog::HandlePOIQueryResponse(msg);
     return 1;
@@ -3921,9 +3917,7 @@ int32_t Packet_Group_17(void* param, NETMESSAGE msgId, uint32_t time, CDataStore
 // VERIFY: 7f42c5ae manual
 // OFFSET: 0x006D8370
 int32_t Packet_SMSG_QUEST_FORCE_REMOVE(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg) {
-    if (msgId != SMSG_QUEST_FORCE_REMOVED) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(msgId == SMSG_QUEST_FORCE_REMOVED);
 
     if (!ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__)) {
         return 0;
@@ -7862,9 +7856,7 @@ int32_t ClientPlaySpellVisualHandler(WOWGUID guid, void* param) {
     if (unit && unit->IsHostileCritter()) {
         const SpellRec* spell = static_cast<const SpellRec*>(param);
 
-        if (!spell) {
-            SErrDisplayAppFatalMessage("", "", 0);
-        }
+        STORM_ASSERT_FATAL(spell);
 
         const SpellVisualRec* visual = GetSpellVisual(spell);
 
@@ -8956,9 +8948,7 @@ static void __stdcall DisplayDismountResult(uint32_t result) {
 static void RandomRollNameQueryCallback(int32_t id, const WOWGUID& guid, void* param, bool success) {
     uint32_t* roll = static_cast<uint32_t*>(param);
 
-    if (!roll) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(roll);
 
     if (success) {
         WOWGUID requester = WOWGUID();
@@ -10508,6 +10498,7 @@ void CGPlayer_C::UpdateInventoryComponent(INVENTORY_SLOTS slot, const VisibleIte
     const CGUnitVirtualItem* rangedItem = this->GetVirtualItem(VIRTUAL_MONSTER_SLOT_RANGED, false);
     bool thrown = rangedItem && (rangedItem->m_inventoryType == INVTYPE_RANGEDRIGHT || rangedItem->m_inventoryType == INVTYPE_THROWN);
     CM2Model* detached = nullptr;
+    bool equip = true;
 
     switch (slot) {
         case INVSLOT_MAINHAND:
@@ -10573,7 +10564,8 @@ void CGPlayer_C::UpdateInventoryComponent(INVENTORY_SLOTS slot, const VisibleIte
             }
 
             if (!this->m_rangedWeaponModel) {
-                goto applyEffects;
+                equip = false;
+                break;
             }
 
             if (this->m_sheatheState != WEAPONMODE_RANGEDMODE) {
@@ -10586,7 +10578,7 @@ void CGPlayer_C::UpdateInventoryComponent(INVENTORY_SLOTS slot, const VisibleIte
                 this->m_rangedWeaponModel->m_drawArg = nullptr;
                 this->m_rangedWeaponModel->Release();
                 this->m_rangedWeaponModel = nullptr;
-                goto applyEffects;
+                equip = false;
             }
 
             break;
@@ -10599,9 +10591,10 @@ void CGPlayer_C::UpdateInventoryComponent(INVENTORY_SLOTS slot, const VisibleIte
             break;
     }
 
-    this->EquipVisibleItem(item, slot);
+    if (equip) {
+        this->EquipVisibleItem(item, slot);
+    }
 
-applyEffects:
     this->ApplyComponentItemsFromEffects();
 
     if (this->m_sheatheState == WEAPONMODE_RANGEDMODE && slot == INVSLOT_RANGED) {
@@ -10917,9 +10910,7 @@ int32_t AreaTriggerCheck(const void* data, void* param) {
     for (int32_t i = s_areaTriggerStart; i < s_areaTriggerEnd; i++) {
         AreaTriggerRec* rec = g_areaTriggerDB.GetRecordByIndex(i);
 
-        if (!rec) {
-            SErrDisplayAppFatalMessage("", "", 0);
-        }
+        STORM_ASSERT_FATAL(rec);
 
         if (AreaTriggerContains(rec, position)) {
             mover->SendMovementUpdate(MSG_MOVE_HEARTBEAT);
@@ -10988,9 +10979,7 @@ int32_t CGPlayer_C::UpdateMountedCollisionBox(float mountHeight, BOOL force) {
     CreatureDisplayInfoRec* displayInfo = g_creatureDisplayInfoDB.GetRecord(this->m_unit->unitFieldNativedisplayid);
     CreatureModelDataRec* modelData = displayInfo ? g_creatureModelDataDB.GetRecord(displayInfo->m_modelID) : nullptr;
 
-    if (!modelData) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(modelData);
 
     float modelScale;
     float scale = this->GetScaledModelScale(displayInfo, modelData, &modelScale);
@@ -11024,9 +11013,7 @@ int32_t CGPlayer_C::UpdateUnitCollisionBox(int32_t skipFitCheck, BOOL force) {
     CreatureDisplayInfoRec* displayInfo = g_creatureDisplayInfoDB.GetRecord(this->m_unit->unitFieldNativedisplayid);
     CreatureModelDataRec* modelData = displayInfo ? g_creatureModelDataDB.GetRecord(displayInfo->m_modelID) : nullptr;
 
-    if (!modelData) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(modelData);
 
     float modelScale;
     float scale = this->GetScaledModelScale(displayInfo, modelData, &modelScale);
@@ -13941,9 +13928,7 @@ int32_t CGPlayer_C::XRayVisionEffectProc(WOWGUID guid, void* param) {
     unit->FreeComponent();
     const SpellRec* spell = static_cast<const SpellRec*>(param);
 
-    if (!spell) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(spell);
 
     const SpellVisualRec* visual = GetSpellVisual(spell);
 
@@ -14146,9 +14131,7 @@ void CGPlayer_C::TurnOffGuildTabardPurchase() {
 
     CGBag_C* bag = this->GetBag();
 
-    if (!bag) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(bag);
 
     WOWGUID tabard = bag->m_numSlots > INVSLOT_TABARD ? bag->m_slots[INVSLOT_TABARD] : WOWGUID();
     CGItem_C* item = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(tabard, TYPE_ITEM, __FILE__, __LINE__));

@@ -489,7 +489,7 @@ int32_t UnitPowerUpdateHandler(WOWGUID guid, uint32_t fieldOffset, uint32_t fiel
 
     if (g_predictedPowerCVar->m_intValue && (guid == ClntObjMgrGetActivePlayer() || guid == CGPetInfo::GetPet(0))) {
         int32_t power = powerType == POWER_TYPE_HEALTH ? unitPtr->m_unit->unitFieldHealth : unitPtr->m_unit->unitFieldPower[powerType];
-        int32_t predicted = g_predictedPowerCVar->m_intValue ? unitPtr->m_predictedPower[powerType] : (powerType == POWER_TYPE_HEALTH ? unitPtr->m_unit->unitFieldHealth : unitPtr->m_unit->unitFieldPower[powerType]);
+        int32_t predicted = unitPtr->GetPredictedPower(powerType);
 
         if (power <= predicted) {
             return 1;
@@ -1179,6 +1179,10 @@ void CGUnit_C::UpdateDisplayInfo(BOOL force) {
 
     const CreatureModelDataRec* oldModelData = this->m_modelData;
     this->RefreshDataPointers();
+    STORM_ASSERT(m_displayInfo);
+    STORM_ASSERT(m_modelData);
+    STORM_ASSERT(m_bloodRec);
+
     this->m_animFlags &= ~UNIT_ANIM_FLAGS::UNIT_ANIM_FLAG_TORSO_BONES;
     this->m_splitBone = -1;
 
@@ -6855,6 +6859,7 @@ uint32_t CGUnit_C::GetBasePowerForType(POWER_TYPE powerType) const {
             return 1;
 
         default:
+            STORM_ASSERT(0);
             return 0;
     }
 }
@@ -10372,8 +10377,7 @@ void CGUnit_C::ClearTrackingTarget(bool faceTarget, bool stopMovement) {
         if (target) {
             C3Vector targetPosition = target->GetPosition();
             C3Vector position = this->GetPosition();
-            CGUnit_C::s_trackingFacing = CalculateFacingTo(&position, &targetPosition);
-            CGInputControl::GetActive()->ToggleControlBit(INPUT_TRACKING_TURN, 1, time, 0);
+            this->TrackingStartTurn(time, CalculateFacingTo(&position, &targetPosition));
         }
     }
 
@@ -10382,8 +10386,8 @@ void CGUnit_C::ClearTrackingTarget(bool faceTarget, bool stopMovement) {
             this->TrackingStopMove(time);
         }
 
-        CGInputControl::GetActive()->ToggleControlBit(INPUT_TRACKING_TURN, 0, time, 0);
-        CGInputControl::GetActive()->ToggleControlBit(INPUT_TRACKING_PITCH, 0, time, 0);
+        this->TrackingStopTurn(time);
+        this->TrackingStopPitch(time);
     }
 
     CGUnit_C::s_trackingGUID = WOWGUID();
@@ -16551,11 +16555,7 @@ void CGUnit_C::AddAuraEffect(uint32_t index, const SpellRec* spell) {
     int32_t spellId = this->m_auraData[index].m_spellId;
     bool hasSpell = spell != nullptr;
 
-    if (this->m_handItemSpellIds[index]) {
-        if (!hasSpell) {
-            goto store;
-        }
-
+    if (this->m_handItemSpellIds[index] && hasSpell) {
         if (this->m_handItemSpellIds[index] == static_cast<uint32_t>(spell->m_ID)) {
             return;
         }
@@ -16579,7 +16579,6 @@ void CGUnit_C::AddAuraEffect(uint32_t index, const SpellRec* spell) {
         }
     }
 
-store:
     this->m_handItemSpellIds[index] = spellId;
 
     if (!hasSpell) {
@@ -16672,20 +16671,22 @@ store:
         return;
     }
 
+    bool waitForModel = false;
+
     for (uint32_t i = 0; i < NUM_SPELL_VISUAL_CHAR_PROCS; i++) {
         if (kit->m_charProc[i] == SPELL_VISUAL_CHAR_PROC_FREEZE_ANIMATION && !this->m_worldModel->IsLoaded(0, 0)) {
             this->m_pendingModelAuraSpellId = spell->m_ID;
-            goto handItems;
+            waitForModel = true;
+            break;
         }
     }
 
-    {
+    if (!waitForModel) {
         PlaySpellVisuaKitData data(spell, kit, SPELL_VISUAL_KIT_STATE);
         data.m_someGUID = this->m_auraData[index].m_creator;
         this->PlaySpellVisualKit(data);
     }
 
-handItems:
     if (visual->m_flags & SPELL_VISUAL_FLAG_HAND_EFFECTS_ACT_LIKE_ITEMS) {
         this->ShowHandItemSpellEffects(TRUE, TRUE);
     }
@@ -17295,6 +17296,7 @@ int32_t CGUnit_C::VerifyAttackIconPressed(WOWGUID* target, BOOL useGiven, int32_
 
     if (!useGiven) {
         bool haveTarget = true;
+        bool targeted = false;
 
         if (!*target) {
             *target = CGGameUI::m_lockedTarget;
@@ -17309,18 +17311,19 @@ int32_t CGUnit_C::VerifyAttackIconPressed(WOWGUID* target, BOOL useGiven, int32_
             } else if (*target) {
                 CGGameUI::Target(*target);
                 *target = CGGameUI::m_lockedTarget;
-                goto checkTarget;
+                targeted = true;
             }
         }
 
-        if (autoTarget) {
-            TargetNearestEnemy(0, UNIT_TARGET_ENEMY);
-        }
+        if (!targeted) {
+            if (autoTarget) {
+                TargetNearestEnemy(0, UNIT_TARGET_ENEMY);
+            }
 
-        *target = CGGameUI::m_lockedTarget;
+            *target = CGGameUI::m_lockedTarget;
+        }
     }
 
-checkTarget:
     if (!*target) {
         if (showErrors) {
             CGGameUI::DisplayError(ERR_NO_ATTACK_TARGET);
@@ -19081,7 +19084,7 @@ void CGUnit_C::CreateMissile(const WOWGUID* target, PendingSpellCastData* data, 
         if (object) {
             missile->m_impactPos = object->GetPosition();
         }
-    } else {
+    } else if (data->m_targetFlags & SPELL_TARGET_TYPE::TARGET_FLAG_LOCATION_MASK) {
         if ((data->m_targetFlags & SPELL_TARGET_TYPE::TARGET_FLAG_LOCATION_MASK) == SPELL_TARGET_TYPE::TARGET_FLAG_LOCATION_MASK) {
             missile->m_position = data->m_sourcePos;
             missile->m_impactPos = data->m_destPos;
@@ -19089,25 +19092,9 @@ void CGUnit_C::CreateMissile(const WOWGUID* target, PendingSpellCastData* data, 
         } else if (data->m_targetFlags & SPELL_TARGET_TYPE::TARGET_FLAG_DEST_LOCATION) {
             missile->m_impactPos = data->m_destPos;
             missile->m_transportGuid = data->m_destTarget;
-        } else if (data->m_targetFlags & SPELL_TARGET_TYPE::TARGET_FLAG_SOURCE_LOCATION) {
+        } else {
             missile->m_impactPos = data->m_sourcePos;
             missile->m_transportGuid = data->m_sourceTarget;
-        } else {
-            if (!targets->m_count) {
-                missile->DeleteSelf();
-                return;
-            }
-
-            missile->m_targetGuid = targets->m_data[0];
-            missile->m_attachmentID = attachment;
-            missile->m_attachOffset = offset;
-            CGObject_C* object = ClntObjMgrObjectPtr(targets->m_data[0], TYPE_OBJECT, __FILE__, __LINE__);
-
-            if (object) {
-                missile->m_impactPos = object->GetPosition();
-            }
-
-            goto targetsDone;
         }
 
         missile->m_flags |= MISSILE_FLAGS::MISSILE_FLAG_HIT;
@@ -19123,17 +19110,25 @@ void CGUnit_C::CreateMissile(const WOWGUID* target, PendingSpellCastData* data, 
             missile->m_impactPos.y = rotated.y + missile->m_impactPos.y;
             missile->m_impactPos.z = rotated.z + missile->m_impactPos.z;
         }
-    }
-
-targetsDone:
-    uint32_t multiTarget = spell.m_attributesExD & SPELL_ATTR4::SPELL_ATTR4_BOUNCY_CHAIN_MISSILES;
-
-    if (!*target && targets->m_count) {
-        if (!multiTarget && !(data->m_targetFlags & SPELL_TARGET_TYPE::TARGET_FLAG_LOCATION_MASK)) {
-            missile->m_flags &= ~MISSILE_FLAGS::MISSILE_FLAG_BOUNCING;
-            goto flagsDone;
+    } else {
+        if (!targets->m_count) {
+            missile->DeleteSelf();
+            return;
         }
 
+        missile->m_targetGuid = targets->m_data[0];
+        missile->m_attachmentID = attachment;
+        missile->m_attachOffset = offset;
+        CGObject_C* object = ClntObjMgrObjectPtr(targets->m_data[0], TYPE_OBJECT, __FILE__, __LINE__);
+
+        if (object) {
+            missile->m_impactPos = object->GetPosition();
+        }
+    }
+
+    uint32_t multiTarget = spell.m_attributesExD & SPELL_ATTR4::SPELL_ATTR4_BOUNCY_CHAIN_MISSILES;
+
+    if (!*target && targets->m_count && (multiTarget || (data->m_targetFlags & SPELL_TARGET_TYPE::TARGET_FLAG_LOCATION_MASK))) {
         missile->m_targets.Set(targets->m_count, reinterpret_cast<const uint64_t*>(targets->m_data));
 
         if (missReasons && missReasons->m_count) {
@@ -19151,7 +19146,6 @@ targetsDone:
         missile->m_flags &= ~MISSILE_FLAGS::MISSILE_FLAG_BOUNCING;
     }
 
-flagsDone:
     missile->m_currentTarget = 0;
     int32_t missileCount = 1;
 
@@ -22398,13 +22392,17 @@ int32_t CGUnit_C::GetAbilitySkillLine(int32_t spellId) {
 
 // VERIFY: 5405d5b8 auto
 // OFFSET: 0x00715BF0
-static void __stdcall EnableTrackingPitch(uint32_t time, float pitch) {
+void CGUnit_C::TrackingStartPitch(uint32_t time, float pitch) {
+    STORM_ASSERT(IsActiveMover());
+
     CGInputControl::GetActive()->ToggleControlBit(INPUT_TRACKING_PITCH, 1, time, 0);
 }
 
 // VERIFY: 4d29d174 auto
 // OFFSET: 0x00715C10
-static void __stdcall DisableTrackingPitch(uint32_t time) {
+void CGUnit_C::TrackingStopPitch(uint32_t time) {
+    STORM_ASSERT(IsActiveMover());
+
     CGInputControl::GetActive()->ToggleControlBit(INPUT_TRACKING_PITCH, 0, time, 0);
 }
 
@@ -22431,6 +22429,8 @@ bool CGUnit_C::CanMoveTo(int32_t action, const C3Vector& position) {
 // VERIFY: 665b03ae manual
 // OFFSET: 0x0071AEE0
 void CGUnit_C::TrackingStopMove(uint32_t time) {
+    STORM_ASSERT(IsActiveMover());
+
     if ((this->m_unit->unitFieldFlags2 & UNIT_FLAGS2::UNIT_FLAG2_FORCE_MOVEMENT) || this->IsVehicleCurrentlyUnstoppable()) {
         return;
     }
@@ -22757,6 +22757,8 @@ bool CGPlayer_C::CTMInteractGO(const WOWGUID& guid, float range) {
 // VERIFY: 79f8d6ee auto
 // OFFSET: 0x0072ECF0
 void CGUnit_C::TrackingStartMove(uint32_t time) {
+    STORM_ASSERT(IsActiveMover());
+
     CGInputControl::GetActive()->ToggleControlBit(INPUT_TRACKING_MOVE, 1, time, 0);
 
     if (CGInputControl::GetActive()->CanControl(this)) {
@@ -22769,6 +22771,8 @@ void CGUnit_C::TrackingStartMove(uint32_t time) {
 // VERIFY: ed86e3fe auto
 // OFFSET: 0x0072ED40
 void CGUnit_C::TrackingSetPitch(uint32_t time, float pitch) {
+    STORM_ASSERT(IsActiveMover());
+
     if (CGInputControl::GetActive()->CanControl(this)) {
         CGUnit_C::s_trackingFlags |= TRACKING_FLAG_SELF_MOVE;
         this->OnSetPitchLocal(time, pitch);
@@ -22879,14 +22883,14 @@ bool CGUnit_C::HandleTrackingPitch(float targetZ, float z, float pitch, float ma
 
     if (z < targetZ && World::QueryObjectLiquid(this->m_worldObject, &liquidType, &targetZ, &liquidFlags) && targetZ > z && fabs(targetZ - z - this->m_movementData.m_collisionHeight * 0.75f) < 0.001f) {
         if (0.0f != this->GetPitch()) {
-            EnableTrackingPitch(time, 0.0f);
+            this->TrackingStartPitch(time, 0.0f);
             this->TrackingSetPitch(time, 0.0f);
         }
 
         return false;
     }
 
-    CGInputControl::GetActive()->ToggleControlBit(INPUT_TRACKING_PITCH, 1, time, 0);
+    this->TrackingStartPitch(time, pitch);
 
     float current = this->m_movementData.GetPitch();
 
@@ -22915,6 +22919,21 @@ bool CGUnit_C::HandleTrackingPitch(float targetZ, float z, float pitch, float ma
     return true;
 }
 
+// INLINED (name inferred): asserted at Unit_C.cpp:18443 in 12213.
+void CGUnit_C::TrackingStartTurn(uint32_t time, float facing) {
+    STORM_ASSERT(IsActiveMover());
+
+    CGUnit_C::s_trackingFacing = facing;
+    CGInputControl::GetActive()->ToggleControlBit(INPUT_TRACKING_TURN, 1, time, 0);
+}
+
+// INLINED (name inferred): asserted at Unit_C.cpp:18456 in 12213.
+void CGUnit_C::TrackingStopTurn(uint32_t time) {
+    STORM_ASSERT(IsActiveMover());
+
+    CGInputControl::GetActive()->ToggleControlBit(INPUT_TRACKING_TURN, 0, time, 0);
+}
+
 // VERIFY: 2ca09313 auto
 // OFFSET: 0x00731600
 void CGUnit_C::TrackingSetTurn(uint32_t time, float facing) {
@@ -22930,8 +22949,7 @@ void CGUnit_C::TrackingSetTurn(uint32_t time, float facing) {
 // VERIFY: 6ba835b4 auto
 // OFFSET: 0x00731650
 bool CGUnit_C::HandleTrackingFacing(float facing, float maxTurn, uint32_t time) {
-    CGUnit_C::s_trackingFacing = facing;
-    CGInputControl::GetActive()->ToggleControlBit(INPUT_TRACKING_TURN, 1, time, 0);
+    this->TrackingStartTurn(time, facing);
 
     float delta = CMath::normalizeangle0to2pi_(facing - this->GetFacing());
 
@@ -23062,7 +23080,7 @@ void CGUnit_C::HandleTracking(float drunkness, float turnOffset) {
     bool turning = this->HandleTrackingFacing(desired, static_cast<float>(fmod(static_cast<double>(s_trackingTurnRate * elapsed), 6.283185307179586)), time);
 
     if (!turning) {
-        CGInputControl::GetActive()->ToggleControlBit(INPUT_TRACKING_TURN, 0, time, 0);
+        this->TrackingStopTurn(time);
 
         if (CGUnit_C::s_trackingType == TRACKTYPE_FACE) {
             this->ClearTrackingTarget(false, true);
@@ -23091,7 +23109,7 @@ void CGUnit_C::HandleTracking(float drunkness, float turnOffset) {
         pitching = this->HandleTrackingPitch(target.z, position.z, pitch, pitchStep, time, &overshoot);
 
         if (!pitching) {
-            DisableTrackingPitch(time);
+            this->TrackingStopPitch(time);
             CGUnit_C::s_trackingFlags |= TRACKING_FLAG_PITCH_REACHED;
         }
     }

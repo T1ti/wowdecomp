@@ -291,7 +291,10 @@ void CVehiclePassenger_C::StoreRootVehicle(WOWGUID guid) {
     }
 
     for (CPassenger* passenger = vehicle->m_passengers.Head(); passenger; passenger = vehicle->m_passengers.Next(passenger)) {
-        CVehiclePassenger_C* vehiclePassenger = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(*passenger->m_ownerGuid, TYPE_UNIT, __FILE__, __LINE__))->m_vehiclePassenger;
+        CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(*passenger->m_ownerGuid, TYPE_UNIT, __FILE__, __LINE__));
+        STORM_ASSERT(unit);
+
+        CVehiclePassenger_C* vehiclePassenger = unit->m_vehiclePassenger;
 
         if (vehiclePassenger) {
             vehiclePassenger->StoreRootVehicle(guid);

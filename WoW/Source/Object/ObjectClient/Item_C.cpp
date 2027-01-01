@@ -757,17 +757,18 @@ void CGItem_C::GetCooldowns(int32_t itemId, uint32_t& cooldown, uint32_t& catego
 
 // VERIFY: d25d8e6d manual
 // OFFSET: 0x00706D70
-char* CGItem_C::BuildItemName(char* buffer, uint32_t size, int32_t itemId, int32_t randomPropertiesId) {
+char* CGItem_C::BuildItemName(char* buffer, uint32_t size, int32_t itemID, int32_t randomPropertiesId) {
     *buffer = '\0';
 
     WOWGUID guid = WOWGUID();
-    ItemStats_C* stats = g_itemDBCache.GetRecord(itemId, guid, nullptr, nullptr, false);
+    ItemStats_C* stats = g_itemDBCache.GetRecord(itemID, guid, nullptr, nullptr, false);
 
     if (!stats) {
         return nullptr;
     }
 
     const char* name = stats->m_name[0];
+    STORM_ASSERT_INT(name, itemID);
 
     if (!name) {
         return nullptr;

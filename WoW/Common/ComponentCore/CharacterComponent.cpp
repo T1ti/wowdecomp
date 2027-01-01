@@ -384,6 +384,8 @@ static void CompressBlockSSE(const uint8_t* src, uint32_t stride, uint32_t* out)
 // VERIFY: 4cd9c152 manual
 // OFFSET: 0x004E7650
 void CCharacterComponent::DestroyRenderTextures() {
+    STORM_ASSERT(m_componentRequest == NULL);
+
     for (int32_t section = 0; section < NUM_COMPONENT_SECTIONS; section++) {
         for (int32_t layer = 0; layer < NUM_SECTION_LAYERS; layer++) {
             if (this->m_section[section].m_layerItemDisplayId[layer] && this->m_section[section].m_layerTex[layer]) {
@@ -1425,6 +1427,7 @@ void CCharacterComponent::CreateRequestFO() {
 // VERIFY: b56204ff auto
 // OFFSET: 0x004E9510
 void CCharacterComponent::UpdateSections() {
+    STORM_ASSERT(m_componentRequest);
     STORM_ASSERT(m_componentRequest->m_flags & CComponentRequest::REQUEST_FLAGS::IN_USE); // 12213: "m_componentRequest->m_valid"
     STORM_ASSERT(m_componentRequest->m_flags & CComponentRequest::REQUEST_FLAGS::FINISHED); // 12213: "m_componentRequest->m_finished"
     STORM_ASSERT(m_componentRequest->m_componentMipBits);
@@ -2942,6 +2945,10 @@ void CCharacterComponent::Paste(HTEXTURECACHE texture, MipBits* dstMips, const C
         case 8:
             CCharacterComponent::PasteTransparent8Bit(texture, pal, dstMips, pos, stride, src, size, srcInfo, srcMipLevel, -static_cast<int32_t>(srcMipLevel));
             break;
+
+        default:
+            STORM_ASSERT(0);
+            break;
     }
 }
 
@@ -3641,6 +3648,8 @@ void CCharacterComponent::RenderPrepAll() {
     this->VariationsLoaded(1);
     this->ItemsLoaded(1);
 
+    STORM_ASSERT(m_componentRequest == NULL);
+
     for (int32_t section = 0; section < NUM_COMPONENT_SECTIONS; section++) {
         (this->*CCharacterComponent::m_prepFunc[section])();
     }
@@ -4153,6 +4162,10 @@ void CCharacterComponent::PasteScale(HTEXTURECACHE texture, MipBits* dstMips, co
 
         case 8:
             CCharacterComponent::PasteTransparent8BitScale(texture, dstMips, pos, 4 * s_textureSize, src, size, srcInfo);
+            break;
+
+        default:
+            STORM_ASSERT(0);
             break;
     }
 }

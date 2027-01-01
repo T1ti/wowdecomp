@@ -52,6 +52,7 @@ static void UnitSoundLoadDeathThuds() {
     for (int32_t i = g_deathThudLookupsDB.GetNumRecords(); i; ) {
         i--;
         DeathThudLookupsRec* rec = g_deathThudLookupsDB.GetRecordByIndex(i);
+        STORM_ASSERT(rec);
 
         if (static_cast<uint32_t>(rec->m_SizeClass) < 5 && rec->m_TerrainTypeSoundID <= maxSoundId) {
             s_deathThudSounds[rec->m_SizeClass].m_data[rec->m_TerrainTypeSoundID].landSound = rec->m_SoundEntryID;

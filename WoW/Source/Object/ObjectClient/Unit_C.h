@@ -834,7 +834,7 @@ class CGUnit_C : public CGObject_C, public CGUnit {
     void VehicleExit();
     void VehiclePrevSeat();
     void VehicleNextSeat();
-    int32_t SwitchToVehicleSeat(CGUnit_C* vehicle, int32_t virtualSeat);
+    int32_t SwitchToVehicleSeat(CGUnit_C* vehicleUnit, int32_t virtualSeat);
     bool HasDispellableAura(int32_t dispelType, int32_t harmful, bool mechanic, bool steal);
     void CheckVehicleExitOnCast();
     uint8_t GetActivePlayerFieldBytes0();
@@ -1125,6 +1125,10 @@ class CGUnit_C : public CGObject_C, public CGUnit {
     bool IsValidFollowTarget(CGUnit_C* unit);
     void HandleTrackingMoveThreshold();
     void TrackingStartMove(uint32_t time);
+    void TrackingStartPitch(uint32_t time, float pitch); // (name inferred)
+    void TrackingStopPitch(uint32_t time); // (name inferred)
+    void TrackingStartTurn(uint32_t time, float facing); // (name inferred)
+    void TrackingStopTurn(uint32_t time); // (name inferred)
     void TrackingSetPitch(uint32_t time, float pitch);
     void TrackingSetTurn(uint32_t time, float facing);
     bool HandleTrackingPitch(float targetZ, float z, float pitch, float maxStep, uint32_t time, bool* overshoot);

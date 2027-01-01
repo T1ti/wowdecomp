@@ -1876,9 +1876,13 @@ void CMovement_C::PassengerMove(uint32_t time, uint32_t elapsed, float distance,
     }
 
     CGGameObject_C* transport = static_cast<CGGameObject_C*>(ClntObjMgrObjectPtr(this->m_transportGUID, TYPE_GAMEOBJECT, __FILE__, __LINE__));
+    STORM_ASSERT(transport);
+
     uint32_t eventTime = static_cast<uint32_t>(static_cast<int64_t>(moveDist / distance * static_cast<float>(elapsed) + 0.5f)) + transport->m_transportTimeOffset - elapsed + time;
     uint32_t transportTime = transport->GetBaseObject()->GetSequenceTimeFromRealTime(eventTime);
     CMovementGlobals* globals = MovementGetGlobals();
+    STORM_ASSERT(globals);
+
     uint32_t savedTime = globals->m_transportTime;
     globals->m_transportTime2 = savedTime;
     globals->m_transportTime = transportTime;

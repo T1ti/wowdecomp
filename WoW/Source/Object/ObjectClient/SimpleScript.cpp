@@ -89,6 +89,7 @@ int32_t CSimpleScriptManager::RegisterCallback(void (*callback)(uint32_t)) {
     uint32_t count = s_callbackCount;
 
     if (count == 16) {
+        STORM_ASSERT(0);
         return 0;
     }
 

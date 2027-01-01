@@ -397,6 +397,10 @@ void ObjectEffectSystem_Initialize() {
             case OBJECT_EFFECT_TRIGGER_EVENT:
                 pGroupDefLookup->m_objectEffectGroupDef.m_eventEffects.LinkToTail(pNewEffectDefRef);
                 break;
+
+            default:
+                STORM_ASSERT(0);
+                break;
         }
     }
 
@@ -473,6 +477,7 @@ CObjectEffect::~CObjectEffect() {
 // VERIFY: e96368c7 auto
 // OFFSET: 0x006F1700
 float CObjectEffectModifier::InputNone(CObjectEffectManager* manager) {
+    STORM_ASSERT(0);
     return -1.0f;
 }
 
@@ -487,6 +492,7 @@ float CObjectEffectModifier::InputSpeed(CObjectEffectManager* pManager) {
 // VERIFY: 924d173e auto
 // OFFSET: 0x006F1710
 float CObjectEffectModifier::MapNone(float input, const float* params) {
+    STORM_ASSERT(0);
     return input;
 }
 
@@ -507,6 +513,7 @@ float CObjectEffectModifier::MapLinear(float input, const float* params) {
 // VERIFY: 8e9ba7cd auto
 // OFFSET: 0x005EEB70
 void CObjectEffectModifier::OutputNone(CObjectEffect* effect, float value) {
+    STORM_ASSERT(0);
 }
 
 // VERIFY: b1528bea auto

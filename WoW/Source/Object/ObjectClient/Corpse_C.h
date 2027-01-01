@@ -65,6 +65,7 @@ class CGCorpse_C : public CGObject_C, public CGCorpse {
     }
 
     void ShowLootEffect();
+    void HideLootEffect(); // (name inferred)
     void OnFlagChanged(uint32_t oldFlags);
     void OnDynamicFlagChanged(uint32_t oldFlags);
     // Private static callback declarations (inferred).

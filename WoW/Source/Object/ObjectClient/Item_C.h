@@ -59,7 +59,7 @@ class CGItem_C : public CGObject_C, public CGItem {
         /* 0038 */ uint32_t m_purchasePlayedTime; // Played-time baseline; readers add the refund period.
     };
 
-    static char* BuildItemName(char* buffer, uint32_t size, int32_t itemId, int32_t randomPropertiesId);
+    static char* BuildItemName(char* buffer, uint32_t size, int32_t itemID, int32_t randomPropertiesId);
     static void GetCooldowns(int32_t itemId, uint32_t& cooldown, uint32_t& categoryCooldown, uint32_t& category);
     static BOOL IsMetal(int32_t materialId);
     static int32_t NumBaseCharges(int32_t itemId);

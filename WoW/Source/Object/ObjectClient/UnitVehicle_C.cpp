@@ -1007,8 +1007,10 @@ void CGUnit_C::VehicleNextSeat() {
 
 // VERIFY: a64bdd42 manual
 // OFFSET: 0x0074CA90
-int32_t CGUnit_C::SwitchToVehicleSeat(CGUnit_C* vehicle, int32_t virtualSeat) {
-    CVehicle_C* root = vehicle->m_vehicle;
+int32_t CGUnit_C::SwitchToVehicleSeat(CGUnit_C* vehicleUnit, int32_t virtualSeat) {
+    STORM_ASSERT(vehicleUnit);
+
+    CVehicle_C* root = vehicleUnit->m_vehicle;
     const CVehicle_C* target;
     uint8_t seat;
 
