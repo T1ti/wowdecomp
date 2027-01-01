@@ -3,6 +3,7 @@
 #ifdef WOWDECOMP_DEBUG_FEATURES
 
 #include <cstdint>
+#include "Engine/Source/Base/Handle.h"
 #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
 #include "Engine/Source/Gx/GxPerf.h"
 #include "Engine/Source/Gxu/GxuFont.h"
@@ -152,6 +153,19 @@ void IPerfInitialize() {
     s_stringBatch = GxuFontCreateBatch(false, false);
     ScrnLayerCreate(nullptr, 2.0f, SCRN_LAYER_TRANSPARENT | SCRN_LAYER_ORTHO, nullptr, PaintFunc, &s_layer);
     s_perfFontHeight = ScrnGetStockFontHeight(STOCK_PERFFONT);
+}
+
+void IPerfDestroy() {
+    if (s_stringBatch) {
+        GxuFontDestroyBatch(s_stringBatch);
+    }
+
+    s_stringBatch = nullptr;
+
+    if (s_layer) {
+        HandleClose(reinterpret_cast<HOBJECT>(s_layer));
+        s_layer = nullptr;
+    }
 }
 
 void ScrnPerfEnable(int32_t enable) {

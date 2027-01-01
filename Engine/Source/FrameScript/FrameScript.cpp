@@ -2653,12 +2653,87 @@ static int32_t Script_debugload(lua_State* L) {
     return 0;
 }
 
+#ifdef WOWDECOMP_DEBUG_FEATURES
+// Port: writes the value at the top of the stack to the debugger, with FrameScript_PackVariable, and pops it.
+static void DebugInfoVariable(lua_State* L, const char* name) {
+    char buffer[4096] = "\0";
+    FrameScript_PackVariable(L, name, 0, buffer, sizeof(buffer));
+    OutputDebugStringA(buffer);
+    lua_pop(L, 1);
+}
+
+// Port: the same for a global, if it is set.
+static void DebugInfoGlobal(lua_State* L, const char* name) {
+    lua_pushstring(L, name);
+    lua_gettable(L, LUA_GLOBALSINDEX);
+
+    if (lua_type(L, -1) != LUA_TNIL) {
+        DebugInfoVariable(L, name);
+    } else {
+        lua_pop(L, 1);
+    }
+}
+#endif
+
 // VERIFY: 2907b51f auto
 // OFFSET: 0x008E5250
 static int32_t Script_debuginfo(lua_State* L) {
 #ifdef WOWDECOMP_DEBUG_FEATURES
-    // TODO: debug-only, compiled out of the 3.3.5 release build (body folds into the shared return-0 stub).
-    // No 0.5.3 Script_debuginfo; 0.5.3 FrameScript_Initialize does reference a "debuginfo" string and sub_6E6440 emits "// DEBUGINFO - %s:%d" (possibly related).
+    // Debug feature: compiled out of the 3.3.5 release build (body folds into the shared return-0 stub). FrameXML's
+    // _ERRORMESSAGE calls it first.
+    // 0.5.3: the function FrameScript_Initialize registers as "debuginfo" (0x006E6440): writes the caller, the
+    // globals this, event and arg1.., its locals and the arguments to the debugger. The values are written by
+    // FrameScript_PackVariable, so their layout differs from 0.5.3's.
+    OutputDebugStringA("// ==========================================================\n");
+
+    char text[512];
+    lua_Debug ar;
+
+    if (lua_getstack(L, 1, &ar)) {
+        lua_getinfo(L, "Sl", &ar);
+        SStrPrintf(text, sizeof(text), "// DEBUGINFO - %s:%d\n", ar.source, ar.currentline);
+        OutputDebugStringA(text);
+    }
+
+    int32_t top = lua_gettop(L);
+
+    // Port: reading an add-on's globals must not taint the error handler that calls this.
+    const char* savedTaint = lua_tainted;
+
+    DebugInfoGlobal(L, "this");
+    DebugInfoGlobal(L, "event");
+
+    // arg1, arg2, ... up to the first unset one (at most 9: 0.5.3 numbered them with one digit).
+    for (int32_t i = 1; i <= 9; i++) {
+        char name[8];
+        SStrPrintf(name, sizeof(name), "arg%d", i);
+        lua_pushstring(L, name);
+        lua_gettable(L, LUA_GLOBALSINDEX);
+        bool unset = lua_type(L, -1) == LUA_TNIL;
+        lua_pop(L, 1);
+
+        if (unset) {
+            break;
+        }
+
+        DebugInfoGlobal(L, name);
+    }
+
+    if (lua_getstack(L, 1, &ar)) {
+        const char* name;
+
+        for (int32_t i = 1; (name = lua_getlocal(L, &ar, i)) != nullptr; i++) {
+            DebugInfoVariable(L, name);
+        }
+    }
+
+    for (int32_t i = 1; i <= top; i++) {
+        SStrPrintf(text, sizeof(text), "debuginfo[%d]", i);
+        lua_pushvalue(L, i);
+        DebugInfoVariable(L, text);
+    }
+
+    lua_tainted = savedTaint;
 #endif
     return 0;
 }

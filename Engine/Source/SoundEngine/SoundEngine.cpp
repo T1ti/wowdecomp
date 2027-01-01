@@ -3987,3 +3987,17 @@ void SESoundUserData::Release() {
 // INLINED
 SECaptureCallbacks::~SECaptureCallbacks() {
 }
+
+#ifdef WOWDECOMP_DEBUG_FEATURES
+// Debug feature: for the performance display.
+// 0.5.3 reference: SndGetCPUPerformance (0x007B6C20), FSOUND_GetCPUUsage; the port asks FMOD Ex for its total.
+uint32_t SndGetCPUPerformance() {
+    float total = 0.0f;
+
+    if (!s_pGameSystem || s_pGameSystem->getCPUUsage(nullptr, nullptr, nullptr, &total) != FMOD_OK) {
+        return 0;
+    }
+
+    return static_cast<uint32_t>(total);
+}
+#endif

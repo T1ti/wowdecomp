@@ -152,6 +152,17 @@ CMipBitsCache::~CMipBitsCache() {
 void GxTexNullUserFunc(EGxTexCommand command, uint32_t width, uint32_t height, uint32_t face, uint32_t level, void* userArg, uint32_t& texelStrideInBytes, const void*& texels) {
 }
 
+#if defined(WOWDECOMP_ASSERTIONS)
+// The user function 12213 gives a texture that goes into the cache. The release's is the empty GxTexNullUserFunc, which
+// FFX's render targets use too. (name inferred from the report)
+static void UpdateTextureDefault(EGxTexCommand command, uint32_t width, uint32_t height, uint32_t face, uint32_t level, void* userArg, uint32_t& texelStrideInBytes, const void*& texels) {
+    if (command != GxTex_Recreate) {
+        SErrPrepareAppFatal(__FILE__, __LINE__);
+        SErrDisplayAppFatal("UpdateTextureDefault() should never be called!");
+    }
+}
+#endif
+
 // VERIFY: 9d282c43 auto
 // OFFSET: 0x004B50C0
 EGxTexFormat TexturePixelFormatToGxTexFormat(PIXEL_FORMAT format) {
@@ -1501,7 +1512,11 @@ void TextureFreeGxTex(CGxTex* gxTex, const char* name) {
         gxTexCache->size = TextureCalcGxTexSize(parms.format, parms.width, parms.height, static_cast<EGxTexFilter>(parms.flags.m_filter));
         s_gxTexCache[x][y].LinkToTail(gxTexCache);
         s_gxTexCacheSize += gxTexCache->size;
+#if defined(WOWDECOMP_ASSERTIONS)
+        GxTexSetUserData(gxTexCache->gxTex, UpdateTextureDefault, nullptr);
+#else
         GxTexSetUserData(gxTexCache->gxTex, GxTexNullUserFunc, nullptr);
+#endif
     } else {
         TextureCalcGxTexSize(parms.format, parms.width, parms.height, static_cast<EGxTexFilter>(parms.flags.m_filter));
         GxTexDestroy(gxTex);
@@ -2692,5 +2707,116 @@ bool TextureReloadFile(const char* path) {
     }
 
     return rebuild;
+}
+#endif
+
+#ifdef WOWDECOMP_DEBUG_FEATURES
+// The names the texture logs print, indexed by EGxTexFormat and EGxTexFilter.
+static const char* s_gxTexFormatNames[GxTexFormats_Last] = {
+    "GxTex_Unknown", "GxTex_Abgr8888", "GxTex_Argb8888", "GxTex_Argb4444", "GxTex_Argb1555", "GxTex_Rgb565", "GxTex_Dxt1",
+    "GxTex_Dxt3", "GxTex_Dxt5", "GxTex_Uv88", "GxTex_Gr1616F", "GxTex_R32F", "GxTex_D24X8",
+};
+
+static const char* s_gxTexFilterNames[GxTexFilters_Last] = {
+    "GxTex_Nearest", "GxTex_Linear", "GxTex_NearestMipNearest", "GxTex_LinearMipNearest", "GxTex_LinearMipLinear",
+    "GxTex_Anisotropic",
+};
+
+// 0.9.1 s_textureLogString: the parts of a file name its size is added up under.
+static const char* s_textureLogString[] = { "character", "creature", "dungeon", "interface", "world", "tileset", "item" };
+
+static const float BYTES_TO_MBYTES = 1.0f / (1024.0f * 1024.0f);
+
+static const char* TextureLogFormatName(EGxTexFormat format) {
+    return static_cast<uint32_t>(format) < GxTexFormats_Last ? s_gxTexFormatNames[format] : s_gxTexFormatNames[GxTex_Unknown];
+}
+
+static const char* TextureLogFilterName(uint32_t filter) {
+    return filter < GxTexFilters_Last ? s_gxTexFilterNames[filter] : "";
+}
+
+static int TextureLogSortCallback(const void* elem1, const void* elem2) {
+    CTexture* texture1 = *static_cast<CTexture* const*>(elem1);
+    CTexture* texture2 = *static_cast<CTexture* const*>(elem2);
+
+    return SStrCmpI(texture1->filename, texture2->filename, STORM_MAX_STR);
+}
+
+// Debug feature: the textures the GxTex cache holds for reuse.
+// 0.9.1 reference: TextureLogGxCache (0x0042C1B4); 0.5.3 TextureLogGxCache (0x004728E0) printed no total. The 3.3.5
+// cache is s_gxTexCache, by width and height, and each entry carries its size.
+void TextureLogGxCache(HSLOG log) {
+    STORM_ASSERT(log);
+
+    SLogWrite(log, "##############################################################");
+    uint32_t total = 0;
+
+    for (int32_t x = 0; x < 6; x++) {
+        for (int32_t y = 0; y < 6; y++) {
+            for (CGxTexCache* entry = s_gxTexCache[x][y].Head(); entry; entry = s_gxTexCache[x][y].Next(entry)) {
+                CGxTexParms parms;
+                GxTexParameters(entry->gxTex, parms);
+                SLogWrite(log, "Format: %s Size: %dx%d Filter: %s", TextureLogFormatName(parms.format), parms.width, parms.height, TextureLogFilterName(parms.flags.m_filter));
+                total += entry->size;
+            }
+        }
+    }
+
+    SLogWrite(log, "##############################################################");
+    SLogWrite(log, "Total unused texture in Mbytes:\t\t%.2f", total * BYTES_TO_MBYTES);
+    SLogWrite(log, "##############################################################");
+}
+
+// Debug feature: every texture loaded from a file, by name, then the sizes by kind, then the GxTex cache.
+// 0.9.1 reference: TextureLogTextures (0x0042B6FC); 0.5.3 TextureLogTextures (0x004729B0). The sizes are those
+// TextureCalcGxTexSize gives (with the base mip level, which the old clients did not have).
+void TextureLogTextures(HSLOG log) {
+    STORM_ASSERT(log);
+
+    TSGrowableArray<CTexture*> textures;
+
+    for (CTexture* texture = s_textureList.Head(); !s_textureList.IsEnd(texture); texture = s_textureList.RawNext(texture)) {
+        if (texture->filename[0]) {
+            *textures.New() = texture;
+        }
+    }
+
+    qsort(textures.Ptr(), textures.Count(), sizeof(CTexture*), TextureLogSortCallback);
+
+    uint32_t total = 0;
+    uint32_t typeTotal[sizeof(s_textureLogString) / sizeof(s_textureLogString[0])] = {};
+    SLogWrite(log, "##############################################################");
+
+    for (uint32_t i = 0; i < textures.Count(); i++) {
+        CTexture* texture = textures[i];
+        const CGxTexFlags& flags = texture->gxTexFlags;
+        bool known = static_cast<uint32_t>(texture->gxTexFormat) < GxTexFormats_Last;
+        uint32_t bitDepth = known ? s_texFormatBitDepth[texture->gxTexFormat] : 0;
+
+        SLogWrite(log, "%s : %s : %dx%dx%dbit : (%s %u %u %u %u %u %u)", texture->filename, TextureLogFormatName(texture->gxTexFormat), texture->gxWidth, texture->gxHeight, bitDepth,
+            TextureLogFilterName(flags.m_filter), flags.m_wrapU, flags.m_wrapV, flags.m_forceMipTracking, flags.m_generateMipMaps, flags.m_renderTarget, flags.m_maxAnisotropy);
+
+        uint32_t size = known ? TextureCalcGxTexSize(texture->gxTexFormat, texture->gxWidth, texture->gxHeight, static_cast<EGxTexFilter>(flags.m_filter)) : 0;
+
+        for (uint32_t type = 0; type < sizeof(s_textureLogString) / sizeof(s_textureLogString[0]); type++) {
+            if (SStrStrI(texture->filename, s_textureLogString[type])) {
+                typeTotal[type] += size;
+                break;
+            }
+        }
+
+        total += size;
+    }
+
+    SLogWrite(log, "##############################################################");
+
+    for (uint32_t type = 0; type < sizeof(s_textureLogString) / sizeof(s_textureLogString[0]); type++) {
+        SLogWrite(log, "%s Texture in Mbytes:\t\t%.2f", s_textureLogString[type], typeTotal[type] * BYTES_TO_MBYTES);
+    }
+
+    SLogWrite(log, "##############################################################");
+    SLogWrite(log, "Total Texture in Mbytes:\t\t%.2f", total * BYTES_TO_MBYTES);
+    SLogWrite(log, "##############################################################");
+    TextureLogGxCache(log);
 }
 #endif

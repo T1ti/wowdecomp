@@ -211,4 +211,12 @@ int32_t TextureUpdate(const void* data, void* param);
 void UpdateBlpTextureAsync(EGxTexCommand command, uint32_t width, uint32_t h, uint32_t d, uint32_t mipLevel, void* userArg, uint32_t& texelStrideInBytes, const void*& texels);
 void UpdateTgaTexture(EGxTexCommand command, uint32_t width, uint32_t height, uint32_t face, uint32_t level, void* userArg, uint32_t& texelStrideInBytes, const void*& texels);
 
+#ifdef WOWDECOMP_DEBUG_FEATURES
+#include "Engine/Source/Storm/H/storm.h"
+
+// Debug features: the texture lists of the enumTextures and enumTextureGxCache console commands.
+void TextureLogGxCache(HSLOG log);
+void TextureLogTextures(HSLOG log);
+#endif
+
 #endif

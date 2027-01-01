@@ -11,6 +11,10 @@ static int32_t s_initParam;
 // OFFSET: 0x004A8D10
 void ScrnDestroy() {
     ILayerDestroy();
+#ifdef WOWDECOMP_DEBUG_FEATURES
+    // Debug feature: the performance display (Perf.h), in 0.5.3's order.
+    IPerfDestroy();
+#endif
     IStockDestroy();
 }
 

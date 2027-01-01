@@ -24,6 +24,8 @@
 
 // 0.5.3 IPerfInitialize (0x0046C940), from ScrnInitialize: the layer and its string batch.
 void IPerfInitialize();
+// 0.5.3 IPerfDestroy (0x0046C930), from ScrnDestroy.
+void IPerfDestroy();
 // 0.5.3 0x0046DD90 / 0x0046DDA0.
 void ScrnPerfEnable(int32_t enable);
 int32_t ScrnPerfIsEnabled();

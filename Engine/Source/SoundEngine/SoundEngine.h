@@ -360,4 +360,9 @@ class SE2 {
     static void UnregisterHeartBeat();
 };
 
+#ifdef WOWDECOMP_DEBUG_FEATURES
+// 0.5.3 reference: SndGetCPUPerformance (0x007B6C20): the sound library's share of the CPU, in percent.
+uint32_t SndGetCPUPerformance();
+#endif
+
 #endif
