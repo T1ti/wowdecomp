@@ -355,7 +355,7 @@ void CSimpleScrollFrame::RenderScrollChild(void* param) {
 
 // VERIFY: be2d653f manual
 // OFFSET: 0x0096B920
-void CSimpleScrollFrame::LoadXML(XMLNode* node, CStatus* status) {
+void CSimpleScrollFrame::LoadXML(const XMLNode* node, CStatus* status) {
     CSimpleFrame::LoadXML(node, status);
 
     XMLNode* scrollChild = node->GetChildByName("ScrollChild");

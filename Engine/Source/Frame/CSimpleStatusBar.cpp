@@ -340,7 +340,7 @@ void CSimpleStatusBar::SetRotatesTexture(int32_t rotates) {
 
 // VERIFY: f9c4a1fd manual
 // OFFSET: 0x00961E30
-void CSimpleStatusBar::LoadXML(XMLNode* node, CStatus* status) {
+void CSimpleStatusBar::LoadXML(const XMLNode* node, CStatus* status) {
     CSimpleFrame::LoadXML(node, status);
 
     uint32_t drawLayer = 2;

@@ -2528,7 +2528,7 @@ static bool ErrorDisplayMinLevelCallback(CVar* var, const char* oldValue, const 
         return false;
     }
 
-    SysMsgSetMinDisplayLevel(level);
+    SysMsgSetMinDisplayLevel(static_cast<SYSMSG_TYPE>(level));
     DisplayErrorLevelStatus();
 
     return true;
@@ -2544,7 +2544,7 @@ static bool ErrorDisplayMaxLevelCallback(CVar* var, const char* oldValue, const 
         return false;
     }
 
-    SysMsgSetMaxDisplayLevel(level);
+    SysMsgSetMaxDisplayLevel(static_cast<SYSMSG_TYPE>(level));
     DisplayErrorLevelStatus();
 
     return true;

@@ -11,6 +11,8 @@
 #include "WoW/Source/WowServices/Types.h"
 #include "WoW/Source/WowSvcs/WowSvcsClient/Types.h"
 
+enum WOW_LOCALE : int32_t;
+
 struct CVar;
 class Login;
 
@@ -60,7 +62,7 @@ class ClientConnection : public RealmConnection {
     void HandleLogoutAbortAck() override;
 
     ClientConnection(RealmResponse* realmResponse);
-    void AccountLogin(const char* name, const char* password, int32_t region, int32_t locale);
+    void AccountLogin(const char* name, const char* password, int32_t region, WOW_LOCALE locale);
     void Cancel(int32_t errorCode);
     void Cleanup();
     void Complete(int32_t result, int32_t errorCode);

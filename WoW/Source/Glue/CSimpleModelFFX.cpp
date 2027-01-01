@@ -33,7 +33,7 @@ void CSimpleModelFFX::SetModel(CM2Model* model) {
 
 // VERIFY: 2698486b auto
 // OFFSET: 0x004E5F00
-void CSimpleModelFFX::LoadXML(XMLNode* node, CStatus* status) {
+void CSimpleModelFFX::LoadXML(const XMLNode* node, CStatus* status) {
     this->CSimpleModel::LoadXML(node, status);
 
     const char* glow = node->GetAttributeByName("glow");

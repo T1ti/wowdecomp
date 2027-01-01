@@ -6,6 +6,8 @@
 #include "Engine/Source/Storm/H/stpl.h"
 #include "Engine/Source/pcre/pcreposix.h"
 
+enum WOW_LOCALE : int32_t;
+
 extern TSFixedArray<regex_t> g_chatSpamTokens;
 extern TSFixedArray<regex_t> g_profanityTokens[9];
 extern TSFixedArray<regex_t> g_chatProfanityTokens[9];
@@ -19,7 +21,7 @@ bool IsAlphaLatin1(uint16_t c);
 bool IsAlphaRussian(uint16_t c);
 VALIDATE_NAME_RESULT ValidateCharacterNameConst(uint32_t language, const char* name, bool profanity, bool chatProfanity, bool reserved, bool english, int32_t extraLength);
 VALIDATE_NAME_RESULT ValidateName(uint32_t language, const uint16_t* allowed, const char* name, uint32_t* length, CHARSET* charset, bool profanity, bool chatProfanity, bool reserved, bool relaxed, bool english, int32_t charsetMask);
-VALIDATE_NAME_RESULT ValidateGuildName(uint32_t language, const char* name);
+VALIDATE_NAME_RESULT ValidateGuildName(WOW_LOCALE language, const char* name);
 VALIDATE_NAME_RESULT ValidateGuildBankTabName(uint32_t language, const char* name);
 VALIDATE_NAME_RESULT ValidatePetName(uint32_t language, const char* name, bool profanity, bool chatProfanity, bool reserved, bool english, uint32_t extraLength);
 bool IsRussian(uint16_t c);

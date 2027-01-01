@@ -61,7 +61,7 @@ class CSimpleHTML : public CSimpleHyperlinkedFrame, public CSimpleFontedFrame {
     virtual bool IsA(const char* typeName);
     virtual const char* GetObjectTypeName();
     virtual void OnLayerUpdate(float elapsedSec);
-    virtual void LoadXML(XMLNode* node, CStatus* status);
+    virtual void LoadXML(const XMLNode* node, CStatus* status);
     virtual void OnFrameSizeChanged(const CRect& rect);
     virtual void FontUpdated(CSimpleFontedFrameFont* font, int32_t flags);
 
@@ -73,9 +73,9 @@ class CSimpleHTML : public CSimpleHyperlinkedFrame, public CSimpleFontedFrame {
     protected:
     void AddText(const char* text, HTML_TEXT_TYPE type, uint32_t justify);
     void ClearContent();
-    void ParseBODY(XMLNode* node, CStatus* status);
-    void ParseIMG(XMLNode* node, CStatus* status);
-    void ParseP(XMLNode* node, HTML_TEXT_TYPE type, CStatus* status);
+    void ParseBODY(const XMLNode* node, CStatus* status);
+    void ParseIMG(const XMLNode* node, CStatus* status);
+    void ParseP(const XMLNode* node, HTML_TEXT_TYPE type, CStatus* status);
 };
 
 #endif

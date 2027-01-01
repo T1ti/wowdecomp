@@ -376,7 +376,7 @@ int32_t CGMinimapFrame::GetScriptMetaTable() {
 
 // VERIFY: b0c85a44 auto
 // OFFSET: 0x0057BEA0
-void CGMinimapFrame::PostLoadXML(XMLNode* node, CStatus* status) {
+void CGMinimapFrame::PostLoadXML(const XMLNode* node, CStatus* status) {
     CSimpleFrame::PostLoadXML(node, status);
 
     const char* playerTexture = node->GetAttributeByName("minimapPlayerTexture");

@@ -200,7 +200,7 @@ class CGxDeviceOpenGl : public CGxDevice {
     void IDevRemoveGlContext();
     void IDevSetFocus(int32_t focus, const CGxFormat& format);
     void IShaderForceRecreation();
-    void ISetTexGen(uint32_t tmu, int32_t texGen);
+    void ISetTexGen(uint32_t tmu, EGxTexGen texGen);
     void ISetTexture(uint32_t tmu, CGxTex* tex);
     void IStateSetContextDefaults();
     int32_t SetFormatMode(CGxFormat& format);

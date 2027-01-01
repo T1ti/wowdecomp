@@ -218,7 +218,7 @@ class CGMinimapFrame : public CSimpleFrame {
     bool IsA(int32_t type) override;
     bool IsA(const char* typeName) override;
     const char* GetObjectTypeName() override;
-    void PostLoadXML(XMLNode* node, CStatus* status) override;
+    void PostLoadXML(const XMLNode* node, CStatus* status) override;
     void OnLayerUpdate(float elapsedSec) override;
     int32_t OnLayerTrackUpdate(const CMouseEvent& evt) override;
     void OnFrameRender(CRenderBatch* batch, uint32_t layer) override;
@@ -258,7 +258,7 @@ AreaPOIRec* MinimapGetGossipPoi();
 void UpdatePointsOfInterest();
 void RefreshWorldStatePOIs(uint32_t state);
 void MinimapShutdown();
-void MinimapSetDynamicPOI(int32_t index, int32_t flags, float x, float y, int32_t icon, int32_t importance, const char* name);
+void MinimapSetDynamicPOI(DYNAMIC_POI index, int32_t flags, float x, float y, int32_t icon, int32_t importance, const char* name);
 void MinimapSetCorpsePOI(float x, float y);
 void MinimapSetSpiritHealerPOI(float x, float y);
 

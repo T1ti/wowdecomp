@@ -94,7 +94,7 @@ class CSimpleFontString : public CSimpleRegion, public CSimpleFontable {
     virtual void Draw(CRenderBatch* batch);
     virtual void StoreAnimPosition();
     virtual void ResetAnimPosition();
-    virtual void LoadXML(XMLNode* node, CStatus* status);
+    virtual void LoadXML(const XMLNode* node, CStatus* status);
     virtual bool SetLayoutScale(float scale, bool force);
     virtual bool SetLayoutDepth(float depth, bool force);
     virtual void SetWidth(float radius);
@@ -117,7 +117,7 @@ class CSimpleFontString : public CSimpleRegion, public CSimpleFontable {
     float GetStringHeight();
     float GetStringWidth();
     float GetTextWidth(const char* text, uint32_t textBytes);
-    void PostLoadXML(XMLNode* node, CStatus* status);
+    void PostLoadXML(const XMLNode* node, CStatus* status);
     void QueueTextures(CRenderBatch* batch);
     void RefreshEmbeddedTextures();
     void RemoveShadow();

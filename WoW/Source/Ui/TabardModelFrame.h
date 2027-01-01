@@ -24,7 +24,7 @@ class CGTabardModelFrame : public CGCharacterModelBase {
 
     void Save();
     void CycleVariation(uint32_t index, int32_t delta);
-    void InitializeTabardColors(CGPlayer_C* player);
+    void InitializeTabardColors(const CGPlayer_C* player);
 
     ~CGTabardModelFrame() override;
     int32_t GetScriptMetaTable() override;

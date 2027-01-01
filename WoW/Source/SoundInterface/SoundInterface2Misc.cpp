@@ -19,7 +19,7 @@ static float s_taxiFidgetDelay;
 
 // VERIFY: 4d8f58a6 manual
 // OFFSET: 0x004D0020
-SI2_RESULT SndInterfacePlayItemSound(ITEMSOUNDTYPE soundType, CGItem_C* itemPtr) {
+SI2_RESULT SndInterfacePlayItemSound(ITEMSOUNDTYPE soundType, const CGItem_C* itemPtr) {
     STORM_ASSERT(soundType < NUM_ITEMSOUNDS);
     STORM_ASSERT(itemPtr);
 

@@ -386,7 +386,7 @@ void CWorldScene::GetFrustumCorners(C3Vector* corners) {
 
 // VERIFY: 9d92b389 auto
 // OFFSET: 0x0078FB00
-void CWorldScene::FrustumXform(C44Matrix& mat) {
+void CWorldScene::FrustumXform(const C44Matrix& mat) {
     CWorldScene::frustumStack[CWorldScene::frustumIndex].Transform(mat);
 }
 

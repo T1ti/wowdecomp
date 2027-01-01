@@ -271,7 +271,7 @@ class CGWorldFrame : public CSimpleFrame {
     int32_t HitTestPoint(float x, float y, int32_t unknown3, HITTESTRESULT* result);
     static void __stdcall CursorTrackObject(CGGameObject_C* gameObject);
     static void __stdcall CursorTrackUnit(CGUnit_C* unit);
-    BOOL IsUnitLegalSelection(CGUnit_C* unit, uint32_t hitFilter);
+    BOOL IsUnitLegalSelection(const CGUnit_C* unit, uint32_t hitFilter);
     BOOL IsLegalSelection(CGObject_C* object, uint32_t flags);
     uint32_t GetHitTestFilterFlags(int32_t unknown1) const;
     int32_t HitTest(const C3Vector& start, const C3Vector& end, uint32_t flags, HITTESTRESULT* result);

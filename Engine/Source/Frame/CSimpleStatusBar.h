@@ -39,7 +39,7 @@ class CSimpleStatusBar : public CSimpleFrame {
     virtual void GetScriptTime(lua_State* L, double* time, uint32_t* count, int32_t recurse);
     virtual void UnregisterRegion(CSimpleRegion* region);
     virtual void OnLayerUpdate(float elapsedSec);
-    virtual void LoadXML(XMLNode* node, CStatus* status);
+    virtual void LoadXML(const XMLNode* node, CStatus* status);
     virtual void SetValue(float value);
     virtual void SetStatusBarColor(const CImVector& color);
     virtual float GetAnimValue() const;

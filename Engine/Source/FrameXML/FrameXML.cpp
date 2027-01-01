@@ -288,7 +288,7 @@ void CFrameXMLStatus::Add(STATUS_TYPE severity, const char* format, ...) {
 
 // VERIFY: e9a4b97a manual
 // OFFSET: 0x00812FA0
-CSimpleFrame* FrameXML_CreateFrame(XMLNode* node, CSimpleFrame* parent, CStatus* status) {
+CSimpleFrame* FrameXML_CreateFrame(const XMLNode* node, CSimpleFrame* parent, CStatus* status) {
     if (s_debugLevel > 0) {
         const char* frameName = node->GetAttributeByName("name");
 
@@ -309,7 +309,7 @@ CSimpleFrame* FrameXML_CreateFrame(XMLNode* node, CSimpleFrame* parent, CStatus*
     const char* parentName = node->GetAttributeByName("parent");
 
     if (!parentName) {
-        XMLNode* current = node;
+        const XMLNode* current = node;
 
         do {
             const char* inherits = current->GetAttributeByName("inherits");

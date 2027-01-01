@@ -31,7 +31,7 @@ class CSimpleRotationAnim : public CSimpleAnim {
     virtual bool IsA(int32_t type);
     virtual bool IsA(const char* typeName);
     virtual const char* GetObjectTypeName();
-    virtual void LoadXML(XMLNode* node, CStatus* status);
+    virtual void LoadXML(const XMLNode* node, CStatus* status);
     virtual void Apply(float progress);
     virtual void ApplyInverse(float progress);
 

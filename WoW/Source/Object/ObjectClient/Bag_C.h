@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include "WoW/Source/Object/ObjectClient/Object_C.h"
+#include "WoW/Source/Ui/Types.h"
 
 enum BAG_SEARCH_FLAGS : uint32_t {
     BAG_SEARCH_NONE = 0,
@@ -170,6 +171,6 @@ int32_t GetItemTypeChargesCallback(const CGItem_C* item, void* param);
 int32_t FindItemIDCallback(const CGItem_C* item, void* param);
 int32_t FindItemClassCallback(const CGItem_C* item, void* param);
 int32_t GetItemLimitCategoryCallback(const CGItem_C* item, void* param);
-int32_t GetDisplayErrorByInventoryError(int32_t error);
+UIErrors GetDisplayErrorByInventoryError(int32_t error);
 
 #endif

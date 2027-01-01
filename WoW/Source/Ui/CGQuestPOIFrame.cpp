@@ -161,7 +161,7 @@ CGQuestPOIFrame::CGQuestPOIFrame(CSimpleFrame* parent) : CSimpleFrame(parent) {
 
 // VERIFY: f41da0ed auto
 // OFFSET: 0x00590090
-void CGQuestPOIFrame::LoadXML(XMLNode* node, CStatus* status) {
+void CGQuestPOIFrame::LoadXML(const XMLNode* node, CStatus* status) {
     CSimpleFrame::LoadXML(node, status);
 
     const char* fillTexture = node->GetAttributeByName("filltexture");

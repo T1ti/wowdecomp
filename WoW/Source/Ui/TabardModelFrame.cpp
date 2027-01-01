@@ -163,7 +163,7 @@ void CGTabardModelFrame::OnModelLoaded(CM2Model* model) {
 
 // VERIFY: 421a2f34 manual
 // OFFSET: 0x00599670
-void CGTabardModelFrame::InitializeTabardColors(CGPlayer_C* player) {
+void CGTabardModelFrame::InitializeTabardColors(const CGPlayer_C* player) {
     CRndSeed seed;
     WOWGUID none = WOWGUID();
     GuildStats_C* stats = g_guildInfoCache.GetRecord(player->m_player->playerGuildid, none, nullptr, nullptr, false);

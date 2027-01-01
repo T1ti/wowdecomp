@@ -53,7 +53,7 @@ class CSimpleScrollFrame : public CSimpleFrame {
     virtual void OnFrameRender(CRenderBatch* batch, uint32_t layer);
     virtual void OnFrameSizeChanged(float w, float h);
     virtual void UnparentFrame(CSimpleFrame* child);
-    virtual void LoadXML(XMLNode* node, CStatus* status);
+    virtual void LoadXML(const XMLNode* node, CStatus* status);
 
     CSimpleScrollFrame(CSimpleFrame* parent);
     void RunOnHorizontalScrollScript();

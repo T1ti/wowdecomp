@@ -49,8 +49,8 @@ class XMLNode {
     XMLNode(XMLNode* parent, const char* string);
     ~XMLNode();
     void Detach();
-    const char* GetAttributeByName(const char* name);
-    XMLNode* GetChildByName(const char* name);
+    const char* GetAttributeByName(const char* name) const;
+    XMLNode* GetChildByName(const char* name) const;
     void Init(XMLNode* parent, const char* name);
     void Recycle();
     void SetAttribute(const char* name, const char* value);

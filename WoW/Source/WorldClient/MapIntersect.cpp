@@ -153,7 +153,7 @@ void CMap::VectorIntersectSY(CiRect& rect) {
 
 // VERIFY: 6d1fef26 manual
 // OFFSET: 0x007A2230
-void CMap::VectorIntersectDX(C3Vector& start, C3Vector& end, CiRect& sRect) {
+void CMap::VectorIntersectDX(const C3Vector& start, const C3Vector& end, CiRect& sRect) {
     int32_t y = sRect.minY;
     float slope = (end.y - start.y) / (end.x - start.x);
     int32_t x = sRect.minX;
@@ -205,7 +205,7 @@ void CMap::VectorIntersectDX(C3Vector& start, C3Vector& end, CiRect& sRect) {
 
 // VERIFY: 6264b08b manual
 // OFFSET: 0x007A23E0
-void CMap::VectorIntersectDY(C3Vector& start, C3Vector& end, CiRect& sRect) {
+void CMap::VectorIntersectDY(const C3Vector& start, const C3Vector& end, CiRect& sRect) {
     float slope = (end.y - start.y) / (end.x - start.x);
     int32_t x = sRect.minX;
     int32_t y = sRect.minY;

@@ -14,7 +14,7 @@ class CGGameObject_C_Type_Chair : public CGGameObject_C_TypeBase {
     /* 0010 */ C3Vector m_slots[MAX_CHAIR_SLOTS];
 
     virtual bool CanUse() const;
-    virtual bool CanUseNow(GAME_ERROR_TYPE* error, float* distance, const char** errorText) const;
+    virtual bool CanUseNow(UIErrors* error, float* distance, const char** errorText) const;
     virtual void PostInitWithStats();
     virtual uint32_t GetNumSlots() const;
 

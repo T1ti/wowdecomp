@@ -377,7 +377,7 @@ void CSimpleSlider::SetMinMaxValues(float min, float max) {
 
 // VERIFY: 13a5443a manual
 // OFFSET: 0x0096C500
-void CSimpleSlider::LoadXML(XMLNode* node, CStatus* status) {
+void CSimpleSlider::LoadXML(const XMLNode* node, CStatus* status) {
     CSimpleFrame::LoadXML(node, status);
 
     uint32_t drawLayer = 3;

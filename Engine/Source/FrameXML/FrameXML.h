@@ -45,7 +45,7 @@ CSimpleFrame* Create_SimpleSlider(CSimpleFrame* parent);
 CSimpleFrame* Create_SimpleStatusBar(CSimpleFrame* parent);
 XMLNode* FrameXML_AcquireHashNode(const char* name, const char*& taint, bool& locked);
 void FrameXML_ClearFactories();
-CSimpleFrame* FrameXML_CreateFrame(XMLNode* node, CSimpleFrame* parent, CStatus* status);
+CSimpleFrame* FrameXML_CreateFrame(const XMLNode* node, CSimpleFrame* parent, CStatus* status);
 int32_t FrameXML_CreateFrames(const char* tocFile, const char* wrapper, MD5_CTX* md5, CStatus* status);
 void FrameXML_FreeHashNodes();
 int32_t FrameXML_GetDebugLevel();

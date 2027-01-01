@@ -34,7 +34,7 @@ class CSimpleControlPoint : public CScriptObject {
     virtual CScriptObject* GetScriptObjectParent();
     virtual bool IsA(const char* typeName);
     virtual const char* GetObjectTypeName();
-    virtual void LoadXML(XMLNode* node, CStatus* status);
+    virtual void LoadXML(const XMLNode* node, CStatus* status);
 
     CSimpleControlPoint(CSimplePathAnim* parent);
     bool ChangeParent(CSimplePathAnim* parent);

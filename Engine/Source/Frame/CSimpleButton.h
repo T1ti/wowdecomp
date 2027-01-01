@@ -142,7 +142,7 @@ class CSimpleButton : public CSimpleFrame {
     virtual int32_t OnLayerMouseUp(const CMouseEvent& evt, const char* btn);
     virtual void OnDragStart(const CMouseEvent& evt);
     virtual void LockHighlight(int32_t lock);
-    virtual void LoadXML(XMLNode* node, CStatus* status);
+    virtual void LoadXML(const XMLNode* node, CStatus* status);
     virtual void Enable(BOOL enabled);
     virtual void OnClick(const char* btn, int32_t down);
     virtual void OnDoubleClick(const char* btn);

@@ -64,7 +64,7 @@ static int32_t AddCompletedTutorial(uint32_t tutorial) {
 
 // VERIFY: 6889e9a0 manual
 // OFFSET: 0x00530450
-void CGTutorial::FlagTutorial(uint32_t tutorial) {
+void CGTutorial::FlagTutorial(TUTORIAL tutorial) {
     if (CGTutorial::m_tutorialFlags.IsSet(tutorial)) {
         return;
     }
@@ -75,7 +75,7 @@ void CGTutorial::FlagTutorial(uint32_t tutorial) {
 
     CDataStore msg;
     msg.Put(static_cast<uint32_t>(CMSG_TUTORIAL_FLAG));
-    msg.Put(tutorial);
+    msg.Put(static_cast<uint32_t>(tutorial));
     msg.Finalize();
     ClientServices::Send2(&msg);
 }
@@ -134,7 +134,7 @@ void CGTutorial::ResetTutorials() {
 
 // VERIFY: 2e754cd0 manual
 // OFFSET: 0x00530840
-void CGTutorial::TriggerTutorial(uint32_t tutorial) {
+void CGTutorial::TriggerTutorial(TUTORIAL tutorial) {
     if (!CGTutorial::m_tutorialShown.m_numBits) {
         return;
     }
@@ -235,7 +235,7 @@ static int32_t Script_FlagTutorial(lua_State* L) {
     uint32_t tutorial = static_cast<uint32_t>(lua_tonumber(L, 1)) - 1;
 
     if (tutorial <= (TUTORIAL::NUM_TUTORIALS - 1)) {
-        CGTutorial::FlagTutorial(tutorial);
+        CGTutorial::FlagTutorial(static_cast<TUTORIAL>(tutorial));
     }
 
     return 0;
@@ -252,7 +252,7 @@ static int32_t Script_TriggerTutorial(lua_State* L) {
     uint32_t tutorial = static_cast<uint32_t>(lua_tonumber(L, 1)) - 1;
 
     if (tutorial <= (TUTORIAL::NUM_TUTORIALS - 1)) {
-        CGTutorial::TriggerTutorial(tutorial);
+        CGTutorial::TriggerTutorial(static_cast<TUTORIAL>(tutorial));
     }
 
     return 0;

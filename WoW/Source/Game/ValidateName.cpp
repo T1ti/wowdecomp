@@ -473,7 +473,7 @@ VALIDATE_NAME_RESULT ValidatePetName(uint32_t language, const char* name, bool p
 
 // VERIFY: d212548d auto
 // OFFSET: 0x007E1F60
-VALIDATE_NAME_RESULT ValidateGuildName(uint32_t language, const char* name) {
+VALIDATE_NAME_RESULT ValidateGuildName(WOW_LOCALE language, const char* name) {
     uint16_t allowed[2] = { 32, 0 };
     uint32_t length;
     CHARSET charset;

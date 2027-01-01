@@ -120,7 +120,7 @@ void CBackdropGenerator::DestroyTextures() {
 
 // VERIFY: 2a96c7b0 auto
 // OFFSET: 0x004A2780
-void CBackdropGenerator::LoadXML(XMLNode* node, CStatus* status) {
+void CBackdropGenerator::LoadXML(const XMLNode* node, CStatus* status) {
     const char* bgFile = node->GetAttributeByName("bgFile");
     const char* edgeFile = node->GetAttributeByName("edgeFile");
     const char* tile = node->GetAttributeByName("tile");

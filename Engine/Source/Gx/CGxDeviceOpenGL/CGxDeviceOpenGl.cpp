@@ -3541,7 +3541,7 @@ void CGxDeviceOpenGl::IStateSetContextDefaults() {
 
 // VERIFY: 02fd48bc manual
 // OFFSET: 0x00695FD0
-void CGxDeviceOpenGl::ISetTexGen(uint32_t tmu, int32_t texGen) {
+void CGxDeviceOpenGl::ISetTexGen(uint32_t tmu, EGxTexGen texGen) {
     if (tmu >= static_cast<uint32_t>(this->m_caps.m_numTmus)) {
         return;
     }
@@ -3830,7 +3830,7 @@ void CGxDeviceOpenGl::IRsSendToHw(EGxRenderState which) {
         case GxRs_TexGen5:
         case GxRs_TexGen6:
         case GxRs_TexGen7:
-            this->ISetTexGen(which - GxRs_TexGen0, value.m_data.i[0]);
+            this->ISetTexGen(which - GxRs_TexGen0, static_cast<EGxTexGen>(value.m_data.i[0]));
             break;
 
         case GxRs_VertexShader:

@@ -199,7 +199,7 @@ void CSimpleFont::FontObjectUpdated(CSimpleFontStringAttributes& attributes) {
 
 // VERIFY: 4695fb39 manual
 // OFFSET: 0x00497070
-void CSimpleFont::LoadXML(XMLNode* node, CStatus* status) {
+void CSimpleFont::LoadXML(const XMLNode* node, CStatus* status) {
     const char* inherits = node->GetAttributeByName("inherits");
 
     if (inherits && *inherits) {

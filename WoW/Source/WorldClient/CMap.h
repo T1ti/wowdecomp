@@ -353,7 +353,7 @@ class CMap {
     static CMapObjGroup* AllocMapObjGroup();
     static CMapObjDefGroup* AllocMapObjDefGroup();
     static CMapLight* AllocLight();
-    static CMapObjDef* CreateMapObjDef(char* fileName, SMMapObjDef* mapObjectDef, C3Vector* center, bool cached);
+    static CMapObjDef* CreateMapObjDef(const char* fileName, SMMapObjDef* mapObjectDef, C3Vector* center, bool cached);
     static CMapDoodadDef* CreateDoodadDef(const char* fileName, SMDoodadDef* doodadDef, C3Vector* center);
     static CMapDoodadDef* CreateDoodadDef(const char* fileName, const C3Vector* position, float facing, BOOL waitForLoad);
     static CMapLight* CreateLight(uint8_t dynamic, uint8_t excludeFromMapObjLighting);
@@ -469,8 +469,8 @@ class CMap {
     static void LinkLightToChunks(CMapLight* light);
     static void VectorIntersectSY(CiRect& rect);
     static void VectorIntersectSX(CiRect& rect);
-    static void VectorIntersectDY(C3Vector& start, C3Vector& end, CiRect& sRect);
-    static void VectorIntersectDX(C3Vector& start, C3Vector& end, CiRect& sRect);
+    static void VectorIntersectDY(const C3Vector& start, const C3Vector& end, CiRect& sRect);
+    static void VectorIntersectDX(const C3Vector& start, const C3Vector& end, CiRect& sRect);
     static bool enablePixelShaders;
     static int32_t uniqueId;
     static int32_t freeCounts[11];

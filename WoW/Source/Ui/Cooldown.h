@@ -81,7 +81,7 @@ class CGCooldown : public CSimpleFrame {
     void OnLayerUpdate(float elapsedSec) override;
     void OnFrameRender(CRenderBatch* batch, uint32_t layer) override;
     void UpdateAlpha() override;
-    void LoadXML(XMLNode* node, CStatus* status) override;
+    void LoadXML(const XMLNode* node, CStatus* status) override;
     void OnFrameSizeChanged(const CRect& rect) override;
 
     CGCooldown(CSimpleFrame* parent);

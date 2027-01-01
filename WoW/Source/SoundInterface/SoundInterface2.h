@@ -328,6 +328,6 @@ class SI2 {
 };
 
 class CGItem_C;
-SI2_RESULT SndInterfacePlayItemSound(ITEMSOUNDTYPE type, CGItem_C* item);
+SI2_RESULT SndInterfacePlayItemSound(ITEMSOUNDTYPE type, const CGItem_C* item);
 
 #endif

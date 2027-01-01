@@ -98,8 +98,8 @@ class CSimpleAnim : public CScriptObject {
     virtual CScriptObject* GetScriptObjectParent();
     virtual bool IsA(const char* typeName);
     virtual const char* GetObjectTypeName();
-    virtual void LoadXML(XMLNode* node, CStatus* status);
-    virtual void PostLoadXML(XMLNode* node, CStatus* status);
+    virtual void LoadXML(const XMLNode* node, CStatus* status);
+    virtual void PostLoadXML(const XMLNode* node, CStatus* status);
     virtual void GetScriptTime(lua_State* L, double* time, uint32_t* calls);
     virtual void Apply(float progress);
     virtual void ApplyInverse(float progress);
@@ -114,7 +114,7 @@ class CSimpleAnim : public CScriptObject {
     CScriptRegion* GetRegionParent();
     bool GetSmoothing(float& in, float& out);
     bool IsDelaying();
-    void LoadXML_Scripts(XMLNode* node, CStatus* status);
+    void LoadXML_Scripts(const XMLNode* node, CStatus* status);
     bool OnUpdate(float elapsedSec, float& consumed);
     void Pause();
     bool Play();

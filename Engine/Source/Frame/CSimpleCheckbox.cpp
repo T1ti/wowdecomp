@@ -184,7 +184,7 @@ void CSimpleCheckbox::Enable(BOOL enabled) {
 
 // VERIFY: 89a43e3d manual
 // OFFSET: 0x009624C0
-void CSimpleCheckbox::LoadXML(XMLNode* node, CStatus* status) {
+void CSimpleCheckbox::LoadXML(const XMLNode* node, CStatus* status) {
     CSimpleButton::LoadXML(node, status);
 
     const char* checked = node->GetAttributeByName("checked");

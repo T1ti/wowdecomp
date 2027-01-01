@@ -260,7 +260,7 @@ CSimpleModel::CSimpleModel(CSimpleFrame* parent) : CSimpleFrame(parent) {
 
 // VERIFY: ac71f78a auto
 // OFFSET: 0x0095F800
-void CSimpleModel::LoadXML(XMLNode* node, CStatus* status) {
+void CSimpleModel::LoadXML(const XMLNode* node, CStatus* status) {
     this->CSimpleFrame::LoadXML(node, status);
 
     const char* file = node->GetAttributeByName("file");

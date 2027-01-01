@@ -1603,7 +1603,7 @@ void CGxDeviceD3d9Ex::ISetTexCoord(uint32_t tmu, uint32_t coord) {
 
 // VERIFY: d57c37c0 manual
 // OFFSET: 0x006A8A90
-void CGxDeviceD3d9Ex::ISetTexGen(uint32_t tmu, int32_t texGen) {
+void CGxDeviceD3d9Ex::ISetTexGen(uint32_t tmu, EGxTexGen texGen) {
     if (tmu >= static_cast<uint32_t>(this->m_caps.m_numTmus)) {
         return;
     }
@@ -1861,7 +1861,7 @@ void CGxDeviceD3d9Ex::IRsSendToHw(EGxRenderState which) {
         case GxRs_TexGen5:
         case GxRs_TexGen6:
         case GxRs_TexGen7:
-            this->ISetTexGen(which - GxRs_TexGen0, value.m_data.i[0]);
+            this->ISetTexGen(which - GxRs_TexGen0, static_cast<EGxTexGen>(value.m_data.i[0]));
             break;
 
         case GxRs_TextureCoord0:

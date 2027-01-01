@@ -132,7 +132,7 @@ class CMapObj : public CMapObjIndex, public TSHashObject<CMapObj, HASHKEY_NONE> 
     static void RenderMapObjGroupsColor(CMapObjGroup** groups, uint32_t count, C44Matrix** matrices, const C44Matrix* world, const int32_t* color);
     static uint32_t CreateWmoIgnoreFlags(uint32_t flags);
     static void PrepareUpdate();
-    static CMapObj* Create(char* fileName);
+    static CMapObj* Create(const char* fileName);
     static void PostloadCallback(void* arg);
     static void __stdcall RenderGroupCollidableFaces(CMapObjGroup* mapObjGroup);
     static void AsyncFailedCallback(CAsyncObject* object);
@@ -239,11 +239,11 @@ class CMapObj : public CMapObjIndex, public TSHashObject<CMapObj, HASHKEY_NONE> 
     const SMOFog& GetFog(uint32_t index) const; // (inferred)
     BOOL IsGroupLoading(int32_t index) const;
     void RenderGroup(int32_t groupIndex, C44Matrix& matrix, TSExplicitList<CWFrustum, offsetof(CWFrustum, link)>* frustumList);
-    bool TestBounds(CAaBox& box);
+    bool TestBounds(const CAaBox& box);
     bool TestBounds(C3Vector& v0, C3Vector& v1);
     bool VectorIntersect(C3Vector& start, C3Vector& end, uint32_t flags, uint32_t groupIgnoreFlags, float* t, uint16_t* hitFace, CMapObjDef* mapObjDef, float* normalDot, uint32_t* hitGroup);
     bool ContainsPointInBounds(C3Vector& point);
-    bool TestGroupBounds(C3Vector& v0, C3Vector& v1, uint32_t index);
+    bool TestGroupBounds(const C3Vector& v0, const C3Vector& v1, uint32_t index);
     bool TestGroupBounds(const C3Vector& point, uint32_t index);
     bool TestGroupBounds(CAaBox& box, uint32_t groupNum, BOOL requireLoaded);
     bool GroupBoundingBoxIntersectsSphere(C3Vector& pos, uint32_t groupNum, float radius);
@@ -255,7 +255,7 @@ class CMapObj : public CMapObjIndex, public TSHashObject<CMapObj, HASHKEY_NONE> 
     float CalcPortalFarthestDistance(SMOPortal* portal);
     void InvokeRenderCallback(uint32_t groupNum);
     void UnifiedRender(CMapObjGroup* group, uint32_t index);
-    void RenderPortals(CMapObjGroup* group);
+    void RenderPortals(const CMapObjGroup* group);
 #ifdef WOWDECOMP_DEBUG_FEATURES
     // Debug feature (WorldRender_Debug.cpp): holds the portal planes back until WorldDebugRenderLate.
     void DebugDeferPortals(CMapObjGroup* group);
@@ -295,7 +295,7 @@ class CMapObj : public CMapObjIndex, public TSHashObject<CMapObj, HASHKEY_NONE> 
     void UpdateMaterials();
     void RenderGroupLightmapTex(CMapObjGroup* group, uint32_t frustumCount);
     void RenderGroupColorTex(CMapObjGroup* group, uint32_t frustumCount);
-    bool Read(char* fileName);
+    bool Read(const char* fileName);
     void QueryMapObjMinimapGroup(int32_t groupNum, int32_t fromGroup, CAaBox* box, TSStackArray<MINIMAPQUADINFO>* quads, uint32_t maxQuads, int32_t inside, uint32_t flagsMask, uint32_t depth);
     void CreateMaterials();
     static TSHashTable<CMapObj, HASHKEY_NONE> mapObjHash;

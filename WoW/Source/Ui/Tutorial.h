@@ -84,8 +84,8 @@ class CGTutorial {
     static TSBitField<TSFixedArray<uint32_t> > m_tutorialShown;
     static TSBitField<TSFixedArray<uint32_t> > m_tutorialFlags;
 
-    static void FlagTutorial(uint32_t tutorial);
-    static void TriggerTutorial(uint32_t tutorial);
+    static void FlagTutorial(TUTORIAL tutorial);
+    static void TriggerTutorial(TUTORIAL tutorial);
     static int32_t GetNextCompletedTutorial(int32_t tutorial);
     static int32_t GetPrevCompletedTutorial(int32_t tutorial);
     static void ClearTutorials();

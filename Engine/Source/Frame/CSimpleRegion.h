@@ -51,7 +51,7 @@ class CSimpleRegion : public CScriptRegion {
     void HideThis();
     void NotifyDelayedLoad();
     void OnRegionChanged();
-    void PreLoadXML(XMLNode* node, CStatus* status);
+    void PreLoadXML(const XMLNode* node, CStatus* status);
     void SetFrame(CSimpleFrame* frame, uint32_t drawlayer, BOOL show);
     void SetVertexAlpha(uint8_t alpha);
     void SetVertexColor(const CImVector& color);

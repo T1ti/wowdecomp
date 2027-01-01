@@ -199,7 +199,7 @@ class CGUnit_C : public CGObject_C, public CGUnit {
     int32_t InitializeExtendedDisplay(CGPlayer_C* player, BOOL hasDisplayInfo);
     void ApplyComponentItemsFromEffects();
     void AddHandItem(int32_t hand);
-    void ClearWeaponTrail(int32_t hand);
+    void ClearWeaponTrail(VIRTUAL_MONSTER_SLOT hand);
     BOOL IsPlayingUnarmedAnim();
     float GetMeleeChanceToCrit() const;
     float GetHealthRegenRateFromSpirit() const;
@@ -1043,7 +1043,7 @@ class CGUnit_C : public CGObject_C, public CGUnit {
     void ClearAttackRound();
     void SetUICastingSpell(int32_t spellId, const WOWGUID& target, int32_t castTime);
     void SetUIChannelSpell(int32_t spellId, int32_t duration);
-    bool SetTrackingTarget(const WOWGUID& target, int32_t type);
+    bool SetTrackingTarget(const WOWGUID& target, TRACKTYPE type);
     void ClearCastingSpell(int32_t spellId, bool clearChannel, bool fullClear);
     void AttachPrecastMissileModel(const SpellVisualRec* visual, uint8_t castCount);
     void SpellInterrupted(uint8_t castCount, int32_t spellId);

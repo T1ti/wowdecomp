@@ -289,7 +289,7 @@ void CGTradeInfo::UnlockTradeItems() {
 
 // VERIFY: 001d35c0 auto
 // OFFSET: 0x00586520
-int32_t CGTradeInfo::GetGameError(int32_t error, int32_t target) {
+UIErrors CGTradeInfo::GetGameError(int32_t error, int32_t target) {
     switch (error) {
         case BAG_FULL:
             return target ? ERR_TRADE_BAG_FULL : ERR_TRADE_TARGET_BAG_FULL;
@@ -628,11 +628,11 @@ void CGTradeInfo::HandleTradeMessage(TRADE_STATUS status, int32_t bagResult, int
                     ItemLimitCategoryRec* category = g_itemLimitCategoryDB.GetRecord(stats->m_itemLimitCategory);
 
                     if (category) {
-                        CGGameUI::DisplayError(static_cast<UIErrors>(CGTradeInfo::GetGameError(BAG_ITEM_MAX_LIMIT_CATEGORY_COUNT_EXCEEDED_IS, target)), category->m_quantity, category->m_name);
+                        CGGameUI::DisplayError(CGTradeInfo::GetGameError(BAG_ITEM_MAX_LIMIT_CATEGORY_COUNT_EXCEEDED_IS, target), category->m_quantity, category->m_name);
                     }
                 }
             } else {
-                CGGameUI::DisplayError(static_cast<UIErrors>(CGTradeInfo::GetGameError(bagResult, target)));
+                CGGameUI::DisplayError(CGTradeInfo::GetGameError(bagResult, target));
             }
 
             CGTradeInfo::SetTradePartner(WOWGUID(), 0);

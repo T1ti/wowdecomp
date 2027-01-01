@@ -1362,7 +1362,7 @@ void CMapObj::RenderGroupColorTex(CMapObjGroup* group, uint32_t frustumCount) {
 
 // VERIFY: a666e7f7 manual
 // OFFSET: 0x007A9ED0
-void CMapObj::RenderPortals(CMapObjGroup* group) {
+void CMapObj::RenderPortals(const CMapObjGroup* group) {
     if (!group->portalCount) {
         return;
     }

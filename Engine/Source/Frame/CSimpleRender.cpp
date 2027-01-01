@@ -1254,7 +1254,7 @@ void CSimpleFontString::ClearString() {
 
 // VERIFY: 45b31c86 manual
 // OFFSET: 0x004836D0
-void CSimpleFontString::PostLoadXML(XMLNode* node, CStatus* status) {
+void CSimpleFontString::PostLoadXML(const XMLNode* node, CStatus* status) {
     if (!this->m_parent || this->HasAnyFramepoints()) {
         return;
     }
@@ -1840,7 +1840,7 @@ void CSimpleFontString::SetIndented(int32_t indented) {
 
 // VERIFY: 83e312ff manual
 // OFFSET: 0x004873E0
-void CSimpleFontString::LoadXML(XMLNode* node, CStatus* status) {
+void CSimpleFontString::LoadXML(const XMLNode* node, CStatus* status) {
     const char* inherits = node->GetAttributeByName("inherits");
 
     if (inherits && *inherits) {
@@ -2272,7 +2272,7 @@ void CSimpleTexture::Destroy() {
 
 // VERIFY: 3a72f2dc manual
 // OFFSET: 0x004830E0
-void CSimpleTexture::PostLoadXML(XMLNode* node, CStatus* status) {
+void CSimpleTexture::PostLoadXML(const XMLNode* node, CStatus* status) {
     CSimpleFrame* parent = this->m_parent;
 
     if (!parent) {
@@ -2531,7 +2531,7 @@ void CSimpleEmbeddedTexture::InitEmbeddedTexture(CSimpleFontString* string, cons
 
 // VERIFY: 8453c584 manual
 // OFFSET: 0x00485F40
-void CSimpleTexture::LoadXML(XMLNode* node, CStatus* status) {
+void CSimpleTexture::LoadXML(const XMLNode* node, CStatus* status) {
     const char* inherits = node->GetAttributeByName("inherits");
 
     if (inherits && *inherits) {

@@ -101,7 +101,7 @@ void XMLNode::Init(XMLNode* parent, const char* name) {
 
 // VERIFY: 626eada9 auto
 // OFFSET: 0x008146F0
-XMLNode* XMLNode::GetChildByName(const char* name) {
+XMLNode* XMLNode::GetChildByName(const char* name) const {
     for (XMLNode* child = this->m_child; child; child = child->m_next) {
         if (!SStrCmpI(child->m_name.m_str, name, STORM_MAX_STR)) {
             return child;
@@ -113,7 +113,7 @@ XMLNode* XMLNode::GetChildByName(const char* name) {
 
 // VERIFY: 106137c0 manual
 // OFFSET: 0x00814730
-const char* XMLNode::GetAttributeByName(const char* name) {
+const char* XMLNode::GetAttributeByName(const char* name) const {
     uint32_t count = this->m_attributes.Count();
 
     for (uint32_t i = 0; i < count; i++) {

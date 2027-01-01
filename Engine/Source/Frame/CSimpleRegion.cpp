@@ -497,7 +497,7 @@ void ApplyScaleAnim(C3Vector* positions, FRAMEPOINT origin, const C2Vector& offs
 
 // VERIFY: 14ba8493 auto
 // OFFSET: 0x004814F0
-void CSimpleRegion::PreLoadXML(XMLNode* node, CStatus* status) {
+void CSimpleRegion::PreLoadXML(const XMLNode* node, CStatus* status) {
     const char* name = node->GetAttributeByName("name");
 
     if (name && *name) {

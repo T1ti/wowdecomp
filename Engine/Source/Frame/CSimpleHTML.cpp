@@ -122,7 +122,7 @@ bool CSimpleHTML::IsA(const char* typeName) {
 
 // VERIFY: ce60c879 manual
 // OFFSET: 0x0096C9E0
-void CSimpleHTML::ParseIMG(XMLNode* node, CStatus* status) {
+void CSimpleHTML::ParseIMG(const XMLNode* node, CStatus* status) {
     bool floating = false;
     uint32_t justify = TEXTBLOCK_JUSTIFY_LEFT;
     const char* align = node->GetAttributeByName("align");
@@ -276,7 +276,7 @@ void CSimpleHTML::ClearContent() {
 
 // VERIFY: 6ff12c29 manual
 // OFFSET: 0x0096D170
-void CSimpleHTML::ParseP(XMLNode* node, HTML_TEXT_TYPE type, CStatus* status) {
+void CSimpleHTML::ParseP(const XMLNode* node, HTML_TEXT_TYPE type, CStatus* status) {
     uint32_t justify = 1;
     const char* align = node->GetAttributeByName("align");
 
@@ -423,7 +423,7 @@ void CSimpleHTML::OnLayerUpdate(float elapsedSec) {
 
 // VERIFY: 0a739ef6 auto
 // OFFSET: 0x0096D740
-void CSimpleHTML::ParseBODY(XMLNode* node, CStatus* status) {
+void CSimpleHTML::ParseBODY(const XMLNode* node, CStatus* status) {
     for (XMLNode* child = node->m_child; child; child = child->m_next) {
         if (!SStrCmpI(child->m_name.m_str, "H1", STORM_MAX_STR)) {
             this->ParseP(child, HTML_TEXT_HEADER1, status);
@@ -495,7 +495,7 @@ bool CSimpleHTML::SetText(const char* text, CStatus* status) {
 
 // VERIFY: d2405739 manual
 // OFFSET: 0x0096DA40
-void CSimpleHTML::LoadXML(XMLNode* node, CStatus* status) {
+void CSimpleHTML::LoadXML(const XMLNode* node, CStatus* status) {
     CSimpleFrame::LoadXML(node, status);
 
     const char* fontName = node->GetAttributeByName("font");

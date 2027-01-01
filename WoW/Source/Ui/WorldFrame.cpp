@@ -494,7 +494,7 @@ void CGWorldFrame::ClearTrackedObjects() {
 
 // VERIFY: 8d2db281 manual
 // OFFSET: 0x004F7350
-BOOL CGWorldFrame::IsUnitLegalSelection(CGUnit_C* unit, uint32_t hitFilter) {
+BOOL CGWorldFrame::IsUnitLegalSelection(const CGUnit_C* unit, uint32_t hitFilter) {
     if (!(hitFilter & HIT_TEST_ME)) {
         if (unit->IsActivePlayer()) {
             return 0;

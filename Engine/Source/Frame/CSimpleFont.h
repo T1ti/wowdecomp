@@ -49,7 +49,7 @@ class CSimpleFont : public FrameScript_Object, public CSimpleFontStringAttribute
 
     CSimpleFont();
     CSimpleFont& operator=(const CSimpleFont& source);
-    void LoadXML(XMLNode* node, CStatus* status);
+    void LoadXML(const XMLNode* node, CStatus* status);
     void RemoveFontable(CSimpleFontable* fontable);
 };
 

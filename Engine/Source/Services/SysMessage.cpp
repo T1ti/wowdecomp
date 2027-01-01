@@ -12,13 +12,13 @@ static const SYSMSGSEVERITY s_severities[SYSMSG_NUMTYPES] = { { 0xFF, 0xFF, 0xFF
 static int32_t s_enabled = 1;
 
 // STATIC: 0x00AC322C
-static int32_t s_maxSeverity = SYSMSG_FATAL;
+static SYSMSG_TYPE s_maxSeverity = SYSMSG_FATAL;
 
 // STATIC: 0x00AC3230
 static uint32_t s_categoryFilter = 0xFFFFFFFF;
 
 // STATIC: 0x00B49C74
-static int32_t s_minSeverity;
+static SYSMSG_TYPE s_minSeverity;
 
 // VERIFY: 847a42a2 auto
 // OFFSET: 0x004B4EE0
@@ -109,7 +109,7 @@ void SysMsgEnable(BOOL enable) {
 
 // VERIFY: 134b1bf4 auto
 // OFFSET: 0x004B4E60
-void SysMsgSetMinDisplayLevel(int32_t minSeverity) {
+void SysMsgSetMinDisplayLevel(SYSMSG_TYPE minSeverity) {
     STORM_ASSERT(minSeverity < SYSMSG_NUMTYPES);
 
     s_minSeverity = minSeverity;
@@ -121,7 +121,7 @@ void SysMsgSetMinDisplayLevel(int32_t minSeverity) {
 
 // VERIFY: 64a6d646 auto
 // OFFSET: 0x004B4E80
-void SysMsgSetMaxDisplayLevel(int32_t maxSeverity) {
+void SysMsgSetMaxDisplayLevel(SYSMSG_TYPE maxSeverity) {
     STORM_ASSERT(maxSeverity < SYSMSG_NUMTYPES);
 
     s_maxSeverity = maxSeverity;
@@ -133,13 +133,13 @@ void SysMsgSetMaxDisplayLevel(int32_t maxSeverity) {
 
 // VERIFY: fa16c054 auto
 // OFFSET: 0x004B4EA0
-int32_t SysMsgGetMinDisplayLevel() {
+SYSMSG_TYPE SysMsgGetMinDisplayLevel() {
     return s_minSeverity;
 }
 
 // VERIFY: 7d5c6e01 auto
 // OFFSET: 0x004B4EB0
-int32_t SysMsgGetMaxDisplayLevel() {
+SYSMSG_TYPE SysMsgGetMaxDisplayLevel() {
     return s_maxSeverity;
 }
 

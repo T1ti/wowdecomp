@@ -209,9 +209,9 @@ class CSimpleFrame : public CScriptRegion {
     virtual void AddAnimRotation(FRAMEPOINT origin, const C2Vector& offset, float radians);
     virtual void AddAnimScale(FRAMEPOINT origin, const C2Vector& offset, const C2Vector& scale);
     virtual void AddAnimAlpha(int16_t alpha);
-    virtual void PreLoadXML(XMLNode* node, CStatus* status);
+    virtual void PreLoadXML(const XMLNode* node, CStatus* status);
     virtual void GetScriptTime(lua_State* L, double* time, uint32_t* count, int32_t recurse);
-    virtual void PostLoadXML(XMLNode* node, CStatus* status);
+    virtual void PostLoadXML(const XMLNode* node, CStatus* status);
     virtual void UnregisterRegion(CSimpleRegion* region);
     virtual bool GetBoundsRect(CRect& rect);
     virtual void StoreAnimPosition();
@@ -249,7 +249,7 @@ class CSimpleFrame : public CScriptRegion {
     virtual void ParentFrame(CSimpleFrame* child);
     virtual void UnparentFrame(CSimpleFrame* child);
     public:
-    virtual void LoadXML(XMLNode* node, CStatus* status);
+    virtual void LoadXML(const XMLNode* node, CStatus* status);
     virtual void PropagateProtectFlagToParent(uint32_t flag);
     virtual int32_t AreChildrenProtected(int32_t& deferred);
     virtual void GetClampRectInsets(float& left, float& right, float& top, float& bottom);
@@ -273,10 +273,10 @@ class CSimpleFrame : public CScriptRegion {
     void RunOnCharScript(const char* text); // (inferred)
 
     public:
-    void LoadXML_Attributes(XMLNode* node, CStatus* status);
-    void LoadXML_Layers(XMLNode* node, CStatus* status);
-    void LoadXML_Scripts(XMLNode* node, CStatus* status);
-    void LoadXMLInheritance(XMLNode* node, CStatus* status);
+    void LoadXML_Attributes(const XMLNode* node, CStatus* status);
+    void LoadXML_Layers(const XMLNode* node, CStatus* status);
+    void LoadXML_Scripts(const XMLNode* node, CStatus* status);
+    void LoadXMLInheritance(const XMLNode* node, CStatus* status);
     int32_t Lower();
     void NotifyDelayedLoad();
     void NotifyDrawLayerChanged(uint32_t drawlayer);

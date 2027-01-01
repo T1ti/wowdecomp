@@ -369,7 +369,7 @@ class CGxDeviceD3d : public CGxDevice {
     void ISceneEnd();
     void ISetCaps(const CGxFormat& format);
     void ISetPresentParms(D3DPRESENT_PARAMETERS& d3dpp, const CGxFormat& format);
-    void ISetTexGen(uint32_t tmu, int32_t texGen);
+    void ISetTexGen(uint32_t tmu, EGxTexGen texGen);
     void ISetTexture(uint32_t tmu, CGxTex* tex);
     void IStateSetD3DDefaults();
     void IStateSync();

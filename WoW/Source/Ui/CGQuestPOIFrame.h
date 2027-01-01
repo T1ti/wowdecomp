@@ -75,7 +75,7 @@ class CGQuestPOIFrame : public CSimpleFrame {
     bool IsA(const char* typeName) override;
     const char* GetObjectTypeName() override;
     void OnFrameRender(CRenderBatch* batch, uint32_t layer) override;
-    void LoadXML(XMLNode* node, CStatus* status) override;
+    void LoadXML(const XMLNode* node, CStatus* status) override;
 
     CGQuestPOIFrame(CSimpleFrame* parent);
     void Render();

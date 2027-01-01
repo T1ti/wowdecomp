@@ -79,7 +79,7 @@ class CSimpleTexture : public CSimpleRegion {
     virtual void Draw(CRenderBatch* batch);
     virtual void StoreAnimPosition();
     virtual void ResetAnimPosition();
-    virtual void LoadXML(XMLNode* node, CStatus* status);
+    virtual void LoadXML(const XMLNode* node, CStatus* status);
     virtual float GetWidth();
     virtual float GetHeight();
     virtual BOOL IsObjectLoaded();
@@ -89,7 +89,7 @@ class CSimpleTexture : public CSimpleRegion {
     CGxTex* GetGxTex();
     void GetTexCoord(C2Vector* texCoords);
     int32_t GetTexture(char* buffer, uint32_t bufferLen);
-    void PostLoadXML(XMLNode* node, CStatus* status);
+    void PostLoadXML(const XMLNode* node, CStatus* status);
     void SetBlendMode(EGxBlend mode);
     void SetPosition(const CRect& rect, C3Vector* position);
     void SetRotation(float radians, float centerX, float centerY);

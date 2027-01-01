@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <windows.h>
 #include "WoW/Source/Object/WGUID.h"
+#include "WoW/Source/Ui/Types.h"
 #include "WoW/Common/ItemTypes.h"
 
 // Native slots 0..5 transfer items; slot 6 is retained for services such as enchanting.
@@ -120,7 +121,7 @@ class CGTradeInfo {
     static void InitiateTrade(WOWGUID guid, BOOL useCursorItem);
     static void UnlockTradeItems();
     static void DenyPlayerItem(int32_t slot);
-    static int32_t GetGameError(int32_t error, int32_t target);
+    static UIErrors GetGameError(int32_t error, int32_t target);
     static void PlayerAccept();
     static void RemovePlayerItem(WOWGUID item);
     static void OnTradeUpdated(const TRADE_ITEM* items);

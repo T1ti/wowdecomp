@@ -61,7 +61,7 @@ class CSimpleSlider : public CSimpleFrame {
     virtual int32_t OnLayerTrackUpdate(const CMouseEvent& evt);
     virtual int32_t OnLayerMouseDown(const CMouseEvent& evt, const char* btn);
     virtual int32_t OnLayerMouseUp(const CMouseEvent& evt, const char* btn);
-    virtual void LoadXML(XMLNode* node, CStatus* status);
+    virtual void LoadXML(const XMLNode* node, CStatus* status);
     virtual void OnFrameSizeChanged(const CRect& rect);
 
     CSimpleSlider(CSimpleFrame* parent);

@@ -1531,7 +1531,7 @@ void CGItemStatsSummary::FillOutRandomProperties(int32_t randomPropertiesId, uin
 
 // VERIFY: 37802838 manual
 // OFFSET: 0x0061FB30
-void CGTooltip::PostLoadXML(XMLNode* node, CStatus* status) {
+void CGTooltip::PostLoadXML(const XMLNode* node, CStatus* status) {
     CSimpleFrame::PostLoadXML(node, status);
 
     for (int32_t pass = 0; pass < 2; pass++) {
@@ -1579,7 +1579,7 @@ void CGTooltip::PostLoadXML(XMLNode* node, CStatus* status) {
 
 // VERIFY: d942bcf0 manual
 // OFFSET: 0x0061E830
-void CGTooltip::GetSummonedByString(CGUnit_C* unit, char* buffer, uint32_t size) {
+void CGTooltip::GetSummonedByString(const CGUnit_C* unit, char* buffer, uint32_t size) {
     if (!unit || !buffer) {
         return;
     }

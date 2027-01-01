@@ -319,7 +319,7 @@ class CWorldScene {
     static void FrustumSet(CFrustum* frustum);
     static void FrustumPush();
     static void FrustumPop();
-    static void FrustumXform(C44Matrix& mat);
+    static void FrustumXform(const C44Matrix& mat);
     static bool InsideFrustumRect(CiRect* rect);
     static C3Vector* GetCamTarget();
     static void ApplyFogState();

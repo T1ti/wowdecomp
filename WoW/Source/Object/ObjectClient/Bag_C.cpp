@@ -195,7 +195,7 @@ static int32_t FindItemFullNameCallback(const CGItem_C* item, void* param) {
 
 // VERIFY: e5b71395 auto
 // OFFSET: 0x00753BB0
-int32_t GetDisplayErrorByInventoryError(int32_t error) {
+UIErrors GetDisplayErrorByInventoryError(int32_t error) {
     switch (error) {
         case BAG_OK:
         case BAG_AUTOEQUIP_BIND_CONFIRM:

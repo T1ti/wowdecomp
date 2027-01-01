@@ -370,7 +370,7 @@ uint32_t CMapObj::GetGroupFlags(int32_t index) {
 
 // VERIFY: 8c25cdca manual
 // OFFSET: 0x007AE7E0
-bool CMapObj::TestBounds(CAaBox& box) {
+bool CMapObj::TestBounds(const CAaBox& box) {
     return this->isGroupLoaded && this->bbox.Intersects(box);
 }
 
@@ -388,7 +388,7 @@ bool CMapObj::TestBounds(C3Vector& v0, C3Vector& v1) {
 
 // VERIFY: 735b2379 auto
 // OFFSET: 0x007AE880
-bool CMapObj::TestGroupBounds(C3Vector& v0, C3Vector& v1, uint32_t index) {
+bool CMapObj::TestGroupBounds(const C3Vector& v0, const C3Vector& v1, uint32_t index) {
     return this->IsGroupLoaded(index) && CWorldMath::VectorIntersectAABox2(this->groupInfo[index].boundingBox, v0, v1);
 }
 
@@ -746,7 +746,7 @@ CMapObj::CMapObj() {
 
 // VERIFY: 3da651a7 auto
 // OFFSET: 0x007B0CC0
-CMapObj* CMapObj::Create(char* fileName) {
+CMapObj* CMapObj::Create(const char* fileName) {
     uint32_t hashval = SStrHash(fileName, 0, 0);
     CMapObj* mapObj = CMapObj::mapObjHash.Ptr(hashval, s_mapObjHashKey);
 

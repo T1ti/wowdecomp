@@ -1890,7 +1890,7 @@ int32_t Packet_SMSG_AUCTION_COMMAND_RESULT(void* param, NETMESSAGE msgId, uint32
         }
 
         case CGAuctionHouse::COMMAND_RESULT::INVENTORY_ERROR:
-            CGGameUI::DisplayError(static_cast<UIErrors>(GetDisplayErrorByInventoryError(inventoryError)));
+            CGGameUI::DisplayError(GetDisplayErrorByInventoryError(inventoryError));
             return 1;
 
         case CGAuctionHouse::COMMAND_RESULT::NOT_ENOUGH_MONEY:

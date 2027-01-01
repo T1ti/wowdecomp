@@ -80,7 +80,7 @@ class CLayoutFrame {
     /* 0064 */ CRect m_resizeRect;
 
     virtual ~CLayoutFrame();
-    virtual void LoadXML(XMLNode* node, CStatus* status);
+    virtual void LoadXML(const XMLNode* node, CStatus* status);
     virtual CLayoutFrame* GetLayoutParent();
     virtual void PropagateProtectFlagToParent(uint32_t flag);
     virtual int32_t AreChildrenProtected(int32_t& deferred);
@@ -116,7 +116,7 @@ class CLayoutFrame {
     void GetHorizontalFramePoint(const FRAMEPOINT* points, int32_t count, float& x);
     float GetLayoutScale() const { return this->m_layoutScale; }
     // INLINED (name inferred): 12213 CLayoutFrame.h point lookup.
-    CFramePoint* GetPoint(uint32_t whichPoint) const {
+    CFramePoint* GetPoint(FRAMEPOINT whichPoint) const {
         STORM_ASSERT(whichPoint < sizeof(this->m_points) / sizeof(this->m_points[0])); // 12213: "whichPoint < ARRSIZE(m_points)"
         return this->m_points[whichPoint];
     }

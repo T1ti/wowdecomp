@@ -654,7 +654,7 @@ void RefreshWorldStatePOIs(uint32_t state) {
 
 // VERIFY: e9f5e6ef auto
 // OFFSET: 0x007F4870
-void MinimapSetDynamicPOI(int32_t index, int32_t flags, float x, float y, int32_t icon, int32_t importance, const char* name) {
+void MinimapSetDynamicPOI(DYNAMIC_POI index, int32_t flags, float x, float y, int32_t icon, int32_t importance, const char* name) {
     s_dynamicPOIs[index].m_flags = flags;
     s_dynamicPOIs[index].m_pos[0] = x;
     s_dynamicPOIs[index].m_icon[0] = icon;

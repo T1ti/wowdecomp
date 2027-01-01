@@ -436,7 +436,7 @@ void CSimpleMessageFrame::OnFrameSizeChanged(const CRect& rect) {
 
 // VERIFY: f7468239 manual
 // OFFSET: 0x00968DA0
-void CSimpleMessageFrame::LoadXML(XMLNode* node, CStatus* status) {
+void CSimpleMessageFrame::LoadXML(const XMLNode* node, CStatus* status) {
     CSimpleFrame::LoadXML(node, status);
 
     const char* fontName = node->GetAttributeByName("font");

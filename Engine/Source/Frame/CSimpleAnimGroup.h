@@ -96,9 +96,9 @@ class CSimpleAnimGroup : public CScriptObject {
     int32_t GetMaxAnimOrder();
     bool HasAnimOfType(int32_t type);
     bool IsDone();
-    void LoadXML(XMLNode* node, CStatus* status);
-    void LoadXML_Anim(XMLNode* node, CStatus* status, CSimpleAnim* anim);
-    void LoadXML_Scripts(XMLNode* node, CStatus* status);
+    void LoadXML(const XMLNode* node, CStatus* status);
+    void LoadXML_Anim(const XMLNode* node, CStatus* status, CSimpleAnim* anim);
+    void LoadXML_Scripts(const XMLNode* node, CStatus* status);
     void NotifyAnimAdded(CSimpleAnim* anim);
     void NotifyAnimRemoved(CSimpleAnim* anim);
     bool NotifyAnimStopped(CSimpleAnim* anim);
@@ -106,8 +106,8 @@ class CSimpleAnimGroup : public CScriptObject {
     bool OnUpdate(float elapsedSec);
     void Pause();
     bool Play();
-    void PostLoadXML(XMLNode* node, CStatus* status);
-    void PreLoadXML(XMLNode* node, CStatus* status);
+    void PostLoadXML(const XMLNode* node, CStatus* status);
+    void PreLoadXML(const XMLNode* node, CStatus* status);
     TSList<SIMPLEANIMNODE, TSGetLink<SIMPLEANIMNODE> >* RegisterAnimList(int32_t order);
     bool RemoveAnimListNode(TSList<SIMPLEANIMNODE, TSGetLink<SIMPLEANIMNODE> >* list, CSimpleAnim* anim);
     void SetInitialOffset(const C2Vector& offset);

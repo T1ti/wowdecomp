@@ -9,7 +9,7 @@ class CGGameObject_C_Type_Door : public CGGameObject_C_TypeAnimated {
     public:
     virtual bool CanBeSolid() const;
     virtual void UpdateAnimState(uint32_t newState);
-    virtual bool CanUseNow(GAME_ERROR_TYPE* error, float* distance) const;
+    virtual bool CanUseNow(UIErrors* error, float* distance) const;
 
     CGGameObject_C_Type_Door(CGGameObject_C* owner);
     bool CheckPropState() const;

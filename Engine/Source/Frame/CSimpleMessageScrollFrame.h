@@ -106,7 +106,7 @@ class CSimpleMessageScrollFrame : public CSimpleHyperlinkedFrame, public CSimple
     virtual void OnLayerShow();
     virtual void OnLayerUpdate(float elapsedSec);
     virtual void OnScreenSizeChanged();
-    virtual void LoadXML(XMLNode* node, CStatus* status);
+    virtual void LoadXML(const XMLNode* node, CStatus* status);
     virtual void OnFrameSizeChanged(const CRect& rect);
     virtual void FontUpdated(CSimpleFontedFrameFont* font, int32_t flags);
 

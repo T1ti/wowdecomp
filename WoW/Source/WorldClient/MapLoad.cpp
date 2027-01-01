@@ -454,7 +454,7 @@ CMapObjDef* CMap::CreateMapObjDef(const char* fileName, const C3Vector* position
 
 // VERIFY: 140b192a manual
 // OFFSET: 0x007BF460
-CMapObjDef* CMap::CreateMapObjDef(char* fileName, SMMapObjDef* mapObjectDef, C3Vector* center, bool cached) {
+CMapObjDef* CMap::CreateMapObjDef(const char* fileName, SMMapObjDef* mapObjectDef, C3Vector* center, bool cached) {
     CMapObjDef* mapObjDef;
 
     if (cached && (mapObjDef = CMap::mapObjDefHash.Ptr(mapObjectDef->uniqueId, CMap::s_mapObjDefHashKey)) != nullptr) {

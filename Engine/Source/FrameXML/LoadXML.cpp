@@ -462,7 +462,7 @@ const char* SmoothWeightsToString(float in, float out) {
 
 // VERIFY: 785739a1 auto
 // OFFSET: 0x00815600
-int32_t LoadXML_Value(XMLNode* node, float& value, CStatus* status) {
+int32_t LoadXML_Value(const XMLNode* node, float& value, CStatus* status) {
     value = 0.0f;
 
     const char* valueString = node->GetAttributeByName("val");
@@ -511,7 +511,7 @@ int32_t LoadXML_Value(XMLNode* node, float& value, CStatus* status) {
 
 // VERIFY: 4b656605 auto
 // OFFSET: 0x00815740
-int32_t LoadXML_Dimensions(XMLNode* node, float& x, float& y, CStatus* status) {
+int32_t LoadXML_Dimensions(const XMLNode* node, float& x, float& y, CStatus* status) {
     x = 0.0f;
     y = 0.0f;
 
@@ -576,7 +576,7 @@ int32_t LoadXML_Dimensions(XMLNode* node, float& x, float& y, CStatus* status) {
 
 // VERIFY: 60497307 auto
 // OFFSET: 0x00815910
-int32_t LoadXML_Insets(XMLNode* node, float& left, float& right, float& top, float& bottom, CStatus* status) {
+int32_t LoadXML_Insets(const XMLNode* node, float& left, float& right, float& top, float& bottom, CStatus* status) {
     left = 0.0f;
     right = 0.0f;
     top = 0.0f;
@@ -688,7 +688,7 @@ int32_t LoadXML_Insets(XMLNode* node, float& left, float& right, float& top, flo
 
 // VERIFY: e06fe5f5 auto
 // OFFSET: 0x00815C30
-int32_t LoadXML_Color(XMLNode* node, CImVector& color, CStatus* status) {
+int32_t LoadXML_Color(const XMLNode* node, CImVector& color, CStatus* status) {
     float r = 0.0f;
     float g = 0.0f;
     float b = 0.0f;
@@ -725,7 +725,7 @@ int32_t LoadXML_Color(XMLNode* node, CImVector& color, CStatus* status) {
 
 // VERIFY: 91664f60 auto
 // OFFSET: 0x00815DF0
-int32_t LoadXML_Gradient(XMLNode* node, ORIENTATION& orientation, CImVector& minColor, CImVector& maxColor, CStatus* status) {
+int32_t LoadXML_Gradient(const XMLNode* node, ORIENTATION& orientation, CImVector& minColor, CImVector& maxColor, CStatus* status) {
     orientation = ORIENTATION_HORIZONTAL;
 
     const char* orientationString = node->GetAttributeByName("orientation");
@@ -749,7 +749,7 @@ int32_t LoadXML_Gradient(XMLNode* node, ORIENTATION& orientation, CImVector& min
 
 // VERIFY: 4bd552ef manual
 // OFFSET: 0x00815EB0
-int32_t LoadXML_AnimOrigin(XMLNode* node, FRAMEPOINT& point, C2Vector& offset, CStatus* status) {
+int32_t LoadXML_AnimOrigin(const XMLNode* node, FRAMEPOINT& point, C2Vector& offset, CStatus* status) {
     point = FRAMEPOINT_CENTER;
     offset.x = 0.0f;
     offset.y = 0.0f;
@@ -773,7 +773,7 @@ int32_t LoadXML_AnimOrigin(XMLNode* node, FRAMEPOINT& point, C2Vector& offset, C
 
 // VERIFY: dea072e9 auto
 // OFFSET: 0x00815F40
-CSimpleTexture* LoadXML_Texture(XMLNode* node, CSimpleFrame* frame, CStatus* status) {
+CSimpleTexture* LoadXML_Texture(const XMLNode* node, CSimpleFrame* frame, CStatus* status) {
     void* data = CSimpleTexture::Allocate(sizeof(CSimpleTexture));
     CSimpleTexture* texture = data ? new (data) CSimpleTexture(frame, DRAWLAYER_ARTWORK, 1) : nullptr;
 
@@ -786,7 +786,7 @@ CSimpleTexture* LoadXML_Texture(XMLNode* node, CSimpleFrame* frame, CStatus* sta
 
 // VERIFY: 437bdf6e auto
 // OFFSET: 0x00815FA0
-CSimpleFontString* LoadXML_String(XMLNode* node, CSimpleFrame* frame, CStatus* status) {
+CSimpleFontString* LoadXML_String(const XMLNode* node, CSimpleFrame* frame, CStatus* status) {
     void* data = CSimpleFontString::Allocate(sizeof(CSimpleFontString));
     CSimpleFontString* string = data ? new (data) CSimpleFontString(frame, 2, true) : nullptr;
 
@@ -799,7 +799,7 @@ CSimpleFontString* LoadXML_String(XMLNode* node, CSimpleFrame* frame, CStatus* s
 
 // VERIFY: 8282815a manual
 // OFFSET: 0x00816000
-CSimpleAnimGroup* LoadXML_AnimGroup(XMLNode* node, CScriptRegion* region, CStatus* status) {
+CSimpleAnimGroup* LoadXML_AnimGroup(const XMLNode* node, CScriptRegion* region, CStatus* status) {
     CSimpleAnimGroup* group = new CSimpleAnimGroup(region);
 
     group->PreLoadXML(node, status);

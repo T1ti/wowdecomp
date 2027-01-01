@@ -31,8 +31,8 @@ class CSimplePathAnim : public CSimpleAnim {
     virtual bool IsA(int32_t type);
     virtual bool IsA(const char* typeName);
     virtual const char* GetObjectTypeName();
-    virtual void LoadXML(XMLNode* node, CStatus* status);
-    virtual void PostLoadXML(XMLNode* node, CStatus* status);
+    virtual void LoadXML(const XMLNode* node, CStatus* status);
+    virtual void PostLoadXML(const XMLNode* node, CStatus* status);
     virtual void Apply(float progress);
     virtual void ApplyInverse(float progress);
 
@@ -41,7 +41,7 @@ class CSimplePathAnim : public CSimpleAnim {
     int32_t FindControlPoint(int32_t order);
     CSimpleControlPoint* GetControlPoint(uint32_t index);
     int32_t GetMaxControlPointOrder();
-    void LoadXML_ControlPoint(XMLNode* node, CStatus* status);
+    void LoadXML_ControlPoint(const XMLNode* node, CStatus* status);
     void NotifyControlPointAdded(CSimpleControlPoint* point);
     void NotifyControlPointRemoved(CSimpleControlPoint* point);
     void NotifyOrderChanged(CSimpleControlPoint* point);

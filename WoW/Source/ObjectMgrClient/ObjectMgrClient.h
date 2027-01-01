@@ -7,6 +7,7 @@
 #include "Engine/Source/Storm/H/stpl.h"
 #include "WoW/Source/Object/ObjectClient/Object_C.h"
 #include "WoW/Source/Object/ObjectClient/Types.h"
+#include "WoW/Source/Net/NetClient/Types.h"
 #include "WoW/Source/Net/Types.h"
 #include "WoW/Source/Object/WGUID.h"
 
@@ -50,11 +51,11 @@ class ObjectMgr {
     /* 00B0 */ TSExplicitList<CGObject_C, offsetof(CGObject_C, m_link)> m_reenabledObjects;
     /* 00BC */ uint32_t unknown_00BC;
     /* 00C0 */ WOWGUID m_playerGuid;
-    /* 00C8 */ uint32_t m_type;
+    /* 00C8 */ PLAYER_TYPE m_type;
     /* 00CC */ uint32_t m_mapId;
     /* 00D0 */ RealmConnection* m_realmConnection;
 
-    ObjectMgr(uint32_t type);
+    ObjectMgr(PLAYER_TYPE type);
     ~ObjectMgr();
 
     private:
@@ -74,7 +75,7 @@ CGPlayer_C* ClntObjMgrGetActivePlayerObj();
 ObjectMgr* ClntObjMgrGetCurrent();
 uint32_t ClntObjMgrGetMapID();
 CMovementGlobals* ClntObjMgrGetMovementGlobals();
-uint32_t ClntObjMgrGetPlayerType();
+PLAYER_TYPE ClntObjMgrGetPlayerType();
 void ClntObjMgrHideObject(WOWGUID guid);
 void ClntObjMgrInitialize();
 void ClntObjMgrInitializeShared();

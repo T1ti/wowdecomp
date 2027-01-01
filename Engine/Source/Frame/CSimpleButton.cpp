@@ -926,7 +926,7 @@ void CSimpleButton::SetButtonState(CSimpleButtonState state, int32_t stateLocked
 
 // VERIFY: 45a8641e auto
 // OFFSET: 0x0096FED0
-void CSimpleButton::LoadXML(XMLNode* node, CStatus* status) {
+void CSimpleButton::LoadXML(const XMLNode* node, CStatus* status) {
     CSimpleFrame::LoadXML(node, status);
 
     CSimpleFontString* fontString = nullptr;

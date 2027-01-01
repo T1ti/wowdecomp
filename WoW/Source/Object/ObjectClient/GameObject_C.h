@@ -17,6 +17,7 @@
 #include "WoW/Source/Object/ObjectClient/Types.h"
 #include "WoW/Source/Object/Passenger.h"
 #include "WoW/Source/SoundInterface/SoundInterface2.h"
+#include "WoW/Source/Ui/Types.h"
 #include "WoW/Source/WorldClient/CMap.h"
 
 static const float MAX_SHOP_DISTANCE = 5.5555553f;
@@ -39,12 +40,11 @@ class DestructibleModelDataRec;
 class GameObjectStats;
 class GameObjectStats_C;
 class LockRec;
-enum GAME_ERROR_TYPE : int32_t;
 
 class CGGameObject_C_TypeBase {
     public:
     /* 0004 */ CGGameObject_C* m_owner;
-    /* 0008 */ uint32_t m_useErrorType;
+    /* 0008 */ UIErrors m_useErrorType;
     /* 000C */ float m_interactDistance;
 
     virtual ~CGGameObject_C_TypeBase();
@@ -54,7 +54,7 @@ class CGGameObject_C_TypeBase {
     virtual BOOL IsHighlightSuppressed() const;
     virtual int32_t CanChangeCursor() const;
     virtual bool CanUse() const;
-    virtual bool CanUseNow(GAME_ERROR_TYPE* error = nullptr, float* distance = nullptr, const char** errorText = nullptr) const;
+    virtual bool CanUseNow(UIErrors* error = nullptr, float* distance = nullptr, const char** errorText = nullptr) const;
     virtual int32_t CheckRange() const;
     virtual bool Use();
     virtual void OnUpdateFlags(uint32_t changed);
@@ -174,7 +174,7 @@ class CGGameObject_C_Type_Null : public CGGameObject_C_TypeBase {
     public:
     virtual bool CanUse() const;
     virtual const char* DebugStatus();
-    virtual bool CanUseNow(GAME_ERROR_TYPE* error, float* distance) const;
+    virtual bool CanUseNow(UIErrors* error, float* distance) const;
 
     CGGameObject_C_Type_Null(CGGameObject_C* owner);
 };
@@ -327,7 +327,7 @@ class CGGameObject_C_Type_MeetingStone : public CGGameObject_C_TypeAnimated {
 
 class CGGameObject_C_Type_Ritual : public CGGameObject_C_TypeAnimated {
     public:
-    virtual bool CanUseNow(GAME_ERROR_TYPE* error, float* distance, const char** errorText) const;
+    virtual bool CanUseNow(UIErrors* error, float* distance, const char** errorText) const;
 
     CGGameObject_C_Type_Ritual(CGGameObject_C* owner);
 };

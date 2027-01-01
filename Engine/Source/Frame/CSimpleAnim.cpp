@@ -168,7 +168,7 @@ void CSimpleAnim::RunOnUpdateScript(float elapsedSec) {
 
 // VERIFY: 661dd21d manual
 // OFFSET: 0x00497C30
-void CSimpleAnim::LoadXML_Scripts(XMLNode* node, CStatus* status) {
+void CSimpleAnim::LoadXML_Scripts(const XMLNode* node, CStatus* status) {
     lua_State* L = FrameScript_GetContext();
 
     for (XMLNode* child = node->m_child; child; child = child->m_next) {
@@ -223,7 +223,7 @@ void CSimpleAnim::LoadXML_Scripts(XMLNode* node, CStatus* status) {
 
 // VERIFY: eb02a39f manual
 // OFFSET: 0x00497E40
-void CSimpleAnim::PostLoadXML(XMLNode* node, CStatus* status) {
+void CSimpleAnim::PostLoadXML(const XMLNode* node, CStatus* status) {
     this->m_flags ^= ANIM_FLAGS::SIMPLEANIM_FLAG_IS_LOADING;
 
     this->RunOnLoadScript();
@@ -540,7 +540,7 @@ void CSimpleAnim::SetOrder(int32_t order, bool notify, bool wrap) {
 
 // VERIFY: e53e8fe4 manual
 // OFFSET: 0x0049B810
-void CSimpleAnim::LoadXML(XMLNode* node, CStatus* status) {
+void CSimpleAnim::LoadXML(const XMLNode* node, CStatus* status) {
     this->m_flags |= ANIM_FLAGS::SIMPLEANIM_FLAG_IS_LOADING;
 
     const char* inherits = node->GetAttributeByName("inherits");
@@ -757,7 +757,7 @@ CSimpleAlphaAnim::CSimpleAlphaAnim(CSimpleAnimGroup* group) : CSimpleAnim(group)
 
 // VERIFY: 178448cd auto
 // OFFSET: 0x0049C170
-void CSimpleAlphaAnim::LoadXML(XMLNode* node, CStatus* status) {
+void CSimpleAlphaAnim::LoadXML(const XMLNode* node, CStatus* status) {
     CSimpleAnim::LoadXML(node, status);
 
     float value;
@@ -805,7 +805,7 @@ int32_t CSimpleAnimGroup::GetObjectType() {
 
 // VERIFY: 3587a1ad auto
 // OFFSET: 0x00497770
-void CSimpleAnimGroup::PreLoadXML(XMLNode* node, CStatus* status) {
+void CSimpleAnimGroup::PreLoadXML(const XMLNode* node, CStatus* status) {
     this->m_flags |= GROUP_FLAGS::SIMPLEANIMGROUP_FLAG_IS_LOADING;
 
     const char* name = node->GetAttributeByName("name");
@@ -817,7 +817,7 @@ void CSimpleAnimGroup::PreLoadXML(XMLNode* node, CStatus* status) {
 
 // VERIFY: 01e00f9f auto
 // OFFSET: 0x004977B0
-void CSimpleAnimGroup::LoadXML_Anim(XMLNode* node, CStatus* status, CSimpleAnim* anim) {
+void CSimpleAnimGroup::LoadXML_Anim(const XMLNode* node, CStatus* status, CSimpleAnim* anim) {
     if (!anim) {
         return;
     }
@@ -908,7 +908,7 @@ void CSimpleAnimGroup::RunOnUpdateScript(float elapsedSec) {
 
 // VERIFY: 8423b91b manual
 // OFFSET: 0x00498370
-void CSimpleAnimGroup::LoadXML_Scripts(XMLNode* node, CStatus* status) {
+void CSimpleAnimGroup::LoadXML_Scripts(const XMLNode* node, CStatus* status) {
     lua_State* L = FrameScript_GetContext();
 
     for (XMLNode* child = node->m_child; child; child = child->m_next) {
@@ -1143,7 +1143,7 @@ int32_t CSimpleAnimGroup::GetScriptMetaTable() {
 
 // VERIFY: aa705a15 manual
 // OFFSET: 0x0049A060
-void CSimpleAnimGroup::LoadXML(XMLNode* node, CStatus* status) {
+void CSimpleAnimGroup::LoadXML(const XMLNode* node, CStatus* status) {
     this->m_flags |= GROUP_FLAGS::SIMPLEANIMGROUP_FLAG_IS_LOADING;
 
     const char* inherits = node->GetAttributeByName("inherits");
@@ -1695,7 +1695,7 @@ bool CSimpleAnimGroup::RemoveAnimListNode(TSList<SIMPLEANIMNODE, TSGetLink<SIMPL
 
 // VERIFY: b559c4d7 manual
 // OFFSET: 0x0049C2A0
-void CSimpleAnimGroup::PostLoadXML(XMLNode* node, CStatus* status) {
+void CSimpleAnimGroup::PostLoadXML(const XMLNode* node, CStatus* status) {
     this->m_flags ^= GROUP_FLAGS::SIMPLEANIMGROUP_FLAG_IS_LOADING;
 
     for (CSimpleAnim* anim = this->m_animations.Head(); anim; anim = this->m_animations.Next(anim)) {
@@ -1896,7 +1896,7 @@ void CSimpleControlPoint::SetOffset(const C2Vector& offset) {
 
 // VERIFY: 8eedb9e3 auto
 // OFFSET: 0x004987E0
-void CSimpleControlPoint::LoadXML(XMLNode* node, CStatus* status) {
+void CSimpleControlPoint::LoadXML(const XMLNode* node, CStatus* status) {
     const char* inherits = node->GetAttributeByName("inherits");
 
     if (inherits && *inherits) {
@@ -2310,7 +2310,7 @@ CSimplePathAnim::CSimplePathAnim(CSimpleAnimGroup* group) : CSimpleAnim(group) {
 
 // VERIFY: 82fe553b manual
 // OFFSET: 0x00499DE0
-void CSimplePathAnim::LoadXML_ControlPoint(XMLNode* node, CStatus* status) {
+void CSimplePathAnim::LoadXML_ControlPoint(const XMLNode* node, CStatus* status) {
     void* mem = SMemAlloc(sizeof(CSimpleControlPoint), __FILE__, __LINE__, 0);
 
     if (!mem) {
@@ -2387,7 +2387,7 @@ void CSimplePathAnim::BuildSpline() {
 
 // VERIFY: 22838652 manual
 // OFFSET: 0x0049BF00
-void CSimplePathAnim::LoadXML(XMLNode* node, CStatus* status) {
+void CSimplePathAnim::LoadXML(const XMLNode* node, CStatus* status) {
     CSimpleAnim::LoadXML(node, status);
 
     const char* curve = node->GetAttributeByName("curve");
@@ -2419,7 +2419,7 @@ void CSimplePathAnim::LoadXML(XMLNode* node, CStatus* status) {
 
 // VERIFY: f10c3adc auto
 // OFFSET: 0x0049C040
-void CSimplePathAnim::PostLoadXML(XMLNode* node, CStatus* status) {
+void CSimplePathAnim::PostLoadXML(const XMLNode* node, CStatus* status) {
     this->m_flags ^= SIMPLEANIM_FLAG_IS_LOADING;
     this->BuildSpline();
     this->UpdateControlPointPositions();
@@ -2528,7 +2528,7 @@ CSimpleRotationAnim::CSimpleRotationAnim(CSimpleAnimGroup* group) : CSimpleAnim(
 
 // VERIFY: 502c3f17 manual
 // OFFSET: 0x0049BC10
-void CSimpleRotationAnim::LoadXML(XMLNode* node, CStatus* status) {
+void CSimpleRotationAnim::LoadXML(const XMLNode* node, CStatus* status) {
     CSimpleAnim::LoadXML(node, status);
 
     const char* degrees = node->GetAttributeByName("degrees");
@@ -2652,7 +2652,7 @@ CSimpleScaleAnim::CSimpleScaleAnim(CSimpleAnimGroup* group) : CSimpleAnim(group)
 
 // VERIFY: 464c163f manual
 // OFFSET: 0x0049BD20
-void CSimpleScaleAnim::LoadXML(XMLNode* node, CStatus* status) {
+void CSimpleScaleAnim::LoadXML(const XMLNode* node, CStatus* status) {
     CSimpleAnim::LoadXML(node, status);
 
     C2Vector scale;
@@ -2772,7 +2772,7 @@ CSimpleTranslationAnim::CSimpleTranslationAnim(CSimpleAnimGroup* group) : CSimpl
 
 // VERIFY: cb4fa63d auto
 // OFFSET: 0x0049BB00
-void CSimpleTranslationAnim::LoadXML(XMLNode* node, CStatus* status) {
+void CSimpleTranslationAnim::LoadXML(const XMLNode* node, CStatus* status) {
     CSimpleAnim::LoadXML(node, status);
 
     C2Vector offset;

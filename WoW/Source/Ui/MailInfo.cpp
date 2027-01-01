@@ -268,7 +268,7 @@ int32_t Packet_SMSG_SEND_MAIL_RESULT(void* param, NETMESSAGE msgId, uint32_t tim
         }
 
         case CGMailInfo::COMMAND_RESULT::INVENTORY_ERROR: {
-            CGGameUI::DisplayError(static_cast<UIErrors>(GetDisplayErrorByInventoryError(inventoryError)));
+            CGGameUI::DisplayError(GetDisplayErrorByInventoryError(inventoryError));
             break;
         }
 
@@ -2485,7 +2485,7 @@ static int32_t Script_SendMail(lua_State* L) {
         CGItem_C* item = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(guid, TYPE_ITEM, __FILE__, __LINE__));
 
         if (!item || item->m_item->m_itemFieldOwner != ClntObjMgrGetActivePlayer()) {
-            CGGameUI::DisplayError(static_cast<UIErrors>(GetDisplayErrorByInventoryError(BAG_ITEM_NOT_FOUND)));
+            CGGameUI::DisplayError(GetDisplayErrorByInventoryError(BAG_ITEM_NOT_FOUND));
             CGMailInfo::ClearSendItem(i);
             FrameScript_SignalEvent(SCRIPT_EVENT_MAIL_SEND_INFO_UPDATE, nullptr);
             return 0;

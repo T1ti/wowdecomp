@@ -106,6 +106,7 @@ class TSFixedArray {
     /* 0008 */ T* m_data;
 
     T& operator[](uint32_t index);
+    const T& operator[](uint32_t index) const;
     uint32_t Count() const;
     // INLINED (name inferred): 12213 asserts "this->m_alloc >= this->m_count" (stpl.h:1063) before using the gap.
     uint32_t UnusedCount() const {
@@ -752,6 +753,12 @@ void TSSwap(T& a, T& b) {
 // INLINED
 template <class T>
 T& TSFixedArray<T>::operator[](uint32_t index) {
+    return this->m_data[index];
+}
+
+// INLINED
+template <class T>
+const T& TSFixedArray<T>::operator[](uint32_t index) const {
     return this->m_data[index];
 }
 

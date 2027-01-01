@@ -1660,7 +1660,7 @@ int32_t CGlueMgr::Idle(const void* data, void* param) {
 
 // VERIFY: 030a5e4d auto
 // OFFSET: 0x004D8BD0
-void CGlueMgr::ChangeRealm(REALM_INFO* realm) {
+void CGlueMgr::ChangeRealm(const REALM_INFO* realm) {
     if (!realm) {
         return;
     }

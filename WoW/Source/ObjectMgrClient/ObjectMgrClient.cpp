@@ -289,7 +289,7 @@ CMovementGlobals* ClntObjMgrGetMovementGlobals() {
 
 // VERIFY: 05ff89f3 manual
 // OFFSET: 0x004D37C0
-uint32_t ClntObjMgrGetPlayerType() {
+PLAYER_TYPE ClntObjMgrGetPlayerType() {
     STORM_ASSERT(s_curMgr);
 
     return s_curMgr->m_type;
@@ -1238,7 +1238,7 @@ void ClntObjMgrDestroyShared() {
 
 // VERIFY: 9c3645a6 manual
 // OFFSET: 0x004D6170
-ObjectMgr::ObjectMgr(uint32_t type) {
+ObjectMgr::ObjectMgr(PLAYER_TYPE type) {
     this->m_type = type;
     this->m_playerGuid = WOWGUID();
     this->m_mapId = 0;

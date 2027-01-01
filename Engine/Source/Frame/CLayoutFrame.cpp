@@ -323,7 +323,7 @@ BOOL CLayoutFrame::IsResizeDependency(CLayoutFrame* pNewDependentFrame) {
     CLayoutFrame* checked = nullptr;
 
     for (int32_t i = 0; i < FRAMEPOINT_NUMPOINTS; i++) {
-        CFramePoint* framePoint = this->GetPoint(i);
+        CFramePoint* framePoint = this->GetPoint(static_cast<FRAMEPOINT>(i));
 
         if (!framePoint || (framePoint->m_flags & CFramePoint::POINT_FLAGS::FLAG_UNUSED)) {
             continue;
@@ -1329,7 +1329,7 @@ CLayoutFrame::~CLayoutFrame() {
 
 // VERIFY: 9b1f7ce5 auto
 // OFFSET: 0x0048B2D0
-void CLayoutFrame::LoadXML(XMLNode* node, CStatus* status) {
+void CLayoutFrame::LoadXML(const XMLNode* node, CStatus* status) {
     XMLNode* sizeNode = node->GetChildByName("Size");
     float x;
     float y;

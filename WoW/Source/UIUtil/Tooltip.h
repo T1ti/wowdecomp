@@ -202,7 +202,7 @@ class CGTooltip : public CSimpleFrame {
     bool IsA(const char* typeName) override;
     const char* GetObjectTypeName() override;
     void GetScriptTime(lua_State* L, double* time, uint32_t* count, int32_t recurse) override;
-    void PostLoadXML(XMLNode* node, CStatus* status) override;
+    void PostLoadXML(const XMLNode* node, CStatus* status) override;
     void OnLayerUpdate(float elapsedSec) override;
     protected:
     int32_t HideThis() override;
@@ -233,7 +233,7 @@ class CGTooltip : public CSimpleFrame {
     void AddTexture(const char* texture, const CAaRect& coords, const CImVector& color);
     void AddEmpathyText(CGUnit_C* unit, char* buffer, uint32_t size);
     void AddSkinnableText(CGUnit_C* unit, char* buffer, uint32_t size);
-    static void GetSummonedByString(CGUnit_C* unit, char* buffer, uint32_t size);
+    static void GetSummonedByString(const CGUnit_C* unit, char* buffer, uint32_t size);
     static void GetDurationString(char* buffer, uint32_t size, uint64_t time, const char* token, const char* prefix, int32_t roundUp, int32_t seconds);
     static void GetItemDurationString(char* buffer, uint32_t size, uint64_t time, const char* token);
     static void __stdcall FormatStringForXML(const char* text, char* buffer);

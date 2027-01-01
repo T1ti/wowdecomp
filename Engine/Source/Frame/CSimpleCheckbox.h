@@ -43,7 +43,7 @@ class CSimpleCheckbox : public CSimpleButton {
     virtual bool IsA(const char* typeName);
     virtual const char* GetObjectTypeName();
     virtual void UnregisterRegion(CSimpleRegion* region);
-    virtual void LoadXML(XMLNode* node, CStatus* status);
+    virtual void LoadXML(const XMLNode* node, CStatus* status);
     virtual void Enable(BOOL enabled);
     virtual void OnClick(const char* btn, int32_t down);
 

@@ -10389,7 +10389,7 @@ void CGUnit_C::ClearTrackingTarget(bool faceTarget, bool stopMovement) {
 // OFFSET: 0x00715B70
 void CGUnit_C::ClearWeaponTrailHandles() {
     for (int32_t i = 0; i < 2; i++) {
-        this->ClearWeaponTrail(i);
+        this->ClearWeaponTrail(static_cast<VIRTUAL_MONSTER_SLOT>(i));
     }
 }
 
@@ -17412,7 +17412,7 @@ bool CGUnit_C::CheckShapeshiftRules(const SpellRec* spell, int32_t* reason) {
 
     if (SpellRec::NotUsableInShapeshiftForm(spell, form - 1)) {
         if (!this->AffectedByAura(SPELL_AURA_MOD_IGNORE_SHAPESHIFT, spell)) {
-            *reason = 68;
+            *reason = SPELL_FAILED_NOT_SHAPESHIFT;
             return false;
         }
 
@@ -17428,7 +17428,7 @@ bool CGUnit_C::CheckShapeshiftRules(const SpellRec* spell, int32_t* reason) {
     if (this->IsShapeShifted()) {
         if (spell->m_attributes & SPELL_ATTR0::SPELL_ATTR0_NOT_SHAPESHIFTED) {
             if (!this->AffectedByAura(SPELL_AURA_MOD_IGNORE_SHAPESHIFT, spell)) {
-                *reason = 68;
+                *reason = SPELL_FAILED_NOT_SHAPESHIFT;
                 return false;
             }
 
@@ -17440,7 +17440,7 @@ bool CGUnit_C::CheckShapeshiftRules(const SpellRec* spell, int32_t* reason) {
 
         if (shapeshift && (shapeshift->m_flags & SPELL_SHAPESHIFT_FORM_FLAG_RESTRICT_SPELLS_TO_FORM)) {
             if (!this->AffectedByAura(SPELL_AURA_MOD_IGNORE_SHAPESHIFT, spell)) {
-                *reason = 68;
+                *reason = SPELL_FAILED_NOT_SHAPESHIFT;
                 return false;
             }
 
@@ -17451,7 +17451,7 @@ bool CGUnit_C::CheckShapeshiftRules(const SpellRec* spell, int32_t* reason) {
     }
 
     if ((spell->m_shapeshiftMask[0] || spell->m_shapeshiftMask[1]) && !this->AffectedByAura(SPELL_AURA_MOD_IGNORE_SHAPESHIFT, spell)) {
-        *reason = 94;
+        *reason = SPELL_FAILED_ONLY_SHAPESHIFT;
         return false;
     }
 
@@ -19588,7 +19588,7 @@ BOOL IsUnarmedAnim(uint32_t animId) {
 
 // VERIFY: 12551dce auto
 // OFFSET: 0x00715850
-void CGUnit_C::ClearWeaponTrail(int32_t hand) {
+void CGUnit_C::ClearWeaponTrail(VIRTUAL_MONSTER_SLOT hand) {
     if (this->m_weaponTrails[hand]) {
         WeaponTrailClose(this->m_weaponTrails[hand]);
         this->m_weaponTrails[hand] = nullptr;
@@ -22543,7 +22543,7 @@ void CGUnit_C::HandleTrackingMoveThreshold() {
 
 // VERIFY: 0e869071 manual
 // OFFSET: 0x0072B4A0
-bool CGUnit_C::SetTrackingTarget(const WOWGUID& target, int32_t type) {
+bool CGUnit_C::SetTrackingTarget(const WOWGUID& target, TRACKTYPE type) {
     if (target == this->m_obj->m_guid || !this->IsActiveMover()) {
         return false;
     }

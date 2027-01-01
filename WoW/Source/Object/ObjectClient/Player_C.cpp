@@ -176,7 +176,7 @@ struct QuestItemLoot {
 
 struct RestStateInfo {
     UIErrors m_error;
-    uint32_t m_tutorial;
+    TUTORIAL m_tutorial;
 };
 
 // STATIC: 0x00C9EB28
@@ -9004,7 +9004,7 @@ int32_t Packet_Group_9(void* param, NETMESSAGE msgId, uint32_t time, CDataStore*
                 return 1;
             }
 
-            UIErrors error = static_cast<UIErrors>(GetDisplayErrorByInventoryError(result));
+            UIErrors error = GetDisplayErrorByInventoryError(result);
             WOWGUID item;
             WOWGUID item2;
             uint8_t bag;
@@ -10493,7 +10493,7 @@ void CGPlayer_C::UpdateInventoryComponent(INVENTORY_SLOTS slot, const VisibleIte
 
     switch (slot) {
         case INVSLOT_MAINHAND:
-            this->ClearWeaponTrail(0);
+            this->ClearWeaponTrail(VIRTUAL_MONSTER_SLOT_MAINHAND);
 
             if (!thrown || this->m_sheatheState != WEAPONMODE_RANGEDMODE) {
                 CCharacterComponent::RemoveHandItem(this->m_worldModel, INVSLOT_MAINHAND, old->GetSheatheType(), false);
@@ -10519,7 +10519,7 @@ void CGPlayer_C::UpdateInventoryComponent(INVENTORY_SLOTS slot, const VisibleIte
             break;
 
         case INVSLOT_OFFHAND:
-            this->ClearWeaponTrail(1);
+            this->ClearWeaponTrail(VIRTUAL_MONSTER_SLOT_OFFHAND);
 
             if (thrown || this->m_sheatheState != WEAPONMODE_RANGEDMODE) {
                 CCharacterComponent::RemoveHandItem(this->m_worldModel, INVSLOT_OFFHAND, old->GetSheatheType(), old->GetInventoryType() == INVTYPE_SHIELD);

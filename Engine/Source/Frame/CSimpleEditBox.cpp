@@ -2711,7 +2711,7 @@ void CSimpleEditBox::UpdateDirtyBits() {
 
 // VERIFY: 03deb178 manual
 // OFFSET: 0x00967290
-void CSimpleEditBox::LoadXML(XMLNode* node, CStatus* status) {
+void CSimpleEditBox::LoadXML(const XMLNode* node, CStatus* status) {
     CSimpleFrame::LoadXML(node, status);
 
     const char* fontName = node->GetAttributeByName("font");

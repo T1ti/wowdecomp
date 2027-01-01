@@ -455,7 +455,7 @@ void ClientConnection::Cleanup() {
 
 // VERIFY: e82e7a7e auto
 // OFFSET: 0x006B0870
-void ClientConnection::AccountLogin(const char* name, const char* password, int32_t region, int32_t locale) {
+void ClientConnection::AccountLogin(const char* name, const char* password, int32_t region, WOW_LOCALE locale) {
     STORM_ASSERT_FATAL(this->m_statusComplete == 1); // 3.0: "m_statusComplete == 1"
     STORM_ASSERT_FATAL(name); // 3.0: "name"
     STORM_ASSERT_FATAL(password); // 3.0: "password"

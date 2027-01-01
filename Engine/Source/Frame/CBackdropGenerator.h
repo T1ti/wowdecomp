@@ -58,7 +58,7 @@ class CBackdropGenerator {
     CBackdropGenerator();
     void DestroyTextures();
     void Generate(const CRect* rect);
-    void LoadXML(XMLNode* node, CStatus* status);
+    void LoadXML(const XMLNode* node, CStatus* status);
     void SetBorderVertexColor(const CImVector& color);
     void SetOutput(CSimpleFrame* output);
     void SetVertexColor(const CImVector& color);

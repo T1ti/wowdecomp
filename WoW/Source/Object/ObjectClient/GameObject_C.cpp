@@ -2114,7 +2114,7 @@ void CGGameObject_C::PostInit(uint32_t time, const CClientObjCreate& create, boo
 
 // VERIFY: 1254baa1 auto
 // OFFSET: 0x004268C0
-bool CGGameObject_C_Type_Null::CanUseNow(GAME_ERROR_TYPE* error, float* distance) const {
+bool CGGameObject_C_Type_Null::CanUseNow(UIErrors* error, float* distance) const {
     return false;
 }
 
@@ -3868,7 +3868,7 @@ int32_t CGGameObject_C::FloatingTooltip() const {
 // VERIFY: 3b7ec338 manual
 // OFFSET: 0x0070F680
 void CGGameObject_C::UseObject() {
-    GAME_ERROR_TYPE error;
+    UIErrors error;
     float distance;
     const char* errorText = nullptr;
 
@@ -4097,12 +4097,12 @@ void CGGameObject_C::RefreshInteractIcon() {
 
 // VERIFY: 4f272c71 manual
 // OFFSET: 0x00711470
-bool CGGameObject_C_TypeBase::CanUseNow(GAME_ERROR_TYPE* error, float* distance, const char** errorText) const {
+bool CGGameObject_C_TypeBase::CanUseNow(UIErrors* error, float* distance, const char** errorText) const {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
     if (!player || player->IsDeadOrGhost()) {
         if (error) {
-            *error = static_cast<GAME_ERROR_TYPE>(ERR_PLAYER_DEAD);
+            *error = ERR_PLAYER_DEAD;
         }
 
         return false;
@@ -4110,7 +4110,7 @@ bool CGGameObject_C_TypeBase::CanUseNow(GAME_ERROR_TYPE* error, float* distance,
 
     if (!CGGameUI::m_hasControl) {
         if (error) {
-            *error = static_cast<GAME_ERROR_TYPE>(ERR_CLIENT_LOCKED_OUT);
+            *error = ERR_CLIENT_LOCKED_OUT;
         }
 
         return false;
@@ -4123,9 +4123,9 @@ bool CGGameObject_C_TypeBase::CanUseNow(GAME_ERROR_TYPE* error, float* distance,
 
             if (mechanic && errorText) {
                 *errorText = g_spellMechanicDB.GetRecord(mechanic)->m_stateName;
-                *error = static_cast<GAME_ERROR_TYPE>(ERR_USE_PREVENTED_BY_MECHANIC_S);
+                *error = ERR_USE_PREVENTED_BY_MECHANIC_S;
             } else {
-                *error = static_cast<GAME_ERROR_TYPE>(ERR_GENERIC_STUNNED);
+                *error = ERR_GENERIC_STUNNED;
             }
         }
 
@@ -4135,7 +4135,7 @@ bool CGGameObject_C_TypeBase::CanUseNow(GAME_ERROR_TYPE* error, float* distance,
     if (!this->m_owner->GetLockRec()) {
         if (player->IsMounted() && !this->m_owner->IsUsableMounted() && !player->CanAutoDismount()) {
             if (error) {
-                *error = static_cast<GAME_ERROR_TYPE>(ERR_NOT_WHILE_MOUNTED);
+                *error = ERR_NOT_WHILE_MOUNTED;
             }
 
             return false;
@@ -4146,7 +4146,7 @@ bool CGGameObject_C_TypeBase::CanUseNow(GAME_ERROR_TYPE* error, float* distance,
 
             if ((!form || !(form->m_flags & SPELL_SHAPESHIFT_FORM_FLAG_CAN_INTERACT)) && !player->CanAutoUnshift()) {
                 if (error) {
-                    *error = static_cast<GAME_ERROR_TYPE>(ERR_NOT_WHILE_SHAPESHIFTED);
+                    *error = ERR_NOT_WHILE_SHAPESHIFTED;
                 }
 
                 return false;
@@ -4156,7 +4156,7 @@ bool CGGameObject_C_TypeBase::CanUseNow(GAME_ERROR_TYPE* error, float* distance,
 
     if ((player->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_IN_COMBAT) && !this->m_owner->IsUsableInCombat()) {
         if (error) {
-            *error = static_cast<GAME_ERROR_TYPE>(ERR_NOT_IN_COMBAT);
+            *error = ERR_NOT_IN_COMBAT;
         }
 
         return false;
@@ -4164,7 +4164,7 @@ bool CGGameObject_C_TypeBase::CanUseNow(GAME_ERROR_TYPE* error, float* distance,
 
     if ((player->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_IMMUNE) && !this->m_owner->IsUsableWhileImmune()) {
         if (error) {
-            *error = static_cast<GAME_ERROR_TYPE>(ERR_USE_CANT_IMMUNE);
+            *error = ERR_USE_CANT_IMMUNE;
         }
 
         return false;
@@ -4174,7 +4174,7 @@ bool CGGameObject_C_TypeBase::CanUseNow(GAME_ERROR_TYPE* error, float* distance,
 
     if ((owner->m_gameObject->m_flags & CGGameObjectData::FLAG_LOCKED) && owner->IsLocked(nullptr, nullptr, nullptr, nullptr, nullptr)) {
         if (error) {
-            *error = static_cast<GAME_ERROR_TYPE>(this->m_useErrorType);
+            *error = this->m_useErrorType;
         }
 
         return false;
@@ -4187,7 +4187,7 @@ bool CGGameObject_C_TypeBase::CanUseNow(GAME_ERROR_TYPE* error, float* distance,
     bool result = this->CheckRange() != 0;
 
     if (!result && error) {
-        *error = static_cast<GAME_ERROR_TYPE>(ERR_USE_TOO_FAR);
+        *error = ERR_USE_TOO_FAR;
     }
 
     return result;
@@ -4291,7 +4291,7 @@ bool CGGameObject_C_TypeBase::Use() {
 
 // VERIFY: dd557bea manual
 // OFFSET: 0x00712080
-bool CGGameObject_C_Type_Ritual::CanUseNow(GAME_ERROR_TYPE* error, float* distance, const char** errorText) const {
+bool CGGameObject_C_Type_Ritual::CanUseNow(UIErrors* error, float* distance, const char** errorText) const {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
     if (!player) {
@@ -4455,7 +4455,7 @@ uint32_t CGGameObject_C_Type_BarberChair::GetNumSlots() const {
 
 // VERIFY: 69c29ea6 manual
 // OFFSET: 0x00711EB0
-bool CGGameObject_C_Type_BarberChair::CanUseNow(GAME_ERROR_TYPE* error, float* distance, const char** errorText) const {
+bool CGGameObject_C_Type_BarberChair::CanUseNow(UIErrors* error, float* distance, const char** errorText) const {
     if (!CGGameObject_C_Type_Chair::CanUseNow(error, distance, errorText)) {
         return false;
     }
@@ -4467,7 +4467,7 @@ bool CGGameObject_C_Type_BarberChair::CanUseNow(GAME_ERROR_TYPE* error, float* d
     }
 
     if (error) {
-        *error = static_cast<GAME_ERROR_TYPE>(ERR_NOT_WHILE_SHAPESHIFTED);
+        *error = ERR_NOT_WHILE_SHAPESHIFTED;
     }
 
     return false;
@@ -4602,7 +4602,7 @@ bool CGGameObject_C_Type_Chair::CanUse() const {
 
 // VERIFY: c5c874e1 manual
 // OFFSET: 0x00711DB0
-bool CGGameObject_C_Type_Chair::CanUseNow(GAME_ERROR_TYPE* error, float* distance, const char** errorText) const {
+bool CGGameObject_C_Type_Chair::CanUseNow(UIErrors* error, float* distance, const char** errorText) const {
     if (!CGGameObject_C_TypeBase::CanUseNow(error, distance, errorText)) {
         return false;
     }
@@ -4632,7 +4632,7 @@ bool CGGameObject_C_Type_Chair::CanUseNow(GAME_ERROR_TYPE* error, float* distanc
     }
 
     if (error) {
-        *error = static_cast<GAME_ERROR_TYPE>(ERR_USE_TOO_FAR);
+        *error = ERR_USE_TOO_FAR;
     }
 
     return false;
@@ -4682,13 +4682,13 @@ bool CGGameObject_C_Type_Door::CheckPropState() const {
 
 // VERIFY: 4dfa3075 manual
 // OFFSET: 0x007119D0
-bool CGGameObject_C_Type_Door::CanUseNow(GAME_ERROR_TYPE* error, float* distance) const {
+bool CGGameObject_C_Type_Door::CanUseNow(UIErrors* error, float* distance) const {
     if (this->CheckPropState()) {
         return CGGameObject_C_TypeBase::CanUseNow(error, distance, nullptr);
     }
 
     if (error) {
-        *error = static_cast<GAME_ERROR_TYPE>(ERR_USE_OBJECT_MOVING);
+        *error = ERR_USE_OBJECT_MOVING;
     }
 
     return false;

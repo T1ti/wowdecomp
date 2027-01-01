@@ -924,7 +924,7 @@ void CSimpleMessageScrollFrame::PageDown() {
 
 // VERIFY: 35c70e06 manual
 // OFFSET: 0x0096AC50
-void CSimpleMessageScrollFrame::LoadXML(XMLNode* node, CStatus* status) {
+void CSimpleMessageScrollFrame::LoadXML(const XMLNode* node, CStatus* status) {
     CSimpleFrame::LoadXML(node, status);
 
     const char* fontName = node->GetAttributeByName("font");

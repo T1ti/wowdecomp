@@ -168,7 +168,7 @@ class CSimpleEditBox : public CSimpleFrame, public CSimpleFontedFrame {
     virtual int32_t OnLayerKeyUp(const CKeyEvent& evt);
     virtual int32_t OnLayerMouseDown(const CMouseEvent& evt, const char* btn);
     virtual int32_t OnLayerMouseUp(const CMouseEvent& evt, const char* btn);
-    virtual void LoadXML(XMLNode* node, CStatus* status);
+    virtual void LoadXML(const XMLNode* node, CStatus* status);
     virtual void FontUpdated(CSimpleFontedFrameFont* font, int32_t flags);
 
     CSimpleEditBox(CSimpleFrame* parent);

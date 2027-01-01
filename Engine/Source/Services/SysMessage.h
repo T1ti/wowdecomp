@@ -41,10 +41,10 @@ void SysMsgSetCallback(void (*callback)(const char* text, SYSMSG_TYPE severity))
 
 void SysMsgEnable(BOOL enable);
 uint32_t SysMsgGetFilter();
-int32_t SysMsgGetMaxDisplayLevel();
-int32_t SysMsgGetMinDisplayLevel();
+SYSMSG_TYPE SysMsgGetMaxDisplayLevel();
+SYSMSG_TYPE SysMsgGetMinDisplayLevel();
 void SysMsgSetFilter(uint32_t filter);
-void SysMsgSetMaxDisplayLevel(int32_t level);
-void SysMsgSetMinDisplayLevel(int32_t level);
+void SysMsgSetMaxDisplayLevel(SYSMSG_TYPE level);
+void SysMsgSetMinDisplayLevel(SYSMSG_TYPE level);
 
 #endif

@@ -117,7 +117,7 @@ class CGlueMgr {
     static void AcceptTOS();
     static void AddChangedOptionWarning(const char* warning);
     static void AttachCharacterSelectVisuals(CM2Model* model);
-    static void ChangeRealm(REALM_INFO* realm);
+    static void ChangeRealm(const REALM_INFO* realm);
     static void CreateCharacter(const CHARACTER_CREATE_INFO* info);
     static void CustomizeCharacter(WOWGUID guid, const CHARACTER_CREATE_INFO* info);
     static bool AreScriptFunctionsLoaded();

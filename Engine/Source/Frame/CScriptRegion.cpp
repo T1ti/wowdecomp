@@ -75,7 +75,7 @@ void CScriptRegion::SetParent(CSimpleFrame* parent) {
 
 // VERIFY: 2e5f1acc manual
 // OFFSET: 0x004883F0
-void CScriptRegion::LoadXML_Animations(XMLNode* node, CStatus* status) {
+void CScriptRegion::LoadXML_Animations(const XMLNode* node, CStatus* status) {
     XMLNode* animations = node->GetChildByName("Animations");
 
     if (!animations) {
@@ -146,7 +146,7 @@ bool CScriptRegion::IsMouseOver(float top, float bottom, float left, float right
 
 // VERIFY: 6702c0a1 manual
 // OFFSET: 0x00488670
-void CScriptRegion::LoadXML(XMLNode* node, CStatus* status) {
+void CScriptRegion::LoadXML(const XMLNode* node, CStatus* status) {
     CLayoutFrame::LoadXML(node, status);
 
     const char* parentKey = node->GetAttributeByName("parentKey");

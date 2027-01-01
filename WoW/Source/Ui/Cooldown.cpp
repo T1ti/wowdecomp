@@ -367,7 +367,7 @@ void CGCooldown::AnimateOctants67(uint32_t octant, float t) {
 
 // VERIFY: a9c00058 auto
 // OFFSET: 0x005EB0C0
-void CGCooldown::LoadXML(XMLNode* node, CStatus* status) {
+void CGCooldown::LoadXML(const XMLNode* node, CStatus* status) {
     CSimpleFrame::LoadXML(node, status);
 
     const char* reverse = node->GetAttributeByName("reverse");

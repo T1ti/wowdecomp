@@ -493,7 +493,7 @@ void CMapObj::PostloadCallback(void* arg) {
 
 // VERIFY: 737e6a62 manual
 // OFFSET: 0x007D80C0
-bool CMapObj::Read(char* fileName) {
+bool CMapObj::Read(const char* fileName) {
     SStrCopy(this->wmoName, fileName, STORM_MAX_STR);
 
     SFileImpl* file = nullptr;

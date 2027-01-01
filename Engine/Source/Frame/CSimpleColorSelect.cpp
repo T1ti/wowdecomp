@@ -494,7 +494,7 @@ void CSimpleColorSelect::SetColorWheelTexture(CSimpleTexture* texture) {
 
 // VERIFY: b24271d1 manual
 // OFFSET: 0x0096E880
-void CSimpleColorSelect::LoadXML(XMLNode* node, CStatus* status) {
+void CSimpleColorSelect::LoadXML(const XMLNode* node, CStatus* status) {
     CSimpleFrame::LoadXML(node, status);
 
     for (XMLNode* child = node->m_child; child; child = child->m_next) {

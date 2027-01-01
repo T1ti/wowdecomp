@@ -45,7 +45,7 @@ class CScriptRegion : public CScriptObject, public CLayoutFrame {
     virtual void AddAnimRotation(FRAMEPOINT origin, const C2Vector& offset, float radians);
     virtual void AddAnimScale(FRAMEPOINT origin, const C2Vector& offset, const C2Vector& scale);
     virtual void AddAnimAlpha(int16_t alpha);
-    virtual void LoadXML(XMLNode* node, CStatus* status);
+    virtual void LoadXML(const XMLNode* node, CStatus* status);
     virtual CLayoutFrame* GetLayoutParent();
     virtual CLayoutFrame* GetLayoutFrameByName(const char* name);
 
@@ -54,7 +54,7 @@ class CScriptRegion : public CScriptObject, public CLayoutFrame {
     BOOL HasActiveAnimGroup();
     BOOL HasActiveAnimOfType(int32_t type);
     bool IsMouseOver(float top, float bottom, float left, float right);
-    void LoadXML_Animations(XMLNode* node, CStatus* status);
+    void LoadXML_Animations(const XMLNode* node, CStatus* status);
     bool ProtectedFunctionsAllowed();
     void RegisterAnimGroup(CSimpleAnimGroup* group);
 };

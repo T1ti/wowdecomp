@@ -368,7 +368,7 @@ class CGxDeviceD3d9Ex : public CGxDevice {
     void ISetMaterial(CImVector diffuse, CImVector emissive, CImVector specular, float specularExp);
     void ISetTexCoord(uint32_t tmu, uint32_t coord);
     void ISetTexCoordIndex(uint32_t tmu, int32_t texGen, uint32_t coord);
-    void ISetTexGen(uint32_t tmu, int32_t texGen);
+    void ISetTexGen(uint32_t tmu, EGxTexGen texGen);
     void ISetTexture(uint32_t tmu, CGxTex* tex);
     void ISetVertexBuffer(uint32_t stream, LPDIRECT3DVERTEXBUFFER9 buffer, uint32_t offset, uint32_t stride);
     void ISetWindowFocus(int32_t focus);

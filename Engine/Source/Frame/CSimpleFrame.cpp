@@ -652,7 +652,7 @@ void CSimpleFrame::RunOnKeyUpScript(const char* key) {
 
 // VERIFY: a4db5488 auto
 // OFFSET: 0x0048F1F0
-void CSimpleFrame::LoadXML_Layers(XMLNode* node, CStatus* status) {
+void CSimpleFrame::LoadXML_Layers(const XMLNode* node, CStatus* status) {
     for (XMLNode* layerNode = node->m_child; layerNode; layerNode = layerNode->m_next) {
         if (SStrCmpI(layerNode->m_name.m_str, "Layer", STORM_MAX_STR)) {
             status->Add(STATUS_WARNING, "Frame %s: Unknown child node in %s element: %s", this->GetDisplayName(), node->m_name.m_str, layerNode->m_name.m_str);
@@ -707,7 +707,7 @@ FrameScriptFunctionRef::~FrameScriptFunctionRef() {
 
 // VERIFY: 3c47d852 auto
 // OFFSET: 0x0048F400
-void CSimpleFrame::LoadXMLInheritance(XMLNode* node, CStatus* status) {
+void CSimpleFrame::LoadXMLInheritance(const XMLNode* node, CStatus* status) {
     const char* inherits = node->GetAttributeByName("inherits");
 
     if (inherits && *inherits) {
@@ -1170,7 +1170,7 @@ void CSimpleFrame::NotifyScrollParent() {
 
 // VERIFY: de66a4ac manual
 // OFFSET: 0x0048FEF0
-void CSimpleFrame::LoadXML_Scripts(XMLNode* node, CStatus* status) {
+void CSimpleFrame::LoadXML_Scripts(const XMLNode* node, CStatus* status) {
     lua_State* L = FrameScript_GetContext();
 
     for (XMLNode* child = node->m_child; child; child = child->m_next) {
@@ -1296,7 +1296,7 @@ void CSimpleFrame::OnFrameSizeChanged(float w, float h) {
 
 // VERIFY: a64e9507 auto
 // OFFSET: 0x00490360
-void CSimpleFrame::PreLoadXML(XMLNode* node, CStatus* status) {
+void CSimpleFrame::PreLoadXML(const XMLNode* node, CStatus* status) {
     const char* name = node->GetAttributeByName("name");
 
     if (name && *name) {
@@ -1327,7 +1327,7 @@ void CSimpleFrame::PreLoadXML(XMLNode* node, CStatus* status) {
 
 // VERIFY: b8ec6f00 manual
 // OFFSET: 0x00490410
-void CSimpleFrame::PostLoadXML(XMLNode* node, CStatus* status) {
+void CSimpleFrame::PostLoadXML(const XMLNode* node, CStatus* status) {
     this->m_loading = 0;
 
     if (this->m_isVisible) {
@@ -2099,7 +2099,7 @@ bool CSimpleFrame::GetAttribute(const char* name, int32_t& luaRef) {
 
 // VERIFY: b799b38a manual
 // OFFSET: 0x00492F70
-void CSimpleFrame::LoadXML_Attributes(XMLNode* node, CStatus* status) {
+void CSimpleFrame::LoadXML_Attributes(const XMLNode* node, CStatus* status) {
     lua_State* L = FrameScript_GetContext();
 
     for (XMLNode* child = node->m_child; child; child = child->m_next) {
@@ -2180,7 +2180,7 @@ void CSimpleFrame::SetAttribute(const char* name, int32_t luaRef) {
 
 // VERIFY: 545a4263 manual
 // OFFSET: 0x004932C0
-void CSimpleFrame::LoadXML(XMLNode* node, CStatus* status) {
+void CSimpleFrame::LoadXML(const XMLNode* node, CStatus* status) {
     const char* inherits = node->GetAttributeByName("inherits");
 
     if (inherits && *inherits) {

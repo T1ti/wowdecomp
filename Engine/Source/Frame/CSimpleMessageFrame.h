@@ -83,7 +83,7 @@ class CSimpleMessageFrame : public CSimpleFrame, public CSimpleFontedFrame {
     virtual bool IsA(const char* typeName);
     virtual const char* GetObjectTypeName();
     virtual void OnLayerUpdate(float elapsedSec);
-    virtual void LoadXML(XMLNode* node, CStatus* status);
+    virtual void LoadXML(const XMLNode* node, CStatus* status);
     virtual void OnFrameSizeChanged(const CRect& rect);
     virtual void AddMessage(const char* text, const CImVector& color);
     virtual void FontUpdated(CSimpleFontedFrameFont* font, int32_t flags);

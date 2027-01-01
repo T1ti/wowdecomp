@@ -60,7 +60,7 @@ class CSimpleModelFFX : public CSimpleModel {
     virtual void OnFrameRender(CRenderBatch* batch, uint32_t layer);
     virtual void SetModel(CM2Model* model);
     virtual void SetGlow(float glow);
-    virtual void LoadXML(XMLNode* node, CStatus* status);
+    virtual void LoadXML(const XMLNode* node, CStatus* status);
 
     CSimpleModelFFX(CSimpleFrame* parent);
 };
