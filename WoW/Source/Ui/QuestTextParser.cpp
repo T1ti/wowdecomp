@@ -340,7 +340,7 @@ void CFormula::GetVariableValue(uint32_t op, CFloatStack* stack, const SpellRec*
             case MATHOP_BASE_STAT_STAMINA:
             case MATHOP_BASE_STAT_INTELLECT:
             case MATHOP_BASE_STAT_SPIRIT:
-                value = static_cast<float>(player->m_unit->unitFieldStat[op - MATHOP_BASE_STAT_STRENGTH] - player->m_unit->unitFieldPosstat[op - MATHOP_BASE_STAT_STRENGTH] - player->m_unit->unitFieldNegstat[op - MATHOP_BASE_STAT_STRENGTH]);
+                value = static_cast<float>(player->GetCurrentStat(op - MATHOP_BASE_STAT_STRENGTH) - player->m_unit->unitFieldPosstat[op - MATHOP_BASE_STAT_STRENGTH] - player->m_unit->unitFieldNegstat[op - MATHOP_BASE_STAT_STRENGTH]);
                 break;
 
             case MATHOP_MIN_POINTS_1:
@@ -669,7 +669,7 @@ void CFormula::GetVariableValue(uint32_t op, CFloatStack* stack, const SpellRec*
 
             case MATHOP_LEVEL:
             case MATHOP_LEVEL_UPPER:
-                value = static_cast<float>(static_cast<int32_t>(player->m_unit->unitFieldLevel));
+                value = static_cast<float>(static_cast<int32_t>(player->GetLevel()));
                 break;
 
             case MATHOP_HANDS:
@@ -1203,7 +1203,7 @@ static int32_t SpellParserReplaceText(const SpellRec* spell, char* buffer, uint3
             CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
             if (player) {
-                spellLevel = player->m_unit->unitFieldLevel;
+                spellLevel = player->GetLevel();
             }
         }
 
@@ -1322,7 +1322,7 @@ static int32_t SpellParserReplaceText(const SpellRec* spell, char* buffer, uint3
                 return 0;
             }
 
-            int32_t gender = player->m_unit->sex;
+            int32_t gender = player->GetSex();
 
             if (gender == UNITSEX_NONE) {
                 gender = player->m_player->sex;
@@ -1828,7 +1828,7 @@ bool QuestParserParseToken(char* buffer, uint32_t size, const NameCache* record,
                 (*cursor)++;
             }
 
-            int32_t gender = unit ? unit->m_unit->sex : record->m_sex;
+            int32_t gender = unit ? unit->GetSex() : record->m_sex;
 
             if (gender == UNITSEX_NONE && unit && const_cast<CGUnit_C*>(unit)->IsActivePlayer()) {
                 gender = static_cast<const CGPlayer_C*>(unit)->m_player->sex;
@@ -1938,7 +1938,7 @@ bool QuestParserParseToken(char* buffer, uint32_t size, const NameCache* record,
                     }
                 }
 
-                gender = unit->m_unit->sex;
+                gender = unit->GetSex();
             } else {
                 gender = record->m_sex;
             }

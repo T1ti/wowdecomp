@@ -62,7 +62,31 @@ class CGUnit {
     int32_t GetSpellCostModifier(int32_t schoolMask) const;
     float GetSpellCostMultiplier(int32_t schoolMask) const;
     float GetMeleeRange(const CGUnit* target) const;
-    int32_t GetStat(int32_t statNumber) const; // (name inferred)
+    int32_t GetCurrentStat(uint32_t statNumber) const;
+    uint32_t GetRace() const;
+    uint32_t GetClass() const;
+    int32_t GetHealth() const;
+    int32_t GetLevel() const;
+    uint32_t GetPetNumber() const;
+    float GetCombatReach() const;
+    int32_t GetDisplayID() const;
+    int32_t GetMountDisplayID() const;
+    int32_t GetChannelSpell() const;
+    const WOWGUID& GetTarget() const;
+    int32_t GetCreatedBySpell() const;
+    uint32_t GetStandState() const;
+    uint32_t GetPetNameTimestamp() const;
+    UNIT_SEX GetSex() const;
+    POWER_TYPE GetDisplayPower() const;
+    int32_t GetPower(POWER_TYPE powerType) const;
+    int32_t GetResistance(uint32_t school) const;
+    bool IsOnTaxi() const;
+    bool IsPlayerControlled() const;
+    bool IsImmunePC() const;
+    bool IsImmuneNPC() const;
+    bool IsConfused() const;
+    bool IsFleeing() const;
+    bool IsFeignDeath() const;
     int32_t GetEffectiveStat(int32_t statNumber) const;
     BOOL HasAuraState(int32_t state) const;
     BOOL IsOnFlyingSpline() const;
@@ -356,10 +380,130 @@ inline bool CGUnit::IsClientLocked() const {
     return !this->IsSpawning() && (this->GetUnitFlags() & (UNIT_FLAGS::UNIT_FLAG_REMOVE_CLIENT_CONTROL | UNIT_FLAGS::UNIT_FLAG_CONFUSED | UNIT_FLAGS::UNIT_FLAG_FLEEING));
 }
 
-// INLINED (name inferred): 12213 asserts from Unit.h
-inline int32_t CGUnit::GetStat(int32_t statNumber) const {
-    STORM_ASSERT(static_cast<uint32_t>(statNumber) < ARRSIZE(this->m_unit->unitFieldStat)); // 12213: "statNumber < ARRSIZE(m_unit->stats)"
+// INLINED: 12213 asserts from Unit.h, and so does 0.9.1's GetCurrentStat.
+inline int32_t CGUnit::GetCurrentStat(uint32_t statNumber) const {
+    STORM_ASSERT(statNumber < ARRSIZE(this->m_unit->unitFieldStat)); // 12213: "statNumber < ARRSIZE(m_unit->stats)"
     return this->m_unit->unitFieldStat[statNumber];
+}
+
+// INLINED
+inline uint32_t CGUnit::GetRace() const {
+    return this->m_unit->raceID;
+}
+
+// INLINED
+inline uint32_t CGUnit::GetClass() const {
+    return this->m_unit->classId;
+}
+
+// INLINED
+inline int32_t CGUnit::GetHealth() const {
+    return this->m_unit->unitFieldHealth;
+}
+
+// INLINED
+inline int32_t CGUnit::GetLevel() const {
+    return this->m_unit->unitFieldLevel;
+}
+
+// INLINED
+inline uint32_t CGUnit::GetPetNumber() const {
+    return this->m_unit->unitFieldPetnumber;
+}
+
+// INLINED
+inline float CGUnit::GetCombatReach() const {
+    return this->m_unit->unitFieldCombatreach;
+}
+
+// INLINED
+inline int32_t CGUnit::GetDisplayID() const {
+    return this->m_unit->unitFieldDisplayid;
+}
+
+// INLINED
+inline int32_t CGUnit::GetMountDisplayID() const {
+    return this->m_unit->unitFieldMountdisplayid;
+}
+
+// INLINED
+inline int32_t CGUnit::GetChannelSpell() const {
+    return this->m_unit->unitChannelSpell;
+}
+
+// INLINED
+inline const WOWGUID& CGUnit::GetTarget() const {
+    return this->m_unit->unitFieldTarget;
+}
+
+// INLINED
+inline int32_t CGUnit::GetCreatedBySpell() const {
+    return this->m_unit->unitCreatedBySpell;
+}
+
+// INLINED
+inline uint32_t CGUnit::GetStandState() const {
+    return this->m_unit->standState;
+}
+
+// INLINED
+inline uint32_t CGUnit::GetPetNameTimestamp() const {
+    return this->m_unit->unitFieldPetNameTimestamp;
+}
+
+// INLINED
+inline UNIT_SEX CGUnit::GetSex() const {
+    return static_cast<UNIT_SEX>(this->m_unit->sex);
+}
+
+// INLINED
+inline POWER_TYPE CGUnit::GetDisplayPower() const {
+    return static_cast<POWER_TYPE>(this->m_unit->displayPower);
+}
+
+// INLINED
+inline int32_t CGUnit::GetPower(POWER_TYPE powerType) const {
+    return this->m_unit->unitFieldPower[powerType];
+}
+
+// INLINED
+inline int32_t CGUnit::GetResistance(uint32_t school) const {
+    return this->m_unit->unitFieldResistances[school];
+}
+
+// INLINED
+inline bool CGUnit::IsOnTaxi() const {
+    return (this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) != 0;
+}
+
+// INLINED
+inline bool CGUnit::IsPlayerControlled() const {
+    return (this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED) != 0;
+}
+
+// INLINED
+inline bool CGUnit::IsImmunePC() const {
+    return (this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_IMMUNE_TO_PC) != 0;
+}
+
+// INLINED
+inline bool CGUnit::IsImmuneNPC() const {
+    return (this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_IMMUNE_TO_NPC) != 0;
+}
+
+// INLINED
+inline bool CGUnit::IsConfused() const {
+    return (this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_CONFUSED) != 0;
+}
+
+// INLINED
+inline bool CGUnit::IsFleeing() const {
+    return (this->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_FLEEING) != 0;
+}
+
+// INLINED
+inline bool CGUnit::IsFeignDeath() const {
+    return (this->m_unit->unitFieldFlags2 & UNIT_FLAGS2::UNIT_FLAG2_FEIGN_DEATH) != 0;
 }
 
 #endif

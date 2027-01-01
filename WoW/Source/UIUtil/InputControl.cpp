@@ -349,7 +349,7 @@ CGUnit_C* GetVehicleUnitPtr() {
 // VERIFY: 1144f12f auto
 // OFFSET: 0x005FA060
 BOOL __stdcall CGInputControl::CanControl(CGUnit_C* unit) {
-    if (!unit || unit->m_unit->unitFieldHealth <= 0) {
+    if (!unit || unit->GetHealth() <= 0) {
         return 0;
     }
 
@@ -372,7 +372,7 @@ int32_t CGInputControl::CameraCanTurnPlayer() const {
     CGCamera* camera = CGWorldFrame::GetActiveCamera();
 
     if (!(mover->IsA(TYPE_PLAYER) && static_cast<CGPlayer_C*>(mover)->IsCommentatorUberOrInArena())) {
-        if (mover->m_unit->unitFieldHealth <= 0) {
+        if (mover->GetHealth() <= 0) {
             return 0;
         }
 
@@ -384,7 +384,7 @@ int32_t CGInputControl::CameraCanTurnPlayer() const {
             return 0;
         }
 
-        if ((camera->m_targetGUID) != mover->m_obj->m_guid) {
+        if ((camera->m_targetGUID) != mover->GetGUID()) {
             return 0;
         }
     }
@@ -443,7 +443,7 @@ BOOL CGInputControl::IsVehicleSeatFlagSet(uint32_t flags) const {
         return 0;
     }
 
-    if (player->GetTransportGUID() != mover->m_obj->m_guid.m_guid && player->m_obj->m_guid != mover->m_obj->m_guid) {
+    if (player->GetTransportGUID() != mover->GetGUID().m_guid && player->GetGUID() != mover->GetGUID()) {
         return 0;
     }
 
@@ -523,7 +523,7 @@ int32_t CGInputControl::CameraCanPitchPlayer() {
         return 1;
     }
 
-    if (mover->m_unit->unitFieldHealth <= 0) {
+    if (mover->GetHealth() <= 0) {
         return 0;
     }
 
@@ -545,7 +545,7 @@ int32_t CGInputControl::CameraCanPitchPlayer() {
         }
     }
 
-    if ((camera->m_targetGUID) != mover->m_obj->m_guid) {
+    if ((camera->m_targetGUID) != mover->GetGUID()) {
         return 0;
     }
 
@@ -837,7 +837,7 @@ void CheckToCancelCurrentChannelSpell() {
     }
 
     Spell_C_CancelCastingSpellByMovement();
-    int32_t channelSpell = player->m_unit->unitChannelSpell;
+    int32_t channelSpell = player->GetChannelSpell();
 
     if (!channelSpell) {
         return;
@@ -1421,7 +1421,7 @@ static int32_t Script_JumpOrAscendStart(lua_State* L) {
 
     CheckToCancelCurrentChannelSpell();
 
-    if (mover->m_unit->unitFieldHealth <= 0 || mover->IsOnSpline() || mover->IsAlteredFormTransitionPreventingMovement() || !mover->CanMove() || mover->AnimSuppressesMovement()) {
+    if (mover->GetHealth() <= 0 || mover->IsOnSpline() || mover->IsAlteredFormTransitionPreventingMovement() || !mover->CanMove() || mover->AnimSuppressesMovement()) {
         return 0;
     }
 
@@ -1485,7 +1485,7 @@ static int32_t Script_ToggleRun(lua_State* L) {
 
     uint32_t time = CSimpleTop::GetEventTime();
 
-    if (mover->m_unit->unitFieldHealth > 0 && !mover->m_movement->IsSplineMover() && !mover->IsAlteredFormTransitionPreventingMovement() && mover->CanMove()) {
+    if (mover->GetHealth() > 0 && !mover->m_movement->IsSplineMover() && !mover->IsAlteredFormTransitionPreventingMovement() && mover->CanMove()) {
         mover->ToggleRunModeLocal(time);
     }
 

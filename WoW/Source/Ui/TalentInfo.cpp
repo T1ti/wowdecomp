@@ -397,14 +397,14 @@ static void BuildTabInfo(CGPlayer_C* player, TSFixedArray<TalentTabInfo*>* tabs,
 
         if (player) {
             if (tab->m_raceMask) {
-                if (!(tab->m_raceMask & (1 << (player->m_unit->raceID - 1)))) {
+                if (!(tab->m_raceMask & (1 << (player->GetRace() - 1)))) {
                     continue;
                 }
 
-                if (tab->m_classMask && !(tab->m_classMask & (1 << (player->m_unit->classId - 1)))) {
+                if (tab->m_classMask && !(tab->m_classMask & (1 << (player->GetClass() - 1)))) {
                     continue;
                 }
-            } else if (!tab->m_classMask || !(tab->m_classMask & (1 << (player->m_unit->classId - 1)))) {
+            } else if (!tab->m_classMask || !(tab->m_classMask & (1 << (player->GetClass() - 1)))) {
                 continue;
             }
         } else if (!tab->m_categoryEnumID || petTalentType < 0 || !(tab->m_categoryEnumID & (1 << petTalentType))) {
@@ -431,14 +431,14 @@ static void BuildTabInfo(CGPlayer_C* player, TSFixedArray<TalentTabInfo*>* tabs,
 
         if (player) {
             if (tab->m_raceMask) {
-                if (!(tab->m_raceMask & (1 << (player->m_unit->raceID - 1)))) {
+                if (!(tab->m_raceMask & (1 << (player->GetRace() - 1)))) {
                     continue;
                 }
 
-                if (tab->m_classMask && !(tab->m_classMask & (1 << (player->m_unit->classId - 1)))) {
+                if (tab->m_classMask && !(tab->m_classMask & (1 << (player->GetClass() - 1)))) {
                     continue;
                 }
-            } else if (!tab->m_classMask || !(tab->m_classMask & (1 << (player->m_unit->classId - 1)))) {
+            } else if (!tab->m_classMask || !(tab->m_classMask & (1 << (player->GetClass() - 1)))) {
                 continue;
             }
         } else if (!tab->m_categoryEnumID || petTalentType < 0 || !(tab->m_categoryEnumID & (1 << petTalentType))) {
@@ -1419,7 +1419,7 @@ static int32_t Script_LearnPreviewTalents(lua_State* L) {
 
     if (pet) {
         msg.Put(static_cast<uint32_t>(CMSG_LEARN_PREVIEW_TALENTS_PET));
-        msg.Put(unit->m_obj->m_guid.m_guid);
+        msg.Put(unit->GetGUID().m_guid);
     } else {
         msg.Put(static_cast<uint32_t>(CMSG_LEARN_PREVIEW_TALENTS));
     }
@@ -1765,7 +1765,7 @@ static int32_t Script_LearnTalent(lua_State* L) {
 
         if (pet) {
             msg.Put(static_cast<uint32_t>(CMSG_PET_LEARN_TALENT));
-            msg.Put(unit->m_obj->m_guid.m_guid);
+            msg.Put(unit->GetGUID().m_guid);
         } else {
             msg.Put(static_cast<uint32_t>(CMSG_LEARN_TALENT));
         }

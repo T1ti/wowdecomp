@@ -74,7 +74,7 @@ void CGItemText::DisplayText(const WOWGUID& guid, int32_t translate) {
     }
 
     if (CGItemText::m_hasItemText) {
-        WOWGUID objectGuid = object->m_obj->m_guid;
+        WOWGUID objectGuid = object->GetGUID();
         ItemTextCache_C* text = g_itemTextDBCache.GetRecord(CGItemText::m_itemGUID.m_guid, objectGuid, CGItemText::ItemTextCallback, nullptr, false);
 
         if (text) {
@@ -87,7 +87,7 @@ void CGItemText::DisplayText(const WOWGUID& guid, int32_t translate) {
         return;
     }
 
-    WOWGUID objectGuid = object->m_obj->m_guid;
+    WOWGUID objectGuid = object->GetGUID();
     PageTextCache_C* page = g_pageTextCache.GetRecord(CGItemText::m_pages.m_data[CGItemText::m_currentPage], objectGuid, CGItemText::ItemTextCallback, nullptr, false);
 
     if (!page) {
@@ -104,11 +104,11 @@ void CGItemText::DisplayText(const WOWGUID& guid, int32_t translate) {
     QuestParserParseText(page->m_text, buffer, sizeof(buffer), player, nullptr, 0);
 
     if (object->IsA(TYPE_ITEM)) {
-        if (static_cast<CGItem_C*>(object)->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_TRANSLATED) {
+        if (static_cast<CGItem_C*>(object)->GetItemDynamicFlags() & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_TRANSLATED) {
             SStrCopy(CGItemText::m_text, buffer, sizeof(CGItemText::m_text));
         } else {
             WOWGUID none = WOWGUID();
-            ItemStats_C* stats = g_itemDBCache.GetRecord(object->m_obj->m_entryID, none, nullptr, nullptr, false);
+            ItemStats_C* stats = g_itemDBCache.GetRecord(object->GetEntryID(), none, nullptr, nullptr, false);
             STORM_ASSERT(stats);
             uint32_t skill = 0;
 
@@ -170,7 +170,7 @@ void CGItemText::SetItem(const WOWGUID& guid, BOOL refresh) {
     }
 
     int32_t page = object->GetPageTextID(CGItemText::ItemTextCallback);
-    bool hasText = object->IsA(TYPE_ITEM) && (static_cast<CGItem_C*>(object)->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_HAS_ITEM_TEXT);
+    bool hasText = object->IsA(TYPE_ITEM) && (static_cast<CGItem_C*>(object)->GetItemDynamicFlags() & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_HAS_ITEM_TEXT);
     CGItemText::m_hasItemText = hasText;
 
     if (!page && !hasText) {
@@ -178,7 +178,7 @@ void CGItemText::SetItem(const WOWGUID& guid, BOOL refresh) {
     }
 
     CGItemText::m_pages.m_data[0] = page;
-    WOWGUID objectGuid = object->m_obj->m_guid;
+    WOWGUID objectGuid = object->GetGUID();
     void* record;
 
     if (page) {
@@ -194,7 +194,7 @@ void CGItemText::SetItem(const WOWGUID& guid, BOOL refresh) {
     CGGameUI::SetInteractTarget(guid);
     FrameScript_SignalEvent(SCRIPT_EVENT_ITEM_TEXT_BEGIN, nullptr);
 
-    if (!object->IsA(TYPE_ITEM) || CGItemText::m_hasItemText || (static_cast<CGItem_C*>(object)->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_TRANSLATED)) {
+    if (!object->IsA(TYPE_ITEM) || CGItemText::m_hasItemText || (static_cast<CGItem_C*>(object)->GetItemDynamicFlags() & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_TRANSLATED)) {
         CGItemText::DisplayText(guid, 1);
         return;
     }
@@ -205,16 +205,16 @@ void CGItemText::SetItem(const WOWGUID& guid, BOOL refresh) {
         return;
     }
 
-    CGItem_C* container = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(static_cast<CGItem_C*>(object)->m_item->m_itemFieldContained, TYPE_OBJECT, __FILE__, __LINE__));
+    CGItem_C* container = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(static_cast<CGItem_C*>(object)->GetContainedIn(), TYPE_OBJECT, __FILE__, __LINE__));
 
     if (!container) {
         return;
     }
 
-    int32_t slot = container->GetBag()->FindItemSlot(object->m_obj->m_guid);
+    int32_t slot = container->GetBag()->FindItemSlot(object->GetGUID());
 
     if (slot >= 0) {
-        player->ReadItem(static_cast<CGItem_C*>(object)->m_item->m_itemFieldContained, slot);
+        player->ReadItem(static_cast<CGItem_C*>(object)->GetContainedIn(), slot);
     }
 }
 
@@ -278,7 +278,7 @@ static int32_t Script_ItemTextGetCreator(lua_State* L) {
     CGItem_C* item = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(CGItemText::m_itemGUID, TYPE_ITEM, __FILE__, __LINE__));
     NameCache* name;
 
-    if (item && item->m_item->m_itemFieldCreator && (name = g_nameDBCache.GetRecord(item->m_item->m_itemFieldCreator.m_guid, item->m_obj->m_guid, CGItemText::ItemTextCallback, nullptr, false))) {
+    if (item && item->GetCreator() && (name = g_nameDBCache.GetRecord(item->GetCreator().m_guid, item->GetGUID(), CGItemText::ItemTextCallback, nullptr, false))) {
         lua_pushstring(L, name->m_name);
         return 1;
     }
@@ -297,7 +297,7 @@ static int32_t Script_ItemTextGetMaterial(lua_State* L) {
 
         if (object->IsA(TYPE_ITEM)) {
             WOWGUID none = WOWGUID();
-            ItemStats_C* stats = g_itemDBCache.GetRecord(object->m_obj->m_entryID, none, nullptr, nullptr, false);
+            ItemStats_C* stats = g_itemDBCache.GetRecord(object->GetEntryID(), none, nullptr, nullptr, false);
 
             if (!stats) {
                 lua_pushnil(L);

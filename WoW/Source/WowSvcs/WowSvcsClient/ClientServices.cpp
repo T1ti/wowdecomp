@@ -729,7 +729,7 @@ int32_t SendBugOpcode(uint32_t suggestion, const char* text) {
                 ChrClassesRec* playerClass = g_chrClassesDB.GetRecord(unit->classId);
                 const char* className = playerClass ? playerClass->m_name_lang : "Unknown";
                 const char* raceName = race ? race->m_name_lang : "Unknown";
-                SStrPrintf(line, sizeof(line), "Character:\t%s (level %i %s %s %s)\n", player->GetUnitName(nullptr, 1), player->m_unit->unitFieldLevel, raceName, s_sexNames[player->m_unit->sex], className);
+                SStrPrintf(line, sizeof(line), "Character:\t%s (level %i %s %s %s)\n", player->GetUnitName(nullptr, 1), player->GetLevel(), raceName, s_sexNames[player->GetSex()], className);
                 SStrPack(info, line, sizeof(info));
                 int32_t mapId = CGPlayer_C::GetNewContinentID();
                 MapRec* map = g_mapDB.GetRecord(mapId);

@@ -552,7 +552,7 @@ const char* CombatLogEntry::ResolveName(PendingCombatLogData* data, const char**
 
             CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(data->m_guid, TYPE_UNIT, __FILE__, __LINE__));
 
-            if (unit ? record->m_timestamp == unit->m_unit->unitFieldPetNameTimestamp : !pending) {
+            if (unit ? record->m_timestamp == unit->GetPetNameTimestamp() : !pending) {
                 name = record->m_name;
                 break;
             }
@@ -621,11 +621,11 @@ const char* CombatLogEntry::GetObjectName(const WOWGUID& guid, uint32_t mask, co
             if (!unit) {
                 data->m_type = PendingCombatLogData::NAME_SOURCE::NAME_SOURCE_CREATURE;
                 data->m_id = guid.GetEntry();
-            } else if (unit->m_unit->unitFieldPetnumber) {
+            } else if (unit->GetPetNumber()) {
                 data->m_type = PendingCombatLogData::NAME_SOURCE::NAME_SOURCE_PET;
-                data->m_id = unit->m_unit->unitFieldPetnumber;
+                data->m_id = unit->GetPetNumber();
             } else {
-                data->m_id = unit->m_obj->m_entryID;
+                data->m_id = unit->GetEntryID();
                 data->m_type = PendingCombatLogData::NAME_SOURCE::NAME_SOURCE_CREATURE;
             }
         } else if (type == WOWGUID_TYPE_PET) {
@@ -1187,7 +1187,7 @@ void UnitCombatLogAuraDose(CGUnit_C* unitPtr, const AuraData* aura, int32_t spel
     if (g_spellDB.GetRecord(spellId, &spell) && !(spell.m_attributes & (SPELL_ATTR0::SPELL_ATTR0_DO_NOT_DISPLAY_SPELLBOOK_AURA_ICON_COMBAT_LOG | SPELL_ATTR0::SPELL_ATTR0_DO_NOT_LOG)) && *spell.m_name_lang && spell.m_cumulativeAura > 1) {
         STORM_ASSERT(newDoses != oldDoses);
 
-        WOWGUID guid = unitPtr->m_obj->m_guid;
+        WOWGUID guid = unitPtr->GetGUID();
         CombatLogEntry* entry = GetCombatLogEntry(aura->m_creator, guid, newDoses <= oldDoses ? COMBAT_LOG_EVENT::COMBAT_LOG_EVENT_SPELL_AURA_REMOVED_DOSE : COMBAT_LOG_EVENT::COMBAT_LOG_EVENT_SPELL_AURA_APPLIED_DOSE, &spell);
         entry->m_infoFlags |= (COMBAT_LOG_INFO_FLAGS::COMBAT_LOG_INFO_FLAG_AURA_TYPE | COMBAT_LOG_INFO_FLAGS::COMBAT_LOG_INFO_FLAG_AURA_STACK_COUNT);
         entry->m_info.m_values[2] = newDoses;
@@ -1875,7 +1875,7 @@ void UnitCombatLogEnergize(const WOWGUID& casterGuid, const WOWGUID& targetGuid,
 void UnitCombatLogAuraAddedOrRemoved(CGUnit_C* unitPtr, AuraData* aura, const SpellRec* spell, uint8_t harmful, int32_t added) {
     STORM_ASSERT(unitPtr);
 
-    if (unitPtr->m_unit->unitFieldHealth <= 0 && !added) {
+    if (unitPtr->GetHealth() <= 0 && !added) {
         return;
     }
 
@@ -1883,18 +1883,18 @@ void UnitCombatLogAuraAddedOrRemoved(CGUnit_C* unitPtr, AuraData* aura, const Sp
         return;
     }
 
-    WOWGUID guid = unitPtr->m_obj->m_guid;
+    WOWGUID guid = unitPtr->GetGUID();
     CombatLogEntry* entry = GetCombatLogEntry(aura->m_creator, guid, added ? COMBAT_LOG_EVENT::COMBAT_LOG_EVENT_SPELL_AURA_APPLIED : COMBAT_LOG_EVENT::COMBAT_LOG_EVENT_SPELL_AURA_REMOVED, spell);
     entry->m_infoFlags |= COMBAT_LOG_INFO_FLAGS::COMBAT_LOG_INFO_FLAG_AURA_TYPE;
     reinterpret_cast<uint8_t&>(entry->m_info.m_values[1]) = harmful;
     QueueCombatLogEntry(entry, 0);
 
     if (added) {
-        WOWGUID unitGuid = unitPtr->m_obj->m_guid;
+        WOWGUID unitGuid = unitPtr->GetGUID();
         UnitCombatLogSpellMechanic(unitGuid, aura, spell);
     }
 
-    if (!IsCombatTextActiveUnit(unitPtr->m_obj->m_guid)) {
+    if (!IsCombatTextActiveUnit(unitPtr->GetGUID())) {
         return;
     }
 
@@ -2391,13 +2391,13 @@ void UnitCombatLogAuraRefreshed(CGUnit_C* unitPtr, const AuraData* aura, int32_t
         return;
     }
 
-    WOWGUID guid = unitPtr->m_obj->m_guid;
+    WOWGUID guid = unitPtr->GetGUID();
     CombatLogEntry* entry = GetCombatLogEntry(aura->m_creator, guid, COMBAT_LOG_EVENT::COMBAT_LOG_EVENT_SPELL_AURA_REFRESH, &spell);
     entry->m_infoFlags |= COMBAT_LOG_INFO_FLAGS::COMBAT_LOG_INFO_FLAG_AURA_TYPE;
     reinterpret_cast<uint8_t&>(entry->m_info.m_values[1]) = auraType;
     QueueCombatLogEntry(entry, 0);
 
-    WOWGUID unitGuid = unitPtr->m_obj->m_guid;
+    WOWGUID unitGuid = unitPtr->GetGUID();
     UnitCombatLogSpellMechanic(unitGuid, aura, &spell);
 }
 
@@ -2798,14 +2798,14 @@ int32_t Packet_SMSG_PERIODICAURALOG(void* param, NETMESSAGE msgId, uint32_t time
 void UnitCombatLogUnitDead(CGUnit_C* unit) {
     int32_t event = COMBAT_LOG_EVENT::COMBAT_LOG_EVENT_UNIT_DIED;
     WOWGUID none = WOWGUID();
-    CreatureStats_C* creature = g_creatureDBCache.GetRecord(unit->m_obj->m_entryID, none, nullptr, nullptr, false);
+    CreatureStats_C* creature = g_creatureDBCache.GetRecord(unit->GetEntryID(), none, nullptr, nullptr, false);
 
     if (creature && creature->m_type == CREATURE_TYPE::CREATURE_TYPE_GAS_CLOUD) {
         event = COMBAT_LOG_EVENT::COMBAT_LOG_EVENT_UNIT_DISSIPATES;
     } else {
         SpellRec spell;
 
-        if (!g_spellDB.GetRecord(unit->m_unit->unitCreatedBySpell, &spell) && spell.m_effect[0] == SPELL_EFFECT_SUMMON) {
+        if (!g_spellDB.GetRecord(unit->GetCreatedBySpell(), &spell) && spell.m_effect[0] == SPELL_EFFECT_SUMMON) {
             SummonPropertiesRec* summon = g_summonPropertiesDB.GetRecord(spell.m_effectMiscValueB[0]);
 
             if (summon && summon->m_slot >= SUMMON_SLOT_TOTEM_1 && summon->m_slot <= SUMMON_SLOT_TOTEM_4) {
@@ -2814,7 +2814,7 @@ void UnitCombatLogUnitDead(CGUnit_C* unit) {
         }
     }
 
-    WOWGUID dest = unit->m_obj->m_guid;
+    WOWGUID dest = unit->GetGUID();
     WOWGUID source = WOWGUID();
     CombatLogEntry* entry = GetCombatLogEntry(source, dest, event, nullptr);
     QueueCombatLogEntry(entry, 0);

@@ -376,9 +376,9 @@ static void SetMemberData(WOWGUID guid, MEMBERINFO* member, CGPlayer_C* player, 
         dx = dx - unit->GetPosition().x;
         dy = dy - unit->GetPosition().y;
         position = unit->GetPosition();
-        member->m_class = unit->m_unit->classId;
+        member->m_class = unit->GetClass();
     } else {
-        if (guid == player->m_obj->m_guid) {
+        if (guid == player->GetGUID()) {
             member->m_offMap = 0;
             member->m_onMap = 0;
             return;
@@ -430,7 +430,7 @@ static void SetMemberData(WOWGUID guid, MEMBERINFO* member, CGPlayer_C* player, 
 
     member->m_guid = guid;
 
-    if (guid == player->m_obj->m_guid) {
+    if (guid == player->GetGUID()) {
         SStrCopy(member->m_name, unit->GetUnitName(nullptr, 1), sizeof(member->m_name));
     } else {
         WOWGUID requester = WOWGUID();
@@ -490,7 +490,7 @@ void MinimapGetRaidMembers(MEMBERINFO* members) {
         return;
     }
 
-    CGRaidMember* self = CGRaidInfo::FindMemberByGuid(player->m_obj->m_guid);
+    CGRaidMember* self = CGRaidInfo::FindMemberByGuid(player->GetGUID());
 
     for (uint32_t i = 0; i < CGRaidInfo::MAX_RAID_MEMBERS; i++) {
         CGRaidMember* raidMember;

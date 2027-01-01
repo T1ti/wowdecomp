@@ -367,8 +367,8 @@ static bool FactionHasReputationForPlayer(const FactionRec* faction) {
         return false;
     }
 
-    uint8_t classId = player->m_unit->classId;
-    uint8_t race = player->m_unit->raceID;
+    uint8_t classId = player->GetClass();
+    uint8_t race = player->GetRace();
 
     for (uint32_t i = 0; i < NUM_FACTION_REPUTATION_ENTRIES; i++) {
         int32_t raceMask = faction->m_reputationRaceMask[i];
@@ -714,8 +714,8 @@ void CGReputationInfo::EnterWorld() {
     }
 
     CGReputationInfo::m_factions.InternalClear(0);
-    uint8_t race = player->m_unit->raceID;
-    uint8_t classId = player->m_unit->classId;
+    uint8_t race = player->GetRace();
+    uint8_t classId = player->GetClass();
     CGReputationInfo::m_collapsedHeaders = 0xFFFFFFFF;
     CGReputationInfo::m_numFactions = 0;
     CGReputationInfo::m_numShownFactions = 0;
@@ -1001,13 +1001,13 @@ int32_t CGReputationInfo::Packet_SMSG_SET_FACTION_STANDING(void* param, NETMESSA
     if (improved && showEffect && player) {
         void* memory = SMemAlloc(sizeof(CEffect), __FILE__, __LINE__, 0);
         CEffect* effect = memory ? new (memory) CEffect() : nullptr;
-        WOWGUID guid = player->m_obj->m_guid;
+        WOWGUID guid = player->GetGUID();
         effect->AddSpecialEffect(SPECIALEFFECT_REPUTATION, guid, CGObject_C::EffectOnceHandler);
         effect->m_flags |= CEffect::EFFECT_FLAGS::EFFECT_CALLBACK_LIFETIME;
         effect->Release();
     }
 
-    if (player && static_cast<int32_t>(player->m_unit->unitFieldLevel) >= 10) {
+    if (player && static_cast<int32_t>(player->GetLevel()) >= 10) {
         CGTutorial::TriggerTutorial(TUTORIAL::TUTORIAL_REPUTATION);
     }
 

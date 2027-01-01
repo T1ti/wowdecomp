@@ -255,7 +255,7 @@ void CGUnit_C::HandleFootfallAnimEvent(const C3Vector& position) {
         return;
     }
 
-    if (this->IsA(TYPE_PLAYER) && (static_cast<CGPlayer_C*>(this)->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_GHOST)) {
+    if (this->IsA(TYPE_PLAYER) && (static_cast<CGPlayer_C*>(this)->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_GHOST)) {
         return;
     }
 
@@ -573,7 +573,7 @@ void CGUnit_C::PlayFoleySound() {
 void CGUnit_C::CheckLoopSound() {
     const CreatureSoundDataRec* soundData = this->GetSoundData();
 
-    if (this->m_unit->unitFieldHealth > 0 && !(this->m_unit->unitFieldFlags2 & UNIT_FLAGS2::UNIT_FLAG2_FEIGN_DEATH) && soundData && soundData->m_loopSoundID && !SI2::IsPlaying(&this->m_loopSound)) {
+    if (this->m_unit->unitFieldHealth > 0 && !this->IsFeignDeath() && soundData && soundData->m_loopSoundID && !SI2::IsPlaying(&this->m_loopSound)) {
         C3Vector position = this->GetPosition();
 
         if (SI2::IsPlaying(&this->m_loopSound) || SI2::IsTooCloseToExistingSoundKit(soundData->m_loopSoundID, &position)) {
@@ -791,7 +791,7 @@ void CGUnit_C::OnAiReaction(int32_t reaction) {
         properties.m_priority = SI2_PRIORITY_OBJECT;
         CGUnit_C* player = ClntObjMgrGetActivePlayerObj();
 
-        if (player && player->m_unit->classId == CLASS_DEATH_KNIGHT) {
+        if (player && player->GetClass() == CLASS_DEATH_KNIGHT) {
             properties.m_useDspChain = 1;
             SI2::DK_GetPlayerFilterName(player, properties.m_dspChainName, sizeof(properties.m_dspChainName));
         }

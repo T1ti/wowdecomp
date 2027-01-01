@@ -1057,7 +1057,7 @@ int32_t MACRONODE::FindSpellID() {
                 CGItem_C* item = (bag && slot >= 0 && slot <= maxSlot) ? bag->GetItemPointer(slot) : nullptr;
 
                 if (item) {
-                    itemId = item->m_obj->m_entryID;
+                    itemId = item->GetEntryID();
                     spellId = 0;
                 } else {
                     spellId = -1;

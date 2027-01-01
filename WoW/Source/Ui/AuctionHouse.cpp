@@ -1229,7 +1229,7 @@ bool CGAuctionHouse::IsSellItemValid(CGItem_C* item, BOOL showError) {
         error = ERR_AUCTION_CONJURED_ITEM;
     } else if (((item->GetItemStaticFlags(0) & ITEM_STATIC_FLAGS::ITEM_FLAG_REAL_DURATION) && static_cast<int32_t>(stats->m_duration) > 0) || stats->m_holidayId) {
         error = ERR_AUCTION_LIMITED_DURATION_ITEM;
-    } else if (item->m_item->m_itemFieldDuration) {
+    } else if (item->GetExpiration()) {
         error = ERR_AUCTION_LIMITED_DURATION_ITEM;
     } else if (item->IsZoneBound() || item->IsInstanceBound()) {
         error = ERR_AUCTION_CONJURED_ITEM;
@@ -1724,11 +1724,11 @@ void CGAuctionHouse::AuctionItemExpired(int32_t auctionID) {
 static int32_t FindSellItemsCallback(const CGItem_C* item, void* param) {
     AuctionFindItemsParam* find = static_cast<AuctionFindItemsParam*>(param);
 
-    if (static_cast<int32_t>(item->m_obj->m_entryID) != find->m_itemId || !CGAuctionHouse::IsSellItemValid(const_cast<CGItem_C*>(item), 0)) {
+    if (static_cast<int32_t>(item->GetEntryID()) != find->m_itemId || !CGAuctionHouse::IsSellItemValid(const_cast<CGItem_C*>(item), 0)) {
         return 0;
     }
 
-    find->m_total += item->m_item->m_itemFieldStackCount;
+    find->m_total += item->GetStackCount();
 
     if (find->m_collect) {
         if (CGAuctionHouse::m_numSellItems >= CGAuctionHouse::MAX_SELL_ITEMS) {
@@ -1736,8 +1736,8 @@ static int32_t FindSellItemsCallback(const CGItem_C* item, void* param) {
             return 1;
         }
 
-        CGAuctionHouse::m_sellItems[CGAuctionHouse::m_numSellItems].m_guid = item->m_obj->m_guid;
-        CGAuctionHouse::m_sellItems[CGAuctionHouse::m_numSellItems].m_count = item->m_item->m_itemFieldStackCount;
+        CGAuctionHouse::m_sellItems[CGAuctionHouse::m_numSellItems].m_guid = item->GetGUID();
+        CGAuctionHouse::m_sellItems[CGAuctionHouse::m_numSellItems].m_count = item->GetStackCount();
         CGAuctionHouse::m_numSellItems++;
     }
 
@@ -1764,7 +1764,7 @@ int32_t FindItemForAuction(WOWGUID item, uint32_t count) {
     }
 
     AuctionFindItemsParam find;
-    find.m_itemId = sellItem->m_obj->m_entryID;
+    find.m_itemId = sellItem->GetEntryID();
     find.m_wanted = count;
     find.m_total = 0;
     find.m_collect = true;
@@ -2976,7 +2976,7 @@ static int32_t Script_CalculateAuctionDeposit(lua_State* L) {
     }
 
     if (item) {
-        stats = g_itemDBCache.GetRecord(item->m_obj->m_entryID, sellItem, AuctionSellItemQueryCallback, nullptr, false);
+        stats = g_itemDBCache.GetRecord(item->GetEntryID(), sellItem, AuctionSellItemQueryCallback, nullptr, false);
     }
 
     if (!stats) {
@@ -2991,7 +2991,7 @@ static int32_t Script_CalculateAuctionDeposit(lua_State* L) {
     if (lua_isnumber(L, 2)) {
         count = static_cast<int32_t>(lua_tonumber(L, 2));
     } else {
-        count = item->m_item->m_itemFieldStackCount;
+        count = item->GetStackCount();
     }
 
     lua_pushnumber(L, CalculateAuctionDeposit(rec->m_depositRate, count * stats->m_sellPrice, runTime));
@@ -3222,7 +3222,7 @@ static int32_t Script_PlaceAuctionBid(lua_State* L) {
 
     uint32_t cost = bid;
 
-    if (auction->m_bidder == player->m_obj->m_guid) {
+    if (auction->m_bidder == player->GetGUID()) {
         cost = bid - auction->m_bid;
     }
 
@@ -3295,7 +3295,7 @@ static int32_t Script_GetAuctionSellItemInfo(lua_State* L) {
     }
 
     if (item) {
-        stats = g_itemDBCache.GetRecord(item->m_obj->m_entryID, sellItem, AuctionSellItemQueryCallback, nullptr, false);
+        stats = g_itemDBCache.GetRecord(item->GetEntryID(), sellItem, AuctionSellItemQueryCallback, nullptr, false);
     }
 
     if (!stats) {
@@ -3319,7 +3319,7 @@ static int32_t Script_GetAuctionSellItemInfo(lua_State* L) {
     CGItem_C::GetInventoryArtPath(texture, sizeof(texture), stats->m_displayId);
     lua_pushstring(L, texture);
 
-    lua_pushnumber(L, item->m_item->m_itemFieldStackCount);
+    lua_pushnumber(L, item->GetStackCount());
     lua_pushnumber(L, stats->m_quality);
 
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
@@ -3331,10 +3331,10 @@ static int32_t Script_GetAuctionSellItemInfo(lua_State* L) {
         lua_pushnil(L);
     }
 
-    lua_pushnumber(L, stats->m_sellPrice * item->m_item->m_itemFieldStackCount);
+    lua_pushnumber(L, stats->m_sellPrice * item->GetStackCount());
     lua_pushnumber(L, stats->m_sellPrice);
     lua_pushnumber(L, stats->m_stackable);
-    lua_pushnumber(L, FindSellableItems(item->m_obj->m_entryID));
+    lua_pushnumber(L, FindSellableItems(item->GetEntryID()));
     return CGAuctionHouse::NUM_SELL_ITEM_INFO_RESULTS;
 }
 
@@ -3396,7 +3396,7 @@ static int32_t Script_StartAuction(lua_State* L) {
         numStacks = static_cast<uint32_t>(lua_tonumber(L, 5));
     }
 
-    if (static_cast<uint32_t>(item->m_item->m_itemFieldStackCount) >= stackSize && numStacks <= 1) {
+    if (static_cast<uint32_t>(item->GetStackCount()) >= stackSize && numStacks <= 1) {
         CDataStore msg;
         msg.Put(static_cast<uint32_t>(CMSG_AUCTION_SELL_ITEM));
         msg.Put(auctioneer.m_guid);

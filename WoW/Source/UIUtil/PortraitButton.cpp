@@ -357,7 +357,7 @@ static int32_t QueuePortraitUpdate(CGUnit_C* unit, uint32_t flags) {
     }
 
     s_pendingPortraits.LinkToTail(request);
-    request->m_guid = unit->m_obj->m_guid;
+    request->m_guid = unit->GetGUID();
     request->m_flags = flags;
     return 1;
 }
@@ -440,7 +440,7 @@ static TSFixedArray<uint8_t>* GetAlphaMask(uint32_t size) {
 // OFFSET: 0x00617A10
 static int32_t AddPendingPortraitFlags(CGUnit_C* unit, uint32_t flags) {
     for (DIRTYFACE* request = s_pendingPortraits.Head(); request; request = s_pendingPortraits.Next(request)) {
-        if (request->m_guid == unit->m_obj->m_guid) {
+        if (request->m_guid == unit->GetGUID()) {
             request->m_flags |= flags;
             return 1;
         }
@@ -575,7 +575,7 @@ void RenderPortraitTexture(CSimpleTexture* texture, CGUnit_C* unit) {
     }
 
     if (unit->IsA(TYPE_PLAYER)) {
-        WOWGUID guid = unit->m_obj->m_guid;
+        WOWGUID guid = unit->GetGUID();
         PLAYERPORTRAIT* portrait = s_playerPortraits.Ptr(guid.GetLow(), CHashKeyGUID(guid.m_guid));
 
         if (portrait && !portrait->cache.m_dirty) {
@@ -700,7 +700,7 @@ void RenderPortraitTexture(CSimpleTexture* texture, CGUnit_C* unit) {
     PORTRAITCACHE* cache;
 
     if (unit->IsA(TYPE_PLAYER)) {
-        WOWGUID guid = unit->m_obj->m_guid;
+        WOWGUID guid = unit->GetGUID();
         PLAYERPORTRAIT* portrait = s_playerPortraits.Ptr(guid.GetLow(), CHashKeyGUID(guid.m_guid));
 
         if (!portrait) {

@@ -27,11 +27,11 @@ static int32_t FindBagFamilyCallback(const CGItem_C* item, void* param) {
 static int32_t UnlockItemTypeCallback(const CGItem_C* item, void* param) {
     ItemTypeCountParam* count = static_cast<ItemTypeCountParam*>(param);
 
-    if ((static_cast<int32_t>(item->m_obj->m_entryID) != count->m_itemId && count->m_itemId != -1) || CGTradeInfo::IsItemBeingTraded(item->m_obj->m_guid)) {
+    if ((static_cast<int32_t>(item->GetEntryID()) != count->m_itemId && count->m_itemId != -1) || CGTradeInfo::IsItemBeingTraded(item->GetGUID())) {
         return 0;
     }
 
-    WOWGUID guid = item->m_obj->m_guid;
+    WOWGUID guid = item->GetGUID();
 
     if (!CGMailInfo::IsSendItem(guid) && guid != CGAuctionHouse::m_sellItem && !CGAuctionHouse::IsItemForSell(guid)) {
         const_cast<CGItem_C*>(item)->Unlock();
@@ -134,8 +134,8 @@ int32_t CGBag_C::GetNumFreeInvSlots() {
 int32_t GetItemTypeCountCallback(const CGItem_C* item, void* param) {
     ItemTypeCountParam* count = static_cast<ItemTypeCountParam*>(param);
 
-    if (static_cast<int32_t>(item->m_obj->m_entryID) == count->m_itemId || count->m_itemId == -1) {
-        count->m_count += item->m_item->m_itemFieldStackCount;
+    if (static_cast<int32_t>(item->GetEntryID()) == count->m_itemId || count->m_itemId == -1) {
+        count->m_count += item->GetStackCount();
     }
 
     return 0;
@@ -448,7 +448,7 @@ UIErrors GetDisplayErrorByInventoryError(int32_t error) {
 int32_t GetItemTypeChargesCallback(const CGItem_C* item, void* param) {
     ItemTypeCountParam* count = static_cast<ItemTypeCountParam*>(param);
 
-    if ((static_cast<int32_t>(item->m_obj->m_entryID) == count->m_itemId || count->m_itemId == -1) && const_cast<CGItem_C*>(item)->GetEnchantmentSpell(SPELL_EFFECT_NONE)) {
+    if ((static_cast<int32_t>(item->GetEntryID()) == count->m_itemId || count->m_itemId == -1) && const_cast<CGItem_C*>(item)->GetEnchantmentSpell(SPELL_EFFECT_NONE)) {
         int32_t charges = const_cast<CGItem_C*>(item)->GetCurrentSpellCharges();
 
         if (charges <= 0) {
@@ -464,7 +464,7 @@ int32_t GetItemTypeChargesCallback(const CGItem_C* item, void* param) {
 // VERIFY: b4bf3df4 auto
 // OFFSET: 0x00754020
 int32_t FindItemIDCallback(const CGItem_C* item, void* param) {
-    return static_cast<int32_t>(item->m_obj->m_entryID) == *static_cast<int32_t*>(param);
+    return static_cast<int32_t>(item->GetEntryID()) == *static_cast<int32_t*>(param);
 }
 
 // VERIFY: 45f963f6 manual
@@ -663,7 +663,7 @@ static int32_t FindItemLinkCallback(const CGItem_C* item, void* param) {
     const ItemLinkInfo* link = static_cast<const ItemLinkInfo*>(param);
     CGItem_C* object = const_cast<CGItem_C*>(item);
 
-    if (static_cast<int32_t>(link->m_itemId) != object->m_obj->m_entryID) {
+    if (static_cast<int32_t>(link->m_itemId) != object->GetEntryID()) {
         return 0;
     }
 
@@ -685,12 +685,12 @@ static int32_t FindItemLinkCallback(const CGItem_C* item, void* param) {
         return !link->m_propertySeed;
     }
 
-    if (link->m_enchants[CGItemData::ENCHANTMENT_SLOT::PERMANENT] && link->m_enchants[CGItemData::ENCHANTMENT_SLOT::PERMANENT] != object->GetEnchantmentId(CGItemData::ENCHANTMENT_SLOT::PERMANENT)) {
+    if (link->m_enchants[CGItemData::ENCHANTMENT_SLOT::PERMANENT] && link->m_enchants[CGItemData::ENCHANTMENT_SLOT::PERMANENT] != object->GetEnchantmentID(CGItemData::ENCHANTMENT_SLOT::PERMANENT)) {
         return 0;
     }
 
     for (uint32_t i = 0; i < 3; i++) {
-        if (link->m_enchants[CGItemData::ENCHANTMENT_SLOT::SOCKET_1 + i] && link->m_enchants[CGItemData::ENCHANTMENT_SLOT::SOCKET_1 + i] != object->GetEnchantmentId(CGItemData::ENCHANTMENT_SLOT::SOCKET_1 + i)) {
+        if (link->m_enchants[CGItemData::ENCHANTMENT_SLOT::SOCKET_1 + i] && link->m_enchants[CGItemData::ENCHANTMENT_SLOT::SOCKET_1 + i] != object->GetEnchantmentID(CGItemData::ENCHANTMENT_SLOT::SOCKET_1 + i)) {
             return 0;
         }
     }
@@ -803,7 +803,7 @@ CGItem_C* CGBag_C::FindItem(int32_t (*func)(const CGItem_C* item, void* param), 
 
             if (item
                 && !(item->m_modelFlags & OBJECT_MODEL_FLAGS::OBJECT_MODEL_FLAG_DISABLED)
-                && ((flags & BAG_SEARCH_IGNORE_ITEM_STATE) || ((item->IsWrapped() || !item->m_item->m_itemFieldMaxdurability || item->m_item->m_itemFieldDurability) && !(item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_UNUSABLE)))
+                && ((flags & BAG_SEARCH_IGNORE_ITEM_STATE) || ((item->IsWrapped() || !item->m_item->m_itemFieldMaxdurability || item->m_item->m_itemFieldDurability) && !(item->GetItemDynamicFlags() & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_UNUSABLE)))
                 && (!(flags & BAG_SEARCH_REQUIRE_CHARGES) || (item->GetBag() && !(flags & BAG_SEARCH_NO_RECURSE)) || (item->GetEnchantmentSpell(SPELL_EFFECT_NONE) && item->GetCurrentSpellCharges()))) {
                 if (func(item, param)) {
                     container = this->m_guid;
@@ -819,7 +819,7 @@ CGItem_C* CGBag_C::FindItem(int32_t (*func)(const CGItem_C* item, void* param), 
                         return item;
                     }
 
-                    if (!best || item->m_item->m_itemFieldStackCount < best->m_item->m_itemFieldStackCount) {
+                    if (!best || item->GetStackCount() < best->GetStackCount()) {
                         best = item;
                     }
                 }
@@ -862,7 +862,7 @@ int32_t GetItemLimitCategoryCallback(const CGItem_C* item, void* param) {
     int32_t* data = static_cast<int32_t*>(param);
 
     if (item && item->GetStats() && static_cast<int32_t>(item->GetStats()->m_itemLimitCategory) == data[0]) {
-        data[1] += item->m_item->m_itemFieldStackCount;
+        data[1] += item->GetStackCount();
     }
 
     return 0;

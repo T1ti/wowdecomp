@@ -213,7 +213,7 @@ static void DynamicObjectDecayHandler(CM2Model* model, uint32_t boneId, uint32_t
     CGDynamicObject_C* object = reinterpret_cast<CGDynamicObject_C*>(static_cast<uintptr_t>(param));
 
     if (object) {
-        ClntObjMgrUnlockObject(object->m_obj->m_guid, __FILE__, __LINE__);
+        ClntObjMgrUnlockObject(object->GetGUID(), __FILE__, __LINE__);
     }
 }
 

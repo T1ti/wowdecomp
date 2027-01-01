@@ -646,7 +646,7 @@ void CGSpellBook::AddKnownSpell(int32_t spellId, BOOL notify, int32_t learned) {
         SkillLineAbilityRec* ability = player->LookupAbility(spellId);
 
         if (ability) {
-            const SkillRaceClassInfoRec* info = SpellTableLookupInfo(player->m_unit->raceID, player->m_unit->classId, ability->m_skillLine);
+            const SkillRaceClassInfoRec* info = SpellTableLookupInfo(player->GetRace(), player->GetClass(), ability->m_skillLine);
 
             if (info && !(info->m_flags & SKILL_RACE_CLASS_FLAG_NO_SPELLBOOK_SKILL)) {
                 skillLine = info->m_skillID;
@@ -841,7 +841,7 @@ void CGSpellBook::UpdateSpells(BOOL sortSpells, BOOL sortPetSpells, BOOL updateS
 // VERIFY: 5c7e305b manual
 // OFFSET: 0x0053B970
 int32_t GetActionBarPageOffset(const CGPlayer_C* player, const SpellRec* spell) {
-    uint8_t classId = player->m_unit->classId;
+    uint8_t classId = player->GetClass();
 
     if (classId != CLASS_WARRIOR && classId != CLASS_ROGUE && classId != CLASS_DRUID) {
         return 0;
@@ -1202,7 +1202,7 @@ static uint32_t GetSpellSkillInfoIndex(int32_t spellId) {
         SkillLineAbilityRec* ability = player->LookupAbility(spellId);
 
         if (ability) {
-            const SkillRaceClassInfoRec* info = SpellTableLookupInfo(player->m_unit->raceID, player->m_unit->classId, ability->m_skillLine);
+            const SkillRaceClassInfoRec* info = SpellTableLookupInfo(player->GetRace(), player->GetClass(), ability->m_skillLine);
 
             if (info && !(info->m_flags & SKILL_RACE_CLASS_FLAG_NO_SPELLBOOK_SKILL)) {
                 skillLine = info->m_skillID;
@@ -2051,7 +2051,7 @@ BOOL CGSpellBook::CanApplyAura(const AuraData* aura) {
         return 0;
     }
 
-    uint32_t entry = unit->m_obj->m_entryID;
+    uint32_t entry = unit->GetEntryID();
 
     for (uint32_t i = 0; i < s_summonCreatures.m_count; i++) {
         if (entry == static_cast<uint32_t>(s_summonCreatures.m_data[i])) {
@@ -2107,7 +2107,7 @@ void CGSpellBook::GetAppropriateSpellRank(uint32_t* spellId, CGUnit_C* caster, C
         return;
     }
 
-    if (!caster->IsActivePlayer() && caster->m_obj->m_guid != CGPetInfo::GetPet(0)) {
+    if (!caster->IsActivePlayer() && caster->GetGUID() != CGPetInfo::GetPet(0)) {
         return;
     }
 
@@ -2115,13 +2115,13 @@ void CGSpellBook::GetAppropriateSpellRank(uint32_t* spellId, CGUnit_C* caster, C
         return;
     }
 
-    uint32_t level = target->m_unit->unitFieldLevel;
+    uint32_t level = target->GetLevel();
 
     if (target->HasSummoner()) {
         CGUnit_C* summoner = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(target->GetSummonedBy(), TYPE_UNIT, __FILE__, __LINE__));
 
         if (summoner) {
-            level = summoner->m_unit->unitFieldLevel;
+            level = summoner->GetLevel();
         }
     }
 
@@ -2359,7 +2359,7 @@ void CGSpellBook::DelKnownSpell(int32_t spellId, BOOL notify) {
             SkillLineAbilityRec* ability = player->LookupAbility(spellId);
 
             if (ability) {
-                const SkillRaceClassInfoRec* info = SpellTableLookupInfo(player->m_unit->raceID, player->m_unit->classId, ability->m_skillLine);
+                const SkillRaceClassInfoRec* info = SpellTableLookupInfo(player->GetRace(), player->GetClass(), ability->m_skillLine);
 
                 if (info && !(info->m_flags & SKILL_RACE_CLASS_FLAG_NO_SPELLBOOK_SKILL)) {
                     skillLine = info->m_skillID;
@@ -2589,7 +2589,7 @@ static int32_t Script_HasPetSpells(lua_State* L) {
         return 2;
     }
 
-    ChrClassesRec* rec = g_chrClassesDB.GetRecord(player->m_unit->classId);
+    ChrClassesRec* rec = g_chrClassesDB.GetRecord(player->GetClass());
     lua_pushstring(L, rec->m_petNameToken);
     return 2;
 }

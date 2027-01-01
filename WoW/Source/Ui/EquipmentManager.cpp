@@ -667,7 +667,7 @@ void CGEquipmentManager::SaveSet(EQUIPMENT_SET* set, const char* name, const cha
             set->m_items[slot].m_guid = EQUIPMENT_SET_IGNORED_ITEM;
         } else {
             CGItem_C* item = player->m_bag.GetItemPointer(slot);
-            set->m_items[slot] = item ? item->m_obj->m_guid : WOWGUID();
+            set->m_items[slot] = item ? item->GetGUID() : WOWGUID();
         }
     }
 
@@ -852,7 +852,7 @@ static int32_t Script_GetEquipmentSetLocations(lua_State* L) {
         }
 
         for (int32_t j = 0; j < count; j++) {
-            if (set->m_items[pending[j]] == item->m_obj->m_guid) {
+            if (set->m_items[pending[j]] == item->GetGUID()) {
                 lua_checkstack(L, 2);
                 lua_pushnumber(L, pending[j] + 1);
                 lua_pushnumber(L, i + 1 + ITEM_INVENTORY_LOCATION_PLAYER);
@@ -880,7 +880,7 @@ static int32_t Script_GetEquipmentSetLocations(lua_State* L) {
         }
 
         for (int32_t j = 0; j < count; j++) {
-            if (set->m_items[pending[j]] == item->m_obj->m_guid) {
+            if (set->m_items[pending[j]] == item->GetGUID()) {
                 lua_checkstack(L, 2);
                 lua_pushnumber(L, pending[j] + 1);
                 lua_pushnumber(L, i - BACKPACK_FIRST + 1 + (ITEM_INVENTORY_LOCATION_PLAYER | ITEM_INVENTORY_LOCATION_BAGS));
@@ -918,7 +918,7 @@ static int32_t Script_GetEquipmentSetLocations(lua_State* L) {
             }
 
             for (int32_t j = 0; j < count; j++) {
-                if (set->m_items[pending[j]] == item->m_obj->m_guid) {
+                if (set->m_items[pending[j]] == item->GetGUID()) {
                     lua_checkstack(L, 2);
                     lua_pushnumber(L, pending[j] + 1);
                     lua_pushnumber(L, k + location + 1);
@@ -948,7 +948,7 @@ static int32_t Script_GetEquipmentSetLocations(lua_State* L) {
             }
 
             for (int32_t j = 0; j < count; j++) {
-                if (set->m_items[pending[j]] == item->m_obj->m_guid) {
+                if (set->m_items[pending[j]] == item->GetGUID()) {
                     lua_checkstack(L, 2);
                     lua_pushnumber(L, pending[j] + 1);
                     lua_pushnumber(L, i + 1 + ITEM_INVENTORY_LOCATION_BANK);
@@ -983,7 +983,7 @@ static int32_t Script_GetEquipmentSetLocations(lua_State* L) {
                 int32_t location = ((bagIndex - NUM_BAG_SLOTS + 1) << ITEM_INVENTORY_BAG_BIT_OFFSET) | ITEM_INVENTORY_LOCATION_BANK | ITEM_INVENTORY_LOCATION_BAGS;
 
                 for (int32_t j = 0; j < count; j++) {
-                    if (set->m_items[pending[j]] == item->m_obj->m_guid) {
+                    if (set->m_items[pending[j]] == item->GetGUID()) {
                         lua_checkstack(L, 2);
                         lua_pushnumber(L, pending[j] + 1);
                         lua_pushnumber(L, k + location + 1);
@@ -1045,7 +1045,7 @@ static int32_t Script_GetEquipmentSetItemIDs(lua_State* L) {
             CGItem_C* item = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(guid, TYPE_ITEM, __FILE__, __LINE__));
             lua_checkstack(L, 2);
             lua_pushnumber(L, slot + 1);
-            value = item ? static_cast<int32_t>(item->m_obj->m_entryID) : -1.0;
+            value = item ? static_cast<int32_t>(item->GetEntryID()) : -1.0;
         }
 
         lua_pushnumber(L, value);

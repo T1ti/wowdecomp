@@ -31,9 +31,9 @@ class CObjectHeapList {
     int32_t New(uint32_t* index, void** ptr, bool zero);
     uint32_t PercentUsed() const;
     uint32_t TotalHeaps() const;
-    void* Ptr(uint32_t index) const; // (inferred)
-    const char* GetName() const { return m_heapName; } // (inferred)
-    uint32_t GetObjectSize() const { return m_objSize; } // (inferred)
+    void* Ptr(uint32_t index) const;
+    const char* GetName() const { return m_heapName; }
+    uint32_t GetObjectSize() const { return m_objSize; }
     uint32_t GetObjectsPerBlock() const { return m_objsPerBlock; } // (inferred)
     uint64_t GetNumAllocs() const { return m_numAllocs; } // (inferred)
 };

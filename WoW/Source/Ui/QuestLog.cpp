@@ -132,7 +132,7 @@ int32_t CGQuestLog::GetQuestGreenRange() {
         return 0;
     }
 
-    uint32_t index = static_cast<int32_t>(player->m_unit->unitFieldLevel) / 5;
+    uint32_t index = static_cast<int32_t>(player->GetLevel()) / 5;
 
     if (index >= 20) {
         index = 19;
@@ -919,11 +919,11 @@ static int32_t QSortQuestLogEntries(const void* a, const void* b) {
 
     if (player) {
         if (levelA == -1) {
-            levelA = player->m_unit->unitFieldLevel;
+            levelA = player->GetLevel();
         }
 
         if (levelB == -1) {
-            levelB = player->m_unit->unitFieldLevel;
+            levelB = player->GetLevel();
         }
     }
 
@@ -993,7 +993,7 @@ int32_t GetQuestLevel(int32_t questId) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
     if (player && quest->m_level == 0xFFFFFFFF) {
-        return player->m_unit->unitFieldLevel;
+        return player->GetLevel();
     }
 
     return quest->m_level;
@@ -3698,7 +3698,7 @@ static int32_t Script_GetQuestLogChoiceInfo(lua_State* L) {
 // OFFSET: 0x005E48F0
 static int32_t Script_GetQuestLogRewardMoney(lua_State* L) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
-    bool maxLevel = player && static_cast<int32_t>(player->m_unit->unitFieldLevel) >= static_cast<int32_t>(player->m_player->m_playerFieldMaxLevel);
+    bool maxLevel = player && static_cast<int32_t>(player->GetLevel()) >= static_cast<int32_t>(player->m_player->m_playerFieldMaxLevel);
     WOWGUID none = { 0 };
     QuestCache* quest = g_questDBCache.GetRecord(CGQuestLog::m_selectedQuest, none, nullptr, nullptr, false);
     int32_t money = 0;
@@ -3894,7 +3894,7 @@ static int32_t Script_GetQuestLink(lua_State* L) {
     }
 
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
-    int32_t level = player && quest->m_level == 0xFFFFFFFF ? player->m_unit->unitFieldLevel : quest->m_level;
+    int32_t level = player && quest->m_level == 0xFFFFFFFF ? player->GetLevel() : quest->m_level;
     lua_pushstring(L, CGTooltip::GetQuestLink(questId, level));
     return 1;
 }
@@ -4128,7 +4128,7 @@ static int32_t Script_GetQuestLogRewardXP(lua_State* L) {
     int32_t xp = 0;
 
     if (player && quest) {
-        int32_t level = player->m_unit->unitFieldLevel;
+        int32_t level = player->GetLevel();
 
         if (level < static_cast<int32_t>(player->m_player->m_playerFieldMaxLevel)) {
             xp = CalculateExperience(questId, level);
@@ -4144,20 +4144,20 @@ static int32_t Script_GetQuestLogRewardXP(lua_State* L) {
                 int32_t questLevel = quest->m_level;
 
                 if (questLevel != -1) {
-                    int32_t playerLevel = player->m_unit->unitFieldLevel;
+                    int32_t playerLevel = player->GetLevel();
 
                     if (playerLevel > questLevel + player->GetQuestGreenRange()) {
                         continue;
                     }
 
-                    int32_t memberLevel = member->m_unit->unitFieldLevel;
+                    int32_t memberLevel = member->GetLevel();
 
                     if (memberLevel > questLevel + member->GetQuestGreenRange() || playerLevel < static_cast<int32_t>(quest->m_requiredLevel) || memberLevel < static_cast<int32_t>(quest->m_requiredLevel)) {
                         continue;
                     }
                 }
 
-                if (static_cast<int32_t>(player->m_unit->unitFieldLevel) < 60) {
+                if (static_cast<int32_t>(player->GetLevel()) < 60) {
                     xp *= 3;
                 }
             }

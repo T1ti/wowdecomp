@@ -392,8 +392,8 @@ void CGTradeInfo::SetEnchantingItem(CGItem_C* item) {
 
         WOWGUID none = WOWGUID();
         item->UseItem(&none, 0);
-        CGGameUI::LockItem(item->m_obj->m_guid);
-        CGTradeInfo::m_enchantingItem = item->m_obj->m_guid;
+        CGGameUI::LockItem(item->GetGUID());
+        CGTradeInfo::m_enchantingItem = item->GetGUID();
     }
 }
 
@@ -1120,9 +1120,9 @@ static int32_t Script_GetTradePlayerItemInfo(lua_State* L) {
     char texture[260];
     item->GetInventoryArtPath(texture, sizeof(texture));
     lua_pushstring(L, texture);
-    lua_pushnumber(L, item->m_item->m_itemFieldStackCount);
+    lua_pushnumber(L, item->GetStackCount());
     WOWGUID requester = ClntObjMgrGetActivePlayer();
-    ItemStats_C* stats = g_itemDBCache.GetRecord(item->m_obj->m_entryID, requester, &TradeItemStatsCallback, nullptr, false);
+    ItemStats_C* stats = g_itemDBCache.GetRecord(item->GetEntryID(), requester, &TradeItemStatsCallback, nullptr, false);
     lua_pushnumber(L, stats && stats->m_inventoryType ? static_cast<int32_t>(stats->m_quality) : -1);
 
     if (index == TRADE_SLOT_NONTRADED) {

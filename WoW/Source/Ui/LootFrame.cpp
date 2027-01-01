@@ -565,7 +565,7 @@ void CGLootInfo::SetObject(CGObject_C* object, int32_t coins, LOOT_ACQUIRE lootA
             }
         }
 
-        WOWGUID guid = object ? object->m_obj->m_guid : WOWGUID();
+        WOWGUID guid = object ? object->GetGUID() : WOWGUID();
 
         if (CGLootInfo::m_lootObj != guid) {
             CGLootInfo::m_autolooted = 0;
@@ -580,7 +580,7 @@ void CGLootInfo::SetObject(CGObject_C* object, int32_t coins, LOOT_ACQUIRE lootA
         return;
     }
 
-    CGLootInfo::m_lootObj = object->m_obj->m_guid;
+    CGLootInfo::m_lootObj = object->GetGUID();
     CGLootInfo::m_coins = coins;
     CGLootInfo::m_itemsPending = 0;
     CGLootInfo::m_lootAcquire = lootAcquire;

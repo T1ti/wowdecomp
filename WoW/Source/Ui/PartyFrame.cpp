@@ -899,7 +899,7 @@ void CGPartyInfo::ClearRecruitAFriend(WOWGUID guid) {
 // VERIFY: 93e9c613 manual
 // OFFSET: 0x0052C760
 void CGPartyInfo::EnableMember(CGPlayer_C* player, BOOL enable) {
-    WOWGUID guid = player->m_obj->m_guid;
+    WOWGUID guid = player->GetGUID();
     uint32_t index;
 
     for (index = 0; index < CGPartyInfo::MAX_PARTY_MEMBERS; index++) {
@@ -921,7 +921,7 @@ void CGPartyInfo::EnableMember(CGPlayer_C* player, BOOL enable) {
 
     CDataStore msg;
     msg.Put(static_cast<uint32_t>(CMSG_REQUEST_PARTY_MEMBER_STATS));
-    msg.Put(player->m_obj->m_guid.m_guid);
+    msg.Put(player->GetGUID().m_guid);
     msg.Finalize();
     ClientServices::Send2(&msg);
 
@@ -1309,13 +1309,13 @@ static int32_t Script_SilenceMember(lua_State* L) {
     }
 
     if (CGRaidInfo::m_numMembers) {
-        WOWGUID playerGuid = player->m_obj->m_guid;
+        WOWGUID playerGuid = player->GetGUID();
 
         if (CGRaidInfo::IsPlayerRaidOfficer(playerGuid)) {
             CGPlayer_C::SilencePlayer(guid, CGRaidInfo::IsPVPRaid());
             return 0;
         }
-    } else if (CGPartyInfo::m_leader == player->m_obj->m_guid) {
+    } else if (CGPartyInfo::m_leader == player->GetGUID()) {
         CGPlayer_C::SilencePlayer(guid, CGRaidInfo::IsPVPRaid());
     }
 
@@ -1344,13 +1344,13 @@ static int32_t Script_UnSilenceMember(lua_State* L) {
     }
 
     if (CGRaidInfo::m_numMembers) {
-        WOWGUID playerGuid = player->m_obj->m_guid;
+        WOWGUID playerGuid = player->GetGUID();
 
         if (CGRaidInfo::IsPlayerRaidOfficer(playerGuid)) {
             CGPlayer_C::UnSilencePlayer(guid, CGRaidInfo::IsPVPRaid());
             return 0;
         }
-    } else if (CGPartyInfo::m_leader == player->m_obj->m_guid) {
+    } else if (CGPartyInfo::m_leader == player->GetGUID()) {
         CGPlayer_C::UnSilencePlayer(guid, CGRaidInfo::IsPVPRaid());
     }
 

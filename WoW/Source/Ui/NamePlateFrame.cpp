@@ -186,7 +186,7 @@ void CGNamePlateFrame::HideCastBar() {
 // VERIFY: d163f320 auto
 // OFFSET: 0x0098E8A0
 static int32_t GetAdjustedLevel(CGPlayer_C* player, CGUnit_C* unit) {
-    int32_t level = static_cast<int32_t>(unit->m_unit->unitFieldLevel);
+    int32_t level = static_cast<int32_t>(unit->GetLevel());
 
     if (level <= 0 || !player) {
         return level;
@@ -259,7 +259,7 @@ void CGNamePlateFrame::OnLayerUpdate(float elapsedSec) {
 
     CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(this->m_guid, TYPE_UNIT, __FILE__, __LINE__));
 
-    if (unit && (!CGGameUI::m_lockedTarget || CGGameUI::m_lockedTarget == unit->m_obj->m_guid)) {
+    if (unit && (!CGGameUI::m_lockedTarget || CGGameUI::m_lockedTarget == unit->GetGUID())) {
         this->SetFrameAlpha(0xFF);
     } else {
         this->SetFrameAlpha(0x7F);
@@ -357,7 +357,7 @@ void CGNamePlateFrame::UpdateColorDisplay(CGUnit_C* unit) {
     CGUnit_C* player = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
     if (g_ShowClassColorInNameplateCVar->m_intValue && unit->IsA(TYPE_PLAYER) && unit->IsEnemy(player)) {
-        this->m_healthBarColor = s_classColors[unit->m_unit->classId];
+        this->m_healthBarColor = s_classColors[unit->GetClass()];
     } else if (unit->IsEnemy(player)) {
         this->m_healthBarColor = s_hostileColor;
     } else if (unit->IsA(TYPE_PLAYER)) {
@@ -382,7 +382,7 @@ void CGNamePlateFrame::UpdateLevelDisplay(CGUnit_C* unit) {
 
     int32_t level = GetAdjustedLevel(player, unit);
 
-    if (unit->IsBossMob() || ((unit->UnitReaction(player) > UNIT_REACTION_HOSTILE || !CGPlayer_C::UnitIsTrivial(unit)) && unit->IsEnemy(player) && static_cast<int32_t>(player->m_unit->unitFieldLevel) <= level - 10)) {
+    if (unit->IsBossMob() || ((unit->UnitReaction(player) > UNIT_REACTION_HOSTILE || !CGPlayer_C::UnitIsTrivial(unit)) && unit->IsEnemy(player) && static_cast<int32_t>(player->GetLevel()) <= level - 10)) {
         this->m_levelText->Hide();
         this->m_targetingFrameSkull->m_shown = 1;
         this->m_targetingFrameSkull->ShowThis();
@@ -396,7 +396,7 @@ void CGNamePlateFrame::UpdateLevelDisplay(CGUnit_C* unit) {
         return;
     }
 
-    this->m_levelText->SetVertexColor(*GetDifficultyColor(level, player->m_unit->unitFieldLevel));
+    this->m_levelText->SetVertexColor(*GetDifficultyColor(level, player->GetLevel()));
 
     char text[32];
     SStrPrintf(text, sizeof(text), "%d", level);
@@ -473,7 +473,7 @@ void CGNamePlateFrame::SetCastBarValues(float minValue, float maxValue, float va
 // VERIFY: d70bfefe manual
 // OFFSET: 0x0098F390
 void CGNamePlateFrame::Initialize(CGUnit_C* unit) {
-    this->m_guid = unit->m_obj->m_guid;
+    this->m_guid = unit->GetGUID();
     this->m_unitNameText->SetVertexColor(CImVector(COLOR_WHITE_BGRA));
     this->SetWidth(s_namePlateWidth);
     this->SetHeight(s_namePlateHeight);
@@ -514,7 +514,7 @@ void CGNamePlateFrame::Initialize(CGUnit_C* unit) {
     this->UpdateColorDisplay(unit);
     this->UpdateLevelDisplay(unit);
     this->UpdateEliteIcon(unit);
-    this->UpdateRaidTargetDisplay(GetRaidTargetIndexFromGuid(unit->m_obj->m_guid));
+    this->UpdateRaidTargetDisplay(GetRaidTargetIndexFromGuid(unit->GetGUID()));
 }
 
 // VERIFY: 1dffc031 manual

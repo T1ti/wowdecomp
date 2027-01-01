@@ -369,7 +369,7 @@ void CGQuestInfo::AddReward(const char* title, const uint32_t* choiceItems, cons
 
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-    if (player && static_cast<int32_t>(player->m_unit->unitFieldLevel) < static_cast<int32_t>(player->m_player->m_playerFieldMaxLevel)) {
+    if (player && static_cast<int32_t>(player->GetLevel()) < static_cast<int32_t>(player->m_player->m_playerFieldMaxLevel)) {
         CGQuestInfo::m_rewardXP = xp;
     } else {
         CGQuestInfo::m_rewardXP = 0;
@@ -1302,7 +1302,7 @@ static int32_t Script_GetQuestBackgroundMaterial(lua_State* L) {
 
         if (object->IsA(TYPE_ITEM)) {
             WOWGUID none = { 0 };
-            ItemStats_C* stats = g_itemDBCache.GetRecord(object->m_obj->m_entryID, none, nullptr, nullptr, false);
+            ItemStats_C* stats = g_itemDBCache.GetRecord(object->GetEntryID(), none, nullptr, nullptr, false);
 
             if (stats) {
                 material = stats->m_pageMaterial;

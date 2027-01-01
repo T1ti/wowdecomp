@@ -735,7 +735,7 @@ void CGChat::RecordChat(const char* text, int32_t type, const char* senderName, 
     }
 
     ChatRecord* record = &CGChat::m_chatHistory[CGChat::m_currentChatIndex];
-    WOWGUID playerGuid = player ? player->m_obj->m_guid : WOWGUID();
+    WOWGUID playerGuid = player ? player->GetGUID() : WOWGUID();
 
     SStrPrintf(record->m_description, sizeof(record->m_description), "Type: [%d], Channel: [%s], Player Name: [%s], Sender GUID: [%016I64X], Active player: [%016I64X], Text: [%s]", type, channelName ? channelName : "", senderName ? senderName : "", senderGuid.m_guid, playerGuid.m_guid, text);
     SStrCopy(record->m_text, text, sizeof(record->m_text));
@@ -1247,7 +1247,7 @@ void CGChat::AddChatMessage(const char* text, int32_t type, const char* senderNa
             CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
             if (player && questLevel == -1) {
-                questLevel = player->m_unit->unitFieldLevel;
+                questLevel = player->GetLevel();
             }
 
             const char* color = CGTooltip::GetQuestDifficultyColorString(questLevel);
@@ -1261,7 +1261,7 @@ void CGChat::AddChatMessage(const char* text, int32_t type, const char* senderNa
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
     char translated[3000];
 
-    if (player && (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_GM)) {
+    if (player && (player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_GM)) {
         language = 0;
         SStrCopy(translated, text, sizeof(translated));
     } else if (language && player) {
@@ -1304,7 +1304,7 @@ void CGChat::AddChatMessage(const char* text, int32_t type, const char* senderNa
         }
     }
 
-    if (type != CHAT_MSG_FILTERED && (!flags || (SStrCmp(flags, "GM", STORM_MAX_STR) && SStrCmp(flags, "DEV", STORM_MAX_STR))) && (!player || !(player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_GM)) && g_spamFilterCVar->m_intValue && type && SpamFilter(translated, false)) {
+    if (type != CHAT_MSG_FILTERED && (!flags || (SStrCmp(flags, "GM", STORM_MAX_STR) && SStrCmp(flags, "DEV", STORM_MAX_STR))) && (!player || !(player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_GM)) && g_spamFilterCVar->m_intValue && type && SpamFilter(translated, false)) {
         if (type == CHAT_MSG_WHISPER && senderGuid) {
             CDataStore msg;
             msg.Put(static_cast<uint32_t>(CMSG_CHAT_REPORT_FILTERED));
@@ -1639,7 +1639,7 @@ int32_t CGChat::ChatMessageReceived(CDataStore* msg, bool isGM) {
             }
 
             if ((type == CHAT_MSG_WHISPER || type == CHAT_MSG_BATTLENET) && (chatTag & CHAT_TAG_UNKNOWN_3) && !(chatTag & CHAT_TAG_GM) && language != LANG_ADDON) {
-                if ((!player || senderGuid != player->m_obj->m_guid) && (!FriendList::s_friendList || !FriendList::s_friendList->IsFriend(senderGuid)) && !CGChat::IsInWhisperHistory(senderGuid)) {
+                if ((!player || senderGuid != player->GetGUID()) && (!FriendList::s_friendList || !FriendList::s_friendList->IsFriend(senderGuid)) && !CGChat::IsInWhisperHistory(senderGuid)) {
                     CGChat::SendIgnoredResponse(senderGuid, CHAT_IGNORED_REASON_UNKNOWN_1);
                     return 1;
                 }
@@ -3652,7 +3652,7 @@ uint32_t BuildPartyDisplayList() {
 
     s_pendingUsers.SetCount(CGPartyInfo::GetNumPartyMembers() + 1);
     PENDINGUSERLIST* self = s_pendingUsers.m_data;
-    WOWGUID guid = player->m_obj->m_guid;
+    WOWGUID guid = player->GetGUID();
     UpdateVoiceMemberFlags(self, guid == CGPartyInfo::m_leader ? CGChat::CHANNEL_MEMBER_FLAGS::OWNER | CGChat::CHANNEL_MEMBER_FLAGS::VOICE : CGChat::CHANNEL_MEMBER_FLAGS::VOICE, guid, 2, "");
     s_activeDisplayChannelFlags = self->flags;
     uint32_t count = 1;
@@ -3706,7 +3706,7 @@ uint32_t BuildRaidDisplayList(int32_t type) {
 
         UpdateVoiceMemberFlags(user, flags, member->m_guid, type, "");
 
-        if (user->guid == player->m_obj->m_guid) {
+        if (user->guid == player->GetGUID()) {
             s_activeDisplayChannelFlags = user->flags;
         }
     }
@@ -4050,7 +4050,7 @@ void CGChat::ProcessPendingChatQueue() {
 // OFFSET: 0x0050DF80
 void CGChat::EnterWorld() {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
-    CGChat::m_afk = player && (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_AFK) ? 1 : 0;
+    CGChat::m_afk = player && (player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_AFK) ? 1 : 0;
     s_queueChat = 0;
     CGChat::ProcessPendingChatQueue();
 }
@@ -4394,7 +4394,7 @@ void CGChat::UpdateGuildStatus() {
 
     ChatChannel* channel = CGChat::GetChannelByChatChannelID(s_recruitmentChannelID);
 
-    if (player->m_player->playerGuildid) {
+    if (player->GetGuildID()) {
         if (channel) {
             InternalLeaveChannel(s_recruitmentChannelName, false, true);
             FrameScript_SignalEvent(SCRIPT_EVENT_UPDATE_CHAT_WINDOWS, nullptr);
@@ -5557,8 +5557,8 @@ int32_t CGChat::OnDisplayChannelList(CDataStore* msg) {
             }
         }
 
-        if (ClntObjMgrGetActivePlayer() && ClntObjMgrGetActivePlayerObj()->m_obj->m_guid) {
-            if (user->guid == ClntObjMgrGetActivePlayerObj()->m_obj->m_guid) {
+        if (ClntObjMgrGetActivePlayer() && ClntObjMgrGetActivePlayerObj()->GetGUID()) {
+            if (user->guid == ClntObjMgrGetActivePlayerObj()->GetGUID()) {
                 s_activeDisplayChannelFlags = user->flags;
 
                 if (index) {
@@ -5781,7 +5781,7 @@ bool CGChat::CanComplain(WOWGUID guid) {
         return false;
     }
 
-    if (guid == player->m_obj->m_guid || (FriendList::s_friendList && FriendList::s_friendList->IsFriend(guid))) {
+    if (guid == player->GetGUID() || (FriendList::s_friendList && FriendList::s_friendList->IsFriend(guid))) {
         return false;
     }
 
@@ -5863,7 +5863,7 @@ int32_t CGChat::OnVoiceStatusChanged(void* param, NETMESSAGE msgId, uint32_t tim
         return 0;
     }
 
-    ComSatClient_LeaveAllSessions(player->m_obj->m_guid);
+    ComSatClient_LeaveAllSessions(player->GetGUID());
     SI2::VoiceChat_StopCapture();
     return 1;
 }
@@ -5889,12 +5889,12 @@ void CGChat::SilencePartyMember(bool silence, const char* name) {
     }
 
     if (CGRaidInfo::m_numMembers) {
-        WOWGUID self = player->m_obj->m_guid;
+        WOWGUID self = player->GetGUID();
 
         if (!CGRaidInfo::IsPlayerRaidOfficer(self)) {
             return;
         }
-    } else if (CGPartyInfo::m_leader != player->m_obj->m_guid) {
+    } else if (CGPartyInfo::m_leader != player->GetGUID()) {
         return;
     }
 
@@ -6230,7 +6230,7 @@ int32_t CGChat::OnTitleEarned(void* param, NETMESSAGE msgId, uint32_t time, CDat
     if (earned) {
         void* memory = SMemAlloc(sizeof(CEffect), __FILE__, __LINE__, 0);
         CEffect* effect = memory ? new (memory) CEffect() : nullptr;
-        WOWGUID guid = player->m_obj->m_guid;
+        WOWGUID guid = player->GetGUID();
         effect->AddSpecialEffect(SPECIALEFFECT_REPUTATION, guid, CGObject_C::EffectOnceHandler);
         effect->m_flags |= CEffect::EFFECT_FLAGS::EFFECT_CALLBACK_LIFETIME;
         effect->Release();
@@ -6342,10 +6342,10 @@ void CombatLog::GetSpellLogLinkInfo(const WOWGUID& source, const WOWGUID& dest, 
     }
 
     if (object->IsA(TYPE_ITEM)) {
-        ItemStats_C* stats = g_itemDBCache.GetRecord(object->m_obj->m_entryID, WOWGUID(), nullptr, nullptr, false);
+        ItemStats_C* stats = g_itemDBCache.GetRecord(object->GetEntryID(), WOWGUID(), nullptr, nullptr, false);
         CGChat::LogOpenLock(source, &spell, stats);
     } else if (object->IsA(TYPE_GAMEOBJECT)) {
-        GameObjectStats_C* stats = g_gameObjectDBCache.GetRecord(object->m_obj->m_entryID, WOWGUID(), nullptr, nullptr, false);
+        GameObjectStats_C* stats = g_gameObjectDBCache.GetRecord(object->GetEntryID(), WOWGUID(), nullptr, nullptr, false);
         CGChat::LogOpenLock(source, &spell, stats);
     }
 }
@@ -6417,7 +6417,7 @@ static int32_t Script_SendChatMessage(lua_State* L) {
             return 0;
         }
 
-        if (CGPartyInfo::m_leader.m_guid == player->m_obj->m_guid.m_guid) {
+        if (CGPartyInfo::m_leader.m_guid == player->GetGUID().m_guid) {
             type = CHAT_MSG_PARTY_LEADER;
         }
     } else if (type == CHAT_MSG_RAID_WARNING) {
@@ -6427,7 +6427,7 @@ static int32_t Script_SendChatMessage(lua_State* L) {
                 return 0;
             }
         } else {
-            WOWGUID guid = player->m_obj->m_guid;
+            WOWGUID guid = player->GetGUID();
 
             if (!CGRaidInfo::IsPlayerRaidOfficer(guid)) {
                 CGGameUI::DisplayError(ERR_NOT_LEADER);
@@ -6441,10 +6441,10 @@ static int32_t Script_SendChatMessage(lua_State* L) {
         }
 
         if (type == CHAT_MSG_RAID) {
-            if (CGPartyInfo::m_leader.m_guid == player->m_obj->m_guid.m_guid) {
+            if (CGPartyInfo::m_leader.m_guid == player->GetGUID().m_guid) {
                 type = CHAT_MSG_RAID_LEADER;
             }
-        } else if (CGPartyInfo::m_leader.m_guid == player->m_obj->m_guid.m_guid) {
+        } else if (CGPartyInfo::m_leader.m_guid == player->GetGUID().m_guid) {
             type = CHAT_MSG_BATTLEGROUND_LEADER;
         }
     } else if (type == CHAT_MSG_CHANNEL) {
@@ -6484,7 +6484,7 @@ static int32_t Script_SendChatMessage(lua_State* L) {
     }
 
     if (type == CHAT_MSG_DND) {
-        if (!(player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_DND) && !*text) {
+        if (!(player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_DND) && !*text) {
             text = FrameScript_GetText("DEFAULT_DND_MESSAGE", -1, GENDER_NOT_APPLICABLE);
         }
 

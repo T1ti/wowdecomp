@@ -61,7 +61,7 @@ void CGSkillInfo::AddSkillUp(uint32_t index) {
     }
 
     SkillLineRec* skillLine = g_skillLineDB.GetRecord(CGSkillInfo::m_lines.m_data[index]->m_skillLineID);
-    const SkillRaceClassInfoRec* info = SpellTableLookupInfo(player->m_unit->raceID, player->m_unit->classId, CGSkillInfo::m_lines.m_data[index]->m_skillLineID);
+    const SkillRaceClassInfoRec* info = SpellTableLookupInfo(player->GetRace(), player->GetClass(), CGSkillInfo::m_lines.m_data[index]->m_skillLineID);
 
     if (!skillLine || !info) {
         return;
@@ -97,7 +97,7 @@ void CGSkillInfo::RemoveSkillUp(uint32_t index) {
     }
 
     SkillLineRec* skillLine = g_skillLineDB.GetRecord(CGSkillInfo::m_lines.m_data[index]->m_skillLineID);
-    const SkillRaceClassInfoRec* info = SpellTableLookupInfo(player->m_unit->raceID, player->m_unit->classId, CGSkillInfo::m_lines.m_data[index]->m_skillLineID);
+    const SkillRaceClassInfoRec* info = SpellTableLookupInfo(player->GetRace(), player->GetClass(), CGSkillInfo::m_lines.m_data[index]->m_skillLineID);
 
     if (!skillLine || !info) {
         return;
@@ -324,7 +324,7 @@ void PlayerSignalSkillStatChanges() {
         }
 
         SkillLineRec* rec = g_skillLineDB.GetRecord(skillId);
-        const SkillRaceClassInfoRec* info = SpellTableLookupInfo(player->m_unit->raceID, player->m_unit->classId, skillId);
+        const SkillRaceClassInfoRec* info = SpellTableLookupInfo(player->GetRace(), player->GetClass(), skillId);
 
         if (!rec || !info || !g_skillLineCategoryDB.GetRecord(rec->m_categoryID) || (info->m_flags & SKILL_RACE_CLASS_FLAG_HIDDEN)) {
             continue;
@@ -332,7 +332,7 @@ void PlayerSignalSkillStatChanges() {
 
         uint16_t rank = data->m_playerSkillInfo[i].m_rank;
 
-        if (!(info->m_flags & SKILL_RACE_CLASS_FLAG_SHOW_UNLEARNED) && !rank && (!(info->m_flags & SKILL_RACE_CLASS_FLAG_SHOW_AT_MIN_LEVEL) || static_cast<int32_t>(player->m_unit->unitFieldLevel) < info->m_minLevel)) {
+        if (!(info->m_flags & SKILL_RACE_CLASS_FLAG_SHOW_UNLEARNED) && !rank && (!(info->m_flags & SKILL_RACE_CLASS_FLAG_SHOW_AT_MIN_LEVEL) || static_cast<int32_t>(player->GetLevel()) < info->m_minLevel)) {
             continue;
         }
 
@@ -496,7 +496,7 @@ static int32_t Script_GetSkillLineInfo(lua_State* L) {
             }
         } else {
             SkillLineRec* skillLine = g_skillLineDB.GetRecord(line->m_skillLineID);
-            const SkillRaceClassInfoRec* info = SpellTableLookupInfo(player->m_unit->raceID, player->m_unit->classId, line->m_skillLineID);
+            const SkillRaceClassInfoRec* info = SpellTableLookupInfo(player->GetRace(), player->GetClass(), line->m_skillLineID);
 
             if (skillLine) {
                 lua_pushstring(L, skillLine->m_displayName_lang);
@@ -731,7 +731,7 @@ static int32_t Script_BuySkillTier(lua_State* L) {
     }
 
     SkillLineRec* skillLine = g_skillLineDB.GetRecord(line->m_skillLineID);
-    const SkillRaceClassInfoRec* info = SpellTableLookupInfo(player->m_unit->raceID, player->m_unit->classId, line->m_skillLineID);
+    const SkillRaceClassInfoRec* info = SpellTableLookupInfo(player->GetRace(), player->GetClass(), line->m_skillLineID);
 
     if (!skillLine || !info) {
         return 0;

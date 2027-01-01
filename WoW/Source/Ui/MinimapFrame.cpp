@@ -619,7 +619,7 @@ void CGMinimapFrame::InitializeGame() {
 int32_t CGMinimapFrame::CountAvailableTrackingTypes() {
     int32_t count = 0;
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
-    uint32_t classMask = player ? 1 << player->m_unit->classId : 0;
+    uint32_t classMask = player ? 1 << player->GetClass() : 0;
 
     for (uint32_t i = 0; i < sizeof(CGMinimapFrame::s_trackingTypes) / sizeof(CGMinimapFrame::s_trackingTypes[0]); i++) {
         uint32_t mask = CGMinimapFrame::s_trackingTypes[i].m_classMask;
@@ -637,7 +637,7 @@ int32_t CGMinimapFrame::CountAvailableTrackingTypes() {
 const TrackingTypeInfo* CGMinimapFrame::GetTrackingTypeByIndex(int32_t index) {
     int32_t count = 0;
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
-    uint32_t classMask = player ? 1 << player->m_unit->classId : 0;
+    uint32_t classMask = player ? 1 << player->GetClass() : 0;
 
     for (uint32_t i = 0; i < sizeof(CGMinimapFrame::s_trackingTypes) / sizeof(CGMinimapFrame::s_trackingTypes[0]); i++) {
         uint32_t mask = CGMinimapFrame::s_trackingTypes[i].m_classMask;
@@ -1141,7 +1141,7 @@ void CGMinimapFrame::Render() {
                 continue;
             }
 
-            WOWGUID playerGuid = param.m_player->m_obj->m_guid;
+            WOWGUID playerGuid = param.m_player->GetGUID();
 
             if (vehicle->IsPossessed()) {
                 const WOWGUID& controller = *vehicle->GetOwnerGUID();
@@ -1284,7 +1284,7 @@ void CGMinimapFrame::SetPingPosition(const WOWGUID& guid, const C2Vector& positi
     CGMinimapFrame::s_pingPosition = position;
     char unit[32] = "player";
 
-    if (guid != player->m_obj->m_guid) {
+    if (guid != player->GetGUID()) {
         bool found = false;
 
         for (uint32_t i = 0; i < CGPartyInfo::GetNumPartyMembers(); i++) {
@@ -1390,7 +1390,7 @@ int32_t CGMinimapFrame::ObjectEnumProc(WOWGUID guid, void* param) {
         if (controller == ClntObjMgrGetActivePlayer()) {
             type = MINIMAP_PET;
         } else {
-            if (unit->m_unit->unitFieldHealth <= 0 && !unit->CanInteractWhileDead()) {
+            if (unit->GetHealth() <= 0 && !unit->CanInteractWhileDead()) {
                 return 1;
             }
 

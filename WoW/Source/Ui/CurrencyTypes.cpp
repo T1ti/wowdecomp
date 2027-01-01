@@ -538,8 +538,8 @@ static int32_t Script_GetBackpackCurrencyInfo(lua_State* L) {
                     itemGuid.m_guid = bag->GetItemGuid(slot);
                     CGItem_C* item = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(itemGuid, TYPE_ITEM, __FILE__, __LINE__));
 
-                    if (item && static_cast<int32_t>(item->m_obj->m_entryID) == currency->m_itemID) {
-                        count = item->m_item->m_itemFieldStackCount;
+                    if (item && static_cast<int32_t>(item->GetEntryID()) == currency->m_itemID) {
+                        count = item->GetStackCount();
                         break;
                     }
                 }
@@ -613,8 +613,8 @@ int32_t Script_GetCurrencyListInfo(lua_State* L) {
                     itemGuid.m_guid = bag->GetItemGuid(slot);
                     CGItem_C* item = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(itemGuid, TYPE_ITEM, __FILE__, __LINE__));
 
-                    if (item && static_cast<int32_t>(item->m_obj->m_entryID) == entry->m_itemID) {
-                        count = item->m_item->m_itemFieldStackCount;
+                    if (item && static_cast<int32_t>(item->GetEntryID()) == entry->m_itemID) {
+                        count = item->GetStackCount();
                         break;
                     }
                 }

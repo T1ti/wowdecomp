@@ -444,7 +444,7 @@ void CGTradeSkillInfo::RefreshList(int32_t full) {
     CGPlayer_C* activePlayer = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
     int32_t skillRank;
 
-    if (activePlayer && CGTradeSkillInfo::m_playerGuid == activePlayer->m_obj->m_guid) {
+    if (activePlayer && CGTradeSkillInfo::m_playerGuid == activePlayer->GetGUID()) {
         skillRank = activePlayer->m_player->m_playerSkillInfo[activePlayer->GetSkillIndex(CGTradeSkillInfo::m_skillLineID)].m_rank;
     } else {
         skillRank = CGTradeSkillInfo::m_skillRank;
@@ -884,7 +884,7 @@ uint32_t CGTradeSkillInfo::GetInvSlotFilter() {
 int32_t CGTradeSkillInfo::GetSkillMaxRank() {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if (!player || CGTradeSkillInfo::m_playerGuid != player->m_obj->m_guid) {
+    if (!player || CGTradeSkillInfo::m_playerGuid != player->GetGUID()) {
         return CGTradeSkillInfo::m_skillMaxRank;
     }
 
@@ -974,7 +974,7 @@ bool CGTradeSkillInfo::GetTradeSkillListLink(int32_t spellId, char* buffer, uint
         return false;
     }
 
-    WOWGUID guid = player->m_obj->m_guid;
+    WOWGUID guid = player->GetGUID();
     SkillLineRec* skillLine = CGTradeSkillInfo::GetSkillLineRec(spellId, guid);
 
     if (!skillLine || !skillLine->m_canLink) {
@@ -991,7 +991,7 @@ bool CGTradeSkillInfo::GetTradeSkillListLink(int32_t spellId, char* buffer, uint
     int32_t index = player->GetSkillIndex(skillLine->m_ID);
     uint32_t value = player->GetSkillValue(index);
     uint32_t maxRank = player->GetSkillMaxRank(index);
-    SStrPrintf(buffer, bufferSize, "|cffffd000|Htrade:%d:%d:%d:%I64X:", spellId, value, maxRank, player->m_obj->m_guid.m_guid);
+    SStrPrintf(buffer, bufferSize, "|cffffd000|Htrade:%d:%d:%d:%I64X:", spellId, value, maxRank, player->GetGUID().m_guid);
 
     uint32_t chars = count / 6;
 
@@ -1003,8 +1003,8 @@ bool CGTradeSkillInfo::GetTradeSkillListLink(int32_t spellId, char* buffer, uint
         return false;
     }
 
-    int32_t race = player->m_unit->raceID;
-    int32_t classId = player->m_unit->classId;
+    int32_t race = player->GetRace();
+    int32_t classId = player->GetClass();
     uint8_t bits = 0;
     uint8_t bit = 0;
     char* out = &buffer[SStrLen(buffer)];
@@ -1899,7 +1899,7 @@ static int32_t Script_GetTradeSkillLine(lua_State* L) {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
     int32_t rank;
 
-    if (player && CGTradeSkillInfo::m_playerGuid == player->m_obj->m_guid) {
+    if (player && CGTradeSkillInfo::m_playerGuid == player->GetGUID()) {
         rank = player->GetSkillValue(player->GetSkillIndex(CGTradeSkillInfo::m_skillLineID));
     } else {
         rank = CGTradeSkillInfo::m_skillRank;

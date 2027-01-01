@@ -143,7 +143,7 @@ void CGGossipInfo::SetGossipText(int32_t textId) {
     int32_t female;
 
     if (object->IsA(TYPE_UNIT)) {
-        female = static_cast<CGUnit_C*>(object)->m_unit->sex == UNITSEX_FEMALE;
+        female = static_cast<CGUnit_C*>(object)->GetSex() == UNITSEX_FEMALE;
     } else {
         female = text->m_text[0][0] == nullptr;
     }
@@ -372,9 +372,9 @@ BOOL CGQuestInfo::IsLowLevel(int32_t level) {
         return 0;
     }
 
-    uint32_t band = static_cast<int32_t>(static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__))->m_unit->unitFieldLevel) / 5;
+    uint32_t band = static_cast<int32_t>(static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__))->GetLevel()) / 5;
     int32_t range = band < 20 ? s_questGreenRange[band] : 8;
-    return level + range < static_cast<int32_t>(static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__))->m_unit->unitFieldLevel);
+    return level + range < static_cast<int32_t>(static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__))->GetLevel());
 }
 
 // VERIFY: fd70ce48 manual

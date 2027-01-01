@@ -1346,7 +1346,7 @@ void CGUnit_C::StartMissileTrajectoryTargeting(CGUnit_C* unit, const VehicleRec*
         }
     }
 
-    s_trajectoryTargetGuid = unit->m_obj->m_guid;
+    s_trajectoryTargetGuid = unit->GetGUID();
     CGUnit_C::s_missileTrajectoryTargetingSpell = 0;
     CGUnit_C::s_pitchMissileTrajectoryTargetingNextFrame = 0;
     s_trajectoryFadeStart = 0;

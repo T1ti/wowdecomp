@@ -97,7 +97,7 @@ class CGItem_C : public CGObject_C, public CGItem {
 
     CGItem_C(uint32_t time, const CClientObjCreate& create);
     uint32_t GetBagFamily() const;
-    const ItemGroupSoundsRec* GetItemGroupSounds() const { return m_groupSounds; } // (inferred)
+    const ItemGroupSoundsRec* GetGroupSoundRec() const { return m_groupSounds; }
     static BOOL CanGoInSlot(int32_t itemId, uint32_t slot, int32_t bypass);
     BOOL CanGoInSlot(uint32_t slot, int32_t bypass);
     uint32_t GetClassID() const;

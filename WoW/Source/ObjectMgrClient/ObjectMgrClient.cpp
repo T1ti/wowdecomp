@@ -311,7 +311,7 @@ void ClntObjMgrHideObject(WOWGUID guid) {
 // VERIFY: 614fb018 manual
 // OFFSET: 0x004D6BC0
 void ClntObjMgrLinkInNewObject(CGObject_C* object) {
-    WOWGUID guid = object->m_obj->m_guid;
+    WOWGUID guid = object->GetGUID();
     s_curMgr->m_objects.Insert(object, guid.GetLow(), CHashKeyGUID(guid.m_guid));
 }
 
@@ -660,7 +660,7 @@ static void InitObject(CGObject_C* object, const CClientObjCreate& create, uint3
 // VERIFY: d78e827e manual
 // OFFSET: 0x004D4090
 static void DestroyRemovedObject(CGObject_C* object) {
-    int32_t activePlayer = object->m_obj->m_guid == ClntObjMgrGetActivePlayer();
+    int32_t activePlayer = object->GetGUID() == ClntObjMgrGetActivePlayer();
 
     switch (object->m_obj->m_type) {
         case HIER_TYPE_OBJECT:
@@ -971,7 +971,7 @@ static void CallMirrorFunctions(TSExplicitList<CMirrorHandler, offsetof(CMirrorH
 static void CopyMirrorFields(TSList<CMirrorHandler, TSGetLink<CMirrorHandler> >* list, CGObject_C* obj) {
     STORM_ASSERT(obj);
 
-    int32_t local = obj->m_obj->m_guid == ClntObjMgrGetActivePlayer();
+    int32_t local = obj->GetGUID() == ClntObjMgrGetActivePlayer();
 
     for (CMirrorHandler* handler = list->Head(); handler; handler = handler->m_link.Next()) {
         uint32_t mirrorOffset = ObjDescriptorToMirrorOffset(obj->GetTypeID(), local, handler->fieldByteOffset, handler->fieldByteSize);
@@ -1286,7 +1286,7 @@ static int32_t PostInitObject(uint32_t time, CDataStore* msg, bool reenable) {
     }
 
     if ((object->m_modelFlags & OBJECT_MODEL_FLAGS::OBJECT_MODEL_FLAG_POST_REENABLE_PENDING) && object->IsA(TYPE_UNIT)) {
-      static_cast<CGUnit_C*>(object)->SetClientInitData(create, object->m_obj->m_guid == ClntObjMgrGetActivePlayer());
+      static_cast<CGUnit_C*>(object)->SetClientInitData(create, object->GetGUID() == ClntObjMgrGetActivePlayer());
     }
 
     if (object->m_modelFlags & OBJECT_MODEL_FLAGS::OBJECT_MODEL_FLAG_POST_INITED) {
@@ -1423,7 +1423,7 @@ static int32_t CreateObject(CDataStore* msg, uint32_t time) {
     if (object) {
         CClientObjCreate::Skip(msg);
 
-        if (!FillInPartialObjectData(object, object->m_obj->m_guid, msg, false, true)) {
+        if (!FillInPartialObjectData(object, object->GetGUID(), msg, false, true)) {
             return 0;
         }
 
@@ -1482,7 +1482,7 @@ static void PostMovementUpdate(CDataStore* msg) {
         return;
     }
 
-    static_cast<CGUnit_C*>(object)->SetUpdateInfo(update, object->m_obj->m_guid == CGUnit_C::s_activeMover);
+    static_cast<CGUnit_C*>(object)->SetUpdateInfo(update, object->GetGUID() == CGUnit_C::s_activeMover);
 
     if (reenabled) {
         object->Reenable();
@@ -1511,7 +1511,7 @@ static int32_t PartialUpdateFromFullUpdate(CDataStore* msg) {
         return SkipPartialObjectUpdate(msg);
     }
 
-    if (!FillInPartialObjectData(object, object->m_obj->m_guid, msg, false, false)) {
+    if (!FillInPartialObjectData(object, object->GetGUID(), msg, false, false)) {
         return 0;
     }
 
@@ -1705,7 +1705,7 @@ static void UpdateOutOfRangeObjects(CDataStore* msg) {
         }
 
         if (CGBattlefieldInfo::m_instanceType == MAP_INSTANCE_TYPE::MAP_INSTANCE_TYPE_ARENA_BATTLEFIELD) {
-            WOWGUID objectGuid = object->m_obj->m_guid;
+            WOWGUID objectGuid = object->GetGUID();
             CGBattlefieldInfo::OnArenaUnitOutOfRange(objectGuid);
         }
 
@@ -1833,7 +1833,7 @@ static int32_t Packet_SMSG_DESTROY_OBJECT(void* param, NETMESSAGE msgId, uint32_
         return 1;
     }
 
-    if (death && object->IsA(TYPE_UNIT) && static_cast<CGUnit_C*>(object)->m_unit->unitFieldHealth > 0) {
+    if (death && object->IsA(TYPE_UNIT) && static_cast<CGUnit_C*>(object)->GetHealth() > 0) {
         static_cast<CGUnit_C*>(object)->OnDeath();
     }
 

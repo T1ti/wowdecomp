@@ -873,7 +873,7 @@ static void LogObjectInfo(CGObject_C* object, const char* label, char* buffer, u
     }
 
     C3Vector position = object->GetPosition();
-    WOWGUID guid = object->m_obj->m_guid;
+    WOWGUID guid = object->GetGUID();
 
     char line[260];
     SStrPrintf(line, sizeof(line), "%s: %s, %016I64X, (%g,%g,%g)\r\n", label, object->GetObjectName(), guid, position.x, position.y, position.z);
@@ -2085,7 +2085,7 @@ int32_t STORMAPI SendErrorLog(uint32_t errorcode, const char* description, const
 static void ClientBeginTaxiBenchmarkMode() {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-    if (!player || !(player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_TAXI_BENCHMARK)) {
+    if (!player || !(player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_TAXI_BENCHMARK)) {
         return;
     }
 
@@ -2138,10 +2138,10 @@ void ClientUpdateTaxiBenchmarkMode() {
     }
 
     if (s_clientTaxiBenchIsOnTaxi) {
-        if (!(player->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) || !(player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_TAXI_BENCHMARK)) {
+        if (!player->IsOnTaxi() || !(player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_TAXI_BENCHMARK)) {
             ClientEndTaxiBenchmarkMode(0);
         }
-    } else if ((player->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) && (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_TAXI_BENCHMARK)) {
+    } else if (player->IsOnTaxi() && (player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_TAXI_BENCHMARK)) {
         ClientBeginTaxiBenchmarkMode();
     }
 

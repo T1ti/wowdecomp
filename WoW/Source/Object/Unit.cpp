@@ -251,7 +251,7 @@ static const float MIN_MELEE_RANGE = 5.0f;
 // VERIFY: 5d850478 auto
 // OFFSET: 0x004F5F40
 float CGUnit::GetMeleeRange(const CGUnit* target) const {
-    float range = target->m_unit->unitFieldCombatreach + this->m_unit->unitFieldCombatreach + MELEE_RANGE_BONUS;
+    float range = target->GetCombatReach() + this->m_unit->unitFieldCombatreach + MELEE_RANGE_BONUS;
 
     if (range < MIN_MELEE_RANGE) {
         return MIN_MELEE_RANGE;
@@ -263,7 +263,7 @@ float CGUnit::GetMeleeRange(const CGUnit* target) const {
 // VERIFY: 803010fd manual
 // OFFSET: 0x005774B0
 int32_t CGUnit::GetEffectiveStat(int32_t statNumber) const {
-    return this->GetStat(statNumber) < 0 ? 0 : this->GetStat(statNumber);
+    return this->GetCurrentStat(statNumber) < 0 ? 0 : this->GetCurrentStat(statNumber);
 }
 
 // VERIFY: 4fc14c7a manual

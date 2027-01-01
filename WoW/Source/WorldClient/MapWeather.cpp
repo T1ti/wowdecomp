@@ -610,7 +610,7 @@ void Weather::Update() {
         if (player) {
             C3Vector delta(this->m_playerVelocityX, this->m_playerVelocityY, 0.0f);
 
-            if (C2Vector(delta).Mag() < 1.0f || (player->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_ON_TAXI)) {
+            if (C2Vector(delta).Mag() < 1.0f || player->IsOnTaxi()) {
                 this->m_facing = player->GetFacing();
             } else {
                 delta.Normalize();
@@ -622,7 +622,7 @@ void Weather::Update() {
                 }
             }
 
-            this->m_onTaxi = (player->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) != 0;
+            this->m_onTaxi = player->IsOnTaxi();
             C3Vector position = player->GetPosition();
             this->m_positionX = position.x;
             this->m_positionY = position.y;

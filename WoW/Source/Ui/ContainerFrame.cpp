@@ -244,8 +244,8 @@ void CGContainerInfo::UpdateContents(WOWGUID guid) {
 void CGContainerInfo::UpdateItem(WOWGUID guid) {
     CGItem_C* item = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(guid, TYPE_ITEM, __FILE__, __LINE__));
 
-    if (item && item->m_item->m_itemFieldOwner == ClntObjMgrGetActivePlayer()) {
-        CGContainerInfo::UpdateContents(item->m_item->m_itemFieldContained);
+    if (item && item->GetOwner() == ClntObjMgrGetActivePlayer()) {
+        CGContainerInfo::UpdateContents(item->GetContainedIn());
     }
 }
 
@@ -301,11 +301,11 @@ int32_t UpdateContainerContents(WOWGUID guid, uint32_t fieldOffset, uint32_t fie
 
     if (oldGuid != newGuid) {
         if (oldItem) {
-            CGActionBar::UpdateItem(oldItem->m_obj->m_entryID);
+            CGActionBar::UpdateItem(oldItem->GetEntryID());
         }
 
         if (newItem) {
-            CGActionBar::UpdateItem(newItem->m_obj->m_entryID);
+            CGActionBar::UpdateItem(newItem->GetEntryID());
         }
 
         CGTradeSkillInfo::RefreshList(0);
@@ -327,7 +327,7 @@ int32_t UpdateContainerContents(WOWGUID guid, uint32_t fieldOffset, uint32_t fie
 
     if (newItem) {
         WOWGUID none = WOWGUID();
-        ItemStats_C* stats = g_itemDBCache.GetRecord(newItem->m_obj->m_entryID, none, MultiCastBarItemStatsCallback, nullptr, false);
+        ItemStats_C* stats = g_itemDBCache.GetRecord(newItem->GetEntryID(), none, MultiCastBarItemStatsCallback, nullptr, false);
 
         if (stats) {
             TriggerMultiCastBarUpdate(stats);
@@ -354,11 +354,11 @@ int32_t UpdateInvContents(WOWGUID guid, uint32_t fieldOffset, uint32_t fieldSize
 
     if (oldGuid != newGuid) {
         if (oldItem) {
-            CGActionBar::UpdateItem(oldItem->m_obj->m_entryID);
+            CGActionBar::UpdateItem(oldItem->GetEntryID());
         }
 
         if (newItem) {
-            CGActionBar::UpdateItem(newItem->m_obj->m_entryID);
+            CGActionBar::UpdateItem(newItem->GetEntryID());
         }
 
         CGTradeSkillInfo::RefreshList(0);
@@ -384,7 +384,7 @@ int32_t UpdateInvContents(WOWGUID guid, uint32_t fieldOffset, uint32_t fieldSize
 
     if (newItem) {
         WOWGUID none = WOWGUID();
-        ItemStats_C* stats = g_itemDBCache.GetRecord(newItem->m_obj->m_entryID, none, MultiCastBarItemStatsCallback, nullptr, false);
+        ItemStats_C* stats = g_itemDBCache.GetRecord(newItem->GetEntryID(), none, MultiCastBarItemStatsCallback, nullptr, false);
 
         if (stats) {
             TriggerMultiCastBarUpdate(stats);
@@ -465,7 +465,7 @@ int32_t InvUpdateHandler(WOWGUID guid, uint32_t fieldOffset, uint32_t fieldSize,
                     CGItem_C* contained = bag->GetItemPointer(i);
 
                     if (contained) {
-                        CGActionBar::UpdateItem(contained->m_obj->m_entryID);
+                        CGActionBar::UpdateItem(contained->GetEntryID());
                     }
                 }
             }
@@ -608,7 +608,7 @@ static int32_t Script_GetBagName(lua_State* L) {
             CGContainer_C* container = static_cast<CGContainer_C*>(ClntObjMgrObjectPtr(GetBagAtIndex(bagIndex), TYPE_CONTAINER, __FILE__, __LINE__));
 
             if (container) {
-                ItemStats_C* stats = g_itemDBCache.GetRecord(container->m_obj->m_entryID, WOWGUID(), nullptr, nullptr, false);
+                ItemStats_C* stats = g_itemDBCache.GetRecord(container->GetEntryID(), WOWGUID(), nullptr, nullptr, false);
 
                 if (stats) {
                     lua_pushstring(L, stats->GetName(0));
@@ -647,7 +647,7 @@ static int32_t Script_GetContainerItemInfo(lua_State* L) {
     char texture[260];
     item->GetInventoryArtPath(texture, sizeof(texture));
     lua_pushstring(L, texture);
-    lua_pushnumber(L, item->m_item->m_itemFieldStackCount);
+    lua_pushnumber(L, item->GetStackCount());
 
     if (item->m_itemFlags & CGItem_C::ITEM_CLIENT_FLAGS::ITEM_CLIENT_LOCKED) {
         lua_pushnumber(L, 1.0);
@@ -655,7 +655,7 @@ static int32_t Script_GetContainerItemInfo(lua_State* L) {
         lua_pushnil(L);
     }
 
-    ItemStats_C* stats = g_itemDBCache.GetRecord(item->m_obj->m_entryID, WOWGUID(), nullptr, nullptr, false);
+    ItemStats_C* stats = g_itemDBCache.GetRecord(item->GetEntryID(), WOWGUID(), nullptr, nullptr, false);
 
     if (stats && stats->m_inventoryType) {
         lua_pushnumber(L, stats->m_quality);
@@ -663,7 +663,7 @@ static int32_t Script_GetContainerItemInfo(lua_State* L) {
         lua_pushnumber(L, -1.0);
     }
 
-    if (item->GetPageTextID(nullptr) || (item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_HAS_ITEM_TEXT)) {
+    if (item->GetPageTextID(nullptr) || (item->GetItemDynamicFlags() & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_HAS_ITEM_TEXT)) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
@@ -744,8 +744,8 @@ static int32_t Script_UseContainerItem(lua_State* L) {
         return 0;
     }
 
-    WOWGUID guid = item->m_obj->m_guid;
-    int32_t itemId = item->m_obj->m_entryID;
+    WOWGUID guid = item->GetGUID();
+    int32_t itemId = item->GetEntryID();
 
     if (Spell_C_IsTargeting() && !Spell_C_CanTargetItems()) {
         Spell_C_StopTargeting();
@@ -841,7 +841,7 @@ static int32_t Script_UseContainerItem(lua_State* L) {
     ItemStats_C* stats = item->GetStats();
 
     if (item->GetInventoryType() && (!stats || !stats->m_startQuest)) {
-        if (CGGameUI::m_hasControl || (player->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_ON_TAXI)) {
+        if (CGGameUI::m_hasControl || player->IsOnTaxi()) {
             player->AutoEquipItem(bag->m_guid, slot, 0);
         }
 
@@ -869,7 +869,7 @@ static int32_t Script_PickupContainerItem(lua_State* L) {
     int32_t slot;
     int32_t bank;
 
-    if (!player || (!CGGameUI::m_hasControl && !(player->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_ON_TAXI)) || !CGContainerInfo::GetLuaBagAndSlot(L, &bag, &slot, &bank)) {
+    if (!player || (!CGGameUI::m_hasControl && !player->IsOnTaxi()) || !CGContainerInfo::GetLuaBagAndSlot(L, &bag, &slot, &bank)) {
         return 0;
     }
 
@@ -885,7 +885,7 @@ static int32_t Script_PickupContainerItem(lua_State* L) {
     int32_t virtualSlot;
     CGGameUI::GetCursorVirtualItem(virtualId, virtualSlot);
     CGItem_C* item = bag->GetItemPointer(slot);
-    WOWGUID itemGuid = item ? item->m_obj->m_guid : WOWGUID();
+    WOWGUID itemGuid = item ? item->GetGUID() : WOWGUID();
 
     if (cursorItem) {
         if (itemGuid == cursorItem) {
@@ -936,7 +936,7 @@ static int32_t Script_PickupContainerItem(lua_State* L) {
                 uint32_t count = 0;
                 WOWGUID none = WOWGUID();
                 ItemStats_C* stats = g_itemDBCache.GetRecord(bankItemId, none, nullptr, nullptr, false);
-                int32_t itemId = item ? item->m_obj->m_entryID : 0;
+                int32_t itemId = item ? item->GetEntryID() : 0;
 
                 if (stats && stats->m_stackable) {
                     int32_t maxStack = stats->m_stackable;
@@ -944,7 +944,7 @@ static int32_t Script_PickupContainerItem(lua_State* L) {
                     if (!itemId) {
                         count = CGGameUI::m_stackSplit;
                     } else if (bankItemId == itemId) {
-                        int32_t room = maxStack - item->m_item->m_itemFieldStackCount;
+                        int32_t room = maxStack - item->GetStackCount();
 
                         if (CGGameUI::m_stackSplit) {
                             count = CGGameUI::m_stackSplit < room ? CGGameUI::m_stackSplit : room;
@@ -1167,7 +1167,7 @@ static int32_t Script_GetContainerItemPurchaseInfo(lua_State* L) {
         item = bag->GetItemPointer(slot);
     }
 
-    if (!item || CGLootInfo::m_lootObj == item->m_obj->m_guid) {
+    if (!item || CGLootInfo::m_lootObj == item->GetGUID()) {
         return 0;
     }
 
@@ -1238,12 +1238,12 @@ static int32_t Script_SplitContainerItem(lua_State* L) {
     int32_t slot;
     int32_t bank;
 
-    if (!player || (!CGGameUI::m_hasControl && !(player->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_ON_TAXI)) || !CGContainerInfo::GetLuaBagAndSlot(L, &bag, &slot, &bank)) {
+    if (!player || (!CGGameUI::m_hasControl && !player->IsOnTaxi()) || !CGContainerInfo::GetLuaBagAndSlot(L, &bag, &slot, &bank)) {
         return 0;
     }
 
     CGItem_C* item = bag->GetItemPointer(slot);
-    WOWGUID itemGuid = item ? item->m_obj->m_guid : WOWGUID();
+    WOWGUID itemGuid = item ? item->GetGUID() : WOWGUID();
 
     if (!item || (item->m_itemFlags & CGItem_C::ITEM_CLIENT_FLAGS::ITEM_CLIENT_LOCKED)) {
         return 0;
@@ -1251,14 +1251,14 @@ static int32_t Script_SplitContainerItem(lua_State* L) {
 
     int32_t amount = static_cast<int32_t>(lua_tonumber(L, 3));
 
-    if (amount < 1 || amount > item->m_item->m_itemFieldStackCount) {
+    if (amount < 1 || amount > item->GetStackCount()) {
         return 0;
     }
 
     CGGameUI::ClearCursor(1, 1);
     Spell_C_StopTargeting();
 
-    if (amount == item->m_item->m_itemFieldStackCount) {
+    if (amount == item->GetStackCount()) {
         CGGameUI::SetCursorItem(itemGuid, bag->m_guid, slot, 1, 0, 1);
     } else {
         CGGameUI::SetCursorItem(itemGuid, bag->m_guid, slot, 1, amount, 1);
@@ -1294,7 +1294,7 @@ static int32_t Script_SocketContainerItem(lua_State* L) {
         return 0;
     }
 
-    CGItemSocketInfo::SetItem(item->m_obj->m_guid);
+    CGItemSocketInfo::SetItem(item->GetGUID());
     return 0;
 }
 
@@ -1494,7 +1494,7 @@ static int32_t Script_GetContainerItemPurchaseItem(lua_State* L) {
         item = bag->GetItemPointer(slot);
     }
 
-    if (!item || CGLootInfo::m_lootObj == item->m_obj->m_guid) {
+    if (!item || CGLootInfo::m_lootObj == item->GetGUID()) {
         return 0;
     }
 
@@ -1581,7 +1581,7 @@ static int32_t Script_ContainerRefundItemPurchase(lua_State* L) {
     if (item && item->m_itemPurchaseData && CGMerchantInfo::m_merchant) {
         WDataStore msg;
         msg.Put(static_cast<uint32_t>(CMSG_ITEM_PURCHASE_REFUND));
-        msg.Put(item->m_obj->m_guid.m_guid);
+        msg.Put(item->GetGUID().m_guid);
         msg.Finalize();
         ClientServices::Send2(&msg);
         return 0;

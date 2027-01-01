@@ -469,7 +469,7 @@ MountTransitionObject* SpellVisualsStartMountTransition(CGUnit_C* unit) {
     }
 
     transition->m_flags = MountTransitionObject::TRANSITION_FLAGS::TRANSITION_NONE;
-    transition->m_unitGuid = unit->m_obj->m_guid;
+    transition->m_unitGuid = unit->GetGUID();
     transition->m_groundNormal = unit->m_movement->GetGroundNormal();
     transition->m_startTime = OsGetAsyncTimeMs();
     transition->m_eventPivot.x = 0.0f;
@@ -537,7 +537,7 @@ void LightningObject::CreateFromSpell(CGObject_C* caster, CEffect* effect, uint3
         LightningObject* object = s_lightningObjects.NewNode(TSLIST_LINK_BEFORE, 0, 0);
         object->targets.SetCount(count + 1);
         object->bolts.SetCount(count);
-        object->targets[0] = caster->m_obj->m_guid.m_guid;
+        object->targets[0] = caster->GetGUID().m_guid;
         object->flags = LightningObject::LIGHTNING_FLAGS::FLAG_NONE;
         object->texture = TextureCreate(chain->m_texture, CGxTexFlags(GxTex_Linear, 1, 0, 0, 0, 0, 1), &status, 0);
         object->sourceOffset.x = sourceOffset.x;

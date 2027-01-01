@@ -346,7 +346,7 @@ int32_t CGActionBar::UpdateUsableAction(uint32_t slot, int32_t& noMana) {
             return 0;
         }
 
-        if (player->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) {
+        if (player->IsOnTaxi()) {
             return 1;
         }
     }
@@ -407,7 +407,7 @@ int32_t CGActionBar::UpdateUsableAction(uint32_t slot, int32_t& noMana) {
     }
 
     if (attack) {
-        return !(player->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_PACIFIED) && !(player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_DISABLE_ATTACKS);
+        return !(player->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_PACIFIED) && !(player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_DISABLE_ATTACKS);
     }
 
     if (CGActionBar::IsItem(slot) || (CGActionBar::IsMacro(slot) && CGActionBar::HasMacro(slot))) {
@@ -1087,7 +1087,7 @@ void CGActionBar::PutActionInSlot(int32_t slot) {
         item = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(CGGameUI::GetCursorItem(), TYPE_ITEM, __FILE__, __LINE__));
 
         if (item) {
-            itemId = item->m_obj->m_entryID;
+            itemId = item->GetEntryID();
         }
     }
 

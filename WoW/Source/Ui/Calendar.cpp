@@ -2052,7 +2052,7 @@ void CGCalendar::ProcessInviteNotesAlert(CDataStore* msg) {
     msg->GetString(notes, STORM_MAX_STR);
 
     if (CGCalendar::m_curEvent && eventID == CGCalendar::m_curEvent->m_eventID) {
-        CGCalendar::m_curEvent->UpdateInviteNotes(player->m_obj->m_guid, notes);
+        CGCalendar::m_curEvent->UpdateInviteNotes(player->GetGUID(), notes);
     }
 }
 
@@ -2112,7 +2112,7 @@ void CGCalendar::CreatePlayerEvent() {
     }
 
     void* mem = SMemAlloc(sizeof(CGCalendarEvent), __FILE__, __LINE__, 0);
-    CGCalendar::m_curEvent = mem ? new (mem) CGCalendarEvent(player->m_obj->m_guid, player->m_unit->unitFieldLevel, 0) : nullptr;
+    CGCalendar::m_curEvent = mem ? new (mem) CGCalendarEvent(player->GetGUID(), player->GetLevel(), 0) : nullptr;
     CGCalendar::m_selectedEvent.Clear();
 
     if (CGCalendar::m_curEvent) {
@@ -2129,7 +2129,7 @@ void CGCalendar::CreateGuildAnnouncement() {
         return;
     }
 
-    if (!player->m_player->playerGuildid) {
+    if (!player->GetGuildID()) {
         CGCalendar::CalendarError("ERR_GUILD_PLAYER_NOT_IN_GUILD", 0);
         return;
     }
@@ -2152,7 +2152,7 @@ void CGCalendar::CreateGuildEvent() {
         return;
     }
 
-    if (!player->m_player->playerGuildid) {
+    if (!player->GetGuildID()) {
         CGCalendar::CalendarError("ERR_GUILD_PLAYER_NOT_IN_GUILD", 0);
         return;
     }
@@ -2162,7 +2162,7 @@ void CGCalendar::CreateGuildEvent() {
     }
 
     void* mem = SMemAlloc(sizeof(CGCalendarEvent), __FILE__, __LINE__, 0);
-    CGCalendar::m_curEvent = mem ? new (mem) CGCalendarEvent(player->m_obj->m_guid, player->m_unit->unitFieldLevel, 2) : nullptr;
+    CGCalendar::m_curEvent = mem ? new (mem) CGCalendarEvent(player->GetGUID(), player->GetLevel(), 2) : nullptr;
     CGCalendar::m_selectedEvent.Clear();
 }
 
@@ -2179,7 +2179,7 @@ void CGCalendar::GuildFilter(uint32_t minLevel, uint32_t maxLevel, uint32_t minR
         return;
     }
 
-    if (!player->m_player->playerGuildid) {
+    if (!player->GetGuildID()) {
         CGCalendar::CalendarError("ERR_GUILD_PLAYER_NOT_IN_GUILD", 0);
         return;
     }
@@ -2270,7 +2270,7 @@ void CGCalendar::InviteRSVP(uint32_t status) {
 
     bool sent;
 
-    if ((CGCalendar::m_curEvent->m_flags & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_EVENT) && CGCalendar::m_curEvent->m_guildID == player->m_player->playerGuildid) {
+    if ((CGCalendar::m_curEvent->m_flags & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_EVENT) && CGCalendar::m_curEvent->m_guildID == player->GetGuildID()) {
         if (status != CALENDAR_STATUS::CALENDAR_STATUS_TENTATIVE) {
             return;
         }
@@ -2294,7 +2294,7 @@ void CGCalendar::EventSignUp() {
 
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if ((!player || !CGCalendar::GetCurrentEventInvite(player->m_obj->m_guid)) && CGCalendar::m_curEvent->SignUp(0)) {
+    if ((!player || !CGCalendar::GetCurrentEventInvite(player->GetGUID())) && CGCalendar::m_curEvent->SignUp(0)) {
         CGCalendar::SetActionPending(1);
     }
 }
@@ -2313,7 +2313,7 @@ void CGCalendar::ContextMenuInviteRemove(EventListInfo* event) {
     }
 
     SmartGUID guid;
-    guid.m_guid = player->m_obj->m_guid.m_guid;
+    guid.m_guid = player->GetGUID().m_guid;
     CDataStore msg;
     msg.Put(static_cast<uint32_t>(CMSG_CALENDAR_EVENT_REMOVE_INVITE));
     msg << guid;
@@ -2438,7 +2438,7 @@ bool CGCalendar::CanComplainAboutEvent(EventListInfo* event) {
 
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    return player && CGChat::m_complaintsSystemStatus && !(event->m_type & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_COMPLAINT_RESTRICTED_MASK) && event->m_creatorGUID != player->m_obj->m_guid && !FriendList::s_friendList->IsFriend(event->m_creatorGUID);
+    return player && CGChat::m_complaintsSystemStatus && !(event->m_type & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_COMPLAINT_RESTRICTED_MASK) && event->m_creatorGUID != player->GetGUID() && !FriendList::s_friendList->IsFriend(event->m_creatorGUID);
 }
 
 // VERIFY: 9cab6517 manual
@@ -2454,7 +2454,7 @@ void CGCalendar::Complain(EventListInfo* event) {
         if (FriendList::s_friendList->IsComplained(event->m_creatorGUID)) {
             CGCalendar::CalendarError("COMPLAINT_ADDED", 0);
             SmartGUID guid;
-            guid.m_guid = ClntObjMgrGetActivePlayerObj()->m_obj->m_guid.m_guid;
+            guid.m_guid = ClntObjMgrGetActivePlayerObj()->GetGUID().m_guid;
             msg.Put(static_cast<uint32_t>(CMSG_CALENDAR_EVENT_REMOVE_INVITE));
             msg << guid;
             msg.Put(event->m_inviteID);
@@ -2795,7 +2795,7 @@ void CGCalendar::ProcessInviteStatus(CDataStore* msg, uint8_t* clearPending) {
         return;
     }
 
-    if (guid == player->m_obj->m_guid) {
+    if (guid == player->GetGUID()) {
         event->m_inviteStatus = status;
 
         if (status) {
@@ -2858,7 +2858,7 @@ void CGCalendar::ProcessInviteStatusAlert(CDataStore* msg) {
     }
 
     if (CGCalendar::m_curEvent && CGCalendar::m_curEvent->m_eventID == eventID) {
-        CGCalendar::m_curEvent->UpdateInviteStatus(player->m_obj->m_guid, status, 0);
+        CGCalendar::m_curEvent->UpdateInviteStatus(player->GetGUID(), status, 0);
     }
 
     FrameScript_SignalEvent(SCRIPT_EVENT_CALENDAR_UPDATE_EVENT_LIST, nullptr);
@@ -3013,7 +3013,7 @@ void CGCalendar::ProcessInviteRemovedAlert(CDataStore* msg) {
             CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
             if (player) {
-                CGCalendar::m_curEvent->InviteRemoved(player->m_obj->m_guid);
+                CGCalendar::m_curEvent->InviteRemoved(player->GetGUID());
                 FrameScript_SignalEvent(SCRIPT_EVENT_CALENDAR_UPDATE_INVITE_LIST, nullptr);
             }
         }
@@ -3119,7 +3119,7 @@ void CGCalendar::ProcessInviteModeratorStatusAlert(CDataStore* msg, uint8_t* cle
 
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if (player && player->m_obj->m_guid == guid) {
+    if (player && player->GetGUID() == guid) {
         CGCalendar::SetInviteFlag(eventID, CALENDAR_DAY_EVENT_FLAGS::CALENDAR_DAY_FLAG_MODERATOR, status == 1);
         FrameScript_SignalEvent(SCRIPT_EVENT_CALENDAR_UPDATE_EVENT_LIST, nullptr);
     }
@@ -3134,7 +3134,7 @@ void CGCalendar::GuildChanged() {
         return;
     }
 
-    if (player->m_player->playerGuildid) {
+    if (player->GetGuildID()) {
         CGCalendar::GetCalendar();
         return;
     }
@@ -3572,7 +3572,7 @@ void CGCalendar::ProcessInviteAlert(CDataStore* msg) {
         event->m_flags |= CALENDAR_DAY_EVENT_FLAGS::CALENDAR_DAY_FLAG_MODERATOR;
     }
 
-    if (creator == player->m_obj->m_guid || rank == CALENDAR_MODERATOR_STATUS_CREATOR) {
+    if (creator == player->GetGUID() || rank == CALENDAR_MODERATOR_STATUS_CREATOR) {
         event->m_flags |= CALENDAR_DAY_EVENT_FLAGS::CALENDAR_DAY_FLAG_CREATOR;
     }
 
@@ -5380,7 +5380,7 @@ static int32_t Script_CalendarContextEventComplain(lua_State* L) {
 static int32_t Script_CalendarEventAvailable(lua_State* L) {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if (player && !CGCalendar::m_actionPending && CGCalendar::m_curEvent && (!(CGCalendar::m_curEvent->m_flags & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_EVENT) || CGCalendar::m_curEvent->m_guildID != player->m_player->playerGuildid)) {
+    if (player && !CGCalendar::m_actionPending && CGCalendar::m_curEvent && (!(CGCalendar::m_curEvent->m_flags & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_EVENT) || CGCalendar::m_curEvent->m_guildID != player->GetGuildID())) {
         if (CGCalendar::m_curEvent->InviteRSVP(CALENDAR_STATUS_ACCEPTED)) {
             CGCalendar::SetActionPending(1);
         }
@@ -5401,7 +5401,7 @@ static int32_t Script_CalendarEventTentative(lua_State* L) {
 static int32_t Script_CalendarEventDecline(lua_State* L) {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if (player && !CGCalendar::m_actionPending && CGCalendar::m_curEvent && (!(CGCalendar::m_curEvent->m_flags & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_EVENT) || CGCalendar::m_curEvent->m_guildID != player->m_player->playerGuildid)) {
+    if (player && !CGCalendar::m_actionPending && CGCalendar::m_curEvent && (!(CGCalendar::m_curEvent->m_flags & CALENDAR_EVENT_FLAGS::CALENDAR_EVENT_FLAG_GUILD_EVENT) || CGCalendar::m_curEvent->m_guildID != player->GetGuildID())) {
         if (CGCalendar::m_curEvent->InviteRSVP(CALENDAR_STATUS_DECLINED)) {
             CGCalendar::SetActionPending(1);
         }

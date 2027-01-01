@@ -181,7 +181,7 @@ BOOL CGCharacterInfo::CanInspect(const CGPlayer_C* unit) {
         return 0;
     }
 
-    return unit->IsActivePlayer() || unit->m_obj->m_guid == CGCharacterInfo::m_inspectTarget;
+    return unit->IsActivePlayer() || unit->GetGUID() == CGCharacterInfo::m_inspectTarget;
 }
 
 // VERIFY: 97f574c5 manual
@@ -309,8 +309,8 @@ void CGCharacterInfo::UpdateItem(WOWGUID guid) {
     CGItem_C* item = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(guid, TYPE_ITEM, __FILE__, __LINE__));
     int32_t slot = player->m_bag.FindItemSlot(guid);
 
-    if (slot == INVSLOT_NONE && item && item->m_item->m_itemFieldContained != ClntObjMgrGetActivePlayer()) {
-        slot = player->m_bag.FindItemSlot(item->m_item->m_itemFieldContained);
+    if (slot == INVSLOT_NONE && item && item->GetContainedIn() != ClntObjMgrGetActivePlayer()) {
+        slot = player->m_bag.FindItemSlot(item->GetContainedIn());
     }
 
     if (slot < 0 || slot > INVSLOT_BAG3) {
@@ -318,7 +318,7 @@ void CGCharacterInfo::UpdateItem(WOWGUID guid) {
             FrameScript_SignalEvent(SCRIPT_EVENT_PLAYERBANKSLOTS_CHANGED, "%d", slot - BACKPACK_LAST);
         }
 
-        if (!item || item->m_obj->m_entryID != CGCharacterInfo::GetActivePlayerAmmoID(player)) {
+        if (!item || item->GetEntryID() != CGCharacterInfo::GetActivePlayerAmmoID(player)) {
             return;
         }
     }
@@ -337,7 +337,7 @@ static void BuyItemInBag(WOWGUID merchant, const MerchantItem* item, uint32_t co
 void CGCharacterInfo::PickupInventoryItem(int32_t slot) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-    if (!player || (!CGGameUI::m_hasControl && !(player->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_ON_TAXI))) {
+    if (!player || (!CGGameUI::m_hasControl && !player->IsOnTaxi())) {
         return;
     }
 
@@ -360,7 +360,7 @@ void CGCharacterInfo::PickupInventoryItem(int32_t slot) {
             if (item && item->GetClassID() == ITEM_CLASS::ITEM_CLASS_PROJECTILE) {
                 CDataStore msg;
                 msg.Put(static_cast<uint32_t>(CMSG_SET_AMMO));
-                msg.Put(static_cast<uint32_t>(item->m_obj->m_entryID));
+                msg.Put(static_cast<uint32_t>(item->GetEntryID()));
                 msg.Finalize();
                 ClientServices::Send2(&msg);
                 CGGameUI::ClearCursor(1, 1);
@@ -420,14 +420,14 @@ void CGCharacterInfo::PickupInventoryItem(int32_t slot) {
         }
 
         if (!player->ValidateSlot(slot, cursorItem)) {
-            if (cursorContainer == player->m_obj->m_guid && cursorSlot < INVSLOT_BAG0) {
+            if (cursorContainer == player->GetGUID() && cursorSlot < INVSLOT_BAG0) {
                 CGGameUI::ClearCursor(1, 1);
                 return;
             }
 
             player->AutoEquipCursorItem(0);
         } else {
-            player->SwapItems(cursorItem, cursorContainer, cursorSlot, player->m_obj->m_guid, slot, 0);
+            player->SwapItems(cursorItem, cursorContainer, cursorSlot, player->GetGUID(), slot, 0);
             CGGameUI::LockItem(itemGuid);
         }
 
@@ -439,7 +439,7 @@ void CGCharacterInfo::PickupInventoryItem(int32_t slot) {
             MerchantItem* merchantItem = CGMerchantInfo::GetItem(virtualSlot);
 
             if (merchantItem) {
-                CGPlayer_C::BuyItemInSlot(CGMerchantInfo::m_merchant, merchantItem, 1, player->m_obj->m_guid, slot);
+                CGPlayer_C::BuyItemInSlot(CGMerchantInfo::m_merchant, merchantItem, 1, player->GetGUID(), slot);
                 CGGameUI::ClearCursor(1, 1);
             }
         }
@@ -481,7 +481,7 @@ void CGCharacterInfo::PickupInventoryItem(int32_t slot) {
         return;
     }
 
-    CGGameUI::SetCursorItem(itemGuid, player->m_obj->m_guid, slot, 1, 0, 1);
+    CGGameUI::SetCursorItem(itemGuid, player->GetGUID(), slot, 1, 0, 1);
     CGGameUI::LockItem(itemGuid);
 }
 
@@ -506,7 +506,7 @@ void CGCharacterInfo::UseItem(int32_t slot, WOWGUID* target) {
     }
 
     if (Spell_C_IsTargeting()) {
-        CGGameUI::CastItemSpell(item->m_obj->m_guid, 0);
+        CGGameUI::CastItemSpell(item->GetGUID(), 0);
     } else if (CursorGetResetMode() == REPAIR_CURSOR && CGMerchantInfo::CanRepair()) {
         uint32_t cost = CGMerchantInfo::GetRepairCost(item);
 
@@ -515,7 +515,7 @@ void CGCharacterInfo::UseItem(int32_t slot, WOWGUID* target) {
             WDataStore msg;
             msg.Put(static_cast<uint32_t>(CMSG_REPAIR_ITEM));
             msg.Put(CGMerchantInfo::m_merchant.m_guid);
-            msg.Put(item->m_obj->m_guid.m_guid);
+            msg.Put(item->GetGUID().m_guid);
             msg.Put(static_cast<uint8_t>(0));
             msg.Finalize();
             ClientServices::Send2(&msg);
@@ -539,7 +539,7 @@ void CGCharacterInfo::SocketInventoryItem(int32_t slot) {
     CGItem_C* item = player->m_bag.GetItemPointer(slot);
 
     if (item && !(item->m_itemFlags & CGItem_C::ITEM_CLIENT_FLAGS::ITEM_CLIENT_LOCKED) && item->GetNumSockets()) {
-        CGItemSocketInfo::SetItem(item->m_obj->m_guid);
+        CGItemSocketInfo::SetItem(item->GetGUID());
     }
 }
 
@@ -574,7 +574,7 @@ void CGCharacterInfo::PickupBag(uint32_t slot) {
     STORM_ASSERT(container);
 
     if (container && !(container->m_itemFlags & CGItem_C::ITEM_CLIENT_FLAGS::ITEM_CLIENT_LOCKED)) {
-        CGGameUI::SetCursorItem(bag, player->m_obj->m_guid, slot, 1, 0, 1);
+        CGGameUI::SetCursorItem(bag, player->GetGUID(), slot, 1, 0, 1);
         CGGameUI::LockItem(bag);
     }
 }
@@ -628,7 +628,7 @@ bool CGCharacterInfo::CanEquipItemInSlot(const ItemStats_C* stats, uint32_t slot
         for (int32_t i = 0; i < g_chrRacesDB.GetNumRecords(); i++) {
             ChrRacesRec* race = g_chrRacesDB.GetRecordByIndex(i);
 
-            if (race && !(race->m_flags & ChrRacesRec::RACE_FLAGS::NON_PLAYABLE) && ((1 << (race->m_ID - 1)) & stats->m_allowableRace) && player->m_unit->raceID != race->m_ID) {
+            if (race && !(race->m_flags & ChrRacesRec::RACE_FLAGS::NON_PLAYABLE) && ((1 << (race->m_ID - 1)) & stats->m_allowableRace) && player->GetRace() != race->m_ID) {
                 return false;
             }
         }
@@ -636,7 +636,7 @@ bool CGCharacterInfo::CanEquipItemInSlot(const ItemStats_C* stats, uint32_t slot
         for (int32_t i = 0; i < g_chrClassesDB.GetNumRecords(); i++) {
             ChrClassesRec* chrClass = g_chrClassesDB.GetRecordByIndex(i);
 
-            if (chrClass && ((1 << (chrClass->m_ID - 1)) & stats->m_allowableClass) && player->m_unit->classId != chrClass->m_ID) {
+            if (chrClass && ((1 << (chrClass->m_ID - 1)) & stats->m_allowableClass) && player->GetClass() != chrClass->m_ID) {
                 return false;
             }
         }
@@ -671,7 +671,7 @@ bool CGCharacterInfo::CanEquipItemInSlot(const ItemStats_C* stats, uint32_t slot
         for (int32_t i = 0; i < g_chrRacesDB.GetNumRecords(); i++) {
             ChrRacesRec* race = g_chrRacesDB.GetRecordByIndex(i);
 
-            if (race && !(race->m_flags & ChrRacesRec::RACE_FLAGS::NON_PLAYABLE) && ((1 << (race->m_ID - 1)) & stats->m_allowableRace) && player->m_unit->raceID == race->m_ID) {
+            if (race && !(race->m_flags & ChrRacesRec::RACE_FLAGS::NON_PLAYABLE) && ((1 << (race->m_ID - 1)) & stats->m_allowableRace) && player->GetRace() == race->m_ID) {
                 allowed = 1;
             }
         }
@@ -687,7 +687,7 @@ bool CGCharacterInfo::CanEquipItemInSlot(const ItemStats_C* stats, uint32_t slot
         for (int32_t i = 0; i < g_chrClassesDB.GetNumRecords(); i++) {
             ChrClassesRec* chrClass = g_chrClassesDB.GetRecordByIndex(i);
 
-            if (chrClass && ((1 << (chrClass->m_ID - 1)) & stats->m_allowableClass) && player->m_unit->classId == chrClass->m_ID) {
+            if (chrClass && ((1 << (chrClass->m_ID - 1)) & stats->m_allowableClass) && player->GetClass() == chrClass->m_ID) {
                 allowed = 1;
             }
         }
@@ -741,7 +741,7 @@ int32_t CGCharacterInfo::PutItemInBag(uint32_t slot) {
     WOWGUID bag;
 
     if (slot == 0xFF) {
-        bag = player->m_obj->m_guid;
+        bag = player->GetGUID();
     } else {
         if (slot >= static_cast<uint32_t>(player->m_bag.m_numSlots)) {
             CGCharacterInfo::PickupInventoryItem(slot);
@@ -768,7 +768,7 @@ int32_t CGCharacterInfo::PutItemInBag(uint32_t slot) {
         return 0;
     }
 
-    if (cursorContainer == bag && (cursorContainer != player->m_obj->m_guid || (cursorSlot >= BACKPACK_FIRST && cursorSlot <= BACKPACK_LAST))) {
+    if (cursorContainer == bag && (cursorContainer != player->GetGUID() || (cursorSlot >= BACKPACK_FIRST && cursorSlot <= BACKPACK_LAST))) {
         CGGameUI::ClearCursor(1, 1);
         return 1;
     }
@@ -785,9 +785,9 @@ int32_t CGCharacterInfo::PutItemInBag(uint32_t slot) {
     if (slot != 0xFF) {
         CGItem_C* cursorObject;
 
-        if ((cursorContainer == player->m_obj->m_guid && (cursorSlot >= INVSLOT_BAG0 && cursorSlot <= INVSLOT_BAG3)) || ((cursorObject = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(cursorItem, TYPE_ITEM, __FILE__, __LINE__))) && cursorObject->IsA(TYPE_CONTAINER))) {
+        if ((cursorContainer == player->GetGUID() && (cursorSlot >= INVSLOT_BAG0 && cursorSlot <= INVSLOT_BAG3)) || ((cursorObject = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(cursorItem, TYPE_ITEM, __FILE__, __LINE__))) && cursorObject->IsA(TYPE_CONTAINER))) {
             CGGameUI::LockItem(bag);
-            player->SwapItems(cursorItem, cursorContainer, cursorSlot, player->m_obj->m_guid, slot, 0);
+            player->SwapItems(cursorItem, cursorContainer, cursorSlot, player->GetGUID(), slot, 0);
             return 1;
         }
     }
@@ -825,7 +825,7 @@ int32_t CGCharacterInfo::CalculateInventoryAlertStatus(CGPlayer_C* player, uint3
         return 0;
     }
 
-    if (item->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_UNUSABLE) {
+    if (item->GetItemDynamicFlags() & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_UNUSABLE) {
         return 2;
     }
 
@@ -907,7 +907,7 @@ static int32_t Script_GetInventoryItemTexture(lua_State* L) {
                 int32_t ammoId = CGCharacterInfo::GetActivePlayerAmmoID(unit);
 
                 if (ammoId && unit->GetBag()->GetItemTypeCount(ammoId, BAG_SEARCH_NONE)) {
-                    WOWGUID requester = unit->m_obj->m_guid;
+                    WOWGUID requester = unit->GetGUID();
                     ItemStats_C* stats = g_itemDBCache.GetRecord(ammoId, requester, UnitInventoryChangedCallback, nullptr, false);
 
                     if (stats) {
@@ -1180,7 +1180,7 @@ static int32_t Script_GetInventoryItemCount(lua_State* L) {
     }
 
     if (!item->IsA(TYPE_CONTAINER)) {
-        lua_pushnumber(L, item->m_item->m_itemFieldStackCount);
+        lua_pushnumber(L, item->GetStackCount());
         return 1;
     }
 
@@ -1275,10 +1275,10 @@ static int32_t Script_GetWeaponEnchantInfo(lua_State* L) {
     for (int32_t slot = INVSLOT_MAINHAND; slot <= INVSLOT_OFFHAND; slot++) {
         CGItem_C* item = player->m_bag.GetItemPointer(slot);
 
-        if (item && item->GetEnchantmentId(CGItemData::ENCHANTMENT_SLOT::TEMPORARY)) {
+        if (item && item->GetEnchantmentID(CGItemData::ENCHANTMENT_SLOT::TEMPORARY)) {
             lua_pushnumber(L, 1.0);
 
-            if (item->GetEnchantmentDuration(CGItemData::ENCHANTMENT_SLOT::TEMPORARY)) {
+            if (item->GetEnchantmentExpiration(CGItemData::ENCHANTMENT_SLOT::TEMPORARY)) {
                 lua_pushnumber(L, item->GetEnchantmentTimeLeft(1));
             } else {
                 lua_pushnil(L);
@@ -1307,18 +1307,18 @@ static int32_t Script_GetGuildInfo(lua_State* L) {
 
     if (unit && unit->IsA(TYPE_PLAYER)) {
         CGPlayer_C* player = static_cast<CGPlayer_C*>(unit);
-        int32_t guildId = player->m_player->playerGuildid;
+        int32_t guildId = player->GetGuildID();
 
         if (guildId) {
-            WOWGUID guid = unit->m_obj->m_guid;
+            WOWGUID guid = unit->GetGUID();
             GuildStats_C* guild = g_guildInfoCache.GetRecord(guildId, guid, GuildNameCallback, nullptr, false);
 
             if (guild) {
                 char rankName[64];
-                SStrCopy(rankName, guild->m_rankNames[player->m_player->playerGuildrank], STORM_MAX_STR);
+                SStrCopy(rankName, guild->m_rankNames[player->GetGuildRank()], STORM_MAX_STR);
                 lua_pushstring(L, guild->m_name);
                 lua_pushstring(L, rankName);
-                lua_pushnumber(L, player->m_player->playerGuildrank);
+                lua_pushnumber(L, player->GetGuildRank());
                 return 3;
             }
         }
@@ -1467,7 +1467,7 @@ static int32_t Script_GetInventoryItemsForSlot(lua_State* L) {
     }
 
     CGBag_C* inventory = player->GetBag();
-    ChrClassesRec* chrClass = g_chrClassesDB.GetRecord(player->m_unit->classId);
+    ChrClassesRec* chrClass = g_chrClassesDB.GetRecord(player->GetClass());
 
     if (!chrClass) {
         return 0;
@@ -1481,7 +1481,7 @@ static int32_t Script_GetInventoryItemsForSlot(lua_State* L) {
         if (item && item->CanGoInSlot(slot, bypass) && CGCharacterInfo::CanEquipItem(item, slot)) {
             lua_checkstack(L, 2);
             lua_pushnumber(L, i + 1 + ITEM_INVENTORY_LOCATION_PLAYER);
-            lua_pushnumber(L, static_cast<int32_t>(item->m_obj->m_entryID));
+            lua_pushnumber(L, static_cast<int32_t>(item->GetEntryID()));
             lua_settable(L, -3);
         }
     }
@@ -1491,12 +1491,12 @@ static int32_t Script_GetInventoryItemsForSlot(lua_State* L) {
 
         if (item && item->CanGoInSlot(slot, bypass)) {
             WOWGUID none = WOWGUID();
-            ItemStats_C* stats = g_itemDBCache.GetRecord(item->m_obj->m_entryID, none, nullptr, nullptr, false);
+            ItemStats_C* stats = g_itemDBCache.GetRecord(item->GetEntryID(), none, nullptr, nullptr, false);
 
             if (stats && CGCharacterInfo::CanEquipItemInSlot(stats, slot)) {
                 lua_checkstack(L, 2);
                 lua_pushnumber(L, i - BACKPACK_FIRST + 1 + (ITEM_INVENTORY_LOCATION_PLAYER | ITEM_INVENTORY_LOCATION_BAGS));
-                lua_pushnumber(L, static_cast<int32_t>(item->m_obj->m_entryID));
+                lua_pushnumber(L, static_cast<int32_t>(item->GetEntryID()));
                 lua_settable(L, -3);
             }
         }
@@ -1517,12 +1517,12 @@ static int32_t Script_GetInventoryItemsForSlot(lua_State* L) {
 
             if (item && item->CanGoInSlot(slot, bypass)) {
                 WOWGUID none = WOWGUID();
-                ItemStats_C* stats = g_itemDBCache.GetRecord(item->m_obj->m_entryID, none, nullptr, nullptr, false);
+                ItemStats_C* stats = g_itemDBCache.GetRecord(item->GetEntryID(), none, nullptr, nullptr, false);
 
                 if (stats && CGCharacterInfo::CanEquipItemInSlot(stats, slot)) {
                     lua_checkstack(L, 2);
                     lua_pushnumber(L, i + location + 1);
-                    lua_pushnumber(L, static_cast<int32_t>(item->m_obj->m_entryID));
+                    lua_pushnumber(L, static_cast<int32_t>(item->GetEntryID()));
                     lua_settable(L, -3);
                 }
             }
@@ -1538,12 +1538,12 @@ static int32_t Script_GetInventoryItemsForSlot(lua_State* L) {
 
         if (item && item->CanGoInSlot(slot, bypass)) {
             WOWGUID none = WOWGUID();
-            ItemStats_C* stats = g_itemDBCache.GetRecord(item->m_obj->m_entryID, none, nullptr, nullptr, false);
+            ItemStats_C* stats = g_itemDBCache.GetRecord(item->GetEntryID(), none, nullptr, nullptr, false);
 
             if (stats && CGCharacterInfo::CanEquipItemInSlot(stats, slot)) {
                 lua_checkstack(L, 2);
                 lua_pushnumber(L, i + 1 + ITEM_INVENTORY_LOCATION_BANK);
-                lua_pushnumber(L, static_cast<int32_t>(item->m_obj->m_entryID));
+                lua_pushnumber(L, static_cast<int32_t>(item->GetEntryID()));
                 lua_settable(L, -3);
             }
         }
@@ -1563,12 +1563,12 @@ static int32_t Script_GetInventoryItemsForSlot(lua_State* L) {
 
             if (item && item->CanGoInSlot(slot, bypass)) {
                 WOWGUID none = WOWGUID();
-                ItemStats_C* stats = g_itemDBCache.GetRecord(item->m_obj->m_entryID, none, nullptr, nullptr, false);
+                ItemStats_C* stats = g_itemDBCache.GetRecord(item->GetEntryID(), none, nullptr, nullptr, false);
 
                 if (stats && CGCharacterInfo::CanEquipItemInSlot(stats, slot)) {
                     lua_checkstack(L, 2);
                     lua_pushnumber(L, static_cast<int32_t>((((bagIndex - NUM_BAG_SLOTS + 1) << ITEM_INVENTORY_BAG_BIT_OFFSET) | ITEM_INVENTORY_LOCATION_BANK | ITEM_INVENTORY_LOCATION_BAGS) + i + 1));
-                    lua_pushnumber(L, static_cast<int32_t>(item->m_obj->m_entryID));
+                    lua_pushnumber(L, static_cast<int32_t>(item->GetEntryID()));
                     lua_settable(L, -3);
                 }
             }
@@ -1619,7 +1619,7 @@ static int32_t Script_GetInventoryItemQuality(lua_State* L) {
             return 1;
         }
 
-        WOWGUID requester = unit->m_obj->m_guid;
+        WOWGUID requester = unit->GetGUID();
         stats = g_itemDBCache.GetRecord(ammo, requester, &UnitInventoryChangedCallback, nullptr, false);
     }
 
@@ -1685,7 +1685,7 @@ static int32_t Script_GetInventoryItemLink(lua_State* L) {
         return 0;
     }
 
-    WOWGUID guid = unit->m_obj->m_guid;
+    WOWGUID guid = unit->GetGUID();
     WOWGUID activePlayer = ClntObjMgrGetActivePlayer();
 
     if (slot == INVSLOT_AMMO) {
@@ -1737,7 +1737,7 @@ static int32_t Script_GetInventoryItemID(lua_State* L) {
         return 0;
     }
 
-    WOWGUID guid = unit->m_obj->m_guid;
+    WOWGUID guid = unit->GetGUID();
     WOWGUID activePlayer = ClntObjMgrGetActivePlayer();
 
     if (slot == INVSLOT_AMMO) {
@@ -1753,7 +1753,7 @@ static int32_t Script_GetInventoryItemID(lua_State* L) {
         CGItem_C* item = unit->m_bag.GetItemPointer(slot);
 
         if (item) {
-            lua_pushnumber(L, static_cast<int32_t>(item->m_obj->m_entryID));
+            lua_pushnumber(L, static_cast<int32_t>(item->GetEntryID()));
             return 1;
         }
     } else {
@@ -1799,7 +1799,7 @@ static int32_t Script_GetInventoryItemGems(lua_State* L) {
     }
 
     for (int32_t i = 0; i < MAX_NUM_SOCKETS; i++) {
-        SpellItemEnchantmentRec* enchant = g_spellItemEnchantmentDB.GetRecord(item->GetEnchantmentId(CGItemData::ENCHANTMENT_SLOT::SOCKET_1 + i));
+        SpellItemEnchantmentRec* enchant = g_spellItemEnchantmentDB.GetRecord(item->GetEnchantmentID(CGItemData::ENCHANTMENT_SLOT::SOCKET_1 + i));
 
         if (enchant && enchant->m_srcItemID) {
             lua_pushnumber(L, enchant->m_srcItemID);

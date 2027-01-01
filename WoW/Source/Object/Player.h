@@ -116,6 +116,17 @@ class CGPlayer {
     uint32_t GetGlyph(uint32_t index) const; // (inferred)
     bool IsGlyphSlotEnabled(uint32_t index) const; // (inferred)
     static uint32_t GetGlyphFieldIndex(uint32_t offset); // (inferred)
+    PLAYER_FLAGS GetPlayerFlags() const;
+    uint32_t GetGuildID() const;
+    uint32_t GetGuildRank() const;
+    uint8_t GetSkin() const;
+    uint8_t GetFace() const;
+    uint8_t GetHairStyle() const;
+    uint8_t GetHairColorID() const;
+    uint8_t GetFacialHair() const;
+    uint8_t GetNumBankSlots() const;
+    const WOWGUID& GetDuelArbiter() const;
+    uint32_t GetDuelTeam() const;
     bool HasPvpMedal(uint32_t medal);
     bool HasAuraVision(uint8_t vision);
     static const int32_t NUM_REMOTE_MIRROR_FIELDS = 173;
@@ -578,6 +589,61 @@ inline uint32_t CGPlayer::GetGlyphFieldIndex(uint32_t offset) {
 // INLINED
 inline uint32_t CGPlayer::GetDataSize() {
     return sizeof(CGObjectData) + sizeof(CGUnitData) + sizeof(CGPlayerLocalData);
+}
+
+// INLINED
+inline PLAYER_FLAGS CGPlayer::GetPlayerFlags() const {
+    return this->m_player->playerFlags;
+}
+
+// INLINED
+inline uint32_t CGPlayer::GetGuildID() const {
+    return this->m_player->playerGuildid;
+}
+
+// INLINED
+inline uint32_t CGPlayer::GetGuildRank() const {
+    return this->m_player->playerGuildrank;
+}
+
+// INLINED
+inline uint8_t CGPlayer::GetSkin() const {
+    return this->m_player->skinID;
+}
+
+// INLINED
+inline uint8_t CGPlayer::GetFace() const {
+    return this->m_player->faceID;
+}
+
+// INLINED
+inline uint8_t CGPlayer::GetHairStyle() const {
+    return this->m_player->hairStyleID;
+}
+
+// INLINED
+inline uint8_t CGPlayer::GetHairColorID() const {
+    return this->m_player->hairColorID;
+}
+
+// INLINED
+inline uint8_t CGPlayer::GetFacialHair() const {
+    return this->m_player->facialHairStyleID;
+}
+
+// INLINED
+inline uint8_t CGPlayer::GetNumBankSlots() const {
+    return this->m_player->numBankSlots;
+}
+
+// INLINED
+inline const WOWGUID& CGPlayer::GetDuelArbiter() const {
+    return this->m_player->playerDuelArbiter;
+}
+
+// INLINED
+inline uint32_t CGPlayer::GetDuelTeam() const {
+    return this->m_player->playerDuelTeam;
 }
 
 #endif

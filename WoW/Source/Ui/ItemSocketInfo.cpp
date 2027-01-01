@@ -396,7 +396,7 @@ static int32_t Script_GetNewSocketInfo(lua_State* L) {
     }
 
     char name[256];
-    CGItem_C::BuildItemName(name, sizeof(name), gem->m_obj->m_entryID, 0);
+    CGItem_C::BuildItemName(name, sizeof(name), gem->GetEntryID(), 0);
     lua_pushstring(L, name);
     char texture[260];
     CGItem_C::GetInventoryArtPath(texture, sizeof(texture), stats->m_displayId);
@@ -485,7 +485,7 @@ static int32_t Script_GetExistingSocketInfo(lua_State* L) {
     SpellItemEnchantmentRec* enchant;
     ItemStats_C* stats;
 
-    if (!item || index >= MAX_NUM_SOCKETS || !(enchant = g_spellItemEnchantmentDB.GetRecord(item->GetEnchantmentId(CGItemData::ENCHANTMENT_SLOT::SOCKET_1 + index))) || !enchant->m_srcItemID) {
+    if (!item || index >= MAX_NUM_SOCKETS || !(enchant = g_spellItemEnchantmentDB.GetRecord(item->GetEnchantmentID(CGItemData::ENCHANTMENT_SLOT::SOCKET_1 + index))) || !enchant->m_srcItemID) {
         lua_pushnil(L);
         lua_pushnil(L);
         lua_pushnil(L);
@@ -533,7 +533,7 @@ static int32_t Script_GetExistingSocketLink(lua_State* L) {
         return 0;
     }
 
-    SpellItemEnchantmentRec* enchant = g_spellItemEnchantmentDB.GetRecord(item->GetEnchantmentId(CGItemData::ENCHANTMENT_SLOT::SOCKET_1 + index));
+    SpellItemEnchantmentRec* enchant = g_spellItemEnchantmentDB.GetRecord(item->GetEnchantmentID(CGItemData::ENCHANTMENT_SLOT::SOCKET_1 + index));
 
     if (!enchant || !enchant->m_srcItemID) {
         return 0;

@@ -255,7 +255,7 @@ void CGUnit_C::OnDeathAnimate() {
 
     this->PlayDeathAnimation(0);
 
-    if (!this->IsA(TYPE_PLAYER) || !(static_cast<CGPlayer_C*>(this)->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_OUT_OF_BOUNDS)) {
+    if (!this->IsA(TYPE_PLAYER) || !(static_cast<CGPlayer_C*>(this)->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_OUT_OF_BOUNDS)) {
         this->OnAiReaction(AI_REACTION_SOUND_DEATH);
     }
 
@@ -392,7 +392,7 @@ void ATTACKROUNDINFO::Unpack(CDataStore& msg) {
 // VERIFY: 49638f19 manual
 // OFFSET: 0x00755850
 void CGUnit_C::PlayCombatSpellMissEffects(uint32_t reason, const WOWGUID& source) {
-    if ((this->m_unit->unitFieldFlags2 & UNIT_FLAGS2::UNIT_FLAG2_FEIGN_DEATH) || this->GetClientStandState() == UNIT_DEAD) {
+    if (this->IsFeignDeath() || this->GetClientStandState() == UNIT_DEAD) {
         return;
     }
 
@@ -701,7 +701,7 @@ void CGUnit_C::HandleCombatAnimEvent(uint32_t eventId, uint32_t data, const C3Ve
             return;
 
         case M2_EVENT_ID::CombatDefense_CPP: {
-            if (!target || (target->m_unit->unitFieldFlags2 & UNIT_FLAGS2::UNIT_FLAG2_FEIGN_DEATH) || target->GetClientStandState() == UNIT_DEAD) {
+            if (!target || target->IsFeignDeath() || target->GetClientStandState() == UNIT_DEAD) {
                 return;
             }
 
@@ -845,7 +845,7 @@ int32_t Packet_Group_29(void* param, NETMESSAGE msgId, uint32_t time, CDataStore
                 attacker->PlayAttackerRound(info);
 
                 if (attacker->m_lastAttackRound.victim == ClntObjMgrGetActivePlayer()) {
-                    WOWGUID guid = attacker->m_obj->m_guid;
+                    WOWGUID guid = attacker->GetGUID();
                     TargetAttacker(guid);
                 }
 

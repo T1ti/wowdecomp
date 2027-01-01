@@ -36,12 +36,19 @@ class CGItem {
 
     int32_t GetSpellCharges(int32_t slot) const;
     BOOL IsUsable() const;
-    uint32_t GetEnchantmentId(int32_t slot);
-    uint32_t GetEnchantmentDuration(int32_t slot);
+    int32_t GetStackCount() const;
+    const WOWGUID& GetOwner() const;
+    const WOWGUID& GetContainedIn() const;
+    const WOWGUID& GetCreator() const;
+    uint32_t GetItemDynamicFlags() const;
+    uint32_t GetExpiration() const;
+    int32_t GetPetitionID() const;
+    uint32_t GetEnchantmentID(int32_t slot) const;
+    uint32_t GetEnchantmentExpiration(int32_t slot) const;
     int32_t GetEnchantmentCharges(int32_t slot);
     uint32_t GetDurability() const;
     uint32_t GetMaxDurability() const;
-    int32_t GetPetitionSignatures();
+    int32_t GetNumPetitionSignatures() const;
 };
 
 struct ItemEnchantment {
@@ -164,6 +171,41 @@ inline int32_t CGItem::GetSpellCharges(int32_t slot) const {
     STORM_ASSERT(slot >= 0);
     STORM_ASSERT(slot < NUM_ITEM_SPELLS);
     return this->m_item->m_itemFieldSpellCharges[slot];
+}
+
+// INLINED
+inline int32_t CGItem::GetStackCount() const {
+    return this->m_item->m_itemFieldStackCount;
+}
+
+// INLINED
+inline const WOWGUID& CGItem::GetOwner() const {
+    return this->m_item->m_itemFieldOwner;
+}
+
+// INLINED
+inline const WOWGUID& CGItem::GetContainedIn() const {
+    return this->m_item->m_itemFieldContained;
+}
+
+// INLINED
+inline const WOWGUID& CGItem::GetCreator() const {
+    return this->m_item->m_itemFieldCreator;
+}
+
+// INLINED
+inline uint32_t CGItem::GetItemDynamicFlags() const {
+    return this->m_item->m_itemFieldFlags;
+}
+
+// INLINED
+inline uint32_t CGItem::GetExpiration() const {
+    return this->m_item->m_itemFieldDuration;
+}
+
+// INLINED
+inline int32_t CGItem::GetPetitionID() const {
+    return this->IsPetition() ? this->m_item->m_itemFieldEnchantment[CGItemData::ENCHANTMENT_SLOT::PETITION].id : 0;
 }
 
 // INLINED

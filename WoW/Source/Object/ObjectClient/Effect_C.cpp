@@ -250,7 +250,7 @@ void CEffect::AddFishingLine(CGObject_C* object, const WOWGUID& target) {
     this->m_fishingPoleModel->m_runtimeFlags |= M2_FLAGS::M2_UNKNOWN_20;
     this->m_fishingPoleModel->m_drawCallback = &CEffect::DrawFishingString;
     this->m_fishingPoleModel->m_drawArg = this;
-    this->m_sourceGuid = object->m_obj->m_guid;
+    this->m_sourceGuid = object->GetGUID();
     this->m_targetGuid = target;
 }
 
@@ -401,7 +401,7 @@ void CEffect::EffectEvent(CM2Model* model, uint32_t boneId, uint32_t eventId, ui
         }
 
         if (!(effect->m_flags & EFFECT_FLAGS::EFFECT_DETACHED_SOUND)) {
-            SI2::AttachToObject(&effect->m_soundKitObject, object->m_obj->m_guid);
+            SI2::AttachToObject(&effect->m_soundKitObject, object->GetGUID());
         }
     } else if (eventId == M2_EVENT_ID::PlayWoundAnimKit_HIT && object->IsA(TYPE_UNIT)) {
         object->PlayWoundAnimKit(0);
@@ -484,7 +484,7 @@ void CEffect::AddSoundEffect(int32_t soundId, int32_t expireTime, int32_t spellI
     this->m_refCount++;
     this->m_expireTime = expireTime;
     this->m_spellId = spellId;
-    this->m_sourceGuid = object->m_obj->m_guid;
+    this->m_sourceGuid = object->GetGUID();
     this->m_fadeTime = fadeTime;
 
     const C3Vector* soundPosition = position;
@@ -514,7 +514,7 @@ void CEffect::AddSoundEffect(int32_t soundId, int32_t expireTime, int32_t spellI
     SI2::PlaySoundKit(soundId, soundPosition, &this->m_soundKitObject, &properties, 0, nullptr, 1, 0);
 
     if (!(this->m_flags & EFFECT_FLAGS::EFFECT_DETACHED_SOUND)) {
-        SI2::AttachToObject(&this->m_soundKitObject, object->m_obj->m_guid);
+        SI2::AttachToObject(&this->m_soundKitObject, object->GetGUID());
     }
 
     this->m_flags |= (EFFECT_FLAGS::EFFECT_POST_INITIALIZED | EFFECT_FLAGS::EFFECT_SOUND_ONLY);
@@ -846,7 +846,7 @@ void CEffect::CleanUpStaticLists() {
 // VERIFY: f8d5c444 manual
 // OFFSET: 0x006FA5B0
 void CEffect::AddLootEffect(CGUnit_C* unit, void (*callback)(CM2Model* model, uint32_t boneId, uint32_t sequenceId, int32_t interrupted, uint32_t time, uint64_t param)) {
-    this->m_sourceGuid = unit->m_obj->m_guid;
+    this->m_sourceGuid = unit->GetGUID();
     this->m_flags = EFFECT_FLAGS::EFFECT_LOOT_ART;
     this->m_attachmentId = MODEL_ATTACHMENT_ID::ATTACH_UNITEFFECT_BASE;
     const SpellVisualEffectNameRec* effectName = GetSpecialSpellVisualEffectNameRec(SPECIALEFFECT_LOOTART);
@@ -1002,7 +1002,7 @@ C44Matrix* CEffect::TransformPosition(C44Matrix* matrix, CGObject_C* object) {
         uint32_t facingBits;
         memcpy(&facingBits, &facing, sizeof(facingBits));
         char message[128];
-        SStrPrintf(message, sizeof(message), "*** NAN in facing: 0x%x model \"%s\" caster 0x%016I64X type %d entryID %d", facingBits, this->m_model ? this->m_model->m_shared->m_fileName : "", object->m_obj->m_guid.m_guid, object->m_typeId, object->m_obj->m_entryID);
+        SStrPrintf(message, sizeof(message), "*** NAN in facing: 0x%x model \"%s\" caster 0x%016I64X type %d entryID %d", facingBits, this->m_model ? this->m_model->m_shared->m_fileName : "", object->GetGUID().m_guid, object->m_typeId, object->GetEntryID());
         STORM_ASSERT_STR(false, message);
     }
 #endif
@@ -1372,7 +1372,7 @@ void CEffect::PostInitialize() {
         SI2::PlaySoundKit(this->m_kitRec->m_soundID, &position, &this->m_soundKitObject, &properties, 0, nullptr, 1, 0);
 
         if (!(this->m_flags & EFFECT_FLAGS::EFFECT_DETACHED_SOUND)) {
-            SI2::AttachToObject(&this->m_soundKitObject, object->m_obj->m_guid);
+            SI2::AttachToObject(&this->m_soundKitObject, object->GetGUID());
         }
 
         return;
@@ -1393,7 +1393,7 @@ void CEffect::PostInitialize() {
     SI2::PlaySoundKit(this->m_kitRec->m_soundID, soundPosition, &this->m_soundKitObject, &properties, 0, nullptr, 1, 0);
 
     if (!listenerAtCharacter && !(this->m_flags & EFFECT_FLAGS::EFFECT_DETACHED_SOUND) && object) {
-        SI2::AttachToObject(&this->m_soundKitObject, object->m_obj->m_guid);
+        SI2::AttachToObject(&this->m_soundKitObject, object->GetGUID());
     }
 }
 

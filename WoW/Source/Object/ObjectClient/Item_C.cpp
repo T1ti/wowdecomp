@@ -105,31 +105,31 @@ static int32_t OnUpdateStackCount(WOWGUID guid, uint32_t fieldOffset, uint32_t f
 
     STORM_ASSERT(item);
 
-    if (item->m_item->m_itemFieldOwner == ClntObjMgrGetActivePlayer()) {
+    if (item->GetOwner() == ClntObjMgrGetActivePlayer()) {
         ItemStats_C* stats = item->GetStats();
 
         if (stats && static_cast<int32_t>(stats->m_stackable) > 1) {
             CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
             if (player) {
-                player->m_bag.UnlockItemsOfType(item->m_obj->m_entryID, 8);
+                player->m_bag.UnlockItemsOfType(item->GetEntryID(), 8);
             }
         } else {
-            CGGameUI::UnlockItem(item->m_obj->m_guid);
+            CGGameUI::UnlockItem(item->GetGUID());
         }
 
         CGTradeSkillInfo::RefreshList(0);
-        CGActionBar::UpdateItem(item->m_obj->m_entryID);
-        CGTradeInfo::UpdatePlayerItem(item->m_obj->m_guid);
-        CGContainerInfo::UpdateItem(item->m_obj->m_guid);
-        CGCharacterInfo::UpdateItem(item->m_obj->m_guid);
-        CGQuestLog::UpdateQuestItem(item->m_obj->m_entryID);
+        CGActionBar::UpdateItem(item->GetEntryID());
+        CGTradeInfo::UpdatePlayerItem(item->GetGUID());
+        CGContainerInfo::UpdateItem(item->GetGUID());
+        CGCharacterInfo::UpdateItem(item->GetGUID());
+        CGQuestLog::UpdateQuestItem(item->GetEntryID());
 
         if (stats && stats->m_class == ITEM_CLASS::ITEM_CLASS_MONEY) {
             CGCurrencyTypes::EnterWorld();
         }
 
-        ItemRec* rec = g_itemDB.GetRecord(item->m_obj->m_entryID);
+        ItemRec* rec = g_itemDB.GetRecord(item->GetEntryID());
 
         if (rec && rec->m_inventoryType == INVTYPE_AMMO) {
             CGCharacterInfo::UpdateInventoryAlerts();
@@ -146,8 +146,8 @@ static int32_t OnUpdateSpellCharges(WOWGUID guid, uint32_t fieldOffset, uint32_t
 
     STORM_ASSERT(item);
 
-    if (item->m_item->m_itemFieldOwner == ClntObjMgrGetActivePlayer()) {
-        CGActionBar::UpdateItem(item->m_obj->m_entryID);
+    if (item->GetOwner() == ClntObjMgrGetActivePlayer()) {
+        CGActionBar::UpdateItem(item->GetEntryID());
         CGContainerInfo::UpdateCooldowns();
     }
 
@@ -181,16 +181,16 @@ static void ItemIDChangedCacheCallback(int32_t id, const WOWGUID& guid, void* pa
 static int32_t OnUpdateItemID(WOWGUID guid, uint32_t fieldOffset, uint32_t fieldSize, const void* oldValue, void* param) {
     CGItem_C* item = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(guid, TYPE_ITEM, __FILE__, __LINE__));
 
-    if (item && item->m_item->m_itemFieldOwner == ClntObjMgrGetActivePlayer()) {
+    if (item && item->GetOwner() == ClntObjMgrGetActivePlayer()) {
         int32_t oldItemId = *static_cast<const int32_t*>(oldValue);
         CGActionBar::UpdateItem(oldItemId);
         g_itemDBCache.Invalidate(oldItemId);
 
-        WOWGUID itemGuid = item->m_obj->m_guid;
+        WOWGUID itemGuid = item->GetGUID();
 
-        if (g_itemDBCache.GetRecord(item->m_obj->m_entryID, itemGuid, ItemIDChangedCacheCallback, nullptr, false)) {
-            itemGuid = item->m_obj->m_guid;
-            ItemIDChangedCacheCallback(item->m_obj->m_entryID, itemGuid, nullptr, true);
+        if (g_itemDBCache.GetRecord(item->GetEntryID(), itemGuid, ItemIDChangedCacheCallback, nullptr, false)) {
+            itemGuid = item->GetGUID();
+            ItemIDChangedCacheCallback(item->GetEntryID(), itemGuid, nullptr, true);
         }
 
         Script_SendUniqueSignal(SCRIPT_EVENT_QUEST_LOG_UPDATE);
@@ -204,12 +204,12 @@ static int32_t OnUpdateItemID(WOWGUID guid, uint32_t fieldOffset, uint32_t field
 static int32_t OnUpdateDynamicFlags(WOWGUID guid, uint32_t fieldOffset, uint32_t fieldSize, const void* oldValue, void* param) {
     CGItem_C* item = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(guid, TYPE_ITEM, __FILE__, __LINE__));
 
-    if (item && ((*static_cast<const uint8_t*>(oldValue) ^ item->m_item->m_itemFieldFlags) & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_UNUSABLE)) {
-        CGPlayer_C* owner = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(item->m_item->m_itemFieldOwner, TYPE_PLAYER, __FILE__, __LINE__));
+    if (item && ((*static_cast<const uint8_t*>(oldValue) ^ item->GetItemDynamicFlags()) & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_UNUSABLE)) {
+        CGPlayer_C* owner = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(item->GetOwner(), TYPE_PLAYER, __FILE__, __LINE__));
 
         int32_t invSlot;
 
-        if (owner && owner->IsActivePlayer() && (invSlot = owner->GetBag()->FindItemSlot(item->m_obj->m_guid)) >= 0 && invSlot <= EQUIPPED_LAST) {
+        if (owner && owner->IsActivePlayer() && (invSlot = owner->GetBag()->FindItemSlot(item->GetGUID())) >= 0 && invSlot <= EQUIPPED_LAST) {
             CGCharacterInfo::UpdateInventoryAlerts();
         }
     }
@@ -223,14 +223,14 @@ static int32_t OnUpdateDurability(WOWGUID guid, uint32_t fieldOffset, uint32_t f
     CGItem_C* item = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(guid, TYPE_ITEM, __FILE__, __LINE__));
 
     if (item) {
-        CGPlayer_C* owner = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(item->m_item->m_itemFieldOwner, TYPE_PLAYER, __FILE__, __LINE__));
+        CGPlayer_C* owner = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(item->GetOwner(), TYPE_PLAYER, __FILE__, __LINE__));
 
         if (owner) {
             int32_t oldDurability = *static_cast<const int32_t*>(oldValue);
 
             if (item->IsWrapped() || !item->m_item->m_itemFieldDurability) {
                 int32_t invSlot = -1;
-                int32_t slot = owner->GetBag()->FindItemSlot(item->m_obj->m_guid);
+                int32_t slot = owner->GetBag()->FindItemSlot(item->GetGUID());
 
                 if (slot == INVSLOT_MAINHAND) {
                     invSlot = INVSLOT_MAINHAND;
@@ -243,13 +243,13 @@ static int32_t OnUpdateDurability(WOWGUID guid, uint32_t fieldOffset, uint32_t f
                 if (oldDurability > 0) {
                     CCharacterComponent::RemoveHandItem(owner->m_worldModel, static_cast<INVENTORY_SLOTS>(invSlot), static_cast<SHEATHE_TYPE>(item->m_virtualItem.m_sheatheType), item->m_virtualItem.m_inventoryType == INVTYPE_SHIELD);
 
-                    WOWGUID ownerGuid = owner->m_obj->m_guid;
+                    WOWGUID ownerGuid = owner->GetGUID();
                     CGGameUI::UnitModelUpdate(ownerGuid, UI_MODEL_UPDATE_ALL);
                 }
             } else if (!item->IsWrapped() && item->m_item->m_itemFieldDurability && !oldDurability) {
                 owner->EquipItem(item);
 
-                WOWGUID ownerGuid = owner->m_obj->m_guid;
+                WOWGUID ownerGuid = owner->GetGUID();
                 CGGameUI::UnitModelUpdate(ownerGuid, UI_MODEL_UPDATE_ALL);
             }
         }
@@ -319,7 +319,7 @@ static void LoadItemCacheCallback(int32_t id, const WOWGUID& guid, void* param, 
 
     item->PostInitWithStats();
 
-    CGPlayer_C* owner = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(item->m_item->m_itemFieldOwner, TYPE_PLAYER, __FILE__, __LINE__));
+    CGPlayer_C* owner = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(item->GetOwner(), TYPE_PLAYER, __FILE__, __LINE__));
 
     if (owner) {
         owner->m_pendingItemCacheCount--;
@@ -1016,7 +1016,7 @@ bool CGItem_C::IsPermanentlyBoundForTrade() {
     if ((this->m_item->m_itemFieldFlags & ITEM_DYNAMIC_FLAGS::ITEM_DFLAG_TIMED_BOUND_TRADE) != 0) {
         CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-        if (player && (this->m_item->m_itemFieldOwner) == player->m_obj->m_guid) {
+        if (player && (this->m_item->m_itemFieldOwner) == player->GetGUID()) {
             int32_t createPlayedTime = this->m_item->m_itemFieldCreatePlayedTime;
 
             return createPlayedTime - player->GetPlayedTime() + CGItem_C::BIND_TRADE_PERIOD_SECONDS <= 0;
@@ -1209,7 +1209,7 @@ uint32_t CGItem::GetMaxDurability() const {
 
 // VERIFY: d3247ea5 manual
 // OFFSET: 0x0061DC90
-int32_t CGItem::GetPetitionSignatures() {
+int32_t CGItem::GetNumPetitionSignatures() const {
     if (this->IsPetition()) {
         return this->m_item->m_itemFieldEnchantment[CGItemData::ENCHANTMENT_SLOT::PETITION].duration;
     }
@@ -1681,17 +1681,17 @@ int32_t CGItem_C::UseItem(WOWGUID* target, int32_t confirmed) {
             return 0;
         }
 
-        if ((player->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_FLEEING) && ((spell.m_attributesExE & SPELL_ATTR5::SPELL_ATTR5_ALLOW_WHILE_FLEEING) || Spell_C_CancelsFear(player, &spell, 0))) {
+        if (player->IsFleeing() && ((spell.m_attributesExE & SPELL_ATTR5::SPELL_ATTR5_ALLOW_WHILE_FLEEING) || Spell_C_CancelsFear(player, &spell, 0))) {
             allowed = 1;
         }
 
-        if ((player->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_CONFUSED) && ((spell.m_attributesExE & SPELL_ATTR5::SPELL_ATTR5_ALLOW_WHILE_CONFUSED) || Spell_C_CancelsConfuse(player, &spell, 0))) {
+        if (player->IsConfused() && ((spell.m_attributesExE & SPELL_ATTR5::SPELL_ATTR5_ALLOW_WHILE_CONFUSED) || Spell_C_CancelsConfuse(player, &spell, 0))) {
             allowed = 1;
         }
 
         int32_t charmAllowed = player->IsCharmed() && Spell_C_CancelsCharm(player, &spell, 0) ? 1 : allowed;
 
-        if ((!(player->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) || !(spell.m_attributes & SPELL_ATTR0::SPELL_ATTR0_ALLOW_WHILE_MOUNTED)) && !charmAllowed) {
+        if ((!player->IsOnTaxi() || !(spell.m_attributes & SPELL_ATTR0::SPELL_ATTR0_ALLOW_WHILE_MOUNTED)) && !charmAllowed) {
             CGGameUI::DisplayError(ERR_CLIENT_LOCKED_OUT);
             return 0;
         }

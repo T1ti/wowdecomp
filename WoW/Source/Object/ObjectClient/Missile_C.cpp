@@ -1263,10 +1263,10 @@ void CMissile::HitTargetAreaEffect(const SpellRec* spell, const SpellVisualRec* 
             if (result && !(this->m_flags & MISSILE_FLAGS::MISSILE_FLAG_MISS_FEEDBACK_REPORTED) && !this->m_missileIndex) {
                 if (spell && !(spell->m_attributes & SPELL_ATTR0::SPELL_ATTR0_DO_NOT_LOG)) {
                     unit->AddWorldText(this->m_caster, result, spell, 0);
-                    CGGameUI::ShowSpellMissFeedback(unit->m_obj->m_guid, result);
+                    CGGameUI::ShowSpellMissFeedback(unit->GetGUID(), result);
                 }
 
-                UnitCombatLogSpellMissed(this->m_caster, unit->m_obj->m_guid, this->m_spellID, result, 0, 0, 0);
+                UnitCombatLogSpellMissed(this->m_caster, unit->GetGUID(), this->m_spellID, result, 0, 0, 0);
             }
         } else if (!this->m_fizzleTime) {
             const SpellVisualKitRec* kit = unit != caster ? targetKit : casterKit;
@@ -1277,7 +1277,7 @@ void CMissile::HitTargetAreaEffect(const SpellRec* spell, const SpellVisualRec* 
                 unit->PlaySpellVisualKit(data);
             }
 
-            if (stateKit && unit->m_unit->unitFieldHealth > 0 && unit->HasAuraBySpellId(spell->m_ID) && (!(stateKit->m_flags & SpellVisualKitRec::KIT_FLAGS::REQUIRES_ACTIVE_SPELL_EFFECT) || unit->HasAuraActive(spell->m_ID))) {
+            if (stateKit && unit->GetHealth() > 0 && unit->HasAuraBySpellId(spell->m_ID) && (!(stateKit->m_flags & SpellVisualKitRec::KIT_FLAGS::REQUIRES_ACTIVE_SPELL_EFFECT) || unit->HasAuraActive(spell->m_ID))) {
                 PlaySpellVisuaKitData data(spell, stateKit, SPELL_VISUAL_KIT_STATE);
                 data.m_someGUID = this->m_caster;
                 unit->PlaySpellVisualKit(data);
@@ -1450,7 +1450,7 @@ int32_t CMissile::PossiblyHandleBounce() {
 // VERIFY: 87fb757a manual
 // OFFSET: 0x00702DB0
 void CMissile::HitTarget(CGUnit_C* target, const SpellRec* spell, const SpellVisualRec* visual) {
-    if (target->m_unit->unitFieldHealth > 0) {
+    if (target->GetHealth() > 0) {
         if (!visual || !(visual->m_flags & SPELL_VISUAL_FLAG_NO_WOUND_ANIMATION_ON_IMPACT)) {
             target->PlayWoundAnimKit(0);
         }
@@ -1484,7 +1484,7 @@ void CMissile::HitTarget(CGUnit_C* target, const SpellRec* spell, const SpellVis
 
         SpellVisualKitRec* stateKit = g_spellVisualKitDB.GetRecord(visual->m_stateKit);
 
-        if (stateKit && target->m_unit->unitFieldHealth > 0 && target->HasAuraBySpellId(spell->m_ID) && (!(stateKit->m_flags & SpellVisualKitRec::KIT_FLAGS::REQUIRES_ACTIVE_SPELL_EFFECT) || target->HasAuraActive(spell->m_ID))) {
+        if (stateKit && target->GetHealth() > 0 && target->HasAuraBySpellId(spell->m_ID) && (!(stateKit->m_flags & SpellVisualKitRec::KIT_FLAGS::REQUIRES_ACTIVE_SPELL_EFFECT) || target->HasAuraActive(spell->m_ID))) {
             PlaySpellVisuaKitData data(spell, stateKit, SPELL_VISUAL_KIT_STATE);
             data.m_someGUID = this->m_caster;
             target->PlaySpellVisualKit(data);
@@ -1772,8 +1772,8 @@ void CMissile::MissedTarget(CGUnit_C* target, const C3Vector* direction) {
 
             if (g_spellDB.GetRecord(this->m_spellID, &spell) && !(spell.m_attributes & SPELL_ATTR0::SPELL_ATTR0_DO_NOT_LOG) && !this->m_missileIndex) {
                 target->AddWorldText(this->m_caster, this->GetHitResult(), &spell, 0);
-                CGGameUI::ShowSpellMissFeedback(target->m_obj->m_guid, this->GetHitResult());
-                UnitCombatLogSpellMissed(this->m_caster, target->m_obj->m_guid, this->m_spellID, this->GetHitResult(), 0, 0, 0);
+                CGGameUI::ShowSpellMissFeedback(target->GetGUID(), this->GetHitResult());
+                UnitCombatLogSpellMissed(this->m_caster, target->GetGUID(), this->m_spellID, this->GetHitResult(), 0, 0, 0);
             }
 
             this->m_flags |= MISSILE_FLAGS::MISSILE_FLAG_MISS_FEEDBACK_REPORTED;
@@ -2054,7 +2054,7 @@ void CMissile::FireMissiles(const C3Vector* position) {
                     unit->PlaySpellVisualKit(data);
                 }
 
-                this->m_targetingUnit = unit->m_obj->m_guid;
+                this->m_targetingUnit = unit->GetGUID();
             }
         }
     }

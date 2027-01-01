@@ -473,7 +473,7 @@ uint64_t CGCommentator::GetArenaMember(int32_t index) {
     CGCommentator::MapInfo* map;
     CGCommentator::InstanceInfo* instance;
 
-    if (!player || !(player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR) || !this->GetCommentatorInfo(&map, &instance)) {
+    if (!player || !(player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR) || !this->GetCommentatorInfo(&map, &instance)) {
         return 0;
     }
 
@@ -576,7 +576,7 @@ int32_t CGCommentator::OnStateChanged(void* param, NETMESSAGE msgId, uint32_t ti
 
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if (!player || player->m_obj->m_guid != guid) {
+    if (!player || player->GetGUID() != guid) {
         return 1;
     }
 
@@ -713,7 +713,7 @@ static int32_t Script_CommentatorGetMode(lua_State* L) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
     if (player) {
-        uint32_t flags = player->m_player->playerFlags;
+        uint32_t flags = player->GetPlayerFlags();
 
         if (flags & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR) {
             mode = 1;
@@ -772,7 +772,7 @@ static int32_t Script_CommentatorGetNumMaps(lua_State* L) {
 static int32_t Script_CommentatorGetMapInfo(lua_State* L) {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if (!player || !(player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR)) {
+    if (!player || !(player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR)) {
         return 0;
     }
 
@@ -801,7 +801,7 @@ static int32_t Script_CommentatorGetMapInfo(lua_State* L) {
 static int32_t Script_CommentatorGetSkirmishQueuePlayerInfo(lua_State* L) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-    if (!player || !(player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR)) {
+    if (!player || !(player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR)) {
         return 0;
     }
 
@@ -833,7 +833,7 @@ static int32_t Script_CommentatorGetSkirmishQueuePlayerInfo(lua_State* L) {
 static int32_t Script_CommentatorGetSkirmishQueueCount(lua_State* L) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-    if (!player || !(player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR)) {
+    if (!player || !(player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR)) {
         return 0;
     }
 
@@ -846,7 +846,7 @@ static int32_t Script_CommentatorGetSkirmishQueueCount(lua_State* L) {
 static int32_t Script_CommentatorGetSkirmishMode(lua_State* L) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-    if (!player || !(player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR)) {
+    if (!player || !(player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR)) {
         return 0;
     }
 
@@ -883,7 +883,7 @@ static int32_t Script_CommentatorGetCamera(lua_State* L) {
 static int32_t Script_CommentatorSetCameraCollision(lua_State* L) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-    if (player && (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR) && (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR_UBER)) {
+    if (player && (player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR) && (player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR_UBER)) {
         if (!lua_isnumber(L, 1)) {
             luaL_error(L, "Usage: CommentatorSetCameraCollision(bool enable)");
             return 0;
@@ -905,7 +905,7 @@ static int32_t Script_CommentatorSetCameraCollision(lua_State* L) {
 static int32_t Script_CommentatorSetTargetHeightOffset(lua_State* L) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-    if (player && (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR) && (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR_UBER)) {
+    if (player && (player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR) && (player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR_UBER)) {
         if (!lua_isnumber(L, 1)) {
             luaL_error(L, "Usage: CommentatorSetTargetHeightOffset(float offset)");
             return 0;
@@ -922,11 +922,11 @@ static int32_t Script_CommentatorSetTargetHeightOffset(lua_State* L) {
 static int32_t Script_CommentatorSetBattlemaster(lua_State* L) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-    if (!player || !(player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR)) {
+    if (!player || !(player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR)) {
         return 0;
     }
 
-    WOWGUID target = player->m_unit->unitFieldTarget;
+    WOWGUID target = player->GetTarget();
 
     if (!target) {
         luaL_error(L, "Battlemaster must be targeted.");
@@ -945,7 +945,7 @@ static int32_t Script_CommentatorSetBattlemaster(lua_State* L) {
         return 0;
     }
 
-    CGCommentator::s_Commentator.m_battlemaster = object->m_obj->m_guid;
+    CGCommentator::s_Commentator.m_battlemaster = object->GetGUID();
     return 0;
 }
 
@@ -1010,7 +1010,7 @@ static int32_t Script_CommentatorUpdatePlayerInfo(lua_State* L) {
     CGCommentator::MapInfo* map;
     CGCommentator::InstanceInfo* instance;
 
-    if (player && (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR) && CGCommentator::s_Commentator.GetCommentatorInfo(&map, &instance)) {
+    if (player && (player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR) && CGCommentator::s_Commentator.GetCommentatorInfo(&map, &instance)) {
         WDataStore msg;
         msg.Put(static_cast<uint32_t>(CMSG_COMMENTATOR_GET_PLAYER_INFO));
         msg.Put(instance->m_mapID);
@@ -1027,7 +1027,7 @@ static int32_t Script_CommentatorUpdatePlayerInfo(lua_State* L) {
 static int32_t Script_CommentatorUpdateMapInfo(lua_State* L) {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if (player && (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR)) {
+    if (player && (player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR)) {
         const char* name = "";
 
         if (lua_isstring(L, 1)) {
@@ -1049,7 +1049,7 @@ static int32_t Script_CommentatorUpdateMapInfo(lua_State* L) {
 static int32_t Script_CommentatorGetInstanceInfo(lua_State* L) {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if (!player || !(player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR)) {
+    if (!player || !(player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR)) {
         return 0;
     }
 
@@ -1086,7 +1086,7 @@ static int32_t Script_CommentatorGetInstanceInfo(lua_State* L) {
 static int32_t Script_CommentatorEnterInstance(lua_State* L) {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if (!player || !(player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR)) {
+    if (!player || !(player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR)) {
         return 0;
     }
 
@@ -1113,7 +1113,7 @@ static int32_t Script_CommentatorEnterInstance(lua_State* L) {
 static int32_t Script_CommentatorExitInstance(lua_State* L) {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if (player && (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR)) {
+    if (player && (player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR)) {
         WDataStore msg;
         msg.Put(static_cast<uint32_t>(CMSG_COMMENTATOR_EXIT_INSTANCE));
         msg.Finalize();
@@ -1142,7 +1142,7 @@ static int32_t Script_CommentatorGetNumPlayers(lua_State* L) {
     CGCommentator::MapInfo* map;
     CGCommentator::InstanceInfo* instance;
 
-    if (player && (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR) && CGCommentator::s_Commentator.GetCommentatorInfo(&map, &instance)) {
+    if (player && (player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR) && CGCommentator::s_Commentator.GetCommentatorInfo(&map, &instance)) {
         lua_pushnumber(L, instance->m_numPlayers[faction - 1]);
     } else {
         lua_pushnumber(L, 0.0);
@@ -1156,7 +1156,7 @@ static int32_t Script_CommentatorGetNumPlayers(lua_State* L) {
 static int32_t Script_CommentatorGetPlayerInfo(lua_State* L) {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if (!player || !(player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR)) {
+    if (!player || !(player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR)) {
         return 0;
     }
 
@@ -1300,7 +1300,7 @@ static int32_t Script_CommentatorLookatPlayer(lua_State* L) {
 static int32_t Script_CommentatorSetMapAndInstanceIndex(lua_State* L) {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if (!player || !(player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR)) {
+    if (!player || !(player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR)) {
         return 0;
     }
 
@@ -1337,7 +1337,7 @@ static int32_t Script_CommentatorSetMapAndInstanceIndex(lua_State* L) {
 static int32_t Script_CommentatorSetPlayerIndex(lua_State* L) {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if (!player || !(player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR)) {
+    if (!player || !(player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR)) {
         return 0;
     }
 
@@ -1427,7 +1427,7 @@ static int32_t Script_CommentatorGetCurrentMapID(lua_State* L) {
     CGCommentator::MapInfo* map;
     CGCommentator::InstanceInfo* instance;
 
-    if (!player || !(player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR) || !CGCommentator::s_Commentator.GetCommentatorInfo(&map, &instance) || !instance) {
+    if (!player || !(player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR) || !CGCommentator::s_Commentator.GetCommentatorInfo(&map, &instance) || !instance) {
         return 0;
     }
 
@@ -1440,7 +1440,7 @@ static int32_t Script_CommentatorGetCurrentMapID(lua_State* L) {
 static int32_t Script_CommentatorStartInstance(lua_State* L) {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if (!player || !(player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR_UBER)) {
+    if (!player || !(player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR_UBER)) {
         return 0;
     }
 
@@ -1485,7 +1485,7 @@ static int32_t Script_CommentatorStartInstance(lua_State* L) {
 static int32_t Script_CommentatorAddPlayer(lua_State* L) {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if (!player || !(player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR_UBER)) {
+    if (!player || !(player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR_UBER)) {
         return 0;
     }
 
@@ -1494,7 +1494,7 @@ static int32_t Script_CommentatorAddPlayer(lua_State* L) {
         return 0;
     }
 
-    CGObject_C* target = ClntObjMgrObjectPtr(player->m_unit->unitFieldTarget, TYPE_OBJECT, __FILE__, __LINE__);
+    CGObject_C* target = ClntObjMgrObjectPtr(player->GetTarget(), TYPE_OBJECT, __FILE__, __LINE__);
 
     if (!target || !target->IsA(TYPE_PLAYER)) {
         luaL_error(L, "Must target a player.");
@@ -1528,7 +1528,7 @@ static int32_t Script_CommentatorAddPlayer(lua_State* L) {
     WDataStore msg;
     msg.Put(static_cast<uint32_t>(CMSG_COMMENTATOR_INSTANCE_COMMAND));
     msg.Put(instance->m_guid.m_guid);
-    msg.Put(target->m_obj->m_guid.m_guid);
+    msg.Put(target->GetGUID().m_guid);
     msg.Put(CGCommentator::s_Commentator.m_battlemaster.m_guid);
     msg.Put(static_cast<uint32_t>(1));
     msg.Put(instance->m_mapID);
@@ -1546,7 +1546,7 @@ static int32_t Script_CommentatorAddPlayer(lua_State* L) {
 static int32_t Script_CommentatorRemovePlayer(lua_State* L) {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if (!player || !(player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR_UBER)) {
+    if (!player || !(player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR_UBER)) {
         return 0;
     }
 
@@ -1615,7 +1615,7 @@ static int32_t Script_CommentatorSetMoveSpeed(lua_State* L) {
 static int32_t Script_CommentatorSetSkirmishMatchmakingMode(lua_State* L) {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if (!player || !(player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR) || !(player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR_UBER)) {
+    if (!player || !(player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR) || !(player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR_UBER)) {
         return 0;
     }
 
@@ -1640,7 +1640,7 @@ static int32_t Script_CommentatorSetSkirmishMatchmakingMode(lua_State* L) {
 static int32_t Script_CommentatorRequestSkirmishQueueData(lua_State* L) {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if (player && (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR)) {
+    if (player && (player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR)) {
         WDataStore msg;
         msg.Put(static_cast<uint32_t>(CMSG_COMMENTATOR_SKIRMISH_QUEUE_COMMAND));
         msg.Put(static_cast<uint32_t>(1));
@@ -1660,7 +1660,7 @@ static int32_t Script_CommentatorRequestSkirmishQueueData(lua_State* L) {
 static int32_t Script_CommentatorRequestSkirmishMode(lua_State* L) {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if (player && (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR)) {
+    if (player && (player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR)) {
         WDataStore msg;
         msg.Put(static_cast<uint32_t>(CMSG_COMMENTATOR_SKIRMISH_QUEUE_COMMAND));
         msg.Put(static_cast<uint32_t>(3));
@@ -1680,7 +1680,7 @@ static int32_t Script_CommentatorRequestSkirmishMode(lua_State* L) {
 static int32_t Script_CommentatorStartSkirmishMatch(lua_State* L) {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if (player && (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR) && lua_isstring(L, 1) && lua_isstring(L, 2)) {
+    if (player && (player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR) && lua_isstring(L, 1) && lua_isstring(L, 2)) {
         WOWGUID first = StringToGuid(lua_tolstring(L, 1, nullptr));
         WOWGUID second = StringToGuid(lua_tolstring(L, 2, nullptr));
         int32_t team = -1;

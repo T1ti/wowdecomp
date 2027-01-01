@@ -519,7 +519,7 @@ int32_t CGUnit_C::VehiclePassengerStartWaitingForVehicleTransitionAnim(uint64_t 
         }
 
         if (this->m_vehiclePassenger) {
-            this->m_vehiclePassenger->StopBoneAnimIfSameBone(animVehicle->m_unit->m_obj->m_guid, seatRec);
+            this->m_vehiclePassenger->StopBoneAnimIfSameBone(animVehicle->m_unit->GetGUID(), seatRec);
         }
 
         animVehicle->InstallBoneAnimListener(this->m_obj->m_guid, seatRec->m_vehicleExitAnimBone, &CVehiclePassenger_C::OnVehicleTransitionAnimEnd);
@@ -1032,7 +1032,7 @@ int32_t CGUnit_C::SwitchToVehicleSeat(CGUnit_C* vehicleUnit, int32_t virtualSeat
         CDataStore msg;
         msg.Put(static_cast<uint32_t>(CMSG_REQUEST_VEHICLE_SWITCH_SEAT));
         SmartGUID guid;
-        guid.m_guid = target->m_unit->m_obj->m_guid.m_guid;
+        guid.m_guid = target->m_unit->GetGUID().m_guid;
         msg << guid;
         msg.Put(seat);
         msg.Finalize();
@@ -1050,7 +1050,7 @@ int32_t CGUnit_C::SwitchToVehicleSeat(CGUnit_C* vehicleUnit, int32_t virtualSeat
         this->m_vehiclePassenger->StopMovement();
     }
 
-    mover->OnChangeSeatsOnControlledVehicleLocal(FrameTime::s_curTimeMs, target->m_unit->m_obj->m_guid, seat);
+    mover->OnChangeSeatsOnControlledVehicleLocal(FrameTime::s_curTimeMs, target->m_unit->GetGUID(), seat);
     return 1;
 }
 

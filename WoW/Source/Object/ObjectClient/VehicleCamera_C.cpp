@@ -64,7 +64,7 @@ void CVehicleCamera_C::UninitSystem() {
 uint64_t CVehicleCamera_C::GetRelativeTo() const {
     WOWGUID target = this->m_targetGuid;
 
-    if (target == this->m_unit->m_obj->m_guid) {
+    if (target == this->m_unit->GetGUID()) {
         return this->m_relativeToGuid.m_guid;
     }
 
@@ -83,7 +83,7 @@ uint64_t CVehicleCamera_C::GetRelativeTo() const {
 
         target = camera->m_targetGuid;
 
-        if (target == camera->m_unit->m_obj->m_guid) {
+        if (target == camera->m_unit->GetGUID()) {
             return camera->m_relativeToGuid.m_guid;
         }
     }
@@ -98,7 +98,7 @@ int32_t CVehicleCamera_C::WouldAddingNextCameraCreateLoop(const CVehicleCamera_C
         return 0;
     }
 
-    if (guid == this->m_unit->m_obj->m_guid) {
+    if (guid == this->m_unit->GetGUID()) {
         return 1;
     }
 
@@ -364,11 +364,11 @@ int32_t CVehicleCamera_C::AttachToHierarchy() {
     CVehiclePassenger_C* passenger = camera->m_unit->m_vehiclePassenger;
     WOWGUID vehicleGuid = passenger ? passenger->m_transitionVehicleGuid : WOWGUID();
 
-    if (vehicleGuid != this->m_unit->m_obj->m_guid || camera->WouldAddingNextCameraCreateLoop(this)) {
+    if (vehicleGuid != this->m_unit->GetGUID() || camera->WouldAddingNextCameraCreateLoop(this)) {
         return 0;
     }
 
-    camera->m_nextCameraGuid = this->m_unit->m_obj->m_guid;
+    camera->m_nextCameraGuid = this->m_unit->GetGUID();
     return 1;
 }
 
@@ -386,7 +386,7 @@ void CVehicleCamera_C::DetachFromHierarchy() {
             return;
         }
 
-        if (camera->m_nextCameraGuid == this->m_unit->m_obj->m_guid) {
+        if (camera->m_nextCameraGuid == this->m_unit->GetGUID()) {
             camera->m_nextCameraGuid = WOWGUID();
             return;
         }
@@ -750,7 +750,7 @@ void CVehicleCamera_C::UpdateFacing(CGUnit_C* target, uint32_t time, float progr
     CGInputControl* input = CGInputControl::GetActive();
     state = this->m_state;
 
-    if (!(this->m_flags & CAMERA_FLAGS::FLAG_POSITION_INTERPOLATION) || !(state == CVehicleCamera_C::CAMERA_STATE::STATE_ENTER_DELAY || state == CVehicleCamera_C::CAMERA_STATE::STATE_ENTERING || state == CVehicleCamera_C::CAMERA_STATE::STATE_ATTACHED) || !camera || camera->m_targetGUID != this->m_unit->m_obj->m_guid) {
+    if (!(this->m_flags & CAMERA_FLAGS::FLAG_POSITION_INTERPOLATION) || !(state == CVehicleCamera_C::CAMERA_STATE::STATE_ENTER_DELAY || state == CVehicleCamera_C::CAMERA_STATE::STATE_ENTERING || state == CVehicleCamera_C::CAMERA_STATE::STATE_ATTACHED) || !camera || camera->m_targetGUID != this->m_unit->GetGUID()) {
         this->m_flags &= ~CAMERA_FLAGS::FLAG_SYNC_FACING;
         return;
     }
@@ -788,7 +788,7 @@ void CVehicleCamera_C::UpdateWorldCameraState(uint32_t time, uint32_t duration) 
 
     CGCamera* camera = CGWorldFrame::GetActiveCamera();
 
-    if (!camera || (camera->m_targetGUID != this->m_unit->m_obj->m_guid && camera->m_targetGUID != this->m_targetGuid)) {
+    if (!camera || (camera->m_targetGUID != this->m_unit->GetGUID() && camera->m_targetGUID != this->m_targetGuid)) {
         return;
     }
 
@@ -812,7 +812,7 @@ void CVehicleCamera_C::UpdateWorldCameraState(uint32_t time, uint32_t duration) 
 void CVehicleCamera_C::SetTarget(WOWGUID target, WOWGUID next) {
     this->m_flags |= CAMERA_FLAGS::FLAG_LOCKED;
     this->m_targetGuid = target;
-    WOWGUID self = this->m_unit->m_obj->m_guid;
+    WOWGUID self = this->m_unit->GetGUID();
     WOWGUID chosen = target;
 
     if (target == self) {
@@ -876,14 +876,14 @@ void CVehicleCamera_C::SetTarget(WOWGUID target, WOWGUID next) {
 // OFFSET: 0x0075A930
 void CVehicleCamera_C::MaybeChangeTarget(CGUnit_C* vehicle, VehicleSeatRec* seat, int32_t exiting, WOWGUID& relativeTo) {
     if (!exiting && vehicle && seat && (seat->m_flags & VEHICLE_SEAT_FLAGS::VEHICLE_SEAT_FLAG_CAN_CONTROL)) {
-        WOWGUID target = vehicle->m_obj->m_guid;
+        WOWGUID target = vehicle->GetGUID();
         relativeTo.m_guid = vehicle->GetTransportGUID();
         this->m_relativeToGuid = WOWGUID();
         this->SetTarget(target, relativeTo);
         return;
     }
 
-    WOWGUID self = this->m_unit->m_obj->m_guid;
+    WOWGUID self = this->m_unit->GetGUID();
     CVehiclePassenger_C* passenger = this->m_unit->m_vehiclePassenger;
 
     if (passenger) {
@@ -899,7 +899,7 @@ void CVehicleCamera_C::MaybeChangeTarget(CGUnit_C* vehicle, VehicleSeatRec* seat
         CGUnit_C* unit = root ? root : vehicle;
         this->m_relativeToGuid.m_guid = unit->GetTransportGUID();
     } else {
-        this->m_relativeToGuid = vehicle->m_obj->m_guid;
+        this->m_relativeToGuid = vehicle->GetGUID();
     }
 
     this->SetTarget(self, relativeTo);
@@ -1148,7 +1148,7 @@ CVehicleCamera_C* CVehicleCamera_C::Create(CGUnit_C* unit, uint32_t time) {
     camera->m_motionDuration = 0;
     camera->m_targetGuid = WOWGUID();
     camera->m_nextCameraGuid = WOWGUID();
-    WOWGUID self = unit->m_obj->m_guid;
+    WOWGUID self = unit->GetGUID();
     camera->SetTarget(self, WOWGUID{ unit->GetTransportGUID() });
     camera->m_relativeToGuid.m_guid = unit->GetTransportGUID();
     C44Matrix matrix;

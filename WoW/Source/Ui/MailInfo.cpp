@@ -954,7 +954,7 @@ bool CGMailInfo::CanComplain(uint32_t index) {
     }
 
     MailboxMessageInfo* message = CGMailInfo::m_inbox.m_data[index];
-    return message && message->m_messageType == MAIL_MESSAGE_TYPE_NORMAL && !(message->m_flags & MailboxMessageInfo::FLAGS::RETURNED) && message->m_stationery != CGMailInfo::GM_STATIONERY_ID && message->m_sender != player->m_obj->m_guid && !FriendList::s_friendList->IsFriend(message->m_sender);
+    return message && message->m_messageType == MAIL_MESSAGE_TYPE_NORMAL && !(message->m_flags & MailboxMessageInfo::FLAGS::RETURNED) && message->m_stationery != CGMailInfo::GM_STATIONERY_ID && message->m_sender != player->GetGUID() && !FriendList::s_friendList->IsFriend(message->m_sender);
 }
 
 // VERIFY: 56c85263 auto
@@ -1014,7 +1014,7 @@ void CGMailInfo::UpdateStationeryList() {
         StationeryRec* rec = g_stationeryDB.GetRecord(CGMailInfo::m_stationeries.m_data[i]->m_id);
         STORM_ASSERT(rec);
         CGItem_C* item = player->m_bag.FindItemOfType(rec->m_itemID, BAG_SEARCH_NONE);
-        CGMailInfo::m_stationeries.m_data[i]->m_itemGUID = item ? item->m_obj->m_guid : WOWGUID{ 0 };
+        CGMailInfo::m_stationeries.m_data[i]->m_itemGUID = item ? item->GetGUID() : WOWGUID{ 0 };
 
         if (CGMailInfo::m_stationeries.m_data[i]->m_isDefault || CGMailInfo::m_stationeries.m_data[i]->m_itemGUID) {
             if (g_itemDBCache.GetRecord(rec->m_itemID, WOWGUID{ 0 }, nullptr, nullptr, false)) {
@@ -1125,7 +1125,7 @@ bool CGMailInfo::AddItemToOutgoingMail(uint32_t index, WOWGUID item, WOWGUID con
         return false;
     }
 
-    if ((object->GetItemStaticFlags(0) & ITEM_STATIC_FLAGS::ITEM_FLAG_REAL_DURATION) || object->m_item->m_itemFieldDuration || stats->m_holidayId) {
+    if ((object->GetItemStaticFlags(0) & ITEM_STATIC_FLAGS::ITEM_FLAG_REAL_DURATION) || object->GetExpiration() || stats->m_holidayId) {
         CGGameUI::DisplayError(ERR_MAIL_LIMITED_DURATION_ITEM);
         return false;
     }
@@ -2413,7 +2413,7 @@ static int32_t Script_GetSendMailItem(lua_State* L) {
 
     if (item) {
         WOWGUID none = WOWGUID();
-        stats = g_itemDBCache.GetRecord(item->m_obj->m_entryID, none, &SendItemQueryCallback, nullptr, false);
+        stats = g_itemDBCache.GetRecord(item->GetEntryID(), none, &SendItemQueryCallback, nullptr, false);
     }
 
     if (!stats) {
@@ -2430,7 +2430,7 @@ static int32_t Script_GetSendMailItem(lua_State* L) {
     char texture[CGMailInfo::TEXTURE_PATH_BUFFER_SIZE];
     CGItem_C::GetInventoryArtPath(texture, sizeof(texture), stats->m_displayId);
     lua_pushstring(L, texture);
-    lua_pushnumber(L, item->m_item->m_itemFieldStackCount);
+    lua_pushnumber(L, item->GetStackCount());
     lua_pushnumber(L, stats->m_inventoryType ? static_cast<int32_t>(stats->m_quality) : -1);
     return CGMailInfo::NUM_SEND_MAIL_ITEM_RESULTS;
 }
@@ -2484,7 +2484,7 @@ static int32_t Script_SendMail(lua_State* L) {
         count++;
         CGItem_C* item = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(guid, TYPE_ITEM, __FILE__, __LINE__));
 
-        if (!item || item->m_item->m_itemFieldOwner != ClntObjMgrGetActivePlayer()) {
+        if (!item || item->GetOwner() != ClntObjMgrGetActivePlayer()) {
             CGGameUI::DisplayError(GetDisplayErrorByInventoryError(BAG_ITEM_NOT_FOUND));
             CGMailInfo::ClearSendItem(i);
             FrameScript_SignalEvent(SCRIPT_EVENT_MAIL_SEND_INFO_UPDATE, nullptr);

@@ -597,7 +597,7 @@ static int32_t Script_GetArenaTeam(lua_State* L) {
     ArenaTeamCache* cache = nullptr;
 
     if (player && info && info[ARENA_TEAM_INFO_ID] && team) {
-        cache = g_arenaTeamCache.GetRecord(info[ARENA_TEAM_INFO_ID], player->m_obj->m_guid, ArenaTeamCacheCallback, nullptr, false);
+        cache = g_arenaTeamCache.GetRecord(info[ARENA_TEAM_INFO_ID], player->GetGUID(), ArenaTeamCacheCallback, nullptr, false);
     }
 
     if (!cache) {

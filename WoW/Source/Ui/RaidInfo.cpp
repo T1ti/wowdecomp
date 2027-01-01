@@ -1133,7 +1133,7 @@ void CGRaidInfo::ClearRoster() {
 // VERIFY: 9403a697 manual
 // OFFSET: 0x00573070
 void CGRaidInfo::EnableMember(CGPlayer_C* player, BOOL enable) {
-    WOWGUID guid = player->m_obj->m_guid;
+    WOWGUID guid = player->GetGUID();
     uint32_t index;
 
     for (index = 0; index < CGRaidInfo::m_numMembers; index++) {
@@ -1150,7 +1150,7 @@ void CGRaidInfo::EnableMember(CGPlayer_C* player, BOOL enable) {
 
     CDataStore msg;
     msg.Put(static_cast<uint32_t>(CMSG_REQUEST_PARTY_MEMBER_STATS));
-    msg.Put(player->m_obj->m_guid.m_guid);
+    msg.Put(player->GetGUID().m_guid);
     msg.Finalize();
     ClientServices::Send2(&msg);
 }
@@ -1391,7 +1391,7 @@ static int32_t Script_ConvertToRaid(lua_State* L) {
     if (CGPartyInfo::m_members[0] && CGPartyInfo::m_leader == ClntObjMgrGetActivePlayer()) {
         CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-        if (player && static_cast<int32_t>(player->m_unit->unitFieldLevel) >= 10) {
+        if (player && static_cast<int32_t>(player->GetLevel()) >= 10) {
             CDataStore msg;
             msg.Put(static_cast<uint32_t>(CMSG_GROUP_RAID_CONVERT));
             msg.Finalize();
@@ -1591,7 +1591,7 @@ static int32_t Script_GetRaidRosterInfo(lua_State* L) {
     CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(member->m_guid, TYPE_UNIT, __FILE__, __LINE__));
 
     if (unit) {
-        lua_pushnumber(L, static_cast<int32_t>(unit->m_unit->unitFieldLevel));
+        lua_pushnumber(L, static_cast<int32_t>(unit->GetLevel()));
     } else if (member->m_stats.m_flags & CGPartyMemberState::MEMBER_FLAG_CONNECTED) {
         lua_pushnumber(L, member->m_stats.m_level);
     } else {
@@ -1628,7 +1628,7 @@ static int32_t Script_GetRaidRosterInfo(lua_State* L) {
     bool dead;
 
     if (unit) {
-        dead = unit->m_unit->unitFieldHealth <= 0;
+        dead = unit->GetHealth() <= 0;
     } else {
         dead = (member->m_stats.m_flags & CGPartyMemberState::MEMBER_FLAG_DEAD) && (member->m_stats.m_flags & CGPartyMemberState::MEMBER_FLAG_CONNECTED);
     }

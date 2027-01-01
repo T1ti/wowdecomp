@@ -666,7 +666,7 @@ int32_t CGCamera::FinishLoadingTarget(CGObject_C* target) {
             C3Vector pivot = model->GetAttachmentPivot(attachment);
             float mountHeight = pivot.z * mountScale;
 
-            if ((unit->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) && model->HasSequence(ANIM_FLY)) {
+            if (unit->IsOnTaxi() && model->HasSequence(ANIM_FLY)) {
                 M2SequenceInfo mountStandInfo;
                 M2SequenceInfo mountInfo;
                 mountStandInfo.Clear();
@@ -881,7 +881,7 @@ void CGCamera::PerformTerrainTilt(CGObject_C* target, uint32_t time, BOOL immedi
     int32_t style = s_cvCameraSmoothStyle->m_intValue;
     int32_t state;
 
-    if (unit->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) {
+    if (unit->IsOnTaxi()) {
         state = CAMERA_TERRAIN_TILT_STATE_TAXI;
     } else {
         uint32_t moveFlags = unit->m_movement->m_flags;
@@ -1119,7 +1119,7 @@ void CGCamera::SetTarget(CGObject_C* target, int32_t freeLook) {
     }
 
     WOWGUID previous = this->m_targetGUID;
-    int32_t newTarget = target && target->m_obj->m_guid != this->m_targetGUID;
+    int32_t newTarget = target && target->GetGUID() != this->m_targetGUID;
     int32_t moved = 0;
 
     if (target) {
@@ -1145,7 +1145,7 @@ void CGCamera::SetTarget(CGObject_C* target, int32_t freeLook) {
     this->unused_01D0 = 0.0f;
 
     if (target) {
-        this->m_targetGUID = target->m_obj->m_guid;
+        this->m_targetGUID = target->GetGUID();
 
         if (target->IsA(TYPE_UNIT)) {
             this->m_targetFacing = target->GetRawFacing();
@@ -1667,7 +1667,7 @@ void CGCamera::DisableFreeLook(BOOL keepSmoothing) {
 void CGCamera::EnableFreeLook() {
     CGObject_C* target = ClntObjMgrObjectPtr(this->m_targetGUID, TYPE_OBJECT, __FILE__, __LINE__);
 
-    if (target && target->IsA(TYPE_PLAYER) && (static_cast<CGPlayer_C*>(target)->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) && (static_cast<CGPlayer_C*>(target)->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_TAXI_BENCHMARK)) {
+    if (target && target->IsA(TYPE_PLAYER) && static_cast<CGPlayer_C*>(target)->IsOnTaxi() && (static_cast<CGPlayer_C*>(target)->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_TAXI_BENCHMARK)) {
         return;
     }
 
@@ -1740,7 +1740,7 @@ uint32_t CGCamera::IsBobbingAllowed(CGObject_C* target) {
         return 0;
     }
 
-    if (unit->IsJumping() || unit->m_mountModel || (unit->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_ON_TAXI)) {
+    if (unit->IsJumping() || unit->m_mountModel || unit->IsOnTaxi()) {
         return 0;
     }
 
@@ -2357,7 +2357,7 @@ void CGCamera::CalcTargetCamera(CGObject_C* target, uint32_t time) {
 
     if (target->IsA(TYPE_UNIT)) {
         unit = static_cast<CGUnit_C*>(target);
-        flying = (unit->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) != 0;
+        flying = unit->IsOnTaxi();
         autoTracking = unit->IsAutoTracking();
 
         if (unit->IsOnFlyingSpline() || (unit->m_movement->m_flags & MOVEMENTFLAG_FLYING)) {
@@ -2397,7 +2397,7 @@ void CGCamera::CalcTargetCamera(CGObject_C* target, uint32_t time) {
     if (flying && !this->m_wasFlying) {
         this->SetDesiredYawAngle(0.0f, 0.0f, 1.0f, OsGetAsyncTimeMs());
 
-        if (unit && unit->IsA(TYPE_PLAYER) && (static_cast<CGPlayer_C*>(unit)->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_TAXI_BENCHMARK)) {
+        if (unit && unit->IsA(TYPE_PLAYER) && (static_cast<CGPlayer_C*>(unit)->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_TAXI_BENCHMARK)) {
             this->SetDesiredPitchAngle(0.0f, 0.0f, 1.0f, OsGetAsyncTimeMs());
         }
     }
@@ -2560,7 +2560,7 @@ void CGCamera::CalcTargetCamera(CGObject_C* target, uint32_t time) {
     int32_t sharedVehicle = 0;
 
     if (activePlayer && unit && activePlayer->IsInVehicle() && activePlayer->m_vehiclePassenger->m_state != CVehiclePassenger_C::TRANSITION_STATE::STATE_RIDING) {
-        if (activePlayer == unit || activePlayer->GetTransportGUID() == unit->m_obj->m_guid.m_guid) {
+        if (activePlayer == unit || activePlayer->GetTransportGUID() == unit->GetGUID().m_guid) {
             sharedVehicle = 1;
         }
     }
@@ -2717,7 +2717,7 @@ void CGCamera::UpdateFreeLookFacing(float x, float y, float* pitchOut) {
 
     CGObject_C* target = ClntObjMgrObjectPtr(this->m_targetGUID, TYPE_OBJECT, __FILE__, __LINE__);
 
-    if (target && target->IsA(TYPE_PLAYER) && (static_cast<CGUnit_C*>(target)->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) && (static_cast<CGPlayer_C*>(target)->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_TAXI_BENCHMARK)) {
+    if (target && target->IsA(TYPE_PLAYER) && static_cast<CGUnit_C*>(target)->IsOnTaxi() && (static_cast<CGPlayer_C*>(target)->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_TAXI_BENCHMARK)) {
         return;
     }
 
@@ -3035,7 +3035,7 @@ void CGCamera::SetView(int32_t newView, int32_t blendStyle, int32_t transition) 
     if (newView == VIEW_COMMENTATOR) {
         CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-        if (!(player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR)) {
+        if (!(player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_COMMENTATOR)) {
             return;
         }
     }
@@ -3694,7 +3694,7 @@ uint32_t CGCamera::CollideCameraWithWorld(const C3Vector& target, float& distanc
 
         if (object && object->IsA(TYPE_UNIT)) {
             float collisionHeight = static_cast<CGUnit_C*>(object)->m_movementData.m_collisionHeight;
-            float minimum = object->m_obj->m_guid == ClntObjMgrGetActivePlayer() && CGBarberShop::IsEnabled() ? collisionHeight : collisionHeight * 0.75f;
+            float minimum = object->GetGUID() == ClntObjMgrGetActivePlayer() && CGBarberShop::IsEnabled() ? collisionHeight : collisionHeight * 0.75f;
 
             if (!(minimum <= height)) {
                 height = minimum;

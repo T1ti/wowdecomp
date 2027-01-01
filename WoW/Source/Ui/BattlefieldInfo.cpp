@@ -1819,10 +1819,10 @@ void CGBattlefieldInfo::RequestBattlegroundInstanceInfo(uint32_t index) {
     msg.Put(static_cast<uint8_t>(1));
     uint8_t flag;
 
-    if (player->m_unit->unitFieldLevel >= player->m_player->m_playerFieldMaxLevel) {
+    if (player->GetLevel() >= player->m_player->m_playerFieldMaxLevel) {
         flag = 0;
     } else {
-        flag = (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_NO_XP_GAIN) != 0;
+        flag = (player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_NO_XP_GAIN) != 0;
     }
 
     msg.Put(flag);
@@ -2621,7 +2621,7 @@ static int32_t Script_GetBattlefieldInfo(lua_State* L) {
     lua_pushnumber(L, rec->m_maxGroupSize);
     int32_t bracket;
 
-    if (CGBattlefieldInfo::GetBracketForLevel(player->m_unit->unitFieldLevel, rec, &bracket)) {
+    if (CGBattlefieldInfo::GetBracketForLevel(player->GetLevel(), rec, &bracket)) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);
@@ -2666,7 +2666,7 @@ static int32_t Script_GetBattlegroundInfo(lua_State* L) {
     lua_pushstring(L, rec->m_name);
     int32_t bracket;
 
-    if (CGBattlefieldInfo::GetBracketForLevel(player->m_unit->unitFieldLevel, rec, &bracket)) {
+    if (CGBattlefieldInfo::GetBracketForLevel(player->GetLevel(), rec, &bracket)) {
         lua_pushnumber(L, 1.0);
     } else {
         lua_pushnil(L);

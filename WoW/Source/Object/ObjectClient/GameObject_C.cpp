@@ -188,7 +188,7 @@ int32_t CGGameObject_C::OnFlagsChanged(WOWGUID guid, uint32_t fieldOffset, uint3
     STORM_ASSERT(gameObj);
 
     if (gameObj->m_baseObj) {
-        gameObj->m_baseObj->OnUpdateFlags(*static_cast<const uint32_t*>(oldValue) ^ gameObj->m_gameObject->m_flags);
+        gameObj->m_baseObj->OnUpdateFlags(*static_cast<const uint32_t*>(oldValue) ^ gameObj->GetGameObjectFlags());
     }
 
     return 1;
@@ -204,7 +204,7 @@ void CGGameObject_C_Type_DestructibleBuilding::PostInitWithStats() {
     if (display) {
         this->m_states[DESTRUCTIBLE_STATE_INTACT].m_modelName = display->m_modelName;
     } else {
-        SysMsgPrintf(SYSMSG_ERROR, SYSMSG_FILTER_WORLD, "Destructible building - Game object id %d is missing its display record %d", owner->m_obj->m_entryID, owner->m_gameObject->m_displayID);
+        SysMsgPrintf(SYSMSG_ERROR, SYSMSG_FILTER_WORLD, "Destructible building - Game object id %d is missing its display record %d", owner->GetEntryID(), owner->GetDisplayID());
     }
 
     this->m_modelData = g_destructibleModelDataDB.GetRecord(this->m_owner->GetProperty(CGameObjectDef::PROPERTY_ID::PROP_DESTRUCTIBLE_DATA));
@@ -225,7 +225,7 @@ void CGGameObject_C_Type_DestructibleBuilding::PostInitWithStats() {
                     continue;
                 }
 
-                SysMsgPrintf(SYSMSG_ERROR, SYSMSG_FILTER_WORLD, "Destructible building - Game object id %d is missing its display record %d for state %d", this->m_owner->m_obj->m_entryID, this->m_owner->m_gameObject->m_displayID, i);
+                SysMsgPrintf(SYSMSG_ERROR, SYSMSG_FILTER_WORLD, "Destructible building - Game object id %d is missing its display record %d for state %d", this->m_owner->GetEntryID(), this->m_owner->GetDisplayID(), i);
             }
 
             entry.m_displayId = this->m_states[i - 1].m_displayId;
@@ -247,7 +247,7 @@ void CGGameObject_C_Type_DestructibleBuilding::PostInitWithStats() {
         doodadSets[1] = this->GetImpactEffectDoodadSet(2 * i);
         doodadSets[2] = this->GetAmbientDoodadSet(2 * i);
         uint32_t uniqueId = i ? 0 : this->m_proxy.m_uniqueId;
-        uint64_t guid = this->m_owner->m_obj->m_guid.m_guid;
+        uint64_t guid = this->m_owner->GetGUID().m_guid;
         entry.m_object = static_cast<CMapEntity*>(CWorld::ObjectCreate(entry.m_modelName, position, this->m_owner->GetFacing(), 0, 0, guid, 3, doodadSets, &this->m_proxy.m_sphere.r, uniqueId));
 
         if (entry.m_object) {
@@ -258,7 +258,7 @@ void CGGameObject_C_Type_DestructibleBuilding::PostInitWithStats() {
         entry.m_loading = 1;
     }
 
-    this->m_objectId = this->m_states[((this->m_owner->m_gameObject->m_flags >> CGGameObjectData::DESTRUCTIBLE_DATA_SHIFT) & CGGameObjectData::DESTRUCTIBLE_STATE_IN_DATA_MASK) >> CGGameObjectData::DESTRUCTIBLE_STATE_IN_DATA_SHIFT].m_object;
+    this->m_objectId = this->m_states[((this->m_owner->GetGameObjectFlags() >> CGGameObjectData::DESTRUCTIBLE_DATA_SHIFT) & CGGameObjectData::DESTRUCTIBLE_STATE_IN_DATA_MASK) >> CGGameObjectData::DESTRUCTIBLE_STATE_IN_DATA_SHIFT].m_object;
 
     if (this->m_objectId) {
         World::ObjectSetRenderEnabled(this->m_objectId, 1);
@@ -282,12 +282,12 @@ void CGGameObject_C_Type_DestructibleBuilding::PostInitWithStats() {
                     World::ObjectEnableCollision(this->m_rebuildEffect, 0);
                 }
             } else {
-                SysMsgPrintf(SYSMSG_ERROR, SYSMSG_FILTER_WORLD, "Destructible building - Game object id %d is missing its rebuild FX display record %d", this->m_owner->m_obj->m_entryID, this->m_owner->m_gameObject->m_displayID);
+                SysMsgPrintf(SYSMSG_ERROR, SYSMSG_FILTER_WORLD, "Destructible building - Game object id %d is missing its rebuild FX display record %d", this->m_owner->GetEntryID(), this->m_owner->GetDisplayID());
             }
         }
 
         if (this->m_states[DESTRUCTIBLE_STATE_INTACT].m_modelName) {
-            uint64_t guid = this->m_owner->m_obj->m_guid.m_guid;
+            uint64_t guid = this->m_owner->GetGUID().m_guid;
             this->m_baseCollision = static_cast<CMapEntity*>(CWorld::ObjectCreate(this->m_states[DESTRUCTIBLE_STATE_INTACT].m_modelName, position, this->m_owner->GetFacing(), 0, 0, guid, 0, nullptr, nullptr, 0));
 
             if (this->m_baseCollision) {
@@ -303,7 +303,7 @@ void CGGameObject_C_Type_DestructibleBuilding::PostInitWithStats() {
         PlayerNameDelete(object->m_nameDesc);
     }
 
-    WOWGUID guid = object->m_obj->m_guid;
+    WOWGUID guid = object->GetGUID();
     object->m_nameDesc = ObjectNameCreate(guid);
 
     if (!this->m_proxy.m_uniqueId || !(this->m_owner->m_modelFlags & OBJECT_MODEL_FLAGS::OBJECT_MODEL_FLAG_DISABLED)) {
@@ -330,7 +330,7 @@ int32_t Packet_SMSG_GAMEOBJECT_PAGETEXT(void* param, NETMESSAGE msgId, uint32_t 
     CGObject_C* object = ClntObjMgrObjectPtr(guid, TYPE_GAMEOBJECT, __FILE__, __LINE__);
 
     if (object) {
-        WOWGUID objectGuid = object->m_obj->m_guid;
+        WOWGUID objectGuid = object->GetGUID();
         CGItemText::SetItem(objectGuid, 0);
     }
 
@@ -566,11 +566,6 @@ float CGGameObject_C::GetInteractDistanceSquared() const {
 // OFFSET: 0x00712EE0
 C44Matrix CGGameObject_C::GetMatrix() const {
     return this->m_matrix;
-}
-
-// INLINED
-inline uint32_t CGGameObject_C::GetDisplayID() const {
-    return this->m_gameObject->m_displayID;
 }
 
 // VERIFY: 728f32b7 manual
@@ -973,7 +968,7 @@ void CGGameObject_C_TypeAnimated::OnUpdateFlags(uint32_t changed) {
         return;
     }
 
-    if ((this->m_owner->m_gameObject->m_flags & CGGameObjectData::FLAG_KEEP_ANIMATION_TIME) != 0) {
+    if ((this->m_owner->GetGameObjectFlags() & CGGameObjectData::FLAG_KEEP_ANIMATION_TIME) != 0) {
         uint32_t time = model->m_scene->m_time;
 
         if (!time) {
@@ -1123,7 +1118,7 @@ void CGGameObject_C_TypeAnimated::UpdateState(int32_t oldState, int32_t newState
 bool CGGameObject_C_Type_FishingNode::CanUse() const {
     CGObject_C* player = ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__);
 
-    if (player && *(const WOWGUID*)&((CGUnit_C*)player)->m_unit->unitFieldChannelObject == this->m_owner->m_obj->m_guid) {
+    if (player && *(const WOWGUID*)&((CGUnit_C*)player)->m_unit->unitFieldChannelObject == this->m_owner->GetGUID()) {
         return CGGameObject_C_TypeBase::CanUse();
     }
 
@@ -2219,7 +2214,7 @@ void CGGameObject_C_Type_MapObjTransport::UpdateState(int32_t oldState, int32_t 
 // VERIFY: 70dac489 manual
 // OFFSET: 0x0070DDD0
 void CGGameObject_C_Type_DestructibleBuilding::PostInit(bool reenable) {
-    GameObjectDisplayInfoRec* display = g_gameObjectDisplayInfoDB.GetRecord(this->m_owner->m_gameObject->m_displayID);
+    GameObjectDisplayInfoRec* display = g_gameObjectDisplayInfoDB.GetRecord(this->m_owner->GetDisplayID());
 
     if (display) {
         CGGameObject_C* owner = this->m_owner;
@@ -2270,7 +2265,7 @@ void CGGameObject_C_Type_DestructibleBuilding::PostInit(bool reenable) {
 bool CGGameObject_C_Type_DestructibleBuilding::CanHighlight() const {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if (player && this->m_owner->m_obj->m_guid.m_guid == World::QueryObjectParentParam64(player->m_worldObject)) {
+    if (player && this->m_owner->GetGUID().m_guid == World::QueryObjectParentParam64(player->m_worldObject)) {
         return false;
     }
 
@@ -2290,7 +2285,7 @@ void CGGameObject_C_Type_DestructibleBuilding::UpdateDestructibleState() {
         current++;
     } while (current < NUM_DESTRUCTIBLE_STATES);
 
-    int32_t newDblState = ((this->m_owner->m_gameObject->m_flags >> CGGameObjectData::DESTRUCTIBLE_DATA_SHIFT) & CGGameObjectData::DESTRUCTIBLE_STATE_IN_DATA_MASK) >> CGGameObjectData::DESTRUCTIBLE_STATE_IN_DATA_SHIFT;
+    int32_t newDblState = ((this->m_owner->GetGameObjectFlags() >> CGGameObjectData::DESTRUCTIBLE_DATA_SHIFT) & CGGameObjectData::DESTRUCTIBLE_STATE_IN_DATA_MASK) >> CGGameObjectData::DESTRUCTIBLE_STATE_IN_DATA_SHIFT;
 
     STORM_ASSERT(newDblState < NUM_DESTRUCTIBLE_STATES);
 
@@ -2340,7 +2335,7 @@ void CGGameObject_C_Type_DestructibleBuilding::UpdateDestructibleState() {
 
         World::ObjectSetSequence(this->m_objectId, ANIM_GAMEOBJ_CUSTOM2, 0, set);
         World::ObjectSetSequenceFinishedCallback(this->m_objectId, &CGGameObject_C_Type_DestructibleBuilding::MovedDoodadSequenceHandler, static_cast<uint64_t>(static_cast<int32_t>(set + offset)) | (static_cast<uint64_t>(reinterpret_cast<uintptr_t>(this)) << 32), set);
-        World::ObjectSetEventCallback(this->m_objectId, &CGGameObject_C_Type_DestructibleBuilding::AnimEventCallback, this->m_owner->m_obj->m_guid.m_guid, set);
+        World::ObjectSetEventCallback(this->m_objectId, &CGGameObject_C_Type_DestructibleBuilding::AnimEventCallback, this->m_owner->GetGUID().m_guid, set);
         uint16_t target = set + offset;
         World::ObjectMoveDoodads(this->m_objectId, set, object, target);
         World::ObjectSetDoodadsEnabled(object, 1, target);
@@ -2360,7 +2355,7 @@ void CGGameObject_C_Type_DestructibleBuilding::UpdateDestructibleState() {
             World::ObjectSetSequenceFinishedCallback(this->m_states[this->m_previousState].m_object, nullptr, 0, set);
             World::ObjectSetDoodadsEnabled(this->m_states[this->m_previousState].m_object, 0, set);
             World::ObjectSetSequence(this->m_states[this->m_previousState].m_object, ANIM_GAMEOBJ_STAND, 0, set);
-            World::ObjectSetEventCallback(this->m_objectId, &CGGameObject_C_Type_DestructibleBuilding::AnimEventCallback, this->m_owner->m_obj->m_guid.m_guid, set);
+            World::ObjectSetEventCallback(this->m_objectId, &CGGameObject_C_Type_DestructibleBuilding::AnimEventCallback, this->m_owner->GetGUID().m_guid, set);
         }
     }
 
@@ -2413,7 +2408,7 @@ void CGGameObject_C_Type_DestructibleBuilding::UpdateDestructibleState() {
     } else if (this->m_modelData) {
         uint16_t set;
 
-        switch (((this->m_owner->m_gameObject->m_flags >> CGGameObjectData::DESTRUCTIBLE_DATA_SHIFT) & CGGameObjectData::DESTRUCTIBLE_STATE_IN_DATA_MASK) >> CGGameObjectData::DESTRUCTIBLE_STATE_IN_DATA_SHIFT) {
+        switch (((this->m_owner->GetGameObjectFlags() >> CGGameObjectData::DESTRUCTIBLE_DATA_SHIFT) & CGGameObjectData::DESTRUCTIBLE_STATE_IN_DATA_MASK) >> CGGameObjectData::DESTRUCTIBLE_STATE_IN_DATA_SHIFT) {
             case DESTRUCTIBLE_STATE_DAMAGED:
                 set = this->m_modelData->m_state1DestructionDoodadSet;
                 break;
@@ -2435,7 +2430,7 @@ void CGGameObject_C_Type_DestructibleBuilding::UpdateDestructibleState() {
             World::ObjectSetDoodadsEnabled(this->m_objectId, 1, set);
             World::ObjectSetSequence(this->m_objectId, ANIM_GAMEOBJ_CUSTOM0, 0, set);
             World::ObjectSetSequenceFinishedCallback(this->m_objectId, &CGGameObject_C_Type_DestructibleBuilding::DestructSequenceFinishedHandler, set, set);
-            World::ObjectSetEventCallback(this->m_objectId, &CGGameObject_C_Type_DestructibleBuilding::AnimEventCallback, this->m_owner->m_obj->m_guid.m_guid, set);
+            World::ObjectSetEventCallback(this->m_objectId, &CGGameObject_C_Type_DestructibleBuilding::AnimEventCallback, this->m_owner->GetGUID().m_guid, set);
         }
     }
 
@@ -2445,7 +2440,7 @@ void CGGameObject_C_Type_DestructibleBuilding::UpdateDestructibleState() {
 
     uint16_t ambient;
 
-    switch (((this->m_owner->m_gameObject->m_flags >> CGGameObjectData::DESTRUCTIBLE_DATA_SHIFT) & CGGameObjectData::DESTRUCTIBLE_STATE_IN_DATA_MASK) >> CGGameObjectData::DESTRUCTIBLE_STATE_IN_DATA_SHIFT) {
+    switch (((this->m_owner->GetGameObjectFlags() >> CGGameObjectData::DESTRUCTIBLE_DATA_SHIFT) & CGGameObjectData::DESTRUCTIBLE_STATE_IN_DATA_MASK) >> CGGameObjectData::DESTRUCTIBLE_STATE_IN_DATA_SHIFT) {
         case DESTRUCTIBLE_STATE_INTACT:
             ambient = this->m_modelData->m_state0AmbientDoodadSet;
             break;
@@ -2470,7 +2465,7 @@ void CGGameObject_C_Type_DestructibleBuilding::UpdateDestructibleState() {
         World::ObjectSetDoodadsEnabled(this->m_objectId, 1, ambient);
         World::ObjectSetSequence(this->m_objectId, ANIM_GAMEOBJ_CUSTOM0, 0, ambient);
         World::ObjectSetSequenceFinishedCallback(this->m_objectId, &CGGameObject_C_Type_DestructibleBuilding::AmbientSequenceFinishedHandler, ambient, ambient);
-        World::ObjectSetEventCallback(this->m_objectId, &CGGameObject_C_Type_DestructibleBuilding::AnimEventCallback, this->m_owner->m_obj->m_guid.m_guid, ambient);
+        World::ObjectSetEventCallback(this->m_objectId, &CGGameObject_C_Type_DestructibleBuilding::AnimEventCallback, this->m_owner->GetGUID().m_guid, ambient);
     }
 }
 
@@ -2482,13 +2477,13 @@ void CGGameObject_C_Type_DestructibleBuilding::OnUpdateFlags(uint32_t changed) {
     }
 
     if (changed & CGGameObjectData::FLAG_DESTRUCTIBLE_IMPACT_TOGGLE) {
-        uint16_t set = this->GetImpactEffectDoodadSet((this->m_owner->m_gameObject->m_flags >> CGGameObjectData::DESTRUCTIBLE_DATA_SHIFT) & CGGameObjectData::DESTRUCTIBLE_DATA_VALUE_MASK);
+        uint16_t set = this->GetImpactEffectDoodadSet((this->m_owner->GetGameObjectFlags() >> CGGameObjectData::DESTRUCTIBLE_DATA_SHIFT) & CGGameObjectData::DESTRUCTIBLE_DATA_VALUE_MASK);
 
         if (set) {
             World::ObjectSetDoodadsEnabled(this->m_objectId, 1, set);
             World::ObjectSetSequence(this->m_objectId, ANIM_GAMEOBJ_CUSTOM0, 0, set);
             World::ObjectSetSequenceFinishedCallback(this->m_objectId, &CGGameObject_C_Type_DestructibleBuilding::ImpactEffectSequenceFinishedHandler, set, set);
-            World::ObjectSetEventCallback(this->m_objectId, &CGGameObject_C_Type_DestructibleBuilding::AnimEventCallback, this->m_owner->m_obj->m_guid.m_guid, set);
+            World::ObjectSetEventCallback(this->m_objectId, &CGGameObject_C_Type_DestructibleBuilding::AnimEventCallback, this->m_owner->GetGUID().m_guid, set);
         }
     }
 
@@ -2531,13 +2526,13 @@ void CGGameObject_C_Type_DestructibleBuilding::UpdateDisplay(uint32_t time) {
                 continue;
             }
 
-            uint16_t ambient = this->GetAmbientDoodadSet((this->m_owner->m_gameObject->m_flags >> CGGameObjectData::DESTRUCTIBLE_DATA_SHIFT) & CGGameObjectData::DESTRUCTIBLE_DATA_VALUE_MASK);
+            uint16_t ambient = this->GetAmbientDoodadSet((this->m_owner->GetGameObjectFlags() >> CGGameObjectData::DESTRUCTIBLE_DATA_SHIFT) & CGGameObjectData::DESTRUCTIBLE_DATA_VALUE_MASK);
 
             if (ambient) {
                 World::ObjectSetDoodadsEnabled(this->m_objectId, 1, ambient);
                 World::ObjectSetSequence(this->m_objectId, ANIM_GAMEOBJ_CUSTOM0, 0, ambient);
                 World::ObjectSetSequenceFinishedCallback(this->m_objectId, &CGGameObject_C_Type_DestructibleBuilding::AmbientSequenceFinishedHandler, ambient, ambient);
-                World::ObjectSetEventCallback(this->m_objectId, &CGGameObject_C_Type_DestructibleBuilding::AnimEventCallback, this->m_owner->m_obj->m_guid.m_guid, ambient);
+                World::ObjectSetEventCallback(this->m_objectId, &CGGameObject_C_Type_DestructibleBuilding::AnimEventCallback, this->m_owner->GetGUID().m_guid, ambient);
             }
         }
 
@@ -2619,7 +2614,7 @@ void CGGameObject_C_Type_DestructibleBuilding::UpdateDisplay(uint32_t time) {
 // VERIFY: 3805df66 auto
 // OFFSET: 0x0070EC80
 void CGGameObject_C_Type_DestructibleBuilding::HandleAnimEvent(uint32_t eventId, uint32_t data, const C3Vector& position, uint32_t time) {
-    GameObject_C_ProcessAnimEvent(eventId, this->m_owner->m_gameObject->m_displayID, data, position, &this->m_sound);
+    GameObject_C_ProcessAnimEvent(eventId, this->m_owner->GetDisplayID(), data, position, &this->m_sound);
 }
 
 // VERIFY: 427d6342 auto
@@ -2640,7 +2635,7 @@ bool CGGameObject_C_Type_GuildBank::Use() {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
     if (player) {
-        WOWGUID guid = this->m_owner->m_obj->m_guid;
+        WOWGUID guid = this->m_owner->GetGUID();
         CGPlayer_C::TalkToGuildBanker(guid);
     }
 
@@ -2784,7 +2779,7 @@ int32_t CGGameObject_C_TypeAnimated::HandleAnimInterrupted() {
         return 1;
     }
 
-    ClntObjMgrUnlockObject(this->m_owner->m_obj->m_guid, __FILE__, __LINE__);
+    ClntObjMgrUnlockObject(this->m_owner->GetGUID(), __FILE__, __LINE__);
     return 0;
 }
 
@@ -2824,7 +2819,7 @@ bool CGGameObject_C::IsValidTargetForSpell(const WOWGUID& item, int32_t spellId)
         for (int32_t j = 0; j < NUM_LOCK_KEYS; j++) {
             switch (lock->m_type[j]) {
                 case LOCK_KEY_ITEM:
-                    if (!key || static_cast<int32_t>(key->m_obj->m_entryID) != lock->m_Index[j]) {
+                    if (!key || static_cast<int32_t>(key->GetEntryID()) != lock->m_Index[j]) {
                         continue;
                     }
 
@@ -3135,7 +3130,7 @@ effects:
     uint32_t keepTime = 0;
 
     if (state == ANIMSTATE_OPENING || state == ANIMSTATE_CLOSING || state == ANIMSTATE_DESTROYING || state == ANIMSTATE_REBUILDING) {
-        keepTime = (this->m_owner->m_gameObject->m_flags & CGGameObjectData::FLAG_KEEP_ANIMATION_TIME) != 0;
+        keepTime = (this->m_owner->GetGameObjectFlags() & CGGameObjectData::FLAG_KEEP_ANIMATION_TIME) != 0;
         uint16_t progress = this->m_owner->m_gameObject->m_pathProgress;
 
         if (progress != CGGameObject_C::PATH_PROGRESS_COMPLETE) {
@@ -3156,7 +3151,7 @@ effects:
     state = this->m_animState;
 
     if (state != ANIMSTATE_OPEN && state != ANIMSTATE_CLOSED && state != ANIMSTATE_DESTROYED) {
-        ClntObjMgrLockObject(this->m_owner->m_obj->m_guid);
+        ClntObjMgrLockObject(this->m_owner->GetGUID());
     }
 
     this->m_pendingAnimState = this->m_animState;
@@ -3197,7 +3192,7 @@ bool CGGameObject_C_TypeBase::CanUse() const {
                 return false;
             }
 
-            bool ffa = (creator->m_unit->pvpFlags & UNIT_PVP_FLAG_FFA) && (!CGPartyInfo::InParty() || (!CGPartyInfo::IsMember(creator->m_obj->m_guid) && !IsGuidInMyRaid(creator->m_obj->m_guid)));
+            bool ffa = (creator->m_unit->pvpFlags & UNIT_PVP_FLAG_FFA) && (!CGPartyInfo::InParty() || (!CGPartyInfo::IsMember(creator->GetGUID()) && !IsGuidInMyRaid(creator->GetGUID())));
 
             if (!(creator->m_unit->pvpFlags & UNIT_PVP_FLAG_PVP) && !creator->IsDuelingWith(player) && !ffa) {
                 return false;
@@ -3214,13 +3209,13 @@ bool CGGameObject_C_TypeBase::CanUse() const {
         return false;
     }
 
-    uint32_t flags = owner->m_gameObject->m_flags;
+    uint32_t flags = owner->GetGameObjectFlags();
 
     if ((flags & CGGameObjectData::FLAG_INTERACTION_BLOCK_MASK) || (owner->m_modelFlags & OBJECT_MODEL_FLAGS::OBJECT_MODEL_FLAG_DISABLE_PENDING) || ((flags & CGGameObjectData::FLAG_UNKNOWN_2) && !(dynamicFlags & CGGameObjectData::DYNFLAG_UNKNOWN_0))) {
         return false;
     }
 
-    if (owner->IsCreatorOnlyUse() && player->m_obj->m_guid != this->m_owner->m_gameObject->m_createdBy) {
+    if (owner->IsCreatorOnlyUse() && player->GetGUID() != this->m_owner->m_gameObject->m_createdBy) {
         return false;
     }
 
@@ -3230,7 +3225,7 @@ bool CGGameObject_C_TypeBase::CanUse() const {
 // VERIFY: e3ea0361 auto
 // OFFSET: 0x0070D7B0
 void CGGameObject_C_TypeAnimated::HandleAnimEvent(uint32_t eventId, uint32_t data, const C3Vector& position, uint32_t time) {
-    GameObject_C_ProcessAnimEvent(eventId, this->m_owner->m_gameObject->m_displayID, data, position, &this->m_sound);
+    GameObject_C_ProcessAnimEvent(eventId, this->m_owner->GetDisplayID(), data, position, &this->m_sound);
 }
 
 // VERIFY: c5be7d0b manual
@@ -3261,7 +3256,7 @@ void CGGameObject_C_Type_WorldObj::CreateWorldObj() {
         case TYPE_TRANSPORT:
         case TYPE_MO_TRANSPORT:
         case TYPE_TRAPDOOR:
-            this->m_objectId = this->m_owner->CreateWorldObject(this->m_owner->m_obj->m_guid.m_guid, 0, 0, nullptr);
+            this->m_objectId = this->m_owner->CreateWorldObject(this->m_owner->GetGUID().m_guid, 0, 0, nullptr);
 
             if (this->m_objectId && this->m_owner->m_gameObject->m_typeID == TYPE_TRANSPORT) {
                 World::ObjectSetMoveable(this->m_objectId, 1);
@@ -3388,7 +3383,7 @@ void CGGameObject_C_TypeAnimated::HandleAnimFinished() {
     }
 
     if (pending != -1 && pending != ANIMSTATE_OPEN && pending != ANIMSTATE_CLOSED && pending != ANIMSTATE_DESTROYED) {
-        ClntObjMgrUnlockObject(this->m_owner->m_obj->m_guid, __FILE__, __LINE__);
+        ClntObjMgrUnlockObject(this->m_owner->GetGUID(), __FILE__, __LINE__);
     }
 }
 
@@ -3522,7 +3517,7 @@ void CGGameObject_C_Type_MapObjTransport::UpdateMovement(uint32_t time, uint32_t
     if (mapId != static_cast<int32_t>(ClntObjMgrGetMapID())) {
         CGUnit_C* mover = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGUnit_C::s_activeMover, TYPE_UNIT, __FILE__, __LINE__));
 
-        if (mover && mover->GetTransportGUID() == this->m_owner->m_obj->m_guid.m_guid) {
+        if (mover && mover->GetTransportGUID() == this->m_owner->GetGUID().m_guid) {
             MovementSetTransportUpdateTime(this->m_transportUpdateTime);
         }
 
@@ -3582,7 +3577,7 @@ void CGGameObject_C_Type_MapObjTransport::UpdateMovement(uint32_t time, uint32_t
     STORM_ASSERT(unit);
     AsyncFileReadSetProgressCallback(LoadingScreenAsyncCallback, nullptr);
     World::SetLoadProgressCallback(LoadingScreenWorldCallback, nullptr);
-    LoadingScreenEnableShipLeg(this->m_owner->m_obj->m_entryID, previousLeg);
+    LoadingScreenEnableShipLeg(this->m_owner->GetEntryID(), previousLeg);
     World::Preload(unit->GetPosition(), 0);
     CGObject_C::UpdateAllWorldObjects();
     LoadingScreenDisable();
@@ -3638,7 +3633,7 @@ void CGGameObject_C_Type_TransportBase::MovePassengers(int32_t* foundCameraTarge
         object->SetFrameOfReference(&matrix);
     }
 
-    if (mover && mover->GetTransportGUID() == this->m_owner->m_obj->m_guid.m_guid) {
+    if (mover && mover->GetTransportGUID() == this->m_owner->GetGUID().m_guid) {
         MovementSetTransportUpdateTime(this->m_transportUpdateTime);
     }
 }
@@ -3646,7 +3641,7 @@ void CGGameObject_C_Type_TransportBase::MovePassengers(int32_t* foundCameraTarge
 // VERIFY: 142d2a6b manual
 // OFFSET: 0x0070EC10
 C3Vector CGGameObject_C_Type_DestructibleBuilding::GetNamePosition() const {
-    uint32_t state = (this->m_owner->m_gameObject->m_flags >> CGGameObjectData::DESTRUCTIBLE_STATE_SHIFT) & CGGameObjectData::DESTRUCTIBLE_STATE_VALUE_MASK;
+    uint32_t state = (this->m_owner->GetGameObjectFlags() >> CGGameObjectData::DESTRUCTIBLE_STATE_SHIFT) & CGGameObjectData::DESTRUCTIBLE_STATE_VALUE_MASK;
     CAaBox extents;
     extents.b = C3Vector(0.0f, 0.0f, 0.0f);
     extents.t = C3Vector(0.0f, 0.0f, 0.0f);
@@ -4168,7 +4163,7 @@ bool CGGameObject_C_TypeBase::CanUseNow(UIErrors* error, float* distance, const 
 
     CGGameObject_C* owner = this->m_owner;
 
-    if ((owner->m_gameObject->m_flags & CGGameObjectData::FLAG_LOCKED) && owner->IsLocked(nullptr, nullptr, nullptr, nullptr, nullptr)) {
+    if ((owner->GetGameObjectFlags() & CGGameObjectData::FLAG_LOCKED) && owner->IsLocked(nullptr, nullptr, nullptr, nullptr, nullptr)) {
         if (error) {
             *error = this->m_useErrorType;
         }
@@ -4234,7 +4229,7 @@ bool CGGameObject_C_TypeBase::Use() {
             return false;
         }
 
-        WOWGUID guid = owner->m_obj->m_guid;
+        WOWGUID guid = owner->GetGUID();
         ItemStats_C* stats = g_itemDBCache.GetRecord(lock->m_Index[0], guid, nullptr, nullptr, false);
 
         if (stats) {
@@ -4273,7 +4268,7 @@ bool CGGameObject_C_TypeBase::Use() {
 
         CDataStore msg;
         msg.Put(static_cast<uint32_t>(CMSG_GAME_OBJ_USE));
-        msg.Put(this->m_owner->m_obj->m_guid.m_guid);
+        msg.Put(this->m_owner->GetGUID().m_guid);
         msg.Finalize();
         ClientServices::Send2(&msg);
     }
@@ -4349,7 +4344,7 @@ bool CGGameObject_C_Type_MeetingStone::Use() {
         return false;
     }
 
-    if (!this->CheckUseRange(player->m_unit->unitFieldLevel)) {
+    if (!this->CheckUseRange(player->GetLevel())) {
         CGGameUI::DisplayError(ERR_MEETING_STONE_INVALID_LEVEL);
         return false;
     }
@@ -4363,7 +4358,7 @@ bool CGGameObject_C_Type_MeetingStone::Use() {
     CGUnit_C* target = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGGameUI::m_lockedTarget, TYPE_UNIT, __FILE__, __LINE__));
 
     if (target) {
-        level = target->m_unit->unitFieldLevel;
+        level = target->GetLevel();
     } else {
         WOWGUID guid = CGGameUI::m_lockedTarget;
         CGPartyMemberState* stats = CGPartyInfo::GetRemoteStats(guid);
@@ -4458,7 +4453,7 @@ bool CGGameObject_C_Type_BarberChair::CanUseNow(UIErrors* error, float* distance
 
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if (player->m_unit->unitFieldDisplayid == player->m_unit->unitFieldNativedisplayid && !player->IsShapeShifted()) {
+    if (player->GetDisplayID() == player->m_unit->unitFieldNativedisplayid && !player->IsShapeShifted()) {
         return true;
     }
 
@@ -4572,7 +4567,7 @@ bool CGGameObject_C_Type_Chair::CanUse() const {
     CGUnit_C* player = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
     STORM_ASSERT(player);
 
-    uint8_t standState = player->m_unit->standState;
+    uint8_t standState = player->GetStandState();
 
     if (standState < UNIT_FIRSTCHAIRSIT || standState > UNIT_LASTCHAIRSIT) {
         return true;
@@ -4742,7 +4737,7 @@ void CGGameObject_C_Type_DungeonDifficulty::HandleAnimEvent(uint32_t eventId, ui
     this->ShouldRender(0, render, hidden);
 
     if (!hidden) {
-        GameObject_C_ProcessAnimEvent(eventId, this->m_owner->m_gameObject->m_displayID, data, position, &this->m_sound);
+        GameObject_C_ProcessAnimEvent(eventId, this->m_owner->GetDisplayID(), data, position, &this->m_sound);
     }
 }
 
@@ -4876,7 +4871,7 @@ int32_t CGGameObject_C_Type_Mailbox::CanChangeCursor() const {
 bool CGGameObject_C_Type_Mailbox::Use() {
     STORM_ASSERT(m_owner);
 
-    CGPlayer_C::TalkToMailbox(this->m_owner->m_obj->m_guid);
+    CGPlayer_C::TalkToMailbox(this->m_owner->GetGUID());
 
     return true;
 }
@@ -5003,7 +4998,7 @@ int32_t CGGameObject_C_Type_Text::CanChangeCursor() const {
 bool CGGameObject_C_Type_Text::Use() {
     STORM_ASSERT(m_owner);
 
-    WOWGUID guid = this->m_owner->m_obj->m_guid;
+    WOWGUID guid = this->m_owner->GetGUID();
     CGItemText::SetItem(guid, 0);
 
     return true;
@@ -5014,8 +5009,8 @@ bool CGGameObject_C_Type_Text::Use() {
 void CGGameObject_C_Type_Text::PostInitWithStats() {
     STORM_ASSERT(m_owner);
 
-    if (CGItemText::m_itemGUID == this->m_owner->m_obj->m_guid) {
-        WOWGUID guid = this->m_owner->m_obj->m_guid;
+    if (CGItemText::m_itemGUID == this->m_owner->GetGUID()) {
+        WOWGUID guid = this->m_owner->GetGUID();
         CGItemText::SetItem(guid, 1);
     }
 }
@@ -5086,7 +5081,7 @@ static int32_t FindTransportRotationIndex(int32_t transportId) {
 // VERIFY: e9e508da manual
 // OFFSET: 0x00713820
 CGGameObject_C_Type_Transport::CGGameObject_C_Type_Transport(CGGameObject_C* owner) : CGGameObject_C_Type_TransportBase(owner), m_posKeys(nullptr), m_numPosKeys(0), m_currentFrame(0), m_rotKeys(nullptr), m_rotationCount(0), m_currentRotation(0), m_lastSequence(NUM_ANIMATIONDATAENUM), m_stateChangeSequenceTime(0) {
-    int32_t index = FindTransportAnimationIndex(owner->m_obj->m_entryID);
+    int32_t index = FindTransportAnimationIndex(owner->GetEntryID());
 
     if (index != -1) {
         this->m_posKeys = reinterpret_cast<TransportFrame*>(g_transportAnimationDB.GetRecordByIndex(index));
@@ -5096,7 +5091,7 @@ CGGameObject_C_Type_Transport::CGGameObject_C_Type_Transport(CGGameObject_C* own
         for (int32_t i = index + 1; i < g_transportAnimationDB.GetNumRecords(); i++) {
             const TransportAnimationRec* rec = g_transportAnimationDB.GetRecordByIndex(i);
 
-            if (rec->m_TransportID != owner->m_obj->m_entryID) {
+            if (rec->m_TransportID != owner->GetEntryID()) {
                 break;
             }
 
@@ -5104,7 +5099,7 @@ CGGameObject_C_Type_Transport::CGGameObject_C_Type_Transport(CGGameObject_C* own
         }
     }
 
-    index = FindTransportRotationIndex(owner->m_obj->m_entryID);
+    index = FindTransportRotationIndex(owner->GetEntryID());
 
     if (index != -1) {
         this->m_rotKeys = g_transportRotationDB.GetRecordByIndex(index);
@@ -5114,7 +5109,7 @@ CGGameObject_C_Type_Transport::CGGameObject_C_Type_Transport(CGGameObject_C* own
         for (int32_t i = index + 1; i < g_transportRotationDB.GetNumRecords(); i++) {
             const TransportRotationRec* rec = g_transportRotationDB.GetRecordByIndex(i);
 
-            if (rec->m_gameObjectsID != owner->m_obj->m_entryID) {
+            if (rec->m_gameObjectsID != owner->GetEntryID()) {
                 break;
             }
 
@@ -5168,7 +5163,7 @@ uint32_t CGGameObject_C_Type_Transport::GetSequenceTimeFromRealTime(int32_t stat
 // VERIFY: 4acdedb5 auto
 // OFFSET: 0x00713990
 uint32_t CGGameObject_C_Type_Transport::GetSequenceTimeFromRealTime(uint32_t time) const {
-    return this->GetSequenceTimeFromRealTime(this->m_owner->m_gameObject->m_state, time);
+    return this->GetSequenceTimeFromRealTime(this->m_owner->GetState(), time);
 }
 
 // VERIFY: 15b1af82 manual
@@ -5204,7 +5199,7 @@ void CGGameObject_C_Type_Transport::PostReenable() {
 // OFFSET: 0x00711F20
 void CGGameObject_C_Type_Transport::InitializeMovement() {
     CGGameObject_C* owner = this->m_owner;
-    this->m_currentState = owner->m_gameObject->m_state;
+    this->m_currentState = owner->GetState();
     uint32_t time = owner->m_transportTimeOffset + OsGetAsyncTimeMs();
     this->InitializeStateChangeTime(time);
     C3Vector offset(0.0f, 0.0f, 0.0f);
@@ -5370,7 +5365,7 @@ void CGGameObject_C_Type_Transport::Interpolate(uint32_t time, C3Vector* positio
     STORM_ASSERT(position);
     STORM_ASSERT(rotation);
 
-    int32_t state = this->m_owner->m_gameObject->m_state;
+    int32_t state = this->m_owner->GetState();
     uint32_t sequenceTime = this->GetSequenceTimeFromRealTime(state, time);
 
     if (this->m_stateChangeSequenceTime) {
@@ -5546,7 +5541,7 @@ void CGGameObject_C_Type_TrapDoor::PostInitWithStats() {
     World::ObjectSetSequenceFinishedCallback(this->m_objectId, &CGGameObject_C_Type_WorldObj::SequenceFinishedHandler, 0, 0);
     World::ObjectUpdate(this->m_objectId, this->m_owner->GetMatrix());
 
-    if (this->m_owner->m_gameObject->m_state != GAMEOBJECT_DISPLAY_STATE_CLOSED) {
+    if (this->m_owner->GetState() != GAMEOBJECT_DISPLAY_STATE_CLOSED) {
         this->UpdateState(GAMEOBJECT_DISPLAY_STATE_CLOSED, GAMEOBJECT_DISPLAY_STATE_OPEN);
     }
 }

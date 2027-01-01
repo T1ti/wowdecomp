@@ -2396,12 +2396,12 @@ static int32_t Script_GetAchievementLink(lua_State* L) {
             criteriaBits[3] = 0xFFFFFFFF;
         }
 
-        lua_pushstring(L, CGTooltip::GetAchievementHyperlink(id, player->m_obj->m_guid, 1, done->m_date, criteriaBits[0], criteriaBits[1], criteriaBits[2], criteriaBits[3]));
+        lua_pushstring(L, CGTooltip::GetAchievementHyperlink(id, player->GetGUID(), 1, done->m_date, criteriaBits[0], criteriaBits[1], criteriaBits[2], criteriaBits[3]));
         return 1;
     }
 
     WowTime time;
-    lua_pushstring(L, CGTooltip::GetAchievementHyperlink(id, player->m_obj->m_guid, 0, time, criteriaBits[0], criteriaBits[1], criteriaBits[2], criteriaBits[3]));
+    lua_pushstring(L, CGTooltip::GetAchievementHyperlink(id, player->GetGUID(), 0, time, criteriaBits[0], criteriaBits[1], criteriaBits[2], criteriaBits[3]));
     return 1;
 }
 

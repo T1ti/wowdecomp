@@ -361,7 +361,7 @@ void CGDressUpModelFrame::TryOnWithVisual(int32_t itemId, int32_t visual, int32_
                     int32_t borderColor;
                     int32_t background;
 
-                    if (GuildGetGuildTabard(player->m_obj->m_guid, player->m_player->playerGuildid, nullptr, nullptr, emblemStyle, emblemColor, borderStyle, borderColor, background)) {
+                    if (GuildGetGuildTabard(player->GetGUID(), player->GetGuildID(), nullptr, nullptr, emblemStyle, emblemColor, borderStyle, borderColor, background)) {
                         this->m_component->ApplyGuildColor(emblemStyle, emblemColor, borderStyle, borderColor, background);
                     }
                 }
@@ -495,7 +495,7 @@ void CGDressUpModelFrame::TryOnWithVisual(int32_t itemId, int32_t visual, int32_
 // OFFSET: 0x00598800
 void CGDressUpModelFrame::TryOnItem(CGItem_C* item, int32_t hand) {
     if (item) {
-        int32_t itemId = item->m_obj->m_entryID;
+        int32_t itemId = item->GetEntryID();
         this->TryOnWithVisual(itemId, item->GetItemEnchantmentVisualID(), hand);
     }
 }
@@ -520,14 +520,14 @@ void CGDressUpModelFrame::SetModel(CM2Model* model) {
         this->m_component = CCharacterComponent::AllocComponent();
         model->m_refCount++;
         ComponentData data;
-        data.preferences.m_raceID = player->m_unit->raceID;
+        data.preferences.m_raceID = player->GetRace();
         data.preferences.m_sexID = player->m_player->sex;
-        data.preferences.m_classId = player->m_unit->classId;
-        data.preferences.m_skinID = player->m_player->skinID;
-        data.preferences.m_faceId = player->m_player->faceID;
-        data.preferences.m_hairStyleId = player->m_player->hairStyleID;
-        data.preferences.m_hairColorId = player->m_player->hairColorID;
-        data.preferences.m_facialHairId = player->m_player->facialHairStyleID;
+        data.preferences.m_classId = player->GetClass();
+        data.preferences.m_skinID = player->GetSkin();
+        data.preferences.m_faceId = player->GetFace();
+        data.preferences.m_hairStyleId = player->GetHairStyle();
+        data.preferences.m_hairColorId = player->GetHairColorID();
+        data.preferences.m_facialHairId = player->GetFacialHair();
         data.model2 = model;
         data.flags ^= (data.flags ^ (static_cast<uint32_t>(player->IsActivePlayer()) << ComponentData::DATA_BITS::HIGH_RESOLUTION_BIT_INDEX)) & ComponentData::DATA_FLAGS::HIGH_RESOLUTION;
         CCharacterComponent::ValidateComponentData(&data, COMPONENT_CONTEXT_ALL);
@@ -558,7 +558,7 @@ void CGDressUpModelFrame::SetModel(CM2Model* model) {
 
                     hand = 16;
                 } else {
-                    if (slot == INVSLOT_HEAD ? (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_HIDE_HELM) != 0 : slot == INVSLOT_BACK ? (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_HIDE_CLOAK) != 0 : slot == INVSLOT_RANGED) {
+                    if (slot == INVSLOT_HEAD ? (player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_HIDE_HELM) != 0 : slot == INVSLOT_BACK ? (player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_HIDE_CLOAK) != 0 : slot == INVSLOT_RANGED) {
                         continue;
                     }
 
@@ -592,7 +592,7 @@ void CGDressUpModelFrame::SetModel(CM2Model* model) {
             memset(&this->m_offHand, 0, sizeof(this->m_offHand));
         }
 
-        this->m_isNativeDisplay = player->m_unit->unitFieldNativedisplayid == player->m_unit->unitFieldDisplayid;
+        this->m_isNativeDisplay = player->m_unit->unitFieldNativedisplayid == player->GetDisplayID();
         return;
     }
 

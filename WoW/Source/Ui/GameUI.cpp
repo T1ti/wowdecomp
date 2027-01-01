@@ -2125,11 +2125,11 @@ int32_t CGGameUI::Idle(const void* data, void* param) {
     if (idleTime - AUTO_SIT_IDLE_TIME >= 0) {
         if (idleTime - AUTO_LOGOUT_IDLE_TIME < 0) {
             if (player) {
-                if ((player->m_unit->standState == UNIT_STANDING) && !(player->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_IN_COMBAT) && !player->IsMounted() && !player->IsAutoTracking()) {
+                if ((player->GetStandState() == UNIT_STANDING) && !(player->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_IN_COMBAT) && !player->IsMounted() && !player->IsAutoTracking()) {
                     player->ChangeStandState(UNIT_SITTING);
                 }
 
-                if (!(player->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) && !CGChat::m_afk) {
+                if (!player->IsOnTaxi() && !CGChat::m_afk) {
                     player->SetAFK(nullptr);
                 }
             }
@@ -2168,7 +2168,7 @@ void CGGameUI::UpdateActivePlayer() {
 
     STORM_ASSERT_FATAL(player); // 3.0: "player"
 
-    if (player->m_unit->unitFieldHealth > 0) {
+    if (player->GetHealth() > 0) {
         FrameScript_SignalEvent(SCRIPT_EVENT_PLAYER_ALIVE, nullptr);
     } else {
         FrameScript_SignalEvent(SCRIPT_EVENT_PLAYER_DEAD, nullptr);
@@ -2747,7 +2747,7 @@ void CGGameUI::ClearTarget(WOWGUID guid, BOOL sendSelection) {
 void CGGameUI::DeleteCursorItem() {
     CGItem_C* item = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(CGGameUI::m_cursorItem, TYPE_ITEM, __FILE__, __LINE__));
 
-    if (!item || item->m_item->m_itemFieldOwner != ClntObjMgrGetActivePlayer()) {
+    if (!item || item->GetOwner() != ClntObjMgrGetActivePlayer()) {
         return;
     }
 
@@ -2854,7 +2854,7 @@ void CGGameUI::Target(WOWGUID guid) {
 
                 if (unit->IsA(TYPE_PLAYER) && !unit->IsActivePlayer() && CanTriggerTutorial(TUTORIAL::TUTORIAL_PLAYERS)) {
                     CGTutorial::TriggerTutorial(TUTORIAL::TUTORIAL_PLAYERS);
-                } else if (unit->IsA(TYPE_PLAYER) && player->CanCooperate(unit) && static_cast<int32_t>(player->m_unit->unitFieldLevel) >= 5) {
+                } else if (unit->IsA(TYPE_PLAYER) && player->CanCooperate(unit) && static_cast<int32_t>(player->GetLevel()) >= 5) {
                     CGTutorial::TriggerTutorial(TUTORIAL::TUTORIAL_GROUPING);
                 } else if (player->CanAttack(unit)) {
                     CGTutorial::TriggerTutorial(TUTORIAL::TUTORIAL_TARGETING_ENEMY);
@@ -3584,7 +3584,7 @@ void OnItemPushResult(WOWGUID guid, uint8_t bag, uint32_t slot, uint32_t itemId,
         CGChat::AddChatMessage(text, CHAT_MSG_LOOT, nullptr, 0, nullptr, nullptr, nullptr, WOWGUID(), 0, WOWGUID(), 0, false, nullptr);
     }
 
-    if ((guid == ClntObjMgrGetActivePlayer() && (stats->m_inventoryType == INVTYPE_RANGED || stats->m_inventoryType == INVTYPE_RANGEDRIGHT) && player->m_unit->classId != CLASS_HUNTER) || (stats->m_class == ITEM_CLASS::ITEM_CLASS_WEAPON && stats->m_subClass == ITEM_SUBCLASS_WEAPON::ITEM_SUBCLASS_WEAPON_WAND)) {
+    if ((guid == ClntObjMgrGetActivePlayer() && (stats->m_inventoryType == INVTYPE_RANGED || stats->m_inventoryType == INVTYPE_RANGEDRIGHT) && player->GetClass() != CLASS_HUNTER) || (stats->m_class == ITEM_CLASS::ITEM_CLASS_WEAPON && stats->m_subClass == ITEM_SUBCLASS_WEAPON::ITEM_SUBCLASS_WEAPON_WAND)) {
         CGTutorial::TriggerTutorial(TUTORIAL::TUTORIAL_RANGED_WEAPONS);
     }
 }
@@ -3665,7 +3665,7 @@ void CGGameUI::UpdateCorpseLocation() {
 
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-    if (player && (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_GHOST) && CGBattlefieldInfo::m_instanceType != MAP_INSTANCE_TYPE::MAP_INSTANCE_TYPE_ARENA_BATTLEFIELD) {
+    if (player && (player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_GHOST) && CGBattlefieldInfo::m_instanceType != MAP_INSTANCE_TYPE::MAP_INSTANCE_TYPE_ARENA_BATTLEFIELD) {
         CDataStore msg;
         msg.Put(static_cast<uint32_t>(MSG_CORPSE_QUERY));
         msg.Finalize();
@@ -3823,7 +3823,7 @@ void CGGameUI::EnterWorld() {
         FrameScript_SignalEvent(SCRIPT_EVENT_PLAYER_ENTERING_BATTLEGROUND, nullptr);
     }
 
-    if (player->m_unit->unitFieldHealth <= 0) {
+    if (player->GetHealth() <= 0) {
         player->HandleRepopRequest(true);
     }
 
@@ -4109,7 +4109,7 @@ BOOL CGGameUI::IsAutoLooting() {
 void CCapturePointUIManager::AddCapturePoint(CGGameObject_C* object, uint32_t worldState, uint32_t radius) {
     STORM_ASSERT_FATAL(object); // 3.0: "capturePoint"
 
-    WOWGUID guid = object->m_obj->m_guid;
+    WOWGUID guid = object->GetGUID();
 #if defined(WOWDECOMP_ASSERTIONS)
     for (CapturePointUIManagerNode* other = this->m_nodes.Head(); other; other = this->m_nodes.Next(other)) {
         STORM_ASSERT(other->m_guid != guid); // 3.0: "node->guid != guid"
@@ -4214,7 +4214,7 @@ void CGGameUI::NewZoneFeedback(int32_t areaId, int32_t subzoneId, int32_t wmoGro
         CGGameUI::m_realZoneText = SStrDupA(realZoneText, __FILE__, __LINE__);
         CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-        if (player && !(player->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_ON_TAXI) && !CGGameUI::m_inCinematic && !CGPlayer_C::GetPendingMovie()) {
+        if (player && !player->IsOnTaxi() && !CGGameUI::m_inCinematic && !CGPlayer_C::GetPendingMovie()) {
             CGChat::ZoneUpdate();
         }
     }
@@ -4502,7 +4502,7 @@ void CGGameUI::SetInteractTarget(const WOWGUID& guid) {
         }
 
         CGUnit_C* unit = static_cast<CGUnit_C*>(object);
-        float reach = unit->m_unit->unitFieldCombatreach + NPC_INTERACT_DISTANCE;
+        float reach = unit->GetCombatReach() + NPC_INTERACT_DISTANCE;
         CGGameUI::m_interactMaxDistSq = reach * reach;
 
         if (!same) {
@@ -4779,7 +4779,7 @@ void CGGameUI::CastItemSpell(WOWGUID guid, int32_t confirmed) {
             SpellItemEnchantmentRec* enchant = g_spellItemEnchantmentDB.GetRecord(spell.m_effectMiscValue[i]);
 
             if (enchant && (enchant->m_flags & ENCHANTMENT_FLAG_SOULBOUND) && !item->IsBound() && !confirmed && item->GetInventoryType()) {
-                CGGameUI::m_lastItemSpellTarget = item->m_obj->m_guid;
+                CGGameUI::m_lastItemSpellTarget = item->GetGUID();
                 FrameScript_SignalEvent(SCRIPT_EVENT_BIND_ENCHANT, nullptr);
                 return;
             }
@@ -4787,7 +4787,7 @@ void CGGameUI::CastItemSpell(WOWGUID guid, int32_t confirmed) {
             CGItem_C::ItemPurchaseData* purchase = item->m_itemPurchaseData;
 
             if (purchase && spell.m_effect[i] != SPELL_EFFECT_ENCHANT_ITEM_TEMPORARY && !confirmed && static_cast<int32_t>(purchase->m_purchasePlayedTime - ClntObjMgrGetActivePlayerObj()->GetPlayedTime() + CGItem_C::ItemPurchaseData::REFUND_PERIOD_SECONDS) > 0) {
-                CGGameUI::m_lastItemSpellTarget = item->m_obj->m_guid;
+                CGGameUI::m_lastItemSpellTarget = item->GetGUID();
                 FrameScript_SignalEvent(SCRIPT_EVENT_END_REFUND, "%d", END_REFUND_TYPE_ITEM_SPELL);
                 return;
             }
@@ -4796,7 +4796,7 @@ void CGGameUI::CastItemSpell(WOWGUID guid, int32_t confirmed) {
                 SpellItemEnchantmentRec* boundEnchant;
 
                 if (spell.m_effect[i] != SPELL_EFFECT_ENCHANT_ITEM_TEMPORARY || ((boundEnchant = g_spellItemEnchantmentDB.GetRecord(spell.m_effectMiscValue[i])) && (boundEnchant->m_flags & ENCHANTMENT_FLAG_SOULBOUND))) {
-                    CGGameUI::m_lastItemSpellTarget = item->m_obj->m_guid;
+                    CGGameUI::m_lastItemSpellTarget = item->GetGUID();
                     FrameScript_SignalEvent(SCRIPT_EVENT_END_BOUND_TRADEABLE, "%s", "itemenchant");
                     return;
                 }
@@ -4820,7 +4820,7 @@ void CGGameUI::CastItemSpell(WOWGUID guid, int32_t confirmed) {
                     SpellItemEnchantmentRec* existing = g_spellItemEnchantmentDB.GetRecord(existingId);
 
                     if (existing && enchant) {
-                        CGGameUI::m_lastItemSpellTarget = item->m_obj->m_guid;
+                        CGGameUI::m_lastItemSpellTarget = item->GetGUID();
                         FrameScript_SignalEvent(SCRIPT_EVENT_REPLACE_ENCHANT, "%s%s", existing->m_name_lang, enchant->m_name_lang);
                         return;
                     }
@@ -4862,8 +4862,8 @@ void CGGameUI::CastItemSpell(WOWGUID guid, int32_t confirmed) {
         int32_t maxPoints;
         Spell_C_GetMinMaxPoints(&spell, i, &minPoints, &maxPoints, 0, 0, 0, 0);
 
-        if (item->m_item->m_itemFieldStackCount < minPoints) {
-            Spell_C_SpellFailed(cast, &spell, 55, item->m_obj->m_entryID, minPoints, 0);
+        if (item->GetStackCount() < minPoints) {
+            Spell_C_SpellFailed(cast, &spell, 55, item->GetEntryID(), minPoints, 0);
             return;
         }
     }
@@ -4899,17 +4899,17 @@ static int32_t FilterClosestMatchCandidate(UNIT_TARGET_TYPE targetType, const WO
         }
 
         case UNIT_TARGET_FRIEND:
-            return guid != unit->m_obj->m_guid && CGGameUI::IsRaidMemberOrPet(guid) ? 1 : 0;
+            return guid != unit->GetGUID() && CGGameUI::IsRaidMemberOrPet(guid) ? 1 : 0;
 
         case UNIT_TARGET_PARTY_MEMBER:
-            if (guid == unit->m_obj->m_guid) {
+            if (guid == unit->GetGUID()) {
                 return 0;
             }
 
             return CGPartyInfo::IsMember(guid) ? 1 : 0;
 
         case UNIT_TARGET_RAID_MEMBER:
-            return guid != unit->m_obj->m_guid && CGGameUI::IsPartyMember(guid) ? 1 : 0;
+            return guid != unit->GetGUID() && CGGameUI::IsPartyMember(guid) ? 1 : 0;
 
         default:
             return 1;
@@ -4945,7 +4945,7 @@ static int32_t ClosestObjectMatchProc(WOWGUID guid, void* param) {
 
     float distance = data->m_unit->GetDistanceToPos(object->GetPosition());
 
-    if (guid == data->m_unit->m_obj->m_guid) {
+    if (guid == data->m_unit->GetGUID()) {
         distance = 2500000000.0f;
     } else if (object->IsA(TYPE_UNIT)) {
         CGUnit_C* unit = static_cast<CGUnit_C*>(object);
@@ -4975,7 +4975,7 @@ static int32_t ClosestObjectMatchProc(WOWGUID guid, void* param) {
         name = object->GetObjectName();
     }
 
-    UpdateClosestMatch(data, object->m_obj->m_guid, name, distance);
+    UpdateClosestMatch(data, object->GetGUID(), name, distance);
     return 1;
 }
 
@@ -5100,7 +5100,7 @@ int32_t UnitMatchesTargetType(CGUnit_C* unit, CGUnit_C* target, UNIT_TARGET_TYPE
         }
 
         case UNIT_TARGET_FRIEND: {
-            return unit->CanAssist(target, false) && target->m_unit->unitFieldHealth > 0;
+            return unit->CanAssist(target, false) && target->GetHealth() > 0;
         }
 
         case UNIT_TARGET_FRIEND_PLAYER: {
@@ -5108,15 +5108,15 @@ int32_t UnitMatchesTargetType(CGUnit_C* unit, CGUnit_C* target, UNIT_TARGET_TYPE
                 return 0;
             }
 
-            return unit->CanAssist(target, false) && target->m_unit->unitFieldHealth > 0;
+            return unit->CanAssist(target, false) && target->GetHealth() > 0;
         }
 
         case UNIT_TARGET_PARTY_MEMBER: {
-            return CGPartyInfo::IsMember(target->m_obj->m_guid) ? 1 : 0;
+            return CGPartyInfo::IsMember(target->GetGUID()) ? 1 : 0;
         }
 
         case UNIT_TARGET_RAID_MEMBER: {
-            return CGGameUI::IsPartyMember(target->m_obj->m_guid) != 0;
+            return CGGameUI::IsPartyMember(target->GetGUID()) != 0;
         }
 
         default: {
@@ -5199,7 +5199,7 @@ void TargetNearestEnemy(BOOL reverse, UNIT_TARGET_TYPE type) {
             ClntObjMgrEnumVisibleObjects(TargetUpdateProc, searcher);
 
             if (!s_nearestUnits.m_count) {
-                if (player->GetTransportGUID() == searcher->m_obj->m_guid.m_guid) {
+                if (player->GetTransportGUID() == searcher->GetGUID().m_guid) {
                     VehicleSeatRec* seat = player->m_vehiclePassenger ? player->m_vehiclePassenger->m_seatRec : nullptr;
 
                     if (seat && (seat->m_flags & VEHICLE_SEAT_FLAGS::VEHICLE_SEAT_FLAG_CAN_ATTACK)) {
@@ -5595,7 +5595,7 @@ int32_t CGGameUI::StartCinematicCamera() {
 // OFFSET: 0x005264F0
 void CGGameUI::OpenLoot(CGObject_C* object, int32_t coins, LOOT_ACQUIRE lootAcquire) {
     if (object->IsA(TYPE_UNIT)) {
-        CGGameUI::Target(object->m_obj->m_guid);
+        CGGameUI::Target(object->GetGUID());
     }
 
     CGLootInfo::SetObject(object, coins, lootAcquire);
@@ -5662,7 +5662,7 @@ void CGGameUI::CloseLoot(bool sendRelease, bool interrupted, bool showNoUIError)
 
     CGLootInfo::SetObject(nullptr, 0, LOOT_ACQUIRE_FAILED);
 
-    if (object && object->IsA(TYPE_UNIT) && static_cast<int32_t>(static_cast<CGUnit_C*>(object)->m_unit->unitFieldHealth) <= 0) {
+    if (object && object->IsA(TYPE_UNIT) && static_cast<int32_t>(static_cast<CGUnit_C*>(object)->GetHealth()) <= 0) {
         CGGameUI::ClearTarget(guid, 1);
     }
 
@@ -5819,7 +5819,7 @@ int32_t CGGameUI::GetVirtualItemCount(int32_t id, uint32_t virtualSlot, int32_t 
 void CGGameUI::SetCursorItem(WOWGUID item, WOWGUID container, uint32_t slot, int32_t unlock, int32_t stackSplit, int32_t playSound) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-    if (!player || (!CGGameUI::m_hasControl && !(player->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_ON_TAXI))) {
+    if (!player || (!CGGameUI::m_hasControl && !player->IsOnTaxi())) {
         return;
     }
 
@@ -6006,7 +6006,7 @@ void CGGameUI::GetSelectionHighlightColor(const WOWGUID& guid, CImVector* color,
         SErrDisplayAppFatalMessage("", "", 0);
     }
 
-    if (unit->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_PLAYER_CONTROLLED) {
+    if (unit->IsPlayerControlled()) {
         if (unit->CanAttack(viewer)) {
             *color = viewer->CanAttack(unit) ? s_reactionColors[UNIT_REACTION_HOSTILE] : s_playerColors[socialColors];
             return;
@@ -6033,7 +6033,7 @@ void CGGameUI::GetSelectionHighlightColor(const WOWGUID& guid, CImVector* color,
         }
 
         *color = pvp ? s_reactionColors[unit->UnitReaction(viewer)] : s_playerColors[socialColors];
-    } else if (socialColors && (unit->m_unit->unitFieldHealth <= 0 || (unit->m_unit->unitDynamicFlags & UNIT_DYNAMIC_FLAGS::UNIT_DYNFLAG_DEAD))) {
+    } else if (socialColors && (unit->GetHealth() <= 0 || (unit->m_unit->unitDynamicFlags & UNIT_DYNAMIC_FLAGS::UNIT_DYNFLAG_DEAD))) {
         *color = s_deadSelectionColor;
     } else {
         *color = s_reactionColors[unit->UnitReaction(viewer)];
@@ -6237,7 +6237,7 @@ void CCapturePointUIManager::Update() {
         return;
     }
 
-    if ((player->m_unit->pvpFlags & UNIT_PVP_FLAG_PVP) || (player->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_ON_TAXI)) {
+    if ((player->m_unit->pvpFlags & UNIT_PVP_FLAG_PVP) || player->IsOnTaxi()) {
         return;
     }
 
@@ -6304,9 +6304,9 @@ static int32_t AutoMouseOverProc(WOWGUID guid, void* param) {
         float rangeSq;
 
         if (player->CanInteractNow(unit) && unit->m_unit->unitNpcFlags) {
-            rangeSq = (unit->m_unit->unitFieldCombatreach + NPC_INTERACT_DISTANCE) * (unit->m_unit->unitFieldCombatreach + NPC_INTERACT_DISTANCE);
+            rangeSq = (unit->GetCombatReach() + NPC_INTERACT_DISTANCE) * (unit->GetCombatReach() + NPC_INTERACT_DISTANCE);
         } else if (unit->CanBeLooted(data->m_time)) {
-            if (!player->CanLoot(unit) && player->m_lootTarget != unit->m_obj->m_guid) {
+            if (!player->CanLoot(unit) && player->m_lootTarget != unit->GetGUID()) {
                 return 1;
             }
 
@@ -6341,7 +6341,7 @@ static int32_t AutoMouseOverProc(WOWGUID guid, void* param) {
         CGCorpse_C* corpse = static_cast<CGCorpse_C*>(object);
 
         if (corpse->CanBeLooted()) {
-            if (!player->CanLoot(corpse) && player->m_lootTarget != corpse->m_obj->m_guid) {
+            if (!player->CanLoot(corpse) && player->m_lootTarget != corpse->GetGUID()) {
                 return 1;
             }
         } else {
@@ -6489,7 +6489,7 @@ int32_t CGGameUI::MessageHandler(void* param, NETMESSAGE msgId, uint32_t time, C
                 msg->Get(reinterpret_cast<uint32_t&>(actualMapId));
                 msg->Get(reinterpret_cast<uint32_t&>(transport));
 
-                if (player && (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_GHOST)) {
+                if (player && (player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_GHOST)) {
                     CGGameUI::SetCorpseLocation(mapId, position, actualMapId, transport);
                 }
             } else {
@@ -6866,7 +6866,7 @@ void CGGameUI::StopCinematicInternal(void* param) {
     DisableFadingScreen(0.25f, nullptr, nullptr);
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if (player && !(player->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_ON_TAXI)) {
+    if (player && !player->IsOnTaxi()) {
         CGChat::ZoneUpdate();
     }
 
@@ -6998,7 +6998,7 @@ void CGGameUI::UpdateInteractTarget() {
     if (type & TYPE_UNIT) {
         CGUnit_C* unit = static_cast<CGUnit_C*>(object);
 
-        if (((type & TYPE_PLAYER) && player->m_obj->m_guid != object->m_obj->m_guid && !player->CanCooperate(unit)) || (!object->IsA(TYPE_PLAYER) && !player->CanInteract(unit))) {
+        if (((type & TYPE_PLAYER) && player->GetGUID() != object->GetGUID() && !player->CanCooperate(unit)) || (!object->IsA(TYPE_PLAYER) && !player->CanInteract(unit))) {
             clear = true;
         }
     }
@@ -7015,7 +7015,7 @@ static int32_t AreaSpiritHealerCheck(WOWGUID guid, void* param) {
     CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(guid, TYPE_UNIT, __FILE__, __LINE__));
 
     if (unit && (unit->m_unit->unitNpcFlags & UNIT_NPC_FLAGS::UNIT_NPC_FLAG_SPIRIT_GUIDE) && unit->CanAssist(player, false) && unit->GetDistanceToPos(player->GetPosition()) <= 400.0f) {
-        CGGameUI::SetAreaSpiritHealer(unit->m_obj->m_guid);
+        CGGameUI::SetAreaSpiritHealer(unit->GetGUID());
     }
 
     return 1;
@@ -7026,7 +7026,7 @@ static int32_t AreaSpiritHealerCheck(WOWGUID guid, void* param) {
 void CGGameUI::UpdateAreaSpiritHealerDistance() {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-    if (!player || !(player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_GHOST)) {
+    if (!player || !(player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_GHOST)) {
         CGGameUI::SetAreaSpiritHealer(WOWGUID());
         return;
     }
@@ -7131,7 +7131,7 @@ void CGGameUI::SetRaidDifficulty(uint32_t difficulty, uint32_t unk, uint32_t inG
 // OFFSET: 0x0057EA60
 void CGGameUI::LoadMinimapTrackingState(const char* state) {
     CGUnit_C* player = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
-    uint32_t classMask = player ? 1 << player->m_unit->classId : 0;
+    uint32_t classMask = player ? 1 << player->GetClass() : 0;
 
     for (uint32_t i = 0; i < ARRSIZE(CGMinimapFrame::s_trackingTypes); i++) {
         const TrackingTypeInfo& info = CGMinimapFrame::s_trackingTypes[i];
@@ -8208,7 +8208,7 @@ void CGGameUI::LeaveWorld() {
 void CCapturePointUIManager::RemoveCapturePoint(CGGameObject_C* object) {
     STORM_ASSERT_FATAL(object); // 3.0: "capturePoint"
 
-    WOWGUID guid = object->m_obj->m_guid;
+    WOWGUID guid = object->GetGUID();
 
     for (CapturePointUIManagerNode* node = this->m_nodes.Head(); node; node = this->m_nodes.Next(node)) {
         if (node->m_guid == guid) {
@@ -9014,7 +9014,7 @@ static int32_t Script_GetBindLocation(lua_State* L) {
 static int32_t Script_IsPVPTimerRunning(lua_State* L) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-    if (player && (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_PVP_TIMER_ACTIVE)) {
+    if (player && (player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_PVP_TIMER_ACTIVE)) {
         lua_pushnumber(L, 1.0);
         return 1;
     }
@@ -9028,7 +9028,7 @@ static int32_t Script_IsPVPTimerRunning(lua_State* L) {
 static int32_t Script_ShowingHelm(lua_State* L) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-    if (player && !(player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_HIDE_HELM)) {
+    if (player && !(player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_HIDE_HELM)) {
         lua_pushnumber(L, 1.0);
         return 1;
     }
@@ -9042,7 +9042,7 @@ static int32_t Script_ShowingHelm(lua_State* L) {
 static int32_t Script_ShowingCloak(lua_State* L) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-    if (player && !(player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_HIDE_CLOAK)) {
+    if (player && !(player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_HIDE_CLOAK)) {
         lua_pushnumber(L, 1.0);
         return 1;
     }
@@ -9056,7 +9056,7 @@ static int32_t Script_ShowingCloak(lua_State* L) {
 static int32_t Script_GetTaxiBenchmarkMode(lua_State* L) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-    if (player && (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_TAXI_BENCHMARK)) {
+    if (player && (player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_TAXI_BENCHMARK)) {
         lua_pushnumber(L, 1.0);
         return 1;
     }
@@ -9070,7 +9070,7 @@ static int32_t Script_GetTaxiBenchmarkMode(lua_State* L) {
 static int32_t Script_GetAllowLowLevelRaid(lua_State* L) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-    if (player && (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_LOW_LEVEL_RAID_ENABLED)) {
+    if (player && (player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_LOW_LEVEL_RAID_ENABLED)) {
         lua_pushnumber(L, 1.0);
         return 1;
     }
@@ -9085,7 +9085,7 @@ static int32_t Script_PartialPlayTime(lua_State* L) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
     int32_t partial;
 
-    if (player && (partial = (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_PARTIAL_PLAY_TIME) != 0)) {
+    if (player && (partial = (player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_PARTIAL_PLAY_TIME) != 0)) {
         lua_pushnumber(L, partial);
         return 1;
     }
@@ -9100,7 +9100,7 @@ static int32_t Script_NoPlayTime(lua_State* L) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
     int32_t none;
 
-    if (player && (none = (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_NO_PLAY_TIME) != 0)) {
+    if (player && (none = (player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_NO_PLAY_TIME) != 0)) {
         lua_pushnumber(L, none);
         return 1;
     }
@@ -9113,7 +9113,7 @@ static int32_t Script_NoPlayTime(lua_State* L) {
 // OFFSET: 0x0051BCA0
 static int32_t Script_GetPVPDesired(lua_State* L) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
-    uint32_t desired = player ? (player->m_player->playerFlags & PLAYER_FLAGS::PLAYER_FLAG_PVP_DESIRED) != 0 : 0;
+    uint32_t desired = player ? (player->GetPlayerFlags() & PLAYER_FLAGS::PLAYER_FLAG_PVP_DESIRED) != 0 : 0;
     lua_pushnumber(L, desired);
     return 1;
 }
@@ -9295,7 +9295,7 @@ static int32_t Script_GetDamageBonusStat(lua_State* L) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
     const ChrClassesRec* rec;
 
-    if (player && (rec = g_chrClassesDB.GetRecord(player->m_unit->classId))) {
+    if (player && (rec = g_chrClassesDB.GetRecord(player->GetClass()))) {
         lua_pushnumber(L, rec->m_DamageBonusStat + 1);
         return 1;
     }
@@ -11063,7 +11063,7 @@ static int32_t Script_SitStandOrDescendStart(lua_State* L) {
         return 0;
     }
 
-    if ((player->m_unit->standState == UNIT_STANDING)) {
+    if ((player->GetStandState() == UNIT_STANDING)) {
         player->ChangeStandState(UNIT_SITTING);
     } else {
         player->ChangeStandState(UNIT_STANDING);
@@ -12446,12 +12446,12 @@ static int32_t Script_EquipCursorItem(lua_State* L) {
         }
 
         if (player->ValidateSlot(index, item)) {
-            player->SwapItems(item, container, sourceSlot, player->m_obj->m_guid, index, 0);
+            player->SwapItems(item, container, sourceSlot, player->GetGUID(), index, 0);
             CGGameUI::LockItem(current);
             return 0;
         }
 
-        if (container == player->m_obj->m_guid && sourceSlot < INVSLOT_BAG0) {
+        if (container == player->GetGUID() && sourceSlot < INVSLOT_BAG0) {
             CGGameUI::ClearCursor(1, 1);
             return 0;
         }
@@ -12604,7 +12604,7 @@ static int32_t Script_CanShowResetInstances(lua_State* L) {
 static int32_t Script_HasSoulstone(lua_State* L) {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if (!player || player->m_unit->unitFieldHealth > 0) {
+    if (!player || player->GetHealth() > 0) {
         lua_pushnil(L);
         return 1;
     }
@@ -12749,15 +12749,15 @@ static int32_t Script_DropItemOnUnit(lua_State* L) {
 
             player->AutoEquipCursorItem(0);
         } else if (player && player->CanCooperate(unit)) {
-            if (unit->m_obj->m_guid == CGTradeInfo::m_tradingPlayer) {
+            if (unit->GetGUID() == CGTradeInfo::m_tradingPlayer) {
                 CGTradeInfo::AddCursorItem(item->IsBound());
             } else if (!CGTradeInfo::m_tradingPlayer) {
-                CGTradeInfo::InitiateTrade(unit->m_obj->m_guid, 1);
+                CGTradeInfo::InitiateTrade(unit->GetGUID(), 1);
             }
         }
     }
 
-    if (unit->m_obj->m_guid == CGPetInfo::GetPet(0) && Spell_C_HandleItemDrop(item, unit)) {
+    if (unit->GetGUID() == CGPetInfo::GetPet(0) && Spell_C_HandleItemDrop(item, unit)) {
         CGGameUI::ClearCursor(1, 1);
     }
 
@@ -12859,7 +12859,7 @@ static int32_t Script_GetItemGem(lua_State* L) {
         CGItem_C* item = player->m_bag.GetItemIdByName(lua_tolstring(L, 1, nullptr), container, slot, 0);
 
         if (item) {
-            enchantId = item->GetEnchantmentId(index + 2);
+            enchantId = item->GetEnchantmentID(index + 2);
         }
     }
 
@@ -13424,7 +13424,7 @@ static int32_t Script_FollowUnit(lua_State* L) {
         CGUnit_C* mover = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGUnit_C::s_activeMover, TYPE_UNIT, __FILE__, __LINE__));
 
         if (mover) {
-            WOWGUID target = unit->m_obj->m_guid;
+            WOWGUID target = unit->GetGUID();
             mover->SetTrackingTarget(target, TRACKTYPE_FOLLOW);
         }
 
@@ -13542,10 +13542,10 @@ static int32_t Script_NotifyInspect(lua_State* L) {
     if (CGGameUI::CanInspect(unit)) {
         CDataStore msg;
         msg.Put(static_cast<uint32_t>(CMSG_INSPECT));
-        msg.Put(unit->m_obj->m_guid.m_guid);
+        msg.Put(unit->GetGUID().m_guid);
         msg.Finalize();
         ClientServices::Send2(&msg);
-        WOWGUID guid = unit->m_obj->m_guid;
+        WOWGUID guid = unit->GetGUID();
         CGCharacterInfo::SetInspectTarget(guid);
     }
 
@@ -13898,7 +13898,7 @@ static int32_t Script_AssistUnit(lua_State* L) {
     CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(guid, TYPE_UNIT, __FILE__, __LINE__));
 
     if (unit) {
-        WOWGUID target = unit->m_unit->unitFieldTarget;
+        WOWGUID target = unit->GetTarget();
 
         if (target) {
             TargetIfValid(target);

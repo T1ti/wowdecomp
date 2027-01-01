@@ -85,7 +85,7 @@ void CGGuildRegistrar::BuyGuildCharter(const char* name) {
         return;
     }
 
-    if (player->m_player->playerGuildid) {
+    if (player->GetGuildID()) {
         CGGameUI::DisplayError(ERR_ALREADY_IN_GUILD);
         return;
     }

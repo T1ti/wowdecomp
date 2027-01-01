@@ -164,7 +164,7 @@ void CGGuildBankInfo::SwapItems(uint8_t tab, uint32_t slot, WOWGUID item, WOWGUI
         return;
     }
 
-    if ((object->GetItemStaticFlags(0) & ITEM_STATIC_FLAGS::ITEM_FLAG_CONJURED) || ((object->GetItemStaticFlags(0) & ITEM_STATIC_FLAGS::ITEM_FLAG_REAL_DURATION) && static_cast<int32_t>(stats->m_duration) > 0) || object->m_item->m_itemFieldDuration || object->IsZoneBound() || object->IsInstanceBound()) {
+    if ((object->GetItemStaticFlags(0) & ITEM_STATIC_FLAGS::ITEM_FLAG_CONJURED) || ((object->GetItemStaticFlags(0) & ITEM_STATIC_FLAGS::ITEM_FLAG_REAL_DURATION) && static_cast<int32_t>(stats->m_duration) > 0) || object->GetExpiration() || object->IsZoneBound() || object->IsInstanceBound()) {
         CGGameUI::DisplayError(ERR_GUILD_BANK_CONJURED_ITEM);
         return;
     }
@@ -174,7 +174,7 @@ void CGGuildBankInfo::SwapItems(uint8_t tab, uint32_t slot, WOWGUID item, WOWGUI
         return;
     }
 
-    if (container == player->m_obj->m_guid && containerSlot < NUM_INVENTORY_SLOTS) {
+    if (container == player->GetGUID() && containerSlot < NUM_INVENTORY_SLOTS) {
         CGGameUI::DisplayError(ERR_GUILD_BANK_EQUIPPED_ITEM);
         return;
     }
@@ -194,7 +194,7 @@ void CGGuildBankInfo::SwapItems(uint8_t tab, uint32_t slot, WOWGUID item, WOWGUI
     msg.Put(static_cast<uint8_t>(slot));
     msg.Put(static_cast<uint32_t>(bankItemId));
 
-    if (!(CGGuildInfo::GetGuildBankTabPermissionsByRankID(tab, player->m_player->playerGuildrank) & GUILDBANK_TAB_RIGHT_DEPOSIT)) {
+    if (!(CGGuildInfo::GetGuildBankTabPermissionsByRankID(tab, player->GetGuildRank()) & GUILDBANK_TAB_RIGHT_DEPOSIT)) {
         CGGameUI::DisplayError(ERR_GUILD_PERMISSIONS);
         return;
     }
@@ -210,15 +210,15 @@ void CGGuildBankInfo::SwapItems(uint8_t tab, uint32_t slot, WOWGUID item, WOWGUI
     if (object->GetStats() && object->GetStats()->m_stackable) {
         if (!bankItemId) {
             count = split;
-        } else if (bankItemId == object->m_obj->m_entryID) {
+        } else if (bankItemId == object->GetEntryID()) {
             count = split;
 
             if (split) {
                 if (split >= object->GetStats()->m_stackable - bankItem->m_count) {
                     count = object->GetStats()->m_stackable - bankItem->m_count;
                 }
-            } else if (object->m_item->m_itemFieldStackCount < object->GetStats()->m_stackable - bankItem->m_count) {
-                count = object->m_item->m_itemFieldStackCount;
+            } else if (object->GetStackCount() < object->GetStats()->m_stackable - bankItem->m_count) {
+                count = object->GetStackCount();
             } else {
                 count = object->GetStats()->m_stackable - bankItem->m_count;
             }
@@ -252,7 +252,7 @@ void CGGuildBankInfo::SwapBankItems(uint8_t tab, uint32_t slot, int32_t itemId, 
         return;
     }
 
-    if (!(CGGuildInfo::GetGuildBankTabPermissionsByRankID(tab, player->m_player->playerGuildrank) & GUILDBANK_TAB_RIGHT_DEPOSIT)) {
+    if (!(CGGuildInfo::GetGuildBankTabPermissionsByRankID(tab, player->GetGuildRank()) & GUILDBANK_TAB_RIGHT_DEPOSIT)) {
         CGGameUI::DisplayError(ERR_GUILD_PERMISSIONS);
         return;
     }
@@ -304,7 +304,7 @@ void CGGuildBankInfo::SwapBankItems(uint8_t tab, uint32_t slot, int32_t itemId, 
 
     uint32_t otherTab = virtualSlot / MAX_GUILDBANK_SLOTS_PER_TAB;
 
-    if (otherTab != sourceTab && ((bankItemId && !CGGuildInfo::GetNumGuildBankTabItemWithdrawalsByRankID(tab, player->m_player->playerGuildrank)) || !CGGuildInfo::GetNumGuildBankTabItemWithdrawalsByRankID(otherTab, player->m_player->playerGuildrank))) {
+    if (otherTab != sourceTab && ((bankItemId && !CGGuildInfo::GetNumGuildBankTabItemWithdrawalsByRankID(tab, player->GetGuildRank())) || !CGGuildInfo::GetNumGuildBankTabItemWithdrawalsByRankID(otherTab, player->GetGuildRank()))) {
         CGGameUI::DisplayError(ERR_GUILD_PERMISSIONS);
         return;
     }
@@ -752,7 +752,7 @@ int32_t Packet_SMSG_GUILD_BANK_LIST(void* param, NETMESSAGE msgId, uint32_t time
         return 0;
     }
 
-    WOWGUID playerGuid = player->m_obj->m_guid;
+    WOWGUID playerGuid = player->GetGUID();
 
     for (uint32_t i = 0; i < numSlots; i++) {
         uint8_t slotIndex;
@@ -910,8 +910,8 @@ static int32_t Script_GetGuildBankTabCost(lua_State* L) {
 static int32_t Script_CanWithdrawGuildBankMoney(lua_State* L) {
     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-    if (player && player->m_player->playerGuildid) {
-        const GuildRankInfo& rank = CGGuildInfo::m_rankInfo[player->m_player->playerGuildrank];
+    if (player && player->GetGuildID()) {
+        const GuildRankInfo& rank = CGGuildInfo::m_rankInfo[player->GetGuildRank()];
 
         if (rank.m_bankMoneyPerDay && (rank.m_rights & GUILD_RIGHT_WITHDRAW_BANK_MONEY)) {
             lua_pushnumber(L, 1.0);
@@ -1278,7 +1278,7 @@ static int32_t Script_AutoStoreGuildBankItem(lua_State* L) {
         Spell_C_StopTargeting();
     }
 
-    if (!CGGuildInfo::GetNumGuildBankTabItemWithdrawalsByRankID(tab, player->m_player->playerGuildrank)) {
+    if (!CGGuildInfo::GetNumGuildBankTabItemWithdrawalsByRankID(tab, player->GetGuildRank())) {
         CGGameUI::DisplayError(ERR_GUILD_PERMISSIONS);
         return 0;
     }
@@ -1312,7 +1312,7 @@ static int32_t Script_SplitGuildBankItem(lua_State* L) {
 
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if (!player || (!CGGameUI::m_hasControl && !(player->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_ON_TAXI))) {
+    if (!player || (!CGGameUI::m_hasControl && !player->IsOnTaxi())) {
         return 0;
     }
 
@@ -1410,7 +1410,7 @@ static int32_t Script_GetGuildBankTabInfo(lua_State* L) {
     char texture[260];
     SStrPrintf(texture, sizeof(texture), "%s%s%s", path, *path ? "\\" : "", icon);
     lua_pushstring(L, texture);
-    uint32_t rank = player->m_player->playerGuildrank;
+    uint32_t rank = player->GetGuildRank();
     uint8_t rights = CGGuildInfo::GetGuildBankTabPermissionsByRankID(tab, rank);
 
     if (rights & GUILDBANK_TAB_RIGHT_VIEW) {
@@ -1475,7 +1475,7 @@ static int32_t Script_GetGuildTabardFileNames(lua_State* L) {
     int32_t borderStyle;
     int32_t borderColor;
     int32_t background;
-    GuildGetGuildTabard(player->m_obj->m_guid, player->m_player->playerGuildid, nullptr, nullptr, emblemStyle, emblemColor, borderStyle, borderColor, background);
+    GuildGetGuildTabard(player->GetGUID(), player->GetGuildID(), nullptr, nullptr, emblemStyle, emblemColor, borderStyle, borderColor, background);
 
     if (emblemStyle == -1 || borderStyle == -1 || background == -1) {
         lua_pushnil(L);

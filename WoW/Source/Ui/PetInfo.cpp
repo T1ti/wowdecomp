@@ -193,7 +193,7 @@ WOWGUID CGPetInfo::GetTarget() {
     CGUnit_C* pet = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGPetInfo::GetPet(0), TYPE_UNIT, __FILE__, __LINE__));
 
     if (pet) {
-        return pet->m_unit->unitFieldTarget;
+        return pet->GetTarget();
     }
 
     return WOWGUID();
@@ -247,13 +247,13 @@ int32_t CGPetInfo::PetActionSlotUsable(const PetAction* action) {
 
         if (!(spell.m_attributesExE & SPELL_ATTR5::SPELL_ATTR5_ALLOW_WHILE_STUNNED) && pet->IsStunned()) {
             stunned++;
-        } else if (!(spell.m_attributesExE & SPELL_ATTR5::SPELL_ATTR5_ALLOW_WHILE_FLEEING) && (pet->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_FLEEING)) {
+        } else if (!(spell.m_attributesExE & SPELL_ATTR5::SPELL_ATTR5_ALLOW_WHILE_FLEEING) && pet->IsFleeing()) {
             pacified++;
-        } else if (!(spell.m_attributesExE & SPELL_ATTR5::SPELL_ATTR5_ALLOW_WHILE_CONFUSED) && (pet->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_CONFUSED)) {
+        } else if (!(spell.m_attributesExE & SPELL_ATTR5::SPELL_ATTR5_ALLOW_WHILE_CONFUSED) && pet->IsConfused()) {
             silenced++;
         }
 
-        WOWGUID target = pet->m_unit->unitFieldTarget;
+        WOWGUID target = pet->GetTarget();
 
         if (!Spell_C_IsUsableAction(pet, &spell, target, nullptr, true)) {
             unusable++;
@@ -307,7 +307,7 @@ BOOL CGPetInfo::IsPetBarUsed() {
     }
 
     CGUnit_C* pet = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(s_pets.m_data[0], TYPE_UNIT, __FILE__, __LINE__));
-    return !pet || (pet->IsPetBarUsed() && pet->m_unit->unitFieldHealth > 0 && (!CGPetInfo::m_petBarState || CGPetInfo::m_possessSpell || pet->CanGainXP()));
+    return !pet || (pet->IsPetBarUsed() && pet->GetHealth() > 0 && (!CGPetInfo::m_petBarState || CGPetInfo::m_possessSpell || pet->CanGainXP()));
 }
 
 // VERIFY: b0b8cd1a manual
@@ -652,7 +652,7 @@ bool CGPetInfo::PetActionsUsable(bool ignoreControl) {
                 return true;
             }
 
-            if (player->GetTransportGUID() == pet->m_obj->m_guid.m_guid) {
+            if (player->GetTransportGUID() == pet->GetGUID().m_guid) {
                 return true;
             }
         }
@@ -722,9 +722,9 @@ void CGPetInfo::SendPetAction(const PetAction& action, const WOWGUID& target, BO
 
                     if (!(spell.m_attributesExE & SPELL_ATTR5::SPELL_ATTR5_ALLOW_WHILE_STUNNED) && unit->IsStunned()) {
                         pacified++;
-                    } else if (!(spell.m_attributesExE & SPELL_ATTR5::SPELL_ATTR5_ALLOW_WHILE_FLEEING) && (unit->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_FLEEING)) {
+                    } else if (!(spell.m_attributesExE & SPELL_ATTR5::SPELL_ATTR5_ALLOW_WHILE_FLEEING) && unit->IsFleeing()) {
                         silenced++;
-                    } else if (!(spell.m_attributesExE & SPELL_ATTR5::SPELL_ATTR5_ALLOW_WHILE_CONFUSED) && (unit->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_CONFUSED)) {
+                    } else if (!(spell.m_attributesExE & SPELL_ATTR5::SPELL_ATTR5_ALLOW_WHILE_CONFUSED) && unit->IsConfused()) {
                         disarmed++;
                     }
                 }
@@ -1191,7 +1191,7 @@ void CGPetInfo::SetPet(WOWGUID pet, uint32_t expiration, int32_t family) {
 
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
-    if (player && changed && player->m_unit->unitFieldHealth <= 0) {
+    if (player && changed && player->GetHealth() <= 0) {
         if (s_pets.m_count && s_pets.m_data[0]) {
             FrameScript_SignalEvent(SCRIPT_EVENT_RAISED_AS_GHOUL, nullptr);
         } else {
@@ -1487,7 +1487,7 @@ static int32_t Script_GetPetIcon(lua_State* L) {
 static int32_t Script_HasPetUI(lua_State* L) {
     CGUnit_C* pet = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(CGPetInfo::GetPet(0), TYPE_UNIT, __FILE__, __LINE__));
 
-    if (pet && !pet->IsA(TYPE_PLAYER) && pet->m_unit->unitFieldPetnumber) {
+    if (pet && !pet->IsA(TYPE_PLAYER) && pet->GetPetNumber()) {
         lua_pushnumber(L, 1.0);
 
         if (pet->CanGainXP()) {

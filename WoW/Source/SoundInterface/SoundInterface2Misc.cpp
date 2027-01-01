@@ -31,7 +31,7 @@ SI2_RESULT SndInterfacePlayItemSound(ITEMSOUNDTYPE soundType, const CGItem_C* it
         return SI2::PlaySoundKit("(DONOTRENAME)WrappedItemPickup", nullptr, nullptr, nullptr);
     }
 
-    const ItemGroupSoundsRec* sounds = itemPtr->GetItemGroupSounds();
+    const ItemGroupSoundsRec* sounds = itemPtr->GetGroupSoundRec();
 
     if (sounds) {
         return SI2::PlaySoundKit(sounds->m_sound[soundType], nullptr, nullptr, nullptr, 0, nullptr, 1, 0);
@@ -70,7 +70,7 @@ void SI2::UpdateTaxiSounds(float elapsed) {
 
     CGUnit_C* player = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPE_PLAYER, __FILE__, __LINE__));
 
-    if (!player || !(player->GetUnitFlags() & UNIT_FLAGS::UNIT_FLAG_ON_TAXI)) {
+    if (!player || !player->IsOnTaxi()) {
         return;
     }
 
@@ -102,7 +102,7 @@ void SI2::UpdateTaxiSounds(float elapsed) {
         int32_t soundKitId = CreatureSoundDataGetFidgetSound(player->GetSoundData(), 4);
         C3Vector position = player->GetPosition();
         SI2::PlaySoundKit(soundKitId, &position, &s_taxiSound, nullptr, 0, nullptr, 1, 0);
-        SI2::AttachToObject(&s_taxiSound, player->m_obj->m_guid);
+        SI2::AttachToObject(&s_taxiSound, player->GetGUID());
         s_taxiFidgetDelay = 0.0f;
         s_taxiFidgetElapsed = 0.0f;
     }

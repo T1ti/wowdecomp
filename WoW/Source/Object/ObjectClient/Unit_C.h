@@ -515,11 +515,6 @@ class CGUnit_C : public CGObject_C, public CGUnit {
     CM2Model* GetCharacterModel() const {
         return this->m_worldModel;
     }
-
-    // INLINED
-    const WOWGUID& GetGUID() const {
-        return this->m_obj->m_guid;
-    }
     float GetBaseAlpha() const override;
     BOOL IsQuestGiver() const override;
     void UpdateInteractIcon() override;

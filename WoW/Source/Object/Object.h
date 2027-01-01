@@ -31,6 +31,8 @@ class CGObject {
 
     virtual ~CGObject();
 
+    const WOWGUID& GetGUID() const;
+    int32_t GetEntryID() const;
     OBJECT_TYPE_ID GetTypeID() const;
     BOOL IsA(uint32_t type) const;
     BOOL IsA(OBJECT_TYPE_ID identity) const;
@@ -54,6 +56,16 @@ class CGObjectData {
 // INLINED
 inline uint32_t CGObject::GetDataSize() {
     return sizeof(CGObjectData);
+}
+
+// INLINED
+inline const WOWGUID& CGObject::GetGUID() const {
+    return this->m_obj->m_guid;
+}
+
+// INLINED
+inline int32_t CGObject::GetEntryID() const {
+    return this->m_obj->m_entryID;
 }
 
 // INLINED: 3.0.2's ObjectMgrClient.cpp prints "object->GetTypeID()" when "object->IsA(type)" fails.

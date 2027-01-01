@@ -560,7 +560,7 @@ void CGClassTrainer::RefreshList() {
             service->state = static_cast<uint8_t>(TRAINER_SERVICE_USED);
         } else if (!abilitiesKnown) {
             service->state = static_cast<uint8_t>(TRAINER_SERVICE_UNAVAILABLE);
-        } else if (service->levelReq > 1 && static_cast<int32_t>(player->m_unit->unitFieldLevel) < service->levelReq) {
+        } else if (service->levelReq > 1 && static_cast<int32_t>(player->GetLevel()) < service->levelReq) {
             service->state = static_cast<uint8_t>(TRAINER_SERVICE_UNAVAILABLE);
         }
     }
@@ -1129,7 +1129,7 @@ static int32_t Script_GetTrainerServiceSkillLine(lua_State* L) {
                     skill = g_skillLineDB.GetRecord(spell.m_effectMiscValue[i]);
                 } else {
                     int32_t spellId = effect != SPELL_EFFECT_LEARN_SPELL || spell.m_implicitTargetA[i] == SPELL_IMPLICIT_TARGET::TARGET_UNIT_PET ? spell.m_ID : spell.m_effectTriggerSpell[i];
-                    SkillLineAbilityRec* ability = SpellTableLookupAbility(player->m_unit->raceID, player->m_unit->classId, spellId);
+                    SkillLineAbilityRec* ability = SpellTableLookupAbility(player->GetRace(), player->GetClass(), spellId);
 
                     if (!ability) {
                         continue;
@@ -1218,7 +1218,7 @@ static int32_t Script_OpenTrainer(lua_State* L) {
     CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
 
     if (player) {
-        WOWGUID guid = player->m_obj->m_guid;
+        WOWGUID guid = player->GetGUID();
         CGPlayer_C::TalkToTrainer(guid);
     }
 

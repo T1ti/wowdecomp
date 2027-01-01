@@ -600,7 +600,7 @@ static int32_t Script_GetBuybackItemInfo(lua_State* L) {
     }
 
     if (item) {
-        stats = g_itemDBCache.GetRecord(item->m_obj->m_entryID, none, BuybackItemStatsCallback, nullptr, false);
+        stats = g_itemDBCache.GetRecord(item->GetEntryID(), none, BuybackItemStatsCallback, nullptr, false);
     }
 
     if (stats) {
@@ -611,7 +611,7 @@ static int32_t Script_GetBuybackItemInfo(lua_State* L) {
         item->GetInventoryArtPath(buffer, sizeof(buffer));
         lua_pushstring(L, buffer);
         lua_pushnumber(L, player->GetBuybackPrice(slot - BUYBACK_FIRST));
-        lua_pushnumber(L, item->m_item->m_itemFieldStackCount);
+        lua_pushnumber(L, item->GetStackCount());
         lua_pushnumber(L, 0.0);
 
         int32_t error;
@@ -669,7 +669,7 @@ static int32_t Script_PickupMerchantItem(lua_State* L) {
     if (cursorItem) {
         CGItem_C* item = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(cursorItem, TYPE_ITEM, __FILE__, __LINE__));
 
-        if (!item || !CGGameUI::m_stackSplit || item->m_item->m_itemFieldStackCount == CGGameUI::m_stackSplit) {
+        if (!item || !CGGameUI::m_stackSplit || item->GetStackCount() == CGGameUI::m_stackSplit) {
             CGPlayer_C::SellItem(CGMerchantInfo::m_merchant, cursorItem, CGGameUI::m_stackSplit);
             CGGameUI::ClearCursor(0, 1);
         }

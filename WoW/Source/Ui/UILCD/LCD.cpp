@@ -308,7 +308,7 @@ void CGLCD::Login() {
     s_subscreen = LCD_SUBSCREEN_MELEE;
     CGLCD::m_inWorld = 1;
 
-    ChrClassesRec* classRec = g_chrClassesDB.GetRecord(player->m_unit->classId);
+    ChrClassesRec* classRec = g_chrClassesDB.GetRecord(player->GetClass());
 
     if (classRec) {
         s_classHasRelicSlot = (classRec->m_flags >> ChrClassesRec::HAS_RELIC_SLOT_BIT_INDEX) & 1;
@@ -316,7 +316,7 @@ void CGLCD::Login() {
 
     int32_t soulShard;
 
-    switch (player->m_unit->classId) {
+    switch (player->GetClass()) {
         case CLASS_WARRIOR:
         case CLASS_HUNTER:
         case CLASS_ROGUE: {
@@ -475,7 +475,7 @@ static const char* GetAmmoToken() {
         return "";
     }
 
-    switch (CGLCD::m_player->m_unit->classId) {
+    switch (CGLCD::m_player->GetClass()) {
         case CLASS_WARRIOR:
         case CLASS_HUNTER:
         case CLASS_ROGUE:
@@ -671,7 +671,7 @@ static int32_t GetAmmoCount() {
     CGPlayer_C* player = CGLCD::m_player;
     int32_t ammoId = player->IsActivePlayer() ? player->m_player->m_playerAmmoId : 0;
 
-    if (CGLCD::m_player->m_unit->classId == CLASS_WARLOCK) {
+    if (CGLCD::m_player->GetClass() == CLASS_WARLOCK) {
         return CGLCD::m_player->m_bag.GetItemTypeCount(ITEM_ID_SOUL_SHARD, BAG_SEARCH_NONE);
     }
 
@@ -1042,7 +1042,7 @@ void CGLCD::DisplaySpellStats() {
     CGLCD::SetStat("SPELL_HASTE", static_cast<int32_t>(CGLCD::m_player->m_player->m_playerFieldCombatRating1[COMBAT_RATING::CR_HASTE_SPELL]));
     int32_t manaRegen = 0;
 
-    if (!CGLCD::m_player->m_unit->displayPower) {
+    if (!CGLCD::m_player->GetDisplayPower()) {
         float regen = CGLCD::m_player->GetPowerRegen(POWER_TYPE_MANA, false);
         manaRegen = static_cast<int32_t>(floor((regen + 0.001f) * 5.0f));
     }
@@ -1119,7 +1119,7 @@ void CGLCD::UpdateBattlefieldStats() {
             continue;
         }
 
-        if (score->m_guid == player->m_obj->m_guid) {
+        if (score->m_guid == player->GetGUID()) {
             CGLCD::SetStat("BF_KILLBLOWS", static_cast<int32_t>(score->m_killingBlows));
             CGLCD::SetStat("BF_DEATHS", static_cast<int32_t>(score->m_deaths));
             CGLCD::SetStat("BF_HONOR_KILLS", static_cast<int32_t>(score->m_honorableKills));
@@ -1229,11 +1229,11 @@ int32_t CGLCD::Update(const void* data, void* param) {
         CGLCD::CheckInput();
 
         if (s_currentScreen == LCD_SCREEN_PLAYER_INFO) {
-            CGLCD::SetStat("STRENGTH", CGLCD::m_player->m_unit->unitFieldStat[STAT_STRENGTH]);
-            CGLCD::SetStat("AGILITY", CGLCD::m_player->m_unit->unitFieldStat[STAT_AGILITY]);
-            CGLCD::SetStat("STAMINA", CGLCD::m_player->m_unit->unitFieldStat[STAT_STAMINA]);
-            CGLCD::SetStat("INTELLECT", CGLCD::m_player->m_unit->unitFieldStat[STAT_INTELLECT]);
-            CGLCD::SetStat("SPIRIT", CGLCD::m_player->m_unit->unitFieldStat[STAT_SPIRIT]);
+            CGLCD::SetStat("STRENGTH", CGLCD::m_player->GetCurrentStat(STAT_STRENGTH));
+            CGLCD::SetStat("AGILITY", CGLCD::m_player->GetCurrentStat(STAT_AGILITY));
+            CGLCD::SetStat("STAMINA", CGLCD::m_player->GetCurrentStat(STAT_STAMINA));
+            CGLCD::SetStat("INTELLECT", CGLCD::m_player->GetCurrentStat(STAT_INTELLECT));
+            CGLCD::SetStat("SPIRIT", CGLCD::m_player->GetCurrentStat(STAT_SPIRIT));
 
             if (CGLCD::m_lcd->IsDeviceAvailable(CEzLcd::LCD_TYPE_COLOR)) {
                 int32_t base;

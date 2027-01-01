@@ -22,6 +22,11 @@ class CGGameObject {
         return GetDataSize() / sizeof(uint32_t);
     }
 
+    uint32_t GetDisplayID() const;
+    int32_t GetState() const;
+    uint32_t GetGameObjectFlags() const;
+    int32_t GetFactionTemplate() const;
+
     /* 0000 */ CGGameObjectData* m_gameObject;
     /* 0004 */ void* m_gameObjectMirror;
 };
@@ -108,6 +113,26 @@ class CGGameObjectData {
     /* 002E */ int8_t m_artKit;
     /* 002F */ uint8_t m_animProgress;
 };
+
+// INLINED
+inline uint32_t CGGameObject::GetDisplayID() const {
+    return this->m_gameObject->m_displayID;
+}
+
+// INLINED
+inline int32_t CGGameObject::GetState() const {
+    return this->m_gameObject->m_state;
+}
+
+// INLINED
+inline uint32_t CGGameObject::GetGameObjectFlags() const {
+    return this->m_gameObject->m_flags;
+}
+
+// INLINED
+inline int32_t CGGameObject::GetFactionTemplate() const {
+    return this->m_gameObject->m_faction;
+}
 
 // INLINED
 inline uint32_t CGGameObject::GetDataSize() {

@@ -409,7 +409,6 @@ class CGGameObject_C : public CGObject_C, public CGGameObject {
         return this->m_baseObj;
     }
 
-    uint32_t GetDisplayID() const;
     int32_t CheckRange() const;
     void CloseInteraction();
     void UseObject();

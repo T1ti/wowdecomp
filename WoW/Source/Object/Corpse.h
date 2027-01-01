@@ -37,6 +37,8 @@ class CGCorpse {
         return GetDataSize() / sizeof(uint32_t);
     }
 
+    const WOWGUID& GetOwner() const;
+
     /* 0000 */ CGCorpseData* m_corpse;
     /* 0004 */ void* m_corpseMirror;
 };
@@ -78,6 +80,11 @@ class CGCorpseData {
     /* 0070 */ uint32_t m_corpseFieldDynamicFlags;
     /* 0074 */ uint32_t m_corpseFieldPad;
 };
+
+// INLINED
+inline const WOWGUID& CGCorpse::GetOwner() const {
+    return this->m_corpse->m_corpseFieldOwner;
+}
 
 // INLINED
 inline uint32_t CGCorpse::GetDataSize() {
