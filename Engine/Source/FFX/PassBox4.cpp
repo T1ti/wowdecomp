@@ -6,7 +6,7 @@
 
 // VERIFY: 41d87533 auto
 // OFFSET: 0x008C1F70
-PassBox4::PassBox4(FFX::Tex** inputs, uint32_t count, FFX::Tex* output, EGxBlend blend, bool unk) : FFX::Pass(inputs, count, output, blend, unk) {
+PassBox4::PassBox4(FFX::Tex** inputs, uint32_t count, FFX::Tex* output, EGxBlend blend, bool flip) : FFX::Pass(inputs, count, output, blend, flip) {
     this->m_shaderIndex = FFX::SHADER_TEXCOORD::NORMALIZED_COORDS;
 
     if (FFX::s_useRECT) {

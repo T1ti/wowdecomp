@@ -162,6 +162,32 @@ class CSimpleFrame : public CScriptRegion {
     /* 028C */ TSLink<CSimpleFrame> m_destroyedLink;
     /* 0294 */ TSLink<CSimpleFrame> m_strataLink;
 
+    // INLINED: as 0.9.1 names it: the nearest of the frame and its parents that is top level.
+    CSimpleFrame* GetToplevelFrame() {
+        CSimpleFrame* frame = this;
+
+        while (!(frame->m_frameFlags & FrameFlags::FRAME_TOPLEVEL)) {
+            frame = frame->m_parent;
+
+            if (!frame) {
+                return nullptr;
+            }
+        }
+
+        return frame;
+    }
+
+    // INLINED: as 0.9.1 names it: the given frame is one of this frame's parents.
+    int32_t IsAncestor(const CSimpleFrame* ancestor) const {
+        for (CSimpleFrame* frame = this->m_parent; frame; frame = frame->m_parent) {
+            if (frame == ancestor) {
+                return 1;
+            }
+        }
+
+        return 0;
+    }
+
     // INLINED
     bool IsLoading() const { // (inferred)
         return this->m_loading != 0;

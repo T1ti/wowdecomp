@@ -561,17 +561,8 @@ void CSimpleModel::OnLayerUpdate(float elapsedSec) {
 
         CM2Model* model = this->m_model;
 
-        if (model->m_attachParent) {
-            model->m_runtimeFlags |= M2_FLAGS::M2_ATTACHED_DRAW_ENABLED;
-        } else {
-            model->m_runtimeFlags |= M2_FLAGS::M2_DRAW_ENABLED;
-        }
-
-        if (model->m_attachParent) {
-            model->m_runtimeFlags |= M2_FLAGS::M2_ATTACHED_PARTICLES_ENABLED;
-        } else {
-            model->m_runtimeFlags |= M2_FLAGS::M2_PARTICLES_ENABLED;
-        }
+        model->SetDrawEnabled(1);
+        model->SetParticlesEnabled(1);
     }
 
     if (!this->m_scene) {

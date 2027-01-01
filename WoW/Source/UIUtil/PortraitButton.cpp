@@ -777,17 +777,8 @@ void RenderPortraitTexture(CSimpleTexture* texture, CGUnit_C* unit) {
     model->IsDrawable(1, 1);
     model->SetAnimating(1);
 
-    if (model->m_attachParent) {
-        model->m_runtimeFlags |= M2_FLAGS::M2_ATTACHED_DRAW_ENABLED;
-    } else {
-        model->m_runtimeFlags |= M2_FLAGS::M2_DRAW_ENABLED;
-    }
-
-    if (model->m_attachParent) {
-        model->m_runtimeFlags |= M2_FLAGS::M2_ATTACHED_PARTICLES_ENABLED;
-    } else {
-        model->m_runtimeFlags |= M2_FLAGS::M2_PARTICLES_ENABLED;
-    }
+    model->SetDrawEnabled(1);
+    model->SetParticlesEnabled(1);
 
     model->m_lightingCallback = PortraitLightingCallback;
     model->m_lightingArg = nullptr;

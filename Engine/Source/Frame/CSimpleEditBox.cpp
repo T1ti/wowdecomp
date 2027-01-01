@@ -2288,31 +2288,13 @@ void CSimpleEditBox::SetMultiLine(BOOL enabled) {
     if (this->IsMultiLine()) {
         fontString->SetJustifyV(0x8);
 
-        fontString->m_settableStyleFlags &= ~TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_IGNORE_NEWLINE_CODES;
-        uint32_t styleFlags = fontString->m_styleFlags & ~TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_IGNORE_NEWLINE_CODES;
-
-        if (styleFlags != fontString->m_styleFlags) {
-            fontString->m_styleFlags = styleFlags;
-
-            if (fontString->m_string) {
-                fontString->UpdateString();
-            }
-        }
+        fontString->SetIgnoreNewlines(0);
 
         this->m_string->SetNonWordWrap(0);
     } else {
         fontString->SetJustifyV(0x10);
 
-        fontString->m_settableStyleFlags &= ~TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_IGNORE_NEWLINE_CODES;
-        uint32_t styleFlags = fontString->m_styleFlags | TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_IGNORE_NEWLINE_CODES;
-
-        if (styleFlags != fontString->m_styleFlags) {
-            fontString->m_styleFlags = styleFlags;
-
-            if (fontString->m_string) {
-                fontString->UpdateString();
-            }
-        }
+        fontString->SetIgnoreNewlines(1);
 
         this->m_string->SetNonWordWrap(1);
     }

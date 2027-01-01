@@ -334,12 +334,7 @@ int32_t CSimpleFont_SetJustifyH(const char* name, CSimpleFont* font, lua_State* 
         return 0;
     }
 
-    uint32_t styleFlags = (font->m_styleFlags & ~TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_H_MASK) | (justify & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_H_MASK);
-
-    if (styleFlags != font->m_styleFlags || !(font->m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_STYLE_PRESENT)) {
-        font->m_flags |= FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_STYLE_PRESENT | FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_STYLE_UPDATE;
-        font->m_styleFlags = styleFlags;
-    }
+    font->SetJustifyH(justify);
 
     font->m_fontableFlags &= ~FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_STYLE_UPDATE;
     font->UpdateObjects();
@@ -357,12 +352,7 @@ int32_t CSimpleFont_SetJustifyV(const char* name, CSimpleFont* font, lua_State* 
         return 0;
     }
 
-    uint32_t styleFlags = (font->m_styleFlags & ~TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_V_MASK) | (justify & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_V_MASK);
-
-    if (styleFlags != font->m_styleFlags || !(font->m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_STYLE_PRESENT)) {
-        font->m_flags |= FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_STYLE_PRESENT | FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_STYLE_UPDATE;
-        font->m_styleFlags = styleFlags;
-    }
+    font->SetJustifyV(justify);
 
     font->m_fontableFlags &= ~FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_STYLE_UPDATE;
     font->UpdateObjects();
@@ -374,12 +364,7 @@ int32_t CSimpleFont_SetJustifyV(const char* name, CSimpleFont* font, lua_State* 
 // OFFSET: 0x004A4A50
 int32_t CSimpleFont_SetIndentedWordWrap(const char* name, CSimpleFont* font, lua_State* L) {
     int32_t indented = StringToBOOL(L, 2, 1);
-    uint32_t styleFlags = indented ? font->m_styleFlags | TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_INDENTED : font->m_styleFlags & ~TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_INDENTED;
-
-    if (styleFlags != font->m_styleFlags || !(font->m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_STYLE_PRESENT)) {
-        font->m_flags |= FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_STYLE_PRESENT | FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_STYLE_UPDATE;
-        font->m_styleFlags = styleFlags;
-    }
+    font->SetIndented(indented);
 
     font->m_fontableFlags &= ~FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_STYLE_UPDATE;
     font->UpdateObjects();

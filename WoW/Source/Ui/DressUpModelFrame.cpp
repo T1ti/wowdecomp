@@ -118,13 +118,8 @@ void CGDressUpModelFrame::UpdateModel() {
     uint32_t ready = this->m_component->RenderPrep(0) & 1;
     CM2Model* model = this->m_component->m_data.model2;
 
-    if (model->m_attachParent) {
-        model->m_runtimeFlags = (model->m_runtimeFlags & ~M2_FLAGS::M2_ATTACHED_DRAW_ENABLED) | (ready << M2_BITS::M2_BIT_ATTACHED_DRAW_ENABLED);
-        model->m_runtimeFlags = (model->m_runtimeFlags & ~M2_FLAGS::M2_ATTACHED_PARTICLES_ENABLED) | (ready << M2_BITS::M2_BIT_ATTACHED_PARTICLES_ENABLED);
-    } else {
-        model->m_runtimeFlags = (model->m_runtimeFlags & ~M2_FLAGS::M2_DRAW_ENABLED) | (ready << M2_BITS::M2_BIT_DRAW_ENABLED);
-        model->m_runtimeFlags = (model->m_runtimeFlags & ~M2_FLAGS::M2_PARTICLES_ENABLED) | (ready << M2_BITS::M2_BIT_PARTICLES_ENABLED);
-    }
+    model->SetDrawEnabled(ready);
+    model->SetParticlesEnabled(ready);
 }
 
 // STATIC: 0x00C0E4F8

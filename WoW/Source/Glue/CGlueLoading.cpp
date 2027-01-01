@@ -68,17 +68,8 @@ int32_t CGlueLoading::Idle(CCharacterComponent* component) {
             if (component) {
                 CM2Model* model = component->m_data.model2;
 
-                if (model->m_attachParent) {
-                    model->m_runtimeFlags = (model->m_runtimeFlags & ~M2_FLAGS::M2_ATTACHED_DRAW_ENABLED) | (done << M2_BITS::M2_BIT_ATTACHED_DRAW_ENABLED);
-                } else {
-                    model->m_runtimeFlags = (model->m_runtimeFlags & ~M2_FLAGS::M2_DRAW_ENABLED) | (done << M2_BITS::M2_BIT_DRAW_ENABLED);
-                }
-
-                if (model->m_attachParent) {
-                    model->m_runtimeFlags = (model->m_runtimeFlags & ~M2_FLAGS::M2_ATTACHED_PARTICLES_ENABLED) | (done << M2_BITS::M2_BIT_ATTACHED_PARTICLES_ENABLED);
-                } else {
-                    model->m_runtimeFlags = (model->m_runtimeFlags & ~M2_FLAGS::M2_PARTICLES_ENABLED) | (done << M2_BITS::M2_BIT_PARTICLES_ENABLED);
-                }
+                model->SetDrawEnabled(done);
+                model->SetParticlesEnabled(done);
             }
 
             LoadingScreenMiniUpdate((CGlueLoading::m_loadProgress - CGlueLoading::m_startProgress) / (1.0f - CGlueLoading::m_startProgress));
@@ -125,17 +116,8 @@ void CGlueLoading::StartLoad(CCharacterComponent* component, BOOL keepProgress) 
             if (component) {
                 CM2Model* model = component->m_data.model2;
 
-                if (model->m_attachParent) {
-                    model->m_runtimeFlags &= ~M2_FLAGS::M2_ATTACHED_DRAW_ENABLED;
-                } else {
-                    model->m_runtimeFlags &= ~M2_FLAGS::M2_DRAW_ENABLED;
-                }
-
-                if (model->m_attachParent) {
-                    model->m_runtimeFlags &= ~M2_FLAGS::M2_ATTACHED_PARTICLES_ENABLED;
-                } else {
-                    model->m_runtimeFlags &= ~M2_FLAGS::M2_PARTICLES_ENABLED;
-                }
+                model->SetDrawEnabled(0);
+                model->SetParticlesEnabled(0);
             }
 
             CGlueLoading::m_startProgress = keepProgress ? progress : 0.0f;

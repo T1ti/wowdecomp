@@ -123,6 +123,20 @@ class CSimpleFontString : public CSimpleRegion, public CSimpleFontable {
     void RemoveShadow();
     bool SetAlphaGradient(int32_t startChar, int32_t length);
     int32_t SetFont(const char* fontName, float fontHeight, uint32_t fontFlags, bool force);
+    // INLINED (name inferred): the same shape as SetNonWordWrap, for TEXTBLOCK_IGNORE_NEWLINE_CODES.
+    void SetIgnoreNewlines(int32_t ignore) {
+        this->m_settableStyleFlags &= ~TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_IGNORE_NEWLINE_CODES;
+        uint32_t styleFlags = ignore ? this->m_styleFlags | TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_IGNORE_NEWLINE_CODES : this->m_styleFlags & ~TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_IGNORE_NEWLINE_CODES;
+
+        if (styleFlags != this->m_styleFlags) {
+            this->m_styleFlags = styleFlags;
+
+            if (this->m_string) {
+                this->UpdateString();
+            }
+        }
+    }
+
     void SetIndented(int32_t indented);
     void SetJustificationOffset(float x, float y);
     void SetJustifyH(uint8_t justify);

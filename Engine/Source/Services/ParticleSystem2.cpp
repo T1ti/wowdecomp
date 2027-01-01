@@ -876,17 +876,8 @@ int32_t CParticleEmitter2::RenderParticle(CParticle2_Model& particle, const C44M
     if (this->m_twinkleOnOff < 1.0f && this->m_twinkleOnOff < CParticleEmitter2::s_rndTable[twinkle]) {
         CM2Model* model = particle.m_model;
 
-        if (model->m_attachParent) {
-            model->m_runtimeFlags &= ~M2_FLAGS::M2_ATTACHED_DRAW_ENABLED;
-        } else {
-            model->m_runtimeFlags &= ~M2_FLAGS::M2_DRAW_ENABLED;
-        }
-
-        if (model->m_attachParent) {
-            model->m_runtimeFlags &= ~M2_FLAGS::M2_ATTACHED_PARTICLES_ENABLED;
-        } else {
-            model->m_runtimeFlags &= ~M2_FLAGS::M2_PARTICLES_ENABLED;
-        }
+        model->SetDrawEnabled(0);
+        model->SetParticlesEnabled(0);
 
         return 0;
     }
@@ -933,17 +924,8 @@ int32_t CParticleEmitter2::RenderParticle(CParticle2_Model& particle, const C44M
 
     model = particle.m_model;
 
-    if (model->m_attachParent) {
-        model->m_runtimeFlags |= M2_FLAGS::M2_ATTACHED_DRAW_ENABLED;
-    } else {
-        model->m_runtimeFlags |= M2_FLAGS::M2_DRAW_ENABLED;
-    }
-
-    if (model->m_attachParent) {
-        model->m_runtimeFlags |= M2_FLAGS::M2_ATTACHED_PARTICLES_ENABLED;
-    } else {
-        model->m_runtimeFlags |= M2_FLAGS::M2_PARTICLES_ENABLED;
-    }
+    model->SetDrawEnabled(1);
+    model->SetParticlesEnabled(1);
 
     if (particle.m_model->IsLoaded(0, 0)) {
         CAaSphere sphere = particle.m_model->GetBoundingSphere();
@@ -1090,10 +1072,7 @@ void CParticleEmitter2::RecursiveEmitterModelLoaded(CM2Model* model, void* arg) 
         model->EnsureInitialized();
 
         CParticleEmitter2* child = model->m_particleEmitters[i];
-        uint32_t childIndex = emitter->m_childEmitterCount;
-        STORM_ASSERT(childIndex != MAX_CHILD_EMITTERS);
-        emitter->m_childEmitterCount++;
-        emitter->m_childEmitters[childIndex] = child;
+        emitter->AddChildEmitter(child);
         child->m_flags |= CParticleEmitter2::RUNTIME_FLAGS::DATA_EMITTING;
     }
 }

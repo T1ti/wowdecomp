@@ -58,7 +58,7 @@ namespace FFX {
         virtual bool Valid() = 0;
         virtual void Execute() = 0;
 
-        Pass(Tex** inputs, uint32_t count, Tex* output, EGxBlend blend, bool unk);
+        Pass(Tex** inputs, uint32_t count, Tex* output, EGxBlend blend, bool flip);
     };
 
     class Effect {

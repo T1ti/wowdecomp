@@ -300,12 +300,7 @@ void CSimpleFont::LoadXML(XMLNode* node, CStatus* status) {
     const char* indented = node->GetAttributeByName("indented");
 
     if (indented && *indented) {
-        uint32_t styleFlags = StringToBOOL(indented) ? this->m_styleFlags | TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_INDENTED : this->m_styleFlags & ~TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_INDENTED;
-
-        if (styleFlags != this->m_styleFlags || !(this->m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_STYLE_PRESENT)) {
-            this->m_flags |= FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_STYLE_PRESENT | FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_STYLE_UPDATE;
-            this->m_styleFlags = styleFlags;
-        }
+        this->SetIndented(StringToBOOL(indented));
     }
 
     for (XMLNode* child = node->m_child; child; child = child->m_next) {

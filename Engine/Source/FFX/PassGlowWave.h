@@ -27,7 +27,7 @@ class PassGlowWave : public PassGlowBase {
     bool Valid() override;
     void Execute() override;
 
-    PassGlowWave(FFX::Tex** inputs, uint32_t count, FFX::Tex* output, EGxBlend blend, bool unk);
+    PassGlowWave(FFX::Tex** inputs, uint32_t count, FFX::Tex* output, EGxBlend blend, bool flip);
 };
 
 #endif

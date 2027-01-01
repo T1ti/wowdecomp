@@ -1734,19 +1734,9 @@ void DayNight::DrawSky(DNOverrideSky* sky, float weight) {
     sky->m_model->SetAnimating(1);
 
     CM2Model* model = sky->m_model;
-    CM2Model* parent = model->m_attachParent;
 
-    if (parent) {
-        model->m_runtimeFlags |= M2_FLAGS::M2_ATTACHED_DRAW_ENABLED;
-    } else {
-        model->m_runtimeFlags |= M2_FLAGS::M2_DRAW_ENABLED;
-    }
-
-    if (parent) {
-        model->m_runtimeFlags |= M2_FLAGS::M2_ATTACHED_PARTICLES_ENABLED;
-    } else {
-        model->m_runtimeFlags |= M2_FLAGS::M2_PARTICLES_ENABLED;
-    }
+    model->SetDrawEnabled(1);
+    model->SetParticlesEnabled(1);
 
     sky->m_model->SetFadeAlpha(weight);
     s_skyScene->Animate(C3Vector(0.0f, 0.0f, 0.0f));
@@ -1755,19 +1745,9 @@ void DayNight::DrawSky(DNOverrideSky* sky, float weight) {
     sky->m_model->SetAnimating(0);
 
     model = sky->m_model;
-    parent = model->m_attachParent;
 
-    if (parent) {
-        model->m_runtimeFlags &= ~M2_FLAGS::M2_ATTACHED_DRAW_ENABLED;
-    } else {
-        model->m_runtimeFlags &= ~M2_FLAGS::M2_DRAW_ENABLED;
-    }
-
-    if (parent) {
-        model->m_runtimeFlags &= ~M2_FLAGS::M2_ATTACHED_PARTICLES_ENABLED;
-    } else {
-        model->m_runtimeFlags &= ~M2_FLAGS::M2_PARTICLES_ENABLED;
-    }
+    model->SetDrawEnabled(0);
+    model->SetParticlesEnabled(0);
 }
 
 // VERIFY: 77bb1be4 manual

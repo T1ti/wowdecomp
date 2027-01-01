@@ -16,7 +16,7 @@ class PassGauss4 : public FFX::Pass {
     bool Valid() override;
     void Execute() override;
 
-    PassGauss4(FFX::Tex** inputs, uint32_t count, FFX::Tex* output, EGxBlend blend, bool unk);
+    PassGauss4(FFX::Tex** inputs, uint32_t count, FFX::Tex* output, EGxBlend blend, bool flip);
 };
 
 #endif

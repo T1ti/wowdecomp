@@ -172,19 +172,9 @@ void DayNight::DNStars::Render() {
     this->m_model->SetAnimating(1);
 
     CM2Model* model = this->m_model;
-    CM2Model* parent = model->m_attachParent;
 
-    if (parent) {
-        model->m_runtimeFlags |= M2_FLAGS::M2_ATTACHED_DRAW_ENABLED;
-    } else {
-        model->m_runtimeFlags |= M2_FLAGS::M2_DRAW_ENABLED;
-    }
-
-    if (parent) {
-        model->m_runtimeFlags |= M2_FLAGS::M2_ATTACHED_PARTICLES_ENABLED;
-    } else {
-        model->m_runtimeFlags |= M2_FLAGS::M2_PARTICLES_ENABLED;
-    }
+    model->SetDrawEnabled(1);
+    model->SetParticlesEnabled(1);
 
     this->m_model->SetFadeAlpha(this->m_color.a * ONE_OVER_255);
 

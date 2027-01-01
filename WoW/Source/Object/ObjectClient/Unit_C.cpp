@@ -1392,13 +1392,8 @@ void CGUnit_C::ShouldRender(uint32_t flags, int32_t& culled, int32_t& hidden) {
         uint32_t visible = (!culled && !hidden) & 0x1;
         CM2Model* model = this->m_worldModel;
 
-        if (model->m_attachParent) {
-            model->m_runtimeFlags = (model->m_runtimeFlags & ~M2_FLAGS::M2_ATTACHED_DRAW_ENABLED) | (visible << M2_BITS::M2_BIT_ATTACHED_DRAW_ENABLED);
-            model->m_runtimeFlags = (model->m_runtimeFlags & ~M2_FLAGS::M2_ATTACHED_PARTICLES_ENABLED) | (visible << M2_BITS::M2_BIT_ATTACHED_PARTICLES_ENABLED);
-        } else {
-            model->m_runtimeFlags = (model->m_runtimeFlags & ~M2_FLAGS::M2_DRAW_ENABLED) | (visible << M2_BITS::M2_BIT_DRAW_ENABLED);
-            model->m_runtimeFlags = (model->m_runtimeFlags & ~M2_FLAGS::M2_PARTICLES_ENABLED) | (visible << M2_BITS::M2_BIT_PARTICLES_ENABLED);
-        }
+        model->SetDrawEnabled(visible);
+        model->SetParticlesEnabled(visible);
 
         hidden = 0;
     }
@@ -20712,17 +20707,8 @@ void CGUnit_C::UpdateMountTransitionModel() {
     CM2Model* model = this->m_mountTransitionEffect->m_model;
     model->SetWorldTransform(transform * inverse);
 
-    if (model->m_attachParent) {
-        model->m_runtimeFlags |= M2_FLAGS::M2_ATTACHED_DRAW_ENABLED;
-    } else {
-        model->m_runtimeFlags |= M2_FLAGS::M2_DRAW_ENABLED;
-    }
-
-    if (model->m_attachParent) {
-        model->m_runtimeFlags |= M2_FLAGS::M2_ATTACHED_PARTICLES_ENABLED;
-    } else {
-        model->m_runtimeFlags |= M2_FLAGS::M2_PARTICLES_ENABLED;
-    }
+    model->SetDrawEnabled(1);
+    model->SetParticlesEnabled(1);
 
     float alpha = this->m_worldModel->m_fadeAlpha;
     this->m_mountTransitionEffect->m_model->SetFadeAlpha(SpellVisualsGetMountTransitionAlpha(this->m_mountTransitionObject) * alpha);

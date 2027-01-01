@@ -904,17 +904,8 @@ void CWorldScene::AddDoodadDefModelToModelScene(CMapDoodadDef* doodadDef) {
 
     CM2Model* model = doodadDef->model;
 
-    if (model->m_attachParent) {
-        model->m_runtimeFlags |= M2_FLAGS::M2_ATTACHED_DRAW_ENABLED;
-    } else {
-        model->m_runtimeFlags |= M2_FLAGS::M2_DRAW_ENABLED;
-    }
-
-    if (model->m_attachParent) {
-        model->m_runtimeFlags |= M2_FLAGS::M2_ATTACHED_PARTICLES_ENABLED;
-    } else {
-        model->m_runtimeFlags |= M2_FLAGS::M2_PARTICLES_ENABLED;
-    }
+    model->SetDrawEnabled(1);
+    model->SetParticlesEnabled(1);
 
     doodadDef->model->SetFadeAlpha(alpha);
 }
@@ -1325,23 +1316,8 @@ void CWorldScene::CullEntitys(CSortEntry* sortEntry) {
             model->SetAnimating(1);
 
             uint32_t modelVisible = !(entity->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_HIDDEN);
-            uint32_t runtimeFlags = model->m_runtimeFlags;
-
-            if (model->m_attachParent) {
-                runtimeFlags = (runtimeFlags & ~M2_FLAGS::M2_ATTACHED_DRAW_ENABLED) | (modelVisible << M2_BITS::M2_BIT_ATTACHED_DRAW_ENABLED);
-            } else {
-                runtimeFlags = (runtimeFlags & ~M2_FLAGS::M2_DRAW_ENABLED) | (modelVisible << M2_BITS::M2_BIT_DRAW_ENABLED);
-            }
-
-            model->m_runtimeFlags = runtimeFlags;
-
-            if (model->m_attachParent) {
-                runtimeFlags = (runtimeFlags & ~M2_FLAGS::M2_ATTACHED_PARTICLES_ENABLED) | (modelVisible << M2_BITS::M2_BIT_ATTACHED_PARTICLES_ENABLED);
-            } else {
-                runtimeFlags = (runtimeFlags & ~M2_FLAGS::M2_PARTICLES_ENABLED) | (modelVisible << M2_BITS::M2_BIT_PARTICLES_ENABLED);
-            }
-
-            model->m_runtimeFlags = runtimeFlags;
+            model->SetDrawEnabled(modelVisible);
+            model->SetParticlesEnabled(modelVisible);
             model->m_lightingCallback = CMapStaticEntity::ModelLightingCallback;
             model->m_lightingArg = entity;
         }
@@ -1395,23 +1371,8 @@ void CWorldScene::CullEntitysInterior(TSList<CMapBaseObjLink, TSGetExplicitLink<
                 model->SetAnimating(1);
 
                 uint32_t modelVisible = !(entity->staticFlags & MAP_STATIC_FLAGS::MAP_STATIC_FLAG_HIDDEN);
-                uint32_t runtimeFlags = model->m_runtimeFlags;
-
-                if (model->m_attachParent) {
-                    runtimeFlags = (runtimeFlags & ~M2_FLAGS::M2_ATTACHED_DRAW_ENABLED) | (modelVisible << M2_BITS::M2_BIT_ATTACHED_DRAW_ENABLED);
-                } else {
-                    runtimeFlags = (runtimeFlags & ~M2_FLAGS::M2_DRAW_ENABLED) | (modelVisible << M2_BITS::M2_BIT_DRAW_ENABLED);
-                }
-
-                model->m_runtimeFlags = runtimeFlags;
-
-                if (model->m_attachParent) {
-                    runtimeFlags = (runtimeFlags & ~M2_FLAGS::M2_ATTACHED_PARTICLES_ENABLED) | (modelVisible << M2_BITS::M2_BIT_ATTACHED_PARTICLES_ENABLED);
-                } else {
-                    runtimeFlags = (runtimeFlags & ~M2_FLAGS::M2_PARTICLES_ENABLED) | (modelVisible << M2_BITS::M2_BIT_PARTICLES_ENABLED);
-                }
-
-                model->m_runtimeFlags = runtimeFlags;
+                model->SetDrawEnabled(modelVisible);
+                model->SetParticlesEnabled(modelVisible);
                 model->m_lightingCallback = CMapStaticEntity::ModelLightingCallback;
                 model->m_lightingArg = entity;
             }
@@ -1456,17 +1417,8 @@ void CWorldScene::UpdateSortedModels() {
                     nearFlags = MAP_OBJECT_FUNC_NEAR_CAMERA;
                 }
 
-                if (model->m_attachParent) {
-                    model->m_runtimeFlags &= ~M2_FLAGS::M2_ATTACHED_DRAW_ENABLED;
-                } else {
-                    model->m_runtimeFlags &= ~M2_FLAGS::M2_DRAW_ENABLED;
-                }
-
-                if (model->m_attachParent) {
-                    model->m_runtimeFlags &= ~M2_FLAGS::M2_ATTACHED_PARTICLES_ENABLED;
-                } else {
-                    model->m_runtimeFlags &= ~M2_FLAGS::M2_PARTICLES_ENABLED;
-                }
+                model->SetDrawEnabled(0);
+                model->SetParticlesEnabled(0);
             }
 
             entity->model->SetAnimating(animating);
@@ -3899,17 +3851,8 @@ void CBarrier::Render(const C3Vector& viewerPos, float elapsedSec) {
         sparkle->SetAnimating(1);
         CM2Model* model = CBarrier::s_sparkles[i];
 
-        if (model->m_attachParent) {
-            model->m_runtimeFlags |= M2_FLAGS::M2_ATTACHED_DRAW_ENABLED;
-        } else {
-            model->m_runtimeFlags |= M2_FLAGS::M2_DRAW_ENABLED;
-        }
-
-        if (model->m_attachParent) {
-            model->m_runtimeFlags |= M2_FLAGS::M2_ATTACHED_PARTICLES_ENABLED;
-        } else {
-            model->m_runtimeFlags |= M2_FLAGS::M2_PARTICLES_ENABLED;
-        }
+        model->SetDrawEnabled(1);
+        model->SetParticlesEnabled(1);
 
         CBarrier::s_sparkles[i]->SetWorldTransform(transform);
         CBarrier::s_sparkles[i]->SetFadeAlpha(this->m_contacts.m_data[i].m_strength);

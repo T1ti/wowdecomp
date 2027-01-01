@@ -850,20 +850,10 @@ void BlizzardObject::Render(BOOL visible) {
 
         shard->model->SetAnimating(1);
         CM2Model* model = shard->model;
-        CM2Model* parent = model->m_attachParent;
         uint32_t flag = visible & 1;
 
-        if (parent) {
-            model->m_runtimeFlags = (model->m_runtimeFlags & ~M2_FLAGS::M2_ATTACHED_DRAW_ENABLED) | (flag << M2_BITS::M2_BIT_ATTACHED_DRAW_ENABLED);
-        } else {
-            model->m_runtimeFlags = (model->m_runtimeFlags & ~M2_FLAGS::M2_DRAW_ENABLED) | (flag << M2_BITS::M2_BIT_DRAW_ENABLED);
-        }
-
-        if (parent) {
-            model->m_runtimeFlags = (model->m_runtimeFlags & ~M2_FLAGS::M2_ATTACHED_PARTICLES_ENABLED) | (flag << M2_BITS::M2_BIT_ATTACHED_PARTICLES_ENABLED);
-        } else {
-            model->m_runtimeFlags = (model->m_runtimeFlags & ~M2_FLAGS::M2_PARTICLES_ENABLED) | (flag << M2_BITS::M2_BIT_PARTICLES_ENABLED);
-        }
+        model->SetDrawEnabled(flag);
+        model->SetParticlesEnabled(flag);
 
         position = shard->position;
 

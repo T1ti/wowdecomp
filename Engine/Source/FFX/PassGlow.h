@@ -11,7 +11,7 @@ class PassGlowBase : public FFX::Pass {
     public:
     /* 0030 */ CImVector m_color;
 
-    PassGlowBase(FFX::Tex** inputs, uint32_t count, FFX::Tex* output, EGxBlend blend, bool unk);
+    PassGlowBase(FFX::Tex** inputs, uint32_t count, FFX::Tex* output, EGxBlend blend, bool flip);
 };
 
 class PassGlow : public PassGlowBase {
@@ -23,7 +23,7 @@ class PassGlow : public PassGlowBase {
     bool Valid() override;
     void Execute() override;
 
-    PassGlow(FFX::Tex** inputs, uint32_t count, FFX::Tex* output, EGxBlend blend, bool unk);
+    PassGlow(FFX::Tex** inputs, uint32_t count, FFX::Tex* output, EGxBlend blend, bool flip);
 };
 
 #endif

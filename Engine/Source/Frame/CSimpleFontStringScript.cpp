@@ -525,16 +525,7 @@ static int32_t Script_SetJustifyH(lua_State* L) {
         return 0;
     }
 
-    string->m_settableStyleFlags &= ~TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_H_MASK;
-    uint32_t styleFlags = (string->m_styleFlags & ~TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_H_MASK) | (justify & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_H_MASK);
-
-    if (styleFlags != string->m_styleFlags) {
-        string->m_styleFlags = styleFlags;
-
-        if (string->m_string) {
-            string->UpdateString();
-        }
-    }
+    string->SetJustifyH(justify);
 
     string->m_fontableFlags &= ~FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_STYLE_UPDATE;
 
@@ -561,16 +552,7 @@ static int32_t Script_SetJustifyV(lua_State* L) {
         return 0;
     }
 
-    string->m_settableStyleFlags &= ~TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_V_MASK;
-    uint32_t styleFlags = (string->m_styleFlags & ~TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_V_MASK) | (justify & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_JUSTIFY_V_MASK);
-
-    if (styleFlags != string->m_styleFlags) {
-        string->m_styleFlags = styleFlags;
-
-        if (string->m_string) {
-            string->UpdateString();
-        }
-    }
+    string->SetJustifyV(justify);
 
     string->m_fontableFlags &= ~FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_STYLE_UPDATE;
 
@@ -597,16 +579,7 @@ static int32_t Script_SetNonSpaceWrap(lua_State* L) {
     CSimpleFontString* string = static_cast<CSimpleFontString*>(FrameScript_GetObjectThis(L, CSimpleFontString::GetObjectType()));
     int32_t wrap = StringToBOOL(L, 2, 1);
 
-    string->m_settableStyleFlags &= ~TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_NON_SPACE_WRAP;
-    uint32_t styleFlags = wrap ? string->m_styleFlags | TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_NON_SPACE_WRAP : string->m_styleFlags & ~TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_NON_SPACE_WRAP;
-
-    if (styleFlags != string->m_styleFlags) {
-        string->m_styleFlags = styleFlags;
-
-        if (string->m_string) {
-            string->UpdateString();
-        }
-    }
+    string->SetNonSpaceWrap(wrap);
 
     return 0;
 }
@@ -631,16 +604,7 @@ static int32_t Script_SetWordWrap(lua_State* L) {
     CSimpleFontString* string = static_cast<CSimpleFontString*>(FrameScript_GetObjectThis(L, CSimpleFontString::GetObjectType()));
     int32_t wrap = StringToBOOL(L, 2, 1);
 
-    string->m_settableStyleFlags &= ~TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_NO_WORD_WRAP;
-    uint32_t styleFlags = wrap ? string->m_styleFlags & ~TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_NO_WORD_WRAP : string->m_styleFlags | TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_NO_WORD_WRAP;
-
-    if (styleFlags != string->m_styleFlags) {
-        string->m_styleFlags = styleFlags;
-
-        if (string->m_string) {
-            string->UpdateString();
-        }
-    }
+    string->SetNonWordWrap(!wrap);
 
     return 0;
 }
@@ -665,16 +629,7 @@ static int32_t Script_SetIndentedWordWrap(lua_State* L) {
     CSimpleFontString* string = static_cast<CSimpleFontString*>(FrameScript_GetObjectThis(L, CSimpleFontString::GetObjectType()));
     int32_t indented = StringToBOOL(L, 2, 1);
 
-    string->m_settableStyleFlags &= ~TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_INDENTED;
-    uint32_t styleFlags = indented ? string->m_styleFlags | TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_INDENTED : string->m_styleFlags & ~TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_INDENTED;
-
-    if (styleFlags != string->m_styleFlags) {
-        string->m_styleFlags = styleFlags;
-
-        if (string->m_string) {
-            string->UpdateString();
-        }
-    }
+    string->SetIndented(indented);
 
     return 0;
 }

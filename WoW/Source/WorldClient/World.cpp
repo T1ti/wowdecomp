@@ -2707,43 +2707,21 @@ static int32_t ObjectFadeoutCallback(void* param, uint32_t flags, uint64_t param
         entity->model->SetAnimating(1);
         CM2Model* model = entity->model;
 
-        if (model->m_attachParent) {
-            model->m_runtimeFlags |= M2_FLAGS::M2_ATTACHED_DRAW_ENABLED;
-        } else {
-            model->m_runtimeFlags |= M2_FLAGS::M2_DRAW_ENABLED;
-        }
-
-        if (model->m_attachParent) {
-            model->m_runtimeFlags |= M2_FLAGS::M2_ATTACHED_PARTICLES_ENABLED;
-        } else {
-            model->m_runtimeFlags |= M2_FLAGS::M2_PARTICLES_ENABLED;
-        }
+        model->SetDrawEnabled(1);
+        model->SetParticlesEnabled(1);
 
         return 1;
     }
 
     CM2Model* model = entity->model;
 
-    if (model->m_attachParent) {
-        model->m_runtimeFlags &= ~M2_FLAGS::M2_ATTACHED_DRAW_ENABLED;
-    } else {
-        model->m_runtimeFlags &= ~M2_FLAGS::M2_DRAW_ENABLED;
-    }
-
-    if (model->m_attachParent) {
-        model->m_runtimeFlags &= ~M2_FLAGS::M2_ATTACHED_PARTICLES_ENABLED;
-    } else {
-        model->m_runtimeFlags &= ~M2_FLAGS::M2_PARTICLES_ENABLED;
-    }
+    model->SetDrawEnabled(0);
+    model->SetParticlesEnabled(0);
 
     entity->model->SetAnimating(0);
     model = entity->model;
 
-    if (model->m_attachParent) {
-        model->m_runtimeFlags &= ~M2_FLAGS::M2_ATTACHED_PARTICLES_ENABLED;
-    } else {
-        model->m_runtimeFlags &= ~M2_FLAGS::M2_PARTICLES_ENABLED;
-    }
+    model->SetParticlesEnabled(0);
 
     return 1;
 }

@@ -201,6 +201,14 @@ class CParticleEmitter2 {
     uint32_t GetChildEmitterCount() const { return this->m_childEmitterCount; } // (inferred)
     CParticleEmitter2* GetChildEmitter(uint32_t index) const { return this->m_childEmitters[index]; } // (inferred)
 
+    // INLINED: named by 0.9.1.
+    void AddChildEmitter(CParticleEmitter2* child) {
+        uint32_t childIndex = this->m_childEmitterCount;
+        STORM_ASSERT(childIndex != MAX_CHILD_EMITTERS);
+        this->m_childEmitterCount++;
+        this->m_childEmitters[childIndex] = child;
+    }
+
     /* 0080 */ CM2Model* m_model;
     /* 0084 */ CM2Scene* m_scene;
     /* 0088 */ CM2Model* m_childModel;

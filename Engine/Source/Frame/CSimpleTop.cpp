@@ -672,15 +672,7 @@ CSimpleFrame* CFrameStrata::GetHitFrame(const C2Vector& pt) {
 
         for (CSimpleFrame* frame = node->frames.Head(); frame; frame = node->frames.Next(frame)) {
             if (frame->TestHitRect(pt)) {
-                while (!(frame->m_frameFlags & CSimpleFrame::FrameFlags::FRAME_TOPLEVEL)) {
-                    frame = frame->m_parent;
-
-                    if (!frame) {
-                        return nullptr;
-                    }
-                }
-
-                return frame;
+                return frame->GetToplevelFrame();
             }
         }
     }
@@ -702,13 +694,7 @@ int32_t CFrameStrata::FrameOccluded(CSimpleFrame* thisFrame) {
                 continue;
             }
 
-            CSimpleFrame* parent = other->m_parent;
-
-            while (parent && parent != thisFrame) {
-                parent = parent->m_parent;
-            }
-
-            if (parent) {
+            if (other->IsAncestor(thisFrame)) {
                 continue;
             }
 
@@ -869,12 +855,10 @@ void CSimpleTop::CompressStrata(int32_t strata) {
 // VERIFY: ca612c34 manual
 // OFFSET: 0x004951A0
 int32_t CSimpleTop::RaiseFrame(CSimpleFrame* frame, int32_t checkOcclusion) {
-    while (!(frame->m_frameFlags & CSimpleFrame::FrameFlags::FRAME_TOPLEVEL)) {
-        frame = frame->m_parent;
+    frame = frame->GetToplevelFrame();
 
-        if (!frame) {
-            return 0;
-        }
+    if (!frame) {
+        return 0;
     }
 
     if (checkOcclusion) {

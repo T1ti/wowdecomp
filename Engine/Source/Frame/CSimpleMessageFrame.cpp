@@ -129,16 +129,7 @@ CSimpleMessageFrameLineNode::CSimpleMessageFrameLineNode() {
     this->string = data ? new (data) CSimpleFontString(nullptr, 2, true) : nullptr;
 
     CSimpleFontString* string = this->string;
-    uint32_t styleFlags = string->m_styleFlags;
-    string->m_settableStyleFlags &= ~TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_IGNORE_NEWLINE_CODES;
-
-    if ((styleFlags | TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_IGNORE_NEWLINE_CODES) != styleFlags) {
-        string->m_styleFlags = styleFlags | TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_IGNORE_NEWLINE_CODES;
-
-        if (string->m_string) {
-            string->UpdateString();
-        }
-    }
+    string->SetIgnoreNewlines(1);
 }
 
 // VERIFY: 7fe78925 manual

@@ -16,7 +16,7 @@ class PassBox4 : public FFX::Pass {
     bool Valid() override;
     void Execute() override;
 
-    PassBox4(FFX::Tex** inputs, uint32_t count, FFX::Tex* output, EGxBlend blend, bool unk);
+    PassBox4(FFX::Tex** inputs, uint32_t count, FFX::Tex* output, EGxBlend blend, bool flip);
 };
 
 #endif

@@ -1158,19 +1158,9 @@ void CGObject_C::SetInteractIconVisible(BOOL visible) {
     }
 
     uint32_t flag = visible & 0x1;
-    CM2Model* parent = icon->m_attachParent;
 
-    if (parent) {
-        icon->m_runtimeFlags = (icon->m_runtimeFlags & ~M2_FLAGS::M2_ATTACHED_DRAW_ENABLED) | (flag << M2_BITS::M2_BIT_ATTACHED_DRAW_ENABLED);
-    } else {
-        icon->m_runtimeFlags = (icon->m_runtimeFlags & ~M2_FLAGS::M2_DRAW_ENABLED) | (flag << M2_BITS::M2_BIT_DRAW_ENABLED);
-    }
-
-    if (parent) {
-        icon->m_runtimeFlags = (icon->m_runtimeFlags & ~M2_FLAGS::M2_ATTACHED_PARTICLES_ENABLED) | (flag << M2_BITS::M2_BIT_ATTACHED_PARTICLES_ENABLED);
-    } else {
-        icon->m_runtimeFlags = (icon->m_runtimeFlags & ~M2_FLAGS::M2_PARTICLES_ENABLED) | (flag << M2_BITS::M2_BIT_PARTICLES_ENABLED);
-    }
+    icon->SetDrawEnabled(flag);
+    icon->SetParticlesEnabled(flag);
 }
 
 // VERIFY: 832dec86 auto

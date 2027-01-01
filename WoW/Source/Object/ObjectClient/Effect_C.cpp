@@ -730,23 +730,10 @@ void CEffect::MoveToDestroyList() {
         this->m_model->SetLoadedCallback(nullptr, nullptr);
         CM2Model* model = this->m_model;
 
-        if (model->m_attachParent) {
-            model->m_runtimeFlags &= ~M2_FLAGS::M2_ATTACHED_DRAW_ENABLED;
-        } else {
-            model->m_runtimeFlags &= ~M2_FLAGS::M2_DRAW_ENABLED;
-        }
+        model->SetDrawEnabled(0);
+        model->SetParticlesEnabled(0);
 
-        if (model->m_attachParent) {
-            model->m_runtimeFlags &= ~M2_FLAGS::M2_ATTACHED_PARTICLES_ENABLED;
-        } else {
-            model->m_runtimeFlags &= ~M2_FLAGS::M2_PARTICLES_ENABLED;
-        }
-
-        if (this->m_model->m_attachParent) {
-            this->m_model->m_runtimeFlags |= M2_FLAGS::M2_ATTACHED_PARTICLES_ENABLED;
-        } else {
-            this->m_model->m_runtimeFlags |= M2_FLAGS::M2_PARTICLES_ENABLED;
-        }
+        this->m_model->SetParticlesEnabled(1);
 
         this->m_model->SetEmittersEnabled(0);
     }
@@ -772,17 +759,8 @@ CEffect::~CEffect() {
         this->m_model->SetLoadedCallback(nullptr, nullptr);
         CM2Model* model = this->m_model;
 
-        if (model->m_attachParent) {
-            model->m_runtimeFlags &= ~M2_FLAGS::M2_ATTACHED_DRAW_ENABLED;
-        } else {
-            model->m_runtimeFlags &= ~M2_FLAGS::M2_DRAW_ENABLED;
-        }
-
-        if (model->m_attachParent) {
-            model->m_runtimeFlags &= ~M2_FLAGS::M2_ATTACHED_PARTICLES_ENABLED;
-        } else {
-            model->m_runtimeFlags &= ~M2_FLAGS::M2_PARTICLES_ENABLED;
-        }
+        model->SetDrawEnabled(0);
+        model->SetParticlesEnabled(0);
 
         this->m_model->Release();
         this->m_model = nullptr;
@@ -1281,20 +1259,10 @@ void CEffect::UpdateWorldObject(float elapsed, uint32_t flags) {
 
         if (!(this->m_flags & EFFECT_FLAGS::EFFECT_DESTROY_PENDING) && this->m_model->IsLoaded(0, 0)) {
             CM2Model* model = this->m_model;
-            CM2Model* parent = model->m_attachParent;
             uint32_t visible = flags & MAP_OBJECT_FUNC_VISIBLE;
 
-            if (parent) {
-                model->m_runtimeFlags = (model->m_runtimeFlags & ~M2_FLAGS::M2_ATTACHED_DRAW_ENABLED) | (visible << M2_BITS::M2_BIT_ATTACHED_DRAW_ENABLED);
-            } else {
-                model->m_runtimeFlags = (model->m_runtimeFlags & ~M2_FLAGS::M2_DRAW_ENABLED) | (visible << M2_BITS::M2_BIT_DRAW_ENABLED);
-            }
-
-            if (parent) {
-                model->m_runtimeFlags = (model->m_runtimeFlags & ~M2_FLAGS::M2_ATTACHED_PARTICLES_ENABLED) | (visible << M2_BITS::M2_BIT_ATTACHED_PARTICLES_ENABLED);
-            } else {
-                model->m_runtimeFlags = (model->m_runtimeFlags & ~M2_FLAGS::M2_PARTICLES_ENABLED) | (visible << M2_BITS::M2_BIT_PARTICLES_ENABLED);
-            }
+            model->SetDrawEnabled(visible);
+            model->SetParticlesEnabled(visible);
 
             this->m_startTime = 0;
         }
@@ -1341,17 +1309,8 @@ void CEffect::PostInitialize() {
         CM2Model* parent = model->m_attachParent;
         uint32_t visible = animating & 1;
 
-        if (parent) {
-            model->m_runtimeFlags = (model->m_runtimeFlags & ~M2_FLAGS::M2_ATTACHED_DRAW_ENABLED) | (visible << M2_BITS::M2_BIT_ATTACHED_DRAW_ENABLED);
-        } else {
-            model->m_runtimeFlags = (model->m_runtimeFlags & ~M2_FLAGS::M2_DRAW_ENABLED) | (visible << M2_BITS::M2_BIT_DRAW_ENABLED);
-        }
-
-        if (parent) {
-            model->m_runtimeFlags = (model->m_runtimeFlags & ~M2_FLAGS::M2_ATTACHED_PARTICLES_ENABLED) | (visible << M2_BITS::M2_BIT_ATTACHED_PARTICLES_ENABLED);
-        } else {
-            model->m_runtimeFlags = (model->m_runtimeFlags & ~M2_FLAGS::M2_PARTICLES_ENABLED) | (visible << M2_BITS::M2_BIT_PARTICLES_ENABLED);
-        }
+        model->SetDrawEnabled(visible);
+        model->SetParticlesEnabled(visible);
     }
 
     SpellRec spell;
@@ -1602,17 +1561,8 @@ int32_t CEffect::LoadMountTransitionModel() {
     this->m_model->SetBoneSequence(M2_KEY_BONE_NONE, ANIM_BIRTH, M2_RANDOM_VARIATION, 0, 1.0f, 1, 1);
     CM2Model* model = this->m_model;
 
-    if (model->m_attachParent) {
-        model->m_runtimeFlags &= ~M2_FLAGS::M2_ATTACHED_DRAW_ENABLED;
-    } else {
-        model->m_runtimeFlags &= ~M2_FLAGS::M2_DRAW_ENABLED;
-    }
-
-    if (model->m_attachParent) {
-        model->m_runtimeFlags &= ~M2_FLAGS::M2_ATTACHED_PARTICLES_ENABLED;
-    } else {
-        model->m_runtimeFlags &= ~M2_FLAGS::M2_PARTICLES_ENABLED;
-    }
+    model->SetDrawEnabled(0);
+    model->SetParticlesEnabled(0);
 
     this->m_model->SetAnimating(1);
     return 1;

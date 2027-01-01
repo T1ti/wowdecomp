@@ -454,6 +454,22 @@ class CM2Model {
     void SetWorldTransform(const C44Matrix& matrix);
     void SetWorldTransform(const C3Vector& position, float rotation, float scale);
     void SetWorldTransform(const C3Vector& position, float rotation, float scale, const C3Vector& up, uint32_t modelFlags);
+    // INLINED (name inferred): an attached model keeps its own switch, which Animate combines with its parent's.
+    void SetDrawEnabled(uint32_t enabled) {
+        if (this->m_attachParent) {
+            this->m_runtimeFlags = (this->m_runtimeFlags & ~M2_FLAGS::M2_ATTACHED_DRAW_ENABLED) | (enabled << M2_BITS::M2_BIT_ATTACHED_DRAW_ENABLED);
+        } else {
+            this->m_runtimeFlags = (this->m_runtimeFlags & ~M2_FLAGS::M2_DRAW_ENABLED) | (enabled << M2_BITS::M2_BIT_DRAW_ENABLED);
+        }
+    }
+    // INLINED (name inferred): as SetDrawEnabled, for the particles.
+    void SetParticlesEnabled(uint32_t enabled) {
+        if (this->m_attachParent) {
+            this->m_runtimeFlags = (this->m_runtimeFlags & ~M2_FLAGS::M2_ATTACHED_PARTICLES_ENABLED) | (enabled << M2_BITS::M2_BIT_ATTACHED_PARTICLES_ENABLED);
+        } else {
+            this->m_runtimeFlags = (this->m_runtimeFlags & ~M2_FLAGS::M2_PARTICLES_ENABLED) | (enabled << M2_BITS::M2_BIT_PARTICLES_ENABLED);
+        }
+    }
     // INLINED (name inferred): asserted at M2Model.h:707 in 12213 and :631 in 3.0.
     void SetFadeAlpha(float alpha) {
         STORM_ASSERT(alpha >= 0.0f && alpha <= 1.0f);
@@ -500,7 +516,7 @@ class CM2Model {
     int32_t Initialize(CM2Scene* scene, CM2Shared* shared, CM2Model* source, uint32_t flags);
     int32_t InitializeLoaded();
     BOOL IsBatchDoodadCompatible(M2Batch* batch);
-    BOOL IsDrawable(int32_t a, int32_t b);
+    BOOL IsDrawable(BOOL wait, int32_t recursive);
     void LinkToCallbackListTail();
     int32_t OnSequenceInterrupted(uint32_t boneId, uint16_t boneIndex);
     void ProcessCallbacksRecursive();

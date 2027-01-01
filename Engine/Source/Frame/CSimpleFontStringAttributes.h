@@ -5,6 +5,7 @@
 #include <cstdint>
 #include "Engine/Source/Base/RCString.h"
 #include "Engine/Source/Frame/Types.h"
+#include "Engine/Source/Services/Types.h"
 #include "Engine/Source/Tempest/C2Vector.h"
 #include "Engine/Source/Tempest/CImVector.h"
 
@@ -44,6 +45,15 @@ class CSimpleFontStringAttributes {
     int32_t SetFont(const char* fontName, float fontHeight, uint32_t fontFlags);
     void SetJustifyH(uint8_t justify);
     void SetJustifyV(uint8_t justify);
+    // INLINED (name inferred): as SetJustifyH, for TEXTBLOCK_INDENTED.
+    void SetIndented(int32_t indented) {
+        uint32_t styleFlags = indented ? this->m_styleFlags | TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_INDENTED : this->m_styleFlags & ~TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_INDENTED;
+
+        if (styleFlags != this->m_styleFlags || !(this->m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_STYLE_PRESENT)) {
+            this->m_flags |= FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_STYLE_PRESENT | FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_STYLE_UPDATE;
+            this->m_styleFlags = styleFlags;
+        }
+    }
     void SetShadow(const CImVector& color, const C2Vector& offset);
     void SetShadowOffset(const C2Vector& offset);
     void Update(CSimpleFontString* string, int32_t flags);

@@ -104,12 +104,12 @@ static void WaveTexCallback(EGxTexCommand command, uint32_t width, uint32_t heig
 }
 
 // INLINED
-PassGlowBase::PassGlowBase(FFX::Tex** inputs, uint32_t count, FFX::Tex* output, EGxBlend blend, bool unk) : FFX::Pass(inputs, count, output, blend, unk) {
+PassGlowBase::PassGlowBase(FFX::Tex** inputs, uint32_t count, FFX::Tex* output, EGxBlend blend, bool flip) : FFX::Pass(inputs, count, output, blend, flip) {
 }
 
 // VERIFY: 8a0b30cf auto
 // OFFSET: 0x008C21E0
-PassGlow::PassGlow(FFX::Tex** inputs, uint32_t count, FFX::Tex* output, EGxBlend blend, bool unk) : PassGlowBase(inputs, count, output, blend, unk) {
+PassGlow::PassGlow(FFX::Tex** inputs, uint32_t count, FFX::Tex* output, EGxBlend blend, bool flip) : PassGlowBase(inputs, count, output, blend, flip) {
     this->m_shaderIndex = FFX::SHADER_TEXCOORD::NORMALIZED_COORDS;
 
     if (FFX::s_useRECT) {
@@ -273,7 +273,7 @@ void PassGlowWave::Execute() {
 
 // VERIFY: c26e8e83 auto
 // OFFSET: 0x008C2CE0
-PassGlowWave::PassGlowWave(FFX::Tex** inputs, uint32_t count, FFX::Tex* output, EGxBlend blend, bool unk) : PassGlowBase(inputs, count, output, blend, unk) {
+PassGlowWave::PassGlowWave(FFX::Tex** inputs, uint32_t count, FFX::Tex* output, EGxBlend blend, bool flip) : PassGlowBase(inputs, count, output, blend, flip) {
     if (!s_waveTexRefCount) {
         PassGlowWave::ffxtexWave.texture = nullptr;
         PassGlowWave::ffxtexWave.texSize.x = 128;

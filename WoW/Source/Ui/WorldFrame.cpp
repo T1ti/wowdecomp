@@ -1687,17 +1687,8 @@ void CGWorldFrame::UpdateObject(CGObject_C* object, uint32_t status) {
 
     uint32_t bit = visible & 1;
 
-    if (model->m_attachParent) {
-        model->m_runtimeFlags = (model->m_runtimeFlags & ~M2_FLAGS::M2_ATTACHED_DRAW_ENABLED) | (bit << M2_BITS::M2_BIT_ATTACHED_DRAW_ENABLED);
-    } else {
-        model->m_runtimeFlags = (model->m_runtimeFlags & ~M2_FLAGS::M2_DRAW_ENABLED) | (bit << M2_BITS::M2_BIT_DRAW_ENABLED);
-    }
-
-    if (model->m_attachParent) {
-        model->m_runtimeFlags = (model->m_runtimeFlags & ~M2_FLAGS::M2_ATTACHED_PARTICLES_ENABLED) | (bit << M2_BITS::M2_BIT_ATTACHED_PARTICLES_ENABLED);
-    } else {
-        model->m_runtimeFlags = (model->m_runtimeFlags & ~M2_FLAGS::M2_PARTICLES_ENABLED) | (bit << M2_BITS::M2_BIT_PARTICLES_ENABLED);
-    }
+    model->SetDrawEnabled(bit);
+    model->SetParticlesEnabled(bit);
 }
 
 // VERIFY: 2ea40d3b manual
@@ -1901,17 +1892,8 @@ int32_t CGWorldFrame::ObjectEnumProc(void* param, uint32_t flags, uint64_t guid,
     if (object->GetObjectModel()) {
         CM2Model* model = object->GetObjectModel();
 
-        if (model->m_attachParent) {
-            model->m_runtimeFlags &= ~M2_FLAGS::M2_ATTACHED_DRAW_ENABLED;
-        } else {
-            model->m_runtimeFlags &= ~M2_FLAGS::M2_DRAW_ENABLED;
-        }
-
-        if (model->m_attachParent) {
-            model->m_runtimeFlags &= ~M2_FLAGS::M2_ATTACHED_PARTICLES_ENABLED;
-        } else {
-            model->m_runtimeFlags &= ~M2_FLAGS::M2_PARTICLES_ENABLED;
-        }
+        model->SetDrawEnabled(0);
+        model->SetParticlesEnabled(0);
     }
 
     return 1;

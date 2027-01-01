@@ -112,7 +112,7 @@ void FFX::SetEffect(Effect* effect) {
 
 // VERIFY: 800fd8da manual
 // OFFSET: 0x008C0300
-FFX::Pass::Pass(Tex** inputs, uint32_t count, Tex* output, EGxBlend blend, bool unk) {
+FFX::Pass::Pass(Tex** inputs, uint32_t count, Tex* output, EGxBlend blend, bool flip) {
     memset(this->m_inputs, 0, sizeof(this->m_inputs));
     this->m_output = nullptr;
 
@@ -122,7 +122,7 @@ FFX::Pass::Pass(Tex** inputs, uint32_t count, Tex* output, EGxBlend blend, bool 
 
     this->m_output = output;
     this->m_blend = blend;
-    this->m_flip = unk;
+    this->m_flip = flip;
 }
 
 // VERIFY: 2d6c87ac manual
