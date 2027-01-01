@@ -3855,6 +3855,7 @@ CM2Model::CM2Model() {
 #ifdef WOWDECOMP_DEBUG_FEATURES
     this->m_debugBounds = DEBUG_BOUNDS_NONE;
     this->m_debugCollision = 0;
+    this->m_debugNoAnimBlending = 0;
     this->m_debugUnselectableColor = 0;
 #endif
 
@@ -5270,6 +5271,13 @@ void CM2Model::AnimateMT(const C44Matrix* view, const C3Vector& diffuse, const C
                 }
             }
         }
+
+#ifdef WOWDECOMP_DEBUG_FEATURES
+        // Debug feature: console command "motionBlend" (see CM2Model::EnableAnimBlending).
+        if (this->m_debugNoAnimBlending) {
+            bone->blendFactor = 0.0f;
+        }
+#endif
 
         uint16_t parentIndex = shared->parentIndex;
         uint32_t boneFlags = shared->flags | bone->flags;

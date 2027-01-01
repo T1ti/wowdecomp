@@ -328,7 +328,7 @@ void CShaderEffect::SetFogParams(float start, float end, float density, const CI
         CShaderEffect::s_fogParams.z = density;
         CShaderEffect::s_fogParams.w = 0.0f;
 
-        if (!GxCaps().unk_0134) {
+        if (!GxCaps().m_fogColorByRenderState) {
             GxShaderConstantsSet(GxSh_Pixel, 2, &CShaderEffect::s_fogColorAlphaRef.x, 1);
             return;
         }
@@ -347,7 +347,7 @@ void CShaderEffect::SetFogEnabled(BOOL enabled) {
         if (CShaderEffect::s_enableShaders) {
             GxShaderConstantsSet(GxSh_Vertex, 30, &CShaderEffect::s_fogParams.x, 1);
 
-            if (!GxCaps().unk_0138) {
+            if (!GxCaps().m_fogByRenderState) {
                 return;
             }
         }
@@ -356,7 +356,7 @@ void CShaderEffect::SetFogEnabled(BOOL enabled) {
         return;
     }
 
-    if (!CShaderEffect::s_enableShaders || GxCaps().unk_0138) {
+    if (!CShaderEffect::s_enableShaders || GxCaps().m_fogByRenderState) {
         GxRsSet(GxRs_Fog, 0);
     } else {
         float fogParams[4] = { 0.0f, 1.0f, 1.0f, 0.0f };

@@ -1620,6 +1620,21 @@ void CGxDevice::ClampRectRightByAspect(CiRect& windowRect) {
     }
 }
 
+#if defined(WOWDECOMP_DEBUG_FEATURES)
+// Debug feature. 0.5.3 reference: CGxDevice::DbgPrintf (0x00595250): to the debugger and into gx.log. 0.5.3 passes the
+// formatted text on as a format; here it is an argument. DebugLog stands for its OsOutputDebugString.
+void CGxDevice::DbgPrintf(const char* format, ...) {
+    char buffer[256];
+    va_list args;
+    va_start(args, format);
+    vsnprintf(buffer, sizeof(buffer), format, args);
+    va_end(args);
+
+    DebugLog("%s", buffer);
+    CGxDevice::Log("%s", buffer);
+}
+#endif
+
 // VERIFY: 5e425514 manual
 // OFFSET: 0x00684BA0
 void CGxDevice::Log(const char* format, va_list args) {
@@ -1630,7 +1645,7 @@ void CGxDevice::Log(const char* format, va_list args) {
     char buffer[2048];
     _vsnprintf(buffer, sizeof(buffer), format, args);
 
-    if (CGxDevice::m_logBytes < 0x200000) {
+    if (CGxDevice::m_logBytes < CGxDevice::kMaxLogBytes) {
         SLogWrite(CGxDevice::m_log, buffer);
         CGxDevice::m_logBytes += static_cast<uint32_t>(strlen(buffer));
     }

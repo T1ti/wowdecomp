@@ -16,5 +16,8 @@ void GxuXformCreateOrtho(float minX, float maxX, float minY, float maxY, float m
 void GxuXformCreateOrthoDepth(float minX, float maxX, float minY, float maxY, float minZ, float maxZ, C44Matrix& dst);
 void GxuXformCreateProjection_Exact(float fovyInRadians, float aspect, float minZ, float maxZ, C44Matrix& dst);
 void GxuXformCreateProjection_SG(float fovyInRadians, float aspect, float minZ, float maxZ, C44Matrix& dst);
+#if defined(WOWDECOMP_TOOL_FEATURES)
+int32_t GxuTestRayAndSphere(const C3Vector& rayStart, const C3Vector& rayDirection, const C3Vector& sphereCenter, float sphereRadius, float& distance);
+#endif
 
 #endif

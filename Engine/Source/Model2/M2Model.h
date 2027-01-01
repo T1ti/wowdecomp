@@ -323,6 +323,8 @@ class CM2Model {
     // anim debug target (animDebug, Unit_C_Debug.cpp) and filters by model.
     typedef void (*DebugSequenceCallback)(CM2Model* model, uint32_t boneId, uint32_t requestedId, uint32_t playedId);
     static DebugSequenceCallback s_debugSequenceCallback;
+    // Debug feature: set by EnableAnimBlending(0).
+    uint8_t m_debugNoAnimBlending;
 #endif
 
     static void (*s_transformVertices[5])(CM2Model*, M2SkinSection*, uint8_t*, int32_t);
@@ -517,6 +519,8 @@ class CM2Model {
     // Debug features (M2Model_Debug.cpp): 0.5.3 Model* debug display, stripped from the 3.3.5 release build.
     static int32_t AnimateLogToggle(const char* fileName);
     static int32_t RenderSceneLogToggle(const char* fileName);
+    void EnableAnimBlending(BOOL enable);
+    BOOL UsesAnimBlending() const;
     void HideBounds();
     void ShowBoundingBox();
     void ShowBoundingSphere();

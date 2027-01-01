@@ -268,6 +268,7 @@ class CGxDevice {
     static uint32_t s_alphaRef[12];
     static const uint32_t s_texFormatBlockSize[GxTexFormats_Last];
     static const uint32_t s_texFormatBytesPerBlock[GxTexFormats_Last];
+    static const uint32_t kMaxLogBytes = 0x200000; // name from 0.9.1
     static uint32_t m_logBytes;
 
     static int32_t AdapterDesktopMode(CGxMonitorMode& mode);
@@ -289,6 +290,9 @@ class CGxDevice {
     static void Log(const char* format, va_list args);
     static void LogClose();
     static void LogOpen();
+#if defined(WOWDECOMP_DEBUG_FEATURES)
+    static void DbgPrintf(const char* format, ...);
+#endif
     static void ClampRectLeft(CiRect& windowRect);
     static void ClampRectRight(CiRect& windowRect);
     static void ClampRectTop(CiRect& windowRect);

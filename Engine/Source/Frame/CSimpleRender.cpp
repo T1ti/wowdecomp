@@ -1389,7 +1389,7 @@ void CSimpleFontString::SetJustificationOffset(float x, float y) {
 // VERIFY: 273d1f7a manual
 // OFFSET: 0x00483CD0
 void CSimpleFontString::AddShadow(const CImVector& color, const C2Vector& offset) {
-    if ((this->m_styleFlags & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_SHADOW) && *reinterpret_cast<const uint32_t*>(&color) == *reinterpret_cast<uint32_t*>(&this->m_shadowColor) && this->m_shadowOffset.x == offset.x && this->m_shadowOffset.y == offset.y) {
+    if ((this->m_styleFlags & TEXTBLOCK_STYLE_FLAGS::TEXTBLOCK_SHADOW) && color == this->m_shadowColor && this->m_shadowOffset.x == offset.x && this->m_shadowOffset.y == offset.y) {
         return;
     }
 
@@ -1754,7 +1754,7 @@ void CSimpleFontString::SetSpacing(float spacing) {
 // VERIFY: adb869c7 auto
 // OFFSET: 0x00487130
 void CSimpleFontString::SetShadowColor(const CImVector& color) {
-    if (*reinterpret_cast<const uint32_t*>(&color) != *reinterpret_cast<uint32_t*>(&this->m_shadowColor)) {
+    if (color != this->m_shadowColor) {
         this->m_shadowColor = color;
 
         if (this->m_string) {

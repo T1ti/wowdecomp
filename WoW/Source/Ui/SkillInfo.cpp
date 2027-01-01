@@ -36,7 +36,7 @@ int32_t CGSkillInfo::m_selectedSkill;
 int32_t CGSkillInfo::m_expandedTypes;
 
 // STATIC: 0x00C22AFC
-int32_t CGSkillInfo::unk_C22AFC;
+int32_t CGSkillInfo::m_hideUnlearned;
 
 // STATIC: 0x00C22B00
 int32_t CGSkillInfo::m_skillUpPoints;
@@ -256,7 +256,7 @@ void CGSkillInfo::UpdateSkillLines() {
             continue;
         }
 
-        line->m_expanded = !CGSkillInfo::m_types.m_data[type]->m_collapsed && (!CGSkillInfo::unk_C22AFC || !line->m_unlearned);
+        line->m_expanded = !CGSkillInfo::m_types.m_data[type]->m_collapsed && (!CGSkillInfo::m_hideUnlearned || !line->m_unlearned);
 
         if (!CGSkillInfo::m_lines.m_data[i]->m_expanded) {
             CGSkillInfo::m_numSkillLines--;

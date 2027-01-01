@@ -854,14 +854,14 @@ void CGxDeviceOpenGl::ISetCaps(const CGxFormat& format) {
     }
 
     this->m_caps.m_shaderAlphaRef = 1;
-    this->m_caps.unk_0134 = 1;
+    this->m_caps.m_fogColorByRenderState = 1;
     this->m_caps.unused_0114[1] = 0;
     this->m_caps.unused_0114[0] = 0;
     this->m_caps.unused_0114[2] = 0;
     this->m_caps.unused_0114[3] = 0;
     this->m_caps.unused_0114[4] = 0;
     this->m_caps.m_stereoAvailable = 0;
-    this->m_caps.unk_0138 = this->m_caps.m_shaderTargets[GxSh_Pixel] != GxShPS_arbfp1;
+    this->m_caps.m_fogByRenderState = this->m_caps.m_shaderTargets[GxSh_Pixel] != GxShPS_arbfp1;
     this->Log(this->m_caps);
 }
 

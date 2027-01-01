@@ -2066,7 +2066,7 @@ void CGCalendar::ProcessInviteNotesAlert(CDataStore* msg) {
 
 // INLINED (name inferred)
 static inline bool IsEventThrottled() {
-    if (unk_BD09AC && unk_BD09AC->m_intValue) {
+    if (g_calendarUnrestrictedCVar && g_calendarUnrestrictedCVar->m_intValue) {
         return false;
     }
 
@@ -2076,7 +2076,7 @@ static inline bool IsEventThrottled() {
 
 // INLINED (name inferred)
 static inline bool IsInviteThrottled() {
-    if (unk_BD09AC && unk_BD09AC->m_intValue) {
+    if (g_calendarUnrestrictedCVar && g_calendarUnrestrictedCVar->m_intValue) {
         return false;
     }
 
@@ -5124,7 +5124,7 @@ static int32_t Script_CalendarEventGetSelectedInvite(lua_State* L) {
 // VERIFY: a3403abe auto
 // OFFSET: 0x005BCC70
 static int32_t Script_CalendarAddEvent(lua_State* L) {
-    if ((unk_BD09AC && unk_BD09AC->m_intValue) || CGGameUI::CanPerformAction(UI_ACTION::UI_ACTION_CALENDAR_EVENT)) {
+    if ((g_calendarUnrestrictedCVar && g_calendarUnrestrictedCVar->m_intValue) || CGGameUI::CanPerformAction(UI_ACTION::UI_ACTION_CALENDAR_EVENT)) {
         CGCalendar::AddEvent();
     }
 
@@ -5182,7 +5182,7 @@ static int32_t Script_CalendarMassInviteArenaTeam(lua_State* L) {
 // VERIFY: a049e522 auto
 // OFFSET: 0x005BCED0
 static int32_t Script_CalendarUpdateEvent(lua_State* L) {
-    if ((unk_BD09AC && unk_BD09AC->m_intValue) || CGGameUI::CanPerformAction(UI_ACTION::UI_ACTION_CALENDAR_EVENT)) {
+    if ((g_calendarUnrestrictedCVar && g_calendarUnrestrictedCVar->m_intValue) || CGGameUI::CanPerformAction(UI_ACTION::UI_ACTION_CALENDAR_EVENT)) {
         CGCalendar::UpdateEvent();
     }
 

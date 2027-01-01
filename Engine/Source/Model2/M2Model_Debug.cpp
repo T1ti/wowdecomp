@@ -354,18 +354,27 @@ BOOL CM2Model::IsShowingUnselectable() const {
 void CM2Model::ShowMaterialLayer(uint32_t material, uint32_t layer, BOOL show) {
 }
 
+// Debug feature: animation blending switch.
+// 0.5.3 reference: ModelEnableAnimBlending (0x00444090), ModelUsesBlending (0x00444100); 0.9.1 the same.
+// 0.5.3 set a flag of the model's animation object. Here CM2Model::Animate gives the bones of a model with the switch
+// off no weight for the animation being left.
+void CM2Model::EnableAnimBlending(BOOL enable) {
+    this->m_debugNoAnimBlending = !enable;
+}
+
+BOOL CM2Model::UsesAnimBlending() const {
+    return !this->m_debugNoAnimBlending;
+}
+
 // Debug feature: scene render log.
-// 0.5.3 reference: ModelRenderSceneLogToggle (0x0042DBA0).
-// Wrote RenderLog.txt.
-// TODO: not implemented; the 0.5.3 code is not compatible with the 3.3.5 codebase.
+// 0.5.3 reference: ModelRenderSceneLogToggle (0x0042DBA0); 0.9.1 the same. The log was already compiled out of both:
+// the function only returns 0 (off), and ModelRenderSceneLogStart / Stop are empty.
 int32_t CM2Model::RenderSceneLogToggle(const char* fileName) {
     return 0;
 }
 
 // Debug feature: animation log.
-// 0.5.3 reference: ModelAnimateLogToggle (0x00438DC0).
-// Wrote AnimLog.txt.
-// TODO: not implemented; the 0.5.3 code is not compatible with the 3.3.5 codebase.
+// 0.5.3 reference: ModelAnimateLogToggle (0x00438DC0); 0.9.1 the same. Compiled out of both, like the render log.
 int32_t CM2Model::AnimateLogToggle(const char* fileName) {
     return 0;
 }

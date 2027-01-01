@@ -215,7 +215,7 @@ void CGxString::Tick() {
 // VERIFY: 80d68fb6 manual
 // OFFSET: 0x006C6C30
 void CGxString::SetColor(const CImVector& color) {
-    if (*reinterpret_cast<const uint32_t*>(&color) == *reinterpret_cast<const uint32_t*>(&this->m_fontColor)) {
+    if (color == this->m_fontColor) {
         return;
     }
 

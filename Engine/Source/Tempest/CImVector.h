@@ -23,6 +23,9 @@ class CImVector {
     CImVector& operator=(const C3Vector& color);
     // From 0..1 per channel, pinned at both ends and rounded, with an opaque alpha (name inferred).
     void SetPinned(const C3Vector& color);
+    // The four channels at once (name inferred).
+    bool operator==(const CImVector& other) const;
+    bool operator!=(const CImVector& other) const;
 };
 
 // INLINED
@@ -39,6 +42,16 @@ inline CImVector::CImVector(uint8_t b, uint8_t g, uint8_t r, uint8_t a) {
     this->g = g;
     this->r = r;
     this->a = a;
+}
+
+// INLINED
+inline bool CImVector::operator==(const CImVector& other) const {
+    return *reinterpret_cast<const uint32_t*>(this) == *reinterpret_cast<const uint32_t*>(&other);
+}
+
+// INLINED
+inline bool CImVector::operator!=(const CImVector& other) const {
+    return *reinterpret_cast<const uint32_t*>(this) != *reinterpret_cast<const uint32_t*>(&other);
 }
 
 // INLINED

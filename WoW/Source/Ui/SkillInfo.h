@@ -30,7 +30,7 @@ class CGSkillInfo {
     static uint32_t m_numSkillLines;
     static int32_t m_selectedSkill;
     static int32_t m_expandedTypes;
-    static int32_t unk_C22AFC;
+    static int32_t m_hideUnlearned; // leaves unlearned skill lines closed; nothing sets it (name inferred)
     static int32_t m_skillUpPoints;
     static TSFixedArray<SkillLineInfo*> m_lines;
     static TSFixedArray<SkillTypeInfo*> m_types;

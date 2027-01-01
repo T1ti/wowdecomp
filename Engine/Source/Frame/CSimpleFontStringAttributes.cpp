@@ -51,7 +51,7 @@ int32_t CSimpleFontStringAttributes::SetFont(const char* fontName, float fontHei
 // VERIFY: da866dc0 auto
 // OFFSET: 0x00482DC0
 void CSimpleFontStringAttributes::SetShadow(const CImVector& color, const C2Vector& offset) {
-    if (*reinterpret_cast<const uint32_t*>(&color) != *reinterpret_cast<uint32_t*>(&this->m_shadowColor) || offset.x != this->m_shadowOffset.x || offset.y != this->m_shadowOffset.y || !(this->m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_SHADOW_PRESENT)) {
+    if (color != this->m_shadowColor || offset.x != this->m_shadowOffset.x || offset.y != this->m_shadowOffset.y || !(this->m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_SHADOW_PRESENT)) {
         this->m_shadowColor = color;
         this->m_shadowOffset = offset;
         this->m_flags |= FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_SHADOW_PRESENT | FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_SHADOW_UPDATE;
@@ -81,7 +81,7 @@ void CSimpleFontStringAttributes::Update(CSimpleFontStringAttributes& attributes
     }
 
     if ((this->m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_COLOR_PRESENT) && (mask & FLAG_COLOR_UPDATE)) {
-        if (*reinterpret_cast<uint32_t*>(&this->m_color) != *reinterpret_cast<uint32_t*>(&attributes.m_color) || !(attributes.m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_COLOR_PRESENT)) {
+        if (this->m_color != attributes.m_color || !(attributes.m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_COLOR_PRESENT)) {
             attributes.m_color = this->m_color;
             attributes.m_flags |= FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_COLOR_PRESENT | FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_COLOR_UPDATE;
         }
@@ -150,7 +150,7 @@ CSimpleFontStringAttributes& CSimpleFontStringAttributes::operator=(const CSimpl
     }
 
     if (source.m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_COLOR_PRESENT) {
-        if (*reinterpret_cast<const uint32_t*>(&source.m_color) != *reinterpret_cast<uint32_t*>(&this->m_color) || !(this->m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_COLOR_PRESENT)) {
+        if (source.m_color != this->m_color || !(this->m_flags & FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_COLOR_PRESENT)) {
             this->m_color = source.m_color;
             this->m_flags |= FONT_ATTRIBUTE_PRESENT_FLAGS::FLAG_COLOR_PRESENT | FONT_ATTRIBUTE_UPDATE_FLAGS::FLAG_COLOR_UPDATE;
         }

@@ -242,7 +242,11 @@ void HSVtoRGB(const C3Vector& hsv, C3Vector& rgb) {
             break;
 
         default:
-            STORM_ASSERT(!("HSVtoRGB(): invalid hue")); // 3.0 (cimvector.cpp): "!(\"HSVtoRGB(): invalid hue\")"
+#if defined(WOWDECOMP_ASSERTIONS)
+            // 12213 (cimvector.cpp) reports the sector; 3.0.2 asserted !("HSVtoRGB(): invalid hue").
+            SErrPrepareAppFatal(__FILE__, __LINE__);
+            SErrDisplayAppFatal("HSVtoRGB(): invalid hue %d", index);
+#endif
             break;
     }
 }

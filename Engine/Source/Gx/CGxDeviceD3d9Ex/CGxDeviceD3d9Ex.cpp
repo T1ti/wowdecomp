@@ -2551,8 +2551,8 @@ void CGxDeviceD3d9Ex::ISetCaps(const CGxFormat& format) {
     this->m_caps.unused_0114[2] = 0;
     this->m_caps.unused_0114[3] = 0;
     this->m_caps.unused_0114[4] = 0;
-    this->m_caps.unk_0134 = this->m_caps.m_shaderTargets[GxSh_Pixel] != GxShPS_ps_3_0;
-    this->m_caps.unk_0138 = this->m_caps.m_shaderTargets[GxSh_Pixel] != GxShPS_ps_3_0;
+    this->m_caps.m_fogColorByRenderState = this->m_caps.m_shaderTargets[GxSh_Pixel] != GxShPS_ps_3_0;
+    this->m_caps.m_fogByRenderState = this->m_caps.m_shaderTargets[GxSh_Pixel] != GxShPS_ps_3_0;
 }
 
 // VERIFY: 5091454f manual

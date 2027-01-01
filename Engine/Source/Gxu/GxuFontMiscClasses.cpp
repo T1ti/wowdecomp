@@ -405,7 +405,12 @@ void TEXTURECACHEROW::EvictGlyph(CHARCODEDESC* desc) {
         glyph = this->m_glyphlist.Next(glyph);
     }
 
-    STORM_ASSERT(glyph);
+#if defined(WOWDECOMP_ASSERTIONS)
+    if (!glyph) {
+        SErrPrepareAppFatal(__FILE__, __LINE__);
+        SErrDisplayAppFatal("Error, can't locate cell in the row to evict!");
+    }
+#endif
 
     uint32_t freedPixels = 0;
 

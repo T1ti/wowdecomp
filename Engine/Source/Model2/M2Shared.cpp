@@ -490,6 +490,9 @@ CShaderEffect* CM2Shared::GetEffect(uint32_t textureCount, uint16_t shader, uint
     if (!effect) {
         effect = CShaderEffectManager::CreateEffect(effectName);
         effect->InitEffect(vertexShader, pixelShader);
+#if defined(WOWDECOMP_ASSERTIONS)
+        DebugLog("CM2Shared::CreateSimpleEffect() : %s\n", effectName);
+#endif
 
         EGxTexOp colorOps[2];
         EGxTexOp alphaOps[2];

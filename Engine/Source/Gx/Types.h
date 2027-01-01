@@ -258,8 +258,8 @@ class CGxCaps {
     /* 0128 */ int32_t m_oglRtAlpha;
     /* 012C */ int32_t m_stereoAvailable;
     /* 0130 */ int32_t m_shaderAlphaRef;
-    /* 0134 */ int32_t unk_0134;
-    /* 0138 */ int32_t unk_0138;
+    /* 0134 */ int32_t m_fogColorByRenderState; // fog color goes by GxRs_FogColor, not a pixel constant (name inferred)
+    /* 0138 */ int32_t m_fogByRenderState; // fog is switched by GxRs_Fog too (name inferred)
 };
 
 class CGxQuery {
