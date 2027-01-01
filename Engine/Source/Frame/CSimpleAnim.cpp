@@ -972,7 +972,7 @@ void CSimpleAnimGroup::Finish() {
 // VERIFY: 2facc1a9 manual
 // OFFSET: 0x004985A0
 void CSimpleAnimGroup::SetInitialOffset(const C2Vector& offset) {
-    if (offset.y * offset.y + offset.x * offset.x <= FEQUAL_EPSILON) {
+    if (offset.SquaredMag() <= FEQUAL_EPSILON) {
         this->m_initialOffset.x = 0.0f;
         this->m_initialOffset.y = 0.0f;
     } else {
@@ -1886,7 +1886,7 @@ int32_t CSimpleControlPoint::GetScriptMetaTable() {
 // VERIFY: 78d7041d manual
 // OFFSET: 0x004981F0
 void CSimpleControlPoint::SetOffset(const C2Vector& offset) {
-    if (offset.y * offset.y + offset.x * offset.x <= FEQUAL_EPSILON) {
+    if (offset.SquaredMag() <= FEQUAL_EPSILON) {
         this->m_offset.x = 0.0f;
         this->m_offset.y = 0.0f;
     } else {
@@ -2739,7 +2739,7 @@ void CSimpleTranslationAnim::ApplyInverse(float progress) {
 // VERIFY: d5cfbfce manual
 // OFFSET: 0x00497FF0
 void CSimpleTranslationAnim::SetOffset(const C2Vector& offset) {
-    if (offset.y * offset.y + offset.x * offset.x <= FEQUAL_EPSILON) {
+    if (offset.SquaredMag() <= FEQUAL_EPSILON) {
         this->m_offset.x = 0.0f;
         this->m_offset.y = 0.0f;
     } else {

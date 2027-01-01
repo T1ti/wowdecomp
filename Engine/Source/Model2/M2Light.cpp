@@ -190,27 +190,15 @@ void CM2Lighting::AddDiffuse(const C3Vector& color, const C3Vector& dir) {
 
     if (this->m_scene) {
         const C44Matrix& view = this->m_scene->m_view;
-        viewDir.x = view.b0 * dir.y + view.c0 * dir.z + dir.x * view.a0;
-        viewDir.y = view.b1 * dir.y + view.a1 * dir.x + view.c1 * dir.z;
-        viewDir.z = view.b2 * dir.y + view.a2 * dir.x + view.c2 * dir.z;
+        viewDir = TransformDirection(dir, view);
     }
 
-    this->m_redDirectionSum.x = viewDir.x * color.x + this->m_redDirectionSum.x;
-    this->m_redDirectionSum.y = viewDir.y * color.x + this->m_redDirectionSum.y;
-    this->m_redDirectionSum.z = color.x * viewDir.z + this->m_redDirectionSum.z;
-
-    this->m_greenDirectionSum.x = viewDir.x * color.y + this->m_greenDirectionSum.x;
-    this->m_greenDirectionSum.y = viewDir.y * color.y + this->m_greenDirectionSum.y;
-    this->m_greenDirectionSum.z = color.y * viewDir.z + this->m_greenDirectionSum.z;
-
-    this->m_blueDirectionSum.x = color.z * viewDir.x + this->m_blueDirectionSum.x;
-    this->m_blueDirectionSum.y = viewDir.y * color.z + this->m_blueDirectionSum.y;
-    this->m_blueDirectionSum.z = color.z * viewDir.z + this->m_blueDirectionSum.z;
+    this->m_redDirectionSum += viewDir * color.x;
+    this->m_greenDirectionSum += viewDir * color.y;
+    this->m_blueDirectionSum += viewDir * color.z;
 
     float luminance = color.y * 0.71516f + color.x * 0.212671f + color.z * 0.072169f;
-    this->m_luminanceDirectionSum.x = viewDir.x * luminance + this->m_luminanceDirectionSum.x;
-    this->m_luminanceDirectionSum.y = viewDir.y * luminance + this->m_luminanceDirectionSum.y;
-    this->m_luminanceDirectionSum.z = viewDir.z * luminance + this->m_luminanceDirectionSum.z;
+    this->m_luminanceDirectionSum += viewDir * luminance;
 
     this->m_diffuseColorSum += color;
     this->m_sunDir = dir;
@@ -232,7 +220,7 @@ void CM2Lighting::AddLight(CM2Light* light) {
     }
 
     C3Vector delta = light->m_pos - this->m_sphere4.c;
-    float dist = C3Vector::Dot(delta, delta);
+    float dist = delta.SquaredMag();
 
     uint32_t count = this->m_lightCount;
     const uint32_t capacity = sizeof(this->m_lights) / sizeof(this->m_lights[0]);
@@ -272,14 +260,10 @@ void CM2Lighting::CameraSpace() {
 
         if ((this->m_flags & CM2Lighting::LIQUID_SIDES_MASK) == CM2Lighting::LIQUID_SIDES_MASK) {
             float d = -this->m_liquidPlane.d;
-            C3Vector point(d * this->m_liquidPlane.n.x, this->m_liquidPlane.n.y * d, d * this->m_liquidPlane.n.z);
+            C3Vector point = this->m_liquidPlane.n * d;
 
             const C44Matrix& view = this->m_scene->m_view;
-            C3Vector normal;
-            normal.x = view.c0 * this->m_liquidPlane.n.z + view.b0 * this->m_liquidPlane.n.y + this->m_liquidPlane.n.x * view.a0;
-            normal.y = view.a1 * this->m_liquidPlane.n.x + view.c1 * this->m_liquidPlane.n.z + view.b1 * this->m_liquidPlane.n.y;
-            normal.z = view.a2 * this->m_liquidPlane.n.x + view.c2 * this->m_liquidPlane.n.z + view.b2 * this->m_liquidPlane.n.y;
-            this->m_liquidPlane.n = normal;
+            this->m_liquidPlane.n = TransformDirection(this->m_liquidPlane.n, view);
             this->m_liquidPlane.n.SafeNormalize();
 
             C3Vector viewPoint = point * this->m_scene->m_view;
@@ -299,7 +283,7 @@ void CM2Lighting::SetupSunlight() {
 
     this->m_sunDir = this->m_luminanceDirectionSum;
 
-    if (C3Vector::Dot(this->m_sunDir, this->m_sunDir) <= 0.00001f) {
+    if (this->m_sunDir.SquaredMag() <= 0.00001f) {
         this->m_sunDir = C3Vector(0.0f, 0.0f, -1.0f);
     } else {
         this->m_sunDir.SafeNormalize();
@@ -309,8 +293,9 @@ void CM2Lighting::SetupSunlight() {
     float green = C3Vector::Dot(this->m_sunDir, this->m_greenDirectionSum);
     float blue = C3Vector::Dot(this->m_blueDirectionSum, this->m_sunDir);
 
-    this->m_sunDiffuse = C3Vector(red * 1.25f - this->m_diffuseColorSum.x * 0.25f, green * 1.25f - this->m_diffuseColorSum.y * 0.25f, 1.25f * blue - this->m_diffuseColorSum.z * 0.25f);
-    this->m_sunAmbient += C3Vector((this->m_diffuseColorSum.x - red) * 0.25f, (this->m_diffuseColorSum.y - green) * 0.25f, (this->m_diffuseColorSum.z - blue) * 0.25f);
+    C3Vector color(red, green, blue);
+    this->m_sunDiffuse = color * 1.25f - this->m_diffuseColorSum * 0.25f;
+    this->m_sunAmbient += (this->m_diffuseColorSum - color) * 0.25f;
 
     this->m_flags |= CM2Lighting::SUNLIGHT_READY;
 }

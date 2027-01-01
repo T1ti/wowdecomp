@@ -399,7 +399,7 @@ void GxuXformCreateLookAtXXX(const C3Vector& eye, const C3Vector& center, const 
 #if defined(WOWDECOMP_TOOL_FEATURES)
 // INLINED (inferred): the name is the one its assertion uses.
 static inline bool IsUnitVector(const C3Vector& v) {
-    return fabs(v.y * v.y + v.z * v.z + v.x * v.x - 1.0f) < 1.0f / 1024.0f;
+    return fabs(v.SquaredMag() - 1.0f) < 1.0f / 1024.0f;
 }
 
 // Tool feature, for picking: 3.3.5 has no such function. 0.5.3 reference: GxuTestRayAndSphere (0x005BBD60).
@@ -410,17 +410,15 @@ int32_t GxuTestRayAndSphere(const C3Vector& rayStart, const C3Vector& rayDirecti
 
     STORM_ASSERT(IsUnitVector(rayDirection));
 
-    float along = (sphereCenter.x - rayStart.x) * rayDirection.x + (sphereCenter.z - rayStart.z) * rayDirection.z + (sphereCenter.y - rayStart.y) * rayDirection.y;
+    float along = C3Vector::Dot(sphereCenter - rayStart, rayDirection);
 
     if (along < -sphereRadius) {
         return 0;
     }
 
-    float x = along * rayDirection.x + rayStart.x - sphereCenter.x;
-    float y = along * rayDirection.y + rayStart.y - sphereCenter.y;
-    float z = along * rayDirection.z + rayStart.z - sphereCenter.z;
+    C3Vector offset = rayDirection * along + rayStart - sphereCenter;
 
-    if (sphereRadius * sphereRadius < z * z + y * y + x * x) {
+    if (sphereRadius * sphereRadius < offset.SquaredMag()) {
         return 0;
     }
 

@@ -231,8 +231,7 @@ void CSimpleColorSelect::RepositionWheelThumb() {
     offset.y = sin(angle);
 
     float radius = this->m_wheelTexture->GetWidth() * 0.5f * this->m_hsv.y;
-    offset.x *= radius;
-    offset.y *= radius;
+    offset *= radius;
 
     this->m_wheelThumbTexture->SetPoint(FRAMEPOINT_CENTER, this->m_wheelTexture, FRAMEPOINT_CENTER, -offset.x, -offset.y, 1);
 }

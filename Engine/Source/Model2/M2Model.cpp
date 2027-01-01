@@ -493,31 +493,10 @@ M2ModelParticle::M2ModelParticle() {
 // VERIFY: f7c9049f manual
 // OFFSET: 0x00824A80
 static void __fastcall ComputeWorldTransformBasis(C44Matrix* matrix, const C3Vector& up) {
-    float bx = matrix->a2 * up.y - matrix->a1 * up.z;
-    float by = matrix->a0 * up.z - matrix->a2 * up.x;
-    float bz = matrix->a1 * up.x - up.y * matrix->a0;
-    matrix->b0 = bx;
-    matrix->b1 = by;
-    matrix->b2 = bz;
-
-    float length = matrix->b2 * matrix->b2 + matrix->b1 * matrix->b1 + matrix->b0 * matrix->b0;
-
-    if (length > FEQUAL_EPSILON) {
-        float scale = 1.0f / CMath::sqrt_(length);
-        matrix->b0 = matrix->b0 * scale;
-        matrix->b1 = scale * matrix->b1;
-        matrix->b2 = scale * matrix->b2;
-    }
-
-    float ax = matrix->b1 * up.z - up.y * matrix->b2;
-    float ay = up.x * matrix->b2 - matrix->b0 * up.z;
-    float az = matrix->b0 * up.y - up.x * matrix->b1;
-    matrix->a0 = ax;
-    matrix->a1 = ay;
-    matrix->a2 = az;
-    matrix->c0 = up.x;
-    matrix->c1 = up.y;
-    matrix->c2 = up.z;
+    *matrix->Row1AsVec3() = C3Vector::Cross(up, *matrix->Row0AsVec3());
+    matrix->Row1AsVec3()->SafeNormalize();
+    *matrix->Row0AsVec3() = C3Vector::Cross(*matrix->Row1AsVec3(), up);
+    *matrix->Row2AsVec3() = up;
 }
 
 // VERIFY: b81a5759 manual
@@ -829,16 +808,10 @@ CAaBox CM2Model::GetMaxBoundingBoxPlusAttachments() {
         }
 
         const CAaBox& extent = this->m_shared->m_data->bounds.m_extent;
-        float sizeX = child.t.x - child.b.x;
-        float sizeY = child.t.y - child.b.y;
-        float sizeZ = child.t.z - child.b.z;
+        C3Vector size = child.Diagonal();
         CAaBox grown;
-        grown.b.x = extent.b.x - sizeX;
-        grown.b.y = extent.b.y - sizeY;
-        grown.b.z = extent.b.z - sizeZ;
-        grown.t.x = sizeX + extent.t.x;
-        grown.t.y = sizeY + extent.t.y;
-        grown.t.z = sizeZ + extent.t.z;
+        grown.b = extent.b - size;
+        grown.t = extent.t + size;
         box |= grown;
     }
 
@@ -852,9 +825,7 @@ CAaSphere CM2Model::GetMaxBoundingSpherePlusAttachments() {
 
     const M2Bounds& bounds = this->m_shared->m_data->bounds;
     CAaSphere sphere;
-    sphere.c.x = (bounds.m_extent.b.x + bounds.m_extent.t.x) * 0.5f;
-    sphere.c.y = (bounds.m_extent.t.y + bounds.m_extent.b.y) * 0.5f;
-    sphere.c.z = 0.5f * (bounds.m_extent.t.z + bounds.m_extent.b.z);
+    sphere.c = bounds.m_extent.Center();
     sphere.r = bounds.m_radius;
 
     float radius = 0.0f;
@@ -2521,16 +2492,10 @@ void CM2Model::AnimateST() {
         M2ModelCamera* camera = &this->m_cameras[i];
         M2Camera* cameraData = &data->cameras[i];
 
-        C3Vector position;
-        position.x = camera->m_positionTrack.m_currentValue.x + cameraData->m_positionBase.x;
-        position.y = cameraData->m_positionBase.y + camera->m_positionTrack.m_currentValue.y;
-        position.z = cameraData->m_positionBase.z + camera->m_positionTrack.m_currentValue.z;
+        C3Vector position = camera->m_positionTrack.m_currentValue + cameraData->m_positionBase;
         DataMgrSetCoord(reinterpret_cast<HDATAMGR>(camera->m_camera), 7, position * this->m_matrixF4 * this->m_scene->m_viewInv);
 
-        C3Vector target;
-        target.x = cameraData->m_targetPositionBase.x + camera->m_targetTrack.m_currentValue.x;
-        target.y = camera->m_targetTrack.m_currentValue.y + cameraData->m_targetPositionBase.y;
-        target.z = camera->m_targetTrack.m_currentValue.z + cameraData->m_targetPositionBase.z;
+        C3Vector target = camera->m_targetTrack.m_currentValue + cameraData->m_targetPositionBase;
         DataMgrSetCoord(reinterpret_cast<HDATAMGR>(camera->m_camera), 8, target * this->m_matrixF4 * this->m_scene->m_viewInv);
 
         DataMgrSetFloat(reinterpret_cast<HDATAMGR>(camera->m_camera), 5, camera->m_rollTrack.m_currentValue);
@@ -2770,9 +2735,7 @@ int32_t CM2Model::GetRegionBounds(M2SkinSection* section, CAaBox& box, C44Matrix
 
         if (i < 3) {
             C44Matrix& view = this->m_scene->m_viewInv;
-            positions[i].x = position.x - view.d0;
-            positions[i].y = position.y - view.d1;
-            positions[i].z = position.z - view.d2;
+            positions[i] = position - *view.Row3AsVec3();
             texCoords[i] = vertex->m_texcoord[0];
         }
     }
@@ -3063,9 +3026,7 @@ void CM2Model::TransformVerticesNoUVSelect_cpp(const CM2Model* model, const M2Sk
         }
 
         out->m_position = vertex->m_position * matrix;
-        out->m_normal.x = vertex->m_normal.z * matrix.c0 + vertex->m_normal.x * matrix.a0 + matrix.b0 * vertex->m_normal.y;
-        out->m_normal.y = vertex->m_normal.z * matrix.c1 + vertex->m_normal.x * matrix.a1 + matrix.b1 * vertex->m_normal.y;
-        out->m_normal.z = vertex->m_normal.z * matrix.c2 + vertex->m_normal.x * matrix.a2 + matrix.b2 * vertex->m_normal.y;
+        out->m_normal = TransformDirection(vertex->m_normal, matrix);
         out->m_texcoord[0] = vertex->m_texcoord[0];
         out->m_texcoord[1] = vertex->m_texcoord[1];
     }
@@ -3126,9 +3087,7 @@ void CM2Model::TransformVertices_cpp(CM2Model* model, M2SkinSection* section, ui
         out->p.x = position.x;
         out->p.y = position.y;
         out->p.z = position.z;
-        out->n.x = vertex->m_normal.y * matrix.b0 + matrix.c0 * vertex->m_normal.z + matrix.a0 * vertex->m_normal.x;
-        out->n.y = vertex->m_normal.y * matrix.b1 + matrix.c1 * vertex->m_normal.z + matrix.a1 * vertex->m_normal.x;
-        out->n.z = vertex->m_normal.y * matrix.b2 + matrix.c2 * vertex->m_normal.z + matrix.a2 * vertex->m_normal.x;
+        out->n = TransformDirection(vertex->m_normal, matrix);
         out->tc[0].x = vertex->m_texcoord[texCoord].x;
         out->tc[0].y = vertex->m_texcoord[texCoord].y;
     }
@@ -3146,12 +3105,8 @@ void CM2Model::TransformVerticesOneBone_cpp(CM2Model* model, M2SkinSection* sect
 
     for (; vertex < end; vertex++, out++) {
         const C44Matrix& bone = bones[vertex->m_indices.b[0]];
-        out->p.x = bone.c0 * vertex->m_position.z + vertex->m_position.y * bone.b0 + vertex->m_position.x * bone.a0 + bone.d0;
-        out->p.y = vertex->m_position.x * bone.a1 + vertex->m_position.y * bone.b1 + bone.c1 * vertex->m_position.z + bone.d1;
-        out->p.z = vertex->m_position.x * bone.a2 + vertex->m_position.y * bone.b2 + bone.c2 * vertex->m_position.z + bone.d2;
-        out->n.x = vertex->m_normal.x * bone.a0 + bone.c0 * vertex->m_normal.z + bone.b0 * vertex->m_normal.y;
-        out->n.y = bone.c1 * vertex->m_normal.z + bone.b1 * vertex->m_normal.y + bone.a1 * vertex->m_normal.x;
-        out->n.z = bone.c2 * vertex->m_normal.z + bone.b2 * vertex->m_normal.y + bone.a2 * vertex->m_normal.x;
+        out->p = vertex->m_position * bone;
+        out->n = TransformDirection(vertex->m_normal, bone);
         out->tc[0].x = vertex->m_texcoord[texCoord].x;
         out->tc[0].y = vertex->m_texcoord[texCoord].y;
     }
@@ -3351,9 +3306,7 @@ void M2AnimateTrack<C3Vector, C3Vector>(CM2Model* model, M2ModelBone* bone, cons
 
         C3Vector& value0 = keys[modelTrack.m_currentKey];
         C3Vector& value1 = keys[key1];
-        modelTrack.m_currentValue.x = (value1.x - value0.x) * ratio + value0.x;
-        modelTrack.m_currentValue.y = (value1.y - value0.y) * ratio + value0.y;
-        modelTrack.m_currentValue.z = ratio * (value1.z - value0.z) + value0.z;
+        modelTrack.m_currentValue = (value1 - value0) * ratio + value0;
     } else {
         modelTrack.m_currentValue = defaultValue;
 
@@ -3373,17 +3326,13 @@ void M2AnimateTrack<C3Vector, C3Vector>(CM2Model* model, M2ModelBone* bone, cons
             model->FindKey(&bone->secondarySequence, track, modelTrack.m_secondaryKey, key1, ratio);
             C3Vector& value0 = blendKeys[modelTrack.m_secondaryKey];
             C3Vector& value1 = blendKeys[key1];
-            blend.x = (value1.x - value0.x) * ratio + value0.x;
-            blend.y = (value1.y - value0.y) * ratio + value0.y;
-            blend.z = ratio * (value1.z - value0.z) + value0.z;
+            blend = (value1 - value0) * ratio + value0;
         } else {
             blend = defaultValue;
         }
 
         float factor = bone->blendFactor;
-        modelTrack.m_currentValue.x = (blend.x - modelTrack.m_currentValue.x) * factor + modelTrack.m_currentValue.x;
-        modelTrack.m_currentValue.y = (blend.y - modelTrack.m_currentValue.y) * factor + modelTrack.m_currentValue.y;
-        modelTrack.m_currentValue.z = factor * (blend.z - modelTrack.m_currentValue.z) + modelTrack.m_currentValue.z;
+        modelTrack.m_currentValue = (blend - modelTrack.m_currentValue) * factor + modelTrack.m_currentValue;
     }
 }
 
@@ -3488,9 +3437,7 @@ void M2AnimateSplineTrack<M2SplineKey<C3Vector>, C3Vector>(CM2Model* model, M2Mo
 
         switch (track.m_trackType) {
             case M2TRACK_LINEAR: {
-                modelTrack.m_currentValue.x = (k1.m_value.x - k0.m_value.x) * ratio + k0.m_value.x;
-                modelTrack.m_currentValue.y = (k1.m_value.y - k0.m_value.y) * ratio + k0.m_value.y;
-                modelTrack.m_currentValue.z = ratio * (k1.m_value.z - k0.m_value.z) + k0.m_value.z;
+                modelTrack.m_currentValue = (k1.m_value - k0.m_value) * ratio + k0.m_value;
                 break;
             }
 
@@ -3559,18 +3506,14 @@ void M2AnimateSplineTrack<M2SplineKey<C3Vector>, C3Vector>(CM2Model* model, M2Mo
                 blend.y = k0.m_outTan.y * h3 + k1.m_inTan.y * h4 + k1.m_value.y * h2 + k0.m_value.y * h1;
                 blend.z = h1 * k0.m_value.z + h2 * k1.m_value.z + (h4 * k1.m_inTan.z + h3 * k0.m_outTan.z);
             } else {
-                blend.x = (k1.m_value.x - k0.m_value.x) * ratio + k0.m_value.x;
-                blend.y = (k1.m_value.y - k0.m_value.y) * ratio + k0.m_value.y;
-                blend.z = ratio * (k1.m_value.z - k0.m_value.z) + k0.m_value.z;
+                blend = (k1.m_value - k0.m_value) * ratio + k0.m_value;
             }
         } else {
             blend = defaultValue;
         }
 
         float factor = bone->blendFactor;
-        modelTrack.m_currentValue.x = (blend.x - modelTrack.m_currentValue.x) * factor + modelTrack.m_currentValue.x;
-        modelTrack.m_currentValue.y = (blend.y - modelTrack.m_currentValue.y) * factor + modelTrack.m_currentValue.y;
-        modelTrack.m_currentValue.z = factor * (blend.z - modelTrack.m_currentValue.z) + modelTrack.m_currentValue.z;
+        modelTrack.m_currentValue = (blend - modelTrack.m_currentValue) * factor + modelTrack.m_currentValue;
     }
 }
 
@@ -3958,8 +3901,8 @@ CAaSphere CM2Model::GetCurrentBoundingSphere() {
     if (data->particles.count) {
         C44Matrix matrix = this->m_attachParent ? this->m_matrixF4 * this->m_scene->m_viewInv : this->m_worldTransform;
         CAaBox& extent = this->m_shared->m_data->bounds.m_extent;
-        C3Vector center((extent.b.x + extent.t.x) * 0.5f, (extent.t.y + extent.b.y) * 0.5f, 0.5f * (extent.t.z + extent.b.z));
-        float radius = CMath::sqrt_(matrix.a2 * matrix.a2 + matrix.a1 * matrix.a1 + matrix.a0 * matrix.a0) * this->m_shared->m_data->bounds.m_radius;
+        C3Vector center = extent.Center();
+        float radius = matrix.Row0AsVec3()->Mag() * this->m_shared->m_data->bounds.m_radius;
         result.c = center * matrix;
         result.r = radius;
         return result;
@@ -3973,11 +3916,11 @@ CAaSphere CM2Model::GetCurrentBoundingSphere() {
     C44Matrix matrix = this->m_attachParent ? this->m_matrixF4 * this->m_scene->m_viewInv : this->m_worldTransform;
 
     if (fnotequal(bounds->m_radius, 0.0f)) {
-        C3Vector center((bounds->m_extent.t.x + bounds->m_extent.b.x) * 0.5f, (bounds->m_extent.t.y + bounds->m_extent.b.y) * 0.5f, 0.5f * (bounds->m_extent.t.z + bounds->m_extent.b.z));
+        C3Vector center = bounds->m_extent.Center();
         spheres[0].c = center * matrix;
     }
 
-    spheres[0].r = CMath::sqrt_(matrix.a1 * matrix.a1 + matrix.a2 * matrix.a2 + matrix.a0 * matrix.a0) * bounds->m_radius;
+    spheres[0].r = matrix.Row0AsVec3()->Mag() * bounds->m_radius;
 
     M2Data* current = this->m_shared->m_data;
     uint32_t particleCount = current->particles.count;
@@ -4020,10 +3963,8 @@ CAaSphere CM2Model::GetCurrentBoundingSphere() {
         return spheres[0];
     }
 
-    spheres[1].c.x = (box.t.x + box.b.x) * 0.5f;
-    spheres[1].c.y = (box.t.y + box.b.y) * 0.5f;
-    spheres[1].c.z = (box.t.z + box.b.z) * 0.5f;
-    spheres[1].r = 0.5f * CMath::sqrt_((box.t.x - box.b.x) * (box.t.x - box.b.x) + (box.t.z - box.b.z) * (box.t.z - box.b.z) + (box.t.y - box.b.y) * (box.t.y - box.b.y));
+    spheres[1].c = box.Center();
+    spheres[1].r = 0.5f * box.Diagonal().Mag();
 
     if (CMath::fnotequal_(spheres[0].r, 0.0f)) {
         return CAaSphere::BoundingAccurate(spheres, 2);
@@ -4326,14 +4267,12 @@ void CM2Model::GetSequenceInfo(uint32_t id, uint32_t variation, M2SequenceInfo& 
             info.m_moveSpeed = CMath::sqrt_(x * x + y * y + z * z) * moveSpeed;
         } else {
             const C44Matrix& m = this->m_worldTransform;
-            info.m_moveSpeed = moveSpeed * CMath::sqrt_(m.a2 * m.a2 + m.a1 * m.a1 + m.a0 * m.a0);
+            info.m_moveSpeed = moveSpeed * m.Row0AsVec3()->Mag();
         }
     }
 
     info.m_bounds = sequence->bounds.m_extent;
-    info.m_center.x = (sequence->bounds.m_extent.b.x + sequence->bounds.m_extent.t.x) * 0.5f;
-    info.m_center.y = (sequence->bounds.m_extent.t.y + sequence->bounds.m_extent.b.y) * 0.5f;
-    info.m_center.z = 0.5f * (sequence->bounds.m_extent.t.z + sequence->bounds.m_extent.b.z);
+    info.m_center = sequence->bounds.m_extent.Center();
     info.m_radius = sequence->bounds.m_radius;
 }
 
@@ -4467,7 +4406,7 @@ void CM2Model::AnimateTextureTransformsMT() {
             M2AnimateTrack<C4Quaternion, C4Quaternion>(this, this->m_bones, transformData->m_rotation, transform->m_rotation, rotation);
             matrix->Translate(center);
             matrix->Rotate(transform->m_rotation.m_currentValue);
-            matrix->Translate(C3Vector(-center.x, -center.y, -center.z));
+            matrix->Translate(-center);
         }
 
         if (transformData->m_scaling.m_sequenceTimes.count) {
@@ -4475,7 +4414,7 @@ void CM2Model::AnimateTextureTransformsMT() {
             M2AnimateTrack<C3Vector, C3Vector>(this, this->m_bones, transformData->m_scaling, transform->m_scaling, scale);
             matrix->Translate(center);
             matrix->Scale(transform->m_scaling.m_currentValue);
-            matrix->Translate(C3Vector(-center.x, -center.y, -center.z));
+            matrix->Translate(-center);
         }
 
         if (transformData->m_translation.m_sequenceTimes.count) {
@@ -4550,9 +4489,9 @@ void CM2Model::SetWorldTransform(const C3Vector& position, float rotation, float
         modelFlags = this->m_shared->m_data->flags;
     }
 
-    C3Vector& rowA = *reinterpret_cast<C3Vector*>(&transform.a0);
-    C3Vector& rowB = *reinterpret_cast<C3Vector*>(&transform.b0);
-    C3Vector& rowC = *reinterpret_cast<C3Vector*>(&transform.c0);
+    C3Vector& rowA = *transform.Row0AsVec3();
+    C3Vector& rowB = *transform.Row1AsVec3();
+    C3Vector& rowC = *transform.Row2AsVec3();
 
     switch (modelFlags & M2Data::FLAGS::UP_ALIGNMENT_MASK) {
         case M2Data::FLAGS::ALIGN_UP_KEEP_Y_HORIZONTAL: {
@@ -4561,17 +4500,9 @@ void CM2Model::SetWorldTransform(const C3Vector& position, float rotation, float
             rowB.y = x;
             rowB.z = 0.0f;
             rowB.SafeNormalize();
-            float ax = rowB.y * up.z - up.y * rowB.z;
-            float ay = up.x * rowB.z - rowB.x * up.z;
-            rowA.x = ax;
-            rowA.y = ay;
-            rowA.z = up.y * rowB.x - up.x * rowB.y;
+            rowA = C3Vector::Cross(rowB, up);
             rowA.SafeNormalize();
-            float cx = rowA.y * rowB.z - rowB.y * rowA.z;
-            float cy = rowB.x * rowA.z - rowB.z * rowA.x;
-            rowC.x = cx;
-            rowC.y = cy;
-            rowC.z = rowB.y * rowA.x - rowA.y * rowB.x;
+            rowC = C3Vector::Cross(rowA, rowB);
             break;
         }
 
@@ -4700,9 +4631,7 @@ void CM2Model::AnimateMTSimple(const C44Matrix* view, const C3Vector& diffuse, c
         this->m_alpha = this->m_baseAlpha * parentAlpha * this->m_fadeAlpha;
 
         if (!(current & M2_FLAGS::M2_IGNORE_PARENT_EMISSIVE)) {
-            this->m_emissiveColor.x = this->m_emissiveColor.x + emissive.x;
-            this->m_emissiveColor.y = emissive.y + this->m_emissiveColor.y;
-            this->m_emissiveColor.z = emissive.z + this->m_emissiveColor.z;
+            this->m_emissiveColor += emissive;
         }
     }
 
@@ -4946,32 +4875,9 @@ void CM2Model::GetCollisionFacets(const CAaBox& box, const C44Matrix& transform,
     }
 
     C33Matrix rotation(transform);
-    float length = rotation.a1 * rotation.a1 + rotation.a2 * rotation.a2 + rotation.a0 * rotation.a0;
-
-    if (length > FEQUAL_EPSILON) {
-        float scale = CMath::sqrtinv_(length);
-        rotation.a0 = rotation.a0 * scale;
-        rotation.a1 = rotation.a1 * scale;
-        rotation.a2 = rotation.a2 * scale;
-    }
-
-    length = rotation.b2 * rotation.b2 + rotation.b1 * rotation.b1 + rotation.b0 * rotation.b0;
-
-    if (length > FEQUAL_EPSILON) {
-        float scale = CMath::sqrtinv_(length);
-        rotation.b0 = rotation.b0 * scale;
-        rotation.b1 = rotation.b1 * scale;
-        rotation.b2 = rotation.b2 * scale;
-    }
-
-    length = rotation.c2 * rotation.c2 + rotation.c1 * rotation.c1 + rotation.c0 * rotation.c0;
-
-    if (FEQUAL_EPSILON < length) {
-        float scale = CMath::sqrtinv_(length);
-        rotation.c0 = rotation.c0 * scale;
-        rotation.c1 = rotation.c1 * scale;
-        rotation.c2 = rotation.c2 * scale;
-    }
+    rotation.Row0AsVec3()->SafeNormalize();
+    rotation.Row1AsVec3()->SafeNormalize();
+    rotation.Row2AsVec3()->SafeNormalize();
 
     uint32_t* codes = CM2Model::s_collisionCodes.m_data;
     uint32_t count = facets.Count();
@@ -5012,9 +4918,7 @@ void CM2Model::GetCollisionFacets(const CAaBox& box, const C44Matrix& transform,
 #endif
 
         C3Vector& normal = data->collisionFaceNormals[i];
-        facet->plane.n.x = normal.y * rotation.b0 + normal.z * rotation.c0 + normal.x * rotation.a0;
-        facet->plane.n.y = normal.z * rotation.c1 + normal.x * rotation.a1 + normal.y * rotation.b1;
-        facet->plane.n.z = normal.x * rotation.a2 + normal.y * rotation.b2 + normal.z * rotation.c2;
+        facet->plane.n = normal * rotation;
 
 #if defined(WOWDECOMP_ASSERTIONS)
         // Assertion builds only: 12213 checks the rotated normal with the vertex message (M2Model.cpp:5158).
@@ -5085,9 +4989,7 @@ void CM2Model::AnimateMT(const C44Matrix* view, const C3Vector& diffuse, const C
         this->m_alpha = this->m_baseAlpha * parentAlpha * this->m_fadeAlpha;
 
         if (!(current & M2_FLAGS::M2_IGNORE_PARENT_EMISSIVE)) {
-            this->m_emissiveColor.x = emissive.x + this->m_emissiveColor.x;
-            this->m_emissiveColor.y = emissive.y + this->m_emissiveColor.y;
-            this->m_emissiveColor.z = emissive.z + this->m_emissiveColor.z;
+            this->m_emissiveColor += emissive;
         }
     }
 
@@ -5294,9 +5196,9 @@ void CM2Model::AnimateMT(const C44Matrix* view, const C3Vector& diffuse, const C
                 parentTransform = this->m_boneMatrices[parentIndex];
                 parentMatrix = &parentTransform;
                 C3Vector pivot = shared->pivot * parentTransform;
-                C3Vector& rowA = *reinterpret_cast<C3Vector*>(&parentTransform.a0);
-                C3Vector& rowB = *reinterpret_cast<C3Vector*>(&parentTransform.b0);
-                C3Vector& rowC = *reinterpret_cast<C3Vector*>(&parentTransform.c0);
+                C3Vector& rowA = *parentTransform.Row0AsVec3();
+                C3Vector& rowB = *parentTransform.Row1AsVec3();
+                C3Vector& rowC = *parentTransform.Row2AsVec3();
                 const C44Matrix& world = this->m_matrixF4;
 
                 switch (boneFlags & M2CompBone::FLAGS::PARENT_ROTATION_SCALE_MASK) {
@@ -5304,65 +5206,41 @@ void CM2Model::AnimateMT(const C44Matrix* view, const C3Vector& diffuse, const C
                         rowA.SafeNormalize();
                         rowB.SafeNormalize();
                         rowC.SafeNormalize();
-                        float lengthA = CMath::sqrt_(world.a2 * world.a2 + world.a1 * world.a1 + world.a0 * world.a0);
-                        parentTransform.a0 = parentTransform.a0 * lengthA;
-                        parentTransform.a1 = parentTransform.a1 * lengthA;
-                        parentTransform.a2 = lengthA * parentTransform.a2;
-                        float lengthB = CMath::sqrt_(world.b2 * world.b2 + world.b1 * world.b1 + world.b0 * world.b0);
-                        parentTransform.b0 = parentTransform.b0 * lengthB;
-                        parentTransform.b1 = parentTransform.b1 * lengthB;
-                        parentTransform.b2 = lengthB * parentTransform.b2;
-                        float lengthC = CMath::sqrt_(world.c2 * world.c2 + world.c1 * world.c1 + world.c0 * world.c0);
-                        parentTransform.c0 = parentTransform.c0 * lengthC;
-                        parentTransform.c1 = parentTransform.c1 * lengthC;
-                        parentTransform.c2 = lengthC * parentTransform.c2;
+                        float lengthA = world.Row0AsVec3()->Mag();
+                        rowA *= lengthA;
+                        float lengthB = world.Row1AsVec3()->Mag();
+                        rowB *= lengthB;
+                        float lengthC = world.Row2AsVec3()->Mag();
+                        rowC *= lengthC;
                         break;
                     }
 
                     case M2CompBone::FLAGS::IGNORE_PARENT_ROTATION: {
-                        float lengthA = world.a2 * world.a2 + world.a1 * world.a1 + world.a0 * world.a0;
-                        float scaleA = lengthA <= 0.00001f ? 1.0f : CMath::sqrt_((parentTransform.a0 * parentTransform.a0 + parentTransform.a2 * parentTransform.a2 + parentTransform.a1 * parentTransform.a1) / lengthA);
-                        parentTransform.a0 = world.a0 * scaleA;
-                        parentTransform.a1 = world.a1 * scaleA;
-                        parentTransform.a2 = scaleA * world.a2;
-                        float lengthB = world.b2 * world.b2 + world.b1 * world.b1 + world.b0 * world.b0;
-                        float scaleB = lengthB <= 0.00001f ? 1.0f : CMath::sqrt_((parentTransform.b2 * parentTransform.b2 + parentTransform.b1 * parentTransform.b1 + parentTransform.b0 * parentTransform.b0) / lengthB);
-                        parentTransform.b0 = world.b0 * scaleB;
-                        parentTransform.b1 = world.b1 * scaleB;
-                        parentTransform.b2 = scaleB * world.b2;
-                        float lengthC = world.c2 * world.c2 + world.c1 * world.c1 + world.c0 * world.c0;
-                        float scaleC = lengthC <= 0.00001f ? 1.0f : CMath::sqrt_((parentTransform.c2 * parentTransform.c2 + parentTransform.c1 * parentTransform.c1 + parentTransform.c0 * parentTransform.c0) / lengthC);
-                        parentTransform.c0 = world.c0 * scaleC;
-                        parentTransform.c1 = world.c1 * scaleC;
-                        parentTransform.c2 = scaleC * world.c2;
+                        float lengthA = world.Row0AsVec3()->SquaredMag();
+                        float scaleA = lengthA <= 0.00001f ? 1.0f : CMath::sqrt_(rowA.SquaredMag() / lengthA);
+                        rowA = *world.Row0AsVec3() * scaleA;
+                        float lengthB = world.Row1AsVec3()->SquaredMag();
+                        float scaleB = lengthB <= 0.00001f ? 1.0f : CMath::sqrt_(rowB.SquaredMag() / lengthB);
+                        rowB = *world.Row1AsVec3() * scaleB;
+                        float lengthC = world.Row2AsVec3()->SquaredMag();
+                        float scaleC = lengthC <= 0.00001f ? 1.0f : CMath::sqrt_(rowC.SquaredMag() / lengthC);
+                        rowC = *world.Row2AsVec3() * scaleC;
                         break;
                     }
 
                     case M2CompBone::FLAGS::PARENT_ROTATION_SCALE_MASK: {
-                        parentTransform.a0 = world.a0;
-                        parentTransform.a1 = world.a1;
-                        parentTransform.a2 = world.a2;
-                        parentTransform.b0 = world.b0;
-                        parentTransform.b1 = world.b1;
-                        parentTransform.b2 = world.b2;
-                        parentTransform.c0 = world.c0;
-                        parentTransform.c1 = world.c1;
-                        parentTransform.c2 = world.c2;
+                        rowA = *world.Row0AsVec3();
+                        rowB = *world.Row1AsVec3();
+                        rowC = *world.Row2AsVec3();
                         break;
                     }
                 }
 
                 if (boneFlags & M2CompBone::FLAGS::IGNORE_PARENT_TRANSLATION) {
-                    parentTransform.d0 = world.d0;
-                    parentTransform.d1 = world.d1;
-                    parentTransform.d2 = world.d2;
+                    *parentTransform.Row3AsVec3() = *world.Row3AsVec3();
                 } else {
                     const C3Vector& p = shared->pivot;
-                    float y = p.y * parentTransform.b1 + p.x * parentTransform.a1 + p.z * parentTransform.c1;
-                    float z = p.y * parentTransform.b2 + p.x * parentTransform.a2 + p.z * parentTransform.c2;
-                    parentTransform.d0 = pivot.x - (p.y * parentTransform.b0 + p.z * parentTransform.c0 + parentTransform.a0 * p.x);
-                    parentTransform.d1 = pivot.y - y;
-                    parentTransform.d2 = pivot.z - z;
+                    *parentTransform.Row3AsVec3() = pivot - TransformDirection(p, parentTransform);
                 }
             }
         }
@@ -5413,15 +5291,11 @@ void CM2Model::AnimateMT(const C44Matrix* view, const C3Vector& diffuse, const C
                     M2AnimateTrack<C3Vector, C3Vector>(this, bone, shared->translationTrack, bone->translation, zero);
                 }
 
-                offset.x = offset.x + bone->translation.m_currentValue.x;
-                offset.y = bone->translation.m_currentValue.y + offset.y;
-                offset.z = bone->translation.m_currentValue.z + offset.z;
+                offset += bone->translation.m_currentValue;
             }
 
-            local.d0 = offset.x + local.d0;
-            local.d1 = offset.y + local.d1;
-            local.d2 = offset.z + local.d2;
-            local.Translate(C3Vector(-shared->pivot.x, -shared->pivot.y, -shared->pivot.z));
+            *local.Row3AsVec3() += offset;
+            local.Translate(-shared->pivot);
             boneMatrix = local * *parentMatrix;
         } else {
             boneMatrix = *parentMatrix;
@@ -5430,12 +5304,12 @@ void CM2Model::AnimateMT(const C44Matrix* view, const C3Vector& diffuse, const C
         uint32_t billboard = boneFlags & M2CompBone::FLAGS::BILLBOARD_MASK;
 
         if (billboard) {
-            C3Vector& rowA = *reinterpret_cast<C3Vector*>(&boneMatrix.a0);
-            C3Vector& rowB = *reinterpret_cast<C3Vector*>(&boneMatrix.b0);
-            C3Vector& rowC = *reinterpret_cast<C3Vector*>(&boneMatrix.c0);
-            scale.x = CMath::sqrt_(boneMatrix.a0 * boneMatrix.a0 + boneMatrix.a1 * boneMatrix.a1 + boneMatrix.a2 * boneMatrix.a2);
-            scale.y = CMath::sqrt_(boneMatrix.b2 * boneMatrix.b2 + boneMatrix.b1 * boneMatrix.b1 + boneMatrix.b0 * boneMatrix.b0);
-            scale.z = CMath::sqrt_(boneMatrix.c2 * boneMatrix.c2 + boneMatrix.c1 * boneMatrix.c1 + boneMatrix.c0 * boneMatrix.c0);
+            C3Vector& rowA = *boneMatrix.Row0AsVec3();
+            C3Vector& rowB = *boneMatrix.Row1AsVec3();
+            C3Vector& rowC = *boneMatrix.Row2AsVec3();
+            scale.x = rowA.Mag();
+            scale.y = rowB.Mag();
+            scale.z = rowC.Mag();
             const C3Vector& p = shared->pivot;
             C3Vector pivot = p * boneMatrix;
 
@@ -5476,11 +5350,7 @@ void CM2Model::AnimateMT(const C44Matrix* view, const C3Vector& diffuse, const C
                     rowB.y = -x;
                     rowB.z = 0.0f;
                     rowB.SafeNormalize();
-                    float cx = rowA.z * rowB.y - rowB.z * rowA.y;
-                    float cy = rowA.x * rowB.z - rowB.x * rowA.z;
-                    rowC.x = cx;
-                    rowC.y = cy;
-                    rowC.z = rowB.x * rowA.y - rowA.x * rowB.y;
+                    rowC = C3Vector::Cross(rowB, rowA);
                     break;
                 }
 
@@ -5491,11 +5361,7 @@ void CM2Model::AnimateMT(const C44Matrix* view, const C3Vector& diffuse, const C
                     rowA.y = x;
                     rowA.z = 0.0f;
                     rowA.SafeNormalize();
-                    float cx = rowA.z * rowB.y - rowB.z * rowA.y;
-                    float cy = rowA.x * rowB.z - rowB.x * rowA.z;
-                    rowC.x = cx;
-                    rowC.y = cy;
-                    rowC.z = rowB.x * rowA.y - rowA.x * rowB.y;
+                    rowC = C3Vector::Cross(rowB, rowA);
                     break;
                 }
 
@@ -5506,21 +5372,13 @@ void CM2Model::AnimateMT(const C44Matrix* view, const C3Vector& diffuse, const C
                     rowB.y = -x;
                     rowB.z = 0.0f;
                     rowB.SafeNormalize();
-                    float ax = rowC.y * rowB.z - rowC.z * rowB.y;
-                    float ay = rowB.x * rowC.z - rowB.z * rowC.x;
-                    rowA.x = ax;
-                    rowA.y = ay;
-                    rowA.z = rowB.y * rowC.x - rowB.x * rowC.y;
+                    rowA = C3Vector::Cross(rowC, rowB);
                     break;
                 }
             }
 
             boneMatrix.Scale(scale);
-            float y = boneMatrix.c1 * p.z + boneMatrix.b1 * p.y + boneMatrix.a1 * p.x;
-            float z = boneMatrix.c2 * p.z + boneMatrix.b2 * p.y + boneMatrix.a2 * p.x;
-            boneMatrix.d0 = pivot.x - (boneMatrix.a0 * p.x + boneMatrix.c0 * p.z + p.y * boneMatrix.b0);
-            boneMatrix.d1 = pivot.y - y;
-            boneMatrix.d2 = pivot.z - z;
+            *boneMatrix.Row3AsVec3() = pivot - TransformDirection(p, boneMatrix);
             boneMatrix.a3 = 0.0f;
             boneMatrix.b3 = 0.0f;
             boneMatrix.c3 = 0.0f;
@@ -5811,7 +5669,7 @@ void CM2Model::AnimateParticleST(float deltaTime, uint32_t index) {
 #if defined(WOWDECOMP_ASSERTIONS)
     CMath::checkfloats(reinterpret_cast<const float*>(&transform), 16, "AnimateST: rotated matrix", -1.0e25f, 1.0e25f);
 #endif
-    emitter->Update(deltaTime, transform, *reinterpret_cast<const C3Vector*>(&this->m_scene->m_viewInv.d0), this->m_frameOfReference);
+    emitter->Update(deltaTime, transform, *this->m_scene->m_viewInv.Row3AsVec3(), this->m_frameOfReference);
 
     uint32_t modelCount = emitter->GetNumParticleModels();
 
@@ -5833,7 +5691,7 @@ void CM2Model::AnimateParticleST(float deltaTime, uint32_t index) {
 // OFFSET: 0x004E2790
 C3Vector CM2Model::GetWorldPosition() {
     this->Animate();
-    return *reinterpret_cast<const C3Vector*>(&this->m_matrixF4.d0) * this->m_scene->m_viewInv;
+    return *this->m_matrixF4.Row3AsVec3() * this->m_scene->m_viewInv;
 }
 
 // VERIFY: 4377f416 manual
@@ -6082,7 +5940,7 @@ float CM2Model::GetAttachmentWorldScale(uint32_t id) {
         transform = this->m_boneMatrices[bone];
     }
 
-    return CMath::sqrt_(transform.a2 * transform.a2 + transform.a1 * transform.a1 + transform.a0 * transform.a0);
+    return transform.Row0AsVec3()->Mag();
 }
 
 // VERIFY: dcb378e1 manual
@@ -6156,7 +6014,7 @@ void CM2Model::AttachToParent(CM2Model* parent, uint32_t id, const C3Vector* pos
 
     if (position && (this->m_attachParent->m_runtimeFlags & M2_FLAGS::M2_INITIALIZED) && this->m_attachmentIndex != 0xFFFF) {
         C44Matrix transform = parent->GetAttachmentWorldTransform(id);
-        float scale = CMath::sqrt_(transform.a1 * transform.a1 + transform.a2 * transform.a2 + transform.a0 * transform.a0);
+        float scale = transform.Row0AsVec3()->Mag();
         transform = transform.AffineInverse(scale);
 
         if (!(this->m_runtimeFlags & M2_FLAGS::M2_WORLD_TRANSFORM_VALID)) {
@@ -6257,7 +6115,7 @@ void CM2Model::SetupLighting() {
     if (!parent || (parent->m_creationFlags & INSTANCE_FLAGS::INSTANCE_DISABLE_DEPTH_SORT_AND_CHILD_INHERITANCE)) {
         this->Animate();
 
-        C3Vector center = *reinterpret_cast<const C3Vector*>(&this->m_matrixF4.d0) * this->m_scene->m_viewInv;
+        C3Vector center = *this->m_matrixF4.Row3AsVec3() * this->m_scene->m_viewInv;
         CAaSphere sphere;
         sphere.r = 0.0f;
         sphere.c = center;
@@ -7917,7 +7775,7 @@ CAaSphere CM2Model::GetBoundingSphere() {
 
     const M2Bounds& bounds = this->m_shared->m_data->bounds;
     CAaSphere sphere;
-    sphere.c = C3Vector((bounds.m_extent.b.x + bounds.m_extent.t.x) * 0.5f, (bounds.m_extent.b.y + bounds.m_extent.t.y) * 0.5f, (bounds.m_extent.b.z + bounds.m_extent.t.z) * 0.5f);
+    sphere.c = bounds.m_extent.Center();
     sphere.r = bounds.m_radius;
 
     return sphere;

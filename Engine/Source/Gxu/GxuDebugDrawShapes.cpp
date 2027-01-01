@@ -651,18 +651,16 @@ void GxuDebugShapeDrawer::Draw(const TSGrowableArray<GxuDebugShapeObject>& objec
         }
 
         const C44Matrix& m = object.m_transform;
-        C3Vector center(m.d0 - viewOrigin.x, m.d1 - viewOrigin.y, m.d2 - viewOrigin.z);
-        float scaleA = m.a0 * m.a0 + m.a1 * m.a1 + m.a2 * m.a2;
-        float scaleB = m.b0 * m.b0 + m.b1 * m.b1 + m.b2 * m.b2;
-        float scaleC = m.c0 * m.c0 + m.c1 * m.c1 + m.c2 * m.c2;
+        C3Vector center = *m.Row3AsVec3() - viewOrigin;
+        float scaleA = m.Row0AsVec3()->SquaredMag();
+        float scaleB = m.Row1AsVec3()->SquaredMag();
+        float scaleC = m.Row2AsVec3()->SquaredMag();
         float scale = sqrtf(scaleA > scaleB ? (scaleA > scaleC ? scaleA : scaleC) : (scaleB > scaleC ? scaleB : scaleC));
-        float dist = sqrtf(center.x * center.x + center.y * center.y + center.z * center.z);
+        float dist = center.Mag();
         factory->SetLOD(scale > 0.0f ? dist / scale : dist);
 
         C44Matrix world = m;
-        world.d0 = center.x;
-        world.d1 = center.y;
-        world.d2 = center.z;
+        *world.Row3AsVec3() = center;
 
         CGxBuf* vertexBuf = s_debugShapeBufferCache.AcquireBuffer(vertexHandle);
         CGxBuf* indexBuf = s_debugShapeBufferCache.AcquireBuffer(indexHandle);
@@ -812,7 +810,7 @@ void GxuDebugShapeDrawer::DrawPrims(const TSGrowableArray<GxuDebugLineObject>& l
     }
 
     C44Matrix world;
-    world.Translate(C3Vector(-viewOrigin.x, -viewOrigin.y, -viewOrigin.z));
+    world.Translate(-viewOrigin);
     GxXformPush(GxXform_World, world);
 
     // Lines before translucent triangles of the same phase, so a translucent face in front of a line tints it.
@@ -880,9 +878,7 @@ void GxuDebugDrawBoundsBox(const C3Vector& minCorner, const C3Vector& maxCorner,
     local.a0 = maxCorner.x - minCorner.x;
     local.b1 = maxCorner.y - minCorner.y;
     local.c2 = maxCorner.z - minCorner.z;
-    local.d0 = (minCorner.x + maxCorner.x) * 0.5f;
-    local.d1 = (minCorner.y + maxCorner.y) * 0.5f;
-    local.d2 = (minCorner.z + maxCorner.z) * 0.5f;
+    *local.Row3AsVec3() = (minCorner + maxCorner) * 0.5f;
 
     GxuDebugDrawShape(GXUDEBUGSHAPE_BOX, local * transform, color, style);
 }
@@ -892,9 +888,7 @@ void GxuDebugDrawBoundsSphere(const C3Vector& center, float radius, const C44Mat
     local.a0 = radius;
     local.b1 = radius;
     local.c2 = radius;
-    local.d0 = center.x;
-    local.d1 = center.y;
-    local.d2 = center.z;
+    *local.Row3AsVec3() = center;
 
     GxuDebugDrawShape(GXUDEBUGSHAPE_SPHERE, local * transform, color, style);
 }

@@ -1046,9 +1046,7 @@ int32_t CLayoutFrame::UnflattenFrame(CLayoutFrame* relative) {
     float closestDistance = std::numeric_limits<float>::max();
 
     for (int32_t i = 0; i < FRAMEPOINT_NUMPOINTS; i++) {
-        float dx = relativePoints[i].x - points[i].x;
-        float dy = relativePoints[i].y - points[i].y;
-        float distance = dx * dx + dy * dy;
+        float distance = (relativePoints[i] - points[i]).SquaredMag();
 
         if (distance < closestDistance) {
             closestDistance = distance;

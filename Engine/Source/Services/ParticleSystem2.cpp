@@ -449,26 +449,20 @@ CImVector CParticleEmitter2::InterpolateColorTrack(float t) {
     uint32_t key1;
     float blend = PartTrackKeys(track->m_times, t, &key0, &key1);
 
-    float r;
-    float g;
-    float b;
+    C3Vector rgb;
 
     if (this->m_flags & CParticleEmitter2::RUNTIME_FLAGS::PROP_PARTICLE_COLOR_SET) {
-        r = (this->m_particle.replacementColors[key1].x - this->m_particle.replacementColors[key0].x) * blend + this->m_particle.replacementColors[key0].x;
-        g = (this->m_particle.replacementColors[key1].y - this->m_particle.replacementColors[key0].y) * blend + this->m_particle.replacementColors[key0].y;
-        b = blend * (this->m_particle.replacementColors[key1].z - this->m_particle.replacementColors[key0].z) + this->m_particle.replacementColors[key0].z;
+        rgb = (this->m_particle.replacementColors[key1] - this->m_particle.replacementColors[key0]) * blend + this->m_particle.replacementColors[key0];
     } else {
         const C3Vector& value0 = track->m_values[key0];
         const C3Vector& value1 = track->m_values[key1];
-        r = (value1.x - value0.x) * blend + value0.x;
-        g = (value1.y - value0.y) * blend + value0.y;
-        b = blend * (value1.z - value0.z) + value0.z;
+        rgb = (value1 - value0) * blend + value0;
     }
 
-    color.b = static_cast<uint8_t>(CMath::fint_(b));
+    color.b = static_cast<uint8_t>(CMath::fint_(rgb.z));
     color.a = 0xFF;
-    color.r = static_cast<uint8_t>(CMath::fint_(r));
-    color.g = static_cast<uint8_t>(CMath::fint_(g));
+    color.r = static_cast<uint8_t>(CMath::fint_(rgb.x));
+    color.g = static_cast<uint8_t>(CMath::fint_(rgb.y));
 
     return color;
 }
@@ -528,9 +522,7 @@ void CParticleEmitter2::CreateParticle(CParticle2& particle, float time, const C
     float velocity = this->CalcVelocity();
     C3Vector direction = CRandom::C3Vector_(this->m_random);
 
-    particle.m_velocity.x = direction.x * velocity + this->m_parentVelocity.x;
-    particle.m_velocity.y = direction.y * velocity + this->m_parentVelocity.y;
-    particle.m_velocity.z = velocity * direction.z + this->m_parentVelocity.z;
+    particle.m_velocity = direction * velocity + this->m_parentVelocity;
 
     particle.m_velocity.FlushDenormals();
 }
@@ -542,15 +534,7 @@ void CParticleEmitter2::CreateParticle(CParticle2_Model& particle, float time, c
 
     if (!(this->m_flags & CParticleEmitter2::RUNTIME_FLAGS::LOCAL_SPACE)) {
         C33Matrix rotation(transform);
-        C3Vector axis(rotation.a0, rotation.a1, rotation.a2);
-        float lengthSq = C3Vector::Dot(axis, axis);
-
-        if (lengthSq > FEQUAL_EPSILON) {
-            float scale = CMath::sqrtinv_(lengthSq);
-            rotation.a0 = axis.x * scale;
-            rotation.a1 = axis.y * scale;
-            rotation.a2 = scale * axis.z;
-        }
+        rotation.Row0AsVec3()->SafeNormalize();
 
         particle.m_orientation.FromRotationMatrix(rotation);
         reinterpret_cast<C4Vector&>(particle.m_orientation).SafeNormalize();
@@ -590,18 +574,12 @@ int32_t CParticleEmitter2::MoveParticle(CParticle2& p, float elapsedTime) {
     }
 
     if ((this->m_flags & CParticleEmitter2::RUNTIME_FLAGS::FOLLOW) && elapsedTime + elapsedTime < p.m_age) {
-        p.m_position.x = this->m_burstOffset.x + p.m_position.x;
-        p.m_position.y = this->m_burstOffset.y + p.m_position.y;
-        p.m_position.z = this->m_burstOffset.z + p.m_position.z;
+        p.m_position += this->m_burstOffset;
     }
 
-    float moveX = p.m_velocity.x * elapsedTime;
-    float moveY = p.m_velocity.y * elapsedTime;
-    float moveZ = p.m_velocity.z * elapsedTime;
-
-    p.m_position.x = moveX + p.m_position.x;
-    p.m_position.y = moveY + p.m_position.y;
-    p.m_position.z = moveZ + p.m_position.z - this->m_particle.gravity * elapsedTime * elapsedTime * 0.5f;
+    C3Vector move = p.m_velocity * elapsedTime;
+    p.m_position += move;
+    p.m_position.z = p.m_position.z - this->m_particle.gravity * elapsedTime * elapsedTime * 0.5f;
     p.m_velocity.z = p.m_velocity.z - this->m_particle.gravity * elapsedTime;
 
     if (0.0f != this->m_drag) {
@@ -611,9 +589,7 @@ int32_t CParticleEmitter2::MoveParticle(CParticle2& p, float elapsedTime) {
             drag = 1.0f;
         }
 
-        p.m_velocity.x = p.m_velocity.x - drag * p.m_velocity.x;
-        p.m_velocity.y = p.m_velocity.y - p.m_velocity.y * drag;
-        p.m_velocity.z = p.m_velocity.z - drag * p.m_velocity.z;
+        p.m_velocity -= p.m_velocity * drag;
     }
 
     p.m_velocity.FlushDenormals();
@@ -623,17 +599,14 @@ int32_t CParticleEmitter2::MoveParticle(CParticle2& p, float elapsedTime) {
     }
 
     float dot;
-    float x;
 
     if (this->m_flags & CParticleEmitter2::RUNTIME_FLAGS::LOCAL_SPACE) {
-        dot = p.m_position.z * moveZ + p.m_position.y * moveY;
-        x = p.m_position.x;
+        dot = C3Vector::Dot(p.m_position, move);
     } else {
-        x = p.m_position.x - this->m_xform.d0;
-        dot = (p.m_position.z - this->m_xform.d2) * moveZ + (p.m_position.y - this->m_xform.d1) * moveY;
+        dot = C3Vector::Dot(p.m_position - *this->m_xform.Row3AsVec3(), move);
     }
 
-    if (dot + x * moveX > 0.0f) {
+    if (dot > 0.0f) {
         return 0;
     }
 
@@ -801,9 +774,7 @@ void CParticleEmitter2::FillOutParticleVertex(void* buffer, EGxVertexBufferForma
 // OFFSET: 0x0097A390
 void CParticleEmitter2::RenderParticlesPrep(const C44Matrix* frameOfReference, const C44Matrix& view) {
     C44Matrix translate;
-    translate.d0 = -this->m_viewPos.x;
-    translate.d1 = -this->m_viewPos.y;
-    translate.d2 = -this->m_viewPos.z;
+    *translate.Row3AsVec3() = -this->m_viewPos;
 
     if (this->m_flags & CParticleEmitter2::RUNTIME_FLAGS::LOCAL_SPACE) {
         s_particleXform = this->m_xform * translate * view;
@@ -905,9 +876,7 @@ int32_t CParticleEmitter2::RenderParticle(CParticle2_Model& particle, const C44M
 
     C44Matrix transform(particle.m_orientation);
     transform.Scale(C3Vector(scale.x, scale.y, (scale.x + scale.y) * 0.5f));
-    transform.d0 = particle.m_position.x;
-    transform.d1 = particle.m_position.y;
-    transform.d2 = particle.m_position.z;
+    *transform.Row3AsVec3() = particle.m_position;
 
     if (this->m_flags & CParticleEmitter2::RUNTIME_FLAGS::LOCAL_SPACE) {
         transform *= this->m_xform;
@@ -1015,7 +984,7 @@ void CParticleEmitter2::UpdateXform(const C44Matrix& transform, const C3Vector& 
         this->m_xform = transform * frameOfReference->AffineInverse();
     }
 
-    this->m_xformScale = CMath::sqrt_(transform.a2 * transform.a2 + transform.a1 * transform.a1 + transform.a0 * transform.a0);
+    this->m_xformScale = transform.Row0AsVec3()->Mag();
 }
 
 // VERIFY: f0d46ebb manual
@@ -1040,7 +1009,7 @@ void CParticleEmitter2::InternalUpdate(float elapsedTime, int32_t child) {
     int32_t count = CMath::fint_(steps - s_stepRound);
     float scale = 1.0f / (count + 1);
 
-    this->m_burstOffset = C3Vector(this->m_followOffset.x * scale, this->m_followOffset.y * scale, scale * this->m_followOffset.z);
+    this->m_burstOffset = this->m_followOffset * scale;
 
     for (; count; count--) {
         this->StepUpdate(s_maxTimeStep, child);
@@ -1103,11 +1072,7 @@ void CParticleEmitter2::ChangeFrameOfReference(const C44Matrix* matrix) {
 
             particle->m_position *= *matrix;
 
-            C3Vector velocity;
-            velocity.x = particle->m_velocity.y * matrix->b0 + matrix->c0 * particle->m_velocity.z + matrix->a0 * particle->m_velocity.x;
-            velocity.y = matrix->a1 * particle->m_velocity.x + matrix->c1 * particle->m_velocity.z + particle->m_velocity.y * matrix->b1;
-            velocity.z = matrix->c2 * particle->m_velocity.z + particle->m_velocity.y * matrix->b2 + particle->m_velocity.x * matrix->a2;
-            particle->m_velocity = velocity;
+            particle->m_velocity = TransformDirection(particle->m_velocity, *matrix);
         }
     }
 
@@ -1499,7 +1464,7 @@ void CParticleEmitter2::SetEmissionRate(float particlesPerSecond) {
 // VERIFY: 05fb6744 manual
 // OFFSET: 0x0097BDB0
 int32_t CParticleEmitter2::MoveParticle(CParticle2_Model& particle, float elapsedTime) {
-    float speed = CMath::sqrt_(C3Vector::Dot(particle.m_angularVelocity, particle.m_angularVelocity));
+    float speed = particle.m_angularVelocity.Mag();
 
     if (speed > 0.0001f) {
         float halfAngle = speed * elapsedTime * 0.5f;
@@ -1575,13 +1540,13 @@ int32_t CParticleEmitter2::BuildVertex(const CParticle2& particle, ParticleVerte
         int32_t row = headCell >> this->m_textureCellShift;
         float v = row * this->m_textureCellHeight;
 
-        if ((flags & CParticleEmitter2::RUNTIME_FLAGS::VELOCITY_ALIGNED_HEAD) && C3Vector::Dot(particle.m_velocity, particle.m_velocity) > FEQUAL_EPSILON) {
-            C3Vector reverse(-particle.m_velocity.x, -particle.m_velocity.y, -particle.m_velocity.z);
+        if ((flags & CParticleEmitter2::RUNTIME_FLAGS::VELOCITY_ALIGNED_HEAD) && particle.m_velocity.SquaredMag() > FEQUAL_EPSILON) {
+            C3Vector reverse = -particle.m_velocity;
             C3Vector direction = TransformDirection(reverse, s_particleXform);
             C2Vector flat(direction);
 
-            float flatSq = flat.y * flat.y + flat.x * flat.x;
-            float directionSq = C3Vector::Dot(direction, direction);
+            float flatSq = flat.SquaredMag();
+            float directionSq = direction.SquaredMag();
             float inv = 0.0f;
 
             if (flatSq > FEQUAL_EPSILON) {
@@ -1610,7 +1575,7 @@ int32_t CParticleEmitter2::BuildVertex(const CParticle2& particle, ParticleVerte
                 for (uint32_t i = 0; i < CParticleEmitter2::VERTICES_PER_QUAD; i++) {
                     float offsetX = s_cornerOffsets[i][0] * scale.x;
                     float offsetY = s_cornerOffsets[i][1] * scale.y;
-                    C3Vector position(s_billboardXform.b0 * offsetY + offsetX * s_billboardXform.a0 + center.x, offsetY * s_billboardXform.b1 + offsetX * s_billboardXform.a1 + center.y, offsetY * s_billboardXform.b2 + offsetX * s_billboardXform.a2 + center.z);
+                    C3Vector position = *s_billboardXform.Row1AsVec3() * offsetY + *s_billboardXform.Row0AsVec3() * offsetX + center;
                     C2Vector texCoord;
                     texCoord.x = s_cornerTexCoords[i][0] * this->m_textureCellWidth + u;
                     texCoord.y = s_cornerTexCoords[i][1] * this->m_textureCellHeight + v;
@@ -1637,10 +1602,8 @@ int32_t CParticleEmitter2::BuildVertex(const CParticle2& particle, ParticleVerte
                     C33Matrix rotation = C33Matrix::Rotation(angle, this->m_billboardAxis, true);
                     float offsetX = s_cornerOffsets[i][0] * scale.x;
                     float offsetY = s_cornerOffsets[i][1] * scale.y;
-                    float billboardX = s_billboardXform.b0 * offsetY + offsetX * s_billboardXform.a0;
-                    float billboardY = offsetY * s_billboardXform.b1 + offsetX * s_billboardXform.a1;
-                    float billboardZ = offsetY * s_billboardXform.b2 + offsetX * s_billboardXform.a2;
-                    C3Vector position(rotation.a2 * billboardZ + rotation.a1 * billboardY + billboardX * rotation.a0 + center.x, rotation.b2 * billboardZ + rotation.b1 * billboardY + rotation.b0 * billboardX + center.y, billboardX * rotation.c0 + billboardY * rotation.c1 + billboardZ * rotation.c2 + center.z);
+                    C3Vector billboard = *s_billboardXform.Row1AsVec3() * offsetY + *s_billboardXform.Row0AsVec3() * offsetX;
+                    C3Vector position(rotation.a2 * billboard.z + rotation.a1 * billboard.y + billboard.x * rotation.a0 + center.x, rotation.b2 * billboard.z + rotation.b1 * billboard.y + rotation.b0 * billboard.x + center.y, billboard.x * rotation.c0 + billboard.y * rotation.c1 + billboard.z * rotation.c2 + center.z);
                     C2Vector texCoord;
                     texCoord.x = s_cornerTexCoords[i][0] * this->m_textureCellWidth + u;
                     texCoord.y = s_cornerTexCoords[i][1] * this->m_textureCellHeight + v;
@@ -1689,17 +1652,10 @@ int32_t CParticleEmitter2::BuildVertex(const CParticle2& particle, ParticleVerte
         tailLength = particle.m_age;
     }
 
-    float reverseX = -particle.m_velocity.x;
-    float reverseY = -particle.m_velocity.y;
-    float reverseZ = -particle.m_velocity.z;
-
-    C3Vector tail;
-    tail.x = (reverseY * s_particleXform.b0 + reverseZ * s_particleXform.c0 + reverseX * s_particleXform.a0) * tailLength;
-    tail.y = (reverseY * s_particleXform.b1 + reverseZ * s_particleXform.c1 + reverseX * s_particleXform.a1) * tailLength;
-    tail.z = tailLength * (reverseY * s_particleXform.b2 + reverseZ * s_particleXform.c2 + reverseX * s_particleXform.a2);
+    C3Vector tail = TransformDirection(-particle.m_velocity, s_particleXform) * tailLength;
 
     C2Vector flat(tail);
-    float flatSq = flat.y * flat.y + flat.x * flat.x;
+    float flatSq = flat.SquaredMag();
 
     if (flatSq < 0.00077160494f) {
         for (uint32_t i = 0; i < CParticleEmitter2::VERTICES_PER_QUAD; i++) {
@@ -1716,7 +1672,7 @@ int32_t CParticleEmitter2::BuildVertex(const CParticle2& particle, ParticleVerte
     float inv = 1.0f / CMath::sqrt_(flatSq);
     float perpX = flat.x * (scale.x * inv);
     float perpY = flat.y * (inv * scale.y);
-    C3Vector end(tail.x + center.x, tail.y + center.y, tail.z + center.z);
+    C3Vector end = tail + center;
     C2Vector texCoord;
 
     texCoord.x = this->m_textureCellWidth * s_cornerTexCoords[0][0] + u;
@@ -1878,16 +1834,14 @@ void CParticleEmitter2::EmitNewParticles(float deltaTime, const C44Matrix& trans
 
     if (this->m_flags & CParticleEmitter2::RUNTIME_FLAGS::EMIT_ALONG_MOTION) {
         C44Matrix& xform = const_cast<C44Matrix&>(transform);
-        C3Vector position(xform.d0, xform.d1, xform.d2);
-        C3Vector delta(position.x - this->m_parentPosition.x, position.y - this->m_parentPosition.y, position.z - this->m_parentPosition.z);
+        C3Vector position = *xform.Row3AsVec3();
+        C3Vector delta = position - this->m_parentPosition;
         int32_t count = static_cast<int32_t>(this->m_emitAccumulator + 0.5f);
 
         if (this->m_freeList.Count()) {
             while (count--) {
                 float t = CRandom::ufloat_(this->m_random);
-                xform.d0 = delta.x * t + this->m_parentPosition.x;
-                xform.d1 = delta.y * t + this->m_parentPosition.y;
-                xform.d2 = t * delta.z + this->m_parentPosition.z;
+                *xform.Row3AsVec3() = delta * t + this->m_parentPosition;
 
                 this->EmitParticle(deltaTime, transform);
                 emitted++;
@@ -1898,9 +1852,7 @@ void CParticleEmitter2::EmitNewParticles(float deltaTime, const C44Matrix& trans
             }
         }
 
-        xform.d0 = position.x;
-        xform.d1 = position.y;
-        xform.d2 = position.z;
+        *xform.Row3AsVec3() = position;
     } else {
         int32_t count = static_cast<int32_t>(this->m_emitAccumulator + 0.5f);
 
@@ -1941,13 +1893,8 @@ int32_t CParticleEmitter2::UpdateLiveParticle(float deltaTime, CParticle2* parti
 
     for (uint32_t i = 0; i < this->m_childEmitterCount; i++) {
         CParticleEmitter2* child = this->m_childEmitters[i];
-        float d0 = this->m_xform.d0;
-        float d1 = this->m_xform.d1;
-        float d2 = this->m_xform.d2;
-
-        this->m_xform.d0 = particle->m_position.x;
-        this->m_xform.d1 = particle->m_position.y;
-        this->m_xform.d2 = particle->m_position.z;
+        C3Vector parent = *this->m_xform.Row3AsVec3();
+        *this->m_xform.Row3AsVec3() = particle->m_position;
 
         if (child->m_flags & CParticleEmitter2::RUNTIME_FLAGS::INHERIT_VELOCITY) {
             child->m_parentVelocity = particle->m_velocity;
@@ -1959,9 +1906,7 @@ int32_t CParticleEmitter2::UpdateLiveParticle(float deltaTime, CParticle2* parti
 
         child->EmitNewParticles(deltaTime, this->m_xform);
 
-        this->m_xform.d0 = d0;
-        this->m_xform.d1 = d1;
-        this->m_xform.d2 = d2;
+        *this->m_xform.Row3AsVec3() = parent;
     }
 
     return 1;
@@ -2233,12 +2178,7 @@ void CParticleEmitter2::BuildParticleVertices(ParticleVertex& vertex, uint32_t c
 
     if (count) {
         this->m_worldBounds = CAaBox::Transform(this->m_worldBounds, transform);
-        this->m_worldBounds.b.x = this->m_worldBounds.b.x + this->m_viewPos.x;
-        this->m_worldBounds.b.y = this->m_worldBounds.b.y + this->m_viewPos.y;
-        this->m_worldBounds.b.z = this->m_viewPos.z + this->m_worldBounds.b.z;
-        this->m_worldBounds.t.x = this->m_worldBounds.t.x + this->m_viewPos.x;
-        this->m_worldBounds.t.y = this->m_worldBounds.t.y + this->m_viewPos.y;
-        this->m_worldBounds.t.z = this->m_viewPos.z + this->m_worldBounds.t.z;
+        this->m_worldBounds += this->m_viewPos;
     }
 
     this->m_renderedParticles = vertex.m_count / this->m_vertsPerParticle;
@@ -2366,14 +2306,11 @@ void CParticleEmitter2::Render(const C44Matrix* frameOfReference, void* buffer, 
 // VERIFY: c2eb5985 manual
 // OFFSET: 0x0097EB10
 void CParticleEmitter2::Update(float deltaTime, const C44Matrix& transform, const C3Vector& viewPos, const C44Matrix* frameOfReference) {
-    float dz = transform.d2 - viewPos.z;
-    float dy = transform.d1 - viewPos.y;
-    float dx = transform.d0 - viewPos.x;
-    float distanceSq = dx * dx + (dy * dy + dz * dz);
+    float distanceSq = (*transform.Row3AsVec3() - viewPos).SquaredMag();
 
     CParticleEmitter2::s_viewDist = distanceSq <= 0.0f ? 0.0f : CMath::sqrt_(distanceSq);
 
-    this->m_parentPosition = C3Vector(this->m_xform.d0, this->m_xform.d1, this->m_xform.d2);
+    this->m_parentPosition = *this->m_xform.Row3AsVec3();
     this->UpdateXform(transform, viewPos, frameOfReference);
 
     for (uint32_t i = 0; i < this->m_childEmitterCount; i++) {
@@ -2388,12 +2325,10 @@ void CParticleEmitter2::Update(float deltaTime, const C44Matrix& transform, cons
     float zero;
 
     if (this->m_flags & CParticleEmitter2::RUNTIME_FLAGS::FOLLOW) {
-        this->m_followOffset.x = this->m_xform.d0 - this->m_parentPosition.x;
-        this->m_followOffset.y = this->m_xform.d1 - this->m_parentPosition.y;
-        this->m_followOffset.z = this->m_xform.d2 - this->m_parentPosition.z;
+        this->m_followOffset = *this->m_xform.Row3AsVec3() - this->m_parentPosition;
 
         zero = 0.0f;
-        float lengthSq = C3Vector::Dot(this->m_followOffset, this->m_followOffset);
+        float lengthSq = this->m_followOffset.SquaredMag();
         float speed = 0.0f;
 
         if (lengthSq > 0.0f) {
@@ -2421,7 +2356,7 @@ void CParticleEmitter2::Update(float deltaTime, const C44Matrix& transform, cons
             this->m_ivelTimer = zero;
 
             if (this->m_liveList.Count()) {
-                this->m_parentVelocity = C3Vector(this->m_xform.d0 - this->m_parentPosition.x, this->m_xform.d1 - this->m_parentPosition.y, this->m_xform.d2 - this->m_parentPosition.z);
+                this->m_parentVelocity = *this->m_xform.Row3AsVec3() - this->m_parentPosition;
 
                 float scale = 1.0f / rate * this->m_ivelScale;
                 this->m_parentVelocity *= scale;
@@ -2757,17 +2692,13 @@ void CPlaneParticleEmitter::CreateParticle(CParticle2& particle, float time, con
     } else {
         C3Vector direction(particle.m_position.x, particle.m_position.y, particle.m_position.z - this->m_particle.zsource);
         float scale = speed / direction.Mag();
-        velocity.x = direction.x * scale;
-        velocity.y = direction.y * scale;
-        velocity.z = scale * direction.z;
+        velocity = direction * scale;
     }
 
     if (this->m_flags & CParticleEmitter2::RUNTIME_FLAGS::LOCAL_SPACE) {
         particle.m_velocity = velocity;
     } else {
-        particle.m_velocity.x = transform.b0 * velocity.y + transform.c0 * velocity.z + transform.a0 * velocity.x;
-        particle.m_velocity.y = transform.b1 * velocity.y + transform.a1 * velocity.x + transform.c1 * velocity.z;
-        particle.m_velocity.z = velocity.z * transform.c2 + (velocity.y * transform.b2 + velocity.x * transform.a2);
+        particle.m_velocity = TransformDirection(velocity, transform);
         particle.m_position *= transform;
 
         if (this->m_flags & CParticleEmitter2::RUNTIME_FLAGS::PROJECT) {
@@ -2777,9 +2708,7 @@ void CPlaneParticleEmitter::CreateParticle(CParticle2& particle, float time, con
 
     if (this->m_flags & CParticleEmitter2::RUNTIME_FLAGS::INHERIT_VELOCITY) {
         float scale = CRandom::sfloat_(this->m_random) * this->m_particle.variation + 1.0f;
-        particle.m_velocity.x = this->m_parentVelocity.x * scale + particle.m_velocity.x;
-        particle.m_velocity.y = this->m_parentVelocity.y * scale + particle.m_velocity.y;
-        particle.m_velocity.z = scale * this->m_parentVelocity.z + particle.m_velocity.z;
+        particle.m_velocity += this->m_parentVelocity * scale;
     }
 }
 
@@ -2804,20 +2733,13 @@ void CSphereParticleEmitter::CreateParticle(CParticle2& particle, float time, co
 
     C3Vector direction(cosLongitude * cosLatitude, cosLatitude * sinLongitude, sinLatitude);
 
-    particle.m_position.x = direction.x * radius;
-    particle.m_position.y = direction.y * radius;
-    particle.m_position.z = radius * sinLatitude;
+    particle.m_position = direction * radius;
 
     C3Vector velocity;
 
     if (0.0f != this->m_particle.zsource) {
         direction = C3Vector(particle.m_position.x, particle.m_position.y, particle.m_position.z - this->m_particle.zsource);
-        float lengthSq = direction.SquaredMag();
-
-        if (lengthSq > FEQUAL_EPSILON) {
-            float scale = CMath::sqrtinv_(lengthSq);
-            direction *= scale;
-        }
+        direction.SafeNormalize();
 
         velocity = direction;
     } else if (this->m_flags & CParticleEmitter2::RUNTIME_FLAGS::SPHERE_Z_VELOCITY) {
@@ -2832,9 +2754,7 @@ void CSphereParticleEmitter::CreateParticle(CParticle2& particle, float time, co
     if (this->m_flags & CParticleEmitter2::RUNTIME_FLAGS::LOCAL_SPACE) {
         particle.m_velocity = velocity;
     } else {
-        particle.m_velocity.x = transform.c0 * velocity.z + transform.b0 * velocity.y + transform.a0 * velocity.x;
-        particle.m_velocity.y = transform.c1 * velocity.z + transform.b1 * velocity.y + transform.a1 * velocity.x;
-        particle.m_velocity.z = velocity.y * transform.b2 + velocity.z * transform.c2 + velocity.x * transform.a2;
+        particle.m_velocity = TransformDirection(velocity, transform);
         particle.m_position *= transform;
 
         if (this->m_flags & CParticleEmitter2::RUNTIME_FLAGS::PROJECT) {
@@ -2844,9 +2764,7 @@ void CSphereParticleEmitter::CreateParticle(CParticle2& particle, float time, co
 
     if (this->m_flags & CParticleEmitter2::RUNTIME_FLAGS::INHERIT_VELOCITY) {
         float scale = CRandom::sfloat_(this->m_random) * this->m_particle.variation + 1.0f;
-        particle.m_velocity.x = this->m_parentVelocity.x * scale + particle.m_velocity.x;
-        particle.m_velocity.y = this->m_parentVelocity.y * scale + particle.m_velocity.y;
-        particle.m_velocity.z = scale * this->m_parentVelocity.z + particle.m_velocity.z;
+        particle.m_velocity += this->m_parentVelocity * scale;
     }
 }
 
@@ -2929,27 +2847,23 @@ void CSplineParticleEmitter::CreateParticle(CParticle2& particle, float time, co
             C3Vector direction = up * rotation;
 
             if (0.0f != this->m_radius) {
-                C3Vector offset(direction.x * this->m_radius, direction.y * this->m_radius, this->m_radius * direction.z);
+                C3Vector offset = direction * this->m_radius;
                 float distance = CRandom::ufloat_(this->m_random);
-                particle.m_position.x = offset.x * distance + particle.m_position.x;
-                particle.m_position.y = offset.y * distance + particle.m_position.y;
-                particle.m_position.z = distance * offset.z + particle.m_position.z;
+                particle.m_position += offset * distance;
             }
 
-            velocity = C3Vector(direction.x * velocity.z, direction.y * velocity.z, velocity.z * direction.z);
+            velocity = direction * velocity.z;
         }
     } else {
         C3Vector direction(particle.m_position.x, particle.m_position.y, particle.m_position.z - this->m_particle.zsource);
         float scale = velocity.z / direction.Mag();
-        velocity = C3Vector(direction.x * scale, direction.y * scale, scale * direction.z);
+        velocity = direction * scale;
     }
 
     if (this->m_flags & CParticleEmitter2::RUNTIME_FLAGS::LOCAL_SPACE) {
         particle.m_velocity = velocity;
     } else {
-        particle.m_velocity.x = transform.a0 * velocity.x + transform.b0 * velocity.y + transform.c0 * velocity.z;
-        particle.m_velocity.y = transform.b1 * velocity.y + transform.a1 * velocity.x + transform.c1 * velocity.z;
-        particle.m_velocity.z = velocity.z * transform.c2 + (velocity.x * transform.a2 + velocity.y * transform.b2);
+        particle.m_velocity = TransformDirection(velocity, transform);
         particle.m_position *= transform;
 
         if (this->m_flags & CParticleEmitter2::RUNTIME_FLAGS::PROJECT) {
@@ -2959,9 +2873,7 @@ void CSplineParticleEmitter::CreateParticle(CParticle2& particle, float time, co
 
     if (this->m_flags & CParticleEmitter2::RUNTIME_FLAGS::INHERIT_VELOCITY) {
         float scale = CRandom::sfloat_(this->m_random) * this->m_particle.variation + 1.0f;
-        particle.m_velocity.x = this->m_parentVelocity.x * scale + particle.m_velocity.x;
-        particle.m_velocity.y = this->m_parentVelocity.y * scale + particle.m_velocity.y;
-        particle.m_velocity.z = scale * this->m_parentVelocity.z + particle.m_velocity.z;
+        particle.m_velocity += this->m_parentVelocity * scale;
     }
 }
 

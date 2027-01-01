@@ -843,14 +843,12 @@ void CShadowCache::PreUpdate(const C3Vector& sunDir) {
     GxXformView(view);
 
     C3Vector& dir = CShadowCache::s_sunDir;
-    float x = view.c0 * dir.z + view.b0 * dir.y + view.a0 * dir.x;
-    float y = view.c1 * dir.z + view.b1 * dir.y + dir.x * view.a1;
-    float z = dir.y * view.b2 + dir.z * view.c2 + dir.x * view.a2;
-    float scale = 1.0 / CMath::sqrt_(y * y + z * z + x * x);
+    C3Vector viewDir = TransformDirection(dir, view);
+    viewDir.Normalize();
 
-    CShadowCache::s_sunDirViewSpace.x = x * scale;
-    CShadowCache::s_sunDirViewSpace.y = y * scale;
-    CShadowCache::s_sunDirViewSpace.z = scale * z;
+    CShadowCache::s_sunDirViewSpace.x = viewDir.x;
+    CShadowCache::s_sunDirViewSpace.y = viewDir.y;
+    CShadowCache::s_sunDirViewSpace.z = viewDir.z;
     CShadowCache::s_sunDirViewSpace.w = 0.0f;
 }
 

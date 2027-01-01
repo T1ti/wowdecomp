@@ -453,11 +453,8 @@ static void GetOriginOffset(FRAMEPOINT origin, const C3Vector* positions, const 
             break;
     }
 
-    if (offset.x * offset.x + offset.y * offset.y > FLT_EPSILON) {
-        C3Vector edge;
-        edge.x = positions[3].x - positions[1].x;
-        edge.y = positions[3].y - positions[1].y;
-        edge.z = positions[3].z - positions[1].z;
+    if (offset.SquaredMag() > FLT_EPSILON) {
+        C3Vector edge = positions[3] - positions[1];
         C2Vector direction(edge);
         direction.SafeNormalize();
 

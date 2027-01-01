@@ -2355,18 +2355,10 @@ void CSimpleTexture::OnFrameSizeChanged(const CRect& rect) {
         memcpy(positions, this->m_storedPositions, sizeof(positions));
         this->SetPosition(this->m_rect, this->m_storedPositions);
 
-        this->m_positions[0].x += this->m_storedPositions[0].x - positions[0].x;
-        this->m_positions[0].y += this->m_storedPositions[0].y - positions[0].y;
-        this->m_positions[0].z += this->m_storedPositions[0].z - positions[0].z;
-        this->m_positions[1].x += this->m_storedPositions[1].x - positions[1].x;
-        this->m_positions[1].y += this->m_storedPositions[1].y - positions[1].y;
-        this->m_positions[1].z += this->m_storedPositions[1].z - positions[1].z;
-        this->m_positions[2].x += this->m_storedPositions[2].x - positions[2].x;
-        this->m_positions[2].y += this->m_storedPositions[2].y - positions[2].y;
-        this->m_positions[2].z += this->m_storedPositions[2].z - positions[2].z;
-        this->m_positions[3].x += this->m_storedPositions[3].x - positions[3].x;
-        this->m_positions[3].y += this->m_storedPositions[3].y - positions[3].y;
-        this->m_positions[3].z += this->m_storedPositions[3].z - positions[3].z;
+        this->m_positions[0] += this->m_storedPositions[0] - positions[0];
+        this->m_positions[1] += this->m_storedPositions[1] - positions[1];
+        this->m_positions[2] += this->m_storedPositions[2] - positions[2];
+        this->m_positions[3] += this->m_storedPositions[3] - positions[3];
     } else {
         this->SetPosition(this->m_rect, this->m_positions);
     }

@@ -142,17 +142,13 @@ void C3Spline::Frame(float t, C44Matrix& frame, EvalType type) {
 void C3Spline::Evaluate(uint32_t seg, float t, const C44Matrix& basis, C3Vector& pos) {
     const float* row = &basis.a0;
 
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
+    pos.Zero();
 
     for (uint32_t i = 0; i < 4; i++) {
         float weight = ((row[0] * t + row[1]) * t + row[2]) * t + row[3];
         const C3Vector& point = this->Point(seg + i);
 
-        pos.x += weight * point.x;
-        pos.y += point.y * weight;
-        pos.z += weight * point.z;
+        pos += point * weight;
 
         row += 4;
     }
@@ -163,17 +159,13 @@ void C3Spline::Evaluate(uint32_t seg, float t, const C44Matrix& basis, C3Vector&
 void C3Spline::EvaluateDer1(uint32_t seg, float t, const C44Matrix& basis, C3Vector& vel) {
     const float* row = &basis.a0;
 
-    vel.x = 0.0f;
-    vel.y = 0.0f;
-    vel.z = 0.0f;
+    vel.Zero();
 
     for (uint32_t i = 0; i < 4; i++) {
         float weight = (row[0] * t + row[1]) * t + row[2];
         const C3Vector& point = this->Point(seg + i);
 
-        vel.x += weight * point.x;
-        vel.y += point.y * weight;
-        vel.z += weight * point.z;
+        vel += point * weight;
 
         row += 4;
     }
@@ -192,12 +184,8 @@ float C3Spline::SegLength(uint32_t seg, const C44Matrix& basis) {
     for (int32_t i = C3Spline::DEFAULT_STEPS; i; i--) {
         this->Evaluate(seg, step, basis, cur);
 
-        float dx = cur.x - prev.x;
-        float dy = cur.y - prev.y;
-        float dz = cur.z - prev.z;
+        length = C3Vector::Distance(cur, prev) + length;
         prev = cur;
-
-        length = CMath::sqrt_(dx * dx + dy * dy + dz * dz) + length;
         step = step + 0.05f;
     }
 
@@ -400,21 +388,16 @@ void C3Spline_Bezier3::IFrameArclength(float t, C44Matrix& frame) {
     float segT;
 
     this->ArclengthSegT(t, s_bezier3Basis, this->pointCount / 3, seg, segT);
-    C3Spline::Evaluate(3 * seg, segT, s_bezier3Basis, *reinterpret_cast<C3Vector*>(&frame.d0));
+    C3Spline::Evaluate(3 * seg, segT, s_bezier3Basis, *frame.Row3AsVec3());
 
     C3Vector vel(0.0f, 0.0f, 0.0f);
     this->EvaluateDer1(seg, segT, vel);
 
-    float length = CMath::sqrt_(C3Vector::Dot(vel, vel));
+    float length = vel.Mag();
 
     if (CMath::fnotequalz_(length, 0.0f, 0.01f)) {
-        float inv = 1.0f / length;
-        vel.x = vel.x * inv;
-        frame.a0 = vel.x;
-        vel.y = vel.y * inv;
-        frame.a1 = vel.y;
-        vel.z = vel.z * inv;
-        frame.a2 = vel.z;
+        vel /= length;
+        *frame.Row0AsVec3() = vel;
     }
 
     frame.b0 = -frame.a1;
@@ -425,9 +408,7 @@ void C3Spline_Bezier3::IFrameArclength(float t, C44Matrix& frame) {
     frame.b0 = inv * frame.b0;
     frame.b1 = inv * frame.b1;
 
-    frame.c0 = -(frame.a2 * frame.b1);
-    frame.c1 = frame.a2 * frame.b0;
-    frame.c2 = frame.b1 * frame.a0 - frame.b0 * frame.a1;
+    *frame.Row2AsVec3() = *frame.Row0AsVec3() % C2Vector(frame.b0, frame.b1);
 }
 
 // VERIFY: 3eb1cf44 manual
@@ -475,8 +456,7 @@ void C3Spline_CatmullRom::Evaluate(uint32_t seg, float t, C3Vector& pos) {
     const C3Vector& b = this->Point(seg + 2);
     const C3Vector& base = this->Point(seg + 1);
 
-    C3Vector result((b.x - a.x) * t + base.x, (b.y - a.y) * t + base.y, (b.z - a.z) * t + base.z);
-    pos = result;
+    pos = (b - a) * t + base;
 }
 
 // VERIFY: f0c48125 manual
@@ -584,47 +564,31 @@ void C3Spline_CatmullRom::IFrameArclength(float t, C44Matrix& frame) {
     float segT;
 
     this->ArclengthSegT(t, s_catmullRomBasis, this->pointCount - 3, seg, segT);
-    this->Evaluate(seg, segT, *reinterpret_cast<C3Vector*>(&frame.d0));
+    this->Evaluate(seg, segT, *frame.Row3AsVec3());
 
     const C3Vector& a = this->Point(seg + 1);
     const C3Vector& b = this->Point(seg + 2);
 
-    C3Vector dir(b.x - a.x, b.y - a.y, b.z - a.z);
-    float dirSq = C3Vector::Dot(dir, dir);
-
-    if (dirSq > FEQUAL_EPSILON) {
-        float inv = CMath::sqrtinv_(dirSq);
-        dir.x = dir.x * inv;
-        dir.y = dir.y * inv;
-        dir.z = inv * dir.z;
-    }
+    C3Vector dir = b - a;
+    dir.SafeNormalize();
 
     if (this->splineMode != MODE_LINEAR) {
         C3Vector vel(0.0f, 0.0f, 0.0f);
         C3Spline::EvaluateDer1(seg, segT, C44Matrix(s_catmullRomDer1), vel);
 
-        float velSq = C3Vector::Dot(vel, vel);
+        float velSq = vel.SquaredMag();
 
         if (velSq > 0.0001f) {
-            float inv = 1.0f / CMath::sqrt_(velSq);
-            vel.x = vel.x * inv;
-            vel.y = vel.y * inv;
-            vel.z = inv * vel.z;
+            vel.Normalize();
 
-            if (vel.z * dir.z + vel.y * dir.y + vel.x * dir.x < 0.5f) {
-                frame.a0 = dir.x;
-                frame.a1 = dir.y;
-                frame.a2 = dir.z;
+            if (C3Vector::Dot(vel, dir) < 0.5f) {
+                *frame.Row0AsVec3() = dir;
             } else {
-                frame.a0 = vel.x;
-                frame.a1 = vel.y;
-                frame.a2 = vel.z;
+                *frame.Row0AsVec3() = vel;
             }
         }
     } else {
-        frame.a0 = dir.x;
-        frame.a1 = dir.y;
-        frame.a2 = dir.z;
+        *frame.Row0AsVec3() = dir;
     }
 
     frame.b0 = -frame.a1;
@@ -639,9 +603,7 @@ void C3Spline_CatmullRom::IFrameArclength(float t, C44Matrix& frame) {
         frame.b1 = inv * frame.b1;
     }
 
-    frame.c0 = -(frame.a2 * frame.b1);
-    frame.c1 = frame.a2 * frame.b0;
-    frame.c2 = frame.a0 * frame.b1 - frame.a1 * frame.b0;
+    *frame.Row2AsVec3() = *frame.Row0AsVec3() % C2Vector(frame.b0, frame.b1);
 }
 
 // VERIFY: 936d407a manual

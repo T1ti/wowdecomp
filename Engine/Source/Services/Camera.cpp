@@ -60,7 +60,7 @@ void CCamera::SetupWorldProjection(const CRect& projectionRect, uint32_t flags) 
 
     C44Matrix view;
     C3Vector eye(0.0f, 0.0f, 0.0f);
-    C3Vector target(this->m_target.m_data.x - this->m_position.m_data.x, this->m_target.m_data.y - this->m_position.m_data.y, this->m_target.m_data.z - this->m_position.m_data.z);
+    C3Vector target = this->m_target.m_data - this->m_position.m_data;
     C3Vector up(this->m_rotation.m_sin * this->m_roll.m_sin, -(this->m_rotation.m_cos * this->m_roll.m_sin), this->m_roll.m_cos);
     GxuXformCreateLookAtSgCompat(eye, target, up, view);
     GxXformSetView(view);
@@ -131,27 +131,15 @@ void CameraGetLineSegment(float x, float y, C3Vector* start, C3Vector* end) {
     GxXformProjection(projection);
     GxuXformCalcFrustumCorners(view, projection, corners);
 
-    float nearLeftX = corners[0].x + (corners[1].x - corners[0].x) * y;
-    float nearLeftY = corners[0].y + (corners[1].y - corners[0].y) * y;
-    float nearLeftZ = corners[0].z + (corners[1].z - corners[0].z) * y;
-    float nearRightX = corners[3].x + (corners[2].x - corners[3].x) * y;
-    float nearRightY = corners[3].y + (corners[2].y - corners[3].y) * y;
-    float nearRightZ = corners[3].z + (corners[2].z - corners[3].z) * y;
+    C3Vector nearLeft = corners[0] + (corners[1] - corners[0]) * y;
+    C3Vector nearRight = corners[3] + (corners[2] - corners[3]) * y;
 
-    start->x = nearLeftX + (nearRightX - nearLeftX) * x;
-    start->y = nearLeftY + (nearRightY - nearLeftY) * x;
-    start->z = nearLeftZ + (nearRightZ - nearLeftZ) * x;
+    *start = nearLeft + (nearRight - nearLeft) * x;
 
-    float farLeftX = corners[4].x + (corners[5].x - corners[4].x) * y;
-    float farLeftY = corners[4].y + (corners[5].y - corners[4].y) * y;
-    float farLeftZ = corners[4].z + (corners[5].z - corners[4].z) * y;
-    float farRightX = corners[7].x + (corners[6].x - corners[7].x) * y;
-    float farRightY = corners[7].y + (corners[6].y - corners[7].y) * y;
-    float farRightZ = corners[7].z + (corners[6].z - corners[7].z) * y;
+    C3Vector farLeft = corners[4] + (corners[5] - corners[4]) * y;
+    C3Vector farRight = corners[7] + (corners[6] - corners[7]) * y;
 
-    end->x = farLeftX + (farRightX - farLeftX) * x;
-    end->y = farLeftY + (farRightY - farLeftY) * x;
-    end->z = farLeftZ + (farRightZ - farLeftZ) * x;
+    *end = farLeft + (farRight - farLeft) * x;
 }
 
 // VERIFY: a8b9e377 manual

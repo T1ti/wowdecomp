@@ -221,11 +221,7 @@ void CShaderEffect::SetGlobalLighting(CM2Light* light) {
     C44Matrix view;
     GxXformView(view);
 
-    C3Vector sunDir;
-    sunDir.x = view.c0 * CShaderEffect::s_sunDir.z + view.b0 * CShaderEffect::s_sunDir.y + view.a0 * CShaderEffect::s_sunDir.x;
-    sunDir.y = CShaderEffect::s_sunDir.z * view.c1 + CShaderEffect::s_sunDir.y * view.b1 + CShaderEffect::s_sunDir.x * view.a1;
-    sunDir.z = CShaderEffect::s_sunDir.z * view.c2 + CShaderEffect::s_sunDir.y * view.b2 + CShaderEffect::s_sunDir.x * view.a2;
-    CShaderEffect::s_sunDir = sunDir;
+    CShaderEffect::s_sunDir = TransformDirection(CShaderEffect::s_sunDir, view);
 
     if (CShaderEffect::s_enableShaders) {
         C4Vector sunSpec;
@@ -426,9 +422,7 @@ void CShaderEffect::SetTexMtx_TexGen(EGxTexGen texGen, const C44Matrix& matrix, 
         swap = view.b2;
         view.b2 = view.c1;
         view.c1 = swap;
-        view.d0 = view.d0 * -1.0f;
-        view.d1 = view.d1 * -1.0f;
-        view.d2 = -1.0f * view.d2;
+        *view.Row3AsVec3() *= -1.0f;
 
         C44Matrix texMatrix = view * matrix;
         float constants[8] = { texMatrix.a0, texMatrix.b0, texMatrix.c0, texMatrix.d0, texMatrix.a1, texMatrix.b1, texMatrix.c1, texMatrix.d1 };

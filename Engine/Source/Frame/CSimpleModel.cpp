@@ -398,10 +398,7 @@ void CSimpleModel::UpdateModel() {
     float height = NDCToDDCHeight(1.0f) * 1.6666666f;
     float layoutScale = this->m_layoutScale;
 
-    C3Vector position;
-    position.x = layoutScale * this->m_position.x;
-    position.y = this->m_position.y * layoutScale;
-    position.z = layoutScale * this->m_position.z;
+    C3Vector position = this->m_position * layoutScale;
 
     this->m_model->SetWorldTransform(position, this->m_facing, this->m_modelScale * this->m_layoutScale * height);
 }

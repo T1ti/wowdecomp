@@ -280,7 +280,7 @@ static void AddText3DStrings(const C3Vector& viewOrigin) {
 
     for (uint32_t i = 0; i < s_text3DObjects.m_count; i++) {
         const GxuDebugText3DObject& object = s_text3DObjects.m_data[i];
-        C3Vector p(object.m_position.x - viewOrigin.x, object.m_position.y - viewOrigin.y, object.m_position.z - viewOrigin.z);
+        C3Vector p = object.m_position - viewOrigin;
 
         float clipX = p.x * viewProj.a0 + p.y * viewProj.b0 + p.z * viewProj.c0 + viewProj.d0;
         float clipY = p.x * viewProj.a1 + p.y * viewProj.b1 + p.z * viewProj.c1 + viewProj.d1;

@@ -104,14 +104,14 @@ BOOL CRibbonEmitter::IsDead() const {
 // OFFSET: 0x0097F700
 void CRibbonEmitter::InitInterpDeltas() {
     C3Vector delta = this->m_prevPos - this->m_currPos;
-    float distance = CMath::sqrt_(C3Vector::Dot(delta, delta));
+    float distance = delta.Mag();
 
-    this->m_below0 = C3Vector(this->m_prevPos.x - this->m_prevVertical.x * this->m_below, this->m_prevPos.y - this->m_prevVertical.y * this->m_below, this->m_prevPos.z - this->m_below * this->m_prevVertical.z);
-    this->m_below1 = C3Vector(this->m_currPos.x - this->m_currVertical.x * this->m_below, this->m_currPos.y - this->m_currVertical.y * this->m_below, this->m_currPos.z - this->m_below * this->m_currVertical.z);
-    this->m_above0 = C3Vector(this->m_above * this->m_prevVertical.x + this->m_prevPos.x, this->m_prevVertical.y * this->m_above + this->m_prevPos.y, this->m_above * this->m_prevVertical.z + this->m_prevPos.z);
-    this->m_above1 = C3Vector(this->m_currVertical.x * this->m_above + this->m_currPos.x, this->m_currVertical.y * this->m_above + this->m_currPos.y, this->m_above * this->m_currVertical.z + this->m_currPos.z);
-    this->m_prevDirScaled = C3Vector(this->m_prevDir.x * distance, this->m_prevDir.y * distance, this->m_prevDir.z * distance);
-    this->m_currDirScaled = C3Vector(this->m_currDir.x * distance, this->m_currDir.y * distance, distance * this->m_currDir.z);
+    this->m_below0 = this->m_prevPos - this->m_prevVertical * this->m_below;
+    this->m_below1 = this->m_currPos - this->m_currVertical * this->m_below;
+    this->m_above0 = this->m_prevVertical * this->m_above + this->m_prevPos;
+    this->m_above1 = this->m_currVertical * this->m_above + this->m_currPos;
+    this->m_prevDirScaled = this->m_prevDir * distance;
+    this->m_currDirScaled = this->m_currDir * distance;
 }
 
 // VERIFY: 946634b1 manual
@@ -134,9 +134,7 @@ void CRibbonEmitter::SetPos(const C44Matrix& transform, const C3Vector& position
     }
 
     C44Matrix matrix = transform;
-    matrix.d0 = position.x + matrix.d0;
-    matrix.d1 = position.y + matrix.d1;
-    matrix.d2 = position.z + matrix.d2;
+    *matrix.Row3AsVec3() += position;
 
     if (frameOfReference) {
         matrix *= frameOfReference->AffineInverse();
@@ -149,16 +147,16 @@ void CRibbonEmitter::SetPos(const C44Matrix& transform, const C3Vector& position
         this->m_prevDir = this->m_currDir;
         this->m_prevVertical = this->m_currVertical;
     } else {
-        this->m_prevDir = C3Vector(matrix.c0, matrix.c1, matrix.c2);
+        this->m_prevDir = *matrix.Row2AsVec3();
         this->m_edgeFraction = 0.0f;
-        this->m_prevVertical = C3Vector(matrix.b0, matrix.b1, matrix.b2);
-        this->m_prevPos = C3Vector(matrix.d0, matrix.d1, matrix.d2);
+        this->m_prevVertical = *matrix.Row1AsVec3();
+        this->m_prevPos = *matrix.Row3AsVec3();
         this->m_flags |= CRibbonEmitter::RUNTIME_FLAGS::POSITION_SET;
     }
 
-    this->m_currPos = C3Vector(matrix.d0, matrix.d1, matrix.d2);
-    this->m_currDir = C3Vector(matrix.c0, matrix.c1, matrix.c2);
-    this->m_currVertical = C3Vector(matrix.b0, matrix.b1, matrix.b2);
+    this->m_currPos = *matrix.Row3AsVec3();
+    this->m_currDir = *matrix.Row2AsVec3();
+    this->m_currVertical = *matrix.Row1AsVec3();
 }
 
 // VERIFY: 139ccf62 manual
@@ -198,12 +196,12 @@ void CRibbonEmitter::ChangeFrameOfReference(const C44Matrix* matrix) {
     const C44Matrix& m = *matrix;
 
     this->m_prevPos *= m;
-    this->m_prevDir = C3Vector(this->m_prevDir.y * m.b0 + this->m_prevDir.z * m.c0 + this->m_prevDir.x * m.a0, m.c1 * this->m_prevDir.z + this->m_prevDir.x * m.a1 + m.b1 * this->m_prevDir.y, this->m_prevDir.y * m.b2 + m.a2 * this->m_prevDir.x + this->m_prevDir.z * m.c2);
-    this->m_prevVertical = C3Vector(this->m_prevVertical.y * m.b0 + this->m_prevVertical.x * m.a0 + this->m_prevVertical.z * m.c0, m.c1 * this->m_prevVertical.z + m.b1 * this->m_prevVertical.y + this->m_prevVertical.x * m.a1, this->m_prevVertical.x * m.a2 + this->m_prevVertical.z * m.c2 + this->m_prevVertical.y * m.b2);
+    this->m_prevDir = TransformDirection(this->m_prevDir, m);
+    this->m_prevVertical = TransformDirection(this->m_prevVertical, m);
 
     this->m_currPos *= m;
-    this->m_currDir = C3Vector(this->m_currDir.z * m.c0 + this->m_currDir.y * m.b0 + this->m_currDir.x * m.a0, this->m_currDir.x * m.a1 + m.c1 * this->m_currDir.z + m.b1 * this->m_currDir.y, this->m_currDir.z * m.c2 + this->m_currDir.y * m.b2 + this->m_currDir.x * m.a2);
-    this->m_currVertical = C3Vector(this->m_currVertical.x * m.a0 + this->m_currVertical.y * m.b0 + this->m_currVertical.z * m.c0, this->m_currVertical.x * m.a1 + this->m_currVertical.z * m.c1 + this->m_currVertical.y * m.b1, this->m_currVertical.z * m.c2 + this->m_currVertical.y * m.b2 + m.a2 * this->m_currVertical.x);
+    this->m_currDir = TransformDirection(this->m_currDir, m);
+    this->m_currVertical = TransformDirection(this->m_currVertical, m);
 
     for (uint32_t i = 0; i < this->m_gxVertices.Count(); i++) {
         this->m_gxVertices.m_data[i].p *= m;
@@ -241,13 +239,8 @@ void CRibbonEmitter::InterpEdge(float age, float t, uint32_t advance) {
     CGxVertexPCT0* vertex = &this->m_gxVertices.m_data[2 * this->m_writePos];
     float s = 1.0f - t;
 
-    vertex[0].p.x = (this->m_below1.x - s * this->m_currDirScaled.x) * t + (this->m_prevDirScaled.x * t + this->m_below0.x) * s;
-    vertex[0].p.y = (this->m_below1.y - this->m_currDirScaled.y * s) * t + (this->m_below0.y + this->m_prevDirScaled.y * t) * s;
-    vertex[0].p.z = (this->m_below1.z - s * this->m_currDirScaled.z) * t + (this->m_below0.z + this->m_prevDirScaled.z * t) * s;
-
-    vertex[1].p.x = (this->m_above1.x - this->m_currDirScaled.x * s) * t + (t * this->m_prevDirScaled.x + this->m_above0.x) * s;
-    vertex[1].p.y = (this->m_above1.y - this->m_currDirScaled.y * s) * t + (this->m_prevDirScaled.y * t + this->m_above0.y) * s;
-    vertex[1].p.z = s * (t * this->m_prevDirScaled.z + this->m_above0.z) + (this->m_above1.z - s * this->m_currDirScaled.z) * t;
+    vertex[0].p = (this->m_below1 - this->m_currDirScaled * s) * t + (this->m_prevDirScaled * t + this->m_below0) * s;
+    vertex[1].p = (this->m_above1 - this->m_currDirScaled * s) * t + (this->m_prevDirScaled * t + this->m_above0) * s;
 
     this->m_edges.m_data[this->m_writePos] = age;
     this->AdvanceEdge(this->m_writePos, advance);
@@ -487,9 +480,7 @@ int32_t CRibbonEmitter::Render(const C44Matrix* frameOfReference) {
         world = *frameOfReference;
     }
 
-    world.d0 = world.d0 - this->m_localPos.x;
-    world.d1 = world.d1 - this->m_localPos.y;
-    world.d2 = world.d2 - this->m_localPos.z;
+    *world.Row3AsVec3() -= this->m_localPos;
     GxXformPush(GxXform_World, world);
 
     CGxBuf* vertexBuf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT0), this->m_gxVertices.Count());

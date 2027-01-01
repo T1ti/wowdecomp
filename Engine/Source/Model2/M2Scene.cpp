@@ -287,7 +287,7 @@ int32_t CM2Scene::ComputeRayDirAndLen(const C3Vector& start, const C3Vector& end
         *length = len;
 
         if (len >= 0.00001f) {
-            *dir = (end - start) * (1.0f / len);
+            *dir = (end - start) / len;
             return 1;
         }
     }
@@ -332,17 +332,13 @@ uint32_t CM2Scene::SphereTestModels(const C3Vector& start, const C3Vector& dir, 
         }
 
         const C44Matrix& matrix = model->m_matrixF4;
-        C3Vector center((bounds->m_extent.t.x + bounds->m_extent.b.x) * 0.5f, (bounds->m_extent.t.y + bounds->m_extent.b.y) * 0.5f, 0.5f * (bounds->m_extent.t.z + bounds->m_extent.b.z));
+        C3Vector center = bounds->m_extent.Center();
         C3Vector position = center * matrix;
-        float vx = position.x - start.x;
-        float vy = position.y - start.y;
-        float vz = position.z - start.z;
-        float proj = dir.x * vx + dir.z * vz + dir.y * vy;
-        float px = dir.x * proj - vx;
-        float py = dir.y * proj - vy;
-        float pz = dir.z * proj - vz;
-        float radiusSq = bounds->m_radius * ((matrix.a2 * matrix.a2 + matrix.a1 * matrix.a1 + matrix.a0 * matrix.a0) * bounds->m_radius);
-        float distSq = px * px + py * py + pz * pz;
+        C3Vector toCenter = position - start;
+        float proj = C3Vector::Dot(dir, toCenter);
+        C3Vector perp = dir * proj - toCenter;
+        float radiusSq = bounds->m_radius * (matrix.Row0AsVec3()->SquaredMag() * bounds->m_radius);
+        float distSq = perp.SquaredMag();
 
         if (distSq > radiusSq) {
             continue;
@@ -534,9 +530,7 @@ void CM2Scene::TransformHitTestVerticesBlendSSE(const CM2Model* model, const M2S
         C3Vector p = vertex->m_position * matrix;
 
         if (normals) {
-            p.x = vertex->m_normal.z * matrix.c0 + vertex->m_normal.y * matrix.b0 + vertex->m_normal.x * matrix.a0 + p.x;
-            p.y = vertex->m_normal.z * matrix.c1 + vertex->m_normal.y * matrix.b1 + vertex->m_normal.x * matrix.a1 + p.y;
-            p.z = vertex->m_normal.z * matrix.c2 + vertex->m_normal.y * matrix.b2 + vertex->m_normal.x * matrix.a2 + p.z;
+            p += TransformDirection(vertex->m_normal, matrix);
         }
 
         float dist = C3Vector::Dot(dir, p) - d;
@@ -569,9 +563,7 @@ void CM2Scene::TransformHitTestVerticesBlend(const CM2Model* model, const M2Skin
         C3Vector p = vertex->m_position * matrix;
 
         if (normals) {
-            p.x = vertex->m_normal.z * matrix.c0 + vertex->m_normal.y * matrix.b0 + vertex->m_normal.x * matrix.a0 + p.x;
-            p.y = vertex->m_normal.z * matrix.c1 + vertex->m_normal.y * matrix.b1 + vertex->m_normal.x * matrix.a1 + p.y;
-            p.z = vertex->m_normal.z * matrix.c2 + vertex->m_normal.y * matrix.b2 + vertex->m_normal.x * matrix.a2 + p.z;
+            p += TransformDirection(vertex->m_normal, matrix);
         }
 
         float dist = C3Vector::Dot(dir, p) - d;
@@ -595,9 +587,7 @@ void CM2Scene::TransformHitTestVertices(const CM2Model* model, const M2SkinProfi
         C3Vector p = vertex->m_position * matrix;
 
         if (normals) {
-            p.x = matrix.c0 * vertex->m_normal.z + matrix.b0 * vertex->m_normal.y + vertex->m_normal.x * matrix.a0 + p.x;
-            p.y = matrix.c1 * vertex->m_normal.z + matrix.b1 * vertex->m_normal.y + matrix.a1 * vertex->m_normal.x + p.y;
-            p.z = matrix.c2 * vertex->m_normal.z + matrix.b2 * vertex->m_normal.y + matrix.a2 * vertex->m_normal.x + p.z;
+            p += TransformDirection(vertex->m_normal, matrix);
         }
 
         float dist = C3Vector::Dot(dir, p) - d;
@@ -702,7 +692,7 @@ M2HitRec* CM2Scene::HitTestCollision(const CM2Model* model, uint32_t pass, const
     for (uint32_t i = 0; i < data->collisionPositions.count; i++) {
         C3Vector p = data->collisionPositions[i] * model->m_matrixF4;
         C3Vector* out = &this->m_hitVerts[i];
-        float dist = dir.y * p.y + dir.x * p.x + dir.z * p.z - d;
+        float dist = C3Vector::Dot(dir, p) - d;
         out->x = p.x - dir.x * dist;
         out->y = p.y - dir.y * dist;
         out->z = dist;
@@ -804,8 +794,8 @@ void* CM2Scene::EndHitTestCollisionWorld(const C3Vector& start, const C3Vector& 
 
     C3Vector viewStart = start * this->m_view;
     C33Matrix rotation(this->m_view);
-    C3Vector viewDir(rotation.a0 * dir.x + rotation.b0 * dir.y + rotation.c0 * dir.z, rotation.c1 * dir.z + rotation.b1 * dir.y + rotation.a1 * dir.x, dir.y * rotation.b2 + dir.z * rotation.c2 + dir.x * rotation.a2);
-    float viewLength = CMath::sqrt_(this->m_view.a2 * this->m_view.a2 + this->m_view.a1 * this->m_view.a1 + this->m_view.a0 * this->m_view.a0) * length;
+    C3Vector viewDir = dir * rotation;
+    float viewLength = this->m_view.Row0AsVec3()->Mag() * length;
 
     uint32_t count = this->SphereTestModels(viewStart, viewDir, viewLength, 0);
     M2HeapSort(&CM2Scene::SortHitNear, this->m_hitOrder, count, this->m_hitRecs);
@@ -839,7 +829,7 @@ void* CM2Scene::EndHitTestCollisionWorld(const C3Vector& start, const C3Vector& 
         C3Ray ray;
         ray.origin = localStart;
         ray.dir = localEnd - localStart;
-        float invLength = 1.0f / CMath::sqrt_(C3Vector::Dot(ray.dir, ray.dir));
+        float invLength = 1.0f / ray.dir.Mag();
         ray.dir *= invLength;
 
         const uint16_t* indices = data->collisionIndices.Data();
@@ -1723,7 +1713,7 @@ int32_t CM2Scene::Animate(const C3Vector& cameraPos) {
     }
 
     GxXformView(this->m_view);
-    C3Vector move(-cameraPos.x, -cameraPos.y, -cameraPos.z);
+    C3Vector move = -cameraPos;
     this->m_view.Translate(move);
     this->m_viewInv = this->m_view.Inverse();
 #if defined(WOWDECOMP_ASSERTIONS)
@@ -1813,9 +1803,9 @@ int32_t CM2Scene::Animate(const C3Vector& cameraPos) {
         int32_t below = lighting->m_flags & CM2Lighting::BELOW_LIQUID;
 
         if (above && below) {
-            C3Vector center((data->bounds.m_extent.b.x + data->bounds.m_extent.t.x) * 0.5f, (data->bounds.m_extent.t.y + data->bounds.m_extent.b.y) * 0.5f, 0.5f * (data->bounds.m_extent.t.z + data->bounds.m_extent.b.z));
+            C3Vector center = data->bounds.m_extent.Center();
             const C44Matrix& matrix = model->m_matrixF4;
-            float radius = CMath::sqrt_(matrix.a2 * matrix.a2 + matrix.a1 * matrix.a1 + matrix.a0 * matrix.a0) * data->bounds.m_radius;
+            float radius = matrix.Row0AsVec3()->Mag() * data->bounds.m_radius;
             C3Vector position = center * matrix;
             const C4Plane& plane = lighting->m_liquidPlane;
             float dist = plane.DistSigned(position);
@@ -1924,7 +1914,7 @@ int32_t CM2Scene::Animate(const C3Vector& cameraPos) {
                 sortDepth = model->m_scaleSq;
             } else if (data->flags & M2Data::FLAGS::SORT_BY_DISTANCE) {
                 C3Vector position = section->sortCenterPosition * model->m_boneMatrices[section->centerBoneIndex];
-                element->m_depth = C3Vector::Dot(position, position);
+                element->m_depth = position.SquaredMag();
                 sortDepth = model->m_scaleSq;
             } else {
                 const C44Matrix& bone = model->m_boneMatrices[section->centerBoneIndex];
@@ -1933,25 +1923,14 @@ int32_t CM2Scene::Animate(const C3Vector& cameraPos) {
                 if (batch->m_flags & M2Batch::FLAGS::SURFACE_SORT_MASK) {
                     C3Vector position = section->sortCenterPosition * bone;
                     C3Vector normal = position;
-                    float lengthSq = position.x * position.x + position.z * position.z + position.y * position.y;
+                    normal.SafeNormalize();
 
-                    if (lengthSq > FEQUAL_EPSILON) {
-                        float inv = 1.0f / CMath::sqrt_(lengthSq);
-                        normal.x = position.x * inv;
-                        normal.y = inv * position.y;
-                        normal.z = inv * position.z;
-                    }
-
-                    float radius = CMath::sqrt_(bone.a2 * bone.a2 + bone.a1 * bone.a1 + bone.a0 * bone.a0) * section->sortRadius;
+                    float radius = bone.Row0AsVec3()->Mag() * section->sortRadius;
 
                     if (batch->m_flags & M2Batch::FLAGS::SORT_NEAR_SURFACE) {
-                        position.x = position.x - normal.x * radius;
-                        position.y = position.y - normal.y * radius;
-                        position.z = position.z - normal.z * radius;
+                        position -= normal * radius;
                     } else {
-                        position.x = normal.x * radius + position.x;
-                        position.y = normal.y * radius + position.y;
-                        position.z = normal.z * radius + position.z;
+                        position += normal * radius;
                     }
 
                     depth = position.SquaredMag();
@@ -1961,7 +1940,7 @@ int32_t CM2Scene::Animate(const C3Vector& cameraPos) {
                     }
                 } else {
                     C3Vector position = section->sortCenterPosition * bone;
-                    depth = C3Vector::Dot(position, position);
+                    depth = position.SquaredMag();
                 }
 
                 element->m_depth = depth;
@@ -2117,7 +2096,7 @@ int32_t CM2Scene::Animate(const C3Vector& cameraPos) {
         if ((lighting->m_flags & CM2Lighting::ABOVE_LIQUID) && (lighting->m_flags & CM2Lighting::BELOW_LIQUID)) {
             C3Vector center((data->bounds.m_extent.t.x + data->bounds.m_extent.b.x) * 0.5f, (data->bounds.m_extent.t.y + data->bounds.m_extent.b.y) * 0.5f, 0.5f * (data->bounds.m_extent.t.z + data->bounds.m_extent.b.z));
             const C44Matrix& matrix = model->m_matrixF4;
-            float radius = CMath::sqrt_(matrix.a2 * matrix.a2 + matrix.a1 * matrix.a1 + matrix.a0 * matrix.a0) * data->bounds.m_radius;
+            float radius = matrix.Row0AsVec3()->Mag() * data->bounds.m_radius;
             C3Vector position = center * matrix;
             const C4Plane& plane = lighting->m_liquidPlane;
             split = -radius <= plane.DistSigned(position);
@@ -2146,7 +2125,7 @@ int32_t CM2Scene::Animate(const C3Vector& cameraPos) {
 
             M2Particle* particle = &data->particles[i];
             C3Vector position = particle->m_position * model->m_boneMatrices[particle->m_boneIndex];
-            float depth = C3Vector::Dot(position, position);
+            float depth = position.SquaredMag();
 
             this->AddParticleElement(emitter, model, depth, alpha, split, elementIndex, additiveCount);
 
@@ -2570,13 +2549,13 @@ void CM2SceneRender::SetupMaterial() {
 
         if (this->m_curType > M2_ELEMENT_DOODAD_BATCH) {
             const C44Matrix& matrix = this->m_curModel->m_matrixF4;
-            normalize = fabsf(matrix.a2 * matrix.a2 + matrix.a1 * matrix.a1 + matrix.a0 * matrix.a0 - 1.0f) > 0.001f;
+            normalize = fabsf(matrix.Row0AsVec3()->SquaredMag() - 1.0f) > 0.001f;
             GxRsSet(GxRs_NormalizeNormals, normalize);
         } else if (this->m_skinSection->boneCount != 1) {
             GxRsSet(GxRs_NormalizeNormals, 1);
         } else {
             const C44Matrix& bone = this->m_curModel->m_boneMatrices[this->m_data->boneCombos[this->m_skinSection->boneComboIndex]];
-            normalize = fabsf(bone.a2 * bone.a2 + bone.a1 * bone.a1 + bone.a0 * bone.a0 - 1.0f) > 0.001f;
+            normalize = fabsf(bone.Row0AsVec3()->SquaredMag() - 1.0f) > 0.001f;
             GxRsSet(GxRs_NormalizeNormals, normalize);
         }
 
@@ -2634,15 +2613,11 @@ void CM2SceneRender::SetupMaterial() {
 
         if (colorIndex < this->m_data->colors.count) {
             const C3Vector& color = this->m_curModel->m_colors[colorIndex].m_colorTrack.m_currentValue;
-            diffuse.x = color.x * diffuse.x;
-            diffuse.y = color.y * diffuse.y;
-            diffuse.z = color.z * diffuse.z;
+            diffuse = color * diffuse;
         }
 
         if (!this->m_curLocalLighting) {
-            emissive.x = emissive.x + diffuse.x;
-            emissive.y = emissive.y + diffuse.y;
-            emissive.z = emissive.z + diffuse.z;
+            emissive += diffuse;
             diffuse.x = 0.0f;
             diffuse.y = 0.0f;
             diffuse.z = 0.0f;
@@ -2787,14 +2762,10 @@ void CM2SceneRender::DrawBatchProj() {
 
     if (colorIndex < this->m_data->colors.count) {
         const C3Vector& modelColor = this->m_curModel->m_colors[colorIndex].m_colorTrack.m_currentValue;
-        color.x = modelColor.x * color.x;
-        color.y = modelColor.y * color.y;
-        color.z = modelColor.z * color.z;
+        color = modelColor * color;
     }
 
-    color.x = color.x + this->m_curModel->m_emissiveColor.x;
-    color.y = color.y + this->m_curModel->m_emissiveColor.y;
-    color.z = color.z + this->m_curModel->m_emissiveColor.z;
+    color = color + this->m_curModel->m_emissiveColor;
 
     CImVector imColor;
     imColor.r = static_cast<uint8_t>(static_cast<int32_t>((color.x >= 0.0f ? (color.x >= 1.0f ? 1.0f : color.x) : 0.0f) * 255.0f));
@@ -2817,7 +2788,7 @@ void CM2SceneRender::DrawBatchProj() {
     }
 
     effect->SetCurrent();
-    this->SetupBillboardView(*reinterpret_cast<const C3Vector*>(&this->m_scene->m_viewInv.d0));
+    this->SetupBillboardView(*this->m_scene->m_viewInv.Row3AsVec3());
     CShaderEffect::SetTexMtx_TexGen(GxTexGen_World, texMatrix, 0);
     CShaderEffect::SetTexMtx_TexGen(GxTexGen_World, depthMatrix, 1);
     this->m_scene->m_projectTextureCallback(box, imColor, this->m_curLocalLighting, this->m_scene->m_projectTextureParam, (this->m_curModel->m_runtimeFlags & M2_FLAGS::M2_FORCE_PROJECTED_TEXTURES) != 0);
@@ -2924,7 +2895,7 @@ void CM2SceneRender::DrawBatchDoodad(M2Element* elements, uint32_t* indices) {
 
                 if (!normalize) {
                     const C44Matrix& bone = model->m_boneMatrices[this->m_data->boneCombos[section->boneComboIndex]];
-                    normalize = fabsf(bone.a2 * bone.a2 + bone.a1 * bone.a1 + bone.a0 * bone.a0 - 1.0f) > 0.001f;
+                    normalize = fabsf(bone.Row0AsVec3()->SquaredMag() - 1.0f) > 0.001f;
                 }
             }
 
@@ -3060,7 +3031,7 @@ uint32_t CM2SceneRender::DrawBatchedParticle(uint32_t index, M2Element* elements
 
     C44Matrix view;
     GxXformView(view);
-    this->SetupBillboardView(*reinterpret_cast<const C3Vector*>(&this->m_scene->m_viewInv.d0));
+    this->SetupBillboardView(*this->m_scene->m_viewInv.Row3AsVec3());
 
     CGxBuf* buf = GxBufStream(GxPoolTarget_Vertex, vertexSize, numVertices);
     uint8_t* data = reinterpret_cast<uint8_t*>(GxBufLock(buf));
@@ -3131,7 +3102,7 @@ uint32_t CM2SceneRender::DrawParticle(uint32_t index, M2Element* elements, uint3
     effect->SetCurrent();
     this->SetupLighting();
     this->SetupMaterial();
-    this->SetupBillboardView(*reinterpret_cast<const C3Vector*>(&this->m_scene->m_viewInv.d0));
+    this->SetupBillboardView(*this->m_scene->m_viewInv.Row3AsVec3());
     emitter->Render(this->m_curModel->m_frameOfReference, nullptr, 1);
     GxXformSetView(s_identity);
 
