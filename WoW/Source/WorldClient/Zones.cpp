@@ -5,7 +5,7 @@
 // INLINED
 ZonePath::ZonePath(const char* path) {
     this->m_offsetX = -1.66233754f;
-    this->m_offsetY = -145.731598f;
+    this->m_offsetY = -145.7316f;
     this->m_path = path;
     this->m_bounds.minX = FLT_MAX;
     this->m_bounds.minY = FLT_MAX;

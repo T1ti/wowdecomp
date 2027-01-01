@@ -439,7 +439,7 @@ void CSortTable::BuildPlanes(const C3Vector& dir, const C3Vector& origin) {
 #ifdef WOWDECOMP_TOOL_FEATURES
         dist += 1.0f / CBDIVISOR;
 #else
-        dist += 33.333332f;
+        dist += MD_CHUNK_POLY_SIZE;
 #endif
     }
 }
@@ -476,7 +476,7 @@ void CWorldScene::UpdateViewerLiquid() {
 
             if (particles) {
                 CWorld::particulate->InitParticles(liquidType);
-                CWorld::particulate->SetScale(rec->m_particleScale * 0.027777778f);
+                CWorld::particulate->SetScale(rec->m_particleScale * (1.0f / 36.0f));
             }
         }
     } else if (s_liquidTypeId) {
@@ -543,9 +543,9 @@ void CWorldScene::FrustumSet(CRect* rect) {
 
 #if defined(WOWDECOMP_ASSERTIONS)
     // Assertion builds only (12213).
-    CMath::checkfloats(reinterpret_cast<const float*>(rect), 4, "CWorldScene::FrustumSet (sRect)", -9.9999996e24f, 9.9999996e24f);
-    CMath::checkfloats(&CWorldScene::s_frustumCorners[0].x, 24, "CWorldScene::FrustumSet (camFrustumCorners)", -9.9999996e24f, 9.9999996e24f);
-    CMath::checkfloats(&corners[0].x, 24, "CWorldScene::FrustumSet (newCorners)", -9.9999996e24f, 9.9999996e24f);
+    CMath::checkfloats(reinterpret_cast<const float*>(rect), 4, "CWorldScene::FrustumSet (sRect)", -1.0e25f, 1.0e25f);
+    CMath::checkfloats(&CWorldScene::s_frustumCorners[0].x, 24, "CWorldScene::FrustumSet (camFrustumCorners)", -1.0e25f, 1.0e25f);
+    CMath::checkfloats(&corners[0].x, 24, "CWorldScene::FrustumSet (newCorners)", -1.0e25f, 1.0e25f);
 #endif
 
     CWorldScene::frustumStack[CWorldScene::frustumIndex].CalcPlanesFromCorners(corners);
@@ -1082,7 +1082,7 @@ void CWorldView::AddOccluder(const C3Vector& a, const C3Vector& b) {
                 float delta = farDist - (split.x * nearPoint.x + split.y * nearPoint.y + split.z * nearPoint.z + split.w);
                 C3Vector point;
 
-                if (delta <= 0.0000099999997f) {
+                if (delta <= 0.00001f) {
                     point = farPoint;
                 } else {
                     float t = farDist / delta;
@@ -1768,8 +1768,8 @@ void CSortTable::Clear() {
 // OFFSET: 0x00795400
 void CWorldScene::Update(C3Vector* camPos, C3Vector* camTarget) {
 #if defined(WOWDECOMP_ASSERTIONS)
-    CMath::checkfloats(&camPos->x, 3, "CWorldScene::Update: position", -9.9999996e24f, 9.9999996e24f); // 12213
-    CMath::checkfloats(&camTarget->x, 3, "CWorldScene::Update: target", -9.9999996e24f, 9.9999996e24f);
+    CMath::checkfloats(&camPos->x, 3, "CWorldScene::Update: position", -1.0e25f, 1.0e25f); // 12213
+    CMath::checkfloats(&camTarget->x, 3, "CWorldScene::Update: target", -1.0e25f, 1.0e25f);
     CWorldScene::sortTable.AssertEmpty();
 #endif
 
@@ -1820,8 +1820,8 @@ void CWorldScene::Update(C3Vector* camPos, C3Vector* camTarget) {
     CWorldScene::viewPort = g_theGxDevicePtr->m_viewport;
 
 #if defined(WOWDECOMP_ASSERTIONS)
-    CMath::checkfloats(reinterpret_cast<const float*>(&CWorldScene::viewMatrix), 16, "CWorldScene::Update: mv", -9.9999996e24f, 9.9999996e24f); // 12213
-    CMath::checkfloats(reinterpret_cast<const float*>(&CWorldScene::projMatrix), 16, "CWorldScene::Update: mp", -9.9999996e24f, 9.9999996e24f);
+    CMath::checkfloats(reinterpret_cast<const float*>(&CWorldScene::viewMatrix), 16, "CWorldScene::Update: mv", -1.0e25f, 1.0e25f); // 12213
+    CMath::checkfloats(reinterpret_cast<const float*>(&CWorldScene::projMatrix), 16, "CWorldScene::Update: mp", -1.0e25f, 1.0e25f);
 #endif
 
     GxuXformCalcFrustumCorners(CWorldScene::viewMatrix, CWorldScene::projMatrix, CWorldScene::s_frustumCorners);
@@ -3406,7 +3406,7 @@ void CWorldScene::CullSortTable(CRect* rect) {
         // Tool features: the bucket's own depth (the editor's buckets can be deeper than the game's 33.3 yards).
         CWorldScene::CullDoodads(entry, CWorldView::GetFadeLevelForDistance(i / CBDIVISOR));
 #else
-        CWorldScene::CullDoodads(entry, CWorldView::GetFadeLevelForDistance(i * 33.333332f));
+        CWorldScene::CullDoodads(entry, CWorldView::GetFadeLevelForDistance(i * MD_CHUNK_POLY_SIZE));
 #endif
         CWorldScene::UpdateOcclusion(entry);
         entry++;
@@ -3432,7 +3432,7 @@ void CWorldScene::Render(const C3Vector& cameraPos, float time) {
     CWorldScene::nDoodadsRendered = 0;
     CWorldScene::s_unused_CD8624 = 0;
     CWorldScene::frustumStack[CWorldScene::frustumIndex].CalcPlanesFromCorners(CWorldScene::s_frustumCorners);
-    CWorldScene::s_occlusionFarDepth = World::farClip - 33.333332f;
+    CWorldScene::s_occlusionFarDepth = World::farClip - MD_CHUNK_POLY_SIZE;
     CWorldScene::s_hasPendingExteriorGroups = !CWorldScene::sortTable.moveableMapObjDefGroupList.IsEmpty();
 
 #ifdef WOWDECOMP_TOOL_FEATURES
@@ -3483,7 +3483,7 @@ void CWorldScene::Render(const C3Vector& cameraPos, float time) {
         if (CWorldScene::frustumPortalView.m_maxViewDepth < 0.0f) {
             CWorldScene::sortTable.Clear();
         } else {
-            CWorldScene::s_occlusionNearDepth = CWorldScene::frustumPortalView.m_maxViewDepth + 33.333332f;
+            CWorldScene::s_occlusionNearDepth = CWorldScene::frustumPortalView.m_maxViewDepth + MD_CHUNK_POLY_SIZE;
             CWorldScene::CullSortTable(&CWorldScene::frustumPortalView.m_rect);
         }
 
@@ -3559,7 +3559,7 @@ void CWorldScene::Render(const C3Vector& cameraPos, float time) {
 
     if (scene) {
         scene->m_flags |= CM2Scene::SCENE_FLAGS::WORLD_ANIMATION_ACTIVE;
-        scene->AdvanceTime(static_cast<uint32_t>(CMath::fint_(time * 1000.0f)));
+        scene->AdvanceTime(static_cast<uint32_t>(CMath::fint_(time * TIME_MILLISECONDS_PER_SECOND_FLOAT)));
         scene->Animate(cameraPos);
         scene->m_flags &= ~CM2Scene::SCENE_FLAGS::WORLD_ANIMATION_ACTIVE;
     }

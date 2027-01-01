@@ -89,8 +89,8 @@ static float __stdcall GetHeightOrDefault(const C3Vector* position) {
 // VERIFY: 4e33c407 manual
 // OFFSET: 0x00783C10
 float WeatherGridCell::GetHeight(const C3Vector* position) {
-    float x = position->x - this->m_cellIndex.x * 33.333332f;
-    float y = position->y - this->m_cellIndex.y * 33.333332f;
+    float x = position->x - this->m_cellIndex.x * MD_CHUNK_POLY_SIZE;
+    float y = position->y - this->m_cellIndex.y * MD_CHUNK_POLY_SIZE;
 
     if (x < 0.0f || y < 0.0f) {
         return FLT_MAX;
@@ -119,7 +119,7 @@ float WeatherGridCell::GetHeight(const C3Vector* position) {
 float WeatherGrid::GetSubCellHeight(const C2iVector* cell, float z) {
     WeatherGridCell* gridCell = this->m_cells[cell->y >> 5][cell->x >> 5];
     float* height = &gridCell->m_heights[(cell->y & (WeatherGridCell::HEIGHTS_PER_AXIS - 1)) * WeatherGridCell::HEIGHTS_PER_AXIS + (cell->x & (WeatherGridCell::HEIGHTS_PER_AXIS - 1))];
-    C3Vector position(cell->x * 1.0416666f + this->m_minCell.x * 33.333332f + 0.52083331f, cell->y * 1.0416666f + this->m_minCell.y * 33.333332f + 0.52083331f, z);
+    C3Vector position(cell->x * 1.0416666f + this->m_minCell.x * MD_CHUNK_POLY_SIZE + 0.52083331f, cell->y * 1.0416666f + this->m_minCell.y * MD_CHUNK_POLY_SIZE + 0.52083331f, z);
 
     if (*height != FLT_MAX) {
         return *height;
@@ -406,7 +406,7 @@ void Snow::SetStormIntensity(float intensity) {
 void Weather::SetStormIntensity(float target, float current) {
     uint32_t now = OsGetAsyncTimeMs();
     float delta = current - target;
-    float t = (now - this->m_intensityStartTime) * 0.001f / (fabs(delta + 0.001f) * 10.0f);
+    float t = (now - this->m_intensityStartTime) * TIME_SECONDS_PER_MILLISECOND_FLOAT / (fabs(delta + 0.001f) * 10.0f);
 
     ClampInPlace(t, 0.0f, 1.0f);
 
@@ -429,7 +429,7 @@ void Weather::SetStormIntensity(float target, float current) {
         this->m_sand->SetStormIntensity(intensity);
     }
 
-    float elapsed = (now - this->m_fogStartTime) * 0.001f;
+    float elapsed = (now - this->m_fogStartTime) * TIME_SECONDS_PER_MILLISECOND_FLOAT;
     float fade = elapsed / (fabs((this->m_targetFogIntensity - this->m_startFogIntensity) * 4.0f + 0.001f) * 10.0f);
 
     ClampInPlace(fade, 0.0f, 1.0f);
@@ -1138,7 +1138,7 @@ void Rain::InitDrop(RainDropParticle* drop, float time) {
 
     ClampInPlace(tilt, 0.0f, 1.0f);
 
-    C44Matrix rotation = C44Matrix::Rotation(tilt * 1.134464f, axis, false);
+    C44Matrix rotation = C44Matrix::Rotation(tilt * (65.0f * DEG_TO_RAD), axis, false);
     drop->m_position = rotation * drop->m_position;
     C3Vector wind(World::s_weather->m_playerVelocityX, World::s_weather->m_playerVelocityY, World::s_weather->m_playerVelocityZ);
     drop->m_position.x = wind.x * s_rainWindLead + drop->m_position.x;
@@ -1272,7 +1272,7 @@ void Rain::UpdatePackets() {
             this->m_rainDropPacketList.m_activePacketsCount--;
             this->m_rainDropPacketList.m_freePacketsCount++;
             this->m_rainDropPacketList.m_freePackets.LinkToTail(packet);
-        } else if ((packet->m_packetEndTick - packet->m_packetStartTick) * 0.0009765625f >= 60.0f) {
+        } else if ((packet->m_packetEndTick - packet->m_packetStartTick) * (1.0f / 1024.0f) >= 60.0f) {
             DebugLog("Rain packet lifetime was too long.  curTime: %g, baseTime: %g, lastTime: %g, buildTime: %g\n", now * 0.0009765625, packet->m_packetStartTick * 0.0009765625, packet->m_packetEndTick * 0.0009765625, packet->m_packetBuildTime);
             this->m_rainDropPacketList.m_activePacketsCount--;
             this->m_rainDropPacketList.m_freePacketsCount++;
@@ -1376,7 +1376,7 @@ void Rain::RenderPatterPacketsSW() {
             continue;
         }
 
-        float age = (now - packet->m_packetStartTick) * 0.0009765625f;
+        float age = (now - packet->m_packetStartTick) * (1.0f / 1024.0f);
         CGxBuf* vertexBuf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPT), 3 * packet->m_currParticle);
         CGxVertexPT* vertices = reinterpret_cast<CGxVertexPT*>(GxBufLock(vertexBuf));
         uint32_t vertexCount = 0;
@@ -1470,7 +1470,7 @@ void Rain::RenderDropPacketsSW() {
             continue;
         }
 
-        float age = (now - packet->m_packetStartTick) * 0.0009765625f;
+        float age = (now - packet->m_packetStartTick) * (1.0f / 1024.0f);
         CGxBuf* vertexBuf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPT), 3 * packet->m_currParticle);
         CGxVertexPT* vertices = reinterpret_cast<CGxVertexPT*>(GxBufLock(vertexBuf));
         uint32_t vertexCount = 0;
@@ -1585,7 +1585,7 @@ void Rain::RenderPatterPackets() {
             continue;
         }
 
-        float age[4] = { (now - packet->m_packetStartTick) * 0.0009765625f, 0.0f, 0.0f, 0.0f };
+        float age[4] = { (now - packet->m_packetStartTick) * (1.0f / 1024.0f), 0.0f, 0.0f, 0.0f };
         GxShaderConstantsSet(GxSh_Vertex, 6, age, 1);
         GxPrimVertexPtr(packet->m_vertexBufHandle, GxVBF_PCT);
         CGxBatch batch;
@@ -1671,7 +1671,7 @@ void Rain::RenderDropPackets() {
             continue;
         }
 
-        float age[4] = { (now - packet->m_packetStartTick) * 0.0009765625f, 0.0f, 0.0f, 0.0f };
+        float age[4] = { (now - packet->m_packetStartTick) * (1.0f / 1024.0f), 0.0f, 0.0f, 0.0f };
         GxShaderConstantsSet(GxSh_Vertex, 6, age, 1);
         GxPrimVertexPtr(packet->m_vertexBufHandle, GxVBF_PNCT);
         CGxBatch batch;
@@ -1824,7 +1824,7 @@ void Snow::InitFlake(SnowFlakeParticle* flake, float time, const C3Vector* origi
 
     ClampInPlace(tilt, 0.0f, 1.0f);
 
-    C44Matrix rotation = C44Matrix::Rotation(tilt * 1.134464f, axis, false);
+    C44Matrix rotation = C44Matrix::Rotation(tilt * (65.0f * DEG_TO_RAD), axis, false);
     flake->m_position = rotation * flake->m_position;
     flake->m_position.x = wind->x * 1.75f + flake->m_position.x;
     flake->m_position.y = wind->y * 1.75f + flake->m_position.y;
@@ -1959,7 +1959,7 @@ void Snow::UpdatePackets() {
             this->m_snowFlakePacketList.m_activePacketsCount--;
             this->m_snowFlakePacketList.m_freePacketsCount++;
             this->m_snowFlakePacketList.m_freePackets.LinkToTail(packet);
-        } else if ((packet->m_packetEndTick - packet->m_packetStartTick) * 0.0009765625f >= 60.0f) {
+        } else if ((packet->m_packetEndTick - packet->m_packetStartTick) * (1.0f / 1024.0f) >= 60.0f) {
             DebugLog("Snow packet lifetime was too long.  curTime: %g, baseTime: %g, lastTime: %g, buildTime: %g\n", now * 0.0009765625, packet->m_packetStartTick * 0.0009765625, packet->m_packetEndTick * 0.0009765625, packet->m_packetBuildTime);
             this->m_snowFlakePacketList.m_activePacketsCount--;
             this->m_snowFlakePacketList.m_freePacketsCount++;
@@ -2114,7 +2114,7 @@ void Snow::RenderPackets() {
             continue;
         }
 
-        float age[4] = { (now - packet->m_packetStartTick) * 0.0009765625f, 0.0f, 0.0f, 0.0f };
+        float age[4] = { (now - packet->m_packetStartTick) * (1.0f / 1024.0f), 0.0f, 0.0f, 0.0f };
         GxShaderConstantsSet(GxSh_Vertex, 6, age, 1);
         GxPrimVertexPtr(packet->m_vertexBufHandle, GxVBF_PNT);
         CGxBatch batch;
@@ -2182,7 +2182,7 @@ void Snow::RenderPacketsSW() {
             continue;
         }
 
-        float age = (now - packet->m_packetStartTick) * 0.0009765625f;
+        float age = (now - packet->m_packetStartTick) * (1.0f / 1024.0f);
         CGxBuf* buf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPCT0), 3 * packet->m_currParticle);
         CGxVertexPCT0* vertices = reinterpret_cast<CGxVertexPCT0*>(GxBufLock(buf));
         uint32_t vertexCount = 0;
@@ -2457,7 +2457,7 @@ void Sand::UpdatePackets() {
             this->m_sandGrainPacketList.m_activePacketsCount--;
             this->m_sandGrainPacketList.m_freePacketsCount++;
             this->m_sandGrainPacketList.m_freePackets.LinkToTail(packet);
-        } else if ((packet->m_packetEndTick - packet->m_packetStartTick) * 0.0009765625f >= 60.0f) {
+        } else if ((packet->m_packetEndTick - packet->m_packetStartTick) * (1.0f / 1024.0f) >= 60.0f) {
             DebugLog("Sand packet lifetime was too long.  curTime: %g, baseTime: %g, lastTime: %g, buildTime: %g\n", now * 0.0009765625, packet->m_packetStartTick * 0.0009765625, packet->m_packetEndTick * 0.0009765625, packet->m_packetBuildTime);
             this->m_sandGrainPacketList.m_activePacketsCount--;
             this->m_sandGrainPacketList.m_freePacketsCount++;
@@ -2530,7 +2530,7 @@ void Sand::RenderPackets() {
             continue;
         }
 
-        float age = (now - packet->m_packetStartTick) * 0.0009765625f;
+        float age = (now - packet->m_packetStartTick) * (1.0f / 1024.0f);
         CGxBuf* vertexBuf = GxBufStream(GxPoolTarget_Vertex, sizeof(CGxVertexPC), packet->m_currParticle);
         CGxVertexPC* vertices = reinterpret_cast<CGxVertexPC*>(GxBufLock(vertexBuf));
         uint32_t count = 0;
@@ -2643,7 +2643,7 @@ void Sand::RenderPacketsShader() {
             continue;
         }
 
-        float age[4] = { (now - packet->m_packetStartTick) * 0.0009765625f, 0.0f, 0.0f, 0.0f };
+        float age[4] = { (now - packet->m_packetStartTick) * (1.0f / 1024.0f), 0.0f, 0.0f, 0.0f };
         GxShaderConstantsSet(GxSh_Vertex, 8, age, 1);
         GxPrimVertexPtr(packet->m_vertexBufHandle, GxVBF_PNT);
         CGxBatch batch;
@@ -2705,7 +2705,7 @@ void Mists::CreateMist(Mist* mist, uint32_t startTick) {
     this->InitMist(mist, startTick);
     int32_t ticks = mist->m_endTick - mist->m_startTick;
     C3Vector position = mist->m_position;
-    float life = ticks * 0.0009765625f;
+    float life = ticks * (1.0f / 1024.0f);
     float cellSize;
     float cellsPerYard;
     World::s_weather->m_grid->GetCellSpacing(&cellSize, &cellsPerYard);
@@ -2853,17 +2853,17 @@ void Mists::Render() {
             continue;
         }
 
-        float life = (mist->m_endTick - mist->m_startTick) * 0.0009765625f;
+        float life = (mist->m_endTick - mist->m_startTick) * (1.0f / 1024.0f);
         float acceleration = tickSecSquared * mist->m_acceleration * 0.5f;
         float moveY = mist->m_velocity.y * tickSec + acceleration;
         float moveZ = tickSec * mist->m_velocity.z + acceleration;
         mist->m_position.x = mist->m_velocity.x * tickSec + acceleration + mist->m_position.x;
         mist->m_position.y = moveY + mist->m_position.y;
         mist->m_position.z = moveZ + mist->m_position.z;
-        float prevAge = prevTick <= mist->m_startTick ? 0.0f : (prevTick - mist->m_startTick) * 0.0009765625f;
+        float prevAge = prevTick <= mist->m_startTick ? 0.0f : (prevTick - mist->m_startTick) * (1.0f / 1024.0f);
         float invLife = 1.0f / life;
         float prevT = prevAge * invLife;
-        float curT = 0.0009765625f * (invLife * (now - mist->m_startTick));
+        float curT = (1.0f / 1024.0f) * (invLife * (now - mist->m_startTick));
 
         if (curT >= 1.0f) {
             curT = 1.0f;
@@ -2891,7 +2891,7 @@ void Mists::Render() {
         }
 
         CImVector color = info->fog.color;
-        float age = (now - mist->m_startTick) * 0.0009765625f;
+        float age = (now - mist->m_startTick) * (1.0f / 1024.0f);
         float fadeIn = this->m_fadeTime * (1.0f / this->m_fadeTime) + 1.0f / this->m_fadeTime * -1.0f * age;
 
         ClampInPlace(fadeIn, 0.0f, 1.0f);

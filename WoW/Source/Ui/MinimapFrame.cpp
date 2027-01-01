@@ -287,7 +287,7 @@ static TSGrowableArray<POIDIRECTIONDATA> s_poiDirections;
 static uint16_t s_arrowIndices[4] = { 0, 2, 1, 3 };
 
 // STATIC: 0x00ACEC64
-static float s_arrowRotation = 2.3561945f;
+static float s_arrowRotation = 135.0f * DEG_TO_RAD;
 
 // STATIC: 0x00BF8208
 static MEMBERINFO s_partyMembers[5];

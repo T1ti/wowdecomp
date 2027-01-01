@@ -1052,7 +1052,7 @@ int32_t SI2::ChaosModeUpdate(const void* data, void* param) {
 
     uint32_t now = OsGetAsyncTimeMs();
     s_chaosElapsedMs += now - s_lastTime;
-    float elapsed = static_cast<int32_t>(now - s_lastTime) * 0.001f;
+    float elapsed = static_cast<int32_t>(now - s_lastTime) * TIME_SECONDS_PER_MILLISECOND_FLOAT;
 
     SE2SoundKitProperties properties;
     properties.ResetToDefaults();

@@ -345,13 +345,13 @@ float CGTaxiMap::CalculateAccurateDistance(uint32_t index, uint32_t parent) {
     const TaxiPathRec* path = s_paths.m_data[s_taxiNodes.m_data[parent].m_rec->m_ID - 1].m_paths.m_data[s_taxiNodes.m_data[index].m_rec->m_ID - 1];
 
     if (!path) {
-        return 9.9999998e10f;
+        return 1.0e11f;
     }
 
     TAXIPATHNODESCLIENT* pathNodes = s_pathNodes.Ptr(path->m_ID, HASHKEY_NONE());
 
     if (!pathNodes) {
-        return 9.9999998e10f;
+        return 1.0e11f;
     }
 
     for (int32_t i = 0; i < pathNodes->m_numNodes; i++) {

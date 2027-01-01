@@ -1288,7 +1288,7 @@ static int32_t EmbedBits(IWEmbedParams* params) {
 
                 float difference = target - mean;
 
-                if (fabs(difference) <= 0.0000099999997f) {
+                if (fabs(difference) <= 0.00001f) {
                     continue;
                 }
 

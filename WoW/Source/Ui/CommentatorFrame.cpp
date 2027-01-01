@@ -258,8 +258,8 @@ void CGCommentator::SetPosYawPitch(const C3Vector& position, float facing, float
 void CGCommentator::SetFov(float fov) {
     this->m_targetFov = fov;
 
-    if (fov >= 2.0943952f) {
-        fov = 2.0943952f;
+    if (fov >= (120.0f * DEG_TO_RAD)) {
+        fov = 120.0f * DEG_TO_RAD;
     }
 
     this->m_targetFov = fov;
@@ -460,9 +460,9 @@ void CGCommentator::OnUpdate(float elapsed) {
     this->m_fov = fov;
     this->m_fov = this->m_fov > DEG_TO_RAD ? this->m_fov : DEG_TO_RAD;
 
-    if (this->m_fov >= 2.0943952f) {
-        this->m_fov = 2.0943952f;
-        camera->m_fov = 2.0943952f;
+    if (this->m_fov >= (120.0f * DEG_TO_RAD)) {
+        this->m_fov = 120.0f * DEG_TO_RAD;
+        camera->m_fov = 120.0f * DEG_TO_RAD;
     } else {
         camera->m_fov = this->m_fov;
     }
@@ -956,8 +956,8 @@ static int32_t Script_CommentatorSetBattlemaster(lua_State* L) {
 static int32_t Script_CommentatorZoomIn(lua_State* L) {
     float fov = CGCommentator::s_Commentator.m_fov;
 
-    if (fov <= 0.34906584f) {
-        fov = 0.34906584f;
+    if (fov <= (20.0f * DEG_TO_RAD)) {
+        fov = 20.0f * DEG_TO_RAD;
     }
 
     float zoom = CGCommentator::s_Commentator.m_targetFov - fov * 0.1f;
@@ -967,10 +967,10 @@ static int32_t Script_CommentatorZoomIn(lua_State* L) {
         zoom = limit;
     }
 
-    CGCommentator::s_Commentator.m_targetFov = zoom < 2.0943952f ? (zoom > DEG_TO_RAD ? zoom : DEG_TO_RAD) : 2.0943952f;
+    CGCommentator::s_Commentator.m_targetFov = zoom < (120.0f * DEG_TO_RAD) ? (zoom > DEG_TO_RAD ? zoom : DEG_TO_RAD) : (120.0f * DEG_TO_RAD);
 
-    if (CGCommentator::s_Commentator.m_targetFov >= 2.0943952f) {
-        CGCommentator::s_Commentator.m_targetFov = 2.0943952f;
+    if (CGCommentator::s_Commentator.m_targetFov >= (120.0f * DEG_TO_RAD)) {
+        CGCommentator::s_Commentator.m_targetFov = 120.0f * DEG_TO_RAD;
     } else if (CGCommentator::s_Commentator.m_targetFov <= DEG_TO_RAD) {
         CGCommentator::s_Commentator.m_targetFov = DEG_TO_RAD;
     }
@@ -983,8 +983,8 @@ static int32_t Script_CommentatorZoomIn(lua_State* L) {
 static int32_t Script_CommentatorZoomOut(lua_State* L) {
     float fov = CGCommentator::s_Commentator.m_fov;
 
-    if (fov <= 0.34906584f) {
-        fov = 0.34906584f;
+    if (fov <= (20.0f * DEG_TO_RAD)) {
+        fov = 20.0f * DEG_TO_RAD;
     }
 
     float zoom = (fov + fov * 0.1f) * 0.1f + CGCommentator::s_Commentator.m_targetFov;
@@ -994,10 +994,10 @@ static int32_t Script_CommentatorZoomOut(lua_State* L) {
         zoom = limit;
     }
 
-    CGCommentator::s_Commentator.m_targetFov = zoom < 2.0943952f ? (zoom > DEG_TO_RAD ? zoom : DEG_TO_RAD) : 2.0943952f;
+    CGCommentator::s_Commentator.m_targetFov = zoom < (120.0f * DEG_TO_RAD) ? (zoom > DEG_TO_RAD ? zoom : DEG_TO_RAD) : (120.0f * DEG_TO_RAD);
 
-    if (CGCommentator::s_Commentator.m_targetFov >= 2.0943952f) {
-        CGCommentator::s_Commentator.m_targetFov = 2.0943952f;
+    if (CGCommentator::s_Commentator.m_targetFov >= (120.0f * DEG_TO_RAD)) {
+        CGCommentator::s_Commentator.m_targetFov = 120.0f * DEG_TO_RAD;
     } else if (CGCommentator::s_Commentator.m_targetFov <= DEG_TO_RAD) {
         CGCommentator::s_Commentator.m_targetFov = DEG_TO_RAD;
     }
@@ -1407,8 +1407,8 @@ static int32_t Script_CommentatorSetCamera(lua_State* L) {
         float fov = lua_tonumber(L, 6) * DEG_TO_RAD;
 
         if (fov > DEG_TO_RAD) {
-            if (fov >= 2.0943952f) {
-                fov = 2.0943952f;
+            if (fov >= (120.0f * DEG_TO_RAD)) {
+                fov = 120.0f * DEG_TO_RAD;
             }
         } else {
             fov = DEG_TO_RAD;

@@ -42,7 +42,7 @@ float CGlueLoading::ComputeLoadProgress(CCharacterComponent* component, int64_t&
 // OFFSET: 0x004E6940
 int32_t CGlueLoading::Idle(CCharacterComponent* component) {
     uint32_t time = OsGetAsyncTimeMs();
-    float elapsed = (time - CGlueLoading::m_loadStartTime) * 0.001f;
+    float elapsed = (time - CGlueLoading::m_loadStartTime) * TIME_SECONDS_PER_MILLISECOND_FLOAT;
     CGlueLoading::m_loadStartTime = time;
 
     switch (CGlueLoading::m_loadState) {

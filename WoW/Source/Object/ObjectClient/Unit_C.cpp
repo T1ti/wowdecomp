@@ -1219,8 +1219,8 @@ void CGUnit_C::UpdateDisplayInfo(BOOL force) {
 
     const CreatureModelDataRec* modelData = this->m_modelData;
     this->m_footprintTextureId = modelData->m_footprintTextureID;
-    this->m_footprintLength = modelData->m_footprintTextureWidth * 0.027777778f;
-    this->m_footprintWidth = 0.027777778f * modelData->m_footprintTextureLength;
+    this->m_footprintLength = modelData->m_footprintTextureWidth * (1.0f / 36.0f);
+    this->m_footprintWidth = (1.0f / 36.0f) * modelData->m_footprintTextureLength;
     this->m_footprintParticleScale = modelData->m_footprintParticleScale;
     this->CheckLoopSound();
 
@@ -1603,7 +1603,7 @@ void CGUnit_C::PreAnimate(CGWorldFrame* worldFrame) {
         this->m_facingVelocity = 0.0f;
         this->m_facingBlend = 0.0f;
     } else if (moveFlags & MOVEMENTFLAG_STRAFE_MASK) {
-        float offset = (this->m_movementData.m_flags & MOVEMENTFLAG_MOVE_MASK) ? 0.7853982f : HALF_PI;
+        float offset = (this->m_movementData.m_flags & MOVEMENTFLAG_MOVE_MASK) ? (45.0f * DEG_TO_RAD) : HALF_PI;
         uint32_t direction = this->m_movementData.m_flags & (MOVEMENTFLAG_BACKWARD | MOVEMENTFLAG_STRAFE_LEFT);
 
         if (direction == (MOVEMENTFLAG_BACKWARD | MOVEMENTFLAG_STRAFE_LEFT) || !direction) {
@@ -1640,7 +1640,7 @@ void CGUnit_C::PreAnimate(CGWorldFrame* worldFrame) {
         }
 
         if (!(this->m_movement->m_flags & MOVEMENTFLAG_STRAFE_MASK) && !(this->m_animFlags & UNIT_ANIM_FLAGS::UNIT_ANIM_FLAG_TURNING_OR_CAMERA_CONTROL)) {
-            float maxTurn = static_cast<float>(OsGetAsyncTimeMs() - this->m_lastTurnTimeMs) * 0.001f * this->m_movementData.m_turnRate * 8.0f;
+            float maxTurn = static_cast<float>(OsGetAsyncTimeMs() - this->m_lastTurnTimeMs) * TIME_SECONDS_PER_MILLISECOND_FLOAT * this->m_movementData.m_turnRate * 8.0f;
             float step = absDelta < maxTurn ? absDelta : maxTurn;
             turn = (delta < 0.0f ? -step : step) + turn;
         }
@@ -1658,8 +1658,8 @@ void CGUnit_C::PreAnimate(CGWorldFrame* worldFrame) {
                     twist = twist * 0.5f;
                 }
 
-                if (0.7853982f < twist) {
-                    twist = 0.7853982f;
+                if ((45.0f * DEG_TO_RAD) < twist) {
+                    twist = 45.0f * DEG_TO_RAD;
                 }
 
                 float angle = delta < 0.0f ? -twist : twist;
@@ -1671,7 +1671,7 @@ void CGUnit_C::PreAnimate(CGWorldFrame* worldFrame) {
             }
 
             if (this->m_animFlags & UNIT_ANIM_FLAGS::UNIT_ANIM_FLAG_HAS_HEAD_BONE) {
-                float twist = 0.7853982f <= remaining ? 0.7853982f : remaining;
+                float twist = (45.0f * DEG_TO_RAD) <= remaining ? (45.0f * DEG_TO_RAD) : remaining;
                 float angle = delta < 0.0f ? -twist : twist;
                 this->m_worldModel->SetBoneFlags(KEY_BONE_HEAD, M2CompBone::FLAGS::PROCEDURAL_TRANSFORM, M2CompBone::FLAGS::PROCEDURAL_TRANSFORM);
                 CM2Model* model = this->m_worldModel;
@@ -2009,7 +2009,7 @@ void CGUnit_C::RotateWheels() {
     CMovement_C* movement = this->m_movement;
     this->m_lastWheelUpdateTime = FrameTime::s_curTimeMs;
     uint32_t flags = movement->m_flags;
-    float elapsed = elapsedMs * 0.001f;
+    float elapsed = elapsedMs * TIME_SECONDS_PER_MILLISECOND_FLOAT;
     float distance;
 
     if (flags & (MOVEMENTFLAG_STRAFE_MASK | MOVEMENTFLAG_FORWARD)) {
@@ -2145,7 +2145,7 @@ void CGUnit_C::CreateRipple(uint32_t trigger) {
     ClampInPlace(size, 0.33333334f, 1.6666666f);
 
     float alpha = CRandom::ufloat_(g_rndSeed) * 0.1f - 0.05f + 0.65f;
-    float rippleSpeed = (CRandom::ufloat_(g_rndSeed) * 1.5f - 0.75f + 3.75f) * 12.0f * 0.027777778f * invSpeed;
+    float rippleSpeed = (CRandom::ufloat_(g_rndSeed) * 1.5f - 0.75f + 3.75f) * 12.0f * (1.0f / 36.0f) * invSpeed;
     float width = 0.16666667f;
     float depthFactor = 1.0f;
 
@@ -2171,17 +2171,17 @@ void CGUnit_C::CreateRipple(uint32_t trigger) {
 
         if (flags & MOVEMENTFLAG_STRAFE_LEFT) {
             if (flags & MOVEMENTFLAG_FORWARD) {
-                angle = angle + 0.7853982f;
+                angle = angle + 45.0f * DEG_TO_RAD;
             } else if (flags & MOVEMENTFLAG_BACKWARD) {
-                angle = angle + 2.3561945f;
+                angle = angle + 135.0f * DEG_TO_RAD;
             } else {
                 angle = angle + HALF_PI;
             }
         } else if (flags & MOVEMENTFLAG_STRAFE_RIGHT) {
             if (flags & MOVEMENTFLAG_FORWARD) {
-                angle = angle - 0.7853982f;
+                angle = angle - 45.0f * DEG_TO_RAD;
             } else if (flags & MOVEMENTFLAG_BACKWARD) {
-                angle = angle - 2.3561945f;
+                angle = angle - 135.0f * DEG_TO_RAD;
             } else {
                 angle = angle - HALF_PI;
             }
@@ -2195,7 +2195,7 @@ void CGUnit_C::CreateRipple(uint32_t trigger) {
     World::CreateWaterRipple(position, angle, size, alpha, width, rippleSpeed, directional, this->IsActiveMover());
 
     if (s_rippleDirectional[type]) {
-        this->m_nextRippleTime = time - static_cast<int32_t>(depthFactor * speedFactor * 0.25f * -1000.0f);
+        this->m_nextRippleTime = time - static_cast<int32_t>(depthFactor * speedFactor * 0.25f * -TIME_MILLISECONDS_PER_SECOND_FLOAT);
     } else {
         this->m_nextRippleTime = CRandom::dice_(50, g_rndSeed) + time + 400;
     }
@@ -2435,7 +2435,7 @@ int32_t CGUnit_C::OnCollideFallLandNotify(uint32_t time, uint32_t oldFlags, uint
     this->OnCollideFallLand(oldFlags, jumping);
     int32_t sent = 0;
 
-    if (((this->m_clientFlags & UNIT_CLIENT_FLAGS::UNIT_CLIENT_FLAG_FALL_UPDATE_PENDING) || this->m_movementData.GetDistanceFallen() > 0.027777778f) && this->SendMovementUpdate(time, MSG_MOVE_FALL_LAND, 0.0f, 0, 0, 0xFF)) {
+    if (((this->m_clientFlags & UNIT_CLIENT_FLAGS::UNIT_CLIENT_FLAG_FALL_UPDATE_PENDING) || this->m_movementData.GetDistanceFallen() > (1.0f / 36.0f)) && this->SendMovementUpdate(time, MSG_MOVE_FALL_LAND, 0.0f, 0, 0, 0xFF)) {
         sent = 1;
     }
 
@@ -9927,8 +9927,8 @@ void CGUnit_C::PostInit(uint32_t time, const CClientObjCreate& create, bool reen
 
     const CreatureModelDataRec* modelData = this->m_modelData;
     this->m_footprintTextureId = modelData->m_footprintTextureID;
-    this->m_footprintLength = modelData->m_footprintTextureWidth * 0.027777778f;
-    this->m_footprintWidth = modelData->m_footprintTextureLength * 0.027777778f;
+    this->m_footprintLength = modelData->m_footprintTextureWidth * (1.0f / 36.0f);
+    this->m_footprintWidth = modelData->m_footprintTextureLength * (1.0f / 36.0f);
     this->m_footprintParticleScale = modelData->m_footprintParticleScale;
 
     this->CheckLoopSound();
@@ -11627,7 +11627,7 @@ void CGUnit_C::UpdateSpellCastBars(uint32_t time) {
     if (channelSpell) {
         uint32_t end = this->m_channelEndTime;
         bool notInterruptible = this->IsCastNotInterruptible();
-        namePlate->SetCastBarValues(0.0f, (end - this->m_channelStartTime) * 0.001f, (end - time) * 0.001f, channelSpell, true, notInterruptible);
+        namePlate->SetCastBarValues(0.0f, (end - this->m_channelStartTime) * TIME_SECONDS_PER_MILLISECOND_FLOAT, (end - time) * TIME_SECONDS_PER_MILLISECOND_FLOAT, channelSpell, true, notInterruptible);
         return;
     }
 
@@ -11636,7 +11636,7 @@ void CGUnit_C::UpdateSpellCastBars(uint32_t time) {
     if (castSpell) {
         uint32_t start = this->m_castStartTime;
         bool notInterruptible = this->IsCastNotInterruptible();
-        namePlate->SetCastBarValues(0.0f, (this->m_castEndTime - start) * 0.001f, (time - start) * 0.001f, castSpell, false, notInterruptible);
+        namePlate->SetCastBarValues(0.0f, (this->m_castEndTime - start) * TIME_SECONDS_PER_MILLISECOND_FLOAT, (time - start) * TIME_SECONDS_PER_MILLISECOND_FLOAT, castSpell, false, notInterruptible);
         return;
     }
 
@@ -12933,7 +12933,7 @@ enum MONSTER_MOVE_TYPE : uint8_t {
 // +-9.9999996e24 (0xE9045951 / 0x69045951), named "OnMonsterMove_<value>"; 3.0.2 and 4.1 have the same checks.
 // The 3.3.5a Windows release compiles them out.
 #if defined(WOWDECOMP_ASSERTIONS)
-#define MONSTER_MOVE_CHECK_FLOATS(values, count, name) CMath::checkfloats(reinterpret_cast<const float*>(values), count, name, -9.9999996e24f, 9.9999996e24f)
+#define MONSTER_MOVE_CHECK_FLOATS(values, count, name) CMath::checkfloats(reinterpret_cast<const float*>(values), count, name, -1.0e25f, 1.0e25f)
 #else
 #define MONSTER_MOVE_CHECK_FLOATS(values, count, name) ((void)0)
 #endif
@@ -13155,7 +13155,7 @@ void CGUnit_C::OnMonsterMove(CDataStore* msg, NETMESSAGE msgId, uint64_t transpo
             }
 
             if (duration) {
-                float required = length / (static_cast<float>(duration) * 0.001f);
+                float required = length / (static_cast<float>(duration) * TIME_SECONDS_PER_MILLISECOND_FLOAT);
 
                 if (required < speed) {
                     speed = required;
@@ -13163,7 +13163,7 @@ void CGUnit_C::OnMonsterMove(CDataStore* msg, NETMESSAGE msgId, uint64_t transpo
             }
 
             if (speed > FEQUAL8_EPSILON) {
-                float time = length / speed * 1000.0f;
+                float time = length / speed * TIME_MILLISECONDS_PER_SECOND_FLOAT;
                 duration = CMath::fint_(time) > 1 ? CMath::fint_(time) : 1;
 
                 if (this->m_movementData.OnSpline(points, pointCount, duration, splineFlags, splineId)) {
@@ -17929,7 +17929,7 @@ void CGUnit_C::DoPowerRegen(POWER_TYPE powerType, uint32_t elapsed) {
         return;
     }
 
-    float delta = regen * static_cast<float>(elapsed) * 0.001f;
+    float delta = regen * static_cast<float>(elapsed) * TIME_SECONDS_PER_MILLISECOND_FLOAT;
 
     if (delta >= 0.0f) {
         int32_t maxPower = powerType == POWER_TYPE_HEALTH ? this->GetMaxHealth() : this->m_unit->unitFieldMaxpower[powerType];
@@ -20496,7 +20496,7 @@ void CGUnit_C::UpdateSwimmingStatus(uint32_t time, int32_t spline) {
 
     BOOL canSwim = this->CanSwim() && !this->GetTransportGUID();
     float swimDepth = this->m_movementData.m_collisionHeight * 0.75f;
-    float exitDepth = swimDepth - 0.027777778f;
+    float exitDepth = swimDepth - (1.0f / 36.0f);
     uint32_t flags = this->m_movement->m_flags;
 
     if (flags & MOVEMENTFLAG_SWIMMING) {
@@ -20990,8 +20990,8 @@ void CGUnit_C::CreateProceduralEffect(const SpellRec* spell, const SpellVisualRe
                 }
 
                 uint32_t color = static_cast<int32_t>(param0) | 0xFF000000;
-                int32_t duration = FloatToInt64(param2 * 1000.0f);
-                int32_t delay = FloatToInt64(param1 * 1000.0f);
+                int32_t duration = FloatToInt64(param2 * TIME_MILLISECONDS_PER_SECOND_FLOAT);
+                int32_t delay = FloatToInt64(param1 * TIME_MILLISECONDS_PER_SECOND_FLOAT);
                 this->m_flashStartTime = FrameTime::s_curTimeMs;
                 *reinterpret_cast<uint32_t*>(&this->m_flashColor) = color;
                 this->m_flashDelay = delay;
@@ -21014,7 +21014,7 @@ void CGUnit_C::CreateProceduralEffect(const SpellRec* spell, const SpellVisualRe
                     }
 
                     this->m_skipMountAlpha = (kit->m_flags & SpellVisualKitRec::KIT_FLAGS::SKIP_MOUNT_ALPHA) != 0;
-                    effect->m_fadeTime = FloatToInt64(param2 * 1000.0f);
+                    effect->m_fadeTime = FloatToInt64(param2 * TIME_MILLISECONDS_PER_SECOND_FLOAT);
                     effect->LinkTo(&this->m_auraEffects);
                 }
 
@@ -21328,8 +21328,8 @@ void CGUnit_C::CreateUnitMount(BOOL force, int32_t updateCollisionBox) {
         this->SetMountModel(mountModel);
         mountModel->Release();
         this->m_mountFootprintTextureId = modelData->m_footprintTextureID;
-        this->m_mountFootprintLength = modelData->m_footprintTextureWidth * 0.027777778f;
-        this->m_mountFootprintWidth = 0.027777778f * modelData->m_footprintTextureLength;
+        this->m_mountFootprintLength = modelData->m_footprintTextureWidth * (1.0f / 36.0f);
+        this->m_mountFootprintWidth = (1.0f / 36.0f) * modelData->m_footprintTextureLength;
         this->m_soundDataOverride = this->GetMountSoundDataRec();
         this->m_mountModel->m_runtimeFlags ^= (this->m_mountModel->m_runtimeFlags ^ this->m_worldModel->m_runtimeFlags) & M2_FLAGS::M2_IGNORE_PARENT_EMISSIVE;
         this->m_worldModel->m_runtimeFlags &= ~M2_FLAGS::M2_IGNORE_PARENT_EMISSIVE;
@@ -21868,9 +21868,9 @@ void CGUnit_C::ComputeSmoothedSwimMatrix(C44Matrix* matrix, float elapsed, int32
         uint32_t flags = this->m_movementData.m_flags;
 
         if (flags & MOVEMENTFLAG_ASCENDING) {
-            pitch = 0.78539819f;
+            pitch = 45.0f * DEG_TO_RAD;
         } else if (flags & MOVEMENTFLAG_DESCENDING) {
-            pitch = -0.78539819f;
+            pitch = -(45.0f * DEG_TO_RAD);
         } else {
             pitch = this->m_movementData.GetPitch();
         }
@@ -21910,7 +21910,7 @@ void CGUnit_C::ComputeSmoothedSwimMatrix(C44Matrix* matrix, float elapsed, int32
             pitchDelta = pitchDelta + TWO_PI;
         }
 
-        float rate = elapsed * 12.566371f;
+        float rate = elapsed * (720.0f * DEG_TO_RAD);
 
         ClampInPlace(rate, 0.0f, 1.0f);
 
@@ -21941,10 +21941,10 @@ void CGUnit_C::ComputeSmoothedSwimMatrix(C44Matrix* matrix, float elapsed, int32
 
         float roll = rollDelta * rate + this->m_smoothSwimRoll;
 
-        if (roll < -0.78539819f) {
-            this->m_smoothSwimRoll = -0.78539819f;
-        } else if (roll >= 0.78539819f) {
-            this->m_smoothSwimRoll = 0.78539819f;
+        if (roll < -(45.0f * DEG_TO_RAD)) {
+            this->m_smoothSwimRoll = -(45.0f * DEG_TO_RAD);
+        } else if (roll >= (45.0f * DEG_TO_RAD)) {
+            this->m_smoothSwimRoll = 45.0f * DEG_TO_RAD;
         } else {
             this->m_smoothSwimRoll = roll;
         }
@@ -21965,7 +21965,7 @@ void CGUnit_C::ComputeSmoothedSwimMatrix(C44Matrix* matrix, float elapsed, int32
             yawDelta = yawDelta + TWO_PI;
         }
 
-        float rate = elapsed * 12.566371f;
+        float rate = elapsed * (720.0f * DEG_TO_RAD);
         float clamped = 0.0f;
 
         if (rate >= 0.0f) {
@@ -22868,7 +22868,7 @@ bool CGUnit_C::HandleTrackingFacing(float facing, float maxTurn, uint32_t time) 
     if (movement->m_moveFlags2 & MOVEFLAG2_FULL_SPEED_TURNING) {
         s_trackingTurnRate = movement->m_turnRate;
     } else if (PI == s_trackingTurnRate) {
-        s_trackingTurnRate = (delta <= 2.0943952f || delta >= 4.1887903f ? 800.0f : 1200.0f) * DEG_TO_RAD;
+        s_trackingTurnRate = (delta <= (120.0f * DEG_TO_RAD) || delta >= (240.0f * DEG_TO_RAD) ? 800.0f : 1200.0f) * DEG_TO_RAD;
     }
 
     float turn = delta <= PI ? delta : TWO_PI - delta;
@@ -22964,7 +22964,7 @@ void CGUnit_C::HandleTracking(float drunkness, float turnOffset) {
     }
 
     uint32_t time = OsGetAsyncTimeMs();
-    float elapsed = fabs(static_cast<float>(time - s_trackingLastTime)) * 0.001f;
+    float elapsed = fabs(static_cast<float>(time - s_trackingLastTime)) * TIME_SECONDS_PER_MILLISECOND_FLOAT;
     s_trackingLastTime = time;
 
     float facingTo = CMath::normalizeangle0to2pi_(useTarget ? CalculateFacingTo(&position, &target) : CGUnit_C::s_trackingDirection);
@@ -23023,7 +23023,7 @@ void CGUnit_C::HandleTracking(float drunkness, float turnOffset) {
     if (moving && (CGUnit_C::s_trackingFlags & TRACKING_FLAG_FACING_REACHED)) {
         float diff = CMath::normalizeangle0to2pi_(facingTo - this->GetFacing());
 
-        if (diff > 2.7925267f && diff < 3.8397243f) {
+        if (diff > (160.0f * DEG_TO_RAD) && diff < (220.0f * DEG_TO_RAD)) {
             this->ClearTrackingTarget(false, true);
             return;
         }
@@ -23188,7 +23188,7 @@ void CGUnit_C::RenderPetTargetSelection() const {
 
     C3Vector position = const_cast<CGUnit_C*>(this)->GetModelPosition();
     float radius = this->m_selectionRadius;
-    float t = elapsed * 0.001f;
+    float t = elapsed * TIME_SECONDS_PER_MILLISECOND_FLOAT;
     CImVector color;
     *reinterpret_cast<uint32_t*>(&color) = 0xFF605FFF;
     float size = radius + (1.0f - t) * ((1.0f - t) * (1.0f - t)) * (radius * 1.5f + 2.3f - radius);

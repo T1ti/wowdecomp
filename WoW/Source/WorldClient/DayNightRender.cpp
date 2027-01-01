@@ -115,7 +115,7 @@ void DayNight::Billboard(C44Matrix& mat, const C3Vector& dir) {
     mat.b1 = mat.a0;
     mat.b2 = 0.0f;
 
-    if (fabsf(mat.a0 * mat.b0) <= 0.0000099999997f) {
+    if (fabsf(mat.a0 * mat.b0) <= 0.00001f) {
         mat.b0 = 0.0f;
         mat.b1 = 1.0f;
         mat.b2 = 0.0f;

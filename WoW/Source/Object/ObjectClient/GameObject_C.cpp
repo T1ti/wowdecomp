@@ -1418,7 +1418,7 @@ BOOL CGGameObject_C_Type_DestructibleBuilding::IsHighlightSuppressed() const {
 float CGGameObject_C_Type_TransportBase::UpdateCurrentVelocity(uint32_t elapsed, const C3Vector& position, C3Vector* direction) {
     C3Vector delta = position - this->m_position;
     float distance = delta.Mag();
-    float speed = distance / ((float)elapsed * 0.001f);
+    float speed = distance / ((float)elapsed * TIME_SECONDS_PER_MILLISECOND_FLOAT);
 
     if (this->m_speed != speed && this->m_owner->m_effectManager) {
         this->m_owner->m_effectManager->PropertyChanged(1);
@@ -2398,7 +2398,7 @@ void CGGameObject_C_Type_DestructibleBuilding::UpdateDestructibleState() {
                 this->m_animating = 1;
                 this->m_baseZ = position.z;
                 this->m_animStartTime = FrameTime::s_curTimeMs;
-                this->m_animDuration = static_cast<uint32_t>((extents.t.z - extents.b.z) / (speed * 0.33333334f) * 1000.0f);
+                this->m_animDuration = static_cast<uint32_t>((extents.t.z - extents.b.z) / (speed * 0.33333334f) * TIME_MILLISECONDS_PER_SECOND_FLOAT);
 
                 if (this->m_previousState != -1 && effect != 3) {
                     World::ObjectGetExtents(this->m_states[this->m_previousState].m_object, &extents);
@@ -3141,7 +3141,7 @@ effects:
         uint16_t progress = this->m_owner->m_gameObject->m_pathProgress;
 
         if (progress != CGGameObject_C::PATH_PROGRESS_COMPLETE) {
-            startTime = CMath::fint_(static_cast<float>(progress) * 1.5259022e-05f * static_cast<float>(info.m_duration));
+            startTime = CMath::fint_(static_cast<float>(progress) * (1.0f / 65535.0f) * static_cast<float>(info.m_duration));
             this->m_owner->SetPathProgress(1.0f);
         }
     }

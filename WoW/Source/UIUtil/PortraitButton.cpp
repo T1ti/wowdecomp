@@ -638,7 +638,7 @@ void RenderPortraitTexture(CSimpleTexture* texture, CGUnit_C* unit) {
         DataMgrSetFloat(reinterpret_cast<HDATAMGR>(camera), 4, 1.57f);
         DataMgrSetCoord(reinterpret_cast<HDATAMGR>(camera), 8, target, 0);
         DataMgrSetCoord(reinterpret_cast<HDATAMGR>(camera), 7, position, 0);
-        DataMgrSetFloat(reinterpret_cast<HDATAMGR>(camera), 3, 0.027777778f);
+        DataMgrSetFloat(reinterpret_cast<HDATAMGR>(camera), 3, (1.0f / 36.0f));
     }
 
     CCharacterComponent::RemoveVisuals(model);

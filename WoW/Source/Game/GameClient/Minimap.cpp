@@ -282,8 +282,8 @@ AreaPOIRec* MinimapGetGossipPoi() {
 // VERIFY: 6880c908 manual
 // OFFSET: 0x007F3C80
 static void MinimapWorldToTileCoords(const C3Vector* position, int32_t* tile) {
-    float y = (HALF_WORLD_SIZE - position->y) * 0.0018750001f;
-    float x = 0.0018750001f * (HALF_WORLD_SIZE - position->x);
+    float y = (HALF_WORLD_SIZE - position->y) * (1.0f / MD_AREA_POLY_SIZE);
+    float x = (1.0f / MD_AREA_POLY_SIZE) * (HALF_WORLD_SIZE - position->x);
 
     if (y < 0.0f) {
         y = y - 1.0f;

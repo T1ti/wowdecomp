@@ -602,7 +602,7 @@ int32_t CSimpleMovieFrame::OpenAudio(const char* fileName, int32_t volume, uint3
     this->m_sound.SetChannelGroup("MOVIE", false);
     this->m_sound.SetFinishedCallback2(MovieSoundFinished, this);
 
-    float soundVolume = volume * 0.003921569f;
+    float soundVolume = volume * ONE_OVER_255;
 
     ClampInPlace(soundVolume, 0.0f, 1.0f);
 
@@ -774,10 +774,10 @@ bool CSimpleMovieFrame::UpdateTiming() {
         this->m_elapsedMs = OsGetAsyncTimeMs() - this->m_startTime;
     }
 
-    int32_t frame = static_cast<int32_t>(this->m_elapsedMs * this->m_fps * 0.001f + 0.5f);
+    int32_t frame = static_cast<int32_t>(this->m_elapsedMs * this->m_fps * TIME_SECONDS_PER_MILLISECOND_FLOAT + 0.5f);
 
     if (playing) {
-        int32_t audioFrame = static_cast<int32_t>(this->m_sound.GetPosition() * this->m_fps * 0.001f + 0.5f);
+        int32_t audioFrame = static_cast<int32_t>(this->m_sound.GetPosition() * this->m_fps * TIME_SECONDS_PER_MILLISECOND_FLOAT + 0.5f);
         int32_t drift = audioFrame - this->m_frameOffset - frame;
         int32_t absDrift = abs(drift);
 

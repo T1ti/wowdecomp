@@ -77,7 +77,7 @@ void CSimpleHTML::SetHyperlinkFormat(const char* format) {
 void CSimpleHTML::OnFrameSizeChanged(const CRect& rect) {
     CSimpleFrame::OnFrameSizeChanged(rect);
 
-    if (CMath::fnotequalz_(rect.maxX - rect.minX, this->m_rect.maxX - this->m_rect.minX, 0.0000099999997f) || CMath::fnotequalz_(rect.maxY - rect.minY, this->m_rect.maxY - this->m_rect.minY, 0.0000099999997f)) {
+    if (CMath::fnotequalz_(rect.maxX - rect.minX, this->m_rect.maxX - this->m_rect.minX, 0.00001f) || CMath::fnotequalz_(rect.maxY - rect.minY, this->m_rect.maxY - this->m_rect.minY, 0.00001f)) {
         this->m_hyperlinksDirty = 1;
     }
 }

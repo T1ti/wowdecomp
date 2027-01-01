@@ -484,7 +484,7 @@ int32_t CLayoutFrame::OnFrameResize() {
 
     this->m_layoutFlags &= ~LayoutFlags::LAYOUT_RESIZE_STATE_MASK;
 
-    if ((this->m_layoutFlags & LayoutFlags::LAYOUT_RECT_VALID) && CMath::fequalz_(rect.minX, this->m_rect.minX, 0.0000099999997f) && CMath::fequalz_(rect.maxX, this->m_rect.maxX, 0.0000099999997f) && fequalz(rect.minY, this->m_rect.minY, 0.0000099999997f) && fequalz(rect.maxY, this->m_rect.maxY, 0.0000099999997f)) {
+    if ((this->m_layoutFlags & LayoutFlags::LAYOUT_RECT_VALID) && CMath::fequalz_(rect.minX, this->m_rect.minX, 0.00001f) && CMath::fequalz_(rect.maxX, this->m_rect.maxX, 0.00001f) && fequalz(rect.minY, this->m_rect.minY, 0.00001f) && fequalz(rect.maxY, this->m_rect.maxY, 0.00001f)) {
         return 1;
     }
 

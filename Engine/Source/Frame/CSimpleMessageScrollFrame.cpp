@@ -694,7 +694,7 @@ void CSimpleMessageScrollFrame::UpdateRect() {
     this->m_messageFrameArea.minY = this->m_messageFrameInset.minY * this->m_layoutScale + this->m_rect.minY;
     this->m_messageFrameArea.maxY = this->m_rect.maxY - this->m_messageFrameInset.maxY * this->m_layoutScale;
 
-    if (CMath::fnotequalz_(oldWidth, this->m_messageFrameArea.maxX - this->m_messageFrameArea.minX, 0.0000099999997f) || CMath::fnotequalz_(oldHeight, this->m_messageFrameArea.maxY - this->m_messageFrameArea.minY, 0.0000099999997f)) {
+    if (CMath::fnotequalz_(oldWidth, this->m_messageFrameArea.maxX - this->m_messageFrameArea.minX, 0.00001f) || CMath::fnotequalz_(oldHeight, this->m_messageFrameArea.maxY - this->m_messageFrameArea.minY, 0.00001f)) {
         float width = (this->m_messageFrameArea.maxX - this->m_messageFrameArea.minX) / this->m_layoutScale;
 
         for (uint32_t i = 0; i < this->m_displayNodes.Count(); i++) {

@@ -33,12 +33,12 @@ float __stdcall CMovementShared::CalcFallDistance(float time, int32_t safeFall, 
         velocity = terminal;
     }
 
-    if (19.291105f * time + velocity > terminal) {
-        float accelTime = (terminal - velocity) * 0.051837362f;
-        return terminal * (time - accelTime) + (velocity + 9.6455526f * accelTime) * accelTime;
+    if (MOVEMENT_GRAVITY * time + velocity > terminal) {
+        float accelTime = (terminal - velocity) * (1.0f / MOVEMENT_GRAVITY);
+        return terminal * (time - accelTime) + (velocity + (0.5f * MOVEMENT_GRAVITY) * accelTime) * accelTime;
     }
 
-    return time * (velocity + time * 9.6455526f);
+    return time * (velocity + time * (0.5f * MOVEMENT_GRAVITY));
 }
 
 // VERIFY: dde025a2 auto
@@ -56,12 +56,12 @@ void CMovementShared::StopAllLogging() {
 // OFFSET: 0x00988220
 float CMovementShared::TimeToFallDistance(float distance, int32_t safeFall) {
     float terminal = safeFall ? s_safeFallTerminalVelocity : s_terminalVelocity;
-    float accelTime = 0.051837362f * terminal;
+    float accelTime = (1.0f / MOVEMENT_GRAVITY) * terminal;
     float accelDistance = accelTime * terminal * 0.5f;
 
     if (distance < accelDistance) {
         if (0.0f < distance) {
-            return CMath::sqrt_(distance * 0.103674725f);
+            return CMath::sqrt_(distance * (2.0f / MOVEMENT_GRAVITY));
         }
 
         return 0.0f;
@@ -250,7 +250,7 @@ void CMovementShared::CalcDirection(BOOL force) {
 // VERIFY: 68c901ff manual
 // OFFSET: 0x00986F70
 float CMovementShared::CalcFallStartElevation(uint32_t time) const {
-    return CalcFallDistance(time * 0.001f, this->m_flags & MOVEMENTFLAG_SAFE_FALL, this->m_fallVelocity) + this->m_position.z;
+    return CalcFallDistance(time * TIME_SECONDS_PER_MILLISECOND_FLOAT, this->m_flags & MOVEMENTFLAG_SAFE_FALL, this->m_fallVelocity) + this->m_position.z;
 }
 
 // VERIFY: bf39d893 manual
@@ -271,16 +271,16 @@ float CMovementShared::CalcSplineHeight(uint32_t time, float z) const {
             return z;
         }
 
-        float start = spline->effectStartTime * 0.001f;
-        float elapsed = time * 0.001f - start;
-        return (0.001f * this->m_spline->duration - start) * this->m_spline->verticalAcceleration * 0.5f * elapsed - 0.5f * (elapsed * (this->m_spline->verticalAcceleration * elapsed)) + z;
+        float start = spline->effectStartTime * TIME_SECONDS_PER_MILLISECOND_FLOAT;
+        float elapsed = time * TIME_SECONDS_PER_MILLISECOND_FLOAT - start;
+        return (TIME_SECONDS_PER_MILLISECOND_FLOAT * this->m_spline->duration - start) * this->m_spline->verticalAcceleration * 0.5f * elapsed - 0.5f * (elapsed * (this->m_spline->verticalAcceleration * elapsed)) + z;
     }
 
     if (!(spline->flags & SPLINEFLAG_FALLING)) {
         return z;
     }
 
-    float height = this->m_fallStartZ - CalcFallDistance(time * 0.001f, 0, 0.0f);
+    float height = this->m_fallStartZ - CalcFallDistance(time * TIME_SECONDS_PER_MILLISECOND_FLOAT, 0, 0.0f);
 
     if (height <= spline->finalDestination.z) {
         return spline->finalDestination.z;
@@ -303,22 +303,22 @@ float CMovementShared::CalcTimeFallen(float distance, int32_t upward) const {
         return TimeToFallDistance(distance, this->m_flags & MOVEMENTFLAG_SAFE_FALL);
     }
 
-    float discriminant = velocity * velocity + 38.582211f * distance;
+    float discriminant = velocity * velocity + (2.0f * MOVEMENT_GRAVITY) * distance;
     float root = 0.0f;
 
     if (discriminant > 0.0f) {
         root = CMath::sqrt_(discriminant);
     }
 
-    float timeUp = (-velocity - root) * 0.051837362f;
-    float timeDown = (root - velocity) * 0.051837362f;
-    float accelTime = 0.051837362f * (terminal - velocity);
+    float timeUp = (-velocity - root) * (1.0f / MOVEMENT_GRAVITY);
+    float timeDown = (root - velocity) * (1.0f / MOVEMENT_GRAVITY);
+    float accelTime = (1.0f / MOVEMENT_GRAVITY) * (terminal - velocity);
     float result;
 
     if (timeDown <= accelTime) {
         result = timeDown;
     } else {
-        result = (distance - (velocity + accelTime * 9.6455526f) * accelTime) / terminal + accelTime;
+        result = (distance - (velocity + accelTime * (0.5f * MOVEMENT_GRAVITY)) * accelTime) / terminal + accelTime;
     }
 
     if (upward) {
@@ -528,7 +528,7 @@ float CMovementShared::GetBaseSpeed(int32_t walk) const {
             return 0.0f;
         }
 
-        return this->m_spline->spline.cachedLength / spline->duration * 1000.0f;
+        return this->m_spline->spline.cachedLength / spline->duration * TIME_MILLISECONDS_PER_SECOND_FLOAT;
     }
 
     if (flags & MOVEMENTFLAG_FLYING) {
@@ -564,14 +564,14 @@ float CMovementShared::GetDistanceFallen() const {
     CMoveSpline* spline = this->m_spline;
 
     if (spline && (spline->flags & SPLINEFLAG_FALL_MASK)) {
-        float time = (spline->duration - spline->effectStartTime) * 0.001f;
+        float time = (spline->duration - spline->effectStartTime) * TIME_SECONDS_PER_MILLISECOND_FLOAT;
         return CalcFallDistance(time, 0, -(spline->verticalAcceleration * time * 0.5f));
     }
 
     float distance = this->m_fallStartZ - this->m_position.z;
 
     if (this->m_fallVelocity < -FEQUAL_EPSILON) {
-        distance = distance + this->m_fallVelocity * this->m_fallVelocity * 0.025918681f;
+        distance = distance + this->m_fallVelocity * this->m_fallVelocity * (0.5f / MOVEMENT_GRAVITY);
     }
 
     if (distance < 0.0f) {
@@ -591,7 +591,7 @@ float CMovementShared::GetFeatherFallVelocity() const {
         velocity = terminal;
     }
 
-    velocity = velocity + this->m_fallTimeMs * 0.001f * 19.291105f;
+    velocity = velocity + this->m_fallTimeMs * TIME_SECONDS_PER_MILLISECOND_FLOAT * MOVEMENT_GRAVITY;
 
     if (velocity > terminal) {
         return terminal;
@@ -710,7 +710,7 @@ BOOL CMovementShared::IsGravityDisabled() const {
 // VERIFY: bc4424ec manual
 // OFFSET: 0x00986EA0
 BOOL CMovementShared::IsJumpingUp() const {
-    return (this->m_flags & MOVEMENTFLAG_FALLING) && 0.0f != this->m_fallVelocity && this->m_fallVelocity * -0.051837362f > this->m_fallTimeMs * 0.001f;
+    return (this->m_flags & MOVEMENTFLAG_FALLING) && 0.0f != this->m_fallVelocity && this->m_fallVelocity * (-1.0f / MOVEMENT_GRAVITY) > this->m_fallTimeMs * TIME_SECONDS_PER_MILLISECOND_FLOAT;
 }
 
 // VERIFY: df155953 manual
@@ -975,7 +975,7 @@ uint32_t CMovementShared::PlotUnitMovement(uint32_t time, C3Vector* move, float*
         return this->m_flags & MOVEMENTFLAG_MOVING_MASK;
     }
 
-    float dt = time * 0.001f;
+    float dt = time * TIME_SECONDS_PER_MILLISECOND_FLOAT;
     uint32_t mode = PLOT_MOVEMENT_FLAGS::PLOT_NONE;
 
     if (this->m_flags & MOVEMENTFLAG_TURN_MASK) {
@@ -1115,10 +1115,10 @@ float CMovementShared::RelDistanceFallen(uint32_t time, float z) const {
     float velocity = this->m_fallVelocity;
 
     if (flags & MOVEMENTFLAG_FALLING) {
-        return CalcFallDistance(time * 0.001f, flags & MOVEMENTFLAG_SAFE_FALL, velocity) + z - this->m_fallStartZ;
+        return CalcFallDistance(time * TIME_SECONDS_PER_MILLISECOND_FLOAT, flags & MOVEMENTFLAG_SAFE_FALL, velocity) + z - this->m_fallStartZ;
     }
 
-    return CalcFallDistance(time * 0.001f, flags & MOVEMENTFLAG_SAFE_FALL, velocity);
+    return CalcFallDistance(time * TIME_SECONDS_PER_MILLISECOND_FLOAT, flags & MOVEMENTFLAG_SAFE_FALL, velocity);
 }
 
 // VERIFY: 8e4bbbe3 auto
@@ -1328,7 +1328,7 @@ int32_t CMovementShared::StopTurn() {
 // OFFSET: 0x00986E80
 float CMovementShared::TimeToJumpPeak() const {
     if (this->m_flags & MOVEMENTFLAG_FALLING) {
-        return this->m_fallVelocity * -0.051837362f;
+        return this->m_fallVelocity * (-1.0f / MOVEMENT_GRAVITY);
     }
 
     return 0.0f;
@@ -1384,7 +1384,7 @@ void CMovementShared::UpdateFallState(const CMovementStatus& update) {
 
     this->m_fallTimeMs = update.fallTime;
     this->m_fallVelocity = update.zSpeed;
-    this->m_fallStartZ = CalcFallDistance(update.fallTime * 0.001f, this->m_flags & MOVEMENTFLAG_SAFE_FALL, update.zSpeed) + this->m_position.z;
+    this->m_fallStartZ = CalcFallDistance(update.fallTime * TIME_SECONDS_PER_MILLISECOND_FLOAT, this->m_flags & MOVEMENTFLAG_SAFE_FALL, update.zSpeed) + this->m_position.z;
     this->m_moveDir2D.x = update.sinAngle;
     this->m_moveDir2D.y = update.cosAngle;
     this->m_moveDir.x = update.sinAngle;
@@ -1407,7 +1407,7 @@ uint64_t CMovementShared::UpdateTransportStatus(const CMovementStatus& status) {
         this->m_anchorPos = status.transportPosition;
         this->m_facing = status.transportFacing;
         this->m_anchorFacing = status.transportFacing;
-        this->m_fallStartZ = CalcFallDistance(this->m_fallTimeMs * 0.001f, this->m_flags & MOVEMENTFLAG_SAFE_FALL, this->m_fallVelocity) + this->m_position.z;
+        this->m_fallStartZ = CalcFallDistance(this->m_fallTimeMs * TIME_SECONDS_PER_MILLISECOND_FLOAT, this->m_flags & MOVEMENTFLAG_SAFE_FALL, this->m_fallVelocity) + this->m_position.z;
         this->m_stepUpStartZ = this->m_stepUpStartZ - (status.position.z - status.transportPosition.z);
         this->m_transportSeat = status.transportSeat;
     }
@@ -2258,7 +2258,7 @@ uint32_t CMovementShared::PlotUnitSplineMovement(uint32_t time, C3Vector* positi
         position->z = z;
 
         if (fequal(z, this->m_spline->finalDestination.z)) {
-            int32_t fallTime = CMath::fint_(TimeToFallDistance(this->m_fallStartZ - z, 0) * 1000.0f);
+            int32_t fallTime = CMath::fint_(TimeToFallDistance(this->m_fallStartZ - z, 0) * TIME_MILLISECONDS_PER_SECOND_FLOAT);
 
             if (static_cast<int32_t>(this->m_spline->start) > fallTime) {
                 this->m_spline->start = fallTime;

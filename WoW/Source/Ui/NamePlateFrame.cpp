@@ -1,4 +1,5 @@
 #include "NamePlateFrame.h"
+#include "Engine/Source/Os/TimeManager.h"
 #include "Engine/Source/Tempest/Color.h"
 #include "WoW/Source/Object/CreatureStats.h"
 #include "WoW/Common/Types.h"
@@ -245,7 +246,7 @@ void CGNamePlateFrame::OnLayerUpdate(float elapsedSec) {
     int32_t feedbackTime = this->m_damageFeedbackTime;
 
     if (feedbackTime >= 0) {
-        this->m_damageFeedbackTime = feedbackTime - static_cast<int32_t>(elapsedSec * 1000.0f);
+        this->m_damageFeedbackTime = feedbackTime - static_cast<int32_t>(elapsedSec * TIME_MILLISECONDS_PER_SECOND_FLOAT);
 
         if (this->m_damageFeedbackTime <= 0) {
             if (this->m_namePlateGlow->m_visible) {

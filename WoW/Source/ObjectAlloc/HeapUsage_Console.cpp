@@ -29,13 +29,13 @@ static int32_t HeapUsage(const char* command, const char* arguments) {
         uint32_t totalBytes = list.TotalHeaps() * list.GetObjectSize() * list.GetObjectsPerBlock();
         uint32_t usedBytes = list.BlocksAllocated() * list.GetObjectSize();
 
-        str += SStrPrintf(str, line - str, "    \"%24s\" %3u blocks, %5u objs per block (%6u bytes per obj): %6u objs allocated (%3d%%) - Total bytes: %8.3fMb (%8.3fMb), Total Allocs: %d\n", list.GetName(), list.TotalHeaps(), list.GetObjectsPerBlock(), list.GetObjectSize(), list.BlocksAllocated(), list.PercentUsed(), usedBytes * 0.00000095367432f, totalBytes * 0.00000095367432f, numAllocs);
+        str += SStrPrintf(str, line - str, "    \"%24s\" %3u blocks, %5u objs per block (%6u bytes per obj): %6u objs allocated (%3d%%) - Total bytes: %8.3fMb (%8.3fMb), Total Allocs: %d\n", list.GetName(), list.TotalHeaps(), list.GetObjectsPerBlock(), list.GetObjectSize(), list.BlocksAllocated(), list.PercentUsed(), usedBytes * (1.0f / (1024.0f * 1024.0f)), totalBytes * (1.0f / (1024.0f * 1024.0f)), numAllocs);
 
         objectBytes += globals->objects[i].GetObjectSize() * globals->objects[i].BlocksAllocated();
         heapBytes += globals->objects[i].TotalHeaps() * globals->objects[i].GetObjectSize() * globals->objects[i].GetObjectsPerBlock();
     }
 
-    SStrPrintf(str, line - str, "%4.3fMb total object bytes used, %4.3fMb bytes allocated for heaps\n", objectBytes * 0.00000095367432f, heapBytes * 0.00000095367432f);
+    SStrPrintf(str, line - str, "%4.3fMb total object bytes used, %4.3fMb bytes allocated for heaps\n", objectBytes * (1.0f / (1024.0f * 1024.0f)), heapBytes * (1.0f / (1024.0f * 1024.0f)));
     ReleaseObjAllocGlobals();
 
     char* dest = line;

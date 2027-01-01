@@ -1599,7 +1599,7 @@ void CGWorldFrame::UpdateDayNight(float deltaSec) {
     DayNight::DNInfo* info = DayNight::GetInfo();
     info->farClip = this->m_camera->m_clipRange.h;
     info->deltaSec = deltaSec;
-    info->timeSec = OsGetAsyncTimeMs() * 0.001f;
+    info->timeSec = OsGetAsyncTimeMs() * TIME_SECONDS_PER_MILLISECOND_FLOAT;
     info->cameraPos = this->m_camera->m_position;
     info->cameraDir = this->m_camera->Forward();
 

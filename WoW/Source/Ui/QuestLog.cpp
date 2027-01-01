@@ -2373,7 +2373,7 @@ void CGQuestLog::UpdatePOIIcons() {
 
     int32_t nudges[3][2] = { { 0, 2 }, { 1, -2 }, { -2, 1 } };
     int32_t span = static_cast<int32_t>(fabs(area->m_locLeft - area->m_locRight));
-    float radius = span * (CGQuestLog::m_questIconOverlapDist + CGQuestLog::m_questIconOverlapDist) * 0.0009765625f;
+    float radius = span * (CGQuestLog::m_questIconOverlapDist + CGQuestLog::m_questIconOverlapDist) * (1.0f / 1024.0f);
     uint32_t nudge = 0;
     float maxStep = 0.05f * radius;
     float radiusSq = radius * radius;

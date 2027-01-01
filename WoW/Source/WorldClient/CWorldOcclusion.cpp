@@ -384,7 +384,7 @@ void CWorldOcclusion::UpdateBufferChunk(const C3Vector* verts, const float* heig
         const C3Vector& p0 = s_clipBufferVerts[i];
         const C3Vector& p1 = s_clipBufferVerts[i + 1];
 
-        if (p0.z < 0.027777778f || p1.z < 0.027777778f) {
+        if (p0.z < (1.0f / 36.0f) || p1.z < (1.0f / 36.0f)) {
             continue;
         }
 
@@ -441,7 +441,7 @@ void CWorldOcclusion::UpdateBuffer(const C3Vector* points, int32_t count, uint32
         const C3Vector& p0 = s_clipBufferVerts[i];
         const C3Vector& p1 = s_clipBufferVerts[i + 1];
 
-        if (p0.z < 0.027777778f || p1.z < 0.027777778f) {
+        if (p0.z < (1.0f / 36.0f) || p1.z < (1.0f / 36.0f)) {
             continue;
         }
 

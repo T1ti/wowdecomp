@@ -24,6 +24,7 @@
 #include "Engine/Source/Model2/M2ModelLight.h"
 #include "Engine/Source/Model2/M2Scene.h"
 #include "Engine/Source/Os/Processor.h"
+#include "Engine/Source/Os/TimeManager.h"
 #include "Engine/Source/Services/AsyncFile.h"
 #include "Engine/Source/Services/Camera.h"
 #include "Engine/Source/Services/ParticleSystem2.h"
@@ -1575,7 +1576,7 @@ void CM2Model::SetupBoneSequence(uint16_t sequenceIndex, M2SequenceFallback fall
         speed = 0.0f;
     }
 
-    if (fabsf(speed) > 0.0000099999997f) {
+    if (fabsf(speed) > 0.00001f) {
         invSpeed = 1.0f / speed;
     }
 
@@ -1771,7 +1772,7 @@ void CM2Model::SetBoneSequenceSpeed(uint32_t boneId, float speed) {
 
     uint32_t now = this->m_scene->m_time;
     uint32_t duration = bone->sequence.m_repeatCount * data->sequences[sequenceIndex].duration;
-    float invSpeed = fabsf(speed) <= 0.0000099999997f ? 0.0f : 1.0f / speed;
+    float invSpeed = fabsf(speed) <= 0.00001f ? 0.0f : 1.0f / speed;
     float absInvSpeed = fabsf(invSpeed);
     uint32_t startTime = static_cast<uint32_t>(now - (bone->sequence.m_startOffset + (now - bone->sequence.m_startTime) * bone->sequence.m_speed) * absInvSpeed);
     bone->sequence.m_startTime = startTime;
@@ -2537,7 +2538,7 @@ void CM2Model::AnimateST() {
 
     uint32_t time = this->m_scene->m_time;
     uint32_t elapsed = time - this->m_lastEmitterTime;
-    float deltaTime = elapsed * 0.001f;
+    float deltaTime = elapsed * TIME_SECONDS_PER_MILLISECOND_FLOAT;
     this->m_lastEmitterTime = time;
 
     for (uint32_t i = 0; i < data->ribbons.count; i++) {
@@ -5320,17 +5321,17 @@ void CM2Model::AnimateMT(const C44Matrix* view, const C3Vector& diffuse, const C
 
                     case M2CompBone::FLAGS::IGNORE_PARENT_ROTATION: {
                         float lengthA = world.a2 * world.a2 + world.a1 * world.a1 + world.a0 * world.a0;
-                        float scaleA = lengthA <= 0.0000099999997f ? 1.0f : CMath::sqrt_((parentTransform.a0 * parentTransform.a0 + parentTransform.a2 * parentTransform.a2 + parentTransform.a1 * parentTransform.a1) / lengthA);
+                        float scaleA = lengthA <= 0.00001f ? 1.0f : CMath::sqrt_((parentTransform.a0 * parentTransform.a0 + parentTransform.a2 * parentTransform.a2 + parentTransform.a1 * parentTransform.a1) / lengthA);
                         parentTransform.a0 = world.a0 * scaleA;
                         parentTransform.a1 = world.a1 * scaleA;
                         parentTransform.a2 = scaleA * world.a2;
                         float lengthB = world.b2 * world.b2 + world.b1 * world.b1 + world.b0 * world.b0;
-                        float scaleB = lengthB <= 0.0000099999997f ? 1.0f : CMath::sqrt_((parentTransform.b2 * parentTransform.b2 + parentTransform.b1 * parentTransform.b1 + parentTransform.b0 * parentTransform.b0) / lengthB);
+                        float scaleB = lengthB <= 0.00001f ? 1.0f : CMath::sqrt_((parentTransform.b2 * parentTransform.b2 + parentTransform.b1 * parentTransform.b1 + parentTransform.b0 * parentTransform.b0) / lengthB);
                         parentTransform.b0 = world.b0 * scaleB;
                         parentTransform.b1 = world.b1 * scaleB;
                         parentTransform.b2 = scaleB * world.b2;
                         float lengthC = world.c2 * world.c2 + world.c1 * world.c1 + world.c0 * world.c0;
-                        float scaleC = lengthC <= 0.0000099999997f ? 1.0f : CMath::sqrt_((parentTransform.c2 * parentTransform.c2 + parentTransform.c1 * parentTransform.c1 + parentTransform.c0 * parentTransform.c0) / lengthC);
+                        float scaleC = lengthC <= 0.00001f ? 1.0f : CMath::sqrt_((parentTransform.c2 * parentTransform.c2 + parentTransform.c1 * parentTransform.c1 + parentTransform.c0 * parentTransform.c0) / lengthC);
                         parentTransform.c0 = world.c0 * scaleC;
                         parentTransform.c1 = world.c1 * scaleC;
                         parentTransform.c2 = scaleC * world.c2;
@@ -5798,8 +5799,8 @@ void CM2Model::AnimateParticleST(float deltaTime, uint32_t index) {
     C44Matrix transform = this->m_boneMatrices[particleData->m_boneIndex];
 #if defined(WOWDECOMP_ASSERTIONS)
     // Assertion builds only: 12213 inlines this into AnimateST, hence the labels.
-    CMath::checkfloats(reinterpret_cast<const float*>(&transform), 16, "AnimateST: m_boneMatrices[shared->boneIndex]", -9.9999996e24f, 9.9999996e24f);
-    CMath::checkfloats(reinterpret_cast<const float*>(&particleData->m_position), 3, "AnimateST: shared->position", -9.9999996e24f, 9.9999996e24f);
+    CMath::checkfloats(reinterpret_cast<const float*>(&transform), 16, "AnimateST: m_boneMatrices[shared->boneIndex]", -1.0e25f, 1.0e25f);
+    CMath::checkfloats(reinterpret_cast<const float*>(&particleData->m_position), 3, "AnimateST: shared->position", -1.0e25f, 1.0e25f);
 #endif
     transform.Translate(particleData->m_position);
     transform *= this->m_scene->m_viewInv;
@@ -5808,7 +5809,7 @@ void CM2Model::AnimateParticleST(float deltaTime, uint32_t index) {
 
     transform = s_emitterRotation * transform;
 #if defined(WOWDECOMP_ASSERTIONS)
-    CMath::checkfloats(reinterpret_cast<const float*>(&transform), 16, "AnimateST: rotated matrix", -9.9999996e24f, 9.9999996e24f);
+    CMath::checkfloats(reinterpret_cast<const float*>(&transform), 16, "AnimateST: rotated matrix", -1.0e25f, 1.0e25f);
 #endif
     emitter->Update(deltaTime, transform, *reinterpret_cast<const C3Vector*>(&this->m_scene->m_viewInv.d0), this->m_frameOfReference);
 
@@ -5818,9 +5819,9 @@ void CM2Model::AnimateParticleST(float deltaTime, uint32_t index) {
         uint32_t modelIndex = i;
         CM2Model* model = emitter->GetParticleModelInternal(modelIndex);
 #if defined(WOWDECOMP_ASSERTIONS)
-        CMath::checkfloats(reinterpret_cast<const float*>(&this->m_scene->m_view), 16, "CM2Model::AnimateST: m_scene->m_view", -9.9999996e24f, 9.9999996e24f);
-        CMath::checkfloats(reinterpret_cast<const float*>(&this->m_diffuseColor), 3, "CM2Model::AnimateST: m_currentDiffuse", -9.9999996e24f, 9.9999996e24f);
-        CMath::checkfloats(reinterpret_cast<const float*>(&this->m_emissiveColor), 3, "CM2Model::AnimateST: m_currentEmissive", -9.9999996e24f, 9.9999996e24f);
+        CMath::checkfloats(reinterpret_cast<const float*>(&this->m_scene->m_view), 16, "CM2Model::AnimateST: m_scene->m_view", -1.0e25f, 1.0e25f);
+        CMath::checkfloats(reinterpret_cast<const float*>(&this->m_diffuseColor), 3, "CM2Model::AnimateST: m_currentDiffuse", -1.0e25f, 1.0e25f);
+        CMath::checkfloats(reinterpret_cast<const float*>(&this->m_emissiveColor), 3, "CM2Model::AnimateST: m_currentEmissive", -1.0e25f, 1.0e25f);
 #endif
         model->AnimateMT(&this->m_scene->m_view, this->m_diffuseColor, this->m_emissiveColor, this->m_effectiveAlpha, this->m_alpha);
         model->AnimateST();
@@ -5873,11 +5874,11 @@ void CM2Model::Animate() {
             matrix = parent->m_boneMatrices[attachment->boneIndex];
             C3Vector position = attachment->position;
 #if defined(WOWDECOMP_ASSERTIONS)
-            CMath::checkfloats(&position.x, 3, "CM2Model::Animate: position", -9.9999996e24f, 9.9999996e24f); // 12213
+            CMath::checkfloats(&position.x, 3, "CM2Model::Animate: position", -1.0e25f, 1.0e25f); // 12213
 #endif
             matrix.Translate(position);
 #if defined(WOWDECOMP_ASSERTIONS)
-            CMath::checkfloats(reinterpret_cast<const float*>(&matrix), 16, "CM2Model::Animate: matrix", -9.9999996e24f, 9.9999996e24f);
+            CMath::checkfloats(reinterpret_cast<const float*>(&matrix), 16, "CM2Model::Animate: matrix", -1.0e25f, 1.0e25f);
 #endif
             transform = &matrix;
         }

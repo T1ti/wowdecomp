@@ -931,7 +931,7 @@ void CGLCD::DisplayMeleeStats() {
     }
 
     CGLCD::SetStat("DAMAGE", minDamage, ceil(maxDamage) <= 1 ? 1 : static_cast<int32_t>(ceil(maxDamage)));
-    float speed = CGLCD::m_player->m_unit->unitFieldBaseattacktime[0] * 0.001f;
+    float speed = CGLCD::m_player->m_unit->unitFieldBaseattacktime[0] * TIME_SECONDS_PER_MILLISECOND_FLOAT;
     CGItem_C* offhand = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(WOWGUID{ CGLCD::m_player->m_bag.GetItemGuid(INVSLOT_OFFHAND) }, TYPE_ITEM, __FILE__, __LINE__));
 
     if (offhand) {
@@ -972,7 +972,7 @@ void CGLCD::DisplayRangedStats() {
     if (!ranged || s_classHasRelicSlot) {
         CGLCD::SetStat("SPEED", FrameScript_GetText("NOT_APPLICABLE", -1, GENDER_NOT_APPLICABLE));
     } else {
-        CGLCD::SetStat("SPEED", CGLCD::m_player->m_unit->unitFieldRangedattacktime * 0.001f, false);
+        CGLCD::SetStat("SPEED", CGLCD::m_player->m_unit->unitFieldRangedattacktime * TIME_SECONDS_PER_MILLISECOND_FLOAT, false);
     }
 
     int32_t power = CMath::fint_((CGLCD::m_player->m_unit->unitFieldRangedAttackPowerMultiplier + 1.0f) * CGLCD::m_player->m_unit->unitFieldRangedAttackPower);
@@ -1257,7 +1257,7 @@ int32_t CGLCD::Update(const void* data, void* param) {
                 }
 
                 char text[32];
-                SStrPrintf(text, sizeof(text), "%.1f", average / (CGLCD::m_player->m_unit->unitFieldBaseattacktime[0] * 0.001f));
+                SStrPrintf(text, sizeof(text), "%.1f", average / (CGLCD::m_player->m_unit->unitFieldBaseattacktime[0] * TIME_SECONDS_PER_MILLISECOND_FLOAT));
                 CEzLcd::SetText(CGLCD::GetHandle("DPS_FLD"), text);
             }
 

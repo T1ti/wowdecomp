@@ -142,7 +142,7 @@ CGCharacterModelBase::CGCharacterModelBase(CSimpleFrame* parent) : CSimpleModel(
     this->m_sequenceResetTime = 0;
     this->m_creatureStats = nullptr;
     this->m_light.SetLightType(M2LIGHT_DIRECT);
-    this->m_light.SetDirection(C3Vector(0.0f, -0.70710599f, -0.70710599f));
+    this->m_light.SetDirection(C3Vector(0.0f, -0.707106f, -0.707106f));
     this->m_light.m_dirColor = C3Vector(0.8f, 0.8f, 0.64f);
     this->m_light.m_ambColor = C3Vector(0.7f, 0.7f, 0.7f);
     this->m_light.SetDirection(C3Vector(0.0f, 1.0f, 0.0f));
@@ -338,7 +338,7 @@ void CGCharacterModelBase::ConfigureCamera() {
         DataMgrSetFloat(reinterpret_cast<HDATAMGR>(camera), 4, 0.5f);
         DataMgrSetCoord(reinterpret_cast<HDATAMGR>(camera), 8, bounds.c, 0);
         DataMgrSetCoord(reinterpret_cast<HDATAMGR>(camera), 7, C3Vector(5.5555558f, 0.0f, 2.4166667f), 0);
-        DataMgrSetFloat(reinterpret_cast<HDATAMGR>(camera), 3, 0.027777778f);
+        DataMgrSetFloat(reinterpret_cast<HDATAMGR>(camera), 3, (1.0f / 36.0f));
     }
 
     this->SetCamera(camera);

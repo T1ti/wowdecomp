@@ -201,7 +201,7 @@ void EventForceIdleProcessing() {
         s_watchdogStarted = 1;
     }
 
-    float elapsedSec = static_cast<float>(static_cast<int32_t>(currTime - context->SchedGetLastIdle())) * 0.001f;
+    float elapsedSec = static_cast<float>(static_cast<int32_t>(currTime - context->SchedGetLastIdle())) * TIME_SECONDS_PER_MILLISECOND_FLOAT;
     context->SchedSetLastIdle(currTime);
 
     IEvtDispatchUpdate(context, currTime, elapsedSec);
@@ -649,7 +649,7 @@ int32_t SchedulerThreadProcProcess(uint32_t hThread, int32_t* watchdogStarted) {
             *watchdogStarted = 1;
         }
 
-        float elapsedSec = static_cast<float>(static_cast<int32_t>(currTime - context->SchedGetLastIdle())) * 0.001f;
+        float elapsedSec = static_cast<float>(static_cast<int32_t>(currTime - context->SchedGetLastIdle())) * TIME_SECONDS_PER_MILLISECOND_FLOAT;
         context->SchedSetLastIdle(currTime);
 
         IEvtDispatchUpdate(context, currTime, elapsedSec);

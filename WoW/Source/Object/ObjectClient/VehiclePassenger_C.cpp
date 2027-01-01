@@ -4,6 +4,7 @@
 #include "Engine/Source/Base/ObjectAlloc.h"
 #include "Engine/Source/Model2/M2Model.h"
 #include "Engine/Source/Model2/M2Scene.h"
+#include "Engine/Source/Os/TimeManager.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "WoW/Source/DB/Rec/VehicleSeatRec.h"
 #include "WoW/Source/WorldClient/FrameTime.h"
@@ -337,7 +338,7 @@ void CVehiclePassenger_C::StartWaitingForVehicleTransitionAnim(WOWGUID guid, uin
 
     if (seatRec->m_flags & (entering ? VEHICLE_SEAT_FLAGS::VEHICLE_SEAT_FLAG_TRANSITION_ANIM_ENTER_TIMER : VEHICLE_SEAT_FLAGS::VEHICLE_SEAT_FLAG_TRANSITION_ANIM_EXIT_TIMER)) {
         float duration = entering ? seatRec->m_enterTransitionAnimTimeout : seatRec->m_exitTransitionAnimTimeout;
-        uint32_t timeout = static_cast<uint32_t>(duration * 1000.0f);
+        uint32_t timeout = static_cast<uint32_t>(duration * TIME_MILLISECONDS_PER_SECOND_FLOAT);
 
         if (timeout > 3000) {
             timeout = 3000;
@@ -993,14 +994,14 @@ void CVehiclePassenger_C::UpdateBlend(uint32_t time, VehicleSeatRec* seatRec) {
         return;
     }
 
-    float duration = static_cast<int32_t>(this->m_endTime - this->m_startTime) * 0.001f;
+    float duration = static_cast<int32_t>(this->m_endTime - this->m_startTime) * TIME_SECONDS_PER_MILLISECOND_FLOAT;
 
     if (duration < 0.0001f) {
         this->m_facingBlend = 1.0f;
         return;
     }
 
-    this->m_facingBlend = static_cast<int32_t>(time - this->m_startTime) * 0.001f / duration;
+    this->m_facingBlend = static_cast<int32_t>(time - this->m_startTime) * TIME_SECONDS_PER_MILLISECOND_FLOAT / duration;
     float blend = this->m_facingBlend;
     this->m_facingBlend = blend < 0.0f ? 0.0f : (blend < 1.0f ? blend : 1.0f);
 
@@ -1703,13 +1704,13 @@ void CVehiclePassenger_C::ComputeEndValues(CGUnit_C* vehicle, VehicleSeatRec* se
     switch (state) {
         case TRANSITION_STATE::STATE_ENTER_DELAY: {
             float duration = seatRec->m_enterPreDelay < 10.0f ? seatRec->m_enterPreDelay : 10.0f;
-            this->m_endTime = this->m_startTime - static_cast<int32_t>(duration * -1000.0f);
+            this->m_endTime = this->m_startTime - static_cast<int32_t>(duration * -TIME_MILLISECONDS_PER_SECOND_FLOAT);
             return;
         }
 
         case TRANSITION_STATE::STATE_EXIT_DELAY: {
             float duration = seatRec->m_exitPreDelay < 10.0f ? seatRec->m_exitPreDelay : 10.0f;
-            this->m_endTime = this->m_startTime - static_cast<int32_t>(duration * -1000.0f);
+            this->m_endTime = this->m_startTime - static_cast<int32_t>(duration * -TIME_MILLISECONDS_PER_SECOND_FLOAT);
             return;
         }
 
@@ -1759,13 +1760,13 @@ void CVehiclePassenger_C::ComputeEndValues(CGUnit_C* vehicle, VehicleSeatRec* se
                 ClampInPlace(duration, minDuration, maxDuration);
             }
 
-            this->m_endTime = this->m_startTime - static_cast<int32_t>(-1000.0f * duration);
+            this->m_endTime = this->m_startTime - static_cast<int32_t>(-TIME_MILLISECONDS_PER_SECOND_FLOAT * duration);
         }
     } else {
         C3Vector position = this->m_unit->GetPosition();
         duration = (position - this->m_startModelPosition).Mag() / seatRec->m_exitSpeed;
         ClampInPlace(duration, minDuration, maxDuration);
-        this->m_endTime = this->m_startTime - static_cast<int32_t>(-1000.0f * duration);
+        this->m_endTime = this->m_startTime - static_cast<int32_t>(-TIME_MILLISECONDS_PER_SECOND_FLOAT * duration);
     }
 
     if (CMath::fequalz_(this->m_arcGravity, 0.0f, 0.0001f)) {
@@ -1795,7 +1796,7 @@ void CVehiclePassenger_C::ComputeEndValues(CGUnit_C* vehicle, VehicleSeatRec* se
     this->m_arcScale = arcScale;
 
     if (this->m_unit->m_vehicleCamera) {
-        this->m_unit->m_vehicleCamera->OnPassengerTransitionMotionBegin(time, CMath::fint_(duration * 1000.0f));
+        this->m_unit->m_vehicleCamera->OnPassengerTransitionMotionBegin(time, CMath::fint_(duration * TIME_MILLISECONDS_PER_SECOND_FLOAT));
     }
 
     this->UpdateBlend(time, seatRec);
@@ -1870,7 +1871,7 @@ void CVehiclePassenger_C::UpdateModel() {
         if (std::fabs(this->m_arcGravity) <= 0.0001f) {
             arc = 0.0f;
         } else {
-            float total = static_cast<int32_t>(this->m_endTime - this->m_startTime) * 0.001f;
+            float total = static_cast<int32_t>(this->m_endTime - this->m_startTime) * TIME_SECONDS_PER_MILLISECOND_FLOAT;
             float elapsed = this->m_facingBlend * total;
             float gravity = this->m_arcGravity * elapsed * 0.5f;
             arc = (total * gravity - elapsed * gravity) * this->m_arcScale;

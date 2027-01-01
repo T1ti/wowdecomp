@@ -1,4 +1,5 @@
 #include "ShipPath.h"
+#include "Engine/Source/Os/TimeManager.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Tempest/cmath.h"
 #include "WoW/Source/Console/IConsole.h"
@@ -212,7 +213,7 @@ uint32_t ShipPath::LegTimeAccel(float distance) {
         time = 2.0f * accelTime + (distance - accelDistance * 2.0f) / this->m_shipSpeed;
     }
 
-    return static_cast<uint32_t>(time * 1000.0f);
+    return static_cast<uint32_t>(time * TIME_MILLISECONDS_PER_SECOND_FLOAT);
 }
 
 // VERIFY: db975c72 manual
@@ -268,7 +269,7 @@ void ShipPath::AddLeg(ShipPathArray<C3Vector>& pathPoints, const ShipPathArray<S
                 }
             }
 
-            uint32_t eventTime = static_cast<uint32_t>(time * 1000.0f);
+            uint32_t eventTime = static_cast<uint32_t>(time * TIME_MILLISECONDS_PER_SECOND_FLOAT);
             uint32_t delay = event->m_point == pauses.m_data[i].m_point ? pauses.m_data[i].m_delay : 0;
             uint32_t base = accumDelay + eventTime + this->m_leg.m_data[leg].m_splineTime;
 
@@ -296,7 +297,7 @@ void ShipPath::AddLeg(ShipPathArray<C3Vector>& pathPoints, const ShipPathArray<S
             float accelTime = this->m_shipSpeed * invAccel;
             float accelDistance = this->m_shipSpeed * 0.5f * accelTime;
             float time = accelDistance >= distance ? CMath::sqrt_(distance * invAccel + distance * invAccel) : accelTime + (distance - accelDistance) / this->m_shipSpeed;
-            segmentTime = static_cast<uint32_t>(time * 1000.0f);
+            segmentTime = static_cast<uint32_t>(time * TIME_MILLISECONDS_PER_SECOND_FLOAT);
         }
 
         this->m_leg.m_data[leg].m_splineTime += segmentTime;
@@ -318,9 +319,9 @@ void ShipPath::AddLeg(ShipPathArray<C3Vector>& pathPoints, const ShipPathArray<S
             float accelTime = this->m_shipSpeed * invAccel;
             float accelDistance = this->m_shipSpeed * 0.5f * accelTime;
             float time = accelDistance >= distance ? CMath::sqrt_(distance * invAccel + distance * invAccel) : accelTime + (distance - accelDistance) / this->m_shipSpeed;
-            eventTime = static_cast<uint32_t>(time * 1000.0f);
+            eventTime = static_cast<uint32_t>(time * TIME_MILLISECONDS_PER_SECOND_FLOAT);
         } else {
-            eventTime = static_cast<uint32_t>(distance / this->m_shipSpeed * 1000.0f);
+            eventTime = static_cast<uint32_t>(distance / this->m_shipSpeed * TIME_MILLISECONDS_PER_SECOND_FLOAT);
         }
 
         uint32_t base = accumDelay + eventTime + this->m_leg.m_data[leg].m_splineTime;
@@ -348,9 +349,9 @@ void ShipPath::AddLeg(ShipPathArray<C3Vector>& pathPoints, const ShipPathArray<S
         float accelTime = this->m_shipSpeed * invAccel;
         float accelDistance = this->m_shipSpeed * 0.5f * accelTime;
         float time = accelDistance >= distance ? CMath::sqrt_(distance * invAccel + distance * invAccel) : accelTime + (distance - accelDistance) / this->m_shipSpeed;
-        lastTime = static_cast<uint32_t>(time * 1000.0f);
+        lastTime = static_cast<uint32_t>(time * TIME_MILLISECONDS_PER_SECOND_FLOAT);
     } else {
-        lastTime = static_cast<uint32_t>(distance / this->m_shipSpeed * 1000.0f);
+        lastTime = static_cast<uint32_t>(distance / this->m_shipSpeed * TIME_MILLISECONDS_PER_SECOND_FLOAT);
     }
 
     pathLeg = &this->m_leg.m_data[leg];
@@ -641,8 +642,8 @@ void ShipPath::GetPosition(uint32_t time, uint32_t elapsed, int32_t* mapId, uint
     }
 
     if (!atStop) {
-        float t = static_cast<float>(pathTime - startTime) * 0.001f;
-        float segTime = 0.001f * static_cast<float>(pathLeg->m_segments.m_data[seg].m_time - startTime);
+        float t = static_cast<float>(pathTime - startTime) * TIME_SECONDS_PER_MILLISECOND_FLOAT;
+        float segTime = TIME_SECONDS_PER_MILLISECOND_FLOAT * static_cast<float>(pathLeg->m_segments.m_data[seg].m_time - startTime);
         bool last = seg == pathLeg->m_segments.m_count - 1;
         float moved;
 

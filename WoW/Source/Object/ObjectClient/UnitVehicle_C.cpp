@@ -804,7 +804,7 @@ void CGUnit_C::VehiclePassengerUpdateWorldCameraState(VehicleRec* vehicleRec, Ve
     CGUnit_C::s_vehiclePassengerCameraSeat = seatRec;
     int32_t resetMin = 1;
     int32_t resetMax = 1;
-    float duration = static_cast<float>(endTime - startTime) * 0.001f;
+    float duration = static_cast<float>(endTime - startTime) * TIME_SECONDS_PER_MILLISECOND_FLOAT;
 
     if (!active) {
         camera->SetVehicleZoomEnabled(0, duration, restoreZoom == 0);

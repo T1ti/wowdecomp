@@ -275,7 +275,7 @@ CMapDoodadDef* CMap::CreateDoodadDef(const char* fileName, SMDoodadDef* def, C3V
     doodadDef->sphere.c = doodadDef->position;
     doodadDef->bbox.b = doodadDef->position;
     doodadDef->bbox.t = doodadDef->position;
-    doodadDef->scale = def->scale * 0.0009765625f;
+    doodadDef->scale = def->scale * (1.0f / 1024.0f);
     doodadDef->sphere.r = 0.0f;
     doodadDef->flags = MAPOBJ_FLAG_UNPLACED;
 

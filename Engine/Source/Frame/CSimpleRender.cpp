@@ -2291,7 +2291,7 @@ void CSimpleTexture::PostLoadXML(XMLNode* node, CStatus* status) {
 // VERIFY: 4323d6db manual
 // OFFSET: 0x00483120
 void CSimpleTexture::SetRotation(float radians, float centerX, float centerY) {
-    float angle = radians - 0.78539819f;
+    float angle = radians - 45.0f * DEG_TO_RAD;
     float s = sin(angle);
     float c = cos(angle);
 

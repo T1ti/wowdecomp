@@ -313,7 +313,7 @@ static int32_t Script_SetRotation(lua_State* L) {
         luaL_error(L, "Usage: %s:SetRotation(angle, [cx, cy])", texture->GetDisplayName());
     }
 
-    float angle = static_cast<float>(lua_tonumber(L, 2) - 0.78539819f);
+    float angle = static_cast<float>(lua_tonumber(L, 2) - 45.0f * DEG_TO_RAD);
     float centerX = 0.5f;
     float centerY = 0.5f;
 

@@ -1,5 +1,6 @@
 #include "VehicleCamera_C.h"
 #include "Engine/Source/Base/ObjectAlloc.h"
+#include "Engine/Source/Os/TimeManager.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "Engine/Source/Tempest/C44Matrix.h"
 #include "WoW/Source/DB/Rec/VehicleSeatRec.h"
@@ -539,7 +540,7 @@ void CVehicleCamera_C::ComputeSafeCurWorldPos() {
     float dz = camera->m_height + position.z - origin.z;
     float length = CMath::sqrt_(dx * dx + dy * dy + dz * dz);
 
-    if (length <= 0.0000099999997f) {
+    if (length <= 0.00001f) {
         return;
     }
 
@@ -569,7 +570,7 @@ void CVehicleCamera_C::ComputeSafeCurWorldPos() {
 
         safe = safe - 1.0f;
 
-        if (safe <= 0.0000099999997f) {
+        if (safe <= 0.00001f) {
             this->m_safeCurWorldPos = origin;
             this->m_safeCurWorldPos.z = this->m_safeCurWorldPos.z - camera->m_height;
             return;
@@ -587,7 +588,7 @@ void CVehicleCamera_C::ComputeSafeCurWorldPos() {
 void CVehicleCamera_C::UpdatePosition(CGUnit_C* target, uint32_t time, float progress) {
     this->m_flags &= ~CAMERA_FLAGS::FLAG_SAFE_POSITION_VALID;
     C3Vector end = this->ComputeEndWorldPosition(target);
-    float elapsed = static_cast<float>(time - this->m_lastUpdateTime) * 0.001f;
+    float elapsed = static_cast<float>(time - this->m_lastUpdateTime) * TIME_SECONDS_PER_MILLISECOND_FLOAT;
     float x = elapsed * 2.5f;
     float damping = 1.0f / (x + x * x * x * 0.235f + x * x * 0.48f + 1.0f);
     float offset = this->m_collideFraction - 1.0f;
@@ -654,11 +655,11 @@ void CVehicleCamera_C::UpdatePosition(CGUnit_C* target, uint32_t time, float pro
         C3Vector raw = end;
         CVehicleCamera_C::ConvertFromWorldToRawOrOffset(raw, transport);
 
-        if (progress >= 0.99999899f) {
+        if (progress >= 0.999999f) {
             this->m_rawPosChaser = ChaserState(raw, C3Vector(0.0f, 0.0f, 0.0f));
             this->m_curWorldPos = end;
         } else {
-            float stiffness = 1.0f / ((1.0f - progress) * (1.0f - progress)) + 1.0f / (this->m_transitionDuration * 0.001f + 0.001f) * 4.0f;
+            float stiffness = 1.0f / ((1.0f - progress) * (1.0f - progress)) + 1.0f / (this->m_transitionDuration * TIME_SECONDS_PER_MILLISECOND_FLOAT + 0.001f) * 4.0f;
             this->m_rawPosChaser.ChaserImplementation(raw, stiffness, elapsed);
             this->m_curWorldPos = this->m_rawPosChaser.m_position;
             CVehicleCamera_C::ConvertFromRawOrOffsetToWorld(this->m_curWorldPos, transport);
@@ -706,7 +707,7 @@ void CVehicleCamera_C::UpdateFacing(CGUnit_C* target, uint32_t time, float progr
         this->m_targetFacing = this->m_targetFacing - TWO_PI;
     }
 
-    float elapsed = static_cast<float>(time - this->m_lastUpdateTime) * 0.001f;
+    float elapsed = static_cast<float>(time - this->m_lastUpdateTime) * TIME_SECONDS_PER_MILLISECOND_FLOAT;
     uint32_t state = this->m_state;
 
     if (this->m_seatRec && this->m_seatRec->m_cameraFacingChaseRate > 0.0001f && (state == CVehicleCamera_C::CAMERA_STATE::STATE_ENTER_DELAY || state == CVehicleCamera_C::CAMERA_STATE::STATE_ENTERING || state == CVehicleCamera_C::CAMERA_STATE::STATE_ATTACHED)) {
@@ -731,7 +732,7 @@ void CVehicleCamera_C::UpdateFacing(CGUnit_C* target, uint32_t time, float progr
         int32_t mask = state != CVehicleCamera_C::CAMERA_STATE::STATE_ENTERING ? VEHICLE_SEAT_FLAGS_B::VEHICLE_SEAT_FLAG_B_CAMERA_EXIT_CHASE : VEHICLE_SEAT_FLAGS_B::VEHICLE_SEAT_FLAG_B_CAMERA_ENTER_CHASE;
 
         if (this->m_seatRec && (mask & this->m_seatRec->m_flagsB)) {
-            if (progress >= 0.99999899f) {
+            if (progress >= 0.999999f) {
                 this->m_rawFacingChaser.m_value = this->m_targetFacing;
                 this->m_rawFacingChaser.m_velocity = 0.0f;
                 facing = this->m_rawFacingChaser.m_value;
@@ -746,7 +747,7 @@ void CVehicleCamera_C::UpdateFacing(CGUnit_C* target, uint32_t time, float progr
                     chase = chase - TWO_PI;
                 }
 
-                float rate = 1.0f / (0.001f + this->m_transitionDuration * 0.001f) * 4.0f + 1.0f / ((1.0f - progress) * (1.0f - progress));
+                float rate = 1.0f / (0.001f + this->m_transitionDuration * TIME_SECONDS_PER_MILLISECOND_FLOAT) * 4.0f + 1.0f / ((1.0f - progress) * (1.0f - progress));
                 this->m_rawFacingChaser.Chase(&chase, rate, elapsed);
                 facing = this->m_rawFacingChaser.m_value;
             }
@@ -977,22 +978,22 @@ void CVehicleCamera_C::BeginTransition(uint32_t time) {
         this->m_flags &= ~CAMERA_FLAGS::FLAG_MOTION_TIMING_SET;
     } else if (!exiting && (seat->m_flagsB & VEHICLE_SEAT_FLAGS_B::VEHICLE_SEAT_FLAG_B_CAMERA_ENTER_TIMING)) {
         delay = seat->m_cameraEnterDelay;
-        this->m_motionDuration = CMath::fint_(seat->m_cameraEnterDuration * 1000.0f);
+        this->m_motionDuration = CMath::fint_(seat->m_cameraEnterDuration * TIME_MILLISECONDS_PER_SECOND_FLOAT);
         this->m_flags |= CAMERA_FLAGS::FLAG_MOTION_TIMING_SET;
     } else if (exiting && (seat->m_flagsB & VEHICLE_SEAT_FLAGS_B::VEHICLE_SEAT_FLAG_B_CAMERA_EXIT_TIMING)) {
         delay = seat->m_cameraExitDelay;
-        this->m_motionDuration = CMath::fint_(seat->m_cameraExitDuration * 1000.0f);
+        this->m_motionDuration = CMath::fint_(seat->m_cameraExitDuration * TIME_MILLISECONDS_PER_SECOND_FLOAT);
         this->m_flags |= CAMERA_FLAGS::FLAG_MOTION_TIMING_SET;
     } else {
         float duration = exiting ? seat->m_exitMaxDuration : seat->m_enterMaxDuration;
-        this->m_motionDuration = CMath::fint_(fclamp(duration, 0.5f, 3.0f) * 1000.0f);
+        this->m_motionDuration = CMath::fint_(fclamp(duration, 0.5f, 3.0f) * TIME_MILLISECONDS_PER_SECOND_FLOAT);
         this->m_flags &= ~CAMERA_FLAGS::FLAG_MOTION_TIMING_SET;
     }
 
     if (exiting) {
         if (delay > 0.0f) {
             this->m_state = CVehicleCamera_C::CAMERA_STATE::STATE_EXIT_DELAY;
-            this->m_transitionDuration = CMath::fint_(delay * 1000.0f);
+            this->m_transitionDuration = CMath::fint_(delay * TIME_MILLISECONDS_PER_SECOND_FLOAT);
         } else if (!passengerState && (!this->m_motionDuration || !(this->m_flags & CAMERA_FLAGS::FLAG_MOTION_TIMING_SET))) {
             this->m_state = CVehicleCamera_C::CAMERA_STATE::STATE_NONE;
             this->m_transitionDuration = 0;
@@ -1002,7 +1003,7 @@ void CVehicleCamera_C::BeginTransition(uint32_t time) {
         }
     } else if (delay > 0.0f) {
         this->m_state = CVehicleCamera_C::CAMERA_STATE::STATE_ENTER_DELAY;
-        this->m_transitionDuration = CMath::fint_(delay * 1000.0f);
+        this->m_transitionDuration = CMath::fint_(delay * TIME_MILLISECONDS_PER_SECOND_FLOAT);
     } else if (passengerState != CVehiclePassenger_C::TRANSITION_STATE::STATE_RIDING || (this->m_motionDuration && (this->m_flags & CAMERA_FLAGS::FLAG_MOTION_TIMING_SET))) {
         this->m_state = CVehicleCamera_C::CAMERA_STATE::STATE_ENTERING;
         this->m_transitionDuration = this->m_motionDuration;
@@ -1014,7 +1015,7 @@ void CVehicleCamera_C::BeginTransition(uint32_t time) {
     WOWGUID relativeTo;
     this->MaybeChangeTarget(passenger->GetVehicleUnit(), this->m_seatRec, exiting, relativeTo);
 
-    if (delay < 0.0000099999997f) {
+    if (delay < 0.00001f) {
         if (exiting ? (!passengerState && !(this->m_flags & CAMERA_FLAGS::FLAG_MOTION_TIMING_SET)) : (passengerState == CVehiclePassenger_C::TRANSITION_STATE::STATE_RIDING && !(this->m_flags & CAMERA_FLAGS::FLAG_MOTION_TIMING_SET))) {
             this->UpdateWorldCameraState(time, 0);
         } else {

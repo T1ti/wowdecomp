@@ -80,7 +80,7 @@ void CMapLowDetail::CullHorizonAreas(const C3Vector* pos) {
     int32_t row = CMath::fint_(x - 0.5f);
     y = y * OO_COORD_TO_CHUNK;
     int32_t col = CMath::fint_(y - 0.5f);
-    int32_t radius = static_cast<int32_t>(static_cast<int64_t>(World::s_horizonFarClipScale * World::farClip * 0.030000001f));
+    int32_t radius = static_cast<int32_t>(static_cast<int64_t>(World::s_horizonFarClipScale * World::farClip * OO_COORD_TO_CHUNK_RADIUS));
 
     int32_t minCol = ((col - radius) >> MAP_CHUNK_TO_AREA_SHIFT) - 2;
     int32_t minRow = ((row - radius) >> MAP_CHUNK_TO_AREA_SHIFT) - 2;

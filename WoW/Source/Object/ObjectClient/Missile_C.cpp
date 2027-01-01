@@ -660,7 +660,7 @@ void CMissile::UpdateImpactPos() {
         float c = C3Vector::Dot(toTarget, toTarget) * a;
         float discriminant = b * b - c * 4.0f;
 
-        if (discriminant >= 0.0f && a * a >= 0.0000099999997f) {
+        if (discriminant >= 0.0f && a * a >= 0.00001f) {
             float inv2a = 0.5f / a;
             float root = CMath::sqrt_(discriminant);
             float t1 = (-b - root) * inv2a;
@@ -1198,7 +1198,7 @@ void CMissile::InitializeTrajectory() {
         STORM_ASSERT(loadedSpellRec);
     }
 #endif
-    this->m_gravity = spellMissileRec ? spellMissileRec->m_gravity : 19.291105f;
+    this->m_gravity = spellMissileRec ? spellMissileRec->m_gravity : MOVEMENT_GRAVITY;
     float speed;
     int32_t result = SpellUtils_ComputeMissileTrajectory(pitch, &delta, this->m_gravity, &speed, &this->m_travelTime, &velocity);
 
@@ -1439,7 +1439,7 @@ void CMissile::ComputeModelMatrix(C44Matrix* matrix, const C3Vector* position, c
         matrix->b1 = forwardX;
         matrix->b2 = 0.0f;
 
-        if (matrix->b1 * matrix->b1 + matrix->b0 * matrix->b0 > 0.0000099999997f) {
+        if (matrix->b1 * matrix->b1 + matrix->b0 * matrix->b0 > 0.00001f) {
             float inv = 1.0f / CMath::sqrt_(matrix->b0 * matrix->b0 + matrix->b1 * matrix->b1);
             matrix->b0 = inv * matrix->b0;
             matrix->b1 = inv * matrix->b1;
@@ -1458,7 +1458,7 @@ void CMissile::ComputeModelMatrix(C44Matrix* matrix, const C3Vector* position, c
                 matrix->b1 = direction->x;
                 matrix->b2 = 0.0f;
 
-                if (matrix->b1 * matrix->b1 + matrix->b0 * matrix->b0 > 0.0000099999997f) {
+                if (matrix->b1 * matrix->b1 + matrix->b0 * matrix->b0 > 0.00001f) {
                     C2Vector side(matrix->b0, matrix->b1);
                     side.Normalize();
                     matrix->b0 = side.x;

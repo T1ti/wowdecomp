@@ -19,6 +19,7 @@
 #include "Engine/Source/Model2/M2Model.h"
 #include "Engine/Source/Model2/M2Scene.h"
 #include "Engine/Source/Model2/M2Shared.h"
+#include "Engine/Source/Os/TimeManager.h"
 #include "Engine/Source/Services/Camera.h"
 #include "Engine/Source/Services/CameraInt.h"
 #include "Engine/Source/Services/SysMessage.h"
@@ -569,7 +570,7 @@ void CSimpleModel::OnLayerUpdate(float elapsedSec) {
         this->m_scene = M2CreateScene();
     }
 
-    this->m_scene->AdvanceTime(FloatToInt64(elapsedSec * 1000.0f));
+    this->m_scene->AdvanceTime(FloatToInt64(elapsedSec * TIME_MILLISECONDS_PER_SECOND_FLOAT));
 }
 
 // VERIFY: d7661726 manual

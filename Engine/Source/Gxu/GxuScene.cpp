@@ -1,4 +1,5 @@
 #include "Engine/Source/Gxu/GxuScene.h"
+#include "Engine/Source/Os/TimeManager.h"
 
 // VERIFY: 900a5aaa manual
 // OFFSET: 0x009A8180
@@ -26,7 +27,7 @@ void GxuScene::Update(uint32_t time) {
     uint32_t count = this->m_sceneObjects.Count();
     uint32_t removed = 0;
     uint32_t index = 0;
-    float elapsed = static_cast<float>(time - this->m_lastUpdateTime) / 1000.0f;
+    float elapsed = static_cast<float>(time - this->m_lastUpdateTime) / TIME_MILLISECONDS_PER_SECOND_FLOAT;
 
     while (index < count) {
         if (removed) {

@@ -11,6 +11,9 @@
 #include "WoW/Source/Object/ObjectClient/Object_C.h"
 #include "WoW/Source/Object/Passenger.h"
 
+// Downward acceleration of a falling unit, yards per second squared (name inferred).
+static const float MOVEMENT_GRAVITY = 19.291105f;
+
 class C44Matrix;
 class CMoveSpline;
 struct CMovementStatus;

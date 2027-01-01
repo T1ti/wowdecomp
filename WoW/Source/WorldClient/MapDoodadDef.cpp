@@ -260,7 +260,7 @@ void CMapDoodadDef::SelectUnderwater(CM2Lighting* lighting) {
 // OFFSET: 0x007C2A70
 void CMap::LinkStaticEntitySingle2(CMapStaticEntity* entity) {
     // 12213: "entity->visCenter != C3Vector(9999999.9f)"
-    STORM_ASSERT(entity->visCenter != C3Vector(9999999.9f, 9999999.9f, 9999999.9f));
+    STORM_ASSERT(entity->visCenter != C3Vector(10000000.0f, 10000000.0f, 10000000.0f));
 
     C3Vector top(entity->visCenter.x, entity->visCenter.y, entity->visCenter.z + 0.1f);
     C3Vector bottom(entity->visCenter.x, entity->visCenter.y, entity->visCenter.z - 1000.0f);

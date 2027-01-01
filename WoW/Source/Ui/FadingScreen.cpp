@@ -119,7 +119,7 @@ static void FadingScreenPaint(void* param, const RECTF* rect, const RECTF* visib
         float elapsed;
 
         if (s_fadeStarted) {
-            elapsed = static_cast<float>(OsGetAsyncTimeMs() - s_fadeStartTime) * 0.001f;
+            elapsed = static_cast<float>(OsGetAsyncTimeMs() - s_fadeStartTime) * TIME_SECONDS_PER_MILLISECOND_FLOAT;
         } else {
             elapsed = 0.0f;
             s_fadeStartTime = OsGetAsyncTimeMs();

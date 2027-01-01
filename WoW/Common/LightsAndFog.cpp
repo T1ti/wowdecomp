@@ -132,6 +132,6 @@ float DayNight::InterpFloatBand(const LightFloatBandRec* rec, int32_t now, int32
         return (rec->m_data[hi] - rec->m_data[lo]) * t + rec->m_data[lo];
     }
 
-    float loValue = rec->m_data[lo] * 0.027777778f;
-    return loValue + (0.027777778f * rec->m_data[hi] - loValue) * t;
+    float loValue = rec->m_data[lo] * (1.0f / 36.0f);
+    return loValue + ((1.0f / 36.0f) * rec->m_data[hi] - loValue) * t;
 }

@@ -585,7 +585,7 @@ static void PollJoystick(uint32_t index, BOOL active) {
                 RECT rect;
                 OsGetDefaultWindowRect(&rect);
 
-                float distance = static_cast<int32_t>(now - mouseMode->m_lastTime) * 0.001f * (rect.right - rect.left) * mouseMode->m_speed;
+                float distance = static_cast<int32_t>(now - mouseMode->m_lastTime) * TIME_SECONDS_PER_MILLISECOND_FLOAT * (rect.right - rect.left) * mouseMode->m_speed;
 
                 float dx = x * (x2 * x) * distance;
                 mouseMode->m_accumulated.x = x < 0.0f ? mouseMode->m_accumulated.x - dx : dx + mouseMode->m_accumulated.x;

@@ -122,13 +122,13 @@ C4Quaternion C4Quaternion::Slerp(float t, const C4Quaternion& a, const C4Quatern
 // OFFSET: 0x00982570
 void C4Quaternion::NormalizeApprox() {
     float length = this->w * this->w + this->z * this->z + this->y * this->y + this->x * this->x;
-    float scale = 1.021435f - (length - 0.95906597f) * 0.532516f;
+    float scale = 1.021435f - (length - 0.959066f) * 0.532516f;
 
-    if (length <= 0.91521198f) {
-        scale = scale * (1.021435f - (scale * scale * length - 0.95906597f) * 0.532516f);
+    if (length <= 0.915212f) {
+        scale = scale * (1.021435f - (scale * scale * length - 0.959066f) * 0.532516f);
 
         if (length <= 0.6521197f) {
-            scale = (1.021435f - (length * (scale * scale) - 0.95906597f) * 0.532516f) * scale;
+            scale = (1.021435f - (length * (scale * scale) - 0.959066f) * 0.532516f) * scale;
         }
     }
 

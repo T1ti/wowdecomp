@@ -282,11 +282,11 @@ void CM2Scene::AnimateThread(void* param) {
 // VERIFY: 3ba88f51 manual
 // OFFSET: 0x0081CF20
 int32_t CM2Scene::ComputeRayDirAndLen(const C3Vector& start, const C3Vector& end, float t, float* length, C3Vector* dir) {
-    if (t >= 0.0000099999997f) {
+    if (t >= 0.00001f) {
         float len = C3Vector::Distance(end, start);
         *length = len;
 
-        if (len >= 0.0000099999997f) {
+        if (len >= 0.00001f) {
             *dir = (end - start) * (1.0f / len);
             return 1;
         }
@@ -472,7 +472,7 @@ M2HitRec* CM2Scene::IntersectHitTestTriangles(const uint16_t* indices, const uin
         const C3Vector& v2 = this->m_hitVerts[indices[2] - vertexStart];
         float det = (v2.y - v0.y) * (v1.x - v0.x) - (v2.x - v0.x) * (v1.y - v0.y);
 
-        if (CMath::fequalz_(det, 0.0f, 0.0000099999997f)) {
+        if (CMath::fequalz_(det, 0.0f, 0.00001f)) {
             continue;
         }
 
@@ -1727,7 +1727,7 @@ int32_t CM2Scene::Animate(const C3Vector& cameraPos) {
     this->m_view.Translate(move);
     this->m_viewInv = this->m_view.Inverse();
 #if defined(WOWDECOMP_ASSERTIONS)
-    CMath::checkfloats(reinterpret_cast<const float*>(&this->m_viewInv), 16, "CM2Scene::Animate: m_viewInv", -9.9999996e24f, 9.9999996e24f); // 12213
+    CMath::checkfloats(reinterpret_cast<const float*>(&this->m_viewInv), 16, "CM2Scene::Animate: m_viewInv", -1.0e25f, 1.0e25f); // 12213
 #endif
 
     if (this->m_cache->m_flags & CM2Cache::CACHE_FLAGS::CACHE_ANIMATION_THREADS) {

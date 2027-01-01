@@ -166,7 +166,7 @@ uint32_t IEvtTimerSet(EvtContext* context, uint32_t delay, EVENTHANDLERFUNC hand
 
     timer->targetTime.SetVal(OsGetAsyncTimeMs() + delay);
     timer->id = id;
-    timer->timeout = static_cast<float>(delay) * 0.001f;
+    timer->timeout = static_cast<float>(delay) * TIME_SECONDS_PER_MILLISECOND_FLOAT;
     timer->handler = handler;
     timer->param = param;
     timer->guidHandler = guidHandler;

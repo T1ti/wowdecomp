@@ -433,7 +433,7 @@ static int32_t ClipGenericPolygon(CClippedTriangle& polygon, const C4Plane* plan
                 t = t / denom;
             }
 
-            if (t > -0.027777778f) {
+            if (t > -(1.0f / 36.0f)) {
                 behind = 0;
             }
         }
@@ -461,7 +461,7 @@ static int32_t ClipMovementPyramid(World::FacetData* facets, const C3Vector& dir
     for (uint32_t i = 0; i < facets->facets.m_count; i++) {
         const CFacet& facet = facets->facets.m_data[i];
 
-        if (C3Vector::Dot(facet.plane.n, direction) > -0.0000099999997f) {
+        if (C3Vector::Dot(facet.plane.n, direction) > -0.00001f) {
             continue;
         }
 
@@ -1548,8 +1548,8 @@ int32_t CMovement_C::DistanceToMove(World::FacetData* facets, const C3Vector& di
 
     float scaled = distance;
 
-    if (scaled <= 0.027777778f) {
-        scaled = 0.027777778f;
+    if (scaled <= (1.0f / 36.0f)) {
+        scaled = (1.0f / 36.0f);
     }
 
     C3Vector move(scaled * direction.x, direction.y * scaled, scaled * direction.z);
@@ -2020,8 +2020,8 @@ CMovement_C::FALL_RESULT CMovement_C::TryFallingDown(float timeFallen, C3Vector*
 // OFFSET: 0x007612B0
 uint32_t CMovement_C::FallDown(uint32_t time, uint32_t elapsed, C3Vector move, BOOL notify) {
     float timeFallen = 0.0f;
-    float totalTime = elapsed * 0.001f;
-    float startTime = 0.001f * static_cast<float>(this->m_fallTimeMs);
+    float totalTime = elapsed * TIME_SECONDS_PER_MILLISECOND_FLOAT;
+    float startTime = TIME_SECONDS_PER_MILLISECOND_FLOAT * static_cast<float>(this->m_fallTimeMs);
     int32_t stuck = 0;
     uint64_t transport = 0;
     C2Vector push(0.0f, 0.0f);
@@ -2054,7 +2054,7 @@ uint32_t CMovement_C::FallDown(uint32_t time, uint32_t elapsed, C3Vector move, B
         FALL_RESULT result = this->TryFallingDown(fallTime, &move, &distance, &push, &transport, &onSlope, &landed);
 
         if (result == FALL_RESULT_BLOCKED) {
-            uint32_t skip = static_cast<uint32_t>((totalTime - timeFallen) * 1000.0f);
+            uint32_t skip = static_cast<uint32_t>((totalTime - timeFallen) * TIME_MILLISECONDS_PER_SECOND_FLOAT);
             this->m_anchorElapsedMs -= skip;
             this->m_fallTimeMs -= skip;
             this->SkipTime(skip);
@@ -2154,7 +2154,7 @@ uint32_t CMovement_C::FallDown(uint32_t time, uint32_t elapsed, C3Vector move, B
         this->m_moveDir = C3Vector(this->m_moveDir2D.x, this->m_moveDir2D.y, 0.0f);
     }
 
-    uint32_t used = static_cast<uint32_t>(endTime * 1000.0f);
+    uint32_t used = static_cast<uint32_t>(endTime * TIME_MILLISECONDS_PER_SECOND_FLOAT);
 
     if (!landed) {
         this->m_fallTimeMs += used;
@@ -2245,7 +2245,7 @@ uint32_t CMovement_C::Fall(uint32_t time, uint32_t timeIncrement, float distance
 // VERIFY: 1467b615 auto
 // OFFSET: 0x007619C0
 int32_t CMovement_C::WillPassObstacle(const C2Vector& direction, const C3Vector& position, float height) {
-    uint32_t time = static_cast<uint32_t>(CMath::sqrt_((height + height) * 0.051837362f) * 1000.0f);
+    uint32_t time = static_cast<uint32_t>(CMath::sqrt_((height + height) * (1.0f / MOVEMENT_GRAVITY)) * TIME_MILLISECONDS_PER_SECOND_FLOAT);
     MoveState state;
     this->SaveMoveState(state);
     this->StartFalling(0.0f);
@@ -2485,7 +2485,7 @@ uint32_t CMovement_C::TraceSurface(uint32_t time, uint32_t elapsed, float distan
 
                     const CFacet& facet = s_moveFacets.facets.m_data[facetIndex];
 
-                    if ((this->m_flags & MOVEMENTFLAG_SPLINE_ELEVATION) && facet.plane.n.y * dir2D.y + facet.plane.n.x * dir2D.x <= -0.0000099999997f) {
+                    if ((this->m_flags & MOVEMENTFLAG_SPLINE_ELEVATION) && facet.plane.n.y * dir2D.y + facet.plane.n.x * dir2D.x <= -0.00001f) {
                         break;
                     }
                 }
@@ -2659,7 +2659,7 @@ uint32_t CMovement_C::HoverMove(uint32_t time, uint32_t elapsed, float distance,
     }
 
     float total = static_cast<float>(elapsed);
-    float climb = total * 0.001f * 3.5f;
+    float climb = total * TIME_SECONDS_PER_MILLISECOND_FLOAT * 3.5f;
     float mx = direction.x * distance;
     float my = direction.y * distance;
     float mz = distance * direction.z;
@@ -2797,7 +2797,7 @@ uint32_t CMovement_C::CollideRequestMove(uint32_t time, uint32_t timeElapsed, C3
 
     float vertical = this->CanCollideWhileFlying() ? move.z : 0.0f;
     float length = CMath::sqrt_(move.y * move.y + move.x * move.x + vertical * vertical);
-    float speed = length / (timeElapsed * 0.001f);
+    float speed = length / (timeElapsed * TIME_SECONDS_PER_MILLISECOND_FLOAT);
     C3Vector direction;
 
     if (CMath::fnotequal8_(length, 0.0f)) {
@@ -2818,7 +2818,7 @@ uint32_t CMovement_C::CollideRequestMove(uint32_t time, uint32_t timeElapsed, C3
 
         uint32_t step = timeElapsed - timeUsed;
         uint32_t stepTime = time + timeUsed;
-        float stepDist = step * 0.001f * speed;
+        float stepDist = step * TIME_SECONDS_PER_MILLISECOND_FLOAT * speed;
 
         if (!this->GetMoveFacets(stepDist, step, direction)) {
             if (this->IsSplineMover()) {

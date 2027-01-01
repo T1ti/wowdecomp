@@ -444,7 +444,7 @@ class CGGameObject_C : public CGObject_C, public CGGameObject {
 
     // INLINED (name inferred): how far along the animation or the path is, from 0 to 1.
     float GetPathProgress() const {
-        return this->m_gameObject->m_pathProgress * 0.000015259022f;
+        return this->m_gameObject->m_pathProgress * (1.0f / 65535.0f);
     }
 
     // Inferred name.

@@ -5,7 +5,7 @@
 // VERIFY: de97a1c7 auto
 // OFFSET: 0x0086D400
 float OsGetAsyncTimeSec() {
-    return static_cast<float>(OsGetAsyncTimeMs()) * 0.001f;
+    return static_cast<float>(OsGetAsyncTimeMs()) * TIME_SECONDS_PER_MILLISECOND_FLOAT;
 }
 
 // VERIFY: b4efc621 auto

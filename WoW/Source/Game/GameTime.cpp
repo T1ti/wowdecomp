@@ -19,7 +19,7 @@ float CGameTime::GameTimeGetDayProgression() {
         elapsed = 0;
     }
 
-    float minutes = elapsed * 0.001f * this->m_minutesPerSecond + this->m_baseMinuteOfDay;
+    float minutes = elapsed * TIME_SECONDS_PER_MILLISECOND_FLOAT * this->m_minutesPerSecond + this->m_baseMinuteOfDay;
 
     while (minutes > 1440.0f) {
         minutes -= 1440.0f;

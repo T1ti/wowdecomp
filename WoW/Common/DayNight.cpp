@@ -609,7 +609,7 @@ void DayNight::ApplyFogSettings(const SMOFog::Fog* fog) {
 static void InitCloudNoise() {
     for (uint32_t i = 0; i < 256; i++) {
         int32_t value = rand();
-        s_cloudNoise[i] = 1.0f - (value * 0.000030518509f + value * 0.000030518509f);
+        s_cloudNoise[i] = 1.0f - (value * (1.0f / 32767.0f) + value * (1.0f / 32767.0f));
     }
 
     for (uint32_t i = 0; i < 256; i++) {
@@ -1280,8 +1280,8 @@ void DayNight::DNClouds::WorldToTexture(const C3Vector* world, C2Vector* uv) {
     C3Vector up(0.0f, 0.0f, 1.0f);
     float angle = static_cast<float>(acos((dir.x * up.x + dir.y * up.y + dir.z * up.z) / (dir.Mag() * up.Mag())));
 
-    if (angle > 0.78539819f) {
-        angle = 0.78539819f;
+    if (angle > (45.0f * DEG_TO_RAD)) {
+        angle = 45.0f * DEG_TO_RAD;
     }
 
     float radius = angle * 1.2732395f * 0.5f;
@@ -2315,7 +2315,7 @@ void DayNight::DNSky::GenSphere(float sphRadius) {
     this->m_clrVerts.SetCount(168);
     this->m_indices.SetCount(300);
 
-    float zOffset = -cosf(0.78539819f);
+    float zOffset = -cosf((45.0f * DEG_TO_RAD));
     uint16_t* indices = this->m_indices.m_data;
     C3Vector* verts = this->m_geoVerts.m_data;
     uint16_t prevRowStart = 0;

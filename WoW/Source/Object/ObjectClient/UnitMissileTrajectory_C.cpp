@@ -2,6 +2,7 @@
 #include "WoW/Source/Object/Types.h"
 #include <new>
 #include "Engine/Source/Base/ObjectAlloc.h"
+#include "Engine/Source/Os/TimeManager.h"
 #include "Engine/Source/Storm/H/storm.h"
 #include "WoW/Source/Object/ObjectClient/Unit_C.h"
 #include "Engine/Source/Base/Handle.h"
@@ -441,9 +442,9 @@ void CGUnit_C::UpdateMissileTrajectoryTargeting() {
                 fade = 0.3f;
             }
 
-            int32_t hold = CMath::fint_((linger - fade) * 1000.0f);
+            int32_t hold = CMath::fint_((linger - fade) * TIME_MILLISECONDS_PER_SECOND_FLOAT);
             pitchArg = hold;
-            uint32_t fadeMs = static_cast<uint32_t>(CMath::fint_(fade * 1000.0f));
+            uint32_t fadeMs = static_cast<uint32_t>(CMath::fint_(fade * TIME_MILLISECONDS_PER_SECOND_FLOAT));
             uint32_t elapsed = FrameTime::s_curTimeMs - (s_trajectoryFadeStart + hold);
 
             if (static_cast<int32_t>(elapsed) >= 0) {
@@ -613,7 +614,7 @@ void CGUnit_C::RenderMissileTrajectoryTargetingTexture() {
         uint32_t elapsed = FrameTime::s_curTimeMs - s_trajectoryStartTime;
         float alpha = s_trajectoryAlpha * 255.0f;
         float alphaStep = (255.0f * (s_trajectoryAlpha * vehicle->m_msslTrgtEndOpacity) - alpha) * (1.0f / s_trajectoryPointCount);
-        float texStart = 1.0f - fmodf(static_cast<float>(elapsed) * 0.001f * vehicle->m_msslTrgtArcSpeed, 1.0f);
+        float texStart = 1.0f - fmodf(static_cast<float>(elapsed) * TIME_SECONDS_PER_MILLISECOND_FLOAT * vehicle->m_msslTrgtArcSpeed, 1.0f);
         positions[0].x = s_trajectoryLaunchPosition.x + side.x;
         positions[0].y = s_trajectoryLaunchPosition.y + side.y;
         positions[0].z = s_trajectoryLaunchPosition.z;
@@ -763,9 +764,9 @@ void CGUnit_C::CorrectTrajectoryOfPendingMissiles(uint8_t castId, const C3Vector
             missile->m_impactPos = *impact;
             missile->m_pitch = pitch;
             missile->m_trajectorySpeed = speed;
-            missile->m_arrivalTime = now + static_cast<uint32_t>(time * 1000.0f);
+            missile->m_arrivalTime = now + static_cast<uint32_t>(time * TIME_MILLISECONDS_PER_SECOND_FLOAT);
 #if defined(WOWDECOMP_ASSERTIONS)
-            CMath::checkfloats(&missile->m_impactPos.x, 3, "CGUnit_C::CorrectTrajectoryOfPendingMissiles: curMissile->m_impactPos", -9.9999996e24f, 9.9999996e24f);
+            CMath::checkfloats(&missile->m_impactPos.x, 3, "CGUnit_C::CorrectTrajectoryOfPendingMissiles: curMissile->m_impactPos", -1.0e25f, 1.0e25f);
 #endif
         }
     }
@@ -779,7 +780,7 @@ static float ComputeTrajectoryImpact(const C3Vector* start, const C3Vector* delt
     float z = delta->z;
     float length = CMath::sqrt_(z * z + y * y + delta->x * delta->x);
 
-    if (length < 0.0000099999997f) {
+    if (length < 0.00001f) {
         return -1.0f;
     }
 
@@ -1319,7 +1320,7 @@ void CGUnit_C::SendFinalMissileTrajectoryUpdate() {
     float bytes;
     uint32_t latency;
     ClientServices::Connection()->GetNetStats(bytes, bytes, latency);
-    float arrival = time + static_cast<int32_t>(latency) * 0.001f * 0.5f + 0.2f;
+    float arrival = time + static_cast<int32_t>(latency) * TIME_SECONDS_PER_MILLISECOND_FLOAT * 0.5f + 0.2f;
     float limit = time * 1.3f;
 
     if (limit < arrival) {

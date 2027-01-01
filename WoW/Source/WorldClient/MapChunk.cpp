@@ -314,9 +314,9 @@ void CMapChunk::CreateVerticesWorld(CGxVertexPN* v, const C3Vector& offset) {
             v->p.x = rows[row];
             v->p.y = cols[col];
             v->p.z = this->topLeftCoords.z + height[col];
-            v->n.x = normals[3 * col + 0] * 0.0078740157f;
-            v->n.y = normals[3 * col + 1] * 0.0078740157f;
-            v->n.z = normals[3 * col + 2] * 0.0078740157f;
+            v->n.x = normals[3 * col + 0] * (1.0f / 127.0f);
+            v->n.y = normals[3 * col + 1] * (1.0f / 127.0f);
+            v->n.z = normals[3 * col + 2] * (1.0f / 127.0f);
             v++;
         }
 
@@ -328,9 +328,9 @@ void CMapChunk::CreateVerticesWorld(CGxVertexPN* v, const C3Vector& offset) {
                 v->p.x = rows[row] - HALF_SMOLTILE_SIZE;
                 v->p.y = cols[col] - HALF_SMOLTILE_SIZE;
                 v->p.z = this->topLeftCoords.z + height[col];
-                v->n.x = normals[3 * col + 0] * 0.0078740157f;
-                v->n.y = normals[3 * col + 1] * 0.0078740157f;
-                v->n.z = normals[3 * col + 2] * 0.0078740157f;
+                v->n.x = normals[3 * col + 0] * (1.0f / 127.0f);
+                v->n.y = normals[3 * col + 1] * (1.0f / 127.0f);
+                v->n.z = normals[3 * col + 2] * (1.0f / 127.0f);
                 v++;
             }
 
@@ -376,9 +376,9 @@ void CMapChunk::CreateVerticesWorld(CGxVertexPNC* v, const C3Vector& offset) {
             v->m_position.x = rows[row];
             v->m_position.y = cols[col];
             v->m_position.z = this->topLeftCoords.z + *height;
-            v->m_normal.x = normals[0] * 0.0078740157f;
-            v->m_normal.y = normals[1] * 0.0078740157f;
-            v->m_normal.z = normals[2] * 0.0078740157f;
+            v->m_normal.x = normals[0] * (1.0f / 127.0f);
+            v->m_normal.y = normals[1] * (1.0f / 127.0f);
+            v->m_normal.z = normals[2] * (1.0f / 127.0f);
 
             uint32_t color;
 
@@ -403,9 +403,9 @@ void CMapChunk::CreateVerticesWorld(CGxVertexPNC* v, const C3Vector& offset) {
                 v->m_position.x = rows[row] - HALF_SMOLTILE_SIZE;
                 v->m_position.y = cols[col] - HALF_SMOLTILE_SIZE;
                 v->m_position.z = this->topLeftCoords.z + *height;
-                v->m_normal.x = normals[0] * 0.0078740157f;
-                v->m_normal.y = normals[1] * 0.0078740157f;
-                v->m_normal.z = normals[2] * 0.0078740157f;
+                v->m_normal.x = normals[0] * (1.0f / 127.0f);
+                v->m_normal.y = normals[1] * (1.0f / 127.0f);
+                v->m_normal.z = normals[2] * (1.0f / 127.0f);
 
                 uint32_t color;
 
@@ -446,9 +446,9 @@ void CMapChunk::CreateVerticesLocal(CGxVertexPN* v) {
             v->p.x = outerX;
             v->p.y = (float)col * stepX;
             v->p.z = height[col];
-            v->n.x = normals[col * 3 + 0] * 0.0078740157f;
-            v->n.y = normals[col * 3 + 1] * 0.0078740157f;
-            v->n.z = normals[col * 3 + 2] * 0.0078740157f;
+            v->n.x = normals[col * 3 + 0] * (1.0f / 127.0f);
+            v->n.y = normals[col * 3 + 1] * (1.0f / 127.0f);
+            v->n.z = normals[col * 3 + 2] * (1.0f / 127.0f);
             v++;
         }
 
@@ -462,9 +462,9 @@ void CMapChunk::CreateVerticesLocal(CGxVertexPN* v) {
                 v->p.x = innerX;
                 v->p.y = (float)col * stepY + halfStepX;
                 v->p.z = height[col];
-                v->n.x = normals[col * 3 + 0] * 0.0078740157f;
-                v->n.y = normals[col * 3 + 1] * 0.0078740157f;
-                v->n.z = normals[col * 3 + 2] * 0.0078740157f;
+                v->n.x = normals[col * 3 + 0] * (1.0f / 127.0f);
+                v->n.y = normals[col * 3 + 1] * (1.0f / 127.0f);
+                v->n.z = normals[col * 3 + 2] * (1.0f / 127.0f);
                 v++;
             }
 
@@ -491,9 +491,9 @@ void CMapChunk::CreateVerticesLocal(CGxVertexPNC* v) {
             v->m_position.x = stepY * row;
             v->m_position.y = col * stepX;
             v->m_position.z = *height;
-            v->m_normal.x = normals[0] * 0.0078740157f;
-            v->m_normal.y = normals[1] * 0.0078740157f;
-            v->m_normal.z = normals[2] * 0.0078740157f;
+            v->m_normal.x = normals[0] * (1.0f / 127.0f);
+            v->m_normal.y = normals[1] * (1.0f / 127.0f);
+            v->m_normal.z = normals[2] * (1.0f / 127.0f);
 
             if (this->vertexShading) {
                 CImVector color = *reinterpret_cast<CImVector*>(shading);
@@ -525,9 +525,9 @@ void CMapChunk::CreateVerticesLocal(CGxVertexPNC* v) {
                 v->m_position.x = innerX;
                 v->m_position.y = col * stepY + halfStepX;
                 v->m_position.z = *height;
-                v->m_normal.x = normals[0] * 0.0078740157f;
-                v->m_normal.y = normals[1] * 0.0078740157f;
-                v->m_normal.z = normals[2] * 0.0078740157f;
+                v->m_normal.x = normals[0] * (1.0f / 127.0f);
+                v->m_normal.y = normals[1] * (1.0f / 127.0f);
+                v->m_normal.z = normals[2] * (1.0f / 127.0f);
 
                 if (this->vertexShading) {
                     CImVector color = *reinterpret_cast<CImVector*>(shading);

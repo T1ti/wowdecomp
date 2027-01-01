@@ -340,7 +340,7 @@ int32_t CMovement_C::Interpolate(uint32_t now, uint32_t elapsed, C3Vector* posit
 
         float dx = interpolated.x - this->m_position.x;
         float dy = interpolated.y - this->m_position.y;
-        float maxDistance = elapsed * 0.001f * 60.0f;
+        float maxDistance = elapsed * TIME_SECONDS_PER_MILLISECOND_FLOAT * 60.0f;
 
         if (dx * dx + dy * dy + FEQUAL8_EPSILON <= maxDistance * maxDistance) {
             *position = interpolated;
@@ -2085,7 +2085,7 @@ int32_t CMovement_C::InsertTurnToAngleStop(uint32_t time, float facing) {
         delta = CMath::normalizeAngleNegPiToPi_(facing - this->m_facing);
     }
 
-    uint32_t stopTime = fabs(delta) / this->m_turnRate * 1000.0f + time;
+    uint32_t stopTime = fabs(delta) / this->m_turnRate * TIME_MILLISECONDS_PER_SECOND_FLOAT + time;
 
     if (!this->m_moveQueue.RequeueEntry(MOVEEVENT_STOP_TURN_AT_ANGLE, stopTime)) {
         this->AddPlayerMoveEvent(stopTime, MOVEEVENT_STOP_TURN_AT_ANGLE, true, 0, 0.0f, 0.0f, 0);
@@ -2098,7 +2098,7 @@ int32_t CMovement_C::InsertTurnToAngleStop(uint32_t time, float facing) {
 // OFFSET: 0x006EF7A0
 int32_t CMovement_C::InsertPitchToAngleStop(uint32_t time, float pitch) {
     float delta = CMath::normalizeAngleNegPiToPi_(pitch - this->m_pitch);
-    uint32_t stopTime = fabs(delta) / this->m_pitchRate * 1000.0f + time;
+    uint32_t stopTime = fabs(delta) / this->m_pitchRate * TIME_MILLISECONDS_PER_SECOND_FLOAT + time;
 
     if (!this->m_moveQueue.RequeueEntry(MOVEEVENT_STOP_PITCH_AT_ANGLE, stopTime)) {
         this->AddPlayerMoveEvent(stopTime, MOVEEVENT_STOP_PITCH_AT_ANGLE, true, 0, 0.0f, 0.0f, 0);
@@ -2815,7 +2815,7 @@ int32_t CMovement_C::PlotUnitSplineMovement(uint32_t time, uint32_t elapsed, C3V
     float dy = position->y - this->m_position.y;
     float dz = position->z - this->m_position.z;
     float distSq = dx * dx + dy * dy;
-    float dt = elapsed * 0.001f;
+    float dt = elapsed * TIME_SECONDS_PER_MILLISECOND_FLOAT;
 
     if (distSq / (dt * dt) <= 3600.0f && dz * dz + distSq <= 9.0f) {
         return 1;

@@ -2500,7 +2500,7 @@ static void ProcessFadeList() {
 
     uint32_t now = OsGetAsyncTimeMs();
     int32_t elapsed = now - s_lastTime;
-    float seconds = elapsed * 0.001f;
+    float seconds = elapsed * TIME_SECONDS_PER_MILLISECOND_FLOAT;
 
     if (elapsed < 0) {
         s_lastTime = now;

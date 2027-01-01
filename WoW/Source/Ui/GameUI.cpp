@@ -5141,8 +5141,8 @@ static int32_t TargetUpdateProc(WOWGUID guid, void* param) {
     C3Vector targetPos = unit->GetPosition();
     C3Vector fromPos = searcher->GetPosition();
     float facingTo = CalculateFacingTo(&fromPos, &targetPos);
-    float delta = fmod(facingTo - searcher->GetFacing() + 12.566371f, TWO_PI);
-    static float s_coneAngle = 0.52359879f;
+    float delta = fmod(facingTo - searcher->GetFacing() + (720.0f * DEG_TO_RAD), TWO_PI);
+    static float s_coneAngle = 30.0f * DEG_TO_RAD;
     BOOL inFront = 0;
     float maxDistanceSq;
 

@@ -1,6 +1,7 @@
 #include "FrameTime.h"
 #include "WoW/Source/WorldClient/MapWeather.h"
 #include "WoW/Source/WorldClient/World.h"
+#include "Engine/Source/Os/TimeManager.h"
 
 // STATIC: 0x00CD7698
 int32_t FrameTime::s_tickTimeFixed;
@@ -21,8 +22,8 @@ uint32_t FrameTime::s_curTimeMs;
 // OFFSET: 0x0077ECB0
 void FrameTime::Update(float elapsedSec, uint32_t time) {
     FrameTime::s_curTimeMs = time;
-    FrameTime::s_tickTimeMs = static_cast<int32_t>(elapsedSec * 1000.0f);
-    FrameTime::s_curTimeSec = static_cast<float>(FrameTime::s_curTimeMs) * 0.001f;
+    FrameTime::s_tickTimeMs = static_cast<int32_t>(elapsedSec * TIME_MILLISECONDS_PER_SECOND_FLOAT);
+    FrameTime::s_curTimeSec = static_cast<float>(FrameTime::s_curTimeMs) * TIME_SECONDS_PER_MILLISECOND_FLOAT;
     FrameTime::s_tickTimeSec = elapsedSec;
     CWorld::s_elapsedTimeSec += elapsedSec;
 
