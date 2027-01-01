@@ -100,12 +100,6 @@ static const float BRUSH_DASH_DUTY = 0.6f; // part of each dash period that is d
 static const float s_brushOuterTint[4] = { 1.0f, 0.35f, 0.2f, 1.0f };
 static const float s_brushInnerTint[4] = { 1.0f, 0.85f, 0.2f, 1.0f };
 
-// A linear ramp from 0 at edge0 to 1 at edge1, clamped.
-static float Ramp(float value, float edge0, float edge1) {
-    float t = (value - edge0) / (edge1 - edge0);
-    return t < 0.0f ? 0.0f : (t > 1.0f ? 1.0f : t);
-}
-
 static void UpdateBrushTexture(EGxTexCommand command, uint32_t width, uint32_t height, uint32_t face, uint32_t level, void* userArg, uint32_t& texelStrideInBytes, const void*& texels) {
     static uint32_t s_texels[BRUSH_TEXTURE_SIZE * BRUSH_TEXTURE_SIZE];
 
@@ -123,13 +117,13 @@ static void UpdateBrushTexture(EGxTexCommand command, uint32_t width, uint32_t h
             float r = CMath::sqrt_(dx * dx + dy * dy);
 
             // The ring band, its edges smoothed over a texel.
-            float band = Ramp(r, BRUSH_RING_INNER - texel, BRUSH_RING_INNER) * (1.0f - Ramp(r, BRUSH_RING_OUTER, BRUSH_RING_OUTER + texel));
+            float band = CMath::bstep_(r, BRUSH_RING_INNER - texel, BRUSH_RING_INNER) * (1.0f - CMath::bstep_(r, BRUSH_RING_OUTER, BRUSH_RING_OUTER + texel));
 
             // The dashes: the angle around the center in dash periods, each dash's ends smoothed over a texel of arc.
             float period = (atan2f(dy, dx) / (2.0f * PI) + 0.5f) * BRUSH_DASHES;
             float phase = period - floorf(period);
             float end = texel * BRUSH_DASHES / (2.0f * PI * (r > 0.5f ? r : 0.5f)); // a texel of arc, in periods
-            float dash = Ramp(phase, 0.0f, end) * (1.0f - Ramp(phase, BRUSH_DASH_DUTY - end, BRUSH_DASH_DUTY));
+            float dash = CMath::bstep_(phase, 0.0f, end) * (1.0f - CMath::bstep_(phase, BRUSH_DASH_DUTY - end, BRUSH_DASH_DUTY));
 
             float alpha = band * dash;
 
@@ -137,7 +131,7 @@ static void UpdateBrushTexture(EGxTexCommand command, uint32_t width, uint32_t h
                 alpha = 0.0f;
             }
 
-            uint32_t a = static_cast<uint32_t>(alpha * 255.0f + 0.5f);
+            uint32_t a = CMath::ftol_round_0_255_(alpha * 255.0f);
             s_texels[y * BRUSH_TEXTURE_SIZE + x] = (a << 24) | 0x00FFFFFF;
         }
     }
@@ -327,10 +321,7 @@ static void DrawAreaLabel() {
     float color[4];
     AreaColor(areaId, color);
     CImVector textColor;
-    textColor.r = static_cast<uint8_t>(color[0] * 255.0f);
-    textColor.g = static_cast<uint8_t>(color[1] * 255.0f);
-    textColor.b = static_cast<uint8_t>(color[2] * 255.0f);
-    textColor.a = 0xFF;
+    textColor = C3Vector(color[0], color[1], color[2]);
     GxuDebugDrawText3D(text, C3Vector(s_brushPoint.x, s_brushPoint.y, s_brushPoint.z + 1.5f), textColor);
 }
 

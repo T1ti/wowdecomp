@@ -15,6 +15,7 @@
 #include "Engine/Source/Tempest/C3Vector.h"
 #include "Engine/Source/Tempest/C44Matrix.h"
 #include "Engine/Source/Tempest/C4Quaternion.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "WoW/Common/MapDefs.h"
 #include "WoW/Source/DB/DBClient/DBClient.h"
 #include "WoW/Source/DB/Rec/AreaTableRec.h"
@@ -266,16 +267,16 @@ static void DescribeSpawn(uint32_t index, WowEditSelectEntry& entry) {
 // Where the ray enters the sphere, as a fraction of the ray; < 0 when it misses.
 static float IntersectSphere(const C3Vector& start, const C3Vector& ray, const C3Vector& center, float radius) {
     const C3Vector offset = start - center;
-    const float a = ray.x * ray.x + ray.y * ray.y + ray.z * ray.z;
-    const float b = 2.0f * (ray.x * offset.x + ray.y * offset.y + ray.z * offset.z);
-    const float c = offset.x * offset.x + offset.y * offset.y + offset.z * offset.z - radius * radius;
+    const float a = ray.SquaredMag();
+    const float b = 2.0f * C3Vector::Dot(ray, offset);
+    const float c = offset.SquaredMag() - radius * radius;
     const float discriminant = b * b - 4.0f * a * c;
 
     if (a <= 0.0f || discriminant < 0.0f) {
         return -1.0f;
     }
 
-    const float t = (-b - sqrtf(discriminant)) / (2.0f * a);
+    const float t = (-b - CMath::sqrt_(discriminant)) / (2.0f * a);
     // From inside the sphere, at the camera.
     return t < 0.0f && c <= 0.0f ? 0.0f : t;
 }
@@ -287,7 +288,7 @@ static bool IsPickable(const SpawnPoint& point, uint32_t kinds, const C3Vector& 
 
     const C3Vector offset = point.position - camera;
     const float range = WOWEDIT_SPAWN_DRAW_RANGE;
-    return offset.x * offset.x + offset.y * offset.y + offset.z * offset.z <= range * range;
+    return offset.SquaredMag() <= range * range;
 }
 
 // The shown spawns near the camera: the drawn models by their triangles first, then the markers of the others.
@@ -422,7 +423,7 @@ void WowEditSetSpawnPoints(int32_t mapId, const WowEditSpawnPoint* points, uint3
         point.rotation.w = given.rotation[3];
         const float rotationLength = given.rotation[0] * given.rotation[0] + given.rotation[1] * given.rotation[1]
             + given.rotation[2] * given.rotation[2] + given.rotation[3] * given.rotation[3];
-        point.rotated = given.kind == WOWEDITSPAWN_GAMEOBJECT && fabsf(rotationLength - 1.0f) < SPAWN_UNIT_TOLERANCE;
+        point.rotated = given.kind == WOWEDITSPAWN_GAMEOBJECT && CMath::fequalz_(rotationLength, 1.0f, SPAWN_UNIT_TOLERANCE);
         point.scale = given.scale > 0.0f ? given.scale : 1.0f;
         point.displayId = given.displayId;
         point.guid = given.guid;
@@ -543,7 +544,7 @@ void WowEditUpdateSpawnModels(const C3Vector& camera, int32_t mapId) {
     for (uint32_t i = 0; i < s_points.Count(); i++) {
         SpawnPoint& point = s_points[i];
         const C3Vector offset = point.position - camera;
-        const float distance = offset.x * offset.x + offset.y * offset.y + offset.z * offset.z;
+        const float distance = offset.SquaredMag();
 
         // With the models off, the selected spawns still show theirs.
         if (!(s_showModels || point.selected) || !onMap || !(point.flags & WOWEDITSPAWN_SHOWN) || point.displayId <= 0 || distance > keep) {
@@ -645,7 +646,7 @@ void WowEditDrawSpawnPoints(const C3Vector& camera, int32_t mapId) {
                     SPAWN_COLOR_SELECTED, WOWEDIT_PLACE_AS_GIVEN);
             }
 
-            const float ring = std::max(FootRadius(point), sqrtf(distance) * SPAWN_RING_PER_DISTANCE);
+            const float ring = std::max(FootRadius(point), CMath::sqrt_(distance) * SPAWN_RING_PER_DISTANCE);
             WowEditDrawRingOnTop(point.position, point.facing, ring, WOWEDIT_COLOR_SELECTION_RING, WOWEDIT_COLOR_FACING);
 
             if (point.kind == WOWEDITSPAWN_CREATURE) {

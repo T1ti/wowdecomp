@@ -3,6 +3,7 @@
 #ifdef WOWDECOMP_TOOL_FEATURES
 
 #include <cmath>
+#include "Engine/Source/Tempest/cmath.h"
 #include "WoW/Source/Console/IConsole.h"
 #include "Engine/Source/Gxu/GxuDebugDraw.h"
 #include "Engine/Source/Model2/M2Data.h"
@@ -600,8 +601,8 @@ static void DrawEntry(const WowEditSelectEntry& entry) {
 
     if (entry.kind == WOWEDITSELECT_CREATURE) {
         // Uniformly scaled: the first row's length is the scale.
-        const float scale = sqrtf(m.a0 * m.a0 + m.a1 * m.a1 + m.a2 * m.a2);
-        const float radius = 0.5f * sqrtf(extents[0] * extents[0] + extents[1] * extents[1] + extents[2] * extents[2]) * scale;
+        const float scale = C3Vector(m.a0, m.a1, m.a2).Mag();
+        const float radius = 0.5f * (entry.boxMax - entry.boxMin).Mag() * scale;
         const C3Vector localCenter((entry.boxMin.x + entry.boxMax.x) * 0.5f, (entry.boxMin.y + entry.boxMax.y) * 0.5f, (entry.boxMin.z + entry.boxMax.z) * 0.5f);
         C44Matrix transform;
         transform.Identity();
@@ -619,7 +620,7 @@ static void DrawEntry(const WowEditSelectEntry& entry) {
 
     for (uint32_t axis = 0; axis < 3; axis++) {
         const C3Vector& row = rows[axis];
-        const float scale = sqrtf(row.x * row.x + row.y * row.y + row.z * row.z);
+        const float scale = row.Mag();
 
         if (scale <= 0.0f) {
             continue;

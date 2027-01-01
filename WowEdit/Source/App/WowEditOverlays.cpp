@@ -65,8 +65,7 @@ static float DistanceSquared2D(const C3Vector& a, const C3Vector& b) {
 }
 
 static float DistanceSquared(const C3Vector& a, const C3Vector& b) {
-    const float dz = a.z - b.z;
-    return DistanceSquared2D(a, b) + dz * dz;
+    return (a - b).SquaredMag();
 }
 
 static C44Matrix SphereTransform(const C3Vector& position, float radius) {

@@ -112,7 +112,7 @@ static struct {
 
 static void RefillVertices(CMapObjGroup* group) {
     if (group->vertsBlock && group->vertsBlock->buf) {
-        group->vertsBlock->buf->m_hasData = 0;
+        GxBufDataInvalidate(group->vertsBlock->buf);
     }
 }
 
@@ -258,7 +258,7 @@ static void SetIgnoreHoles(bool on) {
 
     for (CMapChunk* chunk = CMap::ToolChunkList().Head(); chunk; chunk = CMap::ToolChunkList().Next(chunk)) {
         if (chunk->m_renderChunk && chunk->m_renderChunk->m_buf) {
-            chunk->m_renderChunk->m_buf->m_indexBuf->m_hasData = 0;
+            GxBufDataInvalidate(chunk->m_renderChunk->m_buf->m_indexBuf);
         }
     }
 }

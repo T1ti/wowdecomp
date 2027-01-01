@@ -6,6 +6,7 @@
 #include <cmath>
 #include <cstring>
 #include "Engine/Source/BlizzardCore/SFile2-Core.h"
+#include "Engine/Source/Gx/Gx.h"
 #include "Engine/Source/Tempest/C3Vector.h"
 #include "Engine/Source/Tempest/cmath.h"
 #include "WoW/Source/WorldClient/DetailDoodad.h"
@@ -254,7 +255,7 @@ static void StoreNormal(const VertexRef& ref, const C3Vector& normal) {
     const float components[3] = { normal.x, normal.y, normal.z };
 
     for (int32_t i = 0; i < 3; i++) {
-        const float scaled = fmaxf(-127.0f, fminf(127.0f, components[i] * 127.0f));
+        const float scaled = CMath::clamp_(components[i] * 127.0f, -127.0f, 127.0f);
         ref.chunk->normals[ref.index * 3 + i] = static_cast<int8_t>(lroundf(scaled));
     }
 }
@@ -286,7 +287,7 @@ static void RefreshChunk(CMapChunk* chunk) {
         renderChunk->AddBatch(renderChunk->m_chunks[0], renderChunk->m_chunks[1], &renderChunk->m_vec1, renderChunk->m_batchFlags);
 
         if (renderChunk->m_buf) {
-            renderChunk->m_buf->m_vertexBuf->m_hasData = 0;
+            GxBufDataInvalidate(renderChunk->m_buf->m_vertexBuf);
         }
     }
 
@@ -644,7 +645,7 @@ void CWowEditTerrainEdits::ApplyStroke(const C3Vector* point, float elapsedSec) 
                 const C3Vector position = inner ? InnerPosition(x, y, 0.0f) : OuterPosition(x, y, 0.0f);
                 const float dx = position.x - point->x;
                 const float dy = position.y - point->y;
-                const float weight = BrushWeight(brush, mode, sqrtf(dx * dx + dy * dy));
+                const float weight = BrushWeight(brush, mode, CMath::sqrt_(dx * dx + dy * dy));
 
                 if (weight <= 0.0f || !(inner ? CanMoveInner(x, y) : CanMoveOuter(x, y))) {
                     continue;

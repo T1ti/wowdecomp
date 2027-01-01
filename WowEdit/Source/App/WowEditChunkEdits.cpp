@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 #include "Engine/Source/BlizzardCore/SFile2-Core.h"
+#include "Engine/Source/Gx/Gx.h"
 #include "Engine/Source/Tempest/C3Vector.h"
 #include "WoW/Source/WorldClient/CMap.h"
 #include "WoW/Source/WorldClient/CMapArea.h"
@@ -56,7 +57,7 @@ static void RefreshChunk(CMapChunk* chunk) {
     // fills streaming ones each draw.
     if (CMapRenderChunk* renderChunk = chunk->m_renderChunk) {
         if (renderChunk->m_buf) {
-            renderChunk->m_buf->m_indexBuf->m_hasData = 0;
+            GxBufDataInvalidate(renderChunk->m_buf->m_indexBuf);
         }
     }
 

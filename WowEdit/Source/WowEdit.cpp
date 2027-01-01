@@ -3,6 +3,7 @@
 #ifdef WOWDECOMP_TOOL_FEATURES
 
 #include <cmath>
+#include "Engine/Source/Tempest/cmath.h"
 #include "WoW/Source/Console/IConsole.h"
 #include "Engine/Source/Gxu/GxuDebugDraw.h"
 #include "WowEdit/Source/WowEditDraw.h"
@@ -31,7 +32,7 @@ void WowEditDrawSampleMarkers(const C3Vector& origin, float facing) {
     C3Vector right(sinf(facing), -cosf(facing), 0.0f);
 
     // Spawn points, facing forward, left and back-right of the camera heading.
-    const float spawnTurns[3] = { 0.0f, 1.5707964f, 3.6651914f };
+    const float spawnTurns[3] = { 0.0f, HALF_PI, 3.6651914f };
 
     for (uint32_t i = 0; i < 3; i++) {
         C3Vector position = Along(origin, forward, right, 12.0f, 4.0f + static_cast<float>(i) * 4.0f, 0.0f);
@@ -62,7 +63,7 @@ void WowEditDrawSampleMarkers(const C3Vector& origin, float facing) {
 
     for (uint32_t i = 0; i < pathCount; i++) {
         float t = static_cast<float>(i) / static_cast<float>(pathCount - 1);
-        path[i] = Along(origin, forward, right, 16.0f + sinf(t * 3.1415927f) * 4.0f, 3.0f + t * 9.0f, 5.0f + t * 3.0f);
+        path[i] = Along(origin, forward, right, 16.0f + sinf(t * PI) * 4.0f, 3.0f + t * 9.0f, 5.0f + t * 3.0f);
     }
 
     for (uint32_t i = 0; i < pathCount; i++) {

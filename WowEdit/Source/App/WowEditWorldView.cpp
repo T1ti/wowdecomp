@@ -7,6 +7,7 @@
 #include <cstring>
 #include "Engine/Source/Base/Coordinate.h"
 #include "Engine/Source/BlizzardCore/SFile2-Core.h"
+#include "Engine/Source/Tempest/cmath.h"
 #include "WoW/Source/Console/ConsoleVar.h"
 #include "WoW/Source/Console/IConsole.h"
 #include "Engine/Source/Event/Event.h"
@@ -301,7 +302,7 @@ static bool GetTerrainTiles(const C3Vector& position, TerrainTiles& tiles) {
 
     const float dx = fmaxf(position.x - tiles.bounds.minX, tiles.bounds.maxX - position.x);
     const float dy = fmaxf(position.y - tiles.bounds.minY, tiles.bounds.maxY - position.y);
-    tiles.farthest = sqrtf(dx * dx + dy * dy);
+    tiles.farthest = CMath::sqrt_(dx * dx + dy * dy);
     tiles.nearest = fmaxf(fminf(fminf(position.x - tiles.bounds.minX, tiles.bounds.maxX - position.x), fminf(position.y - tiles.bounds.minY, tiles.bounds.maxY - position.y)), 0.0f);
 
     // Bounds X from the tiles' Y indices, Y from their X indices (see above).
@@ -432,7 +433,7 @@ static void UpdateWorld(const CRect& window, float elapsedSec) {
         // Whole tiles: the far clip reaches past the farthest corner of the tiles, from the camera's height over the
         // ground, so that no tile is cut.
         const float height = fabsf(position.z - ground) + 200.0f;
-        camera->m_clipRange.h = fmaxf(camera->m_clipRange.h, sqrtf(tiles.farthest * tiles.farthest + height * height));
+        camera->m_clipRange.h = fmaxf(camera->m_clipRange.h, CMath::sqrt_(tiles.farthest * tiles.farthest + height * height));
     }
 
     if (forward.z < 0.0f && !s_view.m_gameView) {
@@ -881,8 +882,8 @@ uint32_t WowEditWorldGetCameraTile() {
     const float tileSize = HALF_WORLD_SIZE / (MAP_AREAS_PER_AXIS / 2);
     const C3Vector& position = Camera()->m_position;
     const float last = MAP_AREAS_PER_AXIS - 1;
-    const uint32_t x = static_cast<uint32_t>(fminf(fmaxf((HALF_WORLD_SIZE - position.y) / tileSize, 0.0f), last));
-    const uint32_t y = static_cast<uint32_t>(fminf(fmaxf((HALF_WORLD_SIZE - position.x) / tileSize, 0.0f), last));
+    const uint32_t x = static_cast<uint32_t>(CMath::clamp_((HALF_WORLD_SIZE - position.y) / tileSize, 0.0f, last));
+    const uint32_t y = static_cast<uint32_t>(CMath::clamp_((HALF_WORLD_SIZE - position.x) / tileSize, 0.0f, last));
     return y * MAP_AREAS_PER_AXIS + x;
 }
 
