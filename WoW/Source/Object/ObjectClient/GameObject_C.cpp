@@ -920,6 +920,13 @@ void CGGameObject_C_TypeAnimated::ActivateOneShotAnim(uint32_t anim) {
 // VERIFY: 893eef11 auto
 // OFFSET: 0x0070B260
 const char* CGGameObject_C_TypeAnimated::DebugStatus() {
+#ifdef WOWDECOMP_DEBUG_FEATURES
+    // Port: reached again through GetDebugStatus, also before the object has an animation state (-1).
+    if (this->m_animState < 0) {
+        return "";
+    }
+#endif
+
     STORM_ASSERT(m_animState < ARRSIZE(s_statusString));
 
     return s_statusString[this->m_animState];
@@ -1029,6 +1036,14 @@ void CGGameObject_C_TypeAnimated::ResetAnimState() {
             state = (owner->m_gameObject->m_pathProgress == CGGameObject_C::PATH_PROGRESS_COMPLETE) + ANIMSTATE_DESTROYING;
             break;
         }
+
+#if defined(WOWDECOMP_ASSERTIONS)
+        default: {
+            SErrPrepareAppFatal(__FILE__, __LINE__);
+            SErrDisplayAppFatal("FIXME: Unhandled display state");
+            break;
+        }
+#endif
     }
 
     this->m_animState = -1;
@@ -3362,6 +3377,16 @@ void CGGameObject_C_TypeAnimated::HandleAnimFinished() {
         case ANIMSTATE_DESTROYING:
             this->UpdateAnimState(ANIMSTATE_DESTROYED);
             break;
+
+#if defined(WOWDECOMP_ASSERTIONS)
+        case ANIMSTATE_DESPAWN:
+            break;
+
+        default:
+            SErrPrepareAppFatal(__FILE__, __LINE__);
+            SErrDisplayAppFatal("Unhandled anim state: (%d)", this->m_animState);
+            break;
+#endif
     }
 
     if (pending != -1 && pending != ANIMSTATE_OPEN && pending != ANIMSTATE_CLOSED && pending != ANIMSTATE_DESTROYED) {

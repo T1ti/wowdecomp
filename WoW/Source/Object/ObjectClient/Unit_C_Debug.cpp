@@ -19,75 +19,273 @@
 #include "Engine/Source/Os/TimeManager.h"
 #include "WoW/Source/DB/DBClient/DBClient.h"
 #include "Engine/Source/Tempest/cmath.h"
+#include "Engine/Source/Base/CDataStore.h"
+#include "Engine/Source/FrameScript/FrameScript.h"
+#include "Engine/Source/Storm/H/storm.h"
+#include "WoW/Source/DB/Rec/SpellRec.h"
+#include "WoW/Source/Object/ObjectClient/UnitCombatLog_C.h"
+#include "WoW/Source/WowSvcs/WowSvcsClient/ClientServices.h"
 
 #ifdef WOWDECOMP_DEBUG_FEATURES
 
 static CVar* s_cvDebugTargetPath;
 
+// Debug feature: server combat force flags. The client only sends the cheat messages and prints the server's answer;
+// CMSG_FORCEACTION (24), CMSG_FORCEACTIONONOTHER (25), CMSG_FORCEACTIONSHOW (26) and SMSG_FORCEACTIONSHOW (27) keep
+// their 0.5.3 numbers in 3.3.5. The payloads are 0.5.3's; what a 3.3.5 server reads is not known.
+static const uint32_t NUM_FORCE_ACTIONS = 18;
+
+// 0.5.3 s_actionsArray.
+static const char* const s_actionsArray[NUM_FORCE_ACTIONS] = {
+    "ALWAYSBLOCK", "ALWAYSPARRY", "ALWAYSDODGE", "ALWAYSCRIT", "ALWAYSSPELLCRIT", "ALWAYSPROC",
+    "ALWAYSCOMBATSTUN", "ALWAYSHIT", "ALWAYSSPELLHIT", "ALWAYSMISS", "ALWAYSSPELLMISS", "ALWAYSATTEMPTDUALWIELD",
+    "ALWAYSSPELLINTERRUPT", "NEVERSPELLINTERRUPT", "ALWAYSIMMUNE", "DEBUGCOMBAT_NEVERDODGEMELEE",
+    "DEBUGCOMBAT_NEVERPARRYMELEE", "DEBUGCOMBAT_NEVERBLOCKMELEE",
+};
+
+// 0.5.3 reference: PrintForceActionUsage (0x005E1810).
+static void PrintForceActionUsage(const char* command) {
+    ConsolePrintf("usage: %s [x] [0|1] where [x] is one of:", command);
+
+    for (uint32_t i = 0; i < NUM_FORCE_ACTIONS; i++) {
+        ConsolePrintf("  %d   %s", i, s_actionsArray[i]);
+    }
+}
+
+// 0.5.3 reference: SendForceActionMessage (0x005E1870).
+static void SendForceActionMessage(uint32_t set, bool onSelf, uint32_t action) {
+    CDataStore msg;
+    msg.Put(static_cast<uint32_t>(onSelf ? CMSG_FORCEACTION : CMSG_FORCEACTIONONOTHER));
+    msg.Put(action);
+    msg.Put(set);
+    msg.Finalize();
+    ClientServices::SendPacket(&msg);
+}
+
+static int32_t ForceActionCommand(const char* command, const char* arguments, uint32_t set, bool onSelf) {
+    if (!arguments || !*arguments) {
+        PrintForceActionUsage(command);
+        return 1;
+    }
+
+    uint32_t action = SStrToUnsigned(arguments);
+
+    if (action < NUM_FORCE_ACTIONS) {
+        SendForceActionMessage(set, onSelf, action);
+    } else {
+        ConsoleWrite("invalid argument", DEFAULT_COLOR);
+    }
+
+    return 1;
+}
+
 // Debug feature: console command "CombatDebugForceActionOn".
 // 0.5.3 reference: CCommand_ForceActionSet (0x005E17C0).
-// TODO: not implemented; the 0.5.3 code is not compatible with the 3.3.5 codebase.
 static int32_t CCommand_ForceActionSet(const char* command, const char* arguments) {
-    return 1;
+    return ForceActionCommand(command, arguments, 1, true);
 }
 
 // Debug feature: console command "CombatDebugForceActionOff".
 // 0.5.3 reference: CCommand_ForceActionUnset (0x005E1920).
-// TODO: not implemented; the 0.5.3 code is not compatible with the 3.3.5 codebase.
 static int32_t CCommand_ForceActionUnset(const char* command, const char* arguments) {
-    return 1;
+    return ForceActionCommand(command, arguments, 0, true);
 }
 
 // Debug feature: console command "CombatDebugForceActionOtherOn".
 // 0.5.3 reference: CCommand_ForceActionOnOtherSet (0x005E1970).
-// TODO: not implemented; the 0.5.3 code is not compatible with the 3.3.5 codebase.
 static int32_t CCommand_ForceActionOnOtherSet(const char* command, const char* arguments) {
-    return 1;
+    return ForceActionCommand(command, arguments, 1, false);
 }
 
 // Debug feature: console command "CombatDebugForceActionOtherOff".
 // 0.5.3 reference: CCommand_ForceActionOnOtherUnset (0x005E19C0).
-// TODO: not implemented; the 0.5.3 code is not compatible with the 3.3.5 codebase.
 static int32_t CCommand_ForceActionOnOtherUnset(const char* command, const char* arguments) {
-    return 1;
+    return ForceActionCommand(command, arguments, 0, false);
 }
 
 // Debug feature: console command "CombatDebugShowFlags".
 // 0.5.3 reference: CCommand_ForceActionShowFlags (0x005E1A00).
-// TODO: not implemented; the 0.5.3 code is not compatible with the 3.3.5 codebase.
 static int32_t CCommand_ForceActionShowFlags(const char* command, const char* arguments) {
+    CDataStore msg;
+    msg.Put(static_cast<uint32_t>(CMSG_FORCEACTIONSHOW));
+    msg.Finalize();
+    ClientServices::SendPacket(&msg);
+    return 1;
+}
+
+// Debug feature: combat force-action flags display. flags holds the player's own flags, then the victim's.
+// 0.5.3 reference: ShowForceActionFlags (0x005DE6F0).
+static void ShowForceActionFlags(const uint32_t (&flags)[2]) {
+    static const char* const s_flagName[2] = { "Self force flags:", "Victim force flags:" };
+
+    for (uint32_t i = 0; i < 2; i++) {
+        ConsoleWrite(s_flagName[i], DEFAULT_COLOR);
+
+        for (uint32_t j = 0; j < NUM_FORCE_ACTIONS; j++) {
+            ConsolePrintf("[%d] %s: %s", j, s_actionsArray[j], (flags[i] & (1 << j)) ? "on" : "off");
+        }
+    }
+}
+
+// 0.5.3 reference: OnPlayerEvent (0x005DDC20), its SMSG_FORCEACTIONSHOW case. 3.3.5 registers no handler.
+static int32_t ForceActionShowHandler(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg) {
+    uint32_t flags[2] = { 0, 0 };
+    msg->Get(flags[0]);
+    msg->Get(flags[1]);
+    ShowForceActionFlags(flags);
     return 1;
 }
 
 // Debug feature: console command "DumpDeathHoldLogs".
-// 0.5.3 reference: CCommand_DumpDeathHoldLogs (0x005E1530).
-// TODO: not implemented; the 0.5.3 code is not compatible with the 3.3.5 codebase.
+// 0.5.3 reference: CCommand_DumpDeathHoldLogs (0x005E1530), writing CGUnit_C::DumpGeneralDeathHoldLog (0x00607C20)
+// for every visible unit to DeathHoldGeneralLog.txt.
+// TODO: not implemented; 3.3.5 units have no death holds (no hold count, hold log buffer or queued impact effects).
 static int32_t CCommand_DumpDeathHoldLogs(const char* command, const char* arguments) {
     return 1;
 }
 
+// Debug feature: the combat debug log. 0.9.1 UnitCombatLogDebug_C.cpp wrote lines built from the extra values the
+// server adds to combat messages (their debug byte) to the console and to PlayerCombatLog.txt. 3.3.5 messages still
+// carry those values and skip over them. Not restored: the attack round lines and the damage and healing totals.
+static bool s_combatDebugLog;
+static HSLOG s_combatDebugLogHandle;
+
+static void CombatDebugLogWrite(const char* line) {
+    ConsoleWrite(line, DEFAULT_COLOR);
+
+    if (line[0] && s_combatDebugLogHandle) {
+        SLogWrite(s_combatDebugLogHandle, "%s", line);
+    }
+}
+
+static const char* CombatDebugUnitName(const WOWGUID& guid) {
+    CGObject_C* object = ClntObjMgrObjectPtr(guid, TYPE_UNIT, __FILE__, __LINE__);
+    return object ? object->GetObjectName() : nullptr;
+}
+
+// 0.9.1 reference: LogProcResistDebug (0x00476418).
+void UnitCombatDebugLogProcResist(const SpellRec* spell, const WOWGUID& caster, const WOWGUID& target, float rolled, float needed) {
+    if (!s_combatDebugLog) {
+        return;
+    }
+
+    const char* casterName = CombatDebugUnitName(caster);
+    const char* targetName = CombatDebugUnitName(target);
+
+    if (!casterName || !targetName) {
+        return;
+    }
+
+    char line[512];
+    SStrPrintf(line, sizeof(line), "PROC Resisted: %s resisted %s's %s (rolled/needed = %g/%g)\n", targetName, casterName, spell->m_name_lang, rolled, needed);
+    CombatDebugLogWrite(line);
+}
+
+// 0.9.1 reference: UnitCombatLogEffectMissDebug (0x0048C71C), which printed to the console only.
+void UnitCombatDebugLogSpellMiss(const SpellRec* spell, const WOWGUID& caster, const WOWGUID& target, uint32_t missType, float roll, float needed) {
+    if (!s_combatDebugLog || missType >= MISS_NUMMISSTYPES) {
+        return;
+    }
+
+    const char* casterName = CombatDebugUnitName(caster);
+    const char* targetName = CombatDebugUnitName(target);
+
+    if (!casterName || !targetName) {
+        return;
+    }
+
+    ConsolePrintf("spell \"%s\" cast by %s on %s missed (%s, roll/needed = %g/%g)", spell->m_name_lang, casterName, targetName, g_spellMissStrings[missType], roll, needed);
+}
+
+// 0.9.1 reference: UnitCombatLogSpellDamageDebug (0x0048DB18). debugData is the read position of the message's debug
+// values: a pair for a crit roll (SPELL_HIT_TYPE_CRIT_DEBUG), then a pair for a hit roll (SPELL_HIT_TYPE_HIT_DEBUG).
+// The position is restored. 3.3.5 sends a school mask; the line names its first school.
+void UnitCombatDebugLogSpellDamage(CDataStore* msg, uint32_t debugData, const WOWGUID& caster, const WOWGUID& target, const SpellRec* spell, uint32_t damage, uint32_t schoolMask, uint32_t hitInfo) {
+    if (!s_combatDebugLog || !schoolMask) {
+        return;
+    }
+
+    const char* casterName = CombatDebugUnitName(caster);
+    const char* targetName = CombatDebugUnitName(target);
+
+    if (!casterName || !targetName) {
+        return;
+    }
+
+    float crit[2] = { 0.0f, 0.0f };
+    float hit[2] = { 0.0f, 0.0f };
+    uint32_t end = msg->Tell();
+    msg->Seek(debugData);
+
+    if (hitInfo & SPELL_HIT_TYPE_CRIT_DEBUG) {
+        msg->Get(crit[0]);
+        msg->Get(crit[1]);
+    }
+
+    if (hitInfo & SPELL_HIT_TYPE_HIT_DEBUG) {
+        msg->Get(hit[0]);
+        msg->Get(hit[1]);
+    }
+
+    msg->Seek(end);
+
+    uint32_t school = 0;
+
+    while (school < NUM_SPELL_SCHOOLS && !(schoolMask & (1 << school))) {
+        school++;
+    }
+
+    if (school == NUM_SPELL_SCHOOLS) {
+        return;
+    }
+
+    char token[32];
+    SStrPrintf(token, sizeof(token), "SPELL_SCHOOL%d_CAP", school);
+
+    char critText[256] = "";
+
+    if (hitInfo & SPELL_HIT_TYPE_CRIT_DEBUG) {
+        SStrPrintf(critText, sizeof(critText), " (crit: %s, rolled/needed = %g/%g)", (hitInfo & SPELL_HIT_TYPE_CRIT) ? "succeeded" : "failed", crit[0], crit[1]);
+    }
+
+    char hitText[96] = "";
+
+    if (hitInfo & SPELL_HIT_TYPE_HIT_DEBUG) {
+        SStrPrintf(hitText, sizeof(hitText), " (hitroll/needed: %g/%g)", hit[0], hit[1]);
+    }
+
+    char line[384];
+    SStrPrintf(line, sizeof(line), "SpellID %d] %s cast %s on %s for %d %s damage%s%s", spell->m_ID, casterName, spell->m_name_lang, targetName, damage, FrameScript_GetText(token, -1, GENDER_NOT_APPLICABLE), critText, hitText);
+    CombatDebugLogWrite(line);
+}
+
 // Debug feature: console command "playercombatlogdebug".
 // 0.5.3 reference: DebugCombatLogHandler (0x0061D670).
-// TODO: not implemented; the 0.5.3 code is not compatible with the 3.3.5 codebase.
 static int32_t DebugCombatLogHandler(const char* command, const char* arguments) {
+    UnitCombatDebugLogEnable(arguments && SStrToInt(arguments) != 0);
     return 1;
 }
 
-// Debug feature: combat force-action flags display.
-// 0.5.3 reference: ShowForceActionFlags (0x005DE6F0).
-// TODO: not implemented; the 0.5.3 code is not compatible with the 3.3.5 codebase.
-static void ShowForceActionFlags() {
-}
-
 // Debug feature: combat debug log.
-// 0.5.3 reference: UnitCombatDebugLogEnable (0x0061D730).
-// TODO: not implemented; the 0.5.3 code is not compatible with the 3.3.5 codebase.
+// 0.5.3 reference: UnitCombatDebugLogEnable (0x0061D730), which asked the server with opcode 23; the answer came back
+// as the player's combat logging flag, calling UnitDebugCombatLogOnEnable. 3.3.5 uses opcode 23 for another message
+// (CMSG_BOT_DETECTED2), so this port switches the local log directly.
 void UnitCombatDebugLogEnable(BOOL enable) {
+    UnitDebugCombatLogOnEnable(enable);
 }
 
 // 0.5.3 reference: UnitDebugCombatLogOnEnable (0x0061CD50).
-// TODO: not implemented; the 0.5.3 code is not compatible with the 3.3.5 codebase.
 void UnitDebugCombatLogOnEnable(BOOL enable) {
+    if (s_combatDebugLogHandle) {
+        SLogClose(s_combatDebugLogHandle);
+        s_combatDebugLogHandle = nullptr;
+    }
+
+    s_combatDebugLog = enable != 0;
+
+    if (s_combatDebugLog) {
+        SLogCreate("PlayerCombatLog.txt", 0, &s_combatDebugLogHandle);
+    }
 }
 
 // Debug feature: unit pathing display.
@@ -629,10 +827,11 @@ int32_t CGUnit_C::GetDebugStateInfo(ATTACKROUNDINFO* info) {
 }
 
 // Debug feature: game object debug status.
-// 0.5.3 reference: CGGameObject_C::GetDebugStatus (0x005EF930).
-// TODO: not implemented; the 0.5.3 code is not compatible with the 3.3.5 codebase.
+// 0.5.3 reference: CGGameObject_C::GetDebugStatus (0x005EF930). 3.3.5 kept the DebugStatus virtuals without a caller.
 const char* CGGameObject_C::GetDebugStatus() const {
-    return nullptr;
+    STORM_ASSERT(this->m_baseObj);
+
+    return this->m_baseObj ? this->m_baseObj->DebugStatus() : nullptr;
 }
 
 // Debug feature: player bounding sphere display.
@@ -744,7 +943,10 @@ void UnitDebugRegisterConsoleCommands() {
     ConsoleCommandRegister("CombatDebugForceActionOtherOff", CCommand_ForceActionOnOtherUnset, CATEGORY_DEBUG, nullptr);
     ConsoleCommandRegister("CombatDebugShowFlags", CCommand_ForceActionShowFlags, CATEGORY_DEBUG, nullptr);
     ConsoleCommandRegister("DumpDeathHoldLogs", CCommand_DumpDeathHoldLogs, CATEGORY_DEBUG, nullptr);
-    ConsoleCommandRegister("playercombatlogdebug", DebugCombatLogHandler, CATEGORY_DEBUG, nullptr);
+    ConsoleCommandRegister("playercombatlogdebug", DebugCombatLogHandler, CATEGORY_DEBUG, "Enables logging of combat");
+    // The handler table refuses a second handler, and this runs again at the next login.
+    ClientServices::ClearMessageHandler(SMSG_FORCEACTIONSHOW);
+    ClientServices::SetMessageHandler(SMSG_FORCEACTIONSHOW, ForceActionShowHandler, nullptr);
     ConsoleCommandRegister("animDebug", CCommand_AnimDebug, CATEGORY_DEBUG, "Logs the animations of the target (no target: off)");
     // 0.5.3 registered DebugTargetPath from CGObject_C::Initialize and showEffectsStandalone from UnitEffectsInitialize.
     s_cvDebugTargetPath = CVar::Register("DebugTargetPath", nullptr, CVAR_FLAGS::CVAR_NONE, "0", nullptr, CATEGORY_DEBUG, false, nullptr, false);

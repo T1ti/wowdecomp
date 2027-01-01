@@ -115,7 +115,7 @@ class CEffect {
     /* 00C0 */ WOWGUID m_transportGuid;
     /* 00C8 */ uint32_t m_startTime;
     /* 00CC */ uint32_t m_expireTime;
-    /* 00D0 */ uint32_t unk_00D0;
+    /* 00D0 */ uint32_t m_scaleEndTime; // when the source object's scale is reset (name inferred)
     /* 00D4 */ uint32_t m_attachToModel;
     /* 00D8 */ uint32_t m_attachToMount;
     /* 00DC */ uint32_t unknown_00DC;

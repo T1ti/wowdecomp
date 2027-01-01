@@ -493,6 +493,10 @@ static TSList<CMirrorHandler, TSGetLink<CMirrorHandler> >* GetObjectMirrorList(O
         }
 
         default: {
+#if defined(WOWDECOMP_ASSERTIONS)
+            SErrPrepareAppFatal(__FILE__, __LINE__);
+            SErrDisplayAppFatal("Bogus object type!!");
+#endif
             return nullptr;
         }
     }

@@ -388,9 +388,9 @@ void SendDamageEvent(int32_t event, const WOWGUID& source, const WOWGUID& dest, 
 // handling (split damage is logged as DAMAGE_SPLIT); UNKNOWN_4 logs the target as the source.
 // With the debug byte set, UNKNOWN_0 and UNKNOWN_2 each add two floats and UNKNOWN_5 six floats.
 enum SPELL_HIT_TYPE : uint32_t {
-    SPELL_HIT_TYPE_UNKNOWN_0 = 0x1,
+    SPELL_HIT_TYPE_CRIT_DEBUG = 0x1, // the crit roll and what it needed follow (name inferred, from 0.9.1's debug log)
     SPELL_HIT_TYPE_CRIT = 0x2,
-    SPELL_HIT_TYPE_UNKNOWN_2 = 0x4,
+    SPELL_HIT_TYPE_HIT_DEBUG = 0x4, // the same for the hit roll (name inferred)
     SPELL_HIT_TYPE_SPLIT = 0x8,
     SPELL_HIT_TYPE_UNKNOWN_4 = 0x10,
     SPELL_HIT_TYPE_UNKNOWN_5 = 0x20,

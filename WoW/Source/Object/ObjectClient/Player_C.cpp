@@ -1049,7 +1049,19 @@ uint32_t GetDisplayIdFromRaceAndGender(uint32_t race, uint32_t sex) {
             return raceRec->m_FemaleDisplayId;
         }
 
+#if defined(WOWDECOMP_ASSERTIONS)
+        case UNITSEX_NONE: {
+            SErrPrepareAppFatal(__FILE__, __LINE__);
+            SErrDisplayAppFatal("Error, attempted to look up model for player with sex %d (UNITSEX_NONE), all players have sex! =D", sex);
+            return 0;
+        }
+#endif
+
         default: {
+#if defined(WOWDECOMP_ASSERTIONS)
+            SErrPrepareAppFatal(__FILE__, __LINE__);
+            SErrDisplayAppFatal("Error, unrecognized sex code %d!", sex);
+#endif
             return 0;
         }
     }
@@ -2792,7 +2804,7 @@ CGPlayer_C::CGPlayer_C(uint32_t time, const CClientObjCreate& create)
     this->m_combatTarget.m_guid = 0;
 
     if (!this->m_unit->unitFieldDisplayid) {
-        this->GetUnitName(nullptr, 1);
+        DebugLog("Error, player %s has displayID 0!", this->GetUnitName(nullptr, 1));
     }
 
     if (this->IsActivePlayer()) {

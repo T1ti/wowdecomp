@@ -282,7 +282,7 @@ CEffect::CEffect() {
     this->m_transportGuid = WOWGUID();
     this->m_startTime = 0;
     this->m_expireTime = 0;
-    this->unk_00D0 = 0;
+    this->m_scaleEndTime = 0;
     this->m_attachToModel = 0;
     this->m_attachToMount = 0;
     this->unknown_00DC = 0;
@@ -1021,6 +1021,18 @@ C44Matrix* CEffect::TransformPosition(C44Matrix* matrix, CGObject_C* object) {
         }
     }
 
+#if defined(WOWDECOMP_ASSERTIONS)
+    // 3.0.2 assert (Effect_C.cpp), dropped by 12213. 3.0.2 passes the facing to "%x" as a double, which shifts the
+    // other arguments; its bits are passed here instead.
+    if (CMath::isnan_(facing)) {
+        uint32_t facingBits;
+        memcpy(&facingBits, &facing, sizeof(facingBits));
+        char message[128];
+        SStrPrintf(message, sizeof(message), "*** NAN in facing: 0x%x model \"%s\" caster 0x%016I64X type %d entryID %d", facingBits, this->m_model ? this->m_model->m_shared->m_fileName : "", object->m_obj->m_guid.m_guid, object->m_typeId, object->m_obj->m_entryID);
+        STORM_ASSERT_STR(false, message);
+    }
+#endif
+
     if (this->m_flags & EFFECT_FLAGS::EFFECT_FIXED_FACING) {
         matrix->RotateAroundZ(this->m_facing);
     } else if (object) {
@@ -1107,6 +1119,13 @@ int32_t CEffect::UpdateAttachment() {
     }
 
     if (!parent || !parent->HasAttachment(this->m_attachmentId)) {
+#if defined(WOWDECOMP_ASSERTIONS)
+        // 3.0.2 still names this report; its print is an emptied function there.
+        if (parent) {
+            DebugLog("**** %s doesn't have attachment point %i\n", parent->m_shared->m_fileNameWithoutPath, this->m_attachmentId);
+        }
+#endif
+
         this->DetachFromParent();
 
         this->MoveToDestroyList();
@@ -1235,7 +1254,7 @@ void CEffect::EffectUpdate() {
 
         unit->UpdateBaseAnimation(ANIM_PLAY_FLAGS::PLAY_NONE, ANIM_SELECTION_FLAGS::ALL);
         this->MoveToDestroyList();
-    } else if (this->unk_00D0 && static_cast<int32_t>(FrameTime::s_curTimeMs - this->unk_00D0) > 0) {
+    } else if (this->m_scaleEndTime && static_cast<int32_t>(FrameTime::s_curTimeMs - this->m_scaleEndTime) > 0) {
         CGObject_C* object = ClntObjMgrObjectPtr(this->m_sourceGuid, TYPE_OBJECT, __FILE__, __LINE__);
 
         if (!object) {

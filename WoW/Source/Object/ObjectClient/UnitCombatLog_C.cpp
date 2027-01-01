@@ -43,6 +43,7 @@
 #include "Engine/Source/FrameScript/FrameScript_Object.h"
 #include "Engine/Source/FrameXML/LoadXML.h"
 #include "Engine/Source/lua-5.1/src/lauxlib.h"
+#include "WoW/Source/DebugFeatures.h"
 
 // STATIC: 0x00ADB758
 static const char* s_combatLogEventNames[COMBAT_LOG_EVENT::NUM_COMBAT_LOG_EVENTS] = {
@@ -1107,6 +1108,16 @@ int32_t Packet_SMSG_PROCRESIST(void* param, NETMESSAGE msgId, uint32_t time, CDa
     uint8_t debug = 0;
     msg->Get(debug);
     SpellRec spell;
+#ifdef WOWDECOMP_DEBUG_FEATURES
+    // Debug feature: 0.9.1 logged the proc's roll before its own filters.
+    if (debug && g_spellDB.GetRecord(spellId, &spell)) {
+        float rolled = 0.0f;
+        msg->Get(rolled);
+        float needed = 0.0f;
+        msg->Get(needed);
+        UnitCombatDebugLogProcResist(&spell, caster, target, rolled, needed);
+    }
+#endif
 
     if (g_spellDB.GetRecord(spellId, &spell) && !(spell.m_attributes & (SPELL_ATTR0::SPELL_ATTR0_DO_NOT_DISPLAY_SPELLBOOK_AURA_ICON_COMBAT_LOG | SPELL_ATTR0::SPELL_ATTR0_DO_NOT_LOG)) && *spell.m_name_lang) {
         CombatLogEntry* entry = GetCombatLogEntry(caster, target, COMBAT_LOG_EVENT::COMBAT_LOG_EVENT_SPELL_MISSED, &spell);
@@ -1810,6 +1821,7 @@ int32_t CombatLog::HandleSpellLogExecute(CDataStore* msg, int32_t timeOffset) {
                 }
 
                 default:
+                    STORM_ASSERT_INT(!"Unknown spell execute log effect", effect);
                     break;
             }
         }
@@ -1926,6 +1938,11 @@ int32_t CombatLog::HandleSpellLogMiss(CDataStore* msg, int32_t timeOffset) {
             msg->Get(a);
             float b = 0.0f;
             msg->Get(b);
+#ifdef WOWDECOMP_DEBUG_FEATURES
+            if (found) {
+                UnitCombatDebugLogSpellMiss(&spell, caster, target, missType, a, b);
+            }
+#endif
         } else if (found && !(spell.m_attributes & SPELL_ATTR0::SPELL_ATTR0_DO_NOT_LOG)) {
             CGGameUI::ShowSpellMissFeedback(target, missType);
             UnitCombatLogSpellMissed(caster, target, spellId, missType, true, false, timeOffset);
@@ -2609,15 +2626,20 @@ int32_t CombatLog::HandleSpellNonMeleeDamageLog(CDataStore* msg, int32_t timeOff
 
     if (debug) {
         float value;
+#ifdef WOWDECOMP_DEBUG_FEATURES
+        if (found) {
+            UnitCombatDebugLogSpellDamage(msg, msg->Tell(), caster, target, &spell, damage, school, hitInfo);
+        }
+#endif
 
-        if (hitInfo & SPELL_HIT_TYPE_UNKNOWN_0) {
+        if (hitInfo & SPELL_HIT_TYPE_CRIT_DEBUG) {
             value = 0.0f;
             msg->Get(value);
             value = 0.0f;
             msg->Get(value);
         }
 
-        if (hitInfo & SPELL_HIT_TYPE_UNKNOWN_2) {
+        if (hitInfo & SPELL_HIT_TYPE_HIT_DEBUG) {
             value = 0.0f;
             msg->Get(value);
             value = 0.0f;

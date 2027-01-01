@@ -9820,6 +9820,10 @@ void CGUnit_C::RefreshDataPointers() {
     if (!this->m_displayInfo) {
         SysMsgPrintf(SYSMSG_ERROR, SYSMSG_FILTER_WORLD, "NOUNITDISPLAYID|%d|%s", displayId, this->GetUnitName(nullptr, 1));
         this->m_displayInfo = g_creatureDisplayInfoDB.GetNumRecords() > 0 ? g_creatureDisplayInfoDB.m_records : nullptr;
+
+        if (!this->m_displayInfo) {
+            DebugLog("Error, NO creature display records found");
+        }
     }
 
     STORM_ASSERT(m_displayInfo);
@@ -18635,7 +18639,14 @@ void CGUnit_C::AnimEventCallback(CM2Model* model, uint32_t boneId, uint32_t even
     }
 
     if (std::isnan(static_cast<double>(position->x)) || std::isnan(static_cast<double>(position->y)) || std::isnan(static_cast<double>(position->z))) {
-        unit->GetUnitName(nullptr, 1);
+        DebugLog("\n*** WARNING NAN in AnimEventCallback position\neventId %x eventData %d\nmodel %s unitname %s\nxyz = %x %x %x\n",
+            eventId,
+            data,
+            model->m_shared->m_fileName,
+            unit->GetUnitName(nullptr, 1),
+            *reinterpret_cast<const uint32_t*>(&position->x),
+            *reinterpret_cast<const uint32_t*>(&position->y),
+            *reinterpret_cast<const uint32_t*>(&position->z));
     }
 
     unit->HandleAnimEvent(boneId, eventId, data, position, time);
