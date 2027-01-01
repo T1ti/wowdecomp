@@ -503,7 +503,7 @@ static BOOL sSymInitialize(HANDLE process) {
 // OFFSET: 0x0077D690
 static void STORMAPI CmdMemOutput(void* hOutput, const MEMREPORTENTRY* entry) {
     MEMDUMP* dump = static_cast<MEMDUMP*>(hOutput);
-    dump->logLineProc(dump->logLineProcParam, "%5d %5d %s(%d)", entry->unk_0010, entry->unk_0014, entry->unk_0024, entry->unk_0020 >> 1);
+    dump->logLineProc(dump->logLineProcParam, "%5d %5d %s(%d)", entry->unk_0010, entry->unk_0014, entry->filename, entry->lineAndFlag >> 1);
 }
 
 // OFFSET: 0x0077D6C0

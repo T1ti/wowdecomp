@@ -101,12 +101,12 @@ int32_t STORMAPI StormSetOption(int32_t optname, void* optval, uint32_t optlen) 
 
         g_opt.unused_0024 = *value != 0;
         break;
-    case STORM_OPTION_UNK_0028:
+    case STORM_OPTION_SERR_SUPPRESS_REPEATS:
         if (optlen != sizeof(int32_t)) {
             return 0;
         }
 
-        g_opt.unk_0028 = *value != 0;
+        g_opt.serrsuppressrepeats = *value != 0;
         break;
     default:
         return 0;
@@ -174,8 +174,8 @@ int32_t STORMAPI StormGetOption(int32_t optname, void* optval, uint32_t* optlen)
     case STORM_OPTION_UNK_0024:
         *value = g_opt.unused_0024;
         break;
-    case STORM_OPTION_UNK_0028:
-        *value = g_opt.unk_0028;
+    case STORM_OPTION_SERR_SUPPRESS_REPEATS:
+        *value = g_opt.serrsuppressrepeats;
         break;
     default:
         return 0;

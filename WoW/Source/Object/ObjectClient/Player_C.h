@@ -335,7 +335,6 @@ class CGPlayer_C : public CGUnit_C, public CGPlayer {
     /* 18DC */ uint32_t unknown_18DC;
     /* 18E0 */ WOWGUID m_lootTarget;
     /* 18E8 */ uint8_t m_autoLoot;
-    /* 18E9 */ uint8_t unknown_18E9 [3];
     /* 18EC */ uint32_t unknown_18EC;
     /* 18F0 */ CGBag_C m_bag;
     /* 1908 */ CGUnitVirtualItem m_virtualItems [NUM_VIRTUAL_MONSTER_SLOTS];

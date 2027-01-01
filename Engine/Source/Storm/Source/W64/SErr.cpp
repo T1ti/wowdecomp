@@ -632,7 +632,7 @@ int32_t STORMAPI SErrDisplayError(uint32_t errorcode, const char* filename, int3
     // STATIC: 0x00CAE938
     static const char* lastfilename;
 
-    if (g_opt.unk_0028) {
+    if (g_opt.serrsuppressrepeats) {
         if (filename == lastfilename && linenumber == lastlinenumber) {
             return 1;
         }
@@ -793,7 +793,7 @@ int32_t STORMAPI SErrDisplayError(uint32_t errorcode, const char* filename, int3
         UnloadMachineStateSymbols();
     }
 
-    if (g_opt.unk_0028) {
+    if (g_opt.serrsuppressrepeats) {
         s_displaying = 0;
         return 1;
     }

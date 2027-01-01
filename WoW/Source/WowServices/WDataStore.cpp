@@ -47,7 +47,7 @@ void WDataStore::InternalInitialize(uint8_t*& data, uint32_t& base, uint32_t& al
 // VERIFY: 192df1ac manual
 // OFFSET: 0x00465F80
 uint8_t* WDataStore::GetHeaderSpace(uint32_t bytes) {
-    if (!this->m_bufferObj || bytes > sizeof(this->m_bufferObj->unk_0004)) {
+    if (!this->m_bufferObj || bytes > sizeof(this->m_bufferObj->m_headerSpace)) {
         return nullptr;
     }
 

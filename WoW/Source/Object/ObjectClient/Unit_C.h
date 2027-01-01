@@ -151,7 +151,6 @@ struct UnitThreat : public UnitThreatHandle, public TSHashObject<UnitThreat, CHa
 
     /* 0028 */ uint8_t m_status; // THREAT_STATUS
     /* 0029 */ uint8_t m_percent;
-    /* 002A */ uint8_t unknown_002A[2];
     /* 002C */ int32_t m_threat;
 };
 
@@ -421,7 +420,6 @@ class CGUnit_C : public CGObject_C, public CGUnit {
     /* 0B18 */ uint32_t m_flashDelay;
     /* 0B1C */ uint32_t m_flashDuration;
     /* 0B20 */ uint8_t m_proceduralFadeAlpha;
-    /* 0B21 */ uint8_t unknown_0B21 [3];
     /* 0B24 */ uint32_t m_proceduralFadeType;
     /* 0B28 */ uint32_t m_proceduralFadeStart;
     /* 0B2C */ uint32_t m_proceduralFadeDuration;
@@ -1268,11 +1266,9 @@ class CAnimKitManager {
 
 struct ClickToMoveActionInfo {
     /* 0000 */ uint8_t m_enabled;
-    /* 0001 */ uint8_t unknown_0001[3];
     /* 0004 */ float m_stopDistanceSq;
     /* 0008 */ uint8_t m_detectStuck;
     /* 0009 */ uint8_t m_ignoreInteractRange;
-    /* 000A */ uint8_t unknown_000A[2];
 };
 
 class ClickToMove {

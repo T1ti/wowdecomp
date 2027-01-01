@@ -221,7 +221,7 @@ extern int32_t glNVTextureShader2;
 extern int32_t glNVTextureShader;
 extern int32_t glNVRegisterCombiners2;
 extern int32_t glNVRegisterCombiners;
-extern int32_t glUnkC60498;
+extern int32_t glClampCompressedTexLevels;
 extern int32_t glSGISGenerateMipmap;
 extern int32_t glExtBlendColor;
 extern int32_t glExtFramebufferMultisample;

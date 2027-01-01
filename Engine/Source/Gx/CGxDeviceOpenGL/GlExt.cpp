@@ -53,7 +53,7 @@ int32_t glNVRegisterCombiners2;
 int32_t glNVRegisterCombiners;
 
 // STATIC: 0x00C60498
-int32_t glUnkC60498;
+int32_t glClampCompressedTexLevels; // (name inferred)
 
 // STATIC: 0x00C6049C
 int32_t glSGISGenerateMipmap;
@@ -493,7 +493,7 @@ void BindGlExtensions() {
         glGetIntegerv(GL_MAX_ELEMENTS_INDICES_EXT, &maxIndices);
     }
 
-    glUnkC60498 = 0;
+    glClampCompressedTexLevels = 0;
     glARBTextureEnvCombine = FindGlExt("GL_ARB_texture_env_combine");
     glNVRegisterCombiners = FindGlExt("GL_NV_register_combiners");
 

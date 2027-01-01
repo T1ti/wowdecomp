@@ -14,7 +14,7 @@ struct _STORMOPTIONS {
     /* 001C */ int32_t orderedprintfenabled;
     /* 0020 */ int32_t unicodeenabled;
     /* 0024 */ int32_t unused_0024;
-    /* 0028 */ int32_t unk_0028;
+    /* 0028 */ int32_t serrsuppressrepeats; // (name inferred: SErrDisplayError drops an error repeating the last file and line)
 };
 
 extern _STORMOPTIONS g_opt;

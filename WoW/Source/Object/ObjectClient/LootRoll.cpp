@@ -113,7 +113,7 @@ void LootRoll(int32_t id, int32_t rollType, bool confirmed) {
             msg.Put(static_cast<uint8_t>(rollType));
             msg.Finalize();
             ClientServices::Send2(&msg);
-            roll->unknown_0030 = 1;
+            roll->m_rollSent = 1;
             FrameScript_SignalEvent(SCRIPT_EVENT_CANCEL_LOOT_ROLL, "%d", roll->m_id);
             s_numShownLootRolls--;
             roll->m_finished = 1;
@@ -403,7 +403,7 @@ int32_t LootRollStart(CDataStore* msg) {
     PendingLootRoll* roll = s_pendingLootRolls.NewNode(TSLIST_LINK_BEFORE, 0, 0);
     roll->m_lootGuid = lootGuid;
     roll->m_id = s_nextLootRollId++;
-    roll->unknown_0030 = 0;
+    roll->m_rollSent = 0;
     roll->m_showPending = 0;
     roll->m_finished = 0;
     msg->Get(roll->m_slot);

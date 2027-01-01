@@ -18,8 +18,7 @@ struct PendingLootRoll : public TSLinkedNode<PendingLootRoll> {
     /* 0024 */ uint32_t m_randomSuffix;
     /* 0028 */ uint32_t m_count;
     /* 002C */ uint32_t m_expireTime;
-    /* 0030 */ uint8_t unknown_0030;
-    /* 0031 */ uint8_t unknown_0031 [3];
+    /* 0030 */ uint8_t m_rollSent;          // (name inferred: set once CMSG_LOOT_ROLL is sent; never read)
     /* 0034 */ uint32_t unknown_0034;
     /* 0038 */ WOWGUID m_rollerGuid;
     /* 0040 */ int8_t m_rollNumber;
@@ -28,14 +27,12 @@ struct PendingLootRoll : public TSLinkedNode<PendingLootRoll> {
     /* 0043 */ uint8_t unknown_0043;
     /* 0044 */ uint32_t m_rollTime;
     /* 0048 */ uint8_t m_voteMask;          // 1 << LOOT_ROLL_TYPE
-    /* 0049 */ uint8_t unknown_0049[3];
     /* 004C */ uint32_t m_rollType;
     /* 0050 */ uint8_t m_autoPass;
     /* 0051 */ uint8_t unknown_0051;
     /* 0052 */ uint8_t m_reasonNeed;        // LOOT_ROLL_INELIGIBLE_REASON
     /* 0053 */ uint8_t m_reasonGreed;       // LOOT_ROLL_INELIGIBLE_REASON
     /* 0054 */ uint8_t m_reasonDisenchant;  // LOOT_ROLL_INELIGIBLE_REASON
-    /* 0055 */ uint8_t unknown_0055 [3];
 };
 
 extern TSExplicitList<PendingLootRoll, offsetof(PendingLootRoll, m_link)> s_pendingLootRolls;

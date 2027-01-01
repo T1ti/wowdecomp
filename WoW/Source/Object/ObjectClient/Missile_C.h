@@ -27,7 +27,6 @@ struct SimpleScriptIO;
 struct MissileCollisionData {
     /* 0000 */ WOWGUID m_casterGuid;
     /* 0008 */ uint8_t m_castID;
-    /* 0009 */ uint8_t unknown_0009[3];
     /* 000C */ C3Vector m_position;
 };
 
@@ -146,7 +145,6 @@ class CMissile {
     /* 0018 */ CM2Model* m_model;
     /* 001C */ uint32_t m_spellID;
     /* 0020 */ uint8_t m_castID;
-    /* 0021 */ uint8_t unknown_0021[3];
     /* 0024 */ float m_speed;
     /* 0028 */ float m_baseSpeed;
     /* 002C */ C3Vector m_position;

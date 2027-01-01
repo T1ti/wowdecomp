@@ -106,7 +106,7 @@
 #define STORM_OPTION_ORDERED_PRINTF_ENABLED 10
 #define STORM_OPTION_UNICODE_ENABLED 11
 #define STORM_OPTION_UNK_0024 12
-#define STORM_OPTION_UNK_0028 13
+#define STORM_OPTION_SERR_SUPPRESS_REPEATS 13 // (name inferred)
 
 #define STORM_SERVICE_GETALLOCATOR 1
 #define STORM_SERVICE_GENERATEREPORT 2
@@ -310,8 +310,8 @@ struct MEMREPORTENTRY {
     /* 0010 */ uint32_t unk_0010;
     /* 0014 */ uint32_t unk_0014;
     /* 0018 */ uint8_t unused_0018[8];
-    /* 0020 */ uint32_t unk_0020;
-    /* 0024 */ char unk_0024[1];
+    /* 0020 */ uint32_t lineAndFlag; // line number above the low bit (names inferred from CmdMemOutput)
+    /* 0024 */ char filename[1];
 };
 
 extern int32_t g_memFullError;

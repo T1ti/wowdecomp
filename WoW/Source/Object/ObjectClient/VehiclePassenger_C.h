@@ -124,7 +124,6 @@ class CVehiclePassenger_C {
     /* 0028 */ WOWGUID m_transitionVehicleGuid;
     /* 0030 */ uint8_t m_seat;
     /* 0031 */ uint8_t m_transitionSeat;
-    /* 0032 */ uint8_t unknown_0032 [2];
     /* 0034 */ uint32_t m_startTime;
     /* 0038 */ uint32_t m_endTime;
     /* 003C */ uint32_t unknown_003C;

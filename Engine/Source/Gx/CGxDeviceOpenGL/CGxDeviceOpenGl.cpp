@@ -4362,7 +4362,7 @@ void CGxDeviceOpenGl::ITexMarkAsUpdated(CGxTex* texId, uint32_t tmu) {
             this->BindTexture(texId, tmu);
             this->ITexSetFlags(texId);
 
-            if (glUnkC60498 && (texId->m_format == GxTex_Dxt1 || texId->m_format == GxTex_Dxt3 || texId->m_format == GxTex_Dxt5)) {
+            if (glClampCompressedTexLevels && (texId->m_format == GxTex_Dxt1 || texId->m_format == GxTex_Dxt3 || texId->m_format == GxTex_Dxt5)) {
                 uint32_t shortEdge = width >= height ? height : width;
                 STORM_ASSERT(shortEdge >= 4);
                 uint32_t levels = 0;

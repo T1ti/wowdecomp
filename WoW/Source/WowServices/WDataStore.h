@@ -7,7 +7,7 @@
 
 struct WDATASTOREBUFFER {
     /* 0000 */ uint32_t m_memHandle;
-    /* 0004 */ uint8_t unk_0004[28];
+    /* 0004 */ uint8_t m_headerSpace[28]; // (name inferred: GetHeaderSpace hands out these bytes, just below the data)
 };
 
 class WDataStoreHeap {
