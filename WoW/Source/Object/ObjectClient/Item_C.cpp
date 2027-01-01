@@ -27,7 +27,7 @@
 #include "WoW/Source/DB/Rec/DurabilityQualityRec.h"
 #include "WoW/Source/DB/Rec/LockRec.h"
 #include "WoW/Source/DB/Rec/SpellRec.h"
-#include "WoW/Source/Magic/MagicClient/SpellEnums.h"
+#include "WoW/Source/Magic/SpellEnums.h"
 #include "WoW/Source/Magic/MagicClient/Spell_C.h"
 #include "WoW/Source/Object/ObjectClient/Player_C.h"
 #include "WoW/Source/Object/ObjectClient/Unit_C.h"

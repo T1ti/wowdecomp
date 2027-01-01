@@ -1,6 +1,6 @@
 #include "StdAfx.h"
 #include "DbEnumNames.h"
-#include "WoW/Source/Magic/MagicClient/SpellEnums.h"
+#include "WoW/Source/Magic/SpellEnums.h"
 #include "WoW/Source/Object/GameObjectDef.h"
 #include "WoW/Source/Object/Types.h"
 

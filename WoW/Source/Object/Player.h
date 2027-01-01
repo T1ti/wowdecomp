@@ -5,7 +5,7 @@
 #include <cstdint>
 #include <windows.h>
 #include "Engine/Source/Storm/H/storm.h"
-#include "WoW/Source/Magic/MagicClient/SpellEnums.h"
+#include "WoW/Source/Magic/SpellEnums.h"
 #include "WoW/Source/Object/Types.h"
 #include "WoW/Source/Object/ObjectClient/VisibleItem_C.h"
 #include "WoW/Source/Game/GameClient/QuestCache.h"

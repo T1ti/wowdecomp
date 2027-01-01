@@ -1,7 +1,7 @@
 #include "Spell.h"
 #include <cmath>
 #include "Engine/Source/Tempest/C3Vector.h"
-#include "WoW/Source/Magic/MagicClient/SpellEnums.h"
+#include "WoW/Source/Magic/SpellEnums.h"
 #include "Engine/Source/Tempest/cmath.h"
 
 // VERIFY: cbd89f17 auto

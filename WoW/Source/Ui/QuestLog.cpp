@@ -48,7 +48,7 @@
 #include "WoW/Source/Ui/QuestFrame.h"
 #include "WoW/Source/UIUtil/Tooltip.h"
 #include "WoW/Source/DB/Rec/CharTitlesRec.h"
-#include "WoW/Source/Magic/MagicClient/SpellEnums.h"
+#include "WoW/Source/Magic/SpellEnums.h"
 #include "WoW/Source/Magic/MagicClient/Spell_C.h"
 #include "WoW/Source/Ui/PartyFrame.h"
 #include "WoW/Source/Ui/RaidInfo.h"

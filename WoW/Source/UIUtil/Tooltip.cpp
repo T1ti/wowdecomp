@@ -55,7 +55,7 @@
 #include "WoW/Source/DB/Rec/TotemCategoryRec.h"
 #include "WoW/Source/Game/GameClient/NameCache.h"
 #include "WoW/Source/Magic/MagicClient/Spell_C.h"
-#include "WoW/Source/Magic/MagicClient/SpellEnums.h"
+#include "WoW/Source/Magic/SpellEnums.h"
 #include "WoW/Source/Magic/MagicClient/SpellTable.h"
 #include "WoW/Source/Object/CreatureStats.h"
 #include "WoW/Source/Object/Item.h"

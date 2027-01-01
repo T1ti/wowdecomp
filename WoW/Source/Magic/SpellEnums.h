@@ -1,25 +1,11 @@
-#ifndef WOW_SOURCE_MAGIC_MAGICCLIENT_SPELLENUMS_H
-#define WOW_SOURCE_MAGIC_MAGICCLIENT_SPELLENUMS_H
+#ifndef WOW_SOURCE_MAGIC_SPELLENUMS_H
+#define WOW_SOURCE_MAGIC_SPELLENUMS_H
 
 #include <cstdint>
 
-// Results of SpellRec::IsHelpfulOrHarmful; zero is an undetermined classification.
-enum SPELL_DISPOSITION : int32_t {
-    SPELL_DISPOSITION_UNDETERMINED = 0,
-    SPELL_DISPOSITION_HELPFUL = 1,
-    SPELL_DISPOSITION_HARMFUL = 2,
-};
-
-// Spell_C_HandleTerrainRay results consumed by the targeting-cursor preview.
-enum SPELL_TERRAIN_RAY_RESULT : int32_t {
-    SPELL_TERRAIN_RAY_VALID = 0,
-    SPELL_TERRAIN_RAY_INVALID = 1,
-    SPELL_TERRAIN_RAY_OUTSIDE_PREVIEW_RANGE = 2,
-};
-
-// Spell percentages use 100 as the unmodified value; float scaling stays single precision.
-constexpr int32_t SPELL_PERCENT_BASE = 100;
-constexpr float SPELL_PERCENT_TO_FRACTION = 0.01f;
+// Spell data, packet enums and cooldown rules that the client and the server both need. Their place in the shared Magic
+// folder is inferred (0.5.3 splits Magic.lib from MagicClient.lib); the original header is not known. What only the
+// client uses is in MagicClient/Spell_C.h. The client/server split: WoW/Source/CMakeLists.txt.
 
 // Mask storage is independent of the three effect slots.
 constexpr int32_t SPELL_MASK_BITS_PER_WORD = 32;
@@ -29,15 +15,6 @@ constexpr int32_t NUM_SPELL_CLASSES_MASK = 3;
 constexpr int32_t NUM_SPELL_CLASS_MASK_BITS = NUM_SPELL_CLASSES_MASK * SPELL_MASK_BITS_PER_WORD;
 constexpr int32_t NUM_SPELL_SHAPESHIFT_MASK_WORDS = 2;
 constexpr int32_t NUM_SPELL_SHAPESHIFT_FORMS = NUM_SPELL_SHAPESHIFT_MASK_WORDS * SPELL_MASK_BITS_PER_WORD;
-
-// Special IDs referenced directly by native client behavior.
-// TrinityCore 3.3.5 Battleground.h identifies 2584 as Waiting to Resurrect.
-constexpr int32_t SPELL_ID_WAITING_TO_RESURRECT = 2584;
-// Names below are the Spell.dbc names of each ID.
-constexpr int32_t SPELL_ID_INACTIVE = 43681;
-constexpr int32_t SPELL_ID_COLD_WEATHER_FLYING = 54197;
-constexpr int32_t SPELL_ID_DUNGEON_DESERTER = 71041;
-constexpr int32_t SPELL_ID_DUNGEON_COOLDOWN = 71328;
 
 // Native reagent sentinel: skipped by use counting and reagent failure text.
 // Its underlying data meaning has not been established; it is not called unused.
@@ -54,10 +31,6 @@ enum SPELL_INVISIBILITY_DETECT_SUBTYPE : int32_t {
 // Number of effect slots in a 3.3.5 SpellRec, independent of class-mask words.
 constexpr int32_t NUM_SPELL_EFFECTS = 3;
 constexpr int32_t NUM_SPELL_REAGENTS = 8;
-
-// CGUnit_C::GetSpellRank (0x0071AA70) represents each level as five rank points.
-constexpr int32_t SPELL_RANK_POINTS_PER_LEVEL = 5;
-constexpr int32_t SPELL_RANGED_CAST_TIME_EXTRA_MS = 500;
 
 enum SPELL_FACING_FLAGS : int32_t {
     SPELL_FACING_FLAG_IN_FRONT = 0x1,
@@ -85,6 +58,9 @@ enum SPELL_RECOVERY_CATEGORY : int32_t
 // These bounds do not describe every spell's DBC recovery time.
 constexpr int32_t SPELL_GLOBAL_COOLDOWN_DEFAULT_MS = 1500;
 constexpr int32_t SPELL_GLOBAL_COOLDOWN_MIN_MS = 1000;
+
+// Spells and items with a longer cooldown cannot be used in an arena.
+constexpr int32_t SPELL_ARENA_COOLDOWN_LIMIT_MS = 900000;
 
 // SpellRec::m_defenseType
 enum SPELL_DAMAGE_CLASS : int32_t
@@ -1205,8 +1181,5 @@ enum PET_ACTION_FEEDBACK : uint8_t {
     PET_FEEDBACK_INVALID_TARGET = 3,
     PET_FEEDBACK_NO_PATH = 4,
 };
-
-// Spells and items with a longer cooldown cannot be used in an arena.
-constexpr int32_t SPELL_ARENA_COOLDOWN_LIMIT_MS = 900000;
 
 #endif

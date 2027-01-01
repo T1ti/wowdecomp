@@ -1,3 +1,4 @@
+# A pair with MagicClient (WoW/Source/CMakeLists.txt).
 file(GLOB PRIVATE_SOURCES CONFIGURE_DEPENDS "*.cpp")
 
 add_library(Magic STATIC

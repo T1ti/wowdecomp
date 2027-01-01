@@ -18,6 +18,8 @@ class C44Matrix;
 class CMoveSpline;
 struct CMovementStatus;
 
+// The movement code of the client and (inferred) the world server, which 0.5.3 and 0.9.1 have as CMovement; CMovement_C is the
+// client's part. Evidence: WoW/Source/CMakeLists.txt.
 class CMovementShared : public CPassenger {
     public:
     // Runtime integration selector built by PlotUnitMovement, separate from MovementFlags.

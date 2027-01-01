@@ -7,7 +7,7 @@
 #include <cstdint>
 #include <windows.h>
 #include "Engine/Source/Storm/H/stpl.h"
-#include "WoW/Source/Magic/MagicClient/SpellEnums.h"
+#include "WoW/Source/Magic/SpellEnums.h"
 #include "WoW/Source/Object/Item.h"
 #include "WoW/Source/Object/ObjectClient/Object_C.h"
 #include "WoW/Source/Object/ObjectClient/Unit_C.h"

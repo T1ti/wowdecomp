@@ -31,7 +31,7 @@
 #include "WoW/Source/DB/Rec/SpellMechanicRec.h"
 #include "Engine/Source/Tempest/cmath.h"
 #include "WoW/Source/DB/Rec/SpellDurationRec.h"
-#include "WoW/Source/Magic/MagicClient/SpellEnums.h"
+#include "WoW/Source/Magic/SpellEnums.h"
 #include "WoW/Source/Magic/MagicClient/Spell_C.h"
 #include "WoW/Source/Game/GameClient/PlayerName.h"
 #include "WoW/Source/Game/GameClient/WorldText.h"

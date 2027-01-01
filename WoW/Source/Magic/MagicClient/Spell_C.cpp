@@ -5,7 +5,7 @@
 #include "WoW/Common/ComponentCore/Types.h"
 #include "WoW/Source/Object/Types.h"
 #include "WoW/Common/Types.h"
-#include "WoW/Source/Magic/MagicClient/SpellEnums.h"
+#include "WoW/Source/Magic/SpellEnums.h"
 #include "WoW/Source/Magic/Types.h"
 #include "Engine/Source/Base/CUnreal.h"
 #include "Engine/Source/Base/CDataStore.h"

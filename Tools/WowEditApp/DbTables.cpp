@@ -7,7 +7,7 @@
 #include "DatabaseDlgs.h"
 #include "MainFrm.h"
 #include "SpellListDlg.h"
-#include "WoW/Source/Magic/MagicClient/SpellEnums.h"
+#include "WoW/Source/Magic/SpellEnums.h"
 #include "WowEdit/Source/App/WowEditSettings.h"
 
 // See DbTables.h.

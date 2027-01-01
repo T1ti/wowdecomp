@@ -4,7 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <windows.h>
-#include "WoW/Source/Magic/MagicClient/SpellEnums.h"
+#include "WoW/Source/Magic/SpellEnums.h"
 #include "WoW/Source/Game/GameClient/tables.h"
 #include "WoW/Source/Object/Types.h"
 #include "Engine/Source/Storm/H/stpl.h"
@@ -13,6 +13,37 @@
 #include "WoW/Source/Net/Types.h"
 #include "WoW/Source/Object/ObjectClient/Object_C.h"
 #include "WoW/Source/Object/WGUID.h"
+
+// Results of SpellRec::IsHelpfulOrHarmful; zero is an undetermined classification.
+enum SPELL_DISPOSITION : int32_t {
+    SPELL_DISPOSITION_UNDETERMINED = 0,
+    SPELL_DISPOSITION_HELPFUL = 1,
+    SPELL_DISPOSITION_HARMFUL = 2,
+};
+
+// Spell_C_HandleTerrainRay results consumed by the targeting-cursor preview.
+enum SPELL_TERRAIN_RAY_RESULT : int32_t {
+    SPELL_TERRAIN_RAY_VALID = 0,
+    SPELL_TERRAIN_RAY_INVALID = 1,
+    SPELL_TERRAIN_RAY_OUTSIDE_PREVIEW_RANGE = 2,
+};
+
+// Spell percentages use 100 as the unmodified value; float scaling stays single precision.
+constexpr int32_t SPELL_PERCENT_BASE = 100;
+constexpr float SPELL_PERCENT_TO_FRACTION = 0.01f;
+
+// Special IDs referenced directly by native client behavior.
+// TrinityCore 3.3.5 Battleground.h identifies 2584 as Waiting to Resurrect.
+constexpr int32_t SPELL_ID_WAITING_TO_RESURRECT = 2584;
+// Names below are the Spell.dbc names of each ID.
+constexpr int32_t SPELL_ID_INACTIVE = 43681;
+constexpr int32_t SPELL_ID_COLD_WEATHER_FLYING = 54197;
+constexpr int32_t SPELL_ID_DUNGEON_DESERTER = 71041;
+constexpr int32_t SPELL_ID_DUNGEON_COOLDOWN = 71328;
+
+// CGUnit_C::GetSpellRank (0x0071AA70) represents each level as five rank points.
+constexpr int32_t SPELL_RANK_POINTS_PER_LEVEL = 5;
+constexpr int32_t SPELL_RANGED_CAST_TIME_EXTRA_MS = 500;
 
 struct lua_State;
 class CGGameObject_C;

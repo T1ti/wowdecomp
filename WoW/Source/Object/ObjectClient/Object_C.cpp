@@ -41,7 +41,7 @@
 #include "WoW/Source/Ui/MinimapFrame.h"
 #include "Engine/Source/Tempest/cmath.h"
 #include "WoW/Source/Magic/MagicClient/Spell_C.h"
-#include "WoW/Source/Magic/MagicClient/SpellEnums.h"
+#include "WoW/Source/Magic/SpellEnums.h"
 #include <cmath>
 #include "WoW/Source/Object/ObjectClient/Player_C.h"
 #include "WoW/Source/SoundInterface/SoundInterface2.h"

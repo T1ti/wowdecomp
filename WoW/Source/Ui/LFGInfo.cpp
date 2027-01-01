@@ -54,6 +54,7 @@
 #include "LFGListParty.h"
 #include "LFGHandler.h"
 #include "WoW/Source/Ui/LFGLIST.h"
+#include "WoW/Source/Magic/MagicClient/Spell_C.h"
 
 struct LFGJoinResultError {
     enum RESULT : uint32_t {

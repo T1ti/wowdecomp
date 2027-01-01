@@ -10,7 +10,7 @@
 //   - schools: the client's SPELL_SCHOOL<n>_CAP strings
 //   - spell class sets: the classes as ChrClasses names them, the rest inferred (DbEnumNames.cpp)
 //   - creature types: the client's CreatureType.dbc names; game object types: made from the code's names
-// The code's effect and aura names are the decomp's reference names (WoW/Source/Magic/MagicClient/SpellEnums.h).
+// The code's effect and aura names are the decomp's reference names (WoW/Source/Magic/SpellEnums.h).
 // DbEnumNames.cpp's effect and aura lists were generated from SpellEnums.h and the SpellEffectNames table; keep them
 // in step with SpellEnums.h.
 
