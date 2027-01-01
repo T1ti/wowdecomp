@@ -638,7 +638,7 @@ void CMapRenderChunk::RenderMultiPassPixelShaderBigAlpha(CMapRenderChunk* render
             GxRsSet(GxRs_BlendingMode, GxBlend_NoAlphaAdd);
             GxRsDefault(GxRs_AlphaRef);
 
-            if (GxCaps().unk_0134) {
+            if (GxCaps().m_fogColorByRenderState) {
                 CImVector black;
                 black.b = 0;
                 black.g = 0;
@@ -674,7 +674,7 @@ void CMapRenderChunk::RenderMultiPassPixelShaderBigAlpha(CMapRenderChunk* render
         }
     }
 
-    if (GxCaps().unk_0134) {
+    if (GxCaps().m_fogColorByRenderState) {
         GxRsSet(GxRs_FogColor, CMapRenderChunk::s_fogColor);
     } else {
         C4Vector fogColor(CMapRenderChunk::s_fogColor);
@@ -800,7 +800,7 @@ void CMapRenderChunk::RenderMultiPassVertexPixelShaderBigAlpha(CMapRenderChunk* 
             GxRsSet(GxRs_BlendingMode, GxBlend_NoAlphaAdd);
             GxRsDefault(GxRs_AlphaRef);
 
-            if (GxCaps().unk_0134) {
+            if (GxCaps().m_fogColorByRenderState) {
                 CImVector black;
                 black.b = 0;
                 black.g = 0;
@@ -837,7 +837,7 @@ void CMapRenderChunk::RenderMultiPassVertexPixelShaderBigAlpha(CMapRenderChunk* 
         }
     }
 
-    if (GxCaps().unk_0134) {
+    if (GxCaps().m_fogColorByRenderState) {
         GxRsSet(GxRs_FogColor, CMapRenderChunk::s_fogColor);
     } else {
         C4Vector fogColor(CMapRenderChunk::s_fogColor);

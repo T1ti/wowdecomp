@@ -9,7 +9,14 @@
 #include "WoW/Source/Ui/GameUI.h"
 #include "WoW/Source/WorldClient/CMap.h"
 #include "WoW/Source/WorldClient/CMapObj.h"
+#include "WoW/Source/WorldClient/MapObjDef.h"
+#include "WoW/Source/ObjectAlloc/ObjectAlloc.h"
+#include "Engine/Source/Scrn/Perf.h"
+#include "Engine/Source/SoundEngine/SoundEngine.h"
 #include "WoW/Source/WorldClient/Types.h"
+#include "Engine/Source/Os/OsFile.h"
+#include "Engine/Source/Os/Time.h"
+#include "Engine/Source/Services/Texture.h"
 
 #ifdef WOWDECOMP_DEBUG_FEATURES
 
@@ -309,7 +316,7 @@ int32_t CWorld::ConsoleCommand_ShowQuery(const char* command, const char* argume
 // 0.5.3 reference: CWorld::ConsoleCommand_DebugZones (0x00665E80).
 // With Enable_ZoneBounds set, the terrain outside the player's zone draws plain white (see ZoneDebugIsInCurrentZone and
 // CMapRenderChunk::RenderZoneDebug). 0.5.3 also sent a client message (opcode 10, the on/off byte) asking the server
-// for its zone map (server message 11, see ZoneDebugInitialize); that opcode does not map to 3.3.5, so the port
+// for its zone map (server message 11, filled by ZoneDebugInitialize's handler); that opcode does not map to 3.3.5, so the port
 // uses the client's own area data and only the local bit is toggled.
 int32_t CWorld::ConsoleCommand_DebugZones(const char* command, const char* arguments) {
     if (CWorld::enables & Enables::Enable_ZoneBounds) {
@@ -402,28 +409,100 @@ int32_t CWorld::ConsoleCommand_WaterSpecular(const char* command, const char* ar
     return 1;
 }
 
+// The log of the enumTextures commands: Logs\<name>_<time stamp>.log, or null without a name.
+static HSLOG OpenTextureLog(const char* arguments) {
+    if (!arguments || !*arguments) {
+        ConsoleWrite("Must specify log file name.", DEFAULT_COLOR);
+        return nullptr;
+    }
+
+    char timeStamp[256];
+    char path[256];
+    OsGetTimeStamp(timeStamp, sizeof(timeStamp));
+    OsCreateDirectory("Logs", 0);
+    SStrPrintf(path, sizeof(path), "Logs\\%s_%s.log", arguments, timeStamp);
+
+    HSLOG log = nullptr;
+
+    if (!SLogCreate(path, 0, &log)) {
+        return nullptr;
+    }
+
+    return log;
+}
+
 // Debug feature: world console command.
-// 0.5.3 reference: CWorld::ConsoleCommand_EnumTextures (0x00666150).
-// 0.5.3 wrote a <name>_<timestamp>.log with TextureLogTextures and CMap::GetTextureUseage; no 3.3.5 counterparts identified yet.
-// TODO: not implemented; the 0.5.3 code is not compatible with the 3.3.5 codebase.
+// 0.9.1 reference: CWorld::ConsoleCommand_EnumTextures (0x0042B5C4); 0.5.3 (0x00666150) wrote beside the executable.
+// Both ended the log with "Terrain Texture in Mbytes", CMap::GetTextureUseage over the chunks' layer and shadow
+// textures; that line is missing here.
 int32_t CWorld::ConsoleCommand_EnumTextures(const char* command, const char* arguments) {
+    HSLOG log = OpenTextureLog(arguments);
+
+    if (!log) {
+        return 0;
+    }
+
+    TextureLogTextures(log);
+    SLogClose(log);
+
     return 1;
 }
 
 // Debug feature: world console command.
-// 0.5.3 reference: CWorld::ConsoleCommand_EnumTextureGxCache (0x00666210).
-// 0.5.3 wrote a <name>_<timestamp>.log with TextureLogGxCache; no 3.3.5 counterpart identified yet.
-// TODO: not implemented; the 0.5.3 code is not compatible with the 3.3.5 codebase.
+// 0.9.1 reference: CWorld::ConsoleCommand_EnumTextureGxCache (0x0042C818); 0.5.3 (0x00666210).
 int32_t CWorld::ConsoleCommand_EnumTextureGxCache(const char* command, const char* arguments) {
+    HSLOG log = OpenTextureLog(arguments);
+
+    if (!log) {
+        return 0;
+    }
+
+    TextureLogGxCache(log);
+    SLogClose(log);
+
     return 1;
 }
 
-// Debug feature: zone debug (debugZones, Enable_ZoneBounds).
-// 0.5.3 reference: ZoneDebugInitialize (0x0060F1A0); 0.9.1 ZoneDebugInitialize (0x00423E28).
-// 0.5.3 and 0.9.1 cleared a 256 x 256 byte map of zone numbers, one per world prox-map cell, and registered the
-// handler of server message 11, which filled it. 3.3.5 has neither the message nor the map: ZoneDebugIsInCurrentZone
-// uses the client's own area data instead, so there is nothing to initialize and nothing calls this.
-void ZoneDebugInitialize() {
+// 0.5.3 reference: CWorld::GetCounts (0x00665080) / CMap::GetCounts (0x00679070): the map objects in use, then the
+// free ones, by type. 0.5.3 counted them itself; the port reads the map's object heaps. 0.5.3's chunk layers and
+// chunk textures have no heap in 3.3.5 and stay 0.
+void CWorld::GetCounts(int32_t counts[MAP_COUNT_TYPES * 2]) {
+    const uint32_t* heaps[MAP_COUNT_TYPES] = { CMap::areaHeap, CMap::doodadDefHeap, CMap::chunkHeap, nullptr, nullptr, CMap::mapObjDefHeap, CMap::mapObjDefGroupHeap, CMap::entityHeap, CMap::lightHeap, CMap::baseObjLinkHeap, CMap::cacheLightHeap };
+
+    OBJALLOCGLOBALS* globals = GetObjAllocGlobals();
+    STORM_ASSERT(globals);
+
+    for (uint32_t i = 0; i < MAP_COUNT_TYPES; i++) {
+        counts[i] = 0;
+        counts[MAP_COUNT_TYPES + i] = 0;
+
+        if (heaps[i] && *heaps[i] < globals->objects.Count()) {
+            CObjectHeapList& list = globals->objects[*heaps[i]];
+            counts[i] = list.BlocksAllocated();
+            counts[MAP_COUNT_TYPES + i] = list.TotalHeaps() * list.GetObjectsPerBlock() - counts[i];
+        }
+    }
+
+    ReleaseObjAllocGlobals();
+}
+
+// 0.5.3 reference: CWorld::QueryChunkName (0x00665090): the name of the WMO group the camera is in, or an empty
+// string. 0.5.3's CWorldScene::LocateViewer3 copied it to currentChunkName; 3.3.5 keeps no copy.
+const char* CWorld::QueryChunkName() {
+    CMapObjDef* mapObjDef = CWorldScene::s_viewerMapObjDef;
+
+    if (!mapObjDef || !mapObjDef->mapObj || !CWorldScene::s_viewerMapObjGroups.Count()) {
+        return "";
+    }
+
+    const char* name = mapObjDef->mapObj->GetGroupName(CWorldScene::s_viewerMapObjGroups[0]);
+    return name ? name : "";
+}
+
+// Port: the caller's line of the performance display (ScrnPerfSetTextFunction; no client installs one): what the
+// world last drew, and FMOD's share of the CPU (0.5.3's "miles %d%%", on its totals line).
+static void WorldPerfText(char* text, int32_t size, void* param) {
+    SStrPrintf(text, size, "%5u chunks, %5u doodads, sound %u%%", CWorldScene::s_chunksRendered, CWorldScene::nDoodadsRendered, SndGetCPUPerformance());
 }
 
 // Port: the top-level zone of an area (its last m_parentAreaID ancestor), or 0 for no area.
@@ -462,6 +541,8 @@ bool ZoneDebugIsInCurrentZone(float x, float y) {
 
 // Debug feature: registers the 0.5.3 CWorld::Initialize console commands missing from 3.3.5.
 void CWorld::DebugRegisterConsoleCommands() {
+    ScrnPerfSetTextFunction(WorldPerfText, nullptr);
+
     ConsoleCommandRegister("mapObjLightMode", CWorld::ConsoleCommand_MapObjLightMode, CATEGORY_GRAPHICS, nullptr);
     ConsoleCommandRegister("waterShow", CWorld::ConsoleCommand_WaterShow, CATEGORY_GRAPHICS, nullptr);
     ConsoleCommandRegister("showWater", CWorld::ConsoleCommand_WaterShow, CATEGORY_GRAPHICS, nullptr);

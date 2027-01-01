@@ -285,7 +285,7 @@ void CDetailDoodad::InitializeShaderConstants() {
         consts.m_fog.z = info->fog.density;
         consts.m_fog.w = 0.0f;
 
-        if (GxCaps().unk_0134) {
+        if (GxCaps().m_fogColorByRenderState) {
             GxRsSet(GxRs_FogColor, color);
         } else {
             C4Vector fogColor(color);
@@ -293,7 +293,7 @@ void CDetailDoodad::InitializeShaderConstants() {
             GxShaderConstantsSet(GxSh_Pixel, 2, &fogColor.x, 1);
         }
 
-        if (GxCaps().unk_0138) {
+        if (GxCaps().m_fogByRenderState) {
             GxRsSet(GxRs_Fog, 1);
         }
     } else {
@@ -302,7 +302,7 @@ void CDetailDoodad::InitializeShaderConstants() {
         consts.m_fog.z = 1.0f;
         consts.m_fog.w = 0.0f;
 
-        if (GxCaps().unk_0138) {
+        if (GxCaps().m_fogByRenderState) {
             GxRsSet(GxRs_Fog, 0);
         }
     }

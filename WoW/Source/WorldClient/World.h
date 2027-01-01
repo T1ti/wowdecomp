@@ -695,6 +695,24 @@ class CWorld {
     static int32_t ConsoleCommand_WaterShow(const char* command, const char* arguments);
     static int32_t ConsoleCommand_WaterSpecular(const char* command, const char* arguments);
     static int32_t ConsoleCommand_WaterWaves(const char* command, const char* arguments);
+    // The object types 0.5.3's CMap counted, in its order (names of ours).
+    enum MAP_COUNT {
+        MAP_COUNT_AREA = 0,
+        MAP_COUNT_DOODAD_DEF = 1,
+        MAP_COUNT_CHUNK = 2,
+        MAP_COUNT_CHUNK_LAYER = 3,
+        MAP_COUNT_CHUNK_TEXTURE = 4,
+        MAP_COUNT_MAP_OBJ_DEF = 5,
+        MAP_COUNT_MAP_OBJ_DEF_GROUP = 6,
+        MAP_COUNT_ENTITY = 7,
+        MAP_COUNT_LIGHT = 8,
+        MAP_COUNT_BASE_OBJ_LINK = 9,
+        MAP_COUNT_CACHE_LIGHT = 10,
+        MAP_COUNT_TYPES = 11,
+    };
+
+    static void GetCounts(int32_t counts[MAP_COUNT_TYPES * 2]);
+    static const char* QueryChunkName();
 #endif
 
     private:

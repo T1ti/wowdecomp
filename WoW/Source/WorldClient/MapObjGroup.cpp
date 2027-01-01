@@ -1017,6 +1017,13 @@ bool CMapObjGroup::QueryLiquid(const C3Vector& pos, int32_t* liquidType, float* 
     float dy = fy - tile.y;
     int32_t v0 = tile.y * this->liquidVerts.x + tile.x;
     int32_t v1 = this->liquidVerts.x + v0;
+#if defined(WOWDECOMP_ASSERTIONS)
+    if (!g_liquidTypeDB.GetRecord(type)) {
+        SErrPrepareAppFatal(__FILE__, __LINE__);
+        SErrDisplayAppFatal("Liquid type %d was not found in DB table liquidTypeDB!\n", type);
+    }
+#endif
+
     float offset = (g_liquidTypeDB.GetRecord(type)->m_flags & LIQUID_TYPE_FLAG_WATER_WALKING) ? 0.01f : 0.0f;
 
     const SMOLVert* verts = this->liquidVertexList;

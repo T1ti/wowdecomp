@@ -2910,14 +2910,14 @@ void CWorldScene::RenderChunks() {
     if (CMap::gTerrainPixelShadersValid) {
         DayNight::DNInfo* info = DayNight::GetInfo();
 
-        if (GxCaps().unk_0134) {
+        if (GxCaps().m_fogColorByRenderState) {
             GxRsSet(GxRs_FogColor, info->fog.color);
         } else {
             C4Vector color(info->fog.color);
             GxShaderConstantsSet(GxSh_Pixel, 2, reinterpret_cast<const float*>(&color), 1);
         }
 
-        if (GxCaps().unk_0138) {
+        if (GxCaps().m_fogByRenderState) {
             GxRsSet(GxRs_Fog, 1);
         }
 
