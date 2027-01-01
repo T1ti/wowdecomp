@@ -94,6 +94,8 @@ void WDataStore::InternalDestroy(uint8_t*& data, uint32_t& base, uint32_t& alloc
         } else if (alloc == SUPER_BUFFER_SIZE) {
             ObjectFree(s_superBufferHeap->m_heapId, this->m_bufferObj->m_memHandle);
             this->m_bufferObj = nullptr;
+        } else {
+            STORM_ASSERT(0);
         }
     } else if (data) {
         SMemFree(data, __FILE__, __LINE__, 0);
@@ -208,6 +210,10 @@ int32_t WDataStore::InternalFetchWrite(uint32_t pos, uint32_t bytes, uint8_t*& d
 
             case SUPER_BUFFER_SIZE:
                 s_superBufferHeap->Delete(oldBuffer);
+                break;
+
+            default:
+                STORM_ASSERT(0);
                 break;
         }
     }

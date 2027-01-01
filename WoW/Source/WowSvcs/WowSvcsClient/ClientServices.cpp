@@ -1003,9 +1003,7 @@ void ClientConnection::Initiate(WOWCS_OPS op, int32_t errorCode, void (*cleanup)
 void ClientServices::GetRealmList() {
     ClientConnection* connection = ClientServices::s_currentConnection;
 
-    if (!connection) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(connection);
 
     connection->Initiate(COP_GET_REALMS, REALM_LIST_IN_PROGRESS, nullptr);
 
@@ -1264,9 +1262,7 @@ int32_t ClientConnection::EnumerateCharacters(void (*callback)(CHARACTER_INFO& i
 // VERIFY: 2ff353bc auto
 // OFFSET: 0x006B0F60
 int32_t ClientServices::ValidDisconnect(const void* connection) {
-    if (!connection || !ClientServices::s_currentConnection) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(connection && ClientServices::s_currentConnection);
 
     return connection == ClientServices::s_currentConnection;
 }

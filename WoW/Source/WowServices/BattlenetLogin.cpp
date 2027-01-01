@@ -333,56 +333,42 @@ void BattlenetLogin::SetAuthModuleMatrixInfo(const char* info, const char* chall
 
     const char* cursor = SStrChr(info, ',');
 
-    if (!cursor) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(cursor);
 
     cursor++;
     this->m_matrixHeight = SStrToUnsigned(cursor);
 
     cursor = SStrChr(cursor, ',');
 
-    if (!cursor) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(cursor);
 
     cursor++;
     this->m_matrixMinDigitCount = SStrToUnsigned(cursor);
 
     cursor = SStrChr(cursor, ',');
 
-    if (!cursor) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(cursor);
 
     cursor++;
     this->m_matrixMaxDigitCount = SStrToUnsigned(cursor);
 
     cursor = SStrChr(cursor, ',');
 
-    if (!cursor) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(cursor);
 
     cursor++;
     this->m_matrixFlipCoords = SStrToUnsigned(cursor) != 0;
 
     cursor = SStrChr(cursor, ',');
 
-    if (!cursor) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(cursor);
 
     cursor++;
     this->m_matrixChallengeCount = SStrToUnsigned(cursor);
 
-    if (SStrChr(cursor, ',')) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(!SStrChr(cursor, ','));
 
-    if (!this->m_matrixWidth || !this->m_matrixHeight || !this->m_matrixMinDigitCount || !this->m_matrixMaxDigitCount || !this->m_matrixChallengeCount) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(this->m_matrixWidth && this->m_matrixHeight && this->m_matrixMinDigitCount && this->m_matrixMaxDigitCount && this->m_matrixChallengeCount);
 
     if (this->m_matrixData) {
         delete[] this->m_matrixData;
@@ -391,9 +377,7 @@ void BattlenetLogin::SetAuthModuleMatrixInfo(const char* info, const char* chall
     this->m_matrixData = new (__FILE__, __LINE__) uint32_t[this->m_matrixChallengeCount];
 
     for (uint32_t i = 0; i < this->m_matrixChallengeCount; i++) {
-        if (!challenges) {
-            SErrDisplayAppFatalMessage("", "", 0);
-        }
+        STORM_ASSERT_FATAL(challenges);
 
         if (i) {
             challenges++;
@@ -403,9 +387,7 @@ void BattlenetLogin::SetAuthModuleMatrixInfo(const char* info, const char* chall
         challenges = SStrChr(challenges, ',');
     }
 
-    if (challenges) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(!challenges);
 
     this->m_matrixEnabled = true;
     this->m_loginResponse->UpdateLoginStatus(LOGIN_STATE_MATRIX, LOGIN_OK, nullptr, 0);
@@ -414,9 +396,7 @@ void BattlenetLogin::SetAuthModuleMatrixInfo(const char* info, const char* chall
 // VERIFY: 8e82c4f5 auto
 // OFFSET: 0x008C61E0
 void BattlenetLogin::SetAuthModulePinInfo(const char* keyMap) {
-    if (!keyMap || SStrLen(keyMap) != 10) {
-        SErrDisplayAppFatalMessage("", "", 0);
-    }
+    STORM_ASSERT_FATAL(keyMap && SStrLen(keyMap) == 10);
 
     for (uint32_t i = 0; i < 10; i++) {
         STORM_ASSERT_FATAL(isdigit(static_cast<uint8_t>(keyMap[i]))); // 3.0: "isdigit(order[i])"

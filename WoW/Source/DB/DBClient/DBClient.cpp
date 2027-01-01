@@ -999,6 +999,8 @@ int32_t GetPhysicalDamageClassID() {
 // VERIFY: 723e6c50 auto
 // OFFSET: 0x006337B0
 uint32_t GetPhysicalDamageClassMask() {
+    STORM_ASSERT(s_physicalDamageClassID != 0xffffffff);
+
     return 1 << s_physicalDamageClassID;
 }
 
@@ -1017,6 +1019,7 @@ static void LocateWeaponSubclass() {
 
     for (int32_t i = g_itemClassDB.GetNumRecords() - 1; i >= 0; i--) {
         const ItemClassRec* rec = g_itemClassDB.GetRecordByIndex(i);
+        STORM_ASSERT(rec);
 
         if (rec->m_flags & ITEM_CLASS_FLAG_WEAPON) {
 #if defined(WOWDECOMP_ASSERTIONS)

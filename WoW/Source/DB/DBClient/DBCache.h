@@ -314,42 +314,43 @@ T* DBCache<T, TKey, THashKey>::GetRecord(TKey key, const WOWGUID& guid, void (*c
         return nullptr;
     }
 
-    DBCACHEHASH* hash = this->m_entries.Ptr(DBCacheHashKey(key), key);
+    DBCACHEHASH* obj = this->m_entries.Ptr(DBCacheHashKey(key), key);
 
-    if (!hash) {
+    if (!obj) {
         if (callback) {
-            hash = this->m_entries.New(DBCacheHashKey(key), key, 0, 0);
-            hash->m_id = key;
+            obj = this->m_entries.New(DBCacheHashKey(key), key, 0, 0);
+            STORM_ASSERT(obj);
+            obj->m_id = key;
 
-            DBCACHECALLBACK* node = hash->m_callbacks.NewNode(TSLIST_LINK_BEFORE, 0, 0);
+            DBCACHECALLBACK* node = obj->m_callbacks.NewNode(TSLIST_LINK_BEFORE, 0, 0);
             node->m_callback = callback;
             node->m_guid = guid;
             node->m_param = param;
 
             if (this->m_maxQueriesPerPump && this->m_queriesSent >= this->m_maxQueriesPerPump) {
-                this->m_pending.LinkToTail(hash);
+                this->m_pending.LinkToTail(obj);
             } else {
-                this->SendSingleQuery(hash);
+                this->SendSingleQuery(obj);
             }
         }
 
         return nullptr;
     }
 
-    if (hash->m_loaded) {
-        return &hash->m_record;
+    if (obj->m_loaded) {
+        return &obj->m_record;
     }
 
     if (callback) {
         if (unique) {
-            for (DBCACHECALLBACK* node = hash->m_callbacks.Head(); node; node = hash->m_callbacks.Next(node)) {
+            for (DBCACHECALLBACK* node = obj->m_callbacks.Head(); node; node = obj->m_callbacks.Next(node)) {
                 if (node->m_callback == callback && node->m_param == param) {
                     return nullptr;
                 }
             }
         }
 
-        DBCACHECALLBACK* node = hash->m_callbacks.NewNode(TSLIST_LINK_BEFORE, 0, 0);
+        DBCACHECALLBACK* node = obj->m_callbacks.NewNode(TSLIST_LINK_BEFORE, 0, 0);
         node->m_callback = callback;
         node->m_guid = guid;
         node->m_param = param;

@@ -201,6 +201,7 @@ static void UpdateCachedChecksum(int32_t type, int32_t time) {
 static int32_t Packet_SMSG_UPDATE_ACCOUNT_DATA_COMPLETE(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg) {
     uint32_t type;
     msg->Get(type);
+    STORM_ASSERT(type >= 0 && type < NUM_ACCOUNT_DATA_TYPES);
 
     uint32_t result;
     msg->Get(result);
@@ -213,6 +214,7 @@ static int32_t Packet_SMSG_UPDATE_ACCOUNT_DATA_COMPLETE(void* param, NETMESSAGE 
 void AccountDataDestroy(bool global) {
     for (uint32_t i = 0; i < sizeof(s_accountData) / sizeof(s_accountData[0]); i++) {
         if (s_accountData[i].accountWide == global) {
+            STORM_ASSERT(s_accountData[i].initialized);
             STORM_ASSERT(!s_accountData[i].saveTimer);
             s_accountData[i].initialized = false;
         }
@@ -414,19 +416,20 @@ static int32_t Packet_SMSG_ACCOUNT_DATA_TIMES(void* param, NETMESSAGE msgId, uin
         return 1;
     }
 
-    for (int32_t type = 0; type < static_cast<int32_t>(sizeof(s_accountData) / sizeof(s_accountData[0])); type++) {
-        AccountDataInfo& info = s_accountData[type];
+    for (int32_t i = 0; i < static_cast<int32_t>(sizeof(s_accountData) / sizeof(s_accountData[0])); i++) {
+        AccountDataInfo& info = s_accountData[i];
 
         if (info.localOnly) {
-            if (mask & (1 << type)) {
+            if (mask & (1 << i)) {
                 uint32_t discard = 0;
                 msg->Get(discard);
             }
         } else {
-            if (!(mask & (1 << type))) {
+            if (!(mask & (1 << i))) {
                 continue;
             }
 
+            STORM_ASSERT(s_accountData[i].initialized);
             uint32_t typeTime = 0;
             msg->Get(typeTime);
             info.serverTime = typeTime;
@@ -447,15 +450,15 @@ static int32_t Packet_SMSG_ACCOUNT_DATA_TIMES(void* param, NETMESSAGE msgId, uin
 
             if ((!var || var->m_intValue) && !info.localOnly) {
                 if (info.changed || info.time > info.serverTime) {
-                    UploadAccountData(type);
+                    UploadAccountData(i);
                 } else if (info.time < info.serverTime) {
-                    DownloadAccountData(type);
+                    DownloadAccountData(i);
                 }
             }
         }
 
         if (!info.downloading && info.loadFunc) {
-            LoadAccountData(type, info.loadFunc, info.loadParam);
+            LoadAccountData(i, info.loadFunc, info.loadParam);
         }
     }
 

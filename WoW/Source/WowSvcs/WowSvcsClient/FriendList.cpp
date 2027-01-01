@@ -888,19 +888,13 @@ int32_t FriendList::DoLocalWho() {
 
         char* nameFilter = this->m_whoName;
 
-        if (SStrLen(nameFilter) > 0) {
-            uint32_t j = 0;
-
-            while (nameFilter[j] != '-') {
-                if (++j >= SStrLen(nameFilter)) {
-                    goto filtered;
-                }
+        for (uint32_t j = 0; j < SStrLen(nameFilter); j++) {
+            if (nameFilter[j] == '-') {
+                nameFilter[j] = '\0';
+                break;
             }
-
-            nameFilter[j] = '\0';
         }
 
-    filtered:
         if (SStrLen(nameFilter) && !SStrStrUTF8I(name->m_name, nameFilter)) {
             continue;
         }
@@ -1563,8 +1557,7 @@ void FriendList::HandleStatus(FRIEND_RESULT status, WOWGUID guid, CDataStore* ms
     bool friendChange = false;
     bool ignoreChange = false;
     bool muteChange = false;
-    bool display;
-    NameCache* record;
+    bool display = true;
 
     switch (status) {
         case FRIEND_DB_ERROR:
@@ -1599,7 +1592,6 @@ void FriendList::HandleStatus(FRIEND_RESULT status, WOWGUID guid, CDataStore* ms
 
             this->SetConnected(guid, 1);
             friendChange = true;
-            record = g_nameDBCache.GetRecord(guid.m_guid, guid, FriendListNameCallbackWithSort, reinterpret_cast<void*>(ERR_FRIEND_ONLINE_SS), false);
             break;
         }
 
@@ -1607,7 +1599,6 @@ void FriendList::HandleStatus(FRIEND_RESULT status, WOWGUID guid, CDataStore* ms
             error = ERR_FRIEND_OFFLINE_S;
             this->SetConnected(guid, 0);
             friendChange = true;
-            record = g_nameDBCache.GetRecord(guid.m_guid, guid, FriendListNameCallbackWithSort, reinterpret_cast<void*>(ERR_FRIEND_OFFLINE_S), false);
             break;
 
         case FRIEND_REMOVED: {
@@ -1623,7 +1614,7 @@ void FriendList::HandleStatus(FRIEND_RESULT status, WOWGUID guid, CDataStore* ms
                 unit->UpdateUnitNameColor();
             }
 
-            goto lookup;
+            break;
         }
 
         case FRIEND_ADDED_ONLINE: {
@@ -1654,13 +1645,10 @@ void FriendList::HandleStatus(FRIEND_RESULT status, WOWGUID guid, CDataStore* ms
             friendChange = true;
             CGUnit_C* unit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(guid, TYPE_UNIT, __FILE__, __LINE__));
 
-            if (!unit) {
-                record = g_nameDBCache.GetRecord(guid.m_guid, guid, FriendListNameCallbackWithSort, reinterpret_cast<void*>(error), false);
-                break;
+            if (unit) {
+                unit->UpdateUnitNameColor();
             }
 
-            unit->UpdateUnitNameColor();
-            record = g_nameDBCache.GetRecord(guid.m_guid, guid, FriendListNameCallbackWithSort, reinterpret_cast<void*>(ERR_FRIEND_ADDED_S), false);
             break;
         }
 
@@ -1677,7 +1665,6 @@ void FriendList::HandleStatus(FRIEND_RESULT status, WOWGUID guid, CDataStore* ms
             CGAutoCompleteName::AddFlags(guid, AUTOCOMPLETE_FLAG_FRIEND, 0, nullptr);
             this->SetConnected(guid, 0);
             friendChange = true;
-            record = g_nameDBCache.GetRecord(guid.m_guid, guid, FriendListNameCallbackWithSort, reinterpret_cast<void*>(ERR_FRIEND_ADDED_S), false);
             break;
         }
 
@@ -1685,7 +1672,6 @@ void FriendList::HandleStatus(FRIEND_RESULT status, WOWGUID guid, CDataStore* ms
             error = ERR_FRIEND_ALREADY_S;
             this->GetFriendIndexByGuid(guid);
             friendChange = true;
-            record = g_nameDBCache.GetRecord(guid.m_guid, guid, FriendListNameCallbackWithSort, reinterpret_cast<void*>(ERR_FRIEND_ALREADY_S), false);
             break;
 
         case FRIEND_SELF:
@@ -1711,14 +1697,12 @@ void FriendList::HandleStatus(FRIEND_RESULT status, WOWGUID guid, CDataStore* ms
         case FRIEND_IGNORE_ALREADY:
             error = ERR_IGNORE_ALREADY_S;
             ignoreChange = true;
-            record = g_nameDBCache.GetRecord(guid.m_guid, guid, FriendListIgnoreNameCallback, reinterpret_cast<void*>(ERR_IGNORE_ALREADY_S), false);
             break;
 
         case FRIEND_IGNORE_ADDED:
             error = ERR_IGNORE_ADDED_S;
             this->IgnoreAdded(guid, 1);
             ignoreChange = true;
-            record = g_nameDBCache.GetRecord(guid.m_guid, guid, FriendListIgnoreNameCallback, reinterpret_cast<void*>(ERR_IGNORE_ADDED_S), false);
             break;
 
         case FRIEND_IGNORE_REMOVED: {
@@ -1727,7 +1711,7 @@ void FriendList::HandleStatus(FRIEND_RESULT status, WOWGUID guid, CDataStore* ms
             error = static_cast<UIErrors>(2 * deleted + ERR_IGNORE_REMOVED_S);
             this->IgnoreRemoved(guid);
             ignoreChange = true;
-            goto lookup;
+            break;
         }
 
         case FRIEND_IGNORE_AMBIGUOUS:
@@ -1749,14 +1733,12 @@ void FriendList::HandleStatus(FRIEND_RESULT status, WOWGUID guid, CDataStore* ms
         case FRIEND_VOICE_IGNORE_ALREADY:
             error = ERR_VOICE_IGNORE_ALREADY_S;
             muteChange = true;
-            record = g_nameDBCache.GetRecord(guid.m_guid, guid, FriendListMuteNameCallback, reinterpret_cast<void*>(ERR_VOICE_IGNORE_ALREADY_S), false);
             break;
 
         case FRIEND_VOICE_IGNORE_ADDED:
             error = ERR_VOICE_IGNORE_ADDED_S;
             this->MuteAdded(guid, 1);
             muteChange = true;
-            record = g_nameDBCache.GetRecord(guid.m_guid, guid, FriendListMuteNameCallback, reinterpret_cast<void*>(ERR_VOICE_IGNORE_ADDED_S), false);
             break;
 
         case FRIEND_VOICE_IGNORE_REMOVED: {
@@ -1765,7 +1747,7 @@ void FriendList::HandleStatus(FRIEND_RESULT status, WOWGUID guid, CDataStore* ms
             error = static_cast<UIErrors>(2 * deleted + ERR_VOICE_IGNORE_REMOVED_S);
             this->MuteRemoved(guid);
             muteChange = true;
-            goto lookup;
+            break;
         }
 
         case FRIEND_VOICE_IGNORE_AMBIGUOUS:
@@ -1813,13 +1795,12 @@ void FriendList::HandleStatus(FRIEND_RESULT status, WOWGUID guid, CDataStore* ms
             return;
     }
 
-    goto resolved;
-
-lookup:
     if (!display) {
         CGGameUI::DisplayError(error);
         return;
     }
+
+    NameCache* record;
 
     if (muteChange) {
         record = g_nameDBCache.GetRecord(guid.m_guid, guid, FriendListMuteNameCallback, reinterpret_cast<void*>(error), false);
@@ -1831,7 +1812,6 @@ lookup:
         record = g_nameDBCache.GetRecord(guid.m_guid, guid, FriendListNameCallback, reinterpret_cast<void*>(error), false);
     }
 
-resolved:
     if (!record) {
         if (friendChange) {
             this->m_pendingFriendNames++;

@@ -66,6 +66,9 @@ float GetRealmPopulation(REALM_INFO* realm) {
 // VERIFY: 505d0861 manual
 // OFFSET: 0x004DE630
 int32_t QSortCategory(const void* a, const void* b) {
+    STORM_ASSERT(a);
+    STORM_ASSERT(b);
+
     REALM_INFO* realm1 = ClientServices::GetRealmInfoByIndex(*static_cast<const uint32_t*>(a));
     REALM_INFO* realm2 = ClientServices::GetRealmInfoByIndex(*static_cast<const uint32_t*>(b));
 

@@ -9,9 +9,12 @@
 
 // VERIFY: 671b4278 auto
 // OFFSET: 0x004E6360
-static int32_t QSortDictionary(const void* l, const void* r) {
-    DictionaryRecord left = *static_cast<const DictionaryRecord*>(l);
-    DictionaryRecord right = *static_cast<const DictionaryRecord*>(r);
+static int32_t QSortDictionary(const void* a, const void* b) {
+    STORM_ASSERT(a);
+    STORM_ASSERT(b);
+
+    DictionaryRecord left = *static_cast<const DictionaryRecord*>(a);
+    DictionaryRecord right = *static_cast<const DictionaryRecord*>(b);
     return SStrCmp(left.m_str, right.m_str, STORM_MAX_STR);
 }
 
@@ -179,6 +182,7 @@ void CNameGen::LoadNames(int32_t raceID, int32_t sexID) {
     for (int32_t i = 0; i < count; i++) {
         int32_t index = start + i;
         NameGenRec* rec = g_nameGenDB.GetRecordByIndex(index);
+        STORM_ASSERT(rec);
         this->m_names.m_data[i] = rec->m_name;
     }
 

@@ -142,11 +142,13 @@ int32_t RealmConnection::MessageHandler(void* param, NETMESSAGE msgId, uint32_t 
             break;
 
         case SMSG_LOGOUT_COMPLETE:
+            STORM_ASSERT(msg->IsRead());
             connection->HandleLogoutComplete();
             result = 1;
             break;
 
         case SMSG_LOGOUT_CANCEL_ACK:
+            STORM_ASSERT(msg->IsRead());
             connection->HandleLogoutAbortAck();
             result = 1;
             break;
@@ -354,6 +356,7 @@ int32_t RealmConnection::HandleLogoutResponse(uint32_t msgId, uint32_t time, CDa
 
     uint8_t instant = 0;
     msg->Get(instant);
+    STORM_ASSERT(msg->IsRead());
     this->HandleLogoutResponse(result, instant);
 
     return 1;
