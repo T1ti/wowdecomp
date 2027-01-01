@@ -101,6 +101,11 @@ Verified on 502/502 files:
 
 `MVER MPRL MPRR MDBH [MDBI MDBF MDBF MDBF]* MSHD MSPV MSPI MSCN MSLK MSVT MSVI MSUR MDOS MDSF`
 
+A PD4 has `MVER MCRC MSHD MSPV MSPI MSCN MSLK MSVT MSVI MSUR` (both files): no ground, no contacts, no buildings. Its MSUR flags are 0x00 and 0x02 only and its heights 0, so 0x10 and the height are put in when a tile places the model.
+
+<a id="every-byte"></a>**No byte is left without an explanation (2027-01-01; 502 PM4s and the two PD4s).** Every chunk's size is a multiple of its entries', nothing stands after the last one, and every count agrees: MSVI with the vertex counts, MSLK with the link counts, MSPI with the portal counts, MSCN with floors + connections, no vertex of MSVT or MSPV unused.
+What the files cannot tell, for they have one value only: MSHD's last 20 bytes, MSUR 0x03, MSLK 0x02 and a leaf's 0x06 (all 0), the [reference](#refs)'s type (2), MCRC (0), and why MVER is 0x3010 in a PM4 and 0x30 in a PD4 (0x30 is the high byte of the first).
+
 Chunk ids are stored byte-reversed, as in ADTs. MDBI/MDBF appear only on tile 00_00.
 
 ## Object navmesh
@@ -357,11 +362,14 @@ subtree depth-first, children in quadrant order. MPRL records follow the leaves'
 | 0x04 | steep | 13,192,365 |
 | 0x08 | deep liquid; then neither 0x02 nor 0x04, whatever the slope under it (127,194 cells of 0x09 over steep ground on the 53 tiles below) | 8,613,181 |
 | 0x10 | closed, no way over the ground: under a WMO, in a hole or an impassable chunk, and under an M2 on dry ground | 3,779,022 |
-| 0x20 | with 0x08 alone: under an M2, where 0x10 would be on dry ground | 119,336 |
+| 0x20 | with 0x08 alone: an object in the water, the cell still open; an M2 in every file | 119,336 |
 
 - **0x10 is not "a WMO":** 283,157 of 283,174 dry cells that an M2 alone covers are 0x11 (53 tiles with the most covered cells), as are 221,594 of 221,595 under a WMO alone.
 - **Holes under deep liquid are 0x19, not 0x29:** all 226 cells, on 17_51 and 22_18, which have no WMO; the M2s' cells right beside them are 0x29. On the other maps 83 of 6006 tiles change with it, 2,726,889 cells, holes and impassable chunks, and lose 183 contacts.
-- **Why an M2 has a bit of its own in water (inferred):** one still swims over it. Leaves with 0x20 have ground contacts (1407 of 20,663), no leaf with 0x10 has one (664,347).
+- **0x20 is the open counterpart of 0x10 (the use is inferred, the rest measured).** Leaves up to 4 cells wide with a floor within 2 yd that have a contact, on twelve tiles: 0x29 943 of 10,947 (8.6%), steep ground 675 of 8027 (8.4%), 0x09 1822 of 13,110, 0x11 and 0x19 **0 of 36,695**. So a closed cell is left out of the search for contacts and an obstructed one is not:
+  the way from the water onto an iceberg goes through cells that the iceberg covers. A WMO needs no such bit, as in water it closes only the cells inside it, not those its walls touch.
+- **What sets it is the kind of object and nothing else that was tried:** of the M2s' 34,031 such cells 24,821 have the M2 above the water, 6814 under it, 2396 within 2 yd of the bed; of the WMOs' 2194 cells of 0x19 756, 827, 611. Touched (5854), inside (23,836) or both (3757) all are 0x29. So it is not "one can swim over it".
+- Two thirds of the 0x29 cells are on tiles whose objects today's map lacks. They lie at M2 floors of the file, or beside them: 7453 of 7588 under one on 23_17, all 5236 on 47_39, 4126 of 4129 on 47_38; tiles with WMOs alone in the water (28_23, 54_22) have 0x19 only.
 - They are not the bits of [MSUR](#msur-polygons), which has 0x02 for outdoors and 0x04 for under liquid.
 
 <a id="cell-types"></a>**One type per 2 × 2 cells, or per cell where the cover splits them (verified).** An ADT cell has four 2 × 2 squares, one per corner, each holding parts of the two ADT triangles that meet at that corner. A square is typed as a whole:

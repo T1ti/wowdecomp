@@ -751,7 +751,7 @@ void CPathTreeBuilder::Build(uint32_t node, int32_t row, int32_t column, int32_t
 // closed: a WMO, a hole or an impassable chunk (under liquid inferred). An M2 closes dry ground alone.
 static uint8_t GetCellType(bool liquid, bool closed, bool m2, bool steep) {
     if (liquid) {
-        return closed ? PATHCELL_LIQUID_CLOSED : m2 ? PATHCELL_LIQUID_M2 : PATHCELL_LIQUID;
+        return closed ? PATHCELL_LIQUID_CLOSED : m2 ? PATHCELL_LIQUID_OBSTACLE : PATHCELL_LIQUID;
     }
 
     return closed || m2 ? PATHCELL_CLOSED : steep ? PATHCELL_STEEP : PATHCELL_WALKABLE;

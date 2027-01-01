@@ -179,7 +179,7 @@ static int32_t TerrainLayer(uint8_t type) {
             return WOWEDITPATHINGLAYER_TERRAIN_STEEP;
         case PATHCELL_LIQUID:
             return WOWEDITPATHINGLAYER_TERRAIN_LIQUID;
-        case PATHCELL_LIQUID_M2:
+        case PATHCELL_LIQUID_OBSTACLE:
             return WOWEDITPATHINGLAYER_TERRAIN_LIQUID_M2;
         case PATHCELL_LIQUID_CLOSED:
             return WOWEDITPATHINGLAYER_TERRAIN_LIQUID_WMO;

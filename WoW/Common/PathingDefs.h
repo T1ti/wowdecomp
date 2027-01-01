@@ -48,7 +48,7 @@ enum PATHSURFACE_FLAGS : uint8_t {
     PATHSURFACE_OUTDOORS = 0x01,
     PATHSURFACE_EXTERIOR = 0x02, // of an exterior group, an M2 or the walkable ground
     PATHSURFACE_UNDER_LIQUID = 0x04, // a floor under its WMO's liquid, where one swims
-    PATHSURFACE_WMO = 0x10,
+    PATHSURFACE_WMO = 0x10, // of a tile: a PD4 does not have it, nor the height
 
     PATHSURFACE_M2 = PATHSURFACE_OUTDOORS | PATHSURFACE_EXTERIOR,
 };
@@ -60,7 +60,9 @@ enum PATHCELL_FLAGS : uint8_t {
     PATHCELL_FLAG_STEEP = 0x04,
     PATHCELL_FLAG_LIQUID = 0x08, // deep enough to swim; the slope of its ground is not told
     PATHCELL_FLAG_CLOSED = 0x10, // no way over the ground: covered by an object, a hole or an impassable chunk. No contacts
-    PATHCELL_FLAG_M2 = 0x20, // in place of 0x10 when it is an M2 under deep liquid: one swims over it, it has contacts
+    // With 0x08: an object is in the water, but the cell stays open and has contacts, as the water's edge on an iceberg. It
+    // is an M2 in every file; a WMO there closes the cell.
+    PATHCELL_FLAG_OBSTACLE = 0x20,
 };
 
 // The only combinations in the files
@@ -70,7 +72,7 @@ enum PATHCELL_TYPE : uint8_t {
     PATHCELL_LIQUID = PATHCELL_FLAG_0x01 | PATHCELL_FLAG_LIQUID,
     PATHCELL_CLOSED = PATHCELL_FLAG_0x01 | PATHCELL_FLAG_CLOSED,
     PATHCELL_LIQUID_CLOSED = PATHCELL_LIQUID | PATHCELL_FLAG_CLOSED, // by a WMO or a hole
-    PATHCELL_LIQUID_M2 = PATHCELL_LIQUID | PATHCELL_FLAG_M2,
+    PATHCELL_LIQUID_OBSTACLE = PATHCELL_LIQUID | PATHCELL_FLAG_OBSTACLE,
 };
 
 enum PATHLINK_FLAGS : uint8_t {
