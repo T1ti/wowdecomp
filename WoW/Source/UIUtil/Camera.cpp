@@ -1,3 +1,4 @@
+#include "WoW/Source/DebugFeatures.h"
 #include "Camera.h"
 #include "WoW/Source/Object/Types.h"
 #include "Engine/Source/Base/Coordinate.h"
@@ -3063,7 +3064,7 @@ void CGCamera::SetView(int32_t newView, int32_t blendStyle, int32_t transition) 
         blendStyle = VIEW_BLEND_INSTANT;
     }
 
-    SysMsgPrintf(SYSMSG_INFO, SYSMSG_FILTER_UI, "Camera newView %s", s_cameraViewModeNames[newView]);
+    SysMsgPrintf(SYSMSG_INFO, SYSMSG_FILTER_UI, "Camera view %s", s_cameraViewModeNames[newView]);
     uint32_t time = OsGetAsyncTimeMs();
 
     if (this->m_viewIndex != newView) {
@@ -3651,6 +3652,13 @@ uint32_t CGCamera::CollideCameraWithWorld(const C3Vector& target, float& distanc
         distance = this->m_distance;
         return STATE_FLAGS::STATE_NONE;
     }
+
+#ifdef WOWDECOMP_DEBUG_FEATURES
+    // Debug feature: console command "cameraClip" (0.5.3 CGCamera::s_clipCamera).
+    if (!DebugCameraClipEnabled()) {
+        return STATE_FLAGS::STATE_NONE;
+    }
+#endif
 
     uint32_t flags = CGCamera::GetCollisionQueryFlags();
     float minHeight = 0.83333331f;

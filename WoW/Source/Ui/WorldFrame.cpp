@@ -1865,6 +1865,10 @@ void CGWorldFrame::OnWorldRender() {
 
     GxRsPop();
     STORM_ASSERT(rsStackOffset == GxRsStackOffset());
+#ifdef WOWDECOMP_DEBUG_FEATURES
+    // Debug feature: showsmartrects.
+    SmartScreenRectDebugRender();
+#endif
     SmartScreenRectClearGrid(SRECTGRID_WORLDTEXT);
     CGChatBubbleFrame::OnWorldRender(this);
     GxXformSetViewport(minX, maxX, minY, maxY, minZ, maxZ);

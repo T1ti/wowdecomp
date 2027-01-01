@@ -287,6 +287,12 @@ static void TextureUpdate(EGxTexCommand command, uint32_t width, uint32_t height
 // VERIFY: ff723d81 auto
 // OFFSET: 0x00616BC0
 static void PortraitLightingCallback(CM2Model* model, CM2Lighting* lighting, void* arg) {
+#ifdef WOWDECOMP_DEBUG_FEATURES
+    // Debug feature: the PLight* commands.
+    if (PortraitDebugSetupLighting(lighting)) {
+        return;
+    }
+#endif
     C3Vector ambient(0.45f, 0.45f, 0.45f);
     lighting->AddAmbient(ambient);
     C3Vector direction(-1.0f, 0.0f, -1.0f);
@@ -558,6 +564,8 @@ void RenderPortraitTexture(CSimpleTexture* texture, CGUnit_C* unit) {
     if (!texture || !unit || AddPendingPortraitFlags(unit, UI_MODEL_UPDATE_PORTRAIT)) {
         return;
     }
+
+    DebugLog("BEGIN SetPortraitTexture\n");
 
     if (unit->GetPortraitTextureName() && *unit->GetPortraitTextureName()) {
         char fileName[260];
@@ -869,6 +877,8 @@ void RenderPortraitTexture(CSimpleTexture* texture, CGUnit_C* unit) {
     if (cache) {
         cache->m_dirty = 0;
     }
+
+    DebugLog("END SetPortraitTexture\n");
 }
 
 // VERIFY: 5cc131b0 manual

@@ -1,4 +1,5 @@
 #include "Tooltip.h"
+#include "WoW/Source/DebugFeatures.h"
 #include "Engine/Source/Tempest/Color.h"
 #include "WoW/Source/Object/Types.h"
 #include "WoW/Common/ComponentCore/Types.h"
@@ -1850,6 +1851,10 @@ int32_t CGTooltip::SetUnit(const WOWGUID& guid, BOOL showHealth, const WOWGUID& 
 
     this->m_unitGuid = guid;
 
+#ifdef WOWDECOMP_DEBUG_FEATURES
+    TooltipDebugAddGUID(this, guid);
+#endif
+
     if (this->m_statusBar && showHealth) {
         this->m_healthGuid = healthGuid ? healthGuid : this->m_unitGuid;
         CGUnit_C* healthUnit = static_cast<CGUnit_C*>(ClntObjMgrObjectPtr(this->m_healthGuid, TYPE_UNIT, __FILE__, __LINE__));
@@ -2259,6 +2264,10 @@ int32_t CGTooltip::SetUnit(const WOWGUID& guid, BOOL showHealth, const WOWGUID& 
             result = 1;
         }
     }
+
+#ifdef WOWDECOMP_DEBUG_FEATURES
+    TooltipDebugAddUnitInfo(this, guid);
+#endif
 
     if (this->m_onTooltipSetUnit.m_luaRef) {
         this->RunScript(this->m_onTooltipSetUnit, 0, nullptr);
@@ -7923,6 +7932,10 @@ void CGTooltip::SetObject(const WOWGUID& guid) {
         this->m_backdropGenerator->SetVertexColor(*reinterpret_cast<const CImVector*>(&s_tooltipObjectBackdropColor));
     }
 
+#ifdef WOWDECOMP_DEBUG_FEATURES
+    TooltipDebugAddGUID(this, guid);
+#endif
+
     this->AddLine(object->CGGameObject_C::GetObjectName(), nullptr, titleColor, titleColor, 0);
     object->AddToolTipInfo(this);
 
@@ -8079,6 +8092,10 @@ void CGTooltip::SetObject(const WOWGUID& guid) {
             }
         }
     }
+
+#ifdef WOWDECOMP_DEBUG_FEATURES
+    TooltipDebugAddObjectInfo(this, guid);
+#endif
 
     if (this->m_statusBar && object->m_gameObject->m_typeID == TYPE_DESTRUCTIBLE_BUILDING) {
         this->m_healthGuid = this->m_objectGuid;

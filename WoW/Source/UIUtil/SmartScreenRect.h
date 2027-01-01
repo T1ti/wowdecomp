@@ -24,8 +24,14 @@ class C3Vector;
 class CRect;
 class CSimpleFrame;
 
+template <class T>
+class TSGrowableArray;
+
 void SmartScreenRectClearAllGrids();
 void SmartScreenRectShutdown();
+#ifdef WOWDECOMP_DEBUG_FEATURES
+const TSGrowableArray<CRect>& SmartScreenRectDebugGrid(SCREENRECTGRIDS grid);
+#endif
 void SmartScreenRectClearGrid(SCREENRECTGRIDS grid);
 void SmartScreenRectPlace(SCREENRECTGRIDS grid, CRect& rect);
 void SmartScreenRectPositionFrame(SCREENRECTGRIDS grid, CSimpleFrame* frame, CSimpleFrame* parent, const C3Vector& position, int32_t center);

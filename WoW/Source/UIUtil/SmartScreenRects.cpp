@@ -249,6 +249,13 @@ static int32_t SmartScreenRectFindOverlap(SCREENRECTGRIDS grid, const CRect& rec
             case TEST_DOWN:
                 *offset = rect.minY - ptr.maxY;
                 return 1;
+
+#if defined(WOWDECOMP_ASSERTIONS)
+            default:
+                SErrPrepareAppFatal(__FILE__, __LINE__);
+                SErrDisplayAppFatal("Error, unknown smartscreenrect test direction %d!", direction);
+                break;
+#endif
         }
     }
 
@@ -542,3 +549,10 @@ void SmartScreenRectShutdown() {
         s_grids[i].Clear();
     }
 }
+
+#ifdef WOWDECOMP_DEBUG_FEATURES
+// Debug feature: the showsmartrects display (SmartScreenRect_Debug.cpp).
+const TSGrowableArray<CRect>& SmartScreenRectDebugGrid(SCREENRECTGRIDS grid) {
+    return s_grids[grid];
+}
+#endif
