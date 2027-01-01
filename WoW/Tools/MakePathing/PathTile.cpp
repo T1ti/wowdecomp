@@ -4,7 +4,7 @@
 #include "PathingRules.h"
 #include "PathSight.h"
 
-// Floors join over objects, and whatever PATHSURFACE_OUTDOORS is.
+// Floors join over objects, and whatever PATHSURFACE_MOUNTABLE is.
 static const uint8_t TILE_JOIN_MASK = PATHSURFACE_EXTERIOR | PATHSURFACE_UNDER_LIQUID;
 
 CPathTile::~CPathTile() {

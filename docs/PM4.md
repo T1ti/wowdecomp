@@ -142,6 +142,7 @@ Class bits (`PATHSURFACE_FLAGS`; not those of the [terrain's cells](#cell-flags)
 - `0x02`: outdoor: class 18/19 lies in exterior groups (MOGP 0x8) 99–100%, class 16/17 in interior groups 90–100%.
 - `0x04`: a floor **under WMO liquid** (the bottom of a WMO's water or slime, where an agent swims); 0x1C is the liquid
   surface (MODF height + MLIQ height: Stormwind's canals 95.474, its moonwell 94.321, the Undead Ziggurat's slime pool).
+  <a id="terrain-water-floors"></a>**Under the terrain's water no floor has it (2027-01-01):** 1013 M2 floors on 29 tiles (49_39 alone 271) lie whole more than 1.5 yd under it and are 0x03 like all M2s', and so do 12,556 of WMOs, sunken ships among them, 0x10, 0x12 or 0x13. There the cell of the terrain tells of the liquid.
   The bit is on every surface whose key matches no MODF and on none of the others (1061/1061). Links into the water are ordinary links.
   <a id="liquid-floors"></a>**How it is made (verified on 49_51, 49_28 and 16_37; `pm4gen.wmo_floor_faces`):**
   1. An up-facing face of a WMO is under water when a drawn tile of **its own group's MLIQ** lies more than **1.5 yd** over one of its corners, the depth of the [terrain's liquid](#cell-types). The recorded faces leave 1.494 (not) to 1.602 (is); none of 6195 faces of Stormwind, its harbour and the ziggurat is wrong.

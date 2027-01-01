@@ -45,12 +45,12 @@ enum PATHINGVERSION : uint32_t {
 enum PATHSURFACE_FLAGS : uint8_t {
     // The WMO group's MOGP flag 0x8000: it counts as outdoors, where one can mount, even when it is indoors (inferred,
     // docs/PM4.md "outdoors"). Every M2 has it.
-    PATHSURFACE_OUTDOORS = 0x01,
+    PATHSURFACE_MOUNTABLE = 0x01,
     PATHSURFACE_EXTERIOR = 0x02, // of an exterior group, an M2 or the walkable ground
-    PATHSURFACE_UNDER_LIQUID = 0x04, // a floor under its WMO's liquid, where one swims
+    PATHSURFACE_UNDER_LIQUID = 0x04, // a floor under its own WMO's liquid, where one swims. Not under the terrain's
     PATHSURFACE_WMO = 0x10, // of a tile: a PD4 does not have it, nor the height
 
-    PATHSURFACE_M2 = PATHSURFACE_OUTDOORS | PATHSURFACE_EXTERIOR,
+    PATHSURFACE_M2 = PATHSURFACE_MOUNTABLE | PATHSURFACE_EXTERIOR,
 };
 
 // A cell's type, SMPathCell::type, is made of these.
