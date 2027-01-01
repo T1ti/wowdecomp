@@ -37,6 +37,9 @@ class C33Matrix {
     void Scale(const C3Vector& scale);
     void Scale(float scale);
     void Scale(float x, float y, float z);
+    C3Vector* Row0AsVec3();
+    C3Vector* Row1AsVec3();
+    C3Vector* Row2AsVec3();
     C3Vector Row0() const;
     C3Vector Row1() const;
     C3Vector Row2() const;
@@ -86,6 +89,19 @@ inline C3Vector C33Matrix::Row1() const {
 
 inline C3Vector C33Matrix::Row2() const {
     return C3Vector(this->c0, this->c1, this->c2);
+}
+
+// INLINED: 0.5.3 names them.
+inline C3Vector* C33Matrix::Row0AsVec3() {
+    return reinterpret_cast<C3Vector*>(&this->a0);
+}
+
+inline C3Vector* C33Matrix::Row1AsVec3() {
+    return reinterpret_cast<C3Vector*>(&this->b0);
+}
+
+inline C3Vector* C33Matrix::Row2AsVec3() {
+    return reinterpret_cast<C3Vector*>(&this->c0);
 }
 
 // VERIFY: 954b78ec auto

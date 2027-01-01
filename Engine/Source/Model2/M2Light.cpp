@@ -105,7 +105,7 @@ void CM2Light::Unlink() {
 // OFFSET: 0x00834AE0
 void CM2Light::SetDirection(const C3Vector& dir) {
     this->m_dir = dir;
-    this->m_dir.NormalizeSafe();
+    this->m_dir.SafeNormalize();
 }
 
 // VERIFY: 4eab0c16 manual
@@ -280,7 +280,7 @@ void CM2Lighting::CameraSpace() {
             normal.y = view.a1 * this->m_liquidPlane.n.x + view.c1 * this->m_liquidPlane.n.z + view.b1 * this->m_liquidPlane.n.y;
             normal.z = view.a2 * this->m_liquidPlane.n.x + view.c2 * this->m_liquidPlane.n.z + view.b2 * this->m_liquidPlane.n.y;
             this->m_liquidPlane.n = normal;
-            this->m_liquidPlane.n.NormalizeSafe();
+            this->m_liquidPlane.n.SafeNormalize();
 
             C3Vector viewPoint = point * this->m_scene->m_view;
             this->m_liquidPlane.d = -(C3Vector::Dot(viewPoint, this->m_liquidPlane.n));
@@ -302,7 +302,7 @@ void CM2Lighting::SetupSunlight() {
     if (C3Vector::Dot(this->m_sunDir, this->m_sunDir) <= 0.00001f) {
         this->m_sunDir = C3Vector(0.0f, 0.0f, -1.0f);
     } else {
-        this->m_sunDir.NormalizeSafe();
+        this->m_sunDir.SafeNormalize();
     }
 
     float red = C3Vector::Dot(this->m_sunDir, this->m_redDirectionSum);

@@ -2038,7 +2038,7 @@ void CMovementShared::TransportTransform(const C44Matrix& matrix, float facing, 
     this->m_moveDir = direction;
 
     this->m_moveDir2D = C2Vector(this->m_moveDir);
-    this->m_moveDir2D.NormalizeSafe();
+    this->m_moveDir2D.SafeNormalize();
 
     if (this->IsSplineMover()) {
         this->TransformSpline(matrix, facing);
@@ -2223,8 +2223,8 @@ uint32_t CMovementShared::PlotUnitSplineMovement(uint32_t time, C3Vector* positi
         C3Vector world = this->GetPosition(this->m_position);
         C3Vector delta(point.x - world.x, point.y - world.y, point.z - world.z);
         C2Vector target(delta);
-        direction.NormalizeSafe();
-        target.NormalizeSafe();
+        direction.SafeNormalize();
+        target.SafeNormalize();
 
         float cosAngle = direction.y * target.y + target.x * direction.x;
         ClampInPlace(cosAngle, -1.0f, 1.0f);

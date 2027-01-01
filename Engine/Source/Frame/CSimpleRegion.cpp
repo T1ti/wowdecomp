@@ -459,7 +459,7 @@ static void GetOriginOffset(FRAMEPOINT origin, const C3Vector* positions, const 
         edge.y = positions[3].y - positions[1].y;
         edge.z = positions[3].z - positions[1].z;
         C2Vector direction(edge);
-        direction.NormalizeSafe();
+        direction.SafeNormalize();
 
         result.x = offset.x * direction.x - offset.y * direction.y + result.x;
         result.y = offset.y * direction.x + offset.x * direction.y + result.y;

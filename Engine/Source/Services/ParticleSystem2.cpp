@@ -553,7 +553,7 @@ void CParticleEmitter2::CreateParticle(CParticle2_Model& particle, float time, c
         }
 
         particle.m_orientation.FromRotationMatrix(rotation);
-        reinterpret_cast<C4Vector&>(particle.m_orientation).NormalizeSafe();
+        reinterpret_cast<C4Vector&>(particle.m_orientation).SafeNormalize();
     }
 
     float tumbleZ = CRandom::ufloat_(this->m_random);
@@ -831,7 +831,7 @@ void CParticleEmitter2::RenderParticlesPrep(const C44Matrix* frameOfReference, c
     this->m_billboardAxis.y = s_billboardXform.c1;
     this->m_billboardAxis.z = s_billboardXform.c2;
 
-    this->m_billboardAxis.NormalizeSafe();
+    this->m_billboardAxis.SafeNormalize();
 }
 
 // VERIFY: d76443ea auto

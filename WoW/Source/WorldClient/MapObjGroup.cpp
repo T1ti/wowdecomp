@@ -1668,7 +1668,7 @@ bool CMapObjGroup::VectorIntersectLiquid(const C3Segment& seg, float* t, uint32_
     dir.y = endPoint.y - startPoint.y;
     dir.z = endPoint.z - startPoint.z;
 
-    dir.NormalizeSafe();
+    dir.SafeNormalize();
 
     if (!box.ContainsPoint(startPoint)) {
         C3Ray ray;

@@ -806,10 +806,10 @@ BOOL CMovement_C::IsSlopeFallable(uint32_t facet, const C3Vector& move) const {
 // OFFSET: 0x0075D3C0
 void CMovement_C::MoveSplineMoverWithoutCollision(const C3Vector& position, uint32_t time, uint32_t elapsed) {
     C3Vector direction = position - this->m_position;
-    direction.NormalizeSafe();
+    direction.SafeNormalize();
 
     C2Vector side(direction.y, -direction.x);
-    side.NormalizeSafe();
+    side.SafeNormalize();
 
     this->m_groundNormal.x = side.y * direction.z;
     this->m_groundNormal.y = -(direction.z * side.x);
@@ -927,7 +927,7 @@ C3Vector CMovement_C::PushOffObstacleEdge(const C3Vector& point, const C3Vector&
     const CFacet& data = s_moveFacets.facets.m_data[facet];
 
     C3Vector edge = data.vertices[1] - data.vertices[0];
-    edge.NormalizeSafe();
+    edge.SafeNormalize();
 
     float t = (point.z - data.vertices[0].z) * edge.z + (point.y - data.vertices[0].y) * edge.y + (point.x - data.vertices[0].x) * edge.x;
     float dz = point.z - (t * edge.z + data.vertices[0].z);
@@ -936,7 +936,7 @@ C3Vector CMovement_C::PushOffObstacleEdge(const C3Vector& point, const C3Vector&
     float best = dx * dx + dy * dy + dz * dz;
 
     C3Vector edge1 = data.vertices[2] - data.vertices[1];
-    edge1.NormalizeSafe();
+    edge1.SafeNormalize();
 
     t = (point.z - data.vertices[1].z) * edge1.z + (point.y - data.vertices[1].y) * edge1.y + (point.x - data.vertices[1].x) * edge1.x;
     dy = point.y - (edge1.y * t + data.vertices[1].y);
@@ -950,7 +950,7 @@ C3Vector CMovement_C::PushOffObstacleEdge(const C3Vector& point, const C3Vector&
     }
 
     C3Vector edge2 = data.vertices[0] - data.vertices[2];
-    edge2.NormalizeSafe();
+    edge2.SafeNormalize();
 
     t = (point.z - data.vertices[2].z) * edge2.z + (point.y - data.vertices[2].y) * edge2.y + (point.x - data.vertices[2].x) * edge2.x;
     dx = point.x - (edge2.x * t + data.vertices[2].x);
@@ -1108,7 +1108,7 @@ C3Vector CMovement_C::CalcRunWalkBlockingObstaclePush(const C3Vector& move, floa
     }
 
     C2Vector direction(normal);
-    direction.NormalizeSafe();
+    direction.SafeNormalize();
 
     float push = (-normal.x * move.x + -normal.y * move.y + -normal.z * move.z) * dt;
     float denominator = normal.y * direction.y + normal.x * direction.x + normal.z * 0.0f;
@@ -1256,7 +1256,7 @@ C2Vector CMovement_C::CalcFallObstaclePush(const C3Vector& direction, float dist
     }
 
     C2Vector push(normal);
-    push.NormalizeSafe();
+    push.SafeNormalize();
 
     float d = (-normal.x * direction.x + -normal.y * direction.y + -normal.z * direction.z) * (maxDistance - distance);
     float denom = normal.x * push.x + normal.y * push.y + normal.z * 0.0f;

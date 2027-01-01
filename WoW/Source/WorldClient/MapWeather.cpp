@@ -2010,7 +2010,7 @@ void Snow::UpdatePackets() {
                         spline->Vel(1.0f, velocity, C3Spline::EVAL_ARCLENGTH);
                         spline->Vel(0.0f, velocity, C3Spline::EVAL_ARCLENGTH);
                         spline->Vel(2.0f, velocity, C3Spline::EVAL_ARCLENGTH);
-                        velocity.NormalizeSafe();
+                        velocity.SafeNormalize();
                         C3Vector scaled(velocity.x * speed, velocity.y * speed, speed * velocity.z);
                         velocity = scaled;
 

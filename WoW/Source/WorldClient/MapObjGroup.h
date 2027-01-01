@@ -600,7 +600,7 @@ void CAaBsp_Query_Segment<T, Tolerance>::GetFaceIndices(uint32_t nodeIndex, cons
         return;
     }
 
-    C3Vector split = seg.Lerp(distB / (distB - distT));
+    C3Vector split = seg.Point(distB / (distB - distT));
     C3Segment part;
 
     if (distB <= 0.0f) {

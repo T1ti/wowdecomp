@@ -4560,13 +4560,13 @@ void CM2Model::SetWorldTransform(const C3Vector& position, float rotation, float
             rowB.x = -rowA.y;
             rowB.y = x;
             rowB.z = 0.0f;
-            rowB.NormalizeSafe();
+            rowB.SafeNormalize();
             float ax = rowB.y * up.z - up.y * rowB.z;
             float ay = up.x * rowB.z - rowB.x * up.z;
             rowA.x = ax;
             rowA.y = ay;
             rowA.z = up.y * rowB.x - up.x * rowB.y;
-            rowA.NormalizeSafe();
+            rowA.SafeNormalize();
             float cx = rowA.y * rowB.z - rowB.y * rowA.z;
             float cy = rowB.x * rowA.z - rowB.z * rowA.x;
             rowC.x = cx;
@@ -5301,9 +5301,9 @@ void CM2Model::AnimateMT(const C44Matrix* view, const C3Vector& diffuse, const C
 
                 switch (boneFlags & M2CompBone::FLAGS::PARENT_ROTATION_SCALE_MASK) {
                     case M2CompBone::FLAGS::IGNORE_PARENT_SCALE: {
-                        rowA.NormalizeSafe();
-                        rowB.NormalizeSafe();
-                        rowC.NormalizeSafe();
+                        rowA.SafeNormalize();
+                        rowB.SafeNormalize();
+                        rowC.SafeNormalize();
                         float lengthA = CMath::sqrt_(world.a2 * world.a2 + world.a1 * world.a1 + world.a0 * world.a0);
                         parentTransform.a0 = parentTransform.a0 * lengthA;
                         parentTransform.a1 = parentTransform.a1 * lengthA;
@@ -5445,15 +5445,15 @@ void CM2Model::AnimateMT(const C44Matrix* view, const C3Vector& diffuse, const C
                         rowA.x = local.a1;
                         rowA.y = local.a2;
                         rowA.z = -local.a0;
-                        rowA.NormalizeSafe();
+                        rowA.SafeNormalize();
                         rowB.x = local.b1;
                         rowB.y = local.b2;
                         rowB.z = -local.b0;
-                        rowB.NormalizeSafe();
+                        rowB.SafeNormalize();
                         rowC.x = local.c1;
                         rowC.y = local.c2;
                         rowC.z = -local.c0;
-                        rowC.NormalizeSafe();
+                        rowC.SafeNormalize();
                     } else {
                         rowA.x = 0.0f;
                         rowA.y = 0.0f;
@@ -5470,12 +5470,12 @@ void CM2Model::AnimateMT(const C44Matrix* view, const C3Vector& diffuse, const C
                 }
 
                 case M2CompBone::FLAGS::BILLBOARD_LOCK_X: {
-                    rowA.NormalizeSafe();
+                    rowA.SafeNormalize();
                     float x = rowA.x;
                     rowB.x = rowA.y;
                     rowB.y = -x;
                     rowB.z = 0.0f;
-                    rowB.NormalizeSafe();
+                    rowB.SafeNormalize();
                     float cx = rowA.z * rowB.y - rowB.z * rowA.y;
                     float cy = rowA.x * rowB.z - rowB.x * rowA.z;
                     rowC.x = cx;
@@ -5485,12 +5485,12 @@ void CM2Model::AnimateMT(const C44Matrix* view, const C3Vector& diffuse, const C
                 }
 
                 case M2CompBone::FLAGS::BILLBOARD_LOCK_Y: {
-                    rowB.NormalizeSafe();
+                    rowB.SafeNormalize();
                     float x = rowB.x;
                     rowA.x = -rowB.y;
                     rowA.y = x;
                     rowA.z = 0.0f;
-                    rowA.NormalizeSafe();
+                    rowA.SafeNormalize();
                     float cx = rowA.z * rowB.y - rowB.z * rowA.y;
                     float cy = rowA.x * rowB.z - rowB.x * rowA.z;
                     rowC.x = cx;
@@ -5500,12 +5500,12 @@ void CM2Model::AnimateMT(const C44Matrix* view, const C3Vector& diffuse, const C
                 }
 
                 case M2CompBone::FLAGS::BILLBOARD_LOCK_Z: {
-                    rowC.NormalizeSafe();
+                    rowC.SafeNormalize();
                     float x = rowC.x;
                     rowB.x = rowC.y;
                     rowB.y = -x;
                     rowB.z = 0.0f;
-                    rowB.NormalizeSafe();
+                    rowB.SafeNormalize();
                     float ax = rowC.y * rowB.z - rowC.z * rowB.y;
                     float ay = rowB.x * rowC.z - rowB.z * rowC.x;
                     rowA.x = ax;

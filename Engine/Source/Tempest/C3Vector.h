@@ -40,7 +40,7 @@ class C3Vector {
     void Maximize(const C3Vector& v);
     void Minimize(const C3Vector& v);
     void Normalize();
-    void NormalizeSafe();
+    void SafeNormalize();
     void FlushDenormals();
     float Mag() const;
     float SquaredMag() const;
@@ -177,7 +177,7 @@ inline C3Vector& C3Vector::operator/=(float s) {
 
 // VERIFY: 460f2c58 manual
 // OFFSET: 0x004C3600
-inline void C3Vector::NormalizeSafe() {
+inline void C3Vector::SafeNormalize() {
     float length = this->z * this->z + this->y * this->y + this->x * this->x;
 
     if (length > FEQUAL_EPSILON) {
@@ -296,6 +296,16 @@ inline float C3Vector::SquaredMag() const {
 // INLINED
 inline float C3Vector::Mag() const {
     return CMath::sqrt_(this->SquaredMag());
+}
+
+// INLINED: 0.9.1 names the two (0x006014C0, 0x005E78F0). One division for the three members, as operator/= has it.
+inline C3Vector operator/(const C3Vector& l, float r) {
+    float scale = 1.0f / r;
+    return C3Vector(l.x * scale, l.y * scale, l.z * scale);
+}
+
+inline C3Vector operator*(const C3Vector& l, const C3Vector& r) {
+    return C3Vector(l.x * r.x, l.y * r.y, l.z * r.z);
 }
 
 #endif

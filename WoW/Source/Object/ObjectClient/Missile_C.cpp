@@ -647,7 +647,7 @@ void CMissile::UpdateImpactPos() {
         float speedSq = this->m_speed * this->m_speed;
 
         if (C3Vector::Dot(velocity, velocity) > speedSq) {
-            velocity.NormalizeSafe();
+            velocity.SafeNormalize();
             velocity.x = velocity.x * this->m_speed;
             velocity.y = velocity.y * this->m_speed;
             velocity.z = this->m_speed * velocity.z;

@@ -4154,7 +4154,7 @@ void CGCamera::SetTelescope(int32_t telescope) {
     this->m_facing = facing;
 
     C3Vector dir(aim.x - eye.x, aim.y - eye.y, aim.z - eye.z);
-    dir.NormalizeSafe();
+    dir.SafeNormalize();
 
     float offset = this->m_smoothTargetOffset.m_target;
     this->m_targetOffset = offset;
@@ -4173,7 +4173,7 @@ void CGCamera::SetTelescope(int32_t telescope) {
 // OFFSET: 0x005FF440
 void CGCamera::SetPositionAndTargetWithRoll(const C3Vector& position, const C3Vector& target, float roll) {
     C3Vector forward(target.x - position.x, target.y - position.y, target.z - position.z);
-    forward.NormalizeSafe();
+    forward.SafeNormalize();
 
     float c = cosf(roll);
     float s = sinf(roll);
@@ -4318,7 +4318,7 @@ void CGCamera::FaceTarget(CGObject_C* target, uint32_t time) {
     direction.x = direction.x - this->m_position.x;
     direction.y = direction.y - this->m_position.y;
     direction.z = this->m_targetHeightFar + direction.z - this->m_position.z;
-    direction.NormalizeSafe();
+    direction.SafeNormalize();
     this->SetFacing(direction);
 }
 

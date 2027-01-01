@@ -1538,10 +1538,10 @@ static int32_t TargetDirectionProc(WOWGUID guid, void* param) {
     C2Vector direction = C2Vector(position);
     direction.x = direction.x - data->m_originPosition.x;
     direction.y = direction.y - data->m_originPosition.y;
-    direction.NormalizeSafe();
+    direction.SafeNormalize();
     float dot = data->m_facing.y * direction.y + data->m_facing.x * direction.x;
     C2Vector screenDirection = C2Vector(screen - data->m_originScreen);
-    screenDirection.NormalizeSafe();
+    screenDirection.SafeNormalize();
 
     if (data->m_screenDirection.y * screenDirection.y + data->m_screenDirection.x * screenDirection.x < 0.0f) {
         return 1;
@@ -6286,7 +6286,7 @@ static int32_t AutoMouseOverProc(WOWGUID guid, void* param) {
     C3Vector objectPos = object->GetPosition();
     C3Vector dir = objectPos - moverPos;
     float distSq = dir.SquaredMag();
-    dir.NormalizeSafe();
+    dir.SafeNormalize();
     float dot = C3Vector::Dot(data->m_facing, dir);
 
     if (dot < data->m_bestDot) {

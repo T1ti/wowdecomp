@@ -562,7 +562,7 @@ void ShipPath::ComputeRollAndPitch(float speed, float facing, float distance, ui
             ClampInPlace(u, 0.0f, 1.0f);
 
             pathLeg->m_spline.Vel(u, vel, C3Spline::EVAL_ARCLENGTH);
-            vel.NormalizeSafe();
+            vel.SafeNormalize();
 
             float heading = atan2f(-vel.y, -vel.x);
             float delta = facing - heading;

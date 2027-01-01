@@ -679,7 +679,7 @@ int32_t CMovement_C::UpdateTransportStatus(WOWGUID transport, uint8_t seat) {
 
     if (this->m_flags & MOVEMENTFLAG_FALLING) {
         this->m_moveDir2D = C2Vector(this->m_moveDir);
-        this->m_moveDir2D.NormalizeSafe();
+        this->m_moveDir2D.SafeNormalize();
     }
 
     return 1;
@@ -1545,7 +1545,7 @@ void CMovement_C::Launch(const C2Vector& direction, float speed, float verticalS
             inverse.b2 * this->m_moveDir2D.y + inverse.a2 * this->m_moveDir2D.x);
         this->m_moveDir2D = C2Vector(this->m_moveDir);
 
-        this->m_moveDir2D.NormalizeSafe();
+        this->m_moveDir2D.SafeNormalize();
     }
 
     this->m_currentSpeed = speed;
