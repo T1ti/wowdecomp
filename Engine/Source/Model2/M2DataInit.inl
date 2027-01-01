@@ -7,7 +7,12 @@
 template <class T>
 int32_t M2Init(uint8_t* base, uint32_t size, const M2Data& data, M2Array<T>& array) {
     if (s_sequenceIndex == 0xFFFFFFFF) {
-        if (array.offset > size || array.offset + sizeof(T) * array.count > size) {
+        if (array.offset > size) {
+            STORM_ASSERT(0);
+            return 0;
+        }
+
+        if (array.offset + sizeof(T) * array.count > size) {
             STORM_ASSERT(0);
             return 0;
         }
@@ -23,7 +28,12 @@ int32_t M2Init(uint8_t* base, uint32_t size, const M2Data& data, M2Array<T>& arr
 template <class T>
 int32_t M2Init(uint8_t* base, uint32_t size, const M2Data& data, M2Array<M2Array<T> >& array) {
     if (s_sequenceIndex == 0xFFFFFFFF) {
-        if (array.offset > size || array.offset + sizeof(M2Array<T>) * array.count > size) {
+        if (array.offset > size) {
+            STORM_ASSERT(0);
+            return 0;
+        }
+
+        if (array.offset + sizeof(M2Array<T>) * array.count > size) {
             STORM_ASSERT(0);
             return 0;
         }

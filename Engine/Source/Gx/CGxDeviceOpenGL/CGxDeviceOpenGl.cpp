@@ -1134,6 +1134,7 @@ char* CGxDeviceOpenGl::BufLock(CGxBuf* buf) {
                 return mem;
             }
 
+            STORM_ASSERT(0);
             return nullptr;
         }
     }
@@ -1149,6 +1150,7 @@ char* CGxDeviceOpenGl::BufLock(CGxBuf* buf) {
         return mem + buf->m_base;
     }
 
+    STORM_ASSERT(0);
     return nullptr;
 }
 
@@ -1186,6 +1188,8 @@ void CGxDeviceOpenGl::BufData(CGxBuf* buf, const void* data, uint32_t size, uint
                 } else {
                     glBufferSubDataARB(s_glBufferTarget[pool->m_target], offset + buf->m_base, size, data);
                 }
+            } else {
+                STORM_ASSERT(0);
             }
 
             return;
@@ -1197,6 +1201,8 @@ void CGxDeviceOpenGl::BufData(CGxBuf* buf, const void* data, uint32_t size, uint
         memcpy(static_cast<char*>(pool->m_apiSpecific) + offset, data, size);
     } else if (pool->m_usage <= GxPoolUsage_Dynamic) {
         memcpy(static_cast<char*>(pool->m_apiSpecific) + offset + buf->m_base, data, size);
+    } else {
+        STORM_ASSERT(0);
     }
 }
 
@@ -3578,6 +3584,7 @@ void CGxDeviceOpenGl::ISetTexGen(uint32_t tmu, int32_t texGen) {
             break;
 
         default:
+            STORM_ASSERT(0);
             break;
     }
 
@@ -4010,17 +4017,17 @@ void CGxDeviceOpenGl::XformSetView(const C44Matrix& matrix) {
 
 // VERIFY: 9e20c8ec auto
 // OFFSET: 0x0069E560
-void CGxDeviceOpenGl::Draw(CGxBatch* batch, int32_t count) {
+void CGxDeviceOpenGl::Draw(CGxBatch* batch, int32_t indexed) {
     if (this->m_intF5C) {
         return;
     }
 
 #ifdef WOWDECOMP_ASSERTIONS
-    CGxDevice::Draw(batch, count);
+    CGxDevice::Draw(batch, indexed);
 #endif
     this->IStateSync();
 
-    if (count) {
+    if (indexed) {
         if (glExtDrawRangeElements) {
             glDrawRangeElementsEXT(s_glPrim[batch->m_primType], batch->m_minIndex, batch->m_maxIndex, batch->m_count, GL_UNSIGNED_SHORT, reinterpret_cast<const GLvoid*>(this->m_indexPtr + sizeof(uint16_t) * batch->m_start));
         } else {
@@ -4322,6 +4329,7 @@ void CGxDeviceOpenGl::ITexDownload(CGxTex* texId, uint32_t width, uint32_t heigh
         }
 
         default:
+            STORM_ASSERT(0);
             break;
     }
 }
@@ -5099,15 +5107,17 @@ void CGxDeviceOpenGl::IShaderCreate(CGxShader* shader) {
 
 // VERIFY: 0e4b000b manual
 // OFFSET: 0x0069F760
-void CGxDeviceOpenGl::IBindPixelShader(CGxShader* shader) {
-    if (shader) {
-        if (!shader->loaded) {
-            this->IShaderCreatePixel(shader);
+void CGxDeviceOpenGl::IBindPixelShader(CGxShader* ps) {
+    if (ps) {
+        STORM_ASSERT(ps->Valid());
+
+        if (!ps->loaded) {
+            this->IShaderCreatePixel(ps);
         }
 
         switch (this->m_caps.m_shaderTargets[GxSh_Pixel]) {
             case GxShPS_nvrc: {
-                NvPixelShader* program = reinterpret_cast<NvPixelShader*>(shader->code.Ptr());
+                NvPixelShader* program = reinterpret_cast<NvPixelShader*>(ps->code.Ptr());
 
                 if (program) {
                     program->SetupRegisterCombiners();
@@ -5121,7 +5131,7 @@ void CGxDeviceOpenGl::IBindPixelShader(CGxShader* shader) {
             case GxShPS_nvts:
             case GxShPS_nvts2:
             case GxShPS_nvts3: {
-                NvPixelShader* program = reinterpret_cast<NvPixelShader*>(shader->code.Ptr());
+                NvPixelShader* program = reinterpret_cast<NvPixelShader*>(ps->code.Ptr());
 
                 if (program) {
                     program->SetupRegisterCombiners();
@@ -5135,7 +5145,7 @@ void CGxDeviceOpenGl::IBindPixelShader(CGxShader* shader) {
             }
 
             case GxShPS_arbfp1:
-                glBindProgramARB(GL_FRAGMENT_PROGRAM_ARB, static_cast<GLuint>(reinterpret_cast<uintptr_t>(shader->apiSpecific)));
+                glBindProgramARB(GL_FRAGMENT_PROGRAM_ARB, static_cast<GLuint>(reinterpret_cast<uintptr_t>(ps->apiSpecific)));
                 this->DsSet(Ds_FragmentProgram, 1, 0);
                 break;
 
@@ -5167,22 +5177,24 @@ void CGxDeviceOpenGl::IBindPixelShader(CGxShader* shader) {
 
 // VERIFY: a4e6652f manual
 // OFFSET: 0x0069F8D0
-void CGxDeviceOpenGl::IBindVertexShader(CGxShader* shader) {
-    if (shader) {
-        if (!shader->loaded) {
-            this->IShaderCreateVertex(shader);
+void CGxDeviceOpenGl::IBindVertexShader(CGxShader* vs) {
+    if (vs) {
+        STORM_ASSERT(vs->Valid());
+
+        if (!vs->loaded) {
+            this->IShaderCreateVertex(vs);
         }
 
         switch (this->m_caps.m_shaderTargets[GxSh_Vertex]) {
             case GxShVS_arbvp1:
             case GxShVS_arbvp1_cg12:
-                glBindProgramARB(GL_VERTEX_PROGRAM_ARB, static_cast<GLuint>(reinterpret_cast<uintptr_t>(shader->apiSpecific)));
+                glBindProgramARB(GL_VERTEX_PROGRAM_ARB, static_cast<GLuint>(reinterpret_cast<uintptr_t>(vs->apiSpecific)));
                 this->DsSet(Ds_VertexProgram, 1, 0);
                 break;
 
             case GxShVS_nvvp:
             case GxShVS_nvvp2:
-                glBindProgramNV(GL_VERTEX_PROGRAM_ARB, static_cast<GLuint>(reinterpret_cast<uintptr_t>(shader->apiSpecific)));
+                glBindProgramNV(GL_VERTEX_PROGRAM_ARB, static_cast<GLuint>(reinterpret_cast<uintptr_t>(vs->apiSpecific)));
                 this->DsSet(Ds_VertexProgramNV, 1, 0);
                 break;
 

@@ -151,11 +151,7 @@ void CM2Model::SetAnimating(int32_t animating) {
     STORM_ASSERT(m_scenePrev);
     STORM_ASSERT(*m_scenePrev == this);
 
-    if (this->m_creationFlags & INSTANCE_FLAGS::INSTANCE_INITIALIZE_ON_DEMAND) {
-        if (!animating) {
-            goto unlink;
-        }
-
+    if ((this->m_creationFlags & INSTANCE_FLAGS::INSTANCE_INITIALIZE_ON_DEMAND) && animating) {
         this->EnsureInitialized();
     }
 
@@ -170,12 +166,7 @@ void CM2Model::SetAnimating(int32_t animating) {
                 this->m_animateNext->m_animatePrev = &this->m_animateNext;
             }
         }
-
-        return;
-    }
-
-unlink:
-    if (this->m_animatePrev) {
+    } else if (this->m_animatePrev) {
         *this->m_animatePrev = this->m_animateNext;
 
         if (this->m_animateNext) {
@@ -6288,35 +6279,46 @@ void CM2Model::SetBoneSequenceDeferred(uint16_t sequenceIndex, M2Data* data, uin
     CM2SequencePlayBack* playback;
 
     if (data->sequences[sequenceIndex].flags & M2Sequence::FLAGS::LOAD_PENDING) {
+        TSList<CM2SequenceLoad>& loads = this->m_shared->m_sequenceLoads;
+        CM2SequenceLoad* load = nullptr;
         uint16_t index = sequenceIndex;
 
-        while (true) {
-            TSList<CM2SequenceLoad>& loads = this->m_shared->m_sequenceLoads;
+        // The pending load is that of this sequence or of one of its aliases.
+        do {
+            CM2SequenceLoad* pending = loads.Head();
 
-            for (CM2SequenceLoad* load = loads.Head(); !loads.IsEnd(load); load = loads.RawNext(load)) {
-                if (load->m_sequenceIndex != index) {
-                    continue;
-                }
+            while (!loads.IsEnd(pending) && pending->m_sequenceIndex != index) {
+                pending = loads.RawNext(pending);
+            }
 
-                for (playback = load->m_playbacks.Head(); !load->m_playbacks.IsEnd(playback); playback = load->m_playbacks.RawNext(playback)) {
-                    if (playback->m_model == this) {
-                        goto found;
-                    }
-                }
-
-                playback = load->m_playbacks.NewNode(TSLIST_LINK_BEFORE, 0, 0);
-                playback->m_model = this;
-                goto found;
+            if (!loads.IsEnd(pending)) {
+                load = pending;
+                break;
             }
 
             index = data->sequences[index].aliasNext;
+        } while (index != sequenceIndex);
 
-            if (index == sequenceIndex) {
-                return;
+        STORM_ASSERT(load);
+
+        if (!load) {
+            return;
+        }
+
+        for (playback = load->m_playbacks.Head(); !load->m_playbacks.IsEnd(playback); playback = load->m_playbacks.RawNext(playback)) {
+            if (playback->m_model == this) {
+                break;
             }
+        }
+
+        if (load->m_playbacks.IsEnd(playback)) {
+            playback = load->m_playbacks.NewNode(TSLIST_LINK_BEFORE, 0, 0);
+            playback->m_model = this;
         }
     } else {
         CM2SequenceLoad* load = this->m_shared->LoadLowPrioritySequence(sequenceIndex);
+
+        STORM_ASSERT(load);
 
         if (!load) {
             return;
@@ -6326,7 +6328,6 @@ void CM2Model::SetBoneSequenceDeferred(uint16_t sequenceIndex, M2Data* data, uin
         playback->m_model = this;
     }
 
-found:
     playback->m_speed = speed;
     playback->m_boneIndex = boneIndex;
     playback->m_time = time;
@@ -6902,45 +6903,46 @@ void CM2Model::SetBoneSequence(uint32_t boneId, uint32_t sequenceId, uint32_t va
 #endif
 
     int32_t pickRandom = variation == M2_RANDOM_VARIATION;
-    uint16_t index = this->FindSequenceIndex(data, fallback.m_id, variation != M2_RANDOM_VARIATION ? variation : 0);
+    uint16_t sequenceIndex = this->FindSequenceIndex(data, fallback.m_id, variation != M2_RANDOM_VARIATION ? variation : 0);
 
-    if (index == 0xFFFF) {
+    if (sequenceIndex == 0xFFFF) {
         pickRandom = 1;
         uint32_t hashCount = data->sequenceIdxHashById.count;
 
         if (hashCount) {
             uint32_t slot = fallback.m_id % hashCount;
-            index = data->sequenceIdxHashById[slot];
+            sequenceIndex = data->sequenceIdxHashById[slot];
 
-            if (index != 0xFFFF) {
-                for (uint32_t step = 1; data->sequences[index].id != fallback.m_id; step++) {
+            if (sequenceIndex != 0xFFFF) {
+                for (uint32_t step = 1; data->sequences[sequenceIndex].id != fallback.m_id; step++) {
                     slot = (slot + step * step) % hashCount;
-                    index = data->sequenceIdxHashById[slot];
+                    sequenceIndex = data->sequenceIdxHashById[slot];
 
-                    if (index == 0xFFFF) {
+                    if (sequenceIndex == 0xFFFF) {
                         break;
                     }
                 }
             }
         } else {
-            for (index = 0; index < data->sequences.count; index++) {
-                if (data->sequences[index].id == fallback.m_id) {
+            for (sequenceIndex = 0; sequenceIndex < data->sequences.count; sequenceIndex++) {
+                if (data->sequences[sequenceIndex].id == fallback.m_id) {
                     break;
                 }
             }
 
-            if (index >= data->sequences.count) {
-                index = 0xFFFF;
+            if (sequenceIndex >= data->sequences.count) {
+                sequenceIndex = 0xFFFF;
             }
         }
 
-        this->PickRandomSequenceVariation(&variation, &index);
+        STORM_ASSERT(sequenceIndex != static_cast<uint16_t>(0xffff)); // 12213: "sequenceIndex != ((uint16) 0xffff)"
+        this->PickRandomSequenceVariation(&variation, &sequenceIndex);
     } else if (pickRandom) {
-        this->PickRandomSequenceVariation(&variation, &index);
+        this->PickRandomSequenceVariation(&variation, &sequenceIndex);
     }
 
-    if (!(data->sequences[index].flags & M2Sequence::FLAGS::LOADED)) {
-        this->SetBoneSequenceDeferred(index, data, boneIndex, time, speed, fallback, blend, primary, pickRandom);
+    if (!(data->sequences[sequenceIndex].flags & M2Sequence::FLAGS::LOADED)) {
+        this->SetBoneSequenceDeferred(sequenceIndex, data, boneIndex, time, speed, fallback, blend, primary, pickRandom);
         return;
     }
 
@@ -6954,10 +6956,10 @@ void CM2Model::SetBoneSequence(uint32_t boneId, uint32_t sequenceId, uint32_t va
     if (primary) {
         bone->sequenceId = sequenceId;
         bone->variationIndex = variation;
-        this->SetPrimaryBoneSequence(index, boneIndex, fallback, time, speed, blend);
+        this->SetPrimaryBoneSequence(sequenceIndex, boneIndex, fallback, time, speed, blend);
         bone->sequence.m_pickRandomVariation = pickRandom;
     } else {
-        this->SetSecondaryBoneSequence(index, boneIndex, fallback, time, speed);
+        this->SetSecondaryBoneSequence(sequenceIndex, boneIndex, fallback, time, speed);
         bone->secondarySequence.m_pickRandomVariation = pickRandom;
     }
 }

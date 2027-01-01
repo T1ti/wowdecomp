@@ -957,8 +957,12 @@ void GxLogCrashInfo(char* buffer, uint32_t size) {
 // VERIFY: a9e848ff auto
 // OFFSET: 0x006C42B0
 void GxBufDestroy(CGxBuf* buf) {
-    if (buf && buf != g_theGxDevicePtr->BufStream(buf->m_pool->m_target, 0, 0)) {
-        g_theGxDevicePtr->BufDestroy(buf);
+    if (buf) {
+        if (buf == g_theGxDevicePtr->BufStream(buf->m_pool->m_target, 0, 0)) {
+            STORM_ASSERT(0); // 12213: Gx.h:1800
+        } else {
+            g_theGxDevicePtr->BufDestroy(buf);
+        }
     }
 }
 

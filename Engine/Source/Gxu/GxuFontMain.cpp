@@ -799,6 +799,9 @@ uint32_t GxuFontWrapText(CGxFont* font, const char* text, uint32_t textLength, f
 // VERIFY: cdaa59a6 manual
 // OFFSET: 0x006BDC50
 const char* GxuFontStripEscapeCodes(const char* text, uint32_t textLength, uint32_t flags, char* buffer, uint32_t bufferSize) {
+    STORM_ASSERT(buffer);
+    STORM_ASSERT(bufferSize);
+
     *buffer = '\0';
 
     if (!text || !*text || !textLength) {

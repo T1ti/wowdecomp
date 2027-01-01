@@ -165,8 +165,8 @@ class CGxDeviceOpenGl : public CGxDevice {
     void DeviceQueryPbuffer();
     void IDeviceSetRenderTargetCopy(EGxBuffer buffer, CGxTex* texture, uint32_t plane);
     void IDeviceSetRenderTargetFBO(EGxBuffer buffer, CGxTex* texture, uint32_t plane);
-    void IBindPixelShader(CGxShader* shader);
-    void IBindVertexShader(CGxShader* shader);
+    void IBindPixelShader(CGxShader* ps);
+    void IBindVertexShader(CGxShader* vs);
     void IQueryRelease();
     void IPixelShaderPatch(CGxShader* shader);
     void IShaderConstantsClear();

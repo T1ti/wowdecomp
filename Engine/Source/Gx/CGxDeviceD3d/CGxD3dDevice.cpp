@@ -3340,13 +3340,13 @@ void CGxDeviceD3d::ScenePresent() {
 
 // VERIFY: ada703ca manual
 // OFFSET: 0x006A3620
-void CGxDeviceD3d::Draw(CGxBatch* batch, int32_t count) {
+void CGxDeviceD3d::Draw(CGxBatch* batch, int32_t indexed) {
     if (!this->m_context || this->m_intF5C) {
         return;
     }
 
 #ifdef WOWDECOMP_ASSERTIONS
-    CGxDevice::Draw(batch, count);
+    CGxDevice::Draw(batch, indexed);
 #endif
     this->IStateSync();
 
@@ -3356,7 +3356,7 @@ void CGxDeviceD3d::Draw(CGxBatch* batch, int32_t count) {
         baseVertexIndex = this->m_primVertexFormatBuf[0]->m_base / this->m_primVertexFormatBuf[0]->m_itemSize;
     }
 
-    if (count) {
+    if (indexed) {
         uint32_t primCount = this->PrimCalcCount(batch->m_primType, batch->m_count);
         this->m_d3dDevice->DrawIndexedPrimitive(s_primitiveConversion[batch->m_primType], baseVertexIndex, batch->m_minIndex, batch->m_maxIndex - batch->m_minIndex + 1, batch->m_start + (this->m_primIndexBuf->m_base >> 1), primCount);
 #ifdef WOWDECOMP_DEBUG_FEATURES

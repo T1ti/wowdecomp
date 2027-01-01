@@ -11,6 +11,12 @@
 // the 3.0.2 client; samplerMask and pad in Warcraft III: Reforged's shader compiler (Shader::Binary), which writes the
 // same file. A signature has a bit per semantic: 0 position, 1 blendweights, 2 blendindices, 3 normal, 4 tangent,
 // 5 bitangent, 6 psize, 7 fog, 8 depth, 9 and 10 color0 and color1, 11 to 26 tex0 to tex15.
+
+// GxSA_Tex0 is named in a 12213 assert; the enum's name (name inferred).
+enum EGxShaderAttrib {
+    GxSA_Tex0 = 11,
+};
+
 class CGxShader : public TSHashObject<CGxShader, HASHKEY_STRI> {
     public:
     /* 001C */ uint32_t refCount;

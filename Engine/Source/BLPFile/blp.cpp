@@ -204,6 +204,7 @@ void CBLPFile::DecompPalARGB8888(uint8_t* out, const void* tempBuffer, uint32_t 
 // VERIFY: 3802cef8 manual
 // OFFSET: 0x006AEBA0
 void CBLPFile::DecompPalARGB4444DitherFloydSteinberg(uint8_t* out, const void* in, uint32_t width, uint32_t height) {
+    STORM_ASSERT(width <= 1024);
     // STATIC: 0x00C61550
     static int32_t s_errors[2][1026][3];
 
@@ -318,6 +319,7 @@ void CBLPFile::DecompPalARGB4444DitherFloydSteinberg(uint8_t* out, const void* i
 // VERIFY: c92f17c6 manual
 // OFFSET: 0x006AEE70
 void CBLPFile::DecompPalARGB1555DitherFloydSteinberg(uint8_t* out, const void* in, uint32_t width, uint32_t height) {
+    STORM_ASSERT(width <= 1024);
     // STATIC: 0x00C67580
     static int32_t s_errors[2][1026][3];
 
@@ -659,6 +661,7 @@ int32_t CBLPFile::GetFormatSize(PIXEL_FORMAT format, uint32_t mipLevel, uint32_t
             return 1;
 
         default:
+            STORM_ASSERT(0);
             *size = 0;
             *stride = 0;
             return 0;
@@ -772,6 +775,7 @@ int32_t CBLPFile::Lock(PIXEL_FORMAT format, uint32_t mipLevel, uint8_t*& data, u
                 }
 
                 default:
+                    STORM_ASSERT(0);
                     return 1;
             }
         }
@@ -827,7 +831,7 @@ int32_t CBLPFile::LockChain(PIXEL_FORMAT pixelFormat, MipBits*& images, uint32_t
 
 // VERIFY: 282eeba2 manual
 // OFFSET: 0x006AFCE0
-int32_t CBLPFile::Lock2(const char* fileName, PIXEL_FORMAT format, uint32_t mipLevel, uint8_t* data, uint32_t& stride) {
+int32_t CBLPFile::Lock2(const char* filename, PIXEL_FORMAT format, uint32_t mipLevel, uint8_t* data, uint32_t& stride) {
     if (!this->m_inMemoryImage) {
         DebugValidate("m_inMemoryImage");
         SErrSetLastError(STORM_ERROR_INVALID_PARAMETER);
@@ -838,7 +842,8 @@ int32_t CBLPFile::Lock2(const char* fileName, PIXEL_FORMAT format, uint32_t mipL
         return 0;
     }
 
-    uint8_t* image = static_cast<uint8_t*>(this->m_inMemoryImage) + this->m_header.mipOffsets[mipLevel];
+    uint8_t* tempBuffer = static_cast<uint8_t*>(this->m_inMemoryImage) + this->m_header.mipOffsets[mipLevel];
+    STORM_ASSERT_STR(tempBuffer, filename);
     uint32_t imageSize = this->m_header.mipSizes[mipLevel];
 
     if (!imageSize) {
@@ -847,7 +852,7 @@ int32_t CBLPFile::Lock2(const char* fileName, PIXEL_FORMAT format, uint32_t mipL
 
     switch (this->m_header.colorEncoding) {
         case COLOR_JPEG:
-            DebugLog("%s: JPEG decompresion not enabled", fileName);
+            DebugLog("%s: JPEG decompresion not enabled", filename);
             return 0;
 
         case COLOR_PAL: {
@@ -855,7 +860,7 @@ int32_t CBLPFile::Lock2(const char* fileName, PIXEL_FORMAT format, uint32_t mipL
             int32_t result = this->GetFormatSize(format, mipLevel, &size, &stride);
 
             if (result) {
-                result = this->DecompPalDither(format, mipLevel, data, image);
+                result = this->DecompPalDither(format, mipLevel, data, tempBuffer);
                 this->m_lockDecompMem = data;
             }
 
@@ -867,7 +872,8 @@ int32_t CBLPFile::Lock2(const char* fileName, PIXEL_FORMAT format, uint32_t mipL
                 case PIXEL_DXT1:
                 case PIXEL_DXT3:
                 case PIXEL_DXT5:
-                    memcpy(data, image, imageSize);
+                    STORM_ASSERT(0);
+                    memcpy(data, tempBuffer, imageSize);
                     return 1;
 
                 case PIXEL_ARGB8888:
@@ -880,25 +886,25 @@ int32_t CBLPFile::Lock2(const char* fileName, PIXEL_FORMAT format, uint32_t mipL
                     BlitFormat outFormat = GetBlitFormat(format);
                     C2iVector blitSize = { static_cast<int32_t>(width), static_cast<int32_t>(this->Height(mipLevel)) };
 
-                    return Blit(blitSize, BlitAlpha_0, image, CalcRowStride(inFormat, width, height), inFormat, data, CalcRowStride(outFormat, width, height), outFormat);
+                    return Blit(blitSize, BlitAlpha_0, tempBuffer, CalcRowStride(inFormat, width, height), inFormat, data, CalcRowStride(outFormat, width, height), outFormat);
                 }
 
                 case PIXEL_ARGB2565:
-                    DebugLog("%s: component texture saved as DXT compressed", fileName);
+                    DebugLog("%s: component texture saved as DXT compressed", filename);
                     return 0;
 
                 default:
-                    DebugLog("%s: tried to decompress a DXT texture into pixel format %d", fileName, format);
+                    DebugLog("%s: tried to decompress a DXT texture into pixel format %d", filename, format);
                     return 0;
             }
         }
 
         case COLOR_RAW:
-            memcpy(data, image, imageSize);
+            memcpy(data, tempBuffer, imageSize);
             return 1;
 
         default:
-            DebugLog("%s: unsupported image format", fileName);
+            DebugLog("%s: unsupported image format", filename);
             return 0;
     }
 }

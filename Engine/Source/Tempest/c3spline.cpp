@@ -130,7 +130,9 @@ void C3Spline::Frame(float t, C44Matrix& frame, EvalType type) {
         clamped = 1.0f;
     }
 
-    if (type == EVAL_ARCLENGTH) {
+    if (type == EVAL_PARAMETRIC) {
+        STORM_ASSERT(0);
+    } else if (type == EVAL_ARCLENGTH) {
         this->IFrameArclength(clamped, frame);
     }
 }

@@ -165,6 +165,10 @@ bool NTempest::Intersect2dBoxSphere(const float* minB, const float* maxB, const 
             }
 
             return dmin <= r2;
+
+        default:
+            STORM_ASSERT(0);
+            break;
     }
 
     return false;

@@ -28,6 +28,7 @@ bool KERNINGHASHKEY::operator==(const KERNINGHASHKEY& key) {
 // VERIFY: d974db0f auto
 // OFFSET: 0x006C2260
 const char* CGxFont::GetName() const {
+    STORM_ASSERT(m_faceHandle);
     return FontFaceGetFontName(this->m_faceHandle);
 }
 
@@ -264,6 +265,7 @@ float CGxFont::ComputeStep(uint32_t code, uint32_t nextCode) {
         return node->proporportionalSpacing;
     }
 
+    STORM_ASSERT(m_faceHandle);
     FT_Face theFace = FontFaceGetFace(this->m_faceHandle);
     STORM_ASSERT(theFace);
     FT_UInt leftIndex = FT_Get_Char_Index(theFace, code);

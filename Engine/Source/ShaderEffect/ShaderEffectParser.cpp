@@ -113,6 +113,7 @@ void CShaderEffectParser::ParseFixedFunc(char* data, uint32_t size, uint32_t& po
 
     while (pos < close) {
         if (CShaderEffectParser::ExtractFuncKeyword(data + pos, "Pass", args, argCount, pos)) {
+            STORM_ASSERT(argCount == 1); // 12213: "argCnt == 1"
             ParsedEffect::FixedFuncPass* pass = &effect->fixedFuncPasses[effect->fixedFuncPassCount];
 
             char* end;
@@ -120,7 +121,9 @@ void CShaderEffectParser::ParseFixedFunc(char* data, uint32_t size, uint32_t& po
 
             uint32_t passOpen;
             uint32_t passClose;
-            FindScope(data, pos, size, &passOpen, &passClose);
+            if (!FindScope(data, pos, size, &passOpen, &passClose)) {
+                STORM_ASSERT(0);
+            }
 
             pass->m_colorOps[0] = GxTexOp_Mod;
             pass->m_colorOps[1] = GxTexOp_Mod;
@@ -131,12 +134,16 @@ void CShaderEffectParser::ParseFixedFunc(char* data, uint32_t size, uint32_t& po
 
             while (pos < passClose) {
                 if (CShaderEffectParser::ExtractFuncKeyword(data + pos, "ColorOp0", args, argCount, pos)) {
+                    STORM_ASSERT(argCount == 1); // 12213: "argCnt == 1"
                     pass->m_colorOps[0] = LookupTexOp(args[0]);
                 } else if (CShaderEffectParser::ExtractFuncKeyword(data + pos, "ColorOp1", args, argCount, pos)) {
+                    STORM_ASSERT(argCount == 1); // 12213: "argCnt == 1"
                     pass->m_colorOps[1] = LookupTexOp(args[0]);
                 } else if (CShaderEffectParser::ExtractFuncKeyword(data + pos, "AlphaOp0", args, argCount, pos)) {
+                    STORM_ASSERT(argCount == 1); // 12213: "argCnt == 1"
                     pass->m_alphaOps[0] = LookupTexOp(args[0]);
                 } else if (CShaderEffectParser::ExtractFuncKeyword(data + pos, "AlphaOp1", args, argCount, pos)) {
+                    STORM_ASSERT(argCount == 1); // 12213: "argCnt == 1"
                     pass->m_alphaOps[1] = LookupTexOp(args[0]);
                 }
 
@@ -172,12 +179,16 @@ void CShaderEffectParser::ParseShader(char* data, uint32_t size, uint32_t& pos, 
 
             uint32_t passOpen;
             uint32_t passClose;
-            FindScope(data, pos, size, &passOpen, &passClose);
+            if (!FindScope(data, pos, size, &passOpen, &passClose)) {
+                STORM_ASSERT(0);
+            }
 
             while (pos < passClose) {
                 if (CShaderEffectParser::ExtractFuncKeyword(data + pos, "VertexShader", args, argCnt, pos)) {
+                    STORM_ASSERT(argCnt == 1);
                     strcpy(pass->m_vertexShader, args[0]);
                 } else if (CShaderEffectParser::ExtractFuncKeyword(data + pos, "PixelShader", args, argCnt, pos)) {
+                    STORM_ASSERT(argCnt == 1);
                     strcpy(pass->m_pixelShader, args[0]);
                 }
 

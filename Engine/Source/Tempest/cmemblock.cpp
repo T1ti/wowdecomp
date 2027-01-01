@@ -154,6 +154,7 @@ bool CMemBlock::Resize(uint32_t size, bool keep) {
         uint32_t total = offset + size;
         uint8_t* block;
 
+        STORM_ASSERT(IsValid()); // 12213: cmemblock.h:92
         if (this->mem_ == reinterpret_cast<uint8_t*>(-1)) {
             block = static_cast<uint8_t*>(SMemAlloc(total, __FILE__, __LINE__, 0));
         } else {

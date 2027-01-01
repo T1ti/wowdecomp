@@ -62,7 +62,7 @@ class CBLPFile {
     void PalettizeSourceImage(uint8_t* imageData, uint32_t mipLevel, uint32_t numColors) const;
 
     private:
-    int32_t Lock2(const char* fileName, PIXEL_FORMAT format, uint32_t mipLevel, uint8_t* data, uint32_t& stride);
+    int32_t Lock2(const char* filename, PIXEL_FORMAT format, uint32_t mipLevel, uint8_t* data, uint32_t& stride);
 
     protected:
     static uint8_t s_eightBitAlphaLookup[16];

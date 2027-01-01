@@ -593,6 +593,8 @@ int32_t CGxString::CheckGeometry() {
 // VERIFY: 10d868ef manual
 // OFFSET: 0x006C74D0
 int32_t CGxString::Initialize(float fontHeight, const C3Vector& position, float blockWidth, float blockHeight, CGxFont* face, const char* text, EGxFontVJusts vertJust, EGxFontHJusts horzJust, float spacing, uint32_t flags, const CImVector& color, float scale) {
+    STORM_ASSERT(text);
+
     uint32_t textLen = SStrLen(text) + 1;
 
     if (textLen > this->m_textLen) {

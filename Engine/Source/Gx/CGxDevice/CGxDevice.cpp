@@ -150,8 +150,13 @@ void CGxDevice::SceneClear(uint32_t mask, CImVector color) {
 #ifdef WOWDECOMP_ASSERTIONS
 // 12213: 0x005E48B0, the BLS signature bit (CGxShader.h) of a vertex attribute. Color1 came after 3.0.2.
 static uint32_t VertexAttribSemantic(uint32_t attrib) {
+    if (attrib >= GxVAs_Last) {
+        STORM_ASSERT(0);
+        return 0;
+    }
+
     if (attrib >= GxVA_TexCoord0) {
-        return 11 + attrib - GxVA_TexCoord0;
+        return GxSA_Tex0 + attrib - GxVA_TexCoord0;
     }
 
     return attrib >= GxVA_Color0 ? 9 + attrib - GxVA_Color0 : attrib;
@@ -176,8 +181,23 @@ static void LogSemantics(const char* shader, uint32_t signature) {
 #endif
 
 // 12213: 0x005E6CC0. The devices' Draw call it first; without assertions nothing is left of it, or of the calls.
-void CGxDevice::Draw(CGxBatch* batch, int32_t count) {
+void CGxDevice::Draw(CGxBatch* batch, int32_t indexed) {
 #ifdef WOWDECOMP_ASSERTIONS
+    int32_t valid = 1;
+
+    for (uint32_t i = 0; i < GxVAs_Last; i++) {
+        if (this->m_primVertexMask & (1 << i)) {
+            const CGxBuf* buf = this->m_primVertexFormatBuf[i];
+            valid = buf && valid && buf->m_hasData && buf->m_valid;
+        }
+    }
+
+    if (indexed) {
+        valid = valid && this->m_primIndexBuf->m_hasData && this->m_primIndexBuf->m_valid;
+    }
+
+    STORM_ASSERT(valid);
+
     uint32_t appOutputSignature = 0;
 
     for (uint32_t i = 0; i < GxVAs_Last; i++) {
@@ -197,6 +217,11 @@ void CGxDevice::Draw(CGxBatch* batch, int32_t count) {
     if (psShader && vsShader) {
         LogSemantics(psShader->m_key.m_str, psShader->inputSignature & ~vsShader->outputSignature);
         STORM_ASSERT((psShader->inputSignature & vsShader->outputSignature) == psShader->inputSignature);
+
+        // No vertex shader writes a texture coordinate that has no texture unit.
+        for (uint32_t i = this->m_caps.m_numTmus; i < 16; i++) {
+            STORM_ASSERT((vsShader->outputSignature & (1 << (GxSA_Tex0 + i))) == 0);
+        }
     }
 #endif
 }

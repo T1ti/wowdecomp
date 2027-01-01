@@ -210,7 +210,7 @@ class CGxDevice {
     virtual void SceneClear(uint32_t mask, CImVector color);
     virtual void XformSetProjection(const C44Matrix& matrix);
     virtual void XformSetView(const C44Matrix& matrix);
-    virtual void Draw(CGxBatch* batch, int32_t count);
+    virtual void Draw(CGxBatch* batch, int32_t indexed); // indexed (name inferred): draws through m_primIndexBuf
     virtual void PrimBegin(EGxPrim primType);
     virtual void PrimDrawElements();
     virtual void PrimVertex(const C3Vector& v);

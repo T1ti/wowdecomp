@@ -573,6 +573,7 @@ void ResolveMipLevel(EGxTexCommand command, uint32_t width, uint32_t height, uin
     }
 
     CTexture* texture = atlas->m_textures[atlas->m_updateSlot];
+    STORM_ASSERT(texture);
 
     switch (command) {
         case GxTex_Lock:
@@ -730,6 +731,8 @@ int32_t TextureLoadBlpMips(char* fileName, char* extension, int32_t flags, MipBi
                 format = GxTex_Argb4444;
                 pixels = PIXEL_ARGB4444;
             }
+        } else {
+            STORM_ASSERT(0);
         }
     }
 
@@ -796,6 +799,7 @@ int32_t LoadBlpWithAlias(char* fileName, int32_t flags, MipBits** images) {
 // OFFSET: 0x004B5E80
 void UpdateBlpTextureAsync(EGxTexCommand command, uint32_t width, uint32_t h, uint32_t d, uint32_t mipLevel, void* userArg, uint32_t& texelStrideInBytes, const void*& texels) {
     CTexture* texture = static_cast<CTexture*>(userArg);
+    STORM_ASSERT(texture);
 
     switch (command) {
         case GxTex_Lock:
@@ -1750,6 +1754,7 @@ int32_t LoadTgaMips(char* fileName, char* extension, int32_t flags, MipBits** im
 // OFFSET: 0x004B7AA0
 void UpdateTgaTexture(EGxTexCommand command, uint32_t width, uint32_t height, uint32_t face, uint32_t level, void* userArg, uint32_t& texelStrideInBytes, const void*& texels) {
     CTexture* texture = static_cast<CTexture*>(userArg);
+    STORM_ASSERT(texture);
 
     switch (command) {
         case GxTex_Lock:
@@ -1884,6 +1889,8 @@ int32_t PumpBlpTextureAsync(CTexture* texture, void* textureBuffer) {
 // VERIFY: 85a7ce70 manual
 // OFFSET: 0x004B7E80
 void AsyncTextureSuccessCallback(CTexture* texture) {
+    STORM_ASSERT(texture);
+
     if (!PumpBlpTextureAsync(texture, texture->asyncObject->buffer)) {
         if (!texture->status.IsEmpty()) {
             SysMsgAdd(&texture->status);
@@ -2176,6 +2183,7 @@ CTexture* CreateBlpSync(const char* fileName, char* extension, uint32_t flags, C
     }
 
     CTexture* texture = new ("HTEXTURE", SLOG_OBJECT) CTexture;
+    STORM_ASSERT(texture);
     texture->gxTexFlags = texFlags;
 
     if (flags & TEXTURE_CREATE_DIRECT_ACCESS) {
@@ -2237,6 +2245,7 @@ CTexture* CreateBlpAsync(char* extension, const char* fileName, uint32_t flags, 
     }
 
     CTexture* texture = new ("HTEXTURE", SLOG_OBJECT) CTexture;
+    STORM_ASSERT(texture);
     texture->gxTexFlags = texFlags;
 
     if (flags & TEXTURE_CREATE_DIRECT_ACCESS) {
@@ -2313,6 +2322,7 @@ HTEXTURE CreateBlpTexture(const char* fileName, char* extension, uint32_t flags,
 // OFFSET: 0x004B8C80
 HTEXTURE TextureCreate(EGxTexTarget target, uint32_t width, uint32_t height, uint32_t depth, EGxTexFormat format, EGxTexFormat dataFormat, CGxTexFlags texFlags, void* userArg, GxTexUserFunc userFunc, const char* name, int32_t defaultFilter) {
     CTexture* texture = new ("HTEXTURE", SLOG_OBJECT) CTexture;
+    STORM_ASSERT(texture);
 
     if (defaultFilter) {
         texFlags.m_filter = s_filterMode;
